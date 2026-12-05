@@ -12,12 +12,15 @@ Mới nhất trên cùng.
 
 MINOR (phiếu KN-0028 từ qulythuchi): **lệnh duyệt/gộp đứng riêng được máy thi hành + một dòng cho chủ dự án**.
 
-- `scripts/agent-hooks/quyen-guard.py` nhóm D: lệnh CHẠY `duyet-pr.py`/`duyet-moi-truong.py` bị ghép (`cd ... &&`, `| tail`, `; echo`,
-  heredoc) ⇒ từ chối kèm đúng lệnh đứng riêng (luật `allow` khớp tiền tố cả lệnh). Không đổi quyền; `grep`/`diff` nhắc tên công cụ vẫn qua.
-  Test 61/61.
-- `ap-mau-quyen.py --ghi` tự cài/cập nhật tệp hook (`*.py` trừ test + `kiem-tai-khoan-may.sh`, 755, thay nguyên tử) TRƯỚC khi đăng ký;
-  `--kiem` báo `tệp-hook ... cũ hơn repo` (đo 06/12/2026: bản cài `duyet-pr.py` chậm sau repo 159 dòng mà không ai biết). Test đạt hết.
-- `phase-context.py` (SessionStart): máy lệch mẫu quyền/hook ⇒ dòng `[12.9]` kèm đúng một lệnh `!` cho chủ dự án.
+- `scripts/agent-hooks/quyen-guard.py` nhóm D: lệnh CHẠY `duyet-pr.py`/`duyet-moi-truong.py` bị ghép (`cd ... &&`, `| tail`, `; echo`)
+  ⇒ từ chối kèm đúng lệnh đứng riêng (luật `allow` khớp tiền tố cả lệnh). Không đổi quyền; tách đoạn tôn trọng dấu trích dẫn, bỏ qua thân
+  heredoc (commit message nhắc tên công cụ vẫn qua), `grep`/`diff` vẫn qua. Test 65/65.
+- `ap-mau-quyen.py --ghi` tự cài/cập nhật tệp hook (`*.py` trừ test + `kiem-tai-khoan-may.sh`) TRƯỚC khi đăng ký, lấy nội dung từ
+  `origin/main` bằng `git show` - KHÔNG từ cây làm việc agent sửa được - sau khi đối chiếu SHA `origin/main` cục bộ với `git ls-remote` trên
+  repo chính thức (agent sửa được ref cục bộ/URL remote); mkstemp + thay nguyên tử, 755, thư mục đích phải tin được; in sha256 + số dòng diff
+  từng tệp. `--kiem` báo `tệp-hook ... cũ hơn` (đo 06/12/2026: bản cài `duyet-pr.py` chậm 159 dòng mà không ai biết). Rà opus lần 1 CHẶN
+  (cài từ cây làm việc = kênh agent tự đổi rào chắn) - đã sửa.
+- `phase-context.py` (SessionStart): máy lệch mẫu quyền/hook ⇒ dòng `[12.9]` kèm đúng một lệnh `!` cho chủ dự án (timeout 5 giây).
 - `AGENT_PROTOCOL.md` v2.32.0 mục 6.3.1 điểm 4c; README hook. Mẫu quyền đã đủ luật hẹp cho lệnh KN-0028 nêu (rà 06/12, không thêm).
   Phiếu con HD-0040..0059 thêm mục sửa dòng "lệnh gộp bị chặn" do lệnh ghép.
 

@@ -83,6 +83,10 @@ CA = [
     (B("python3 ~/.claude/hooks/duyet-moi-truong.py --repo o/r --run 9; echo xong"), "deny"),
     (B("grep -n duyet-pr.py README.md | head"), "allow"),
     (B("diff scripts/agent-hooks/duyet-pr.py ~/.claude/hooks/duyet-pr.py | wc -l"), "allow"),
+    (B('git commit -m "docs: sửa; duyet-pr.py nay chạy đứng riêng"'), "allow"),
+    (B("git commit -F - <<'EOF'\nfix: x\n\npython3 duyet-pr.py --repo o/r --pr 1 --gop; echo\nEOF"), "allow"),
+    (B('python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --da-ra "rà xong; ổn | sạch" --gop'), "allow"),
+    (B("python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --gop &>/dev/null & echo x"), "deny"),
 ]
 dat = sum(1 for thuc, mong in CA if thuc == mong)
 for i, (thuc, mong) in enumerate(CA):

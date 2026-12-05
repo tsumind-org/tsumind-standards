@@ -125,7 +125,7 @@ def may_lech_mau():
     Goi `ap-mau-quyen.py --kiem` (chi doc); loi/het gio => im lang."""
     tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ap-mau-quyen.py")
     try:
-        r = subprocess.run([sys.executable, "-I", tool, "--kiem"], capture_output=True, text=True, timeout=15)
+        r = subprocess.run([sys.executable, "-I", tool, "--kiem"], capture_output=True, text=True, timeout=5)  # < timeout 10s của hook SessionStart
     except Exception:
         return []
     if r.returncode != 1:

@@ -64,9 +64,11 @@ with tempfile.TemporaryDirectory() as d:
     with open(qg, "a") as f:
         f.write("# ban cai cu\n")
     r = chay(p, "--kiem")
-    ca("bản cài khác repo ⇒ --kiem thoát 1, báo tệp-hook", r.returncode == 1 and "tệp-hook quyen-guard.py" in r.stdout)
+    ca("bản cài khác repo ⇒ --kiem thoát 1, báo tệp-hook", r.returncode == 1 and "tệp-hook quyen-guard.py" in r.stdout
+       and "sha256" in r.stdout and "dòng diff" in r.stdout)
     chay(p, "--ghi")
-    ca("--ghi cập nhật lại bản cài cho khớp repo", open(qg, "rb").read() == open(os.path.join(os.path.dirname(TOOL), "quyen-guard.py"), "rb").read())
+    ban_main = subprocess.run(["git", "-C", GOC_REPO, "show", "origin/main:scripts/agent-hooks/quyen-guard.py"], capture_output=True).stdout
+    ca("--ghi cài lại đúng nội dung origin/main (không phải cây làm việc - rà opus #312)", open(qg, "rb").read() == ban_main)
     sau = json.load(open(p))
     r = chay(p, "--ghi")
     ca("chạy lại --ghi không đổi gì (idempotent)", json.load(open(p)) == sau)

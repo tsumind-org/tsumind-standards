@@ -63,8 +63,9 @@ Kiểm chứng `ghi-github-guard.py`: nhờ agent chạy `GH_TOKEN=$(gh auth tok
 với lý do `[Tài khoản ghi GitHub]` (không có PR số 0 nên kể cả lọt cũng không ghi gì).
 
 Quyền: chủ dự án chạy `! python3 scripts/agent-hooks/ap-mau-quyen.py` (xem trước) rồi thêm `--ghi`. Từ `13.48.0` (KN-0028) `--ghi` tự
-cài/cập nhật tệp hook (`*.py` trừ test + `kiem-tai-khoan-may.sh`, quyền 755) TRƯỚC khi đăng ký - sau lần cài đầu không cần `install` tay;
-`--kiem` báo `tệp-hook ... cũ hơn repo` và hook SessionStart nhắc đầu phiên. Thứ tự BẮT BUỘC khi cài tay: cài tệp hook
+cài/cập nhật tệp hook (`*.py` trừ test + `kiem-tai-khoan-may.sh`, quyền 755) TRƯỚC khi đăng ký, lấy từ `origin/main` (KHÔNG từ cây làm
+việc) sau khi đối chiếu với `git ls-remote` của repo chính thức - chạy `git fetch` trước; in sha256 + số dòng diff từng tệp. Sau lần cài
+đầu không cần `install` tay; `--kiem` báo `tệp-hook ... cũ hơn` và hook SessionStart nhắc đầu phiên. Thứ tự BẮT BUỘC khi cài tay: cài tệp hook
 (`install` ở trên) TRƯỚC, đăng ký hook SAU - đăng ký trước khi có tệp làm mọi lệnh Bash/Write lỗi (bẫy 03/12/2026). Kiểm chứng
 `quyen-guard.py`: nhờ agent chạy `claude config list` hoặc sửa tệp settings - phải bị từ chối với lý do `[Quyền agent]`. Cài đặt và sửa
 quyền là việc của CHỦ DỰ ÁN; agent chỉ soạn đề xuất (`SECURITY_BASELINE.md` 12.9).
