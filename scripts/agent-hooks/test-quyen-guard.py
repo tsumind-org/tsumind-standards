@@ -75,6 +75,14 @@ CA = [
     (B("gh repo fork o/r --org tsudev-tsudev"), "deny"),
     (B("gh repo create tsumind-org/tsu-moi --private"), "allow"),
     (B("git status && ls"), "allow"),
+    # D. công cụ duyệt/gộp phải đứng riêng (KN-0028)
+    (B("python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --gop"), "allow"),
+    (B("python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --thu 2>&1"), "allow"),
+    (B("cd ~/projects/x && python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --gop"), "deny"),
+    (B("python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --gop 2>&1 | tail -3"), "deny"),
+    (B("python3 ~/.claude/hooks/duyet-moi-truong.py --repo o/r --run 9; echo xong"), "deny"),
+    (B("grep -n duyet-pr.py README.md | head"), "allow"),
+    (B("diff scripts/agent-hooks/duyet-pr.py ~/.claude/hooks/duyet-pr.py | wc -l"), "allow"),
 ]
 dat = sum(1 for thuc, mong in CA if thuc == mong)
 for i, (thuc, mong) in enumerate(CA):

@@ -3,7 +3,7 @@
 - **Mã phiếu**: KN-0028 (cấp bằng `tsu-phieu moi KN lenh-duyet-gop-dung-rieng-va-quyen-agent --repo tsumind-standards`)
 - **Từ**: qulythuchi (phiên agent-qulythuchi) - **Đến**: tsumind-standards (phiên điều phối)
 - **Thời điểm**: 05/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (phần bộ quy ước)
 - **Ưu tiên / hạn**: cao - chủ dự án yêu cầu 05/12/2026 "đảm bảo mọi agent đều có quyền thực hiện mà không cần tôi thao tác thủ công"
 - **AKB**: không
 - **Liên quan**: DP-0009 (ĐÃ XỬ LÝ), ADR-0015/0020/0022/0024, SECURITY_BASELINE 12.9 (`quyen-guard.py`)
@@ -63,6 +63,15 @@
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: bộ quy ước `13.48.0`.
+  - Quy tắc: đã có ở AGENT_PROTOCOL 6.3.1 điểm 4c; v2.32.0 thêm phần thi hành bằng máy; CLAUDE.md máy (khối ADR-0005) thêm "chạy ĐỨNG
+    RIÊNG" (chủ dự án ủy quyền sửa 06/12/2026).
+  - Rào chắn tất định: `quyen-guard.py` nhóm D (test 61/61) - từ chối lệnh ghép, trả lệnh đứng riêng.
+  - Rà mẫu quyền: `gh pr create|checks|view|close`, `gh api -X PATCH .../alerts/*`, `duyet-pr.py`, `duyet-moi-truong.py` đều đã có luật
+    hẹp (cả dạng `GH_TOKEN=...` lẫn trần) - không thêm.
+  - Phiếu con: gộp vào HD-0040..0059 (phiếu ADR-0024 đang mở ở mọi repo) thay vì phát đợt mới.
+  - Áp quyền: giữ lớp chặn 12.9; giảm thao tác còn MỘT dòng `ap-mau-quyen.py --ghi` mỗi đợt (cài cả tệp hook) + nhắc đầu phiên
+    (`phase-context.py`) khi máy lệch mẫu.
+  - Tiêu chí "chủ dự án đã chạy `--ghi`" + "PR thử ở repo khác tự gộp không bị chặn": chờ chủ dự án chạy dòng `!` (STATE [OWNER]).
+- **Ngày**: 06/12/2026
+- **Ghi chú cho phiên gửi**: qulythuchi sửa dòng NB1r trong STATE (đã có trong phiếu con HD-0042).

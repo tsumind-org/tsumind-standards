@@ -11,6 +11,8 @@ Làm gì:
   1. Thêm mọi quy tắc `allow`/`ask`/`deny` của `templates/claude-permissions.json` còn thiếu (không trùng lặp).
   2. Gỡ quy tắc `allow` RỘNG đã được mẫu thay thế (danh sách BO bên dưới).
   3. Gỡ khỏi `allow` mọi quy tắc trùng y hệt một quy tắc `deny`/`ask` của mẫu (tránh mâu thuẫn).
+  0. (KN-0028) Cài/cập nhật tệp hook: `scripts/agent-hooks/*.py` (trừ test) + `scripts/kiem-tai-khoan-may.sh` -> ~/.claude/hooks/ khi
+     thiếu hoặc khác byte (ghi tạm rồi thay, quyền 755) - một lệnh `--ghi` thay cho `install` tay; `--kiem` báo bản cài cũ.
   4. Đăng ký hook `quyen-guard.py` CHỈ KHI tệp đã cài ở ~/.claude/hooks/ (đăng ký trước khi cài ⇒ mọi lệnh lỗi - bẫy 03/12/2026).
   4b. Gộp `autoMode.allow` (bộ phân loại auto mode chỉ đọc khối này - XD-0006) và `attribution` của mẫu (HD-0017); dòng
       `autoMode.allow` thêm tay ngoài mẫu được GIỮ và chỉ báo (chủ dự án tự xoá nếu trùng ý với dòng của mẫu).
@@ -94,7 +96,39 @@ LOI_THOI = ["tsudev-org", "tsudev.com", "--user tsudev-tsudev", "/home/devtsuits
 def bo_automode(r):
     return r in BO_AUTOMODE or any(r.startswith(t) for t in BO_AUTOMODE_TIEN_TO)
 CAU_HINH = os.path.expanduser(os.environ.get("CLAUDE_SETTINGS", "~/.claude/settings.json"))
-HOOK = os.path.expanduser("~/.claude/hooks/quyen-guard.py")
+THU_MUC_HOOK = os.path.expanduser("~/.claude/hooks")
+HOOK = os.path.join(THU_MUC_HOOK, "quyen-guard.py")
+
+
+def tep_hook():
+    """KN-0028: cặp (nguồn trong repo, bản cài) của mọi công cụ hook - `scripts/agent-hooks/*.py` trừ test, `kiem-tai-khoan-may.sh`."""
+    nguon = os.path.join(GOC, "scripts", "agent-hooks")
+    ds = sorted(os.path.join(nguon, f) for f in os.listdir(nguon) if f.endswith(".py") and not f.startswith("test-"))
+    ds.append(os.path.join(GOC, "scripts", "kiem-tai-khoan-may.sh"))
+    return [(s, os.path.join(THU_MUC_HOOK, os.path.basename(s))) for s in ds if os.path.isfile(s) and tin_duoc(s)]
+
+
+def hook_lech():
+    """Bản cài thiếu hoặc khác byte so với repo (13.46.0: bản cài cũ 159 dòng mà không ai biết)."""
+    lech = []
+    for s, d in tep_hook():
+        try:
+            khac = open(s, "rb").read() != open(d, "rb").read()
+        except OSError:
+            khac = True
+        if khac:
+            lech.append((s, d))
+    return lech
+
+
+def cai_hook(lech):
+    """Cài TRƯỚC khi đăng ký hook (README: đăng ký trước khi có tệp làm mọi lệnh lỗi). Ghi tạm rồi thay nguyên tử, quyền 755."""
+    os.makedirs(THU_MUC_HOOK, mode=0o700, exist_ok=True)
+    for s, d in lech:
+        tam = d + ".tam"
+        shutil.copyfile(s, tam)
+        os.chmod(tam, 0o755)
+        os.replace(tam, d)
 BO = [
     "Bash(gh pr merge:*)",
     "Bash(GH_TOKEN=$(gh auth token --user nguyentrangtinhsu) gh pr review:*)",
@@ -136,6 +170,10 @@ def main():
     d = json.load(open(CAU_HINH, encoding="utf-8")) if os.path.exists(CAU_HINH) else {}
     perm = d.setdefault("permissions", {})
     doi = []
+    lech_hook = hook_lech()
+    doi += ["+ tệp-hook %s (%s)" % (os.path.basename(x), "cũ hơn repo" if os.path.exists(x) else "chưa cài") for _, x in lech_hook]
+    if ghi and lech_hook:
+        cai_hook(lech_hook)  # trước bước đăng ký quyen-guard.py bên dưới
     allow = perm.get("allow", [])
     cam = set(mau.get("deny", [])) | set(mau.get("ask", []))
     moi_allow = [r for r in allow if r not in BO and r not in cam]
