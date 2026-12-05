@@ -14,6 +14,8 @@ CHẶN:
   C. Nhóm DỪNG nhận diện được bằng máy (ADR-0014 2.3): `gh pr merge ... --admin`; `gh api` ghi (`-X` khác GET hoặc `-f/-F/--input`)
      vào `rulesets`/`branches/*/protection`/`collaborators`/`teams`; `gh ruleset` ghi; `gh repo delete|rename|archive`,
      `gh repo edit --visibility`; `gh repo create|fork` vào `tsudev-org`/`tsudev-tsudev` hoặc tên repo bất khả xâm phạm.
+  D. Gợi ý (KN-0028, không đổi quyền): lệnh CHẠY `duyet-pr.py`/`duyet-moi-truong.py` mà bị ghép (`cd ... &&`, `| tail`, `; echo`,
+     heredoc) ⇒ từ chối kèm đúng lệnh đứng riêng, vì luật `allow` khớp tiền tố cả lệnh - ghép thì rơi sang bộ phân loại và bị chặn.
 
 Không đọc, không in bí mật. Thoát 0 luôn; quyết định qua JSON `permissionDecision`.
 """
@@ -30,6 +32,7 @@ TEN_CU = {"tsudev-files", "tsudev-contact", "tsudev-swico", "swico", "tsudev-cwi
           "tsudev-standards", "tsudev-ui-flutter"}
 ORG_CU = {"tsudev-org", "tsudev-tsudev"}
 CHUOI_BAO_VE = (".claude/settings", ".claude/hooks", ".claude.json", "/etc/claude-code", "managed-settings")
+CONG_CU_DUNG_RIENG = ("duyet-pr.py", "duyet-moi-truong.py")
 
 
 def ket_qua(quyet, ly_do=""):
@@ -87,7 +90,51 @@ def ghi_chuyen_huong(doan):
     return False
 
 
+def kiem_dung_rieng(lenh):
+    """D. KN-0028: công cụ duyệt/gộp có luật `allow` theo tiền tố ⇒ phải chạy ĐỨNG RIÊNG; ghép thì trả lệnh đúng (không đổi quyền)."""
+    if not any(t in lenh for t in CONG_CU_DUNG_RIENG):
+        return
+    # Thân heredoc là DỮ LIỆU (vd. commit message nhắc tên công cụ) - chỉ xét phần lệnh trước dòng đầu tiên chứa `<<`.
+    if "<<" in lenh:
+        dong = lenh.split("\n")
+        i = next(k for k, x in enumerate(dong) if "<<" in x)
+        lenh = "\n".join(dong[:i + 1])
+    # Tách đoạn tôn trọng dấu trích dẫn (`;` trong chuỗi -m "..." không phải toán tử) - rà opus #312.
+    doans = []
+    for dong in lenh.split("\n"):
+        try:
+            lx = shlex.shlex(re.sub(r'(\d?)>&(\d)', r'\1>CHUYEN\2', dong), posix=True, punctuation_chars=";&|")
+            lx.whitespace_split = True
+            tok = list(lx)
+        except ValueError:
+            tok = dong.split()
+        hien = []
+        for t in tok:
+            if t and set(t) <= set(";&|"):
+                doans.append(hien)
+                hien = []
+            else:
+                hien.append(t)
+        doans.append(hien)
+    doans = [d for d in doans if d]
+
+    def chay_cong_cu(ws):
+        ws = bo_gan_bien(ws)
+        if ws and os.path.basename(ws[0]) in ("python3", "python") and len(ws) > 1:
+            ws = ws[1:]
+        return bool(ws) and os.path.basename(ws[0]) in CONG_CU_DUNG_RIENG
+
+    chinh = next((d for d in doans if chay_cong_cu(d)), None)
+    if chinh is None or len(doans) < 2:
+        return
+    chinh = shlex.join(t for t in chinh if not re.fullmatch(r'\d?>CHUYEN\d', t))
+    ket_qua("deny", "công cụ duyệt/gộp phải chạy ĐỨNG RIÊNG (KN-0028): luật `allow` khớp theo tiền tố cả lệnh, ghép `cd ... &&`, `| tail`, "
+                    "`; echo` hay heredoc làm lệnh rơi sang bộ phân loại và bị chặn. Đổi thư mục bằng `--repo`; chạy lại đúng một lệnh:\n  "
+                    + chinh)
+
+
 def kiem_bash(lenh, cwd):
+    kiem_dung_rieng(lenh)
     tho = lenh.replace("\\", "").replace('"', "").replace("'", "")
     nhac_bao_ve = any(c in tho for c in CHUOI_BAO_VE)
     cwd_hien = cwd

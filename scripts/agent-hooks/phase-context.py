@@ -120,6 +120,23 @@ def token_expiry():
     return lines
 
 
+def may_lech_mau():
+    """KN-0028: may lech mau quyen hoac ban cai hook cu hon repo => nhac chu du an MOT dong `!` (agent khong tu ap - 12.9).
+    Goi `ap-mau-quyen.py --kiem` (chi doc); loi/het gio => im lang."""
+    tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ap-mau-quyen.py")
+    try:
+        r = subprocess.run([sys.executable, "-I", tool, "--kiem"], capture_output=True, text=True, timeout=5)  # < timeout 10s của hook SessionStart
+    except Exception:
+        return []
+    if r.returncode != 1:
+        return []
+    m = re.search(r"LỆCH MẪU: (\d+)", r.stdout)
+    lenh = next((x.strip() for x in r.stdout.splitlines() if x.strip().startswith("! python3")), "")
+    if not m or not lenh:
+        return []
+    return [f"- [12.9] May lech mau quyen/hook ({m.group(1)} thay doi, gom ca tep hook cu): nhac chu du an chay MOT dong `{lenh}`"]
+
+
 def main():
     try:
         data = json.load(sys.stdin)
@@ -154,6 +171,7 @@ def main():
 
     out += security_audit(root)
     out += token_expiry()
+    out += may_lech_mau()
 
     if not out and source == "startup":
         return  # repo khong theo quy trinh Phase: khong chen gi khi mo phien

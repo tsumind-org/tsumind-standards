@@ -52,8 +52,24 @@ with tempfile.TemporaryDirectory() as d:
     ca("--ghi thêm đủ allow/deny của mẫu", set(mau["allow"]) <= set(al) and set(mau["deny"]) <= set(sau["permissions"]["deny"]))
     ca("--ghi tạo sao lưu", any(f.startswith("settings.json.bak-") for f in os.listdir(d)))
     ca("--ghi quyền 600", os.stat(p).st_mode & 0o777 == 0o600)
+    hk = os.path.join(d, ".claude", "hooks")
+    qg = os.path.join(hk, "quyen-guard.py")
+    ca("--ghi cài tệp hook (KN-0028): có quyen-guard + kiem-tai-khoan-may.sh, quyền 755, không chép test",
+       os.path.isfile(qg) and os.path.isfile(os.path.join(hk, "kiem-tai-khoan-may.sh"))
+       and os.stat(qg).st_mode & 0o777 == 0o755 and not any(f.startswith("test-") for f in os.listdir(hk)))
+    ca("--ghi cài tệp TRƯỚC rồi mới đăng ký quyen-guard.py", any("quyen-guard.py" in h.get("command", "")
+       for e in sau.get("hooks", {}).get("PreToolUse", []) for h in e.get("hooks", [])))
     r = chay(p, "--kiem")
     ca("sau --ghi, --kiem thoát 0", r.returncode == 0)
+    with open(qg, "a") as f:
+        f.write("# ban cai cu\n")
+    r = chay(p, "--kiem")
+    ca("bản cài khác repo ⇒ --kiem thoát 1, báo tệp-hook", r.returncode == 1 and "tệp-hook quyen-guard.py" in r.stdout
+       and "sha256" in r.stdout and "dòng diff" in r.stdout)
+    chay(p, "--ghi")
+    ban_main = subprocess.run(["git", "-C", GOC_REPO, "show", "origin/main:scripts/agent-hooks/quyen-guard.py"], capture_output=True).stdout
+    ca("--ghi cài lại đúng nội dung origin/main (không phải cây làm việc - rà opus #312)", open(qg, "rb").read() == ban_main)
+    sau = json.load(open(p))
     r = chay(p, "--ghi")
     ca("chạy lại --ghi không đổi gì (idempotent)", json.load(open(p)) == sau)
     ca("--ghi thêm đủ autoMode.allow của mẫu (XD-0006)",
