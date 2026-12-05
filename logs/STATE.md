@@ -8,8 +8,10 @@
 > (sync, đổi dòng bản quyền, gỡ "chờ chủ dự án", gộp PR treo, B.1b, đổi check `Quy ước tsudev`). XD-0013, XD-0015 ĐÓNG.
 > **06/12/2026 (KN28, `13.48.0`, nhánh `feat/kn-0028-lenh-dung-rieng`)**: `quyen-guard.py` nhóm D, `ap-mau-quyen.py --ghi` cài tệp hook,
 > SessionStart nhắc `[12.9]`; XD-0016 ĐÓNG (thẻ 13.47.0 có sau khi qulythuchi thử); KN-0029 nhận (check-naming in 50 dòng - làm đợt sau).
-> 👤 [OWNER] DUY NHẤT còn lại của BQ24 + KN28: `! python3 ~/projects/tsudev-standards/tsudev-standards/scripts/agent-hooks/ap-mau-quyen.py --ghi`.
-> **Bước tiếp**: KN-0029 (check-naming), DP-0008 (hạn trước 25/12), rồi hàng đợi cũ.
+> Rà opus #312: lần 1 CHẶN 4 điểm (đã sửa `0ae5956`), lần 2 còn CHẶN (a) - `git replace`/object rời qua mặt `git show origin/main` ⇒
+> CHƯA GỘP. **Bước tiếp ngay**: `logs/handover/20261206_BG-0006_ap-mau-quyen-nguon-sach-kn28.md` (fetch sạch vào repo trần tạm, lệnh chủ dự
+> án chạy bản cài); nhánh `fix/lo-0019-tsu-phieu-trung-ma` đã đẩy, chờ PR sau #312. 👤 [OWNER] chưa chạy gì cho tới khi #312 gộp.
+> Sau đó: KN-0029 (check-naming), DP-0008 (hạn trước 25/12), rồi hàng đợi cũ.
 
 > **06/12/2026 (sau #310)**: chủ dự án ủy quyền agent làm nốt [OWNER] BQ24. Đã sửa đoạn ADR-0005 trong CLAUDE.md toàn máy theo ADR-0024.
 > Cài hook + `ap-mau-quyen.py --ghi`: hook `quyen-guard.py` CHẶN agent (đúng thiết kế, không lách) ⇒ chủ dự án chạy bằng `!` (README
