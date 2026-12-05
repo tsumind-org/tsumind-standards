@@ -944,7 +944,7 @@ Nghiệm thu: test `duyet-pr.py` đạt; `check-standards.sh` đạt; PR có rà
 - [ ] [OWNER] `ap-mau-quyen.py --ghi` + cài lại hook (README) để `duyet-pr.py` mới có hiệu lực
 - [x] [OWNER] `GH_TOKEN=$(gh auth token --user tsumind-tsudev) python3 scripts/ruleset-mau.py --ghi` (hook chặn agent ghi ruleset) - xong 05/12 20:49, 14 ruleset
 - [x] Đổi tên check bắt buộc còn chữ `tsudev`: `ruleset-mau.py --doi-check` (`13.47.0`); việc ở tsuscan (HD-0048), sound-db (HD-0050), tsusync (HD-0051)
-- [ ] [OWNER] `~/.claude/CLAUDE.md` dòng ADR-0005 "Tệp nhạy cảm ⇒ chờ chủ dự án" sửa theo ADR-0024 (agent không tự sửa)
+- [x] [OWNER] `~/.claude/CLAUDE.md` dòng ADR-0005 "Tệp nhạy cảm ⇒ chờ chủ dự án" sửa theo ADR-0024 - agent sửa 06/12/2026 (chủ dự án ủy quyền trực tiếp)
 - [x] Rà độc lập opus + PR + gộp + thẻ `v13.46.0` (+ `v13.46.1`); phiếu HD-0039 + 20 phiếu con (HD-0040..0059, kèm đổi dòng bản quyền); Kết quả XD-0013 + nhắn tsuscan; trả lời XD-0015
 
 Nghiệm thu: test `duyet-pr.py` + `ruleset-mau.py --tu-kiem` đạt; `check-standards.sh` đạt; rà độc lập opus ĐẠT.

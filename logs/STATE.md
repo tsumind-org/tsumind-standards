@@ -6,6 +6,9 @@
 > **06/12/2026 (Phase BQ24 XONG phần agent, `13.47.0`, nhánh `feat/bq24-doi-ten-check`)**: #308 (`v13.46.0`) + #309 (`v13.46.1`, LO-0018)
 > đã gộp, thẻ + Release đủ. `ruleset-mau.py --doi-check CU=MOI` + sửa câu báo ca phải sửa tay. Phiếu HD-0039 + 20 phiếu con HD-0040..0059
 > (sync, đổi dòng bản quyền, gỡ "chờ chủ dự án", gộp PR treo, B.1b, đổi check `Quy ước tsudev`). XD-0013, XD-0015 ĐÓNG.
+> **06/12/2026 (sau #310)**: chủ dự án ủy quyền agent làm nốt [OWNER] BQ24. Đã sửa đoạn ADR-0005 trong CLAUDE.md toàn máy theo ADR-0024.
+> Cài hook + `ap-mau-quyen.py --ghi`: hook `quyen-guard.py` CHẶN agent (đúng thiết kế, không lách) ⇒ chủ dự án chạy bằng `!` (README
+> `scripts/agent-hooks/`). Test hook đạt hết (duyet-pr 91/91, quyen-guard 54/54...).
 > 👤 [OWNER] còn lại của BQ24: (1) `ap-mau-quyen.py --ghi` + cài lại hook - bản `duyet-pr.py` đã cài trên máy vẫn trước ADR-0024
 > (đo 06/12, chưa có làn C cho giấy phép/Dependabot); (2) sửa dòng ADR-0005 "Tệp nhạy cảm ⇒ chờ chủ dự án" trong CLAUDE.md toàn máy;
 > (3) khi tsuscan/sound-db/tsusync mở PR đổi tên job: `GH_TOKEN=$(gh auth token --user tsumind-tsudev) python3 scripts/ruleset-mau.py --ghi
