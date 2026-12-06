@@ -3,6 +3,9 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **06/12/2026 (LO-0020 `13.50.2`, nhánh `fix/lo-0020-ly-do-ngoai-may`)**: `duyet-pr.py` nêu lý do "ngoài máy" (dòng `NGOÀI MÁY:`/`GỢI Ý:`),
+> `kiem-tai-khoan-may.sh` gợi ý email noreply. `v13.50.1` (#316) đã gộp + thẻ. 👤 [OWNER] sau khi gộp: cài lại hook (README `scripts/agent-hooks/`).
+
 > **06/12/2026 (DP-0008 XONG, `13.50.0`, nhánh `feat/dp-0008-lich-play-console`)**: STORE_SUBMISSION v1.4.0 mục 4.1.1 (mốc 26/12 + quy
 > trình). Phiếu `DP-0010` + 7 phiếu con (đã đặt tệp ở repo nhận, nhắn SAU khi có thẻ `v13.50.0`). KN-0029 đã gộp (#314) + thẻ `v13.49.0`.
 > 👤 [OWNER] DP-0008: (1) thêm dòng vào `~/.claude/CLAUDE.md` máy (agent không tự sửa theo yêu cầu phiên khác), đề xuất: "**Google Play

@@ -56,6 +56,7 @@ expect pr-tac-gia-duyet 1 'nguoi-duyet'     pr 'pr nguyentrangtinhsu' 'commit aa
 expect pr-commit-la    1 "commit bbb tác giả 'someone'" pr 'pr tsumind-tsudev' 'commit aaa tsumind-tsudev tsumind-tsudev' 'commit bbb someone someone'
 expect pr-commit-cam   1 'NGOÀI MÁY: commit' pr 'pr tsumind-tsudev' 'commit aaa tsudev-tsudev web-flow'
 expect pr-email-tron   1 'không gắn tài khoản' pr 'pr tsumind-tsudev' 'commit aaa - -'
+expect pr-email-goi-y  1 'GỢI Ý: email commit' pr 'pr tsumind-tsudev' 'commit aaa - -'
 expect pr-khong-commit 2 'không có commit'  pr 'pr tsumind-tsudev'
 expect pr-khong-tac-gia 2 'thiếu tác giả'   pr 'commit aaa tsumind-tsudev tsumind-tsudev'
 expect pr-so-hong      2 'Cách dùng'        bash "$k" --pr abc
