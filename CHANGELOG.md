@@ -8,6 +8,14 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.50.1 - 06/12/2026
+
+PATCH (bài học qulythuchi khi làm KN-0029): **miễn trừ tên cũ khi trình định dạng dời chú thích**.
+
+- `NAMING_CONVENTION.md` v1.8.1 mục 13: `dart format` hay tách dòng/dời chú thích ⇒ gom chuỗi vào MỘT hằng có `TMNC-EXCEPTION` trên
+  cùng dòng; tệp công cụ tự xoá chú thích (Xcode `project.pbxproj`) ⇒ allowlist theo `<tệp>:<số dòng>:`, không theo định danh.
+- Phiếu DP-0010: ghi tiến độ tsulink, qulythuchi, tsutmylink, tsuscan.
+
 ## 13.50.0 - 06/12/2026
 
 MINOR (phiếu DP-0008 từ qulythuchi, quyết định chủ dự án 05/12/2026): **lịch Play Console sau 25/12/2026 + quy trình agent thao tác**.

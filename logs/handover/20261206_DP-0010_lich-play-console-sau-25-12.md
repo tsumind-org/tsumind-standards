@@ -45,4 +45,9 @@ Repo khách (`ubnd`, `ubnd-app`, `quansu-xanuicam`, tài khoản khác) chưa ph
 ## 5. Kết quả
 
 - **Đã làm**:
+  - tsulink (06/12): XONG - thư viện, không có app trên Play ⇒ Phase ghi "không áp dụng"; sync `v13.50.0` ở PR tsulink #59.
+  - qulythuchi (06/12): XONG - Phase PC1 ⏰, `docs/store/google-play.md` theo khuôn mục 2 cho `com.tsumind.qulythuchi`, sync ở PR #142.
+  - tsutmylink (06/12): XONG - PR #35 (`c992282`), Phase ⏰ cho lần nộp đầu, `docs/store/google-play.md` mới, gỡ `READ_EXTERNAL_STORAGE`
+    do camerax tự gộp. Chốt ngày gửi: log định danh khi app tải bản kê từ `tsumind.com` (sẽ phiếu hỏi phiên tsumind), ca HEAD tới địa chỉ người dùng nhập.
+  - tsuscan (06/12): đã nhận, làm cùng HD-0048 sau khi gộp PR #29.
 - **Ngày**:
