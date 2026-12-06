@@ -8,6 +8,31 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.48.0 - 06/12/2026
+
+MINOR (phiếu KN-0028 từ qulythuchi): **lệnh duyệt/gộp đứng riêng được máy thi hành + một dòng cho chủ dự án**.
+
+- `scripts/agent-hooks/quyen-guard.py` nhóm D: lệnh CHẠY `duyet-pr.py`/`duyet-moi-truong.py` bị ghép (`cd ... &&`, `| tail`, `; echo`)
+  ⇒ từ chối kèm đúng lệnh đứng riêng (luật `allow` khớp tiền tố cả lệnh). Không đổi quyền; tách đoạn tôn trọng dấu trích dẫn, bỏ qua thân
+  heredoc (commit message nhắc tên công cụ vẫn qua), `grep`/`diff` vẫn qua. Test 65/65.
+- `ap-mau-quyen.py --ghi` tự cài/cập nhật tệp hook (`*.py` trừ test + `kiem-tai-khoan-may.sh`) TRƯỚC khi đăng ký. Mọi đầu vào (mẫu
+  quyền, `kiem-quyen-claude.py`, tệp hook) lấy từ `main` của repo chính thức (hằng `NGUON`) tải mới vào repo trần tạm 700: git ở
+  `/usr/bin|/bin`, HOME tạm, không config toàn cục/hệ thống, bỏ `GIT_*` kế thừa, `GIT_NO_REPLACE_OBJECTS=1`, `transfer.fsckObjects`; in SHA
+  commit đã dùng; tải lỗi ⇒ TỪ CHỐI, không ghi gì. KHÔNG đọc cây làm việc, `.git`, ref, object rời hay `git replace` cục bộ (rà opus #312
+  lần 1 CHẶN cây làm việc, lần 2 CHẶN `git replace` qua mặt `git show origin/main` - BG-0006). mkstemp + thay nguyên tử, 755; in sha256 +
+  số dòng diff từng tệp. Xem trước và `--kiem` (không mạng) vẫn đọc repo cục bộ, CHỈ để nhắc; `--kiem` in đúng một dòng `!`: bản đã cài
+  (`/usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi`) nếu bản cài đã biết tải nguồn sạch, nếu chưa thì lệnh lần đầu
+  `/usr/bin/curl -q -fsSL --proto =https --tlsv1.2 https://raw.githubusercontent.com/.../ap-mau-quyen.py | /usr/bin/python3 -I - --ghi` (đo 06/12/2026: bản cài `duyet-pr.py` chậm 159
+  dòng mà không ai biết).
+- Lệnh cho chủ dự án dùng `/usr/bin/python3 -I` và `/usr/bin/curl -q --proto =https --tlsv1.2` (rà opus lần 3: `~/.local/bin` đứng đầu
+  PATH, user site `.pth` và `~/.curlrc` đều do agent ghi được); `phase-context.py` chỉ nhắc đúng hai lệnh hằng (test khoá). Rủi ro còn lại
+  (việc sau): agent ghi được `~/.bashrc`/`~/.profile` (alias/hàm trùng tên) - cần luật `deny` ghi tệp khởi động shell trong mẫu quyền.
+- `quyen-guard.py` nhóm D: lệnh gợi ý giữ nguyên `$(...)` (chỉ ngoài nháy đơn) và `~` (trước đó `GH_TOKEN=$(...) python3 duyet-pr.py ... | tail` mất gợi ý,
+  `shlex.join` bọc nháy `~/.claude/...` làm lệnh chạy lại hỏng). Test 68/68.
+- `phase-context.py` (SessionStart): máy lệch mẫu quyền/hook ⇒ dòng `[12.9]` kèm đúng một lệnh `!` cho chủ dự án (timeout 5 giây).
+- `AGENT_PROTOCOL.md` v2.32.0 mục 6.3.1 điểm 4c; README hook. Mẫu quyền đã đủ luật hẹp cho lệnh KN-0028 nêu (rà 06/12, không thêm).
+  Phiếu con HD-0040..0059 thêm mục sửa dòng "lệnh gộp bị chặn" do lệnh ghép.
+
 ## 13.47.0 - 06/12/2026
 
 MINOR (Phase BQ24, phiếu HD-0039): **đổi tên check bắt buộc bằng một lệnh**.

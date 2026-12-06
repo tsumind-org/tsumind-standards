@@ -2,32 +2,59 @@
 """ap-mau-quyen.py - CHỦ DỰ ÁN chạy để gộp mẫu quyền hẹp nhất vào cấu hình Claude Code của máy (SECURITY_BASELINE.md 12.9).
 
 Agent KHÔNG chạy công cụ này (hook `quyen-guard.py` chặn mọi lệnh chạm tệp cấu hình quyền). Chủ dự án gõ trong phiên:
-    ! python3 ~/projects/tsudev-standards/tsudev-standards/scripts/agent-hooks/ap-mau-quyen.py           # xem trước, không ghi
-    ! python3 ~/projects/tsudev-standards/tsudev-standards/scripts/agent-hooks/ap-mau-quyen.py --ghi     # sao lưu rồi ghi
+    ! /usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi    # bản đã cài (vùng hook bảo vệ): tải `main` sạch, sao lưu rồi ghi
+    ! /usr/bin/curl -q -fsSL --proto =https --tlsv1.2 https://raw.githubusercontent.com/tsumind-org/tsumind-standards/main/scripts/agent-hooks/ap-mau-quyen.py | /usr/bin/python3 -I - --ghi
+                                                        # LẦN ĐẦU (bản cài còn cũ, chưa có `tai_nguon_sach`) - không đọc gì cục bộ
+    (đường dẫn tuyệt đối + `-I` + `curl -q`: ~/.local/bin đứng đầu PATH, user site và ~/.curlrc đều do agent ghi được - rà opus lần 3)
+    python3 .../ap-mau-quyen.py           # xem trước, không ghi (đọc repo cục bộ - chỉ để XEM)
     python3 .../ap-mau-quyen.py --kiem    # CHỈ ĐỌC (agent/cổng chạy được): thoát 0 khi máy đã khớp mẫu và không quy tắc lỗi
-Uỷ quyền bằng lời KHÔNG mở được lớp quyền máy (HD-0002): agent đưa đúng một dòng `!` trên cho chủ dự án, không tự đề xuất từng dòng.
+Uỷ quyền bằng lời KHÔNG mở được lớp quyền máy (HD-0002): agent đưa đúng một dòng `!` (`--kiem` in sẵn) cho chủ dự án, không tự đề xuất
+từng dòng.
+NGUỒN (BG-0006, rà opus #312 lần 2): `--ghi` KHÔNG đọc bất kỳ đầu vào nào từ vùng agent ghi được (cây làm việc, `.git` cục bộ, ref, object
+rời, `git replace`, config). Mẫu quyền, `scripts/kiem-quyen-claude.py` và tệp hook đều lấy từ `main` của repo chính thức (hằng `NGUON`)
+tải mới vào repo trần tạm (700) với git ở /usr/bin|/bin, HOME tạm, không config toàn cục/hệ thống, bỏ mọi `GIT_*` kế thừa,
+`GIT_NO_REPLACE_OBJECTS=1`, `transfer.fsckObjects` (index-pack kiểm băm từng object); in SHA commit đã dùng; xoá repo tạm. Tải lỗi ⇒
+TỪ CHỐI, không ghi gì. Xem trước và `--kiem` (SessionStart, không mạng) đọc repo cục bộ (cây làm việc + `origin/main`) CHỈ để nhắc,
+không cài gì.
 
 Làm gì:
   1. Thêm mọi quy tắc `allow`/`ask`/`deny` của `templates/claude-permissions.json` còn thiếu (không trùng lặp).
   2. Gỡ quy tắc `allow` RỘNG đã được mẫu thay thế (danh sách BO bên dưới).
   3. Gỡ khỏi `allow` mọi quy tắc trùng y hệt một quy tắc `deny`/`ask` của mẫu (tránh mâu thuẫn).
+  0. (KN-0028) Cài/cập nhật tệp hook: `scripts/agent-hooks/*.py` (trừ test) + `scripts/kiem-tai-khoan-may.sh` của bản `main` tải sạch
+     (mục NGUỒN) -> ~/.claude/hooks/ khi thiếu hoặc khác byte; in sha256 + số dòng diff từng tệp; mkstemp rồi thay nguyên tử, 755.
+     `--kiem` báo bản cài cũ hơn `origin/main` cục bộ (chỉ nhắc).
   4. Đăng ký hook `quyen-guard.py` CHỈ KHI tệp đã cài ở ~/.claude/hooks/ (đăng ký trước khi cài ⇒ mọi lệnh lỗi - bẫy 03/12/2026).
   4b. Gộp `autoMode.allow` (bộ phân loại auto mode chỉ đọc khối này - XD-0006) và `attribution` của mẫu (HD-0017); dòng
       `autoMode.allow` thêm tay ngoài mẫu được GIỮ và chỉ báo (chủ dự án tự xoá nếu trùng ý với dòng của mẫu).
   5. Kiểm khuôn bằng `scripts/kiem-quyen-claude.py` (HD-0002): mẫu có quy tắc lỗi ⇒ TỪ CHỐI (thoát 2, không ghi); cấu hình máy sau gộp
      được dọn SAI-KHUON/TRUNG/CHET/QUA-RONG (allow trọn công cụ như `Bash(*)`); MO-HO (cùng quy tắc ở allow + ask) chỉ báo.
-Gốc bộ quy ước (LO-0016): thư mục chứa tệp này nếu là `<repo>/scripts/agent-hooks/`; nếu không (bản sao ở `~/.claude/hooks/`) thì các
-đường dẫn repo đã biết dưới `~/projects`; không thấy ⇒ báo một dòng có lệnh đúng, thoát 2. Không đọc biến môi trường để chọn mẫu.
+Gốc bộ quy ước cục bộ (LO-0016, chỉ cho xem trước/`--kiem`; `--ghi` không cần): thư mục chứa tệp này nếu là
+`<repo>/scripts/agent-hooks/`; nếu không (bản sao ở `~/.claude/hooks/`) thì các đường dẫn repo đã biết dưới `~/projects`; không thấy ⇒
+báo một dòng có lệnh đúng, thoát 2. Không đọc biến môi trường để chọn mẫu hay nguồn.
 Sao lưu: <tệp>.bak-<YYYYMMDD-HHMMSS> cạnh tệp gốc, quyền 600. Không đọc/in bí mật (tệp cấu hình quyền không chứa token).
 """
+import difflib
+import hashlib
 import importlib.util
 import json
 import os
 import shutil
+import subprocess
 import sys
+import tempfile
 import time
 
-LENH_DUNG = "python3 ~/projects/tsudev-standards/tsudev-standards/scripts/agent-hooks/ap-mau-quyen.py"
+NGUON = "https://github.com/tsumind-org/tsumind-standards"  # repo chính thức - hằng số, KHÔNG đọc từ remote/ref/biến môi trường
+# Lệnh cho chủ dự án (rà opus #312 lần 3): đường dẫn TUYỆT ĐỐI /usr/bin (agent ghi được ~/.local/bin - đứng đầu PATH), `python3 -I` (bỏ
+# user site `.pth`, PYTHON*), `curl -q` (bỏ ~/.curlrc agent ghi được) + chỉ https, TLS >= 1.2. `phase-context.py` chỉ nhận đúng 2 chuỗi này.
+LENH_CAI = "/usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi"
+LENH_LAN_DAU = ("/usr/bin/curl -q -fsSL --proto =https --tlsv1.2 "
+                "https://raw.githubusercontent.com/tsumind-org/tsumind-standards/main/scripts/agent-hooks/ap-mau-quyen.py"
+                " | /usr/bin/python3 -I - --ghi")
+DAU_HIEU_NGUON_SACH = b"def tai_nguon_sach("  # bản cài có dấu này ⇒ đã tự tải nguồn sạch, dùng được LENH_CAI
+MAU_REL = "templates/claude-permissions.json"
+KIEM_REL = "scripts/kiem-quyen-claude.py"
 GOC_DA_BIET = [  # đường đang dùng trước; đường sau đổi tên repo (TSUMIND_MIGRATION 0.6) xếp sau
     "~/projects/tsudev-standards/tsudev-standards",
     "~/projects/tsumind-standards/tsumind-standards",
@@ -52,7 +79,7 @@ def la_goc(g):
 def tim_goc():
     """LO-0016: bản sao ở ~/.claude/hooks/ không suy được gốc từ __file__ ⇒ dò các đường dẫn repo đã biết."""
     ung_vien = []
-    thu_muc = os.path.dirname(os.path.abspath(__file__))
+    thu_muc = os.path.dirname(os.path.abspath(globals().get("__file__") or "-"))  # `python3 -I -` (LENH_LAN_DAU) không có __file__
     if os.path.basename(thu_muc) == "agent-hooks" and os.path.basename(os.path.dirname(thu_muc)) == "scripts":
         ung_vien.append(os.path.dirname(os.path.dirname(thu_muc)))
     ung_vien += [os.path.expanduser(g) for g in GOC_DA_BIET]
@@ -60,7 +87,6 @@ def tim_goc():
 
 
 GOC = tim_goc() or ""
-MAU = os.path.join(GOC, "templates", "claude-permissions.json")
 # Dòng autoMode.allow mẫu cũ đã thay câu chữ - gỡ khi áp (như BO cho allow).
 BO_AUTOMODE = [
     "Owner standing authorization 04/12/2026 (ADR-0022): dismissing Dependabot, code-scanning and secret-scanning alerts with `gh api -X "
@@ -94,7 +120,136 @@ LOI_THOI = ["tsudev-org", "tsudev.com", "--user tsudev-tsudev", "/home/devtsuits
 def bo_automode(r):
     return r in BO_AUTOMODE or any(r.startswith(t) for t in BO_AUTOMODE_TIEN_TO)
 CAU_HINH = os.path.expanduser(os.environ.get("CLAUDE_SETTINGS", "~/.claude/settings.json"))
-HOOK = os.path.expanduser("~/.claude/hooks/quyen-guard.py")
+THU_MUC_HOOK = os.path.expanduser("~/.claude/hooks")
+HOOK = os.path.join(THU_MUC_HOOK, "quyen-guard.py")
+
+
+NHANH_HOOK = "origin/main"  # chỉ dùng cho xem trước/`--kiem` (NHẮC); `--ghi` không đọc ref cục bộ (BG-0006)
+
+
+class LoiNguon(Exception):
+    pass
+
+
+def git_tin_duoc():
+    """git ở thư mục hệ thống (root sở hữu) - không lấy theo PATH (agent đặt được tệp `git` giả vào ~/.local/bin)."""
+    for d in ("/usr/bin", "/bin"):
+        p = os.path.join(d, "git")
+        if os.path.isfile(p) and os.access(p, os.X_OK):
+            return p
+    return None
+
+
+def tep_can(ds_ten):
+    """Từ danh sách đường dẫn trong cây `main`: tệp hook cần cài (`scripts/agent-hooks/*.py` trừ test + `kiem-tai-khoan-may.sh`)."""
+    ten = [p for p in ds_ten if p.startswith("scripts/agent-hooks/") and p.endswith(".py")
+           and not os.path.basename(p).startswith("test-")]
+    return ten + ["scripts/kiem-tai-khoan-may.sh"]
+
+
+def tai_nguon_sach():
+    """`--ghi` (BG-0006): tải `main` của NGUON vào repo trần tạm với git + cấu hình sạch; trả (sha, {đường dẫn: bytes}) gồm mẫu quyền,
+    `kiem-quyen-claude.py` và tệp hook. Không đọc cây làm việc, `.git` cục bộ, ref, object rời, `git replace` hay config người dùng."""
+    git = git_tin_duoc()
+    if not git:
+        raise LoiNguon("không thấy git ở /usr/bin hoặc /bin")
+    tam = tempfile.mkdtemp(prefix="ap-mau-quyen-")  # 700
+    try:
+        env = {"PATH": "/usr/bin:/bin", "HOME": tam, "LANG": "C.UTF-8", "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1",
+               "GIT_NO_REPLACE_OBJECTS": "1", "GIT_TERMINAL_PROMPT": "0", "GIT_ATTR_NOSYSTEM": "1"}
+        for k in ("https_proxy", "HTTPS_PROXY", "no_proxy", "NO_PROXY"):  # proxy không sửa được nội dung: TLS + băm object
+            if os.environ.get(k):
+                env[k] = os.environ[k]
+        kho = os.path.join(tam, "r.git")
+
+        def g(*a):
+            r = subprocess.run([git, "--git-dir", kho, "-c", "transfer.fsckObjects=true", "-c", "core.hooksPath=/dev/null", *a],
+                               cwd=tam, env=env, capture_output=True, timeout=180, stdin=subprocess.DEVNULL)
+            if r.returncode:
+                raise LoiNguon("`git %s` lỗi: %s" % (a[0], r.stderr.decode("utf-8", "replace").strip()[-300:]))
+            return r.stdout
+
+        g("init", "-q", "--bare", kho)
+        g("fetch", "-q", "--no-tags", "--depth", "1", NGUON, "refs/heads/main")
+        sha = g("rev-parse", "--verify", "FETCH_HEAD^{commit}").decode().strip()
+        ds = g("ls-tree", "--name-only", sha, "--", "scripts/agent-hooks/").decode().splitlines()
+        tep = {}
+        for p in [MAU_REL, KIEM_REL] + tep_can(ds):
+            tep[p] = g("cat-file", "blob", "%s:%s" % (sha, p))
+        return sha, tep
+    finally:
+        shutil.rmtree(tam, ignore_errors=True)
+
+
+def git_goc(*a):
+    r = subprocess.run(["git", "-C", GOC, *a], capture_output=True, timeout=60)
+    return r.stdout if r.returncode == 0 else None
+
+
+def nguon_cuc_bo():
+    """Xem trước/`--kiem` (không mạng, CHỈ NHẮC - không cài gì): mẫu + công cụ kiểm từ cây làm việc, tệp hook từ `origin/main` cục bộ.
+    Tệp hook None khi không đọc được git."""
+    tep = {p: open(os.path.join(GOC, p), "rb").read() for p in (MAU_REL, KIEM_REL)}
+    ds = git_goc("ls-tree", "--name-only", NHANH_HOOK, "scripts/agent-hooks/")
+    if ds is None:
+        return tep, None
+    hook = {}
+    for p in tep_can(ds.decode().splitlines()):
+        nd = git_goc("show", "%s:%s" % (NHANH_HOOK, p))
+        if nd is not None:
+            hook[p] = nd
+    return tep, hook
+
+
+def hook_lech(hook):
+    """Bản cài thiếu hoặc khác byte so với nguồn (13.46.0: bản cài cũ 159 dòng mà không ai biết)."""
+    lech = []
+    for p, nd in hook.items():
+        d = os.path.join(THU_MUC_HOOK, os.path.basename(p))
+        try:
+            khac = nd != open(d, "rb").read()
+        except OSError:
+            khac = True
+        if khac:
+            lech.append((os.path.basename(p), nd, d))
+    return lech
+
+
+def lenh_cho_chu():
+    """Dòng `!` đưa chủ dự án: bản cài (vùng hook bảo vệ, agent không ghi được) đã biết tải nguồn sạch ⇒ chạy bản cài; chưa ⇒ lệnh lần
+    đầu tải thẳng từ GitHub (không đọc gì cục bộ)."""
+    try:
+        moi = DAU_HIEU_NGUON_SACH in open(os.path.join(THU_MUC_HOOK, "ap-mau-quyen.py"), "rb").read()
+    except OSError:
+        moi = False
+    return LENH_CAI if moi else LENH_LAN_DAU
+
+
+def mo_ta_hook(ten, nd, d, nhan):
+    cu = open(d, "rb").read() if os.path.isfile(d) else b""
+    so_dong = len(list(difflib.unified_diff(cu.decode("utf-8", "replace").splitlines(), nd.decode("utf-8", "replace").splitlines(),
+                                            lineterm="", n=0)))
+    return "+ tệp-hook %s (%s, %s sha256 %s, ~%d dòng diff)" % (
+        ten, "khác" if cu else "chưa cài", nhan, hashlib.sha256(nd).hexdigest()[:12], so_dong)
+
+
+def cai_hook(lech):
+    """Cài TRƯỚC khi đăng ký hook (README). Thư mục đích phải tin được; tệp tạm mkstemp (O_EXCL, không theo symlink) rồi thay
+    nguyên tử, quyền 755; lỗi giữa chừng thì xoá tệp tạm."""
+    os.makedirs(THU_MUC_HOOK, mode=0o700, exist_ok=True)
+    if os.path.islink(THU_MUC_HOOK) or not tin_duoc(THU_MUC_HOOK):
+        raise OSError("%s là symlink hoặc người khác ghi được - không cài" % THU_MUC_HOOK)
+    for ten, nd, d in lech:
+        fd, tam = tempfile.mkstemp(dir=THU_MUC_HOOK, prefix=".%s." % ten)
+        try:
+            with os.fdopen(fd, "wb") as f:
+                f.write(nd)
+            os.chmod(tam, 0o755)
+            os.replace(tam, d)
+        except BaseException:
+            if os.path.exists(tam):
+                os.unlink(tam)
+            raise
 BO = [
     "Bash(gh pr merge:*)",
     "Bash(GH_TOKEN=$(gh auth token --user nguyentrangtinhsu) gh pr review:*)",
@@ -105,13 +260,19 @@ BO = [
 ]
 
 
-def nap_kiem():
-    """Nạp scripts/kiem-quyen-claude.py (tên có gạch ngang) làm module."""
-    p = os.path.join(GOC, "scripts", "kiem-quyen-claude.py")
-    spec = importlib.util.spec_from_file_location("kiem_quyen_claude", p)
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    return m
+def nap_kiem(nd):
+    """Nạp nội dung `scripts/kiem-quyen-claude.py` của NGUỒN đã chọn làm module (qua tệp trong thư mục tạm 700, xoá ngay)."""
+    tam = tempfile.mkdtemp(prefix="ap-mau-quyen-kiem-")
+    try:
+        p = os.path.join(tam, "kiem_quyen_claude.py")
+        with open(p, "wb") as f:
+            f.write(nd)
+        spec = importlib.util.spec_from_file_location("kiem_quyen_claude", p)
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+    finally:
+        shutil.rmtree(tam, ignore_errors=True)
 
 
 def main():
@@ -120,22 +281,39 @@ def main():
     if ghi and kiem:
         print("--ghi và --kiem loại trừ nhau")
         return 4
-    if not GOC:
-        print("LỖI: không tìm thấy bộ quy ước (templates/claude-permissions.json). Chạy bản trong repo, không chạy bản sao ở "
-              "~/.claude/hooks/:\n  ! %s --ghi" % LENH_DUNG)
-        return 2
-    kq = nap_kiem()
-    mau_day = json.load(open(MAU, encoding="utf-8"))
+    if ghi:
+        try:
+            sha, tep = tai_nguon_sach()
+        except (LoiNguon, OSError, subprocess.SubprocessError) as e:
+            print("TỪ CHỐI: không tải được bản `main` sạch từ %s (%s) - không ghi gì. Kiểm mạng rồi chạy lại." % (NGUON, e))
+            return 2
+        hook = {p: nd for p, nd in tep.items() if p not in (MAU_REL, KIEM_REL)}
+        nhan = "main@" + sha[:12]
+        print("Nguồn: %s main @ %s (tải mới vào repo trần tạm, cấu hình git sạch)" % (NGUON, sha))
+    else:
+        if not GOC:
+            print("LỖI: không tìm thấy repo bộ quy ước cục bộ để xem trước/kiểm. Áp thẳng từ GitHub (không cần repo):\n  ! %s"
+                  % lenh_cho_chu())
+            return 2
+        tep, hook = nguon_cuc_bo()
+        nhan = NHANH_HOOK
+    kq = nap_kiem(tep[KIEM_REL])
+    mau_day = json.loads(tep[MAU_REL].decode("utf-8"))
     mau = mau_day["permissions"]
     loi_mau = kq.kiem_perm(mau)
     if loi_mau:
-        print("TỪ CHỐI: mẫu %s có quy tắc lỗi - sửa mẫu trước:" % MAU)
+        print("TỪ CHỐI: mẫu %s (%s) có quy tắc lỗi - sửa mẫu trước:" % (MAU_REL, nhan))
         for ma, k, r in loi_mau:
             print("  %-9s [%s] %s" % (ma, k, r))
         return 2
     d = json.load(open(CAU_HINH, encoding="utf-8")) if os.path.exists(CAU_HINH) else {}
     perm = d.setdefault("permissions", {})
     doi = []
+    lech_hook = None if hook is None else hook_lech(hook)
+    if lech_hook is None:
+        doi.append("! tệp-hook: không đọc được %s trong %s (cần git + `git fetch`) - không so được bản cài" % (NHANH_HOOK, GOC))
+    else:
+        doi += [mo_ta_hook(*x, nhan) for x in lech_hook]
     allow = perm.get("allow", [])
     cam = set(mau.get("deny", [])) | set(mau.get("ask", []))
     moi_allow = [r for r in allow if r not in BO and r not in cam]
@@ -159,6 +337,8 @@ def main():
         print("TỪ CHỐI: %s trong %s sai kiểu - sửa tay (autoMode/attribution là object, autoMode.<khoá> là mảng) rồi chạy lại"
               % (", ".join(sai_kieu), CAU_HINH))
         return 2
+    if ghi and lech_hook:
+        cai_hook(lech_hook)  # nội dung từ tai_nguon_sach() - không bao giờ từ repo cục bộ  # sau mọi bước có thể TỪ CHỐI, trước bước đăng ký quyen-guard.py bên dưới
     for k, ds_mau in (mau_day.get("autoMode") or {}).items():
         am = d.setdefault("autoMode", {})
         ds = []
@@ -209,7 +389,7 @@ def main():
     if kiem:
         if can_doi:
             print("\nLỆCH MẪU: %d thay đổi chờ áp. Chủ dự án chạy (một dòng):" % len(can_doi))
-            print("  ! python3 %s --ghi" % os.path.join(GOC, "scripts", "agent-hooks", "ap-mau-quyen.py"))
+            print("  ! %s" % lenh_cho_chu())
             return 1
         return 0
     if not ghi:

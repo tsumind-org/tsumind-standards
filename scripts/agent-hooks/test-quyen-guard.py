@@ -75,7 +75,35 @@ CA = [
     (B("gh repo fork o/r --org tsudev-tsudev"), "deny"),
     (B("gh repo create tsumind-org/tsu-moi --private"), "allow"),
     (B("git status && ls"), "allow"),
+    # D. công cụ duyệt/gộp phải đứng riêng (KN-0028)
+    (B("python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --gop"), "allow"),
+    (B("python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --thu 2>&1"), "allow"),
+    (B("cd ~/projects/x && python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --gop"), "deny"),
+    (B("python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --gop 2>&1 | tail -3"), "deny"),
+    (B("python3 ~/.claude/hooks/duyet-moi-truong.py --repo o/r --run 9; echo xong"), "deny"),
+    (B("grep -n duyet-pr.py README.md | head"), "allow"),
+    (B("diff scripts/agent-hooks/duyet-pr.py ~/.claude/hooks/duyet-pr.py | wc -l"), "allow"),
+    (B('git commit -m "docs: sửa; duyet-pr.py nay chạy đứng riêng"'), "allow"),
+    (B("git commit -F - <<'EOF'\nfix: x\n\npython3 duyet-pr.py --repo o/r --pr 1 --gop; echo\nEOF"), "allow"),
+    (B('python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --da-ra "rà xong; ổn | sạch" --gop'), "allow"),
+    (B("python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --gop &>/dev/null & echo x"), "deny"),
+    (B("GH_TOKEN=$(gh auth token --user tsumind-tsudev) python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --gop | tail -3"), "deny"),
+    (B("GH_TOKEN=$(gh auth token --user tsumind-tsudev) python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --gop"), "allow"),
 ]
+
+
+def goi_y(c):
+    r = subprocess.run([sys.executable, HOOK], input=json.dumps({"tool_name": "Bash", "tool_input": {"command": c}, "cwd": REPO}),
+                       capture_output=True, text=True)
+    return json.loads(r.stdout or "{}").get("hookSpecificOutput", {}).get("permissionDecisionReason", "")
+
+
+# Lệnh gợi ý chạy được nguyên văn: giữ `$(...)` và `~` không bọc nháy (BG-0006).
+DUNG = "GH_TOKEN=$(gh auth token --user tsumind-tsudev) python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --da-ra 'rà xong' --gop"
+CA.append(("deny" if goi_y("cd /x && " + DUNG + " 2>&1 | tail -3").endswith("\n  " + DUNG) else "allow", "deny"))
+# `$(...)` trong nháy đơn là chữ - gợi ý phải giữ nháy, không biến thành thay lệnh.
+CA.append(("deny" if goi_y("cd /x && python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --da-ra 'xem $(id)' --gop").endswith(
+    "\n  python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --da-ra 'xem $(id)' --gop") else "allow", "deny"))
 dat = sum(1 for thuc, mong in CA if thuc == mong)
 for i, (thuc, mong) in enumerate(CA):
     if thuc != mong:
