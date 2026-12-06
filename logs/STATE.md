@@ -6,6 +6,9 @@
 > **06/12/2026 (KN-0029 XONG, `13.49.0`, nhánh `feat/kn-0029-naming-max`)**: `check-naming.sh` `NAMING_MAX` + thống kê theo tệp, NAMING_CONVENTION
 > v1.8.0 mục 13 miễn trừ hẹp nhất, mẫu TM7 B2. Test 21/21, cổng kiểm đạt. **Bước tiếp**: gộp PR + thẻ `v13.49.0`, nhắn qulythuchi; rồi DP-0008
 > (hạn trước 25/12; tệp phiếu chưa commit trong `logs/handover/`), luật `deny` ghi `~/.bashrc`..., rồi hàng đợi cũ.
+> 👤 [OWNER] XD-0018 (tsuscan): (1) đánh dấu False positive sự cố GitGuardian 42747097 (chặn tsuscan #29); (2) quyết có tạo token GitGuardian
+> `incidents:write` tầng 1 (hạn <= 90 ngày, `tsu-kv dat-khoa`) để agent tự đóng báo nhầm không. Hàng đợi thêm: XD-0018 mục 3 (duyet-pr.py
+> ghi chạy lại check; TESTING_QUALITY giá trị giả trong test).
 
 > **06/12/2026 (Phase BQ24 XONG phần agent, `13.47.0`, nhánh `feat/bq24-doi-ten-check`)**: #308 (`v13.46.0`) + #309 (`v13.46.1`, LO-0018)
 > đã gộp, thẻ + Release đủ. `ruleset-mau.py --doi-check CU=MOI` + sửa câu báo ca phải sửa tay. Phiếu HD-0039 + 20 phiếu con HD-0040..0059
