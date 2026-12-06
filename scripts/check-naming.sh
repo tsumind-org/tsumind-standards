@@ -13,7 +13,7 @@
 #   NAMING_OLD='Filee|LocalSend' ...          quét thêm tên cũ của sản phẩm (mục 21.3), không phân biệt hoa/thường. Chỉ phần quét
 #                                             này bỏ qua LICENSE*, NOTICE*, THIRD-PARTY-NOTICES* và dòng có chữ Copyright
 #   NAMING_MAX=0 ...                          in HẾT danh sách vi phạm (mặc định in 50 dòng đầu; vượt thì in kèm thống kê
-#                                             số dòng theo tệp, phiếu KN-0029). Phải là số nguyên >= 0.
+#                                             số dòng theo tệp, phiếu KN-0029). Phải là số nguyên 0-999999999.
 #
 # allowlist-legacy.txt (gốc repo): mỗi dòng một biểu thức đầu dòng khớp với "<tệp>:<số dòng>:", ví dụ
 #   ^logs/            lịch sử bàn giao giữ nguyên văn
@@ -29,8 +29,8 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 max=${NAMING_MAX:-50}
-if [[ ! "$max" =~ ^[0-9]+$ ]]; then
-  echo "check-naming: NAMING_MAX phải là số nguyên >= 0 (nhận '$max')." >&2
+if [[ ! "$max" =~ ^[0-9]{1,9}$ ]]; then # tối đa 9 chữ số: số lớn hơn tràn số học bash
+  echo "check-naming: NAMING_MAX phải là số nguyên 0-999999999 (nhận '$max')." >&2
   exit 2
 fi
 max=$((10#$max))

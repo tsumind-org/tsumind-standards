@@ -466,7 +466,8 @@ gốc repo, mỗi dòng một mẫu đầu dòng khớp `<tệp>:<số dòng>:`:
   `^[^:]*:[0-9]*:.*tsudev_pro` cho SKU cửa hàng): nó che luôn vi phạm thật trên CÙNG dòng (dòng có cả `tsudev_pro` và `<app>.tsudev.com`
   vẫn qua). Định danh vĩnh viễn trong mã ⇒ `TMNC-EXCEPTION` tại từng dòng (chú thích cuối dòng; với `dart format`/trình định dạng hay
   dời chú thích thì đặt ngay trên phần tử danh sách, không đặt sau `});`).
-- Ô bảng Markdown có ký tự `|` nguyên văn: trong mẫu viết `.` thay `|` (BRE coi `|` là chữ thường nên cổng cảnh báo nhầm kiểu ERE).
+- Ô bảng Markdown có ký tự `|` nguyên văn: trong mẫu viết `.` thay `|` (BRE coi `|` là chữ thường nên cổng cảnh báo nhầm kiểu ERE; `.` khớp mọi ký tự - chấp nhận được vì mẫu
+  đã neo `<tệp>:<số dòng>:` ở đầu).
 - Cổng mặc định in 50 dòng vi phạm đầu, vượt thì in thêm số dòng theo tệp; `NAMING_MAX=0` in hết để dọn một lượt.
 
 ---
@@ -707,6 +708,7 @@ phép, dòng bản quyền của chính chủ dự án (`tsudev` → `TsuMIND`).
 | Phiên bản | Ngày | Nội dung |
 |---|---|---|
 | 1.8.0 | 2026-12-06 | Mục 13: miễn trừ hẹp nhất (dòng > tệp > mẫu nội dung), cấm mẫu allowlist theo định danh vĩnh viễn; `NAMING_MAX` (phiếu KN-0029). |
+| 1.7.0 | 2026-12-04 | Mục 3.3, 11.6: tên/tagline tiếng Anh thành tuỳ chọn (ADR-0021). |
 | 1.6.0 | 2026-12-04 | Mục 21.3: gặp tên cũ của sản phẩm, kể cả tên dự án gốc, thì đổi sang tên hệ TsuMIND; giữ bản quyền tác giả gốc (phiếu HD-0009). |
 | 1.5.0 | 2026-12-04 | Mục 21: ưu tiên tên TsuMIND và tên miền `tsumind.com` cho mọi dự án (phiếu HD-0006). |
 | 1.3.0 | 2026-12-03 | Mục 19 "Không gian định danh" (ADR-0017): mã phiếu cấp phát toàn hệ, Phase, ADR, nhánh, tag, bí mật, AKB; bảo mật tên. |
