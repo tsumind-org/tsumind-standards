@@ -40,6 +40,8 @@
   qua `duyet-pr.py` (rà độc lập opus, tự chạy lại cổng) (05/12/2026, `v13.43.0`; mục 2.2 thay bởi ADR-0024)
 - [ADR-0024](adr/0024-toan-quyen-agent-giu-4-rao-chan.md) - **toàn quyền agent, giữ 4 rào chắn**: tự duyệt + gộp MỌI PR của máy kể cả
   giấy phép/bản quyền/cổng (làn C), Dependabot kể cả MAJOR; giữ bí mật, khoá ký, không vượt ruleset + CI xanh, cảnh báo sửa rồi mới đóng (05/12/2026, `v13.46.0`)
+- [ADR-0025](adr/0025-thu-nho-vhdx-tai-cho-khi-co-ban-xuat-ngoai-may.md) - **thu nhỏ VHDX tại chỗ** khi ổ C không đủ chỗ cho D2.3, nếu có
+  bản xuất đầy đủ ở máy khác đã đối chiếu SHA-256 + `restic check --read-data` và người dùng gõ lại tên ổ (06/12/2026, `v13.51.0`)
 - Các ADR khác: [`adr/`](adr/) (0001-0007, 0013-0017).
 
 ## Đọc theo vai trò

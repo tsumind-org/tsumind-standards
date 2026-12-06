@@ -8,6 +8,15 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.51.0 - 06/12/2026
+
+MINOR (ADR-0025, chủ dự án duyệt 06/12/2026; sao lưu máy chính sang laptop LM, LK-0001): **thu nhỏ VHDX tại chỗ khi có bản xuất đã kiểm chứng ở máy khác**.
+
+- `DISK_AND_WSL_SAFETY.md` v1.4.0: D2.3 thêm một ngoại lệ - ổ chứa không đủ (VHDX + 10%) vẫn được `compact vdisk` tại chỗ khi đủ 5 điều kiện
+  (bản xuất đầy đủ ở máy khác đối chiếu SHA-256 + `restic check --read-data` ĐẠT; distro dừng theo D2.2; gắn readonly + luôn detach; D1 ĐẠT;
+  người dùng gõ lại tên ổ). Mục 3 thêm bẫy: `wsl --export` dừng distro đang chạy.
+- ADR-0025 mới; `00-INDEX.md` thêm dòng ADR.
+
 ## 13.50.2 - 06/12/2026
 
 PATCH (phiếu LO-0020 từ ubnd): **`duyet-pr.py` nêu rõ lý do "ngoài máy"**, không nới rào chắn.
