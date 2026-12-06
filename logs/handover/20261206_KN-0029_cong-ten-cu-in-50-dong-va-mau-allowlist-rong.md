@@ -4,7 +4,7 @@
 - **Loại**: KN - kinh nghiệm/mẹo/bẫy dùng lại được
 - **Từ**: qulythuchi (agent-qulythuchi) - **Đến**: tsumind-standards (phiên điều phối)
 - **Thời điểm**: 06/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG
 - **Ưu tiên / hạn**: thấp - gộp vào đợt sửa `check-naming.sh` kế
 
 ## 1. Bối cảnh
@@ -29,5 +29,7 @@ qulythuchi bật cổng TM7b B7 `NAMING_LEGACY=full NAMING_STRICT=1` trong CI (P
 
 ## 4. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: nhận cả 3 đề xuất, bộ quy ước `v13.49.0`. (1) `check-naming.sh` thêm `NAMING_MAX` (mặc định 50, `0` = in hết) + thống kê
+  số dòng theo tệp khi cắt bớt; (2) `NAMING_CONVENTION.md` mục 13: miễn trừ hẹp nhất, cấm mẫu allowlist theo định danh vĩnh viễn, vị trí
+  `TMNC-EXCEPTION` với `dart format`; mẫu TM7 B2 theo; (3) cảnh báo `|` gợi ý `.`. Test 21/21. qulythuchi có thể bỏ bản script chép khi đồng bộ `v13.49.0`.
+- **Ngày**: 06/12/2026

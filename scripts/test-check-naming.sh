@@ -58,4 +58,13 @@ NAMING_OLD='(' expect ten-cu-sai-mau       "$d"            2 'sai cú pháp'
 printf '%s\n' "$bad" > "$d/LICENSE"
 NAMING_OLD='tencu' expect ten-cu-khong-noi "$d"            1 '^LICENSE:1:'
 
+# NAMING_MAX (phiếu KN-0029): cắt bớt thì in số dòng còn lại + thống kê theo tệp; 0 = in hết; giá trị sai => thoát 2.
+d="$(mk gioi-han '')"
+NAMING_MAX=1 expect max-cat-bot   "$d"                       1 'còn 1 dòng không in'
+NAMING_MAX=1 expect max-thong-ke  "$d"                       1 '^ +1 test/b.txt$'
+NAMING_MAX=0 expect max-in-het    "$d"                       1 '^test/b.txt:1:'
+expect max-mac-dinh               "$d"                       1 '^test/b.txt:1:'
+NAMING_MAX=abc expect max-sai     "$d"                       2 'NAMING_MAX phải là số'
+expect kieu-ong-bang  "$(mk kieu-ong-bang '^lib/a.txt:1:|')"  1 'ô bảng Markdown'
+
 [[ $n_fail -eq 0 ]] && echo "check-naming: mọi ca đạt." || { echo "check-naming: $n_fail ca trượt." >&2; exit 1; }
