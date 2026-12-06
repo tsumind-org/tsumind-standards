@@ -17,6 +17,7 @@ MINOR (phiếu KN-0029 từ qulythuchi): **cổng tên cũ cho xem đủ danh s�
 - Cảnh báo mẫu BRE có `|` nguyên văn gợi ý viết `.` cho ô bảng Markdown. Test `scripts/test-check-naming.sh` 21/21.
 - `NAMING_CONVENTION.md` v1.8.0 mục 13: miễn trừ theo dòng > tệp > mẫu nội dung; `MUST NOT` dùng mẫu allowlist theo định danh vĩnh viễn
   (che vi phạm thật cùng dòng); vị trí `TMNC-EXCEPTION` khi trình định dạng dời chú thích. Mẫu `docs/templates/TM7_PHIEU_REPO.md` B2 theo.
+- Kèm: `scripts/test-ci-cho.sh` - `gh` giả ghi tệp run trễ nguyên tử (`cp` tạm rồi `mv`); ca "run trễ đỏ" chập chờn trên runner CI.
 
 ## 13.48.1 - 06/12/2026
 

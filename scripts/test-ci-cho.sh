@@ -22,7 +22,8 @@ case "$1 $2" in
     # Mô phỏng lần chạy thật 03/12: run dispatch có ngay ($FX/sau-kich.json); run trễ của sự kiện PR tới sau ($FX/tre.json, TRE_GIA giây).
     ref="${!#}"; s="sha${ref#nhanh}"
     [[ -f "$FX/sau-kich.json" ]] && cp "$FX/sau-kich.json" "$FX/$s.json"
-    [[ -f "$FX/tre.json" ]] && ( sleep "${TRE_GIA:-1}"; cp "$FX/tre.json" "$FX/$s.json" ) >/dev/null 2>&1 &
+    # Ghi nguyên tử (cp ra tệp tạm rồi mv): cp thẳng làm script đọc trúng JSON dở trên runner chậm ⇒ ca chập chờn (CI #314).
+    [[ -f "$FX/tre.json" ]] && ( sleep "${TRE_GIA:-1}"; cp "$FX/tre.json" "$FX/$s.json.tmp" && mv -f "$FX/$s.json.tmp" "$FX/$s.json" ) >/dev/null 2>&1 &
     exit 0 ;;
   "run view") echo "2026-12-03T00:00:00.0Z   TRƯỢT test_gia hỏng"; exit 0 ;;
 esac
