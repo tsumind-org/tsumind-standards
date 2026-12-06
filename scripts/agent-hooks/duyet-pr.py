@@ -369,13 +369,15 @@ def duyet(repo: str, pr: int, da_ra: str, thu: bool, ra_doc_lap: str = "", gop: 
     ma, _ = chay(["bash", KIEM])
     if ma != 0:
         raise TruotRaoChan("kiem-tai-khoan-may.sh không OK (tài khoản active sai / danh sách lệch)")
-    ma, _ = chay(["bash", KIEM, "--pr", str(pr), "--repo", repo])
+    ma, out_pr = chay(["bash", KIEM, "--pr", str(pr), "--repo", repo])
     dependabot = ma == 3
     if ma == 2:
         raise TruotRaoChan("kiem-tai-khoan-may.sh --pr không đọc được PR (fail-closed) - chạy lại sau", 2)
     if ma not in (0, 3):
+        # LO-0020: chuyển tiếp lý do chi tiết (sha, tác giả, email không gắn tài khoản) - không thay bằng một câu chung.
+        chi_tiet = [d.strip() for d in (out_pr or "").splitlines() if d.startswith(("NGOÀI MÁY:", "GỢI Ý:"))]
         raise TruotRaoChan("PR của tài khoản ngoài máy (kiem-tai-khoan-may.sh --pr thoát khác 0) - KHÔNG Approve, BÁO NGAY chủ dự án "
-                           "(AGENT_PROTOCOL 6.3.1 điểm 5)", 4)
+                           "(AGENT_PROTOCOL 6.3.1 điểm 5)" + "".join(f"\n  - {d}" for d in chi_tiet), 4)
     cs_bot = kiem_dependabot(repo, pr) if dependabot else []
     p = gh_json(f"repos/{repo}/pulls/{pr}")
     if dependabot:
@@ -492,7 +494,7 @@ def main(argv: list[str] | None = None) -> int:
     except TruotRaoChan as e:
         nhan = {1: "TRƯỢT", 2: "LỖI", 3: "CHỦ-DỰ-ÁN", 4: "NGOÀI-MÁY"}.get(e.ma, "TRƯỢT")
         print(f"{nhan}: {e}", file=sys.stderr)
-        ghi_nhat_ky(a.repo, a.pr, "-", nhan, str(e))
+        ghi_nhat_ky(a.repo, a.pr, "-", nhan, str(e).replace("\n", " | "))
         return e.ma
     ghi_nhat_ky(a.repo, a.pr, sha, "THU-DAT" if a.thu else "APPROVE", noi_dung)
     print(("ĐẠT (thử, chưa Approve): " if a.thu else "ĐÃ APPROVE: ") + f"{a.repo}#{a.pr} @ {sha[:12]}")

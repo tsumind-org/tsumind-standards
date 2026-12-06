@@ -8,6 +8,16 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.50.2 - 06/12/2026
+
+PATCH (phiếu LO-0020 từ ubnd): **`duyet-pr.py` nêu rõ lý do "ngoài máy"**, không nới rào chắn.
+
+- `duyet-pr.py`: thoát 4 chuyển tiếp các dòng `NGOÀI MÁY:`/`GỢI Ý:` của `kiem-tai-khoan-may.sh --pr` vào thông điệp lỗi và nhật ký
+  `duyet-pr.log` (trước đây bỏ stdout, chỉ nói "tài khoản ngoài máy").
+- `kiem-tai-khoan-may.sh --pr`: commit có email không gắn tài khoản GitHub ⇒ in thêm `GỢI Ý:` đặt `user.email` noreply của tài khoản agent.
+- `AGENT_PROTOCOL.md` v2.32.1 mục 6.3.1 điểm 2: bẫy `user.email` cục bộ. Test `test-duyet-pr.py` 92/92, `test-kiem-tai-khoan-may.sh` đạt.
+- Máy đã cài hook cần cài lại `duyet-pr.py` + `kiem-tai-khoan-may.sh` (`scripts/agent-hooks/README.md`).
+
 ## 13.50.1 - 06/12/2026
 
 PATCH (bài học qulythuchi khi làm KN-0029): **miễn trừ tên cũ khi trình định dạng dời chú thích**.

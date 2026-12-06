@@ -300,6 +300,38 @@ CAC_CA = [
     ca("check đỏ + gộp ⇒ không gộp", 1, gop=True, runs=[{"name": "build", "status": "completed", "conclusion": "failure"}]),
 ]
 
+
+
+def ca_ly_do_ngoai_may():
+    """LO-0020: thoát 4 phải nêu dòng NGOÀI MÁY/GỢI Ý của kiem-tai-khoan-may.sh --pr (stderr + nhật ký)."""
+    import contextlib, io, tempfile
+    out_kiem = ("NGOÀI MÁY: commit abc123 tác giả '(email không gắn tài khoản GitHub)' (ngoai) committer "
+                "'(email không gắn tài khoản GitHub)' (ngoai)\nGỢI Ý: email commit không gắn tài khoản GitHub - ...\n"
+                "kiem-tai-khoan-may: PR #7 là PR NGOÀI MÁY - KHÔNG Approve\n")
+
+    def gia(cmd, token_user=None, nhap=None):
+        if cmd[:2] == ["bash", m.KIEM]:
+            return (1, out_kiem) if "--pr" in cmd else (0, "")
+        raise AssertionError(f"lệnh lạ {cmd}")
+
+    goc, goc_nk = m.chay, m.NHAT_KY
+    with tempfile.TemporaryDirectory() as d:
+        m.chay, m.NHAT_KY = gia, os.path.join(d, "duyet-pr.log")
+        err = io.StringIO()
+        try:
+            with contextlib.redirect_stderr(err):
+                rc = m.main(["--repo", "tsumind-org/x", "--pr", "7", "--da-ra", RA])
+            nk = open(m.NHAT_KY, encoding="utf-8").read()
+        finally:
+            m.chay, m.NHAT_KY = goc, goc_nk
+    e = err.getvalue()
+    ok = (rc == 4 and "commit abc123" in e and "email không gắn tài khoản GitHub" in e and "GỢI Ý:" in e
+          and "commit abc123" in nk and nk.count("\n") == 1)
+    return "PR ngoài máy ⇒ thông điệp + nhật ký nêu sha, email không gắn tài khoản, gợi ý (LO-0020)", ok, rc, 4
+
+
+CAC_CA.append(ca_ly_do_ngoai_may())
+
 dat = sum(1 for c in CAC_CA if c[1])
 for ten, ok, rc, mong in CAC_CA:
     print(("  ok   " if ok else "  HỎNG ") + ten + ("" if ok else f" (mong {mong}, được {rc})"))
