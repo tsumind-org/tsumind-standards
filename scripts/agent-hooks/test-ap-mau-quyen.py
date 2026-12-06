@@ -67,7 +67,7 @@ with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as nd:
     json.dump(goc, open(p, "w"))
     r = chay(p, "--kiem")
     ca("--kiem lệch mẫu ⇒ thoát 1, in đúng một dòng `  ! ` lệnh LẦN ĐẦU (chưa có bản cài mới)",
-       r.returncode == 1 and r.stdout.count("\n  ! ") == 1 and "| python3 -I - --ghi" in r.stdout)
+       r.returncode == 1 and r.stdout.count("\n  ! ") == 1 and "| /usr/bin/python3 -I - --ghi" in r.stdout)
     ca("--kiem không ghi", json.load(open(p)) == goc)
     r = chay(p)
     ca("xem trước thoát 0, không ghi", r.returncode == 0 and json.load(open(p)) == goc)
@@ -107,7 +107,7 @@ with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as nd:
     r = chay(p, "--kiem")
     ca("bản cài khác repo ⇒ --kiem thoát 1, báo tệp-hook, gợi ý chạy BẢN CÀI (đã có tai_nguon_sach)",
        r.returncode == 1 and "tệp-hook quyen-guard.py" in r.stdout and "sha256" in r.stdout and "dòng diff" in r.stdout
-       and "\n  ! python3 ~/.claude/hooks/ap-mau-quyen.py --ghi" in r.stdout)
+       and "\n  ! /usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi" in r.stdout)
     sau = json.load(open(p))
     chay(p, "--ghi", nguon=URL)
     ca("--ghi cài lại đúng nội dung nguồn", open(qg, "rb").read() == open(os.path.join(nd, "scripts/agent-hooks/quyen-guard.py"), "rb").read())
@@ -187,7 +187,7 @@ with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as nd:  #
     env = dict(os.environ, CLAUDE_SETTINGS=p, HOME=d)
     r = subprocess.run([sys.executable, "-I", ban_sao], capture_output=True, text=True, env=env)
     ca("bản sao không thấy repo, xem trước ⇒ thoát 2, không traceback, có lệnh bản cài",
-       r.returncode == 2 and "Traceback" not in r.stderr and "! python3 ~/.claude/hooks/ap-mau-quyen.py --ghi" in r.stdout)
+       r.returncode == 2 and "Traceback" not in r.stderr and "! /usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi" in r.stdout)
     r = subprocess.run([sys.executable, "-I", "-c", NAP, ban_sao, URL, "--ghi"], capture_output=True, text=True, env=env)
     ca("bản sao KHÔNG cần repo cục bộ để --ghi (tải nguồn sạch)", r.returncode == 0 and os.path.isfile(os.path.join(hooks, "quyen-guard.py")))
     os.makedirs(os.path.join(d, "projects", "tsudev-standards"))
@@ -201,6 +201,29 @@ with tempfile.TemporaryDirectory() as d:  # LENH_LAN_DAU: `python3 -I -` đọc 
     env = dict(os.environ, CLAUDE_SETTINGS=p, HOME=d)
     r = subprocess.run([sys.executable, "-I", "-", "--kiem"], input=open(TOOL).read(), capture_output=True, text=True, env=env, cwd=d)
     ca("chạy qua stdin (`python3 -I -`) không traceback", "Traceback" not in r.stderr and r.returncode in (0, 1, 2))
+
+def nap(ten):
+    import importlib.util
+    s = importlib.util.spec_from_file_location(ten.replace("-", "_"), os.path.join(os.path.dirname(TOOL), ten + ".py"))
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    return m
+
+
+# Rà opus lần 3: lệnh cho chủ dự án dùng đường dẫn tuyệt đối + `-I` + `curl -q`; phase-context chỉ nhận đúng hai chuỗi này.
+ap, pc = nap("ap-mau-quyen"), nap("phase-context")
+ca("LENH_CAI/LENH_LAN_DAU khoá đúng chuỗi (đường dẫn /usr/bin, -I, curl -q, chỉ https)",
+   ap.LENH_CAI == "/usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi"
+   and ap.LENH_LAN_DAU.startswith("/usr/bin/curl -q -fsSL --proto =https --tlsv1.2 https://raw.githubusercontent.com/")
+   and ap.LENH_LAN_DAU.endswith(" | /usr/bin/python3 -I - --ghi"))
+ca("phase-context.LENH_AP_MAU trùng khớp hai lệnh của ap-mau-quyen", pc.LENH_AP_MAU == (ap.LENH_CAI, ap.LENH_LAN_DAU))
+with tempfile.TemporaryDirectory() as d:
+    gia = os.path.join(d, "ap-mau-quyen.py")
+    open(gia, "w").write("import sys\nprint('LỆCH MẪU: 3 thay đổi')\nprint('  ! python3 /tmp/doc.py --ghi')\nsys.exit(1)\n")
+    pc.__file__ = os.path.join(d, "phase-context.py")
+    ca("phase-context bỏ qua dòng `!` lạ do --kiem in (không đưa lệnh tuỳ ý vào lời nhắc)", pc.may_lech_mau() == [])
+    open(gia, "w").write("import sys\nprint('LỆCH MẪU: 3 thay đổi')\nprint('  ! %s')\nsys.exit(1)\n" % ap.LENH_CAI)
+    ca("phase-context nhận đúng lệnh hằng", len(pc.may_lech_mau()) == 1)
 
 print(("ĐẠT" if fail == 0 else "TRƯỢT") + ": %d ca trượt" % fail)
 sys.exit(1 if fail else 0)

@@ -101,6 +101,9 @@ def goi_y(c):
 # Lệnh gợi ý chạy được nguyên văn: giữ `$(...)` và `~` không bọc nháy (BG-0006).
 DUNG = "GH_TOKEN=$(gh auth token --user tsumind-tsudev) python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --da-ra 'rà xong' --gop"
 CA.append(("deny" if goi_y("cd /x && " + DUNG + " 2>&1 | tail -3").endswith("\n  " + DUNG) else "allow", "deny"))
+# `$(...)` trong nháy đơn là chữ - gợi ý phải giữ nháy, không biến thành thay lệnh.
+CA.append(("deny" if goi_y("cd /x && python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --da-ra 'xem $(id)' --gop").endswith(
+    "\n  python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --da-ra 'xem $(id)' --gop") else "allow", "deny"))
 dat = sum(1 for thuc, mong in CA if thuc == mong)
 for i, (thuc, mong) in enumerate(CA):
     if thuc != mong:

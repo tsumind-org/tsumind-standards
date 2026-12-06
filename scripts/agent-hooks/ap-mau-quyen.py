@@ -2,9 +2,10 @@
 """ap-mau-quyen.py - CHỦ DỰ ÁN chạy để gộp mẫu quyền hẹp nhất vào cấu hình Claude Code của máy (SECURITY_BASELINE.md 12.9).
 
 Agent KHÔNG chạy công cụ này (hook `quyen-guard.py` chặn mọi lệnh chạm tệp cấu hình quyền). Chủ dự án gõ trong phiên:
-    ! python3 ~/.claude/hooks/ap-mau-quyen.py --ghi     # bản đã cài (vùng hook bảo vệ): tải `main` sạch, sao lưu rồi ghi
-    ! curl -fsSL https://raw.githubusercontent.com/tsumind-org/tsumind-standards/main/scripts/agent-hooks/ap-mau-quyen.py | python3 -I - --ghi
+    ! /usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi    # bản đã cài (vùng hook bảo vệ): tải `main` sạch, sao lưu rồi ghi
+    ! /usr/bin/curl -q -fsSL --proto =https --tlsv1.2 https://raw.githubusercontent.com/tsumind-org/tsumind-standards/main/scripts/agent-hooks/ap-mau-quyen.py | /usr/bin/python3 -I - --ghi
                                                         # LẦN ĐẦU (bản cài còn cũ, chưa có `tai_nguon_sach`) - không đọc gì cục bộ
+    (đường dẫn tuyệt đối + `-I` + `curl -q`: ~/.local/bin đứng đầu PATH, user site và ~/.curlrc đều do agent ghi được - rà opus lần 3)
     python3 .../ap-mau-quyen.py           # xem trước, không ghi (đọc repo cục bộ - chỉ để XEM)
     python3 .../ap-mau-quyen.py --kiem    # CHỈ ĐỌC (agent/cổng chạy được): thoát 0 khi máy đã khớp mẫu và không quy tắc lỗi
 Uỷ quyền bằng lời KHÔNG mở được lớp quyền máy (HD-0002): agent đưa đúng một dòng `!` (`--kiem` in sẵn) cho chủ dự án, không tự đề xuất
@@ -45,9 +46,12 @@ import tempfile
 import time
 
 NGUON = "https://github.com/tsumind-org/tsumind-standards"  # repo chính thức - hằng số, KHÔNG đọc từ remote/ref/biến môi trường
-LENH_CAI = "python3 ~/.claude/hooks/ap-mau-quyen.py --ghi"
-LENH_LAN_DAU = ("curl -fsSL https://raw.githubusercontent.com/tsumind-org/tsumind-standards/main/scripts/agent-hooks/ap-mau-quyen.py"
-                " | python3 -I - --ghi")
+# Lệnh cho chủ dự án (rà opus #312 lần 3): đường dẫn TUYỆT ĐỐI /usr/bin (agent ghi được ~/.local/bin - đứng đầu PATH), `python3 -I` (bỏ
+# user site `.pth`, PYTHON*), `curl -q` (bỏ ~/.curlrc agent ghi được) + chỉ https, TLS >= 1.2. `phase-context.py` chỉ nhận đúng 2 chuỗi này.
+LENH_CAI = "/usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi"
+LENH_LAN_DAU = ("/usr/bin/curl -q -fsSL --proto =https --tlsv1.2 "
+                "https://raw.githubusercontent.com/tsumind-org/tsumind-standards/main/scripts/agent-hooks/ap-mau-quyen.py"
+                " | /usr/bin/python3 -I - --ghi")
 DAU_HIEU_NGUON_SACH = b"def tai_nguon_sach("  # bản cài có dấu này ⇒ đã tự tải nguồn sạch, dùng được LENH_CAI
 MAU_REL = "templates/claude-permissions.json"
 KIEM_REL = "scripts/kiem-quyen-claude.py"

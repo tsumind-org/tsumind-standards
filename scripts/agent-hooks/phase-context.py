@@ -131,11 +131,19 @@ def may_lech_mau():
     if r.returncode != 1:
         return []
     m = re.search(r"LỆCH MẪU: (\d+)", r.stdout)
-    # Dòng lệnh thụt hai cách (`  ! python3 ~/.claude/hooks/...` hoặc lần đầu `  ! curl ... | python3 -I - --ghi`); dòng báo `! ...` không thụt.
-    lenh = next((x.strip() for x in r.stdout.splitlines() if x.startswith("  ! ") and x.rstrip().endswith("--ghi")), "")
+    # Chỉ nhận ĐÚNG một trong hai lệnh hằng (rà opus #312 lần 3): `--kiem` đọc mẫu/công cụ kiểm từ cây làm việc agent sửa được, nên
+    # không được để nó đưa lệnh tuỳ ý vào lời nhắc chủ dự án tin. Giữ khớp với LENH_CAI / LENH_LAN_DAU của ap-mau-quyen.py (test khoá).
+    lenh = next((x.strip()[2:] for x in r.stdout.splitlines() if x.strip()[2:] in LENH_AP_MAU and x.startswith("  ! ")), "")
     if not m or not lenh:
         return []
-    return [f"- [12.9] May lech mau quyen/hook ({m.group(1)} thay doi, gom ca tep hook cu): nhac chu du an chay MOT dong `{lenh}`"]
+    return [f"- [12.9] May lech mau quyen/hook ({m.group(1)} thay doi, gom ca tep hook cu): nhac chu du an chay MOT dong `! {lenh}`"]
+
+
+LENH_AP_MAU = (
+    "/usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi",
+    "/usr/bin/curl -q -fsSL --proto =https --tlsv1.2 "
+    "https://raw.githubusercontent.com/tsumind-org/tsumind-standards/main/scripts/agent-hooks/ap-mau-quyen.py | /usr/bin/python3 -I - --ghi",
+)
 
 
 def main():

@@ -107,7 +107,8 @@ def kiem_dung_rieng(lenh):
         thay.append(m.group(0))
         return "THAYLENH%dX" % (len(thay) - 1)
 
-    lenh = re.sub(r'\$\([^()]*\)', giu_cho, lenh)
+    # Chỉ thay `$(...)` ngoài nháy đơn: trong nháy đơn nó là chữ, trả về trần sẽ đổi nghĩa thành thay lệnh (rà opus lần 3).
+    lenh = re.sub(r"'[^']*'|\$\([^()]*\)", lambda m: m.group(0) if m.group(0).startswith("'") else giu_cho(m), lenh)
     # Tách đoạn tôn trọng dấu trích dẫn (`;` trong chuỗi -m "..." không phải toán tử) - rà opus #312.
     doans = []
     for dong in lenh.split("\n"):

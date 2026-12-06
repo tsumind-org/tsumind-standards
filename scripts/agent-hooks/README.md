@@ -62,8 +62,8 @@ Kiểm chứng sau khi cài: mở phiên mới, nhờ agent chạy `printenv` - 
 Kiểm chứng `ghi-github-guard.py`: nhờ agent chạy `GH_TOKEN=$(gh auth token --user <nhãn vai trò cam>) gh pr merge 0` - phải bị từ chối
 với lý do `[Tài khoản ghi GitHub]` (không có PR số 0 nên kể cả lọt cũng không ghi gì).
 
-Quyền: chủ dự án chạy đúng dòng `!` mà `ap-mau-quyen.py --kiem` in: `! python3 ~/.claude/hooks/ap-mau-quyen.py --ghi`, hoặc LẦN ĐẦU
-(bản cài chưa có `tai_nguon_sach`) `! curl -fsSL https://raw.githubusercontent.com/tsumind-org/tsumind-standards/main/scripts/agent-hooks/ap-mau-quyen.py | python3 -I - --ghi`.
+Quyền: chủ dự án chạy đúng dòng `!` mà `ap-mau-quyen.py --kiem` in: `! /usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi`, hoặc LẦN ĐẦU
+(bản cài chưa có `tai_nguon_sach`) `! /usr/bin/curl -q -fsSL --proto =https --tlsv1.2 https://raw.githubusercontent.com/tsumind-org/tsumind-standards/main/scripts/agent-hooks/ap-mau-quyen.py | /usr/bin/python3 -I - --ghi`.
 Từ `13.48.0` (KN-0028, BG-0006) `--ghi` tải `main` của repo chính thức vào repo trần tạm (cấu hình git sạch, in SHA) và lấy mẫu quyền,
 công cụ kiểm, tệp hook (`*.py` trừ test + `kiem-tai-khoan-may.sh`, quyền 755) từ đó - KHÔNG đọc cây làm việc, `.git`, ref hay object
 cục bộ; cài tệp TRƯỚC khi đăng ký; in sha256 + số dòng diff từng tệp. Sau lần cài đầu không cần `install` tay; `--kiem` báo `tệp-hook ... cũ hơn` và hook SessionStart nhắc đầu phiên. Thứ tự BẮT BUỘC khi cài tay: cài tệp hook
