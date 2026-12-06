@@ -3,6 +3,10 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **06/12/2026 (KN-0029 XONG, `13.49.0`, nhánh `feat/kn-0029-naming-max`)**: `check-naming.sh` `NAMING_MAX` + thống kê theo tệp, NAMING_CONVENTION
+> v1.8.0 mục 13 miễn trừ hẹp nhất, mẫu TM7 B2. Test 21/21, cổng kiểm đạt. **Bước tiếp**: gộp PR + thẻ `v13.49.0`, nhắn qulythuchi; rồi DP-0008
+> (hạn trước 25/12; tệp phiếu chưa commit trong `logs/handover/`), luật `deny` ghi `~/.bashrc`..., rồi hàng đợi cũ.
+
 > **06/12/2026 (Phase BQ24 XONG phần agent, `13.47.0`, nhánh `feat/bq24-doi-ten-check`)**: #308 (`v13.46.0`) + #309 (`v13.46.1`, LO-0018)
 > đã gộp, thẻ + Release đủ. `ruleset-mau.py --doi-check CU=MOI` + sửa câu báo ca phải sửa tay. Phiếu HD-0039 + 20 phiếu con HD-0040..0059
 > (sync, đổi dòng bản quyền, gỡ "chờ chủ dự án", gộp PR treo, B.1b, đổi check `Quy ước tsudev`). XD-0013, XD-0015 ĐÓNG.

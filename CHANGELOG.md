@@ -8,6 +8,16 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.49.0 - 06/12/2026
+
+MINOR (phiếu KN-0029 từ qulythuchi): **cổng tên cũ cho xem đủ danh sách + miễn trừ hẹp nhất**.
+
+- `scripts/check-naming.sh`: biến `NAMING_MAX` (mặc định 50, `0` = in hết; sai ⇒ thoát 2). Vượt giới hạn thì báo số dòng không in +
+  thống kê số dòng theo tệp - trước đó chỉ `head -50` trong khi báo tổng, repo phải chép script mới thấy đủ để dọn.
+- Cảnh báo mẫu BRE có `|` nguyên văn gợi ý viết `.` cho ô bảng Markdown. Test `scripts/test-check-naming.sh` 21/21.
+- `NAMING_CONVENTION.md` v1.8.0 mục 13: miễn trừ theo dòng > tệp > mẫu nội dung; `MUST NOT` dùng mẫu allowlist theo định danh vĩnh viễn
+  (che vi phạm thật cùng dòng); vị trí `TMNC-EXCEPTION` khi trình định dạng dời chú thích. Mẫu `docs/templates/TM7_PHIEU_REPO.md` B2 theo.
+
 ## 13.48.1 - 06/12/2026
 
 PATCH (phiếu LO-0019 từ tsudev): **sổ mã `tsu-phieu` không cấp lại mã đã dùng**.
