@@ -8,7 +8,7 @@
 > 👤 [OWNER] DP-0008: (1) thêm dòng vào `~/.claude/CLAUDE.md` máy (agent không tự sửa theo yêu cầu phiên khác), đề xuất: "**Google Play
 > Console**: không gửi bản/sửa hồ sơ trước 26/12/2026; sau mốc làm theo tsumind-standards `STORE_SUBMISSION.md` mục 4.1.1 (báo trước,
 > chủ dự án tự đăng nhập, agent điền, bước không đảo ngược chờ đồng ý)."; (2) mốc có áp cho app khách `ubnd`, `ubnd-app`,
-> `quansu-xanuicam` không. **Bước tiếp**: gộp PR + thẻ `v13.50.0`, nhắn 7 repo; rồi XD-0018 mục 3, luật `deny` ghi `~/.bashrc`..., hàng đợi cũ.
+> `quansu-xanuicam` không. **Bước tiếp**: (đã gộp #315 + thẻ `v13.50.0`, đã nhắn; PATCH `13.50.1` NAMING_CONVENTION mục 13 + tiến độ DP-0010 ở nhánh `docs/naming-dinh-dang-13-50-1` ⇒ gộp + thẻ) hàng đợi: câu hỏi toàn hệ cho Data safety - máy chủ phát bản kê (E1, `tsumind.com`) có ghi log IP/định danh không (tsutmylink nêu, mọi app Play cùng gặp) ⇒ chốt một câu trả lời chung trong STORE_SUBMISSION 4.1.1 trước 26/12; rồi XD-0018 mục 3, luật `deny` ghi `~/.bashrc`..., hàng đợi cũ.
 
 > **06/12/2026 (KN-0029 XONG, `13.49.0`, nhánh `feat/kn-0029-naming-max`)**: `check-naming.sh` `NAMING_MAX` + thống kê theo tệp, NAMING_CONVENTION
 > v1.8.0 mục 13 miễn trừ hẹp nhất, mẫu TM7 B2. Test 21/21, cổng kiểm đạt. **Bước tiếp**: gộp PR + thẻ `v13.49.0`, nhắn qulythuchi; rồi DP-0008
