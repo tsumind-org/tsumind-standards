@@ -3,6 +3,13 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **06/12/2026 (DP-0008 XONG, `13.50.0`, nhánh `feat/dp-0008-lich-play-console`)**: STORE_SUBMISSION v1.4.0 mục 4.1.1 (mốc 26/12 + quy
+> trình). Phiếu `DP-0010` + 7 phiếu con (đã đặt tệp ở repo nhận, nhắn SAU khi có thẻ `v13.50.0`). KN-0029 đã gộp (#314) + thẻ `v13.49.0`.
+> 👤 [OWNER] DP-0008: (1) thêm dòng vào `~/.claude/CLAUDE.md` máy (agent không tự sửa theo yêu cầu phiên khác), đề xuất: "**Google Play
+> Console**: không gửi bản/sửa hồ sơ trước 26/12/2026; sau mốc làm theo tsumind-standards `STORE_SUBMISSION.md` mục 4.1.1 (báo trước,
+> chủ dự án tự đăng nhập, agent điền, bước không đảo ngược chờ đồng ý)."; (2) mốc có áp cho app khách `ubnd`, `ubnd-app`,
+> `quansu-xanuicam` không. **Bước tiếp**: gộp PR + thẻ `v13.50.0`, nhắn 7 repo; rồi XD-0018 mục 3, luật `deny` ghi `~/.bashrc`..., hàng đợi cũ.
+
 > **06/12/2026 (KN-0029 XONG, `13.49.0`, nhánh `feat/kn-0029-naming-max`)**: `check-naming.sh` `NAMING_MAX` + thống kê theo tệp, NAMING_CONVENTION
 > v1.8.0 mục 13 miễn trừ hẹp nhất, mẫu TM7 B2. Test 21/21, cổng kiểm đạt. **Bước tiếp**: gộp PR + thẻ `v13.49.0`, nhắn qulythuchi; rồi DP-0008
 > (hạn trước 25/12; tệp phiếu chưa commit trong `logs/handover/`), luật `deny` ghi `~/.bashrc`..., rồi hàng đợi cũ.

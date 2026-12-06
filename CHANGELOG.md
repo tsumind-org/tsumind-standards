@@ -8,6 +8,16 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.50.0 - 06/12/2026
+
+MINOR (phiếu DP-0008 từ qulythuchi, quyết định chủ dự án 05/12/2026): **lịch Play Console sau 25/12/2026 + quy trình agent thao tác**.
+
+- `STORE_SUBMISSION.md` v1.4.0 mục 4.1.1: `MUST NOT` gửi bản/sửa hồ sơ Google Play Console trước 26/12/2026; bản Android sớm ⇒ GitHub
+  Releases + Phase `⏰ Play Console (sau 25/12/2026)`. Quy trình: báo trước ⇒ hồ sơ `docs/store/google-play.md` từ nguồn sự thật + đọc
+  trợ giúp Google ghi ngày ⇒ chủ dự án tự đăng nhập (không lưu cookie/phiên) ⇒ agent điền, đọc lại ⇒ bước không đảo ngược chờ đồng ý
+  ⇒ ghi `logs/store/google-play.md`, từ chối thì AKB + phiếu `KN`.
+- Phiếu `DP-0010` + phiếu con cho 7 repo có app Android.
+
 ## 13.49.0 - 06/12/2026
 
 MINOR (phiếu KN-0029 từ qulythuchi): **cổng tên cũ cho xem đủ danh sách + miễn trừ hẹp nhất**.
