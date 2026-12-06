@@ -954,7 +954,9 @@ Nghiệm thu: test `duyet-pr.py` + `ruleset-mau.py --tu-kiem` đạt; `check-sta
 - [x] `quyen-guard.py` nhóm D (trả lệnh đứng riêng) + test 61/61
 - [x] `ap-mau-quyen.py --ghi` cài tệp hook, `--kiem` báo bản cài cũ + test; `phase-context.py` nhắc `[12.9]` đầu phiên
 - [x] AGENT_PROTOCOL v2.32.0, README hook, CLAUDE.md máy; rà mẫu quyền (đủ); mục KN-0028 vào phiếu con HD-0040..0059
-- [ ] [OWNER] `! python3 ~/projects/tsudev-standards/tsudev-standards/scripts/agent-hooks/ap-mau-quyen.py --ghi` (cài hook ADR-0024 + KN-0028)
+- [x] BG-0006: `--ghi` tải `main` sạch (repo trần tạm, cấu hình git sạch) - không đọc repo cục bộ; nhóm D giữ `$(...)`/`~` trong gợi ý
+- [ ] [OWNER] sau khi #312 gộp, lần đầu: `! curl -fsSL https://raw.githubusercontent.com/tsumind-org/tsumind-standards/main/scripts/agent-hooks/ap-mau-quyen.py | python3 -I - --ghi`
+      (sau đó `--kiem` gợi ý `! python3 ~/.claude/hooks/ap-mau-quyen.py --ghi`)
 
 Nghiệm thu: test hook đạt; `check-standards.sh` đạt; rà độc lập opus ĐẠT.
 

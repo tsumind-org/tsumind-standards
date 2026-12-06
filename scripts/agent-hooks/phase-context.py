@@ -131,7 +131,8 @@ def may_lech_mau():
     if r.returncode != 1:
         return []
     m = re.search(r"LỆCH MẪU: (\d+)", r.stdout)
-    lenh = next((x.strip() for x in r.stdout.splitlines() if x.strip().startswith("! python3")), "")
+    # Dòng lệnh thụt hai cách (`  ! python3 ~/.claude/hooks/...` hoặc lần đầu `  ! curl ... | python3 -I - --ghi`); dòng báo `! ...` không thụt.
+    lenh = next((x.strip() for x in r.stdout.splitlines() if x.startswith("  ! ") and x.rstrip().endswith("--ghi")), "")
     if not m or not lenh:
         return []
     return [f"- [12.9] May lech mau quyen/hook ({m.group(1)} thay doi, gom ca tep hook cu): nhac chu du an chay MOT dong `{lenh}`"]

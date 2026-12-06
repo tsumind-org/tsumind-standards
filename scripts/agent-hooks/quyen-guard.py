@@ -99,6 +99,15 @@ def kiem_dung_rieng(lenh):
         dong = lenh.split("\n")
         i = next(k for k, x in enumerate(dong) if "<<" in x)
         lenh = "\n".join(dong[:i + 1])
+    # `GH_TOKEN=$(gh auth token --user x) python3 duyet-pr.py ...`: `$(...)` thành MỘT từ giữ chỗ trước shlex (như `tu()`), trả lại
+    # nguyên văn trong lệnh gợi ý - nếu không, `$(gh` bị coi là gán biến, `auth` thành tên lệnh ⇒ mất gợi ý (BG-0006).
+    thay = []
+
+    def giu_cho(m):
+        thay.append(m.group(0))
+        return "THAYLENH%dX" % (len(thay) - 1)
+
+    lenh = re.sub(r'\$\([^()]*\)', giu_cho, lenh)
     # Tách đoạn tôn trọng dấu trích dẫn (`;` trong chuỗi -m "..." không phải toán tử) - rà opus #312.
     doans = []
     for dong in lenh.split("\n"):
@@ -127,7 +136,10 @@ def kiem_dung_rieng(lenh):
     chinh = next((d for d in doans if chay_cong_cu(d)), None)
     if chinh is None or len(doans) < 2:
         return
-    chinh = shlex.join(t for t in chinh if not re.fullmatch(r'\d?>CHUYEN\d', t))
+    # Từ an toàn (kể cả `~/...` ở đầu) để trần - `shlex.quote` bọc nháy làm `~` không mở rộng và `$(...)` không thay lệnh.
+    chinh = " ".join(t if re.fullmatch(r'~?[\w@%+=:,./-]+', t) else shlex.quote(t)
+                     for t in chinh if not re.fullmatch(r'\d?>CHUYEN\d', t))
+    chinh = re.sub(r'THAYLENH(\d+)X', lambda m: thay[int(m.group(1))], chinh)
     ket_qua("deny", "công cụ duyệt/gộp phải chạy ĐỨNG RIÊNG (KN-0028): luật `allow` khớp theo tiền tố cả lệnh, ghép `cd ... &&`, `| tail`, "
                     "`; echo` hay heredoc làm lệnh rơi sang bộ phân loại và bị chặn. Đổi thư mục bằng `--repo`; chạy lại đúng một lệnh:\n  "
                     + chinh)

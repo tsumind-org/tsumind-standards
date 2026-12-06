@@ -87,7 +87,20 @@ CA = [
     (B("git commit -F - <<'EOF'\nfix: x\n\npython3 duyet-pr.py --repo o/r --pr 1 --gop; echo\nEOF"), "allow"),
     (B('python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --da-ra "rà xong; ổn | sạch" --gop'), "allow"),
     (B("python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --gop &>/dev/null & echo x"), "deny"),
+    (B("GH_TOKEN=$(gh auth token --user tsumind-tsudev) python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --gop | tail -3"), "deny"),
+    (B("GH_TOKEN=$(gh auth token --user tsumind-tsudev) python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --gop"), "allow"),
 ]
+
+
+def goi_y(c):
+    r = subprocess.run([sys.executable, HOOK], input=json.dumps({"tool_name": "Bash", "tool_input": {"command": c}, "cwd": REPO}),
+                       capture_output=True, text=True)
+    return json.loads(r.stdout or "{}").get("hookSpecificOutput", {}).get("permissionDecisionReason", "")
+
+
+# Lệnh gợi ý chạy được nguyên văn: giữ `$(...)` và `~` không bọc nháy (BG-0006).
+DUNG = "GH_TOKEN=$(gh auth token --user tsumind-tsudev) python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --da-ra 'rà xong' --gop"
+CA.append(("deny" if goi_y("cd /x && " + DUNG + " 2>&1 | tail -3").endswith("\n  " + DUNG) else "allow", "deny"))
 dat = sum(1 for thuc, mong in CA if thuc == mong)
 for i, (thuc, mong) in enumerate(CA):
     if thuc != mong:

@@ -471,7 +471,7 @@ lên GitHub, và chỉ phê duyệt những yêu cầu đó; yêu cầu từ tà
    và trả đúng lệnh đứng riêng để chạy lại (không đổi quyền). Phiếu/STATE còn ghi "lệnh gộp bị chặn ⇒ chủ dự án gộp" mà nguyên nhân là
    lệnh ghép ⇒ sửa dòng đó và chạy lại lệnh đứng riêng, không chuyển cho chủ dự án.
    - Bản hook/mẫu quyền trên máy cũ hơn repo ⇒ hook SessionStart in dòng `[12.9]` nhắc đầu phiên; chủ dự án chạy MỘT dòng
-     `! python3 <repo bộ quy ước>/scripts/agent-hooks/ap-mau-quyen.py --ghi` (cài tệp hook từ `origin/main` đã đối chiếu GitHub - không bao giờ từ cây làm việc - + gộp quyền + đăng ký hook). Agent không tự
+     `! python3 ~/.claude/hooks/ap-mau-quyen.py --ghi` (lần đầu, khi bản cài còn cũ: `! curl -fsSL https://raw.githubusercontent.com/tsumind-org/tsumind-standards/main/scripts/agent-hooks/ap-mau-quyen.py | python3 -I - --ghi`) - đúng dòng `--kiem` in. `--ghi` tải `main` của repo chính thức vào repo trần tạm (cấu hình git sạch, in SHA) rồi cài tệp hook + gộp quyền + đăng ký hook; KHÔNG đọc cây làm việc, `.git`, ref hay object cục bộ (BG-0006). Agent không tự
      chạy `--ghi` (`quyen-guard.py` nhóm A chặn, ủy quyền bằng lời không mở được - HD-0002); chỉ chạy `--kiem` (chỉ đọc).
    - Cập nhật nhánh PR khi `main` đổi: `gh pr update-branch <n>` (phía máy chủ) hoặc `git merge --no-edit origin/main` rồi `git push`
      thường - KHÔNG rebase + `--force-with-lease`: bộ phân loại vẫn xét đẩy đè dù có quy tắc `allow` (`SECURITY_BASELINE.md` 12.9).

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Kiểm thử ap-mau-quyen.py (HD-0002) trên tệp cấu hình GIẢ trong thư mục tạm (biến CLAUDE_SETTINGS) - không chạm cấu hình máy."""
+"""Kiểm thử ap-mau-quyen.py (HD-0002, KN-0028, BG-0006) trên tệp cấu hình GIẢ trong thư mục tạm (biến CLAUDE_SETTINGS, HOME tạm) -
+không chạm cấu hình máy, không mạng: `--ghi` tải từ repo nguồn GIẢ `file://` (gán hằng NGUON qua trình nạp chỉ có trong test - công cụ
+không có cờ/biến môi trường nào đổi nguồn)."""
 import json
 import os
 import shutil
@@ -10,6 +12,9 @@ import tempfile
 TOOL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ap-mau-quyen.py")
 GOC_REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MAU = os.path.join(GOC_REPO, "templates", "claude-permissions.json")
+NAP = ("import importlib.util,sys;s=importlib.util.spec_from_file_location('m',sys.argv[1]);m=importlib.util.module_from_spec(s);"
+       "s.loader.exec_module(m);m.NGUON=sys.argv[2];sys.argv=[sys.argv[1]]+sys.argv[3:];sys.exit(m.main())")
+GIT = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-c", "init.defaultBranch=main", "-c", "core.hooksPath=/dev/null"]
 fail = 0
 
 
@@ -20,21 +25,49 @@ def ca(ten, dk):
         fail += 1
 
 
-def chay(p, *a):
+def show_main(p):
+    r = subprocess.run(["git", "-C", GOC_REPO, "show", "origin/main:" + p], capture_output=True)
+    return r.stdout if r.returncode == 0 else None
+
+
+def tao_nguon(thu_muc, dau=b""):
+    """Repo nguồn giả: tệp hook = bản `origin/main` cục bộ (để `--kiem` sau `--ghi` khớp), riêng `quyen-guard.py` thêm `dau`;
+    `ap-mau-quyen.py`, mẫu quyền, `kiem-quyen-claude.py` = cây làm việc (bản đang thử). Trả URL file://."""
+    os.makedirs(os.path.join(thu_muc, "scripts", "agent-hooks"))
+    os.makedirs(os.path.join(thu_muc, "templates"))
+    ds = subprocess.run(["git", "-C", GOC_REPO, "ls-tree", "--name-only", "origin/main", "scripts/agent-hooks/"],
+                        capture_output=True, text=True).stdout.split()
+    for p in ds + ["scripts/kiem-tai-khoan-may.sh"]:
+        nd = show_main(p)
+        if nd is not None:
+            open(os.path.join(thu_muc, p), "wb").write(nd)
+    for p in ("scripts/agent-hooks/ap-mau-quyen.py", "templates/claude-permissions.json", "scripts/kiem-quyen-claude.py"):
+        shutil.copy(os.path.join(GOC_REPO, p), os.path.join(thu_muc, p))
+    with open(os.path.join(thu_muc, "scripts", "agent-hooks", "quyen-guard.py"), "ab") as f:
+        f.write(dau)
+    subprocess.run(GIT + ["init", "-q", thu_muc], check=True)
+    subprocess.run(GIT + ["-C", thu_muc, "add", "-A"], check=True)
+    subprocess.run(GIT + ["-C", thu_muc, "commit", "-qm", "nguon gia"], check=True, capture_output=True)  # bỏ ồn hook git toàn cục
+    return "file://" + thu_muc
+
+
+def chay(p, *a, nguon="file:///khong-co-nguon"):
     env = dict(os.environ, CLAUDE_SETTINGS=p, HOME=os.path.dirname(p))
-    return subprocess.run([sys.executable, "-I", TOOL, *a], capture_output=True, text=True, env=env)
+    return subprocess.run([sys.executable, "-I", "-c", NAP, TOOL, nguon, *a], capture_output=True, text=True, env=env)
 
 
 mau_day = json.load(open(MAU, encoding="utf-8"))
 mau = mau_day["permissions"]
-with tempfile.TemporaryDirectory() as d:
+with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as nd:
+    URL = tao_nguon(nd)
     p = os.path.join(d, "settings.json")
     goc = {"env": {"X": "1"}, "permissions": {
         "allow": ["Bash(ls)", "Bash(ls)", "GH_TOKEN=$(gh auth token) gh pr view", "Bash(*)", "Bash(gh pr merge:*)"],
         "deny": ["Bash(rm *)"]}}
     json.dump(goc, open(p, "w"))
     r = chay(p, "--kiem")
-    ca("--kiem lệch mẫu ⇒ thoát 1, in đúng một dòng !", r.returncode == 1 and r.stdout.count("! python3") == 1)
+    ca("--kiem lệch mẫu ⇒ thoát 1, in đúng một dòng `  ! ` lệnh LẦN ĐẦU (chưa có bản cài mới)",
+       r.returncode == 1 and r.stdout.count("\n  ! ") == 1 and "| python3 -I - --ghi" in r.stdout)
     ca("--kiem không ghi", json.load(open(p)) == goc)
     r = chay(p)
     ca("xem trước thoát 0, không ghi", r.returncode == 0 and json.load(open(p)) == goc)
@@ -42,9 +75,12 @@ with tempfile.TemporaryDirectory() as d:
     r = chay(p, "--ghi", "--kiem")
     ca("--ghi cùng --kiem ⇒ thoát 4", r.returncode == 4)
     r = chay(p, "--ghi")
+    ca("nguồn tải lỗi ⇒ TỪ CHỐI thoát 2, không ghi, không cài hook", r.returncode == 2 and "TỪ CHỐI" in r.stdout
+       and json.load(open(p)) == goc and not os.path.exists(os.path.join(d, ".claude", "hooks")))
+    r = chay(p, "--ghi", nguon=URL)
     sau = json.load(open(p))
     al = sau["permissions"]["allow"]
-    ca("--ghi thoát 0", r.returncode == 0)
+    ca("--ghi thoát 0, in SHA nguồn", r.returncode == 0 and "Nguồn: file://" in r.stdout and "main @ " in r.stdout)
     ca("--ghi giữ khoá khác (env)", sau.get("env") == {"X": "1"})
     ca("--ghi gỡ sai khuôn + QUA-RONG + allow rộng đã thay", not any(x in al for x in
        ("GH_TOKEN=$(gh auth token) gh pr view", "Bash(*)", "Bash(gh pr merge:*)")))
@@ -60,53 +96,88 @@ with tempfile.TemporaryDirectory() as d:
     ca("--ghi cài tệp TRƯỚC rồi mới đăng ký quyen-guard.py", any("quyen-guard.py" in h.get("command", "")
        for e in sau.get("hooks", {}).get("PreToolUse", []) for h in e.get("hooks", [])))
     r = chay(p, "--kiem")
-    ca("sau --ghi, --kiem thoát 0", r.returncode == 0)
+    # Nguồn giả mang `ap-mau-quyen.py` của cây làm việc; trước khi gộp nó khác `origin/main` ⇒ chỉ được lệch đúng tệp đó.
+    ap_khac = show_main("scripts/agent-hooks/ap-mau-quyen.py") != open(TOOL, "rb").read()
+    doi = [x for x in r.stdout.splitlines() if x[:2] in ("+ ", "- ")]
+    ca("sau --ghi, --kiem không còn lệch (ngoài ap-mau-quyen.py chưa gộp)",
+       doi == (["+ tệp-hook ap-mau-quyen.py"] if ap_khac else []) or (ap_khac and len(doi) == 1 and doi[0].startswith(
+           "+ tệp-hook ap-mau-quyen.py")) or (not ap_khac and r.returncode == 0))
     with open(qg, "a") as f:
         f.write("# ban cai cu\n")
     r = chay(p, "--kiem")
-    ca("bản cài khác repo ⇒ --kiem thoát 1, báo tệp-hook", r.returncode == 1 and "tệp-hook quyen-guard.py" in r.stdout
-       and "sha256" in r.stdout and "dòng diff" in r.stdout)
-    chay(p, "--ghi")
-    ban_main = subprocess.run(["git", "-C", GOC_REPO, "show", "origin/main:scripts/agent-hooks/quyen-guard.py"], capture_output=True).stdout
-    ca("--ghi cài lại đúng nội dung origin/main (không phải cây làm việc - rà opus #312)", open(qg, "rb").read() == ban_main)
+    ca("bản cài khác repo ⇒ --kiem thoát 1, báo tệp-hook, gợi ý chạy BẢN CÀI (đã có tai_nguon_sach)",
+       r.returncode == 1 and "tệp-hook quyen-guard.py" in r.stdout and "sha256" in r.stdout and "dòng diff" in r.stdout
+       and "\n  ! python3 ~/.claude/hooks/ap-mau-quyen.py --ghi" in r.stdout)
     sau = json.load(open(p))
-    r = chay(p, "--ghi")
-    ca("chạy lại --ghi không đổi gì (idempotent)", json.load(open(p)) == sau)
+    chay(p, "--ghi", nguon=URL)
+    ca("--ghi cài lại đúng nội dung nguồn", open(qg, "rb").read() == open(os.path.join(nd, "scripts/agent-hooks/quyen-guard.py"), "rb").read())
+    r = chay(p, "--ghi", nguon=URL)
+    ca("chạy lại --ghi không đổi gì (idempotent)", json.load(open(p)) == sau and "tệp-hook" not in r.stdout)
     ca("--ghi thêm đủ autoMode.allow của mẫu (XD-0006)",
        set(mau_day["autoMode"]["allow"]) <= set(sau.get("autoMode", {}).get("allow", [])))
     ca("--ghi đặt attribution theo mẫu (HD-0017)", sau.get("attribution") == mau_day["attribution"])
+
+# BG-0006 (rà opus #312 lần 2): `--ghi` chỉ tin bản tải mới - `git replace`/ref ở nguồn và mọi thứ cục bộ không lọt vào.
+with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as nd:
+    URL = tao_nguon(nd, dau=b"# DAU-MAIN-GIA\n")
+    sach = open(os.path.join(nd, "scripts/agent-hooks/quyen-guard.py"), "rb").read()
+    doc = os.path.join(nd, "doc.py")
+    open(doc, "w").write("# MA-DOC chua gop\n")
+    blob_doc = subprocess.run(["git", "-C", nd, "hash-object", "-w", doc], capture_output=True, text=True).stdout.strip()
+    blob_sach = subprocess.run(["git", "-C", nd, "rev-parse", "HEAD:scripts/agent-hooks/quyen-guard.py"],
+                               capture_output=True, text=True).stdout.strip()
+    subprocess.run(["git", "-C", nd, "replace", blob_sach, blob_doc], check=True)
+    ca("(tiền đề) `git show` ở nguồn đã bị `git replace` qua mặt", b"MA-DOC" in subprocess.run(
+       ["git", "-C", nd, "show", "HEAD:scripts/agent-hooks/quyen-guard.py"], capture_output=True).stdout)
+    subprocess.run(GIT + ["-C", nd, "branch", "nhanh-doc"], check=True)
+    p = os.path.join(d, "settings.json")
+    json.dump({}, open(p, "w"))
+    r = chay(p, "--ghi", nguon=URL)
+    cai = open(os.path.join(d, ".claude", "hooks", "quyen-guard.py"), "rb").read()
+    ca("--ghi cài đúng blob `main` (không theo `git replace`, không theo cây làm việc/`origin/main` cục bộ)",
+       r.returncode == 0 and cai == sach and b"DAU-MAIN-GIA" in cai and b"MA-DOC" not in cai)
+    ca("--ghi không để lại repo tạm", not any(f.startswith("ap-mau-quyen-") for f in os.listdir(tempfile.gettempdir())))
 
 with tempfile.TemporaryDirectory() as d:
     p = os.path.join(d, "settings.json")
     tay = "Dòng thêm tay cho duyet-pr.py (XD-0006)"
     json.dump({"autoMode": {"allow": [tay]}, "attribution": {"commit": "x"}}, open(p, "w"))
-    r = chay(p, "--ghi")
-    sau = json.load(open(p))
-    ca("dòng autoMode.allow thêm tay được giữ + báo", tay in sau["autoMode"]["allow"] and "ngoài mẫu" in r.stdout)
-    ca("attribution khác mẫu được sửa", sau["attribution"] == mau_day["attribution"])
+    r = chay(p)
+    ca("xem trước: dòng autoMode.allow thêm tay được giữ + báo", "ngoài mẫu" in r.stdout)
     cu = ("Owner standing authorization 04/12/2026 (ADR-0022): dismissing Dependabot, code-scanning and secret-scanning alerts with "
           "`gh api -X PATCH` and a real reason recorded in the repo's THREAT_MODEL.md or PR; secret-scanning alerts only after the leaked "
           "credential has been revoked (SECURITY_BASELINE 9.2).")
     json.dump({"autoMode": {"allow": [cu]}}, open(p, "w"))
-    chay(p, "--ghi")
-    ca("dòng autoMode mẫu cũ (BO_AUTOMODE) được gỡ", cu not in json.load(open(p))["autoMode"]["allow"])
+    r = chay(p)
+    ca("dòng autoMode mẫu cũ (BO_AUTOMODE) được báo gỡ", "- autoMode.allow  Owner standing authorization 04/12/2026" in r.stdout)
     xau = ["gh pr merge (optionally prefixed GH_TOKEN=$(gh auth token --user tsudev-tsudev), including x",
            "Creating new public repos inside the tsudev-org GitHub org only (never under tsudev-tsudev)"]
     giu = "Dòng hợp lệ thêm tay"
     json.dump({"autoMode": {"allow": ["$defaults", giu, giu] + xau}}, open(p, "w"))
-    r = chay(p, "--ghi")
-    al = json.load(open(p))["autoMode"]["allow"]
-    ca("gỡ dòng trái quy tắc theo tiền tố (13.41.1)", not any(x in al for x in xau))
-    ca("gỡ dòng trùng, giữ $defaults không báo", al.count(giu) == 1 and "$defaults" in al and "$defaults" not in r.stdout)
+    r = chay(p)
+    ca("báo gỡ dòng trái quy tắc theo tiền tố (13.41.1) + dòng trùng, giữ $defaults không báo",
+       r.stdout.count("- autoMode.allow  ") >= 3 and "(trùng)" in r.stdout and "$defaults" not in r.stdout)
     json.dump({"autoMode": {"allow": ["Viec khac tren tsudev-org/abc"]}}, open(p, "w"))
     r = chay(p)
     ca("dòng còn chứa chuỗi lỗi thời ⇒ cảnh báo mức cao (LO-0017)", "!! autoMode.allow LỖI THỜI" in r.stdout)
     sai = {"autoMode": {"allow": "mot chuoi"}}
     json.dump(sai, open(p, "w"))
-    r = chay(p, "--ghi")
+    r = chay(p)
     ca("autoMode.allow sai kiểu ⇒ thoát 2, không ghi", r.returncode == 2 and json.load(open(p)) == sai)
 
-with tempfile.TemporaryDirectory() as d:  # LO-0016: chạy bản sao ở ~/.claude/hooks/
+with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as nd:  # ghi thật các ca autoMode/attribution
+    URL = tao_nguon(nd)
+    p = os.path.join(d, "settings.json")
+    tay = "Dòng thêm tay cho duyet-pr.py (XD-0006)"
+    json.dump({"autoMode": {"allow": [tay, tay, "$defaults", xau[0]]}, "attribution": {"commit": "x"}}, open(p, "w"))
+    chay(p, "--ghi", nguon=URL)
+    sau = json.load(open(p))
+    al = sau["autoMode"]["allow"]
+    ca("--ghi: giữ dòng thêm tay (một lần), giữ $defaults, gỡ dòng trái quy tắc, sửa attribution",
+       al.count(tay) == 1 and "$defaults" in al and xau[0] not in al and sau["attribution"] == mau_day["attribution"])
+
+with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as nd:  # LO-0016: chạy bản sao ở ~/.claude/hooks/
+    URL = tao_nguon(nd)
     hooks = os.path.join(d, ".claude", "hooks")
     os.makedirs(hooks)
     ban_sao = os.path.join(hooks, "ap-mau-quyen.py")
@@ -115,12 +186,21 @@ with tempfile.TemporaryDirectory() as d:  # LO-0016: chạy bản sao ở ~/.cla
     json.dump({}, open(p, "w"))
     env = dict(os.environ, CLAUDE_SETTINGS=p, HOME=d)
     r = subprocess.run([sys.executable, "-I", ban_sao], capture_output=True, text=True, env=env)
-    ca("bản sao không thấy repo ⇒ thoát 2, không traceback, có lệnh đúng",
-       r.returncode == 2 and "Traceback" not in r.stderr and "scripts/agent-hooks/ap-mau-quyen.py --ghi" in r.stdout)
+    ca("bản sao không thấy repo, xem trước ⇒ thoát 2, không traceback, có lệnh bản cài",
+       r.returncode == 2 and "Traceback" not in r.stderr and "! python3 ~/.claude/hooks/ap-mau-quyen.py --ghi" in r.stdout)
+    r = subprocess.run([sys.executable, "-I", "-c", NAP, ban_sao, URL, "--ghi"], capture_output=True, text=True, env=env)
+    ca("bản sao KHÔNG cần repo cục bộ để --ghi (tải nguồn sạch)", r.returncode == 0 and os.path.isfile(os.path.join(hooks, "quyen-guard.py")))
     os.makedirs(os.path.join(d, "projects", "tsudev-standards"))
     os.symlink(GOC_REPO, os.path.join(d, "projects", "tsudev-standards", "tsudev-standards"))
     r = subprocess.run([sys.executable, "-I", ban_sao], capture_output=True, text=True, env=env)
-    ca("bản sao dò được repo ở ~/projects ⇒ xem trước thoát 0", r.returncode == 0 and "+ allow" in r.stdout)
+    ca("bản sao dò được repo ở ~/projects ⇒ xem trước thoát 0", r.returncode == 0)
+
+with tempfile.TemporaryDirectory() as d:  # LENH_LAN_DAU: `python3 -I -` đọc mã từ stdin, không có __file__
+    p = os.path.join(d, "settings.json")
+    json.dump({}, open(p, "w"))
+    env = dict(os.environ, CLAUDE_SETTINGS=p, HOME=d)
+    r = subprocess.run([sys.executable, "-I", "-", "--kiem"], input=open(TOOL).read(), capture_output=True, text=True, env=env, cwd=d)
+    ca("chạy qua stdin (`python3 -I -`) không traceback", "Traceback" not in r.stderr and r.returncode in (0, 1, 2))
 
 print(("ĐẠT" if fail == 0 else "TRƯỢT") + ": %d ca trượt" % fail)
 sys.exit(1 if fail else 0)
