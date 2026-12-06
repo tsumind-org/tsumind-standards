@@ -3,7 +3,7 @@
 - **Mã phiếu**: BG-0006
 - **Từ**: phiên điều phối tsumind-standards (dừng ở ngưỡng ngữ cảnh) - **Đến**: phiên điều phối kế
 - **Thời điểm**: 06/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (06/12/2026)
 
 ## 1. Trạng thái
 
@@ -22,15 +22,15 @@
 trong khi `kiem_origin_that()` vẫn cho qua (chỉ so SHA commit). Thêm: `nap_kiem()` và `templates/claude-permissions.json` vẫn đọc từ cây
 làm việc (lỗ có từ trước, nay lời nhắc tự động làm nó dễ khai thác hơn). Thiết kế sửa:
 
-- [ ] `--ghi`: tạo repo trần tạm (`tempfile.mkdtemp`, 700), env sạch `GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1`, bỏ mọi `GIT_*`
+- [x] `--ghi`: tạo repo trần tạm (`tempfile.mkdtemp`, 700), env sạch `GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1`, bỏ mọi `GIT_*`
       kế thừa; `git init --bare` + `git fetch --no-tags <URL chính thức> refs/heads/main` (index-pack kiểm băm); đọc tệp hook + MẪU quyền +
       `scripts/kiem-quyen-claude.py` từ `FETCH_HEAD` (nạp module từ tệp tạm); in SHA commit `main` đã dùng; xoá repo tạm.
-- [ ] `--kiem` (SessionStart, không mạng): giữ so với `origin/main` cục bộ chỉ để NHẮC (không cài gì) - ghi rõ trong docstring.
-- [ ] Lệnh cho chủ dự án: `! python3 ~/.claude/hooks/ap-mau-quyen.py --ghi` (bản cài, lớp A bảo vệ) thay cho bản repo; lần đầu (bản cài
+- [x] `--kiem` (SessionStart, không mạng): giữ so với `origin/main` cục bộ chỉ để NHẮC (không cài gì) - ghi rõ trong docstring.
+- [x] Lệnh cho chủ dự án: `! python3 ~/.claude/hooks/ap-mau-quyen.py --ghi` (bản cài, lớp A bảo vệ) thay cho bản repo; lần đầu (bản cài
       còn cũ) chạy bản repo MỘT lần sau khi kiểm `git -C <repo> status` sạch và đang ở `main` = GitHub. Sửa `LENH_DUNG`, chuỗi gợi ý
       `--kiem`, README, AGENT_PROTOCOL 4c, CHANGELOG.
-- [ ] Phụ: `quyen-guard.py` nhóm D - thay `$(...)` thành một từ (như `tu()`) trước shlex để giữ gợi ý cho ca `GH_TOKEN=$(...) python3 ...`.
-- [ ] Test (repo git giả có `main` + `git replace` ⇒ vẫn cài đúng bản fetch), rà opus lần 3, gộp #312, thẻ `v13.48.0`.
+- [x] Phụ: `quyen-guard.py` nhóm D - thay `$(...)` thành một từ (như `tu()`) trước shlex để giữ gợi ý cho ca `GH_TOKEN=$(...) python3 ...`.
+- [x] Test (repo git giả có `main` + `git replace` ⇒ vẫn cài đúng bản fetch), rà opus lần 3, gộp #312, thẻ `v13.48.0`.
 
 ## 3. Hàng đợi sau đó
 
@@ -43,4 +43,5 @@ KN-0029 (check-naming in 50 dòng + allowlist theo nội dung), DP-0008 (Play Co
 
 ## 5. Kết quả (phiên nhận điền)
 
--
+- 06/12/2026: làm đủ mục 2 (`770c2f7`, `da9887c`). Rà opus lần 3 CHẶN thêm 3 điểm (python3/curl theo PATH với `~/.local/bin` đứng đầu, thiếu `-I`, thiếu `curl -q`) ⇒ lệnh dùng `/usr/bin` + `-I` + `-q --proto =https`, `phase-context` chỉ nhắc 2 lệnh hằng. Lần 4 ĐẠT. #312 gộp (`bf20f8b`), thẻ + Release `v13.48.0`. LO-0019 lên `13.48.1`.
+- Bài học thêm: lệnh đưa chủ dự án chạy cũng là đầu vào - gọi chương trình bằng đường dẫn tuyệt đối, tắt mọi tệp cấu hình người dùng (`python3 -I`, `curl -q`).
