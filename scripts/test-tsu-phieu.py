@@ -143,6 +143,28 @@ def main() -> int:
         rb2 = run(env, "bi-danh", "LO1@20261203", "--repo", str(d))
         ca("bi-danh lặp lại không cấp số mới", "đã có bí danh" in rb2.stdout, rb2.stdout)
 
+        # 7b. LO-0019: phiếu chỉ có ở nhánh khác vẫn được tính khi cấp; mã khuôn mới trùng đổi bằng bi-danh --sua
+        g = repo_moi(proj, "repo-g")
+        phieu(g, "20261201_XD-0900_goc.md", "XD-0900", "ĐÓNG")
+        git(g, "add", "-A"); git(g, "commit", "-qm", "goc")
+        git(g, "checkout", "-qb", "nhanh-khac")
+        phieu(g, "20261204_XD-0901_nhanh-khac.md", "XD-0901", "ĐÓNG")
+        git(g, "add", "-A"); git(g, "commit", "-qm", "khac")
+        git(g, "checkout", "-q", "main")
+        rx = run(env, "moi", "XD", "thu-nhanh", "--repo", str(g), "--xem-truoc")
+        ca("moi tính cả phiếu ở nhánh khác (LO-0019)", rx.stdout.startswith("XD-0902"), rx.stdout + rx.stderr)
+        phieu(g, "20261205_XD-0900_den-sau.md", "XD-0900")
+        rt = run(env, "bi-danh", "XD-0900", "--repo", str(g))
+        ca("bi-danh mã mới thiếu --sua ⇒ từ chối", rt.returncode != 0 and "--sua" in rt.stderr, rt.stdout + rt.stderr)
+        rt = run(env, "bi-danh", "XD-0900", "--repo", str(g), "--sua", str(g / "logs/handover/20261205_XD-0900_den-sau.md"))
+        moi_g = list((g / "logs/handover").glob("20261205_XD-*_den-sau.md"))
+        ca("bi-danh mã trùng: đổi tên tệp + dòng Mã phiếu, phiếu đến trước giữ",
+           rt.returncode == 0 and len(moi_g) == 1 and "XD-0900" not in moi_g[0].name
+           and f"**Mã phiếu**: {moi_g[0].name.split('_')[1]}" in moi_g[0].read_text()
+           and (g / "logs/handover/20261201_XD-0900_goc.md").exists(), rt.stdout + rt.stderr)
+        rt = run(env, "bi-danh", "XD-0900", "--repo", str(g), "--sua", str(g / "logs/handover/20261201_XD-0900_goc.md"))
+        ca("bi-danh mã không còn trùng ⇒ từ chối", rt.returncode != 0, rt.stdout + rt.stderr)
+
         # 8. don: chỉ phiếu ĐÓNG > 30 ngày, không được tham chiếu
         e = repo_moi(proj, "repo-e")
         phieu(e, "20260901-KN1_cu-dong.md", "KN1", "HOÀN THÀNH")

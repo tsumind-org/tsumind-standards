@@ -8,6 +8,14 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.48.1 - 06/12/2026
+
+PATCH (phiếu LO-0019 từ tsudev): **sổ mã `tsu-phieu` không cấp lại mã đã dùng**.
+
+- `scripts/tsu-phieu.py` `cap_so`: quét thêm tên tệp `logs/handover/` ở MỌI nhánh của repo nhận (`git log --all`), không chỉ cây làm
+  việc - trước đó phiếu nằm trên nhánh chưa gộp bị bỏ sót nên mã `XD-0005` ở tsumind bị cấp hai lần.
+- `tsu-phieu bi-danh <LOAI-NNNN> --sua <tệp đến sau>`: đổi mã khuôn mới bị trùng (tên tệp + dòng **Mã phiếu** + ghi sổ). Test 59/59.
+
 ## 13.48.0 - 06/12/2026
 
 MINOR (phiếu KN-0028 từ qulythuchi): **lệnh duyệt/gộp đứng riêng được máy thi hành + một dòng cho chủ dự án**.

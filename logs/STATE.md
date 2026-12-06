@@ -6,11 +6,11 @@
 > **06/12/2026 (Phase BQ24 XONG phần agent, `13.47.0`, nhánh `feat/bq24-doi-ten-check`)**: #308 (`v13.46.0`) + #309 (`v13.46.1`, LO-0018)
 > đã gộp, thẻ + Release đủ. `ruleset-mau.py --doi-check CU=MOI` + sửa câu báo ca phải sửa tay. Phiếu HD-0039 + 20 phiếu con HD-0040..0059
 > (sync, đổi dòng bản quyền, gỡ "chờ chủ dự án", gộp PR treo, B.1b, đổi check `Quy ước tsudev`). XD-0013, XD-0015 ĐÓNG.
-> **06/12/2026 (KN28, `13.48.0`, nhánh `feat/kn-0028-lenh-dung-rieng`)**: `quyen-guard.py` nhóm D, `ap-mau-quyen.py --ghi` cài tệp hook,
-> SessionStart nhắc `[12.9]`; XD-0016 ĐÓNG (thẻ 13.47.0 có sau khi qulythuchi thử); KN-0029 nhận (check-naming in 50 dòng - làm đợt sau).
-> Rà opus #312: lần 1 CHẶN 4 điểm (đã sửa `0ae5956`), lần 2 còn CHẶN (a) - `git replace`/object rời qua mặt `git show origin/main` ⇒
-> CHƯA GỘP. **Bước tiếp ngay**: `logs/handover/20261206_BG-0006_ap-mau-quyen-nguon-sach-kn28.md` (fetch sạch vào repo trần tạm, lệnh chủ dự
-> án chạy bản cài); nhánh `fix/lo-0019-tsu-phieu-trung-ma` đã đẩy, chờ PR sau #312. 👤 [OWNER] chưa chạy gì cho tới khi #312 gộp.
+> **06/12/2026 (KN28 XONG, `v13.48.0` #312 đã gộp + thẻ + Release; LO-0019 `13.48.1`)**: `quyen-guard.py` nhóm D (giữ `$(...)` ngoài
+> nháy đơn, `~`), `ap-mau-quyen.py --ghi` tải `main` sạch vào repo trần tạm (không đọc repo cục bộ - BG-0006), lệnh cho chủ dự án dùng
+> `/usr/bin` + `python3 -I` + `curl -q`, SessionStart chỉ nhắc 2 lệnh hằng. Rà opus 4 lần, lần 4 ĐẠT. XD-0016 ĐÓNG, BG-0006 ĐÓNG.
+> 👤 [OWNER] chạy MỘT lần (lần đầu, bản cài còn cũ): `! /usr/bin/curl -q -fsSL --proto =https --tlsv1.2 https://raw.githubusercontent.com/tsumind-org/tsumind-standards/main/scripts/agent-hooks/ap-mau-quyen.py | /usr/bin/python3 -I - --ghi`.
+> Việc sau (gợi ý rà opus): luật `deny` ghi `~/.bashrc`/`~/.profile`/`~/.curlrc` trong mẫu quyền (agent ghi được ⇒ alias trùng tên).
 > Sau đó: KN-0029 (check-naming), DP-0008 (hạn trước 25/12), rồi hàng đợi cũ.
 
 > **06/12/2026 (sau #310)**: chủ dự án ủy quyền agent làm nốt [OWNER] BQ24. Đã sửa đoạn ADR-0005 trong CLAUDE.md toàn máy theo ADR-0024.
