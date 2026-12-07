@@ -9,19 +9,21 @@ Bản gốc của các hook cài trên máy phát triển tại `~/.claude/hooks
 | `noleak-inspect.py` | Công cụ cho agent: in tên khoá + độ dài + quyền + định dạng; mã thoát 3 khi tệp không theo `KEY=VALUE`. `--to-env TEN <tệp>`: đổi tệp token thô 1 dòng thành `TEN='...'` (quyền 600, nạp lại so sha256) - chỉ khi chủ dự án ủy quyền | 12.1 mục 4a |
 | `phase-context.py` | Hook `SessionStart` (`startup\|clear\|compact\|resume`): nạp lại Phase đang mở của `docs/PLAN.md`, STATE, phiếu mới nhất; rà bảo mật repo (tự `chmod 600`, cảnh báo token thô/tệp bí mật bị theo dõi), nhắc phiếu xoay khoá `*-XK*` còn MỞ, nhắc token trong sổ hạn sắp hết/đã hết | `AGENT_PROTOCOL.md` 4.2, `SECURITY_BASELINE.md` 12.2-12.3 |
 | `so-han.py` | Sổ hạn token của máy `~/.local/share/tsumind/so-han.tsv` (HT1; CHỈ siêu dữ liệu: tệp, biến, nền tảng, dự án, quyền, ngày, tên token trên dashboard + trang quản lý): `kiem` (sắp hết <= 14 ngày/đã hết/không hạn), `ics` (lịch gộp: ngày nhắc = hết hạn - 14 ngày, báo trước 7/1 ngày), `them` (ghi một dòng, từ chối chuỗi giống bí mật). `phase-context.py` dùng để nhắc ở đầu mọi phiên | `SECURITY_BASELINE.md` 12.2, 12.6 |
+| `lich-do.py` | Giám sát bot/workflow theo lịch hỏng âm thầm (KN-0032, CHỈ ĐỌC GitHub): `--org <org> --ghi` báo `LICH_DO` (workflow `schedule` đỏ >= 2 lượt liên tiếp trên nhánh mặc định) và `KHOA_MAT` (workflow dùng `ssh-key: ${{ secrets.X }}` mà repo không còn deploy key), ghi bộ đệm `~/.local/share/tsumind/lich-do.tsv` (600). `phase-context.py` đọc bộ đệm (không mạng) để nhắc dòng `[12.10]` ở đầu phiên của đúng repo | `SECURITY_BASELINE.md` 12.10 |
 | `ghi-github-guard.py` | Hook `PreToolUse` (Bash): chặn tất định thao tác ghi GitHub (`git push`, `gh pr/issue/release/repo ...` ghi, `gh api` khác GET, `gh auth switch`) khi tài khoản sai - `kiem-tai-khoan-may.sh` không đạt (đệm 300 giây khi đạt, `~/.cache/tsumind/ghi-github-guard.json`, chỉ nhãn + vai trò), `--user` nhãn `cam`/lạ, nhãn `nguoi-duyet` ngoài `gh pr review --approve`. Không tìm thấy script ⇒ chặn (fail-closed) | `AGENT_PROTOCOL.md` 6.3, ADR-0004/0005 |
 | `quyen-guard.py` | Hook `PreToolUse` (Bash, Write, Edit, MultiEdit, NotebookEdit): agent KHÔNG tự sửa quyền - chặn ghi cấu hình quyền/hook của Claude Code (tệp settings người dùng + dự án, thư mục hooks, `.claude.json`, managed settings), `claude config`/`mcp add`, `claude` lồng nới quyền; chặn nhóm DỪNG máy nhận diện được (`--admin`, ghi ruleset/bảo vệ nhánh, xoá/đổi tên/đổi visibility repo, tạo/fork vào org/tên cũ); nhóm D trả lệnh đứng riêng khi `duyet-pr.py`/`duyet-moi-truong.py` bị ghép (KN-0028). Mẫu quyền hẹp: `templates/claude-permissions.json` | `SECURITY_BASELINE.md` 12.9, ADR-0014 |
 | `ap-mau-quyen.py` | Công cụ cho CHỦ DỰ ÁN (agent bị `quyen-guard.py` chặn; `--ghi` tải `main` sạch, không đọc repo cục bộ - BG-0006): gộp mẫu `templates/claude-permissions.json` vào cấu hình máy - thêm `allow`/`ask`/`deny` thiếu, gỡ `allow` rộng đã thay thế, gộp `autoMode.allow` + `attribution` (từ `13.41.0`); chạy bản trong repo (bản sao ở thư mục hook tự dò về repo - LO-0016); mặc định chỉ xem trước, `--ghi` sao lưu + kiểm JSON; đăng ký hook chỉ khi tệp hook đã cài | `SECURITY_BASELINE.md` 12.9 |
 | `duyet-pr.py` | Công cụ cho AGENT tự Approve và gộp PR của máy qua rào chắn tất định (ADR-0015, ADR-0020): PR của máy, check xanh (trừ check ghim duyệt khai ở nhánh mặc định), làn B bắt `--da-ra`, làn C bắt thêm `--ra-doc-lap`, PR ngoài máy thoát 4, `--gop` gộp ghim head SHA. Nhật ký `~/.local/share/tsumind/duyet-pr.log`. Bản gốc duy nhất ở đây; bản cài là bản sao, ngoài tầm ghi của agent | ADR-0015, ADR-0020 |
 | `duyet-moi-truong.py` | Công cụ cho AGENT tự duyệt lượt chạy chờ Environment (deploy và khoá ký) qua rào chắn tất định (ADR-0022, XD-0003): actor trên máy (khác ⇒ thoát 4), sự kiện `push`/`schedule`/`workflow_dispatch`/`release` trên nhánh mặc định, `head_sha` thuộc PR đã gộp có Approve, workflow không đổi, `--input-da-chot` khi có input, Environment ký bắt `--ra-doc-lap`. Nhật ký `~/.local/share/tsumind/duyet-moi-truong.log` | ADR-0022 |
 | `statusline.py` | Status line: mô hình, repo@nhánh, `ctx %` theo `autoCompactWindow` (vàng 70%, đỏ 90%) | `AGENT_PROTOCOL.md` 4.3 |
-| `test-noleak-guard.py`, `test-so-han.py`, `test-ghi-github-guard.py`, `test-quyen-guard.py`, `test-duyet-pr.py`, `test-duyet-moi-truong.py` | Kiểm thử bằng dữ liệu giả | - |
+| `test-noleak-guard.py`, `test-so-han.py`, `test-lich-do.py`, `test-ghi-github-guard.py`, `test-quyen-guard.py`, `test-duyet-pr.py`, `test-duyet-moi-truong.py` | Kiểm thử bằng dữ liệu giả | - |
 
 ## Cài đặt
 
 ```bash
 python3 scripts/agent-hooks/test-noleak-guard.py          # phải in "N/N dat"
 python3 scripts/agent-hooks/test-so-han.py
+python3 scripts/agent-hooks/test-lich-do.py           # SECURITY_BASELINE 12.10
 python3 scripts/agent-hooks/test-ghi-github-guard.py
 python3 scripts/agent-hooks/test-quyen-guard.py
 python3 scripts/agent-hooks/test-duyet-pr.py          # ADR-0015
@@ -70,6 +72,35 @@ cục bộ; cài tệp TRƯỚC khi đăng ký; in sha256 + số dòng diff từ
 (`install` ở trên) TRƯỚC, đăng ký hook SAU - đăng ký trước khi có tệp làm mọi lệnh Bash/Write lỗi (bẫy 03/12/2026). Kiểm chứng
 `quyen-guard.py`: nhờ agent chạy `claude config list` hoặc sửa tệp settings - phải bị từ chối với lý do `[Quyền agent]`. Cài đặt và sửa
 quyền là việc của CHỦ DỰ ÁN; agent chỉ soạn đề xuất (`SECURITY_BASELINE.md` 12.9).
+
+### Timer giám sát workflow theo lịch (`lich-do.py`, SECURITY_BASELINE 12.10)
+
+Sau khi `--ghi` cài `lich-do.py` vào thư mục hook, tạo timer user (chỉ đọc GitHub bằng tài khoản `gh` active của máy, 07:30 hằng
+ngày, bù lượt lỡ khi máy tắt). Tệp `~/.config/systemd/user/tsumind-lich-do.service`:
+
+```ini
+[Unit]
+Description=TsuMIND - quet workflow lich do / deploy key mat (SECURITY_BASELINE 12.10)
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I %h/.claude/hooks/lich-do.py --org tsumind-org --ghi
+SuccessExitStatus=1
+```
+
+Tệp `~/.config/systemd/user/tsumind-lich-do.timer`:
+
+```ini
+[Unit]
+Description=TsuMIND - quet lich do hang ngay
+[Timer]
+OnCalendar=*-*-* 07:30
+Persistent=true
+[Install]
+WantedBy=timers.target
+```
+
+Rồi `systemctl --user daemon-reload && systemctl --user enable --now tsumind-lich-do.timer`. Thoát 1 (có mục báo) là kết quả bình
+thường của lượt quét nên khai `SuccessExitStatus=1`.
 
 ## Giới hạn đã biết
 

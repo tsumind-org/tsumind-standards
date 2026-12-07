@@ -120,6 +120,20 @@ def token_expiry():
     return lines
 
 
+def lich_do(root):
+    """KN-0032 (SECURITY_BASELINE 12.10): workflow theo lich do lien tiep / deploy key mat - doc BO DEM do timer ghi
+    (`lich-do.py --ghi`), KHONG goi mang. Loi bat ky => im lang."""
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "lich_do", os.path.join(os.path.dirname(os.path.abspath(__file__)), "lich-do.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m.dong_nhac(m.repo_tu_remote(git(root, "remote", "get-url", "origin")))
+    except Exception:
+        return []
+
+
 def may_lech_mau():
     """KN-0028: may lech mau quyen hoac ban cai hook cu hon repo => nhac chu du an MOT dong `!` (agent khong tu ap - 12.9).
     Goi `ap-mau-quyen.py --kiem` (chi doc); loi/het gio => im lang."""
@@ -180,6 +194,7 @@ def main():
 
     out += security_audit(root)
     out += token_expiry()
+    out += lich_do(root)
     out += may_lech_mau()
 
     if not out and source == "startup":
