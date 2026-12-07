@@ -6,8 +6,9 @@
 > **07/12/2026 23:00 - HÀNG ĐỢI MỚI (phiên điều phối)**: (1) `XD-0023` sound-db: ruleset còn đòi check iOS+macOS đã gỡ theo cổng 5g ⇒ PR #96 kẹt;
 > cần chốt "bỏ check nền tảng đã dừng" có là NỚI không + `ruleset-mau.py --bo-check` (chỉ check job nền tảng dừng, ghi kiểm toán) ⇒ 👤 `--ghi`.
 > (2) `LO-0022` scoop-bucket: `templates/ban-quyen/` câu "thoát 3/không bao giờ cho qua" trái ADR-0024 + ghim `setup-node` v7.1.0 ⇒ nâng v7.2.0
-> (`8fccf151...`, đối chiếu thẻ) + cổng 5d chuẩn hoá dòng `uses:` trước khi so. Đã làm 07/12: `13.52.0` ADR-0026 (bỏ ask D1, XD-0022) ⇒ 👤 chạy
-> `/usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi`; XK3 dòng qulythuchi/sound-db ĐÓNG hẳn (#323, #324); sao lưu LM: sổ tay v2.1, diễn tập v2, PC-042 (bảo mật LM).
+> (`8fccf151...`, đối chiếu thẻ) + cổng 5d chuẩn hoá dòng `uses:` trước khi so. (3) `ap-mau-quyen.py --ghi` chạy logic gộp của BẢN ĐANG CÀI rồi mới
+> cài bản tải về ⇒ đổi logic gộp (vd. `BO_ASK` 13.52.0) phải chạy `--ghi` HAI lần (lần 1 để lại MO-HO): sửa để `--ghi` thực thi bản `main` vừa tải
+> (đã kiểm băm) thay cho bản cài + test. Đã làm 07/12: `13.52.0` ADR-0026 (bỏ ask D1, XD-0022) - chủ dự án đã `--ghi` (2 lần, 23:15: ask 0); XK3 dòng qulythuchi/sound-db ĐÓNG hẳn (#323, #324); sao lưu LM: sổ tay v2.1, diễn tập v2, PC-042 (bảo mật LM).
 
 > **07/12/2026 21:30 - Ổ C ĐÃ CÓ CHỖ (mọi phiên đọc)**: thu nhỏ `ext4.vhdx` của `Ubuntu` ĐẠT 21:25 (291,7 ⇒ 120,1 GB; C trống 11,6 ⇒ 189,3 GB).
 > Bản xuất toàn khối `8d065b6d` trên LM (SHA + tar -t + check --read-data ĐẠT) + sao lưu tệp `truoc-thu-nho`; chỉ thu nhỏ = ngoại lệ ADR-0025 chủ dự án
