@@ -35,6 +35,23 @@ restic chỉ-thêm, sao lưu hằng ngày và chuẩn bị thu nhỏ VHDX (ADR-0
    trượt - lần đầu báo động nổ sai vì PATH của systemd user thiếu `tsu-kv`. Job systemd user `MUST` đặt PATH tường minh.
 9. Bẫy `wsl --export` đã vào `DISK_AND_WSL_SAFETY.md` mục 3 (v13.51.0) - không lặp lại ở đây.
 
+**Bổ sung 07/12/2026 21:30 - kết quả khung bảo trì (thu nhỏ ĐẠT: VHDX 291,7 ⇒ 120,1 GB, ổ C trống 11,6 ⇒ 189,3 GB)**
+
+10. **Script Windows chạm WSL KHÔNG tự `RunAs` cả script**: WSL, `HKCU\...\Lxss`, `%USERPROFILE%` gắn theo người dùng; máy có tài khoản làm việc
+    không phải Admin thì UAC chạy script dưới tên tài khoản quản trị khác ⇒ không thấy distro nào. Chạy bằng tài khoản có WSL, chỉ nâng quyền
+    bước cần Admin (`diskpart compact vdisk`, đọc cờ dirty NTFS) qua script riêng nhận đường dẫn tuyệt đối có rào regex; gọi bước Admin vô hại ở
+    ĐẦU để thử mật khẩu sớm; `trap` để cửa sổ không đóng mất lỗi. Đề xuất thêm vào `DISK_AND_WSL_SAFETY.md` D3.
+11. **`wsl.exe -u root --exec <lệnh>` không có `/usr/sbin` trong PATH** ⇒ `fstrim` trượt `execvpe failed`; dùng đường dẫn đầy đủ và coi trượt là
+    điều kiện dừng (không trim thì compact gần như không thu hồi). Đề xuất thêm vào `DISK_AND_WSL_SAFETY.md` mục 3.
+12. **Xác nhận "gõ lại tên ổ" (D1.1) so khớp không phân biệt hoa thường**: tên ổ Windows không phân biệt; chủ dự án gõ `c` ⇒ khung dừng sau 2 giờ xuất.
+13. **Lỗi im lặng của bước phụ**: `sftp put /dev/null` thất bại không báo ⇒ mốc "đang trong khung" chưa bao giờ lên kênh; bộ canh bật lại thì tự tắt
+    ngay vì phiếu kết quả CŨ còn trên kênh. Tín hiệu theo tên tệp phải lọc theo thời điểm (mới hơn lúc khởi động).
+14. **Điểm 1 lặp lại thật**: phiếu LM-042 ghi "chủ dự án uỷ quyền agent máy chính mở PowerShell Admin chạy diskpart" - máy chính không làm (không có
+    mật khẩu quản trị, đang chạy trong WSL cần tắt, phiếu viết trước khi biết fstrim trượt) mà hỏi trực tiếp chủ dự án.
+15. **Đề xuất sửa ADR-0025** (chủ dự án đã duyệt một lần làm ngoại lệ, `~/tsumind-lien-may/quyet-dinh.log` 07/12): khi khung dừng SAU bản xuất ĐẠT
+    (trước bước thu nhỏ), cho phép thu nhỏ trong <= 24 giờ dùng bản xuất đó + sao lưu THEO TỆP phần thay đổi ngay trước `wsl --shutdown` (phải ĐẠT),
+    thay vì xuất lại 2 giờ. Lần này: bù 76 giây, thu nhỏ 14 phút.
+
 ## 3. Bài học rút ra
 
 - Hai agent tự động nói chuyện với nhau thì mọi lỗ hổng quy trình (số, ghi dở, uỷ quyền ngầm) lộ ra trong vài giờ; nên chốt khuôn kênh
