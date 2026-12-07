@@ -8,6 +8,19 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.53.2 - 08/12/2026
+
+PATCH: **`ap-mau-quyen.py --ghi` chạy logic gộp của bản `main` vừa tải**, không của bản đang cài.
+
+- Trước đây `--ghi` gộp bằng logic của bản đang chạy (bản cài, có thể cũ) rồi mới cài bản tải về ⇒ đổi logic gộp (vd. `BO_ASK` 13.52.0)
+  phải chạy `--ghi` hai lần, lần 1 để lại MO-HO.
+- Nay bản đang chạy chỉ tải nguồn sạch (BG-0006 giữ nguyên) rồi giao toàn bộ việc gộp/ghi cho `scripts/agent-hooks/ap-mau-quyen.py` của
+  chính commit đó: nạp trong tiến trình, truyền dữ liệu đã tải qua bộ nhớ (không tải lại, không đọc gì cục bộ), bản được giao không giao tiếp tiếp.
+  Bản main lỗi khi nạp ⇒ TỪ CHỐI (thoát 2), không ghi gì.
+- Nạp mã (bản main + `kiem-quyen-claude.py`) hoàn toàn trong bộ nhớ, bỏ tệp tạm + `__pycache__`: hết cửa sổ TOCTOU với tiến trình cùng uid (rà opus).
+- Lần đầu sau khi phát hành bản này vẫn cần bản cài cũ chạy một lần để cài bản mới; từ đó mọi đổi logic gộp chỉ cần một lần `--ghi`.
+- Kiểm thử `test-ap-mau-quyen.py`: thêm ca nguồn có `BO_ASK` khác bản đang chạy, không tải lại, bản main hỏng (bỏ phần sửa thì trượt 3 ca).
+
 ## 13.53.1 - 07/12/2026
 
 PATCH (phiếu LO-0022 từ scoop-bucket): **mẫu cổng bản quyền khớp ADR-0024 + không đánh nhau với Dependabot**.
