@@ -6,6 +6,9 @@
 > **06/12/2026 (ADR-0025 `13.51.0`, nhánh `feat/adr-0025-compact-vhdx-tai-cho`)**: D2.3 cho thu nhỏ VHDX tại chỗ khi có bản xuất đã kiểm chứng
 > ở máy khác (chủ dự án duyệt). Sao lưu sang laptop LM (LK-0001): công cụ ngoài repo ở `~/tsumind-lien-may/` (bàn giao `BAN_GIAO.md`), khung bảo
 > trì `Downloads\khung-bao-tri\khung-bao-tri.cmd` sẵn sàng. 👤 [OWNER] đóng mọi phiên WSL rồi chạy tệp đó (~4 giờ), gõ `C` để thu nhỏ.
+> 07/12: sao lưu hằng ngày sang LM đang chạy (timer user `tsumind-saoluu-lm`); LK-0001 v2 + phiếu `KN-0030` (kênh phiếu liên máy, chờ
+> phiên điều phối xét đưa điểm 1/5 vào `AGENT_PROTOCOL.md` 7.2 / `SECURITY_BASELINE.md` 12.1). 👤 [OWNER] Tailscale trên LM theo
+> `HUONG_DAN_TAILSCALE.md`.
 
 > **06/12/2026 (LO-0020 `13.50.2`, nhánh `fix/lo-0020-ly-do-ngoai-may`)**: `duyet-pr.py` nêu lý do "ngoài máy" (dòng `NGOÀI MÁY:`/`GỢI Ý:`),
 > `kiem-tai-khoan-may.sh` gợi ý email noreply. `v13.50.1` (#316) đã gộp + thẻ. 👤 [OWNER] sau khi gộp: cài lại hook (README `scripts/agent-hooks/`).
