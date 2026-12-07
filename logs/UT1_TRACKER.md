@@ -38,7 +38,7 @@ Không phát: `linux-packages`, `scoop-bucket`, `homebrew-tap` (kho gói - tự 
 | `ubnd-app` | khách | - | - | - | MỞ | - |
 | `ubnd-app-tong` | khách | - | - | - | MỞ | - |
 | `ubnd-ttpvhcc-qr` | khách | - | - | - | MỞ | - |
-| `wedding-sumy` | khách | - | - | - | MỞ | - |
+| `wedding-sumy` | web sự kiện (ADR-0028): chỉ web, thứ tự nền tảng không áp | - | - | - | MỞ | - |
 | `tsugamelabs/tsudev-ban-do-3d` | TsuMIND | - | - | 64 vị trí | MỞ | MỞ |
 | `tsugamelabs/tsudev-chu-chim-vo-canh` | TsuMIND | - | - | 1 vị trí | MỞ | MỞ |
 | `tsugamelabs/tsudev-game-kit` | TsuMIND | - | - | 2 vị trí | MỞ | MỞ |

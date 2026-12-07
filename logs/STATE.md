@@ -3,6 +3,9 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **08/12/2026 - `13.54.0` ADR-0028 (nhánh `docs/adr-0028-wedding-sumy`)**: wedding-sumy nhập hệ (loại web sự kiện riêng tư có máy chủ, chủ
+> dự án duyệt: không đăng nhập, riêng tư tối đa, repo ngoài org vì Vercel Hobby). XD-0024 + KN-0033 ĐÓNG. **Bước tiếp**: gộp + thẻ, nhắn wedding-sumy; rồi `KN-0032`.
+
 > **08/12/2026 - `v13.53.2` XONG (#331 đã gộp + thẻ + Release)**: `ap-mau-quyen.py --ghi` giao logic gộp cho bản `main` vừa tải
 > (mục (3) hàng đợi 07/12), nạp mã trong bộ nhớ (hết TOCTOU) - test đạt (bỏ phần sửa thì trượt 3 ca), cổng kiểm đạt; rà opus làn C ĐẠT (đã
 > sửa điểm nên sửa). **Bước tiếp**: 👤 chủ dự án chạy `--ghi` một lần (bản cài cũ cài bản mới); rồi `KN-0032`.
@@ -1280,6 +1283,8 @@ ngược về `tokens/products/` - có thì mở việc TS mới ở đây.
   phát hiện sửa trộm thật sự là `sync-standards.sh --check`. Ba lỗi liên tiếp
   (`v2.2.1`, `v2.2.2`, và lần hỏng `rm -rf`) đều đến từ việc coi quyền file là lớp
   bảo vệ chính.
+- 08/12/2026 - **TS-4 BỊ THAY bởi [ADR-0028](../docs/adr/0028-web-su-kien-rieng-tu-wedding-sumy.md)**: chủ dự án chốt `sumy-wedding` thuộc
+  TsuMIND (loại web sự kiện riêng tư có máy chủ), được đồng bộ `.standards/`. Đoạn TS-4 dưới đây chỉ còn là lịch sử.
 - 24/08/2026 - **`sumy-wedding` KHÔNG thuộc hệ sinh thái tsudev** (TS-4, đã quyết,
   phiên sau không hỏi lại). Đó là trang thiệp cưới cá nhân cho một sự kiện một
   lần, Private, không mang nhận diện tsudev, không có người dùng ngoài, và đã ngủ

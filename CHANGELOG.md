@@ -8,6 +8,16 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.54.0 - 08/12/2026
+
+MINOR (ADR-0028, phiếu XD-0024 + KN-0033 từ wedding-sumy): **loại "web sự kiện riêng tư có máy chủ"** - wedding-sumy nhập hệ TsuMIND.
+
+- ADR-0028 (chủ dự án duyệt 08/12/2026) thay TS-4: không đăng nhập cho khách (vào bằng mã thiệp/đường dẫn mời); trang quản trị bảo vệ mức
+  cao nhất; không telemetry/SDK bên thứ ba; dữ liệu tối thiểu + hạn lưu + luồng yêu cầu xoá; khai `network-egress.json`; riêng tư tối đa
+  (repo Private, `noindex`, không lên `tsumind.com/apps`). ADR-0008/0009 không áp theo nguyên văn. Repo ngoài org vì Vercel Hobby, xét lại sau 01/07/2027.
+- `BRAND_ASSETS.md` v4.8.0 mục 12.1: ảnh chia sẻ `SHOULD` < 300 KB và URL `og:image` mang `?v=<phiên bản ảnh>`.
+- `SECURITY_BASELINE.md` 12.6: wedding-sumy rời nhóm "dự án khách"; tracker TM7/UT1, `00-INDEX` cập nhật.
+
 ## 13.53.2 - 08/12/2026
 
 PATCH: **`ap-mau-quyen.py --ghi` chạy logic gộp của bản `main` vừa tải**, không của bản đang cài.

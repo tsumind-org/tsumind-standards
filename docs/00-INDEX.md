@@ -46,6 +46,8 @@
   thành `allow`; agent ghi bookmark trước lệnh ghi), chủ dự án 07/12/2026, `v13.52.0`
 - [ADR-0027](adr/0027-bo-check-ruleset-cua-nen-tang-da-dung.md) - **bỏ check ruleset của nền tảng đã dừng** (ADR-0009) không tính
   là nới khi job đã gỡ; `ruleset-mau.py --bo-check`, chủ dự án `--ghi`, `v13.53.0`
+- [ADR-0028](adr/0028-web-su-kien-rieng-tu-wedding-sumy.md) - **loại "web sự kiện riêng tư có máy chủ"**: wedding-sumy nhập hệ
+  (thay TS-4), không đăng nhập khách, riêng tư tối đa, repo ngoài org vì Vercel Hobby, `v13.54.0`
 - Các ADR khác: [`adr/`](adr/) (0001-0007, 0013-0017).
 
 ## Đọc theo vai trò
