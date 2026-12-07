@@ -10,9 +10,17 @@ chặn xoá/force-push, tên check) giữ nguyên. Hook `quyen-guard.py` chặn 
 nào - chỉ đổi tên, không nới). Dùng khi repo con đổi tên job (vd. `Quy ước tsudev` -> `Quy ước TsuMIND`, NAMING_CONVENTION mục 21):
 repo con mở PR đổi tên job, chủ dự án chạy `--ghi --repo <tên> --doi-check ...`, PR đó chạy check tên mới rồi gộp.
 
+`--bo-check TÊN` (lặp được, ADR-0027, phiếu XD-0023): bỏ check bắt buộc của job DỰNG/ĐÓNG GÓI nền tảng đã dừng theo ADR-0009
+(macOS/iOS/iPadOS/Apple; Linux trừ Lotus Share). Chỉ nhận khi đủ: (1) tên có nền tảng dừng + từ khoá dựng/đóng gói, không có từ khoá
+bảo mật/kiểm thử/quy ước, không dạng matrix/workflow tái sử dụng; (2) check do GitHub Actions sinh (integration_id 15368 hoặc trống);
+(3) `--ref` là nhánh mặc định hoặc nhánh của PR MỞ nhắm vào nó, và ở HEAD của ref đó tên không còn trong workflow lẫn check-run;
+(4) mọi ruleset của repo vẫn còn check khác và tên có trong ít nhất một ruleset. Thiếu một ⇒ từ chối cả lần chạy, mã 2 (fail-closed).
+Mọi lần `--ghi` thành công ghi một dòng kiểm toán vào `~/.local/share/tsumind/ruleset-sao-luu/kiem-toan.tsv`.
+
 Điều kiện tiên quyết (ADR-0011 2.4): tài khoản người duyệt có quyền `write` trở lên trên repo - thiếu ⇒ bỏ qua repo đó, báo.
 
-Chạy:  python3 scripts/ruleset-mau.py [--org tsumind-org] [--repo <tên> ...] [--doi-check CU=MOI ...] (--kiem | --ghi)
+Chạy:  python3 scripts/ruleset-mau.py [--org tsumind-org] [--repo <tên> ...] [--doi-check CU=MOI ...]
+                                     [--bo-check TÊN ... [--ref <nhánh>]] (--kiem | --ghi)
        GH_TOKEN của tài khoản admin org: đặt sẵn `GH_TOKEN=$(gh auth token --user tsumind-tsudev)` trước lệnh.
        --tu-kiem: kiểm thử hàm biến đổi (không mạng).
 Mã thoát: 0 khớp mẫu / đã ghi xong, 1 còn repo lệch (với --kiem) hoặc ghi lỗi, 2 lỗi dùng/mạng.
@@ -20,16 +28,45 @@ Mã thoát: 0 khớp mẫu / đã ghi xong, 1 còn repo lệch (với --kiem) ho
 from __future__ import annotations
 
 import argparse
+import base64
 import copy
+import re
 import json
 import os
 import subprocess
 import sys
 import time
+import urllib.parse
 
 NGUOI_DUYET = "nguyentrangtinhsu"
 SAO_LUU = os.path.expanduser("~/.local/share/tsumind/ruleset-sao-luu")
 GIU_KHOA = ("name", "target", "enforcement", "conditions", "rules", "bypass_actors")
+KIEM_TOAN = os.path.join(SAO_LUU, "kiem-toan.tsv")
+# ADR-0027: chỉ check job dựng nền tảng đã dừng theo ADR-0009 mục 2.1 (Linux: trừ Lotus Share - làm song song).
+NEN_TANG_DUNG = re.compile(r"(?i)(?<![a-z])(ios|ipados|macos|mac os|apple|xcode|testflight|linux)(?![a-z])")
+TU_CAM = re.compile(r"(?i)(gitleaks|codeql|bí mật|bi mat|secret|quy ước|quy uoc|standards|bản quyền|ban quyen|license|scorecard|"
+                    r"audit|semgrep|trivy|osv|sbom|chữ ký|chu ky|sign|egress|bảo mật|bao mat|security|fuzz|deny|depend|vuln|"
+                    r"lỗ hổng|lo hong|attest|provenance|slsa|test(?!flight)|kiểm thử|kiem thu|kiểm tra|kiem tra|check|verify|lint|scan|quét|quet)")
+# Danh sách CHO PHÉP: chỉ job dựng/đóng gói (không phải kiểm thử, quét). Linux phải là nền tảng sản phẩm, không phải OS runner.
+DUNG = re.compile(r"(?i)(build|dựng|dung kiem|đóng gói|dong goi|bundle|package|appimage|flatpak|(?<![a-z])snap(?![a-z])|\.deb|\.rpm|(?<![a-z])dmg(?![a-z])|(?<![a-z])ipa(?![a-z])|xcode|"
+                  r"testflight|archive|notar)")
+DANG_SINH = re.compile(r"( / |\([^)]*\)\s*$|\$\{\{)")  # tên do matrix / workflow tái sử dụng / biểu thức sinh ra
+
+
+def hop_le_bo_check(ten: str, repo: str) -> str | None:
+    """None nếu `ten` là check job dựng nền tảng đã dừng; ngược lại trả lý do từ chối."""
+    m = NEN_TANG_DUNG.search(ten)
+    if not m:
+        return "tên không thuộc nền tảng đã dừng theo ADR-0009 (macOS/iOS/iPadOS/Apple/Linux)"
+    if TU_CAM.search(ten):
+        return "tên chứa từ khoá cổng bảo mật/kiểm thử/quy ước - không bao giờ bỏ"
+    if not DUNG.search(ten):
+        return "tên không phải job dựng/đóng gói (chỉ nhận build/dựng/đóng gói/bundle/dmg/ipa/xcode...)"
+    if DANG_SINH.search(ten):
+        return "tên dạng matrix `(...)` / workflow tái sử dụng `a / b` / biểu thức - không kiểm được job đã gỡ, sửa tay có duyệt"
+    if "lotus" in repo.lower() and re.search(r"(?i)(?<![a-z])linux(?![a-z])", ten):
+        return "Lotus Share làm Linux song song (ADR-0009) - check có Linux vẫn bảo vệ"
+    return None
 
 
 def gh(args: list[str], nhap: str | None = None) -> tuple[int, str]:
@@ -46,10 +83,30 @@ def gh_json(path: str, trang: bool = False):
     return json.loads(out or "null")
 
 
-def bien_doi(rs: dict, doi_check: dict[str, str] | None = None) -> tuple[dict, list[str]]:
-    """Trả (ruleset mới chỉ gồm khoá PUT nhận, danh sách thay đổi). Không có luật pull_request và không đổi tên check ⇒ rỗng."""
+def bien_doi(rs: dict, doi_check: dict[str, str] | None = None,
+             bo_check: set[str] | None = None) -> tuple[dict, list[str]]:
+    """Trả (ruleset mới chỉ gồm khoá PUT nhận, danh sách thay đổi). Không có luật pull_request và không đổi tên check ⇒ rỗng.
+    `bo_check` phải đã qua `hop_le_bo_check` + kiểm workflow; ở đây chỉ còn rào: luật phải giữ ít nhất một check."""
     moi = {k: copy.deepcopy(rs[k]) for k in GIU_KHOA if k in rs}
     doi: list[str] = []
+    for luat in moi.get("rules", []):
+        if luat.get("type") != "required_status_checks" or not bo_check:
+            continue
+        ds = luat.get("parameters", {}).get("required_status_checks", [])
+        giu = [c for c in ds if c.get("context") not in bo_check]
+        if len(giu) == len(ds):
+            continue
+        ngoai = [c["context"] for c in ds if c.get("context") in bo_check and c.get("integration_id") not in (None, 15368)]
+        if ngoai:
+            doi.append("TỪ CHỐI bỏ check do ứng dụng ngoài GitHub Actions sinh ra: " + ", ".join(ngoai))
+            continue
+        if not giu:
+            doi.append("TỪ CHỐI bỏ check: luật sẽ không còn check nào")
+            continue
+        for c in ds:
+            if c.get("context") in bo_check:
+                doi.append(f"bỏ check `{c['context']}` (nền tảng dừng, ADR-0027)")
+        luat["parameters"]["required_status_checks"] = giu
     for luat in moi.get("rules", []):
         if luat.get("type") != "required_status_checks" or not doi_check:
             continue
@@ -77,6 +134,69 @@ def bien_doi(rs: dict, doi_check: dict[str, str] | None = None) -> tuple[dict, l
         doi.append("bỏ bypass " + ",".join(sorted({str(b.get("actor_type")) for b in moi["bypass_actors"]})))
         moi["bypass_actors"] = []
     return moi, doi
+
+
+def kiem_ref(repo: str, ref: str | None) -> tuple[str, str] | None:
+    """Trả (ref, SHA HEAD) đã xác minh. `ref` khác nhánh mặc định phải là nhánh head của một PR MỞ nhắm vào nhánh mặc định
+    (ADR-0027 2.1 b: "nhánh đích"). Fail-closed: lỗi ⇒ None."""
+    try:
+        mac_dinh = gh_json(f"repos/{repo}")["default_branch"]
+        ref = ref or mac_dinh
+        if ref != mac_dinh:
+            chu = repo.split("/")[0]
+            prs = gh_json(f"repos/{repo}/pulls?state=open&base={urllib.parse.quote(mac_dinh, safe='')}"
+                          f"&head={urllib.parse.quote(chu + ':' + ref, safe='')}&per_page=10")
+            if not prs:
+                print(f"LỖI: --ref `{ref}` không phải nhánh của PR mở nhắm vào `{mac_dinh}` - không chấp nhận nhánh tuỳ ý", file=sys.stderr)
+                return None
+            print(f"LƯU Ý: kiểm job đã gỡ ở nhánh PR #{prs[0]['number']} `{ref}` (chưa gộp vào `{mac_dinh}`) - "
+                  f"GỘP PR #{prs[0]['number']} NGAY sau --ghi; PR bỏ dở thì khôi phục ruleset từ bản sao lưu")
+            ref = f"{ref} (PR #{prs[0]['number']})"
+        sha = gh_json(f"repos/{repo}/commits/{urllib.parse.quote(ref.split(' (PR #')[0], safe='')}")["sha"]
+        return ref, sha
+    except (RuntimeError, KeyError, TypeError, ValueError) as e:
+        print(f"LỖI: không xác minh được ref `{ref}` của {repo} ({str(e)[:120]})", file=sys.stderr)
+        return None
+
+
+def con_song(repo: str, ten: set[str], sha: str) -> list[tuple[str, str]] | None:
+    """Tên check nào còn sống ở commit `sha`: còn nguyên văn trong `.github/workflows/*`, HOẶC có check-run cùng tên trên commit đó.
+    Fail-closed: lỗi đọc, tệp không mã hoá base64 (> 1 MB) ⇒ None."""
+    q = f"?ref={sha}"
+    try:
+        ds = gh_json(f"repos/{repo}/contents/.github/workflows{q}")
+        if not isinstance(ds, list):
+            raise ValueError("`.github/workflows` không phải thư mục")
+        con = []
+        for tep in ds:
+            if tep.get("type") != "file" or not tep.get("name", "").endswith((".yml", ".yaml")):
+                continue
+            nd = gh_json(f"repos/{repo}/contents/{urllib.parse.quote(tep['path'])}{q}")
+            if not isinstance(nd, dict) or nd.get("encoding") != "base64":
+                raise ValueError(f"{tep['name']}: không đọc được nội dung (encoding `{nd.get('encoding') if isinstance(nd, dict) else '?'}`)")
+            van = base64.b64decode(nd.get("content", "")).decode("utf-8", "replace")
+            con += [(t, tep["name"]) for t in sorted(ten) if t in van]
+            if re.search(r"(?m)^\s*name:.*\$\{\{", van):  # tên job sinh bằng biểu thức: không chứng minh được check đã hết
+                con.append(("<tên job dạng ${{ }}>", tep["name"]))
+        for t in sorted(ten):
+            cr = gh_json(f"repos/{repo}/commits/{sha}/check-runs?check_name={urllib.parse.quote(t, safe='')}&filter=all")
+            if not isinstance(cr, dict) or "total_count" not in cr:
+                raise ValueError("check-runs trả dữ liệu lạ")
+            if cr["total_count"]:
+                con.append((t, f"check-run trên {sha[:12]}"))
+        return con
+    except (RuntimeError, ValueError, KeyError, TypeError, AttributeError) as e:
+        print(f"LỖI: không kiểm được workflow/check-run của {repo} ở `{sha[:12]}` ({str(e)[:120]})", file=sys.stderr)
+        return None
+
+
+def nguoi_ghi() -> str:
+    ma, out = gh(["user", "--jq", ".login"])
+    return f"{out.strip() or '?'} (gh) / {os.environ.get('USER', '?')}" if ma == 0 else f"? (gh) / {os.environ.get('USER', '?')}"
+
+
+def sach(x: str) -> str:
+    return re.sub(r"[\t\r\n]+", " ", x)
 
 
 def tu_kiem() -> int:
@@ -108,7 +228,35 @@ def tu_kiem() -> int:
           and bien_doi(rs, {"Khác": "X"})[1] == [])
     print(("ĐẠT " if ok else "TRƯỢT ") + json.dumps(doi, ensure_ascii=False))
     hong += not ok
-    print(f"{len(ca) + 1 - hong}/{len(ca) + 1} đạt")
+    # Bỏ check nền tảng dừng (ADR-0027): bỏ đúng check, giữ check khác; không bao giờ làm rỗng luật; lọc tên.
+    rs = {"name": "b", "rules": [{"type": "required_status_checks", "parameters": {"required_status_checks": [
+        {"context": "Quét lộ bí mật (gitleaks)"}, {"context": "Dựng kiểm iOS + macOS", "integration_id": 15368}]}}]}
+    moi, doi = bien_doi(rs, None, {"Dựng kiểm iOS + macOS"})
+    rong = {"name": "r", "rules": [{"type": "required_status_checks", "parameters": {"required_status_checks": [
+        {"context": "Build macOS"}]}}]}
+    moi2, doi2 = bien_doi(rong, None, {"Build macOS"})
+    ok = (moi["rules"][0]["parameters"]["required_status_checks"] == [{"context": "Quét lộ bí mật (gitleaks)"}] and len(doi) == 1
+          and len(rs["rules"][0]["parameters"]["required_status_checks"]) == 2
+          and moi2["rules"][0]["parameters"]["required_status_checks"] == [{"context": "Build macOS"}] and doi2[0].startswith("TỪ CHỐI")
+          and hop_le_bo_check("Dựng kiểm iOS + macOS", "sound-db") is None
+          and hop_le_bo_check("Linux AppImage", "tsufiles") is None
+          and hop_le_bo_check("Linux AppImage", "tsumind-lotus") is not None
+          and hop_le_bo_check("Build macOS + Linux", "tsudev-lotus") is not None
+          and hop_le_bo_check("Upload TestFlight", "x") is None and hop_le_bo_check("Kiểm tra iPadOS", "x") is not None
+          and hop_le_bo_check("macOS Snapshot", "x") is not None and hop_le_bo_check("Đóng gói .ipa iOS", "x") is None
+          and all(hop_le_bo_check(t, "x") is not None for t in ("scan (linux)", "cargo-deny (linux)", "Fuzz linux",
+                  "Dependency Review linux", "Build (x86_64-unknown-linux-gnu)", "Kiểm thử lõi Linux", "ci / Build Linux",
+                  "Build ${{ matrix.os }} macOS", "Lõi Rust trên Linux"))
+          and bien_doi({"rules": [{"type": "required_status_checks", "parameters": {"required_status_checks": [
+              {"context": "Build macOS", "integration_id": 999}, {"context": "X"}]}}]}, None, {"Build macOS"})[1][0].startswith("TỪ CHỐI")
+          and hop_le_bo_check("Quét lộ bí mật (gitleaks)", "x") is not None
+          and hop_le_bo_check("CodeQL macOS", "x") is not None
+          and hop_le_bo_check("Quy ước TsuMIND", "x") is not None
+          and hop_le_bo_check("Lõi Dart + app Flutter", "x") is not None
+          and hop_le_bo_check("Windows (vios-test)", "x") is not None)
+    print(("ĐẠT " if ok else "TRƯỢT ") + json.dumps(doi + doi2, ensure_ascii=False))
+    hong += not ok
+    print(f"{len(ca) + 2 - hong}/{len(ca) + 2} đạt")
     return 1 if hong else 0
 
 
@@ -117,6 +265,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--org", default="tsumind-org")
     ap.add_argument("--repo", action="append", default=[])
     ap.add_argument("--doi-check", action="append", default=[], metavar="CU=MOI")
+    ap.add_argument("--bo-check", action="append", default=[], metavar="TÊN")
+    ap.add_argument("--ref", default=None, help="nhánh để kiểm job đã gỡ (mặc định nhánh mặc định của repo)")
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--kiem", action="store_true")
     g.add_argument("--ghi", action="store_true")
@@ -134,11 +284,62 @@ def main(argv: list[str] | None = None) -> int:
     if doi_check and not a.repo:
         print("LỖI: --doi-check cần --repo (đổi tên check từng repo, cùng lúc PR đổi tên job)", file=sys.stderr)
         return 2
+    for cu, moi_ten in doi_check.items():
+        if NEN_TANG_DUNG.search(moi_ten) and not NEN_TANG_DUNG.search(cu):
+            print(f"LỖI: --doi-check `{cu}={moi_ten}` đổi sang tên nền tảng dừng - không cho (chặn chuỗi đổi tên rồi --bo-check)",
+                  file=sys.stderr)
+            return 2
+    bo_check = {x.strip() for x in a.bo_check if x.strip()}
+    if a.ref and not bo_check:
+        print("LỖI: --ref chỉ dùng cùng --bo-check", file=sys.stderr)
+        return 2
+    vet = ("", "")
+    if bo_check:
+        if len(a.repo) != 1 or doi_check:
+            print("LỖI: --bo-check cần đúng một --repo và không đi cùng --doi-check (chạy riêng từng việc)", file=sys.stderr)
+            return 2
+        for ten in sorted(bo_check):
+            ly_do = hop_le_bo_check(ten, a.repo[0])
+            if ly_do:
+                print(f"LỖI: --bo-check `{ten}` bị từ chối - {ly_do}", file=sys.stderr)
+                return 2
+        repo0 = f"{a.org}/{a.repo[0]}"
+        vet = kiem_ref(repo0, a.ref)
+        if vet is None:
+            return 2
+        con = con_song(repo0, bo_check, vet[1])
+        if con is None:
+            return 2
+        if con:
+            print(f"LỖI: --bo-check bị từ chối - check còn sống ở `{vet[0]}` ({vet[1][:12]}): "
+                  + ", ".join(f"`{t}` ({f})" for t, f in con) + ". Gỡ job trước, hoặc --ref nhánh PR đã gỡ.", file=sys.stderr)
+            return 2
     try:
         repos = a.repo or [r["name"] for r in gh_json(f"orgs/{a.org}/repos?per_page=100&type=all", trang=True) if not r.get("archived")]
     except RuntimeError as e:
         print(f"LỖI: {e}", file=sys.stderr)
         return 2
+    if bo_check:  # nguyên tử: đọc mọi ruleset trước, một ruleset bị từ chối hoặc tên không có ở đâu ⇒ không ghi gì
+        try:
+            tim: set[str] = set()
+            for tom in gh_json(f"repos/{a.org}/{repos[0]}/rulesets?per_page=100"):
+                if tom.get("target") != "branch" or tom.get("source_type") not in (None, "Repository"):
+                    continue
+                rs = gh_json(f"repos/{a.org}/{repos[0]}/rulesets/{tom['id']}")
+                for luat in rs.get("rules", []):
+                    if luat.get("type") == "required_status_checks":
+                        tim |= {c.get("context") for c in luat.get("parameters", {}).get("required_status_checks", [])}
+                tu_choi = [d for d in bien_doi(rs, None, bo_check)[1] if d.startswith("TỪ CHỐI")]
+                if tu_choi:
+                    print(f"LỖI: ruleset #{tom['id']}: " + "; ".join(tu_choi) + " - không ghi ruleset nào", file=sys.stderr)
+                    return 2
+        except RuntimeError as e:
+            print(f"LỖI: {e}", file=sys.stderr)
+            return 2
+        thieu = sorted(bo_check - tim)
+        if thieu:
+            print("LỖI: --bo-check không có trong ruleset nào (gõ sai tên?): " + ", ".join(f"`{t}`" for t in thieu), file=sys.stderr)
+            return 2
     lech = loi = tay = 0
     for ten in repos:
         repo = f"{a.org}/{ten}"
@@ -164,7 +365,11 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"{repo} #{tom['id']}: LỖI ĐỌC ({str(e)[:80]})")
                 loi += 1
                 continue
-            moi, doi = bien_doi(rs, doi_check)
+            moi, doi = bien_doi(rs, doi_check, bo_check)
+            if any(d.startswith("TỪ CHỐI") for d in doi):
+                print(f"{repo} #{tom['id']}: " + "; ".join(doi) + " - không ghi ruleset này")
+                loi += 1
+                continue
             co_pr = any(x.get("type") == "pull_request" for x in rs.get("rules", []))
             if co_pr and rs.get("enforcement") != "active":
                 print(f"{repo} #{tom['id']} `{rs.get('name')}`: LỆCH - enforcement `{rs.get('enforcement')}` (cần active, sửa tay)")
@@ -185,14 +390,21 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             os.makedirs(SAO_LUU, mode=0o700, exist_ok=True)
             tep = os.path.join(SAO_LUU, f"{ten}-{tom['id']}-{time.strftime('%Y%m%d-%H%M%S')}.json")
-            with open(tep, "w", encoding="utf-8") as f:
+            with open(os.open(tep, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w", encoding="utf-8") as f:
                 json.dump(rs, f, ensure_ascii=False, indent=2)
             ma, out = gh(["-X", "PUT", f"repos/{repo}/rulesets/{tom['id']}", "--input", "-"], nhap=json.dumps(moi))
             if ma != 0:
                 print(f"  LỖI GHI (mã {ma}): {out[:160]} - bản cũ: {tep}")
                 loi += 1
             else:
-                print(f"  ĐÃ GHI - bản cũ: {tep}")
+                print(f"  ĐÃ GHI - bản cũ: {tep} (đảo lại: gh api -X PUT repos/{repo}/rulesets/{tom['id']} --input <tệp đã lọc khoá>)")
+                try:
+                    with open(os.open(KIEM_TOAN, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600), "a", encoding="utf-8") as f:
+                        f.write("\t".join(sach(x) for x in [time.strftime("%Y-%m-%dT%H:%M:%S%z"), nguoi_ghi(), repo,
+                                str(tom["id"]), vet[0], vet[1], ", ".join(sorted(bo_check)), "; ".join(doi), tep]) + "\n")
+                except OSError as e:
+                    print(f"  CẢNH BÁO: đã ghi ruleset nhưng không ghi được kiểm toán {KIEM_TOAN}: {e}")
+                    loi += 1
         if not bao_ve:
             print(f"{repo}: LỆCH - không có ruleset nhánh `active` nào có luật pull_request (tạo theo ADR-0011 2.1, sửa tay)")
             lech += 1

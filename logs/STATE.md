@@ -3,6 +3,10 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **07/12/2026 23:50 - XD-0023 XONG phần bộ quy ước** (`13.53.0`, ADR-0027 `ruleset-mau.py --bo-check`); 👤 chủ dự án chạy dòng `--ghi` ở
+> mục 7 phiếu XD-0023 cho sound-db. Hàng đợi thêm: `KN-0032` scoop-bucket (deploy key excavator bị gỡ âm thầm, đỏ 2,5 ngày ⇒ rà repo có bot
+> SSH + báo workflow định kỳ đỏ liên tiếp).
+
 > **07/12/2026 23:00 - HÀNG ĐỢI MỚI (phiên điều phối)**: (1) `XD-0023` sound-db: ruleset còn đòi check iOS+macOS đã gỡ theo cổng 5g ⇒ PR #96 kẹt;
 > cần chốt "bỏ check nền tảng đã dừng" có là NỚI không + `ruleset-mau.py --bo-check` (chỉ check job nền tảng dừng, ghi kiểm toán) ⇒ 👤 `--ghi`.
 > (2) `LO-0022` scoop-bucket: `templates/ban-quyen/` câu "thoát 3/không bao giờ cho qua" trái ADR-0024 + ghim `setup-node` v7.1.0 ⇒ nâng v7.2.0
