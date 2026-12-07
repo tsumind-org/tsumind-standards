@@ -963,7 +963,7 @@ Nghiệm thu: test hook đạt; `check-standards.sh` đạt; rà độc lập op
 ## Phase KN32 - Giám sát bot/workflow theo lịch hỏng âm thầm (phiếu KN-0032 từ scoop-bucket) - XONG phần agent (`13.55.0`)
 
 - [x] Rà repo có bot SSH (22 repo): scoop-bucket (đã sửa), homebrew-tap mất khoá ⇒ LO-0024; tsutramon link-check đỏ ⇒ LO-0023
-- [x] `scripts/agent-hooks/lich-do.py` (`LICH_DO`, `KHOA_MAT`, bộ đệm) + test 22/22 + nhắc `[12.10]` trong `phase-context.py`
+- [x] `scripts/agent-hooks/lich-do.py` (`LICH_DO`, `KHOA_MAT`, bộ đệm) + test 28/28 + nhắc `[12.10]` trong `phase-context.py`
 - [x] `SECURITY_BASELINE.md` 12.10 (giám sát hằng ngày, gỡ/thay khoá theo cặp), README hook (timer), CHANGELOG
 - [ ] [OWNER] `--ghi` + timer `tsumind-lich-do`; xem Audit log org về việc gỡ deploy key 04-05/12
 

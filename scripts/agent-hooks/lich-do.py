@@ -7,7 +7,8 @@ Hai loại lỗi không PR, không check bắt buộc nào bắt được:
   KHOA_MAT  workflow dùng `ssh-key:`/`ssh-private-key:` = `${{ secrets.X }}` mà repo KHÔNG còn deploy key nào
             (`repos/<o>/<r>/keys` rỗng) - khoá công khai bị gỡ, secret còn, bot sẽ đỏ ở lượt kế (scoop-bucket 05/12/2026).
 
-Cách dùng (gh phải đăng nhập; tài khoản active của máy là tài khoản chỉ đọc đủ):
+Cách dùng (gh phải đăng nhập; đọc deploy key cần quyền admin repo hoặc "Administration: read" - thiếu thì báo dòng
+KHOA_? "khong doc duoc deploy key" thay vì bỏ cả repo):
   lich-do.py --org tsumind-org [--nguong 2] [--ghi]   quét mọi repo chưa lưu trữ của org
   lich-do.py --repo <o>/<r> [...]                      quét một repo
   lich-do.py --nhac [--repo-cuc-bo <thư mục>]          (cho hook đầu phiên) in dòng nhắc từ BỘ ĐỆM, KHÔNG gọi mạng
@@ -26,6 +27,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from urllib.parse import quote
 
 BO_DEM = os.environ.get("TSU_LICH_DO") or os.path.expanduser("~/.local/share/tsumind/lich-do.tsv")
 THAT_BAI = {"failure", "timed_out", "startup_failure"}
@@ -33,6 +35,8 @@ BO_QUA = {"cancelled", "skipped", "neutral", "action_required", "stale"}
 RE_SSH = re.compile(r"(?m)^\s*(?:ssh-key|ssh-private-key)\s*:\s*['\"]?\$\{\{\s*secrets\.([A-Za-z0-9_]+)\s*\}\}")
 RE_LICH = re.compile(r"(?m)^\s*-?\s*cron\s*:")
 AN_TOAN = re.compile(r"[^A-Za-z0-9_./:@ -]")
+AN_TOAN_TEN = re.compile(r"[^A-Za-z0-9_./@-]")  # repo, đường dẫn workflow: không cả dấu cách (không ghép được câu chỉ dẫn)
+ORG_HE = ("tsumind-org", "tsudev-org")  # khớp theo tên repo (remote còn tên org cũ) chỉ trong org của hệ
 BO_DEM_CU_GIO = 72  # bộ đệm cũ hơn => hook nhắc chạy lại thay vì tin kết quả cũ
 REPO_DIEU_PHOI = "tsumind-org/tsumind-standards"
 
@@ -51,9 +55,13 @@ def gh_api(path):
     return r.stdout if raw else json.loads(r.stdout or "null")
 
 
-def sach(s, n=120):
+def sach(s, n=120, mau=AN_TOAN):
     """Dữ liệu từ GitHub đi vào ngữ cảnh agent qua hook: chỉ giữ ký tự an toàn, cắt ngắn."""
-    return AN_TOAN.sub("?", str(s))[:n]
+    return mau.sub("?", str(s))[:n]
+
+
+def sach_ten(s, n=80):
+    return sach(s, n, AN_TOAN_TEN)
 
 
 def chuoi_do(runs):
@@ -79,7 +87,7 @@ def quet_repo(full, api=gh_api, nguong=2):
     if info.get("archived"):
         return kq
     full = info.get("full_name") or full
-    nhanh = info.get("default_branch") or "main"
+    nhanh = quote(info.get("default_branch") or "main", safe="")
     wfs = (api("repos/%s/actions/workflows?per_page=100" % full) or {}).get("workflows", [])
     khoa = None
     for wf in wfs:
@@ -87,7 +95,7 @@ def quet_repo(full, api=gh_api, nguong=2):
         if wf.get("state") != "active" or not p.startswith(".github/workflows/"):
             continue
         try:
-            nd = api("repos/%s/contents/%s?ref=%s" % (full, p, nhanh))
+            nd = api("repos/%s/contents/%s?ref=%s" % (full, quote(p), nhanh))
         except LoiApi:
             continue  # tệp không còn trên nhánh mặc định
         if RE_LICH.search(nd):
@@ -99,8 +107,13 @@ def quet_repo(full, api=gh_api, nguong=2):
         ten = sorted(set(RE_SSH.findall(nd)))
         if ten:
             if khoa is None:
-                khoa = api("repos/%s/keys?per_page=100" % full) or []
-            if not khoa:
+                try:
+                    khoa = api("repos/%s/keys?per_page=100" % full) or []
+                except LoiApi:
+                    khoa = False  # thiếu quyền đọc deploy key: không bỏ kết quả LICH_DO của repo
+            if khoa is False:
+                kq.append(("KHOA_?", full, p, "dung secret %s nhung khong doc duoc deploy key (thieu quyen admin?)" % ",".join(ten)))
+            elif not khoa:
                 kq.append(("KHOA_MAT", full, p, "dung secret %s nhung repo khong con deploy key nao" % ",".join(ten)))
     return kq
 
@@ -119,14 +132,21 @@ def ghi_bo_dem(dong, so_repo, so_loi, path=BO_DEM, bay_gio=None):
     bay_gio = bay_gio or dt.datetime.now(dt.timezone.utc)
     d = os.path.dirname(path)
     os.makedirs(d, mode=0o700, exist_ok=True)
+    if os.path.islink(d) or os.stat(d).st_uid != os.getuid():
+        raise OSError("%s la symlink hoac khong thuoc nguoi dung - khong ghi bo dem" % d)
     os.chmod(d, 0o700)
     fd, tam = tempfile.mkstemp(dir=d, prefix=".lich-do.")
-    with os.fdopen(fd, "w") as f:
-        f.write("#quet\t%s\t%d repo\t%d loi api\n" % (bay_gio.strftime("%Y-%m-%dT%H:%M:%SZ"), so_repo, so_loi))
-        for x in dong:
-            f.write("\t".join(sach(v, 200) for v in x) + "\n")
-    os.chmod(tam, 0o600)
-    os.replace(tam, path)
+    try:
+        with os.fdopen(fd, "w") as f:
+            f.write("#quet\t%s\t%d repo\t%d loi api\n" % (bay_gio.strftime("%Y-%m-%dT%H:%M:%SZ"), so_repo, so_loi))
+            for x in dong:
+                f.write("\t".join(sach(v, 200) for v in x) + "\n")
+        os.chmod(tam, 0o600)
+        os.replace(tam, path)
+    except BaseException:
+        if os.path.exists(tam):
+            os.unlink(tam)
+        raise
 
 
 def doc_bo_dem(path=BO_DEM):
@@ -134,14 +154,16 @@ def doc_bo_dem(path=BO_DEM):
         with open(path) as f:
             dong = [x.rstrip("\n").split("\t") for x in f if x.strip()]
     except OSError:
-        return None, []
-    luc = None
+        return None, [], 0
+    luc, loi = None, 0
     if dong and dong[0][0] == "#quet" and len(dong[0]) > 1:
         try:
             luc = dt.datetime.strptime(dong[0][1], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
         except ValueError:
             pass
-    return luc, [x for x in dong if len(x) >= 4 and not x[0].startswith("#")]
+        m = re.match(r"(\d+) loi api$", dong[0][3] if len(dong[0]) > 3 else "")
+        loi = int(m.group(1)) if m else 0
+    return luc, [x for x in dong if len(x) >= 4 and not x[0].startswith("#")], loi
 
 
 def repo_tu_remote(url):
@@ -151,20 +173,27 @@ def repo_tu_remote(url):
 
 def dong_nhac(repo, path=BO_DEM, bay_gio=None, toi_da=4):
     """Dòng nhắc cho hook đầu phiên (KHÔNG mạng). repo = `<o>/<r>` của thư mục đang mở (chữ thường) hoặc ""."""
-    luc, dong = doc_bo_dem(path)
+    luc, dong, loi = doc_bo_dem(path)
     if luc is None:
         return []
     bay_gio = bay_gio or dt.datetime.now(dt.timezone.utc)
     dieu_phoi = repo == REPO_DIEU_PHOI
-    ten = repo.split("/")[-1]
-    hop = [x for x in dong if dieu_phoi or x[1].lower() == repo or (ten and x[1].lower().split("/")[-1] == ten)]
+    org, _, ten = repo.rpartition("/")
+
+    def khop(r):
+        r = r.lower()
+        return dieu_phoi or r == repo or (org in ORG_HE and ten and r.split("/")[0] in ORG_HE and r.split("/")[-1] == ten)
+    hop = [x for x in dong if khop(x[1])]
     out = []
     if (bay_gio - luc).total_seconds() > BO_DEM_CU_GIO * 3600 and dieu_phoi:
         out.append("- [12.10] Bo dem workflow lich/deploy key cu hon %d gio - timer `tsumind-lich-do` co chay? "
                    "(`python3 ~/.claude/hooks/lich-do.py --org tsumind-org --ghi`)" % BO_DEM_CU_GIO)
+    if loi and dieu_phoi:
+        out.append("- [12.10] Luot quet gan nhat co %d repo loi API - ket qua co the thieu; chay tay "
+                   "`python3 ~/.claude/hooks/lich-do.py --org tsumind-org --ghi` xem dong LOI" % loi)
     for loai, r, wf, ct in [x[:4] for x in hop[:toi_da]]:
         out.append("- [12.10] %s %s `%s`: %s - sua ngay hoac lap phieu LO (SECURITY_BASELINE 12.10)"
-                   % (sach(loai, 10), sach(r, 80), sach(wf, 80), sach(ct)))
+                   % (sach_ten(loai, 10), sach_ten(r), sach_ten(wf), sach(ct)))
     if len(hop) > toi_da:
         out.append("- (+%d muc khac - `python3 ~/.claude/hooks/lich-do.py --nhac`)" % (len(hop) - toi_da))
     return out
@@ -209,7 +238,7 @@ def main(argv):
         len(ds), sum(x[0] == "LICH_DO" for x in dong), sum(x[0] == "KHOA_MAT" for x in dong), loi))
     if a.ghi:
         ghi_bo_dem([x for x in dong if x[0] != "LOI"], len(ds), loi)
-    if any(x[0] in ("LICH_DO", "KHOA_MAT") for x in dong):
+    if any(x[0] in ("LICH_DO", "KHOA_MAT", "KHOA_?") for x in dong):
         return 1
     return 2 if loi else 0
 

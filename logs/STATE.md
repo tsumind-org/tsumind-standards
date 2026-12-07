@@ -4,7 +4,7 @@
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
 > **08/12/2026 - `13.55.0` KN-0032 XONG (nhánh `feat/kn-0032-lich-do`)**: `scripts/agent-hooks/lich-do.py` giám sát workflow lịch đỏ liên tiếp + deploy
-> key mất (chỉ đọc, bộ đệm cho hook đầu phiên), `SECURITY_BASELINE.md` 12.10. Test 22/22. Quét đầu: phiếu LO-0024 (homebrew-tap mất deploy key) và
+> key mất (chỉ đọc, bộ đệm cho hook đầu phiên), `SECURITY_BASELINE.md` 12.10. Test 28/28. Quét đầu: phiếu LO-0024 (homebrew-tap mất deploy key) và
 > LO-0023 (tsutramon link-check đỏ) đã đặt + nhắn. `13.54.0` đã gộp + thẻ, wedding-sumy đã sync. **Bước tiếp**: gộp PR + thẻ `v13.55.0`.
 > 👤 [OWNER] sau khi gộp: (1) chạy `--ghi` (cài `lich-do.py` + `phase-context.py` mới) rồi tạo timer `tsumind-lich-do` theo README hook;
 > (2) xem Audit log org (lọc `action:public_key.delete`, 04-05/12) để biết ai/việc gì gỡ deploy key của scoop-bucket + homebrew-tap.
@@ -563,7 +563,7 @@
 
 > **03/12/2026 (Phase VA1, mã XONG)**: nhánh `va-13-2-1-lo4-ci1c` (xếp trên #205), bộ quy ước `13.2.1`: LO4 `gh-ra-quet.sh --sau` bẫy pipefail
 > (npm/cargo audit thoát 1 ⇒ `18\n0` ⇒ dừng trước gitleaks), CI1c/LO1 `ci-cho.sh` chọn repo theo `origin` + PR không có ⇒ mã 4, sửa nhãn
-> `tsudev-tsudev` sót (`ci-cho.sh` `GH_USER`, câu ủy quyền phát hành `cap-quyen-agent-may.py`). Test 22/22 + 27/27, cổng đạt. Phiếu LO4 + LO1 đã điền.
+> `tsudev-tsudev` sót (`ci-cho.sh` `GH_USER`, câu ủy quyền phát hành `cap-quyen-agent-may.py`). Test 28/28 + 27/27, cổng đạt. Phiếu LO4 + LO1 đã điền.
 > 👤: duyệt PR (chạm `scripts/`) ⇒ tag + release `v13.2.1`; chạy lại `python3 scripts/cap-quyen-agent-may.py --ghi` (máy còn 3 chỗ câu cũ
 > `--user tsudev-tsudev` trong `~/.claude/settings.json`). RQ1 tsudev (phiên tsumind) báo xong mục 7: code scanning 12⇒1, Dependabot 5⇒0,
 > audit 28⇒0 - cập nhật tracker ở "tiếp RQ1". Phiếu MỞ chưa làm: HD3 (cao), HD4, XD4, KN-tsutmylink, KN6.

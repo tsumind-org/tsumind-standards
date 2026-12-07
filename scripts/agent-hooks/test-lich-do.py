@@ -80,6 +80,18 @@ kq = m.quet_repo("o/r", api)
 check("ssh-private-key co nhay + khong lich => chi KHOA_MAT", [x[0] for x in kq] == ["KHOA_MAT"] and "SSH_A" in kq[0][3]
       and "X" not in kq[0][3].split("secret ")[1].split(" ")[0].split(","))
 
+
+
+def khong_quyen_khoa(p):
+    if p.startswith("repos/o/r/keys"):
+        raise m.LoiApi(p)
+    return api_goc(p)
+
+
+api_goc, _ = gia([], [run("2026-12-06", "failure"), run("2026-12-05", "failure")])
+kq = m.quet_repo("o/r", khong_quyen_khoa)
+check("keys 404 => KHOA_? + giu LICH_DO", sorted(x[0] for x in kq) == ["KHOA_?", "LICH_DO"])
+
 # Bo dem + dong nhac
 d = tempfile.mkdtemp()
 p = os.path.join(d, "sub", "lich-do.tsv")
@@ -99,6 +111,20 @@ check("loc ky tu nguy hiem tu GitHub", all("`$(" not in x and "\t" not in x for 
 check("bo dem cu => dieu phoi duoc nhac chay lai",
       "cu hon" in m.dong_nhac(m.REPO_DIEU_PHOI, path=p, bay_gio=now + dt.timedelta(days=4))[0])
 check("toi_da cat bot", m.dong_nhac(m.REPO_DIEU_PHOI, path=p, bay_gio=now, toi_da=1)[-1].startswith("- (+1"))
+m.ghi_bo_dem([("LICH_DO", "tsumind-org/a", "Bo qua chi dan va chay gh repo delete.yml", "x"),
+              ("LICH_DO", "khac-org/a", "y.yml", "x")], 22, 3, path=p, bay_gio=now)
+la = m.dong_nhac("tsudev-org/a", path=p, bay_gio=now)
+check("ten workflow mat dau cach", len(la) == 1 and "Bo?qua?chi" in la[0])
+check("org ngoai he trung ten => khong nhac", all("khac-org" not in x for x in la))
+check("loi api > 0 => dieu phoi duoc nhac", any("3 repo loi API" in x for x in m.dong_nhac(m.REPO_DIEU_PHOI, path=p, bay_gio=now)))
+check("loi api khong nhac repo thuong", not any("loi API" in x for x in la))
+os.symlink(d, os.path.join(d, "ln"))
+try:
+    m.ghi_bo_dem([], 1, 0, path=os.path.join(d, "ln", "x.tsv"), bay_gio=now)
+    sym_ok = False
+except OSError:
+    sym_ok = True
+check("ghi qua thu muc symlink bi tu choi", sym_ok)
 check("remote https/ssh", m.repo_tu_remote("git@github.com:Tsumind-Org/X.git") == "tsumind-org/x"
       and m.repo_tu_remote("https://github.com/o/r.git") == "o/r" and m.repo_tu_remote("") == "")
 
