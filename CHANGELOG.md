@@ -8,6 +8,19 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.55.0 - 08/12/2026
+
+MINOR (phiếu KN-0032 từ scoop-bucket): **giám sát bot/workflow theo lịch hỏng âm thầm**.
+
+- `scripts/agent-hooks/lich-do.py` (chỉ đọc GitHub): `--org`/`--repo` báo `LICH_DO` (workflow `schedule` đỏ >= 2 lượt liên tiếp trên nhánh mặc
+  định; lượt xanh nào trên nhánh đó cũng ngắt chuỗi) và `KHOA_MAT` (workflow dùng `ssh-key: ${{ secrets.X }}` mà repo không còn deploy key);
+  `--ghi` ghi bộ đệm `~/.local/share/tsumind/lich-do.tsv` (600). Test `test-lich-do.py` 22/22 (API giả), chạy trong CI.
+- `phase-context.py` đọc bộ đệm (không gọi mạng) và nhắc dòng `[12.10]` ở đầu phiên của đúng repo; phiên điều phối thấy mọi mục và được nhắc khi
+  bộ đệm cũ hơn 72 giờ. Dữ liệu từ GitHub được lọc ký tự trước khi vào ngữ cảnh agent.
+- `SECURITY_BASELINE.md` v3.21.0 mục 12.10: giám sát hằng ngày (timer user `tsumind-lich-do`, README hook), xử lý dòng `[12.10]`, gỡ/thay deploy
+  key và secret theo cặp sau khi đối chiếu workflow, bot đang dừng không để cặp lệch.
+- Lượt quét đầu (08/12, 22 repo): `homebrew-tap` `KHOA_MAT` (phiếu LO-0024), `tsutramon` `link-check.yml` đỏ 2 lượt (phiếu LO-0023).
+
 ## 13.54.0 - 08/12/2026
 
 MINOR (ADR-0028, phiếu XD-0024 + KN-0033 từ wedding-sumy): **loại "web sự kiện riêng tư có máy chủ"** - wedding-sumy nhập hệ TsuMIND.

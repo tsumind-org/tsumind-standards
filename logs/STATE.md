@@ -3,6 +3,12 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **08/12/2026 - `13.55.0` KN-0032 XONG (nhánh `feat/kn-0032-lich-do`)**: `scripts/agent-hooks/lich-do.py` giám sát workflow lịch đỏ liên tiếp + deploy
+> key mất (chỉ đọc, bộ đệm cho hook đầu phiên), `SECURITY_BASELINE.md` 12.10. Test 22/22. Quét đầu: phiếu LO-0024 (homebrew-tap mất deploy key) và
+> LO-0023 (tsutramon link-check đỏ) đã đặt + nhắn. `13.54.0` đã gộp + thẻ, wedding-sumy đã sync. **Bước tiếp**: gộp PR + thẻ `v13.55.0`.
+> 👤 [OWNER] sau khi gộp: (1) chạy `--ghi` (cài `lich-do.py` + `phase-context.py` mới) rồi tạo timer `tsumind-lich-do` theo README hook;
+> (2) xem Audit log org (lọc `action:public_key.delete`, 04-05/12) để biết ai/việc gì gỡ deploy key của scoop-bucket + homebrew-tap.
+
 > **08/12/2026 - `13.54.0` ADR-0028 (nhánh `docs/adr-0028-wedding-sumy`)**: wedding-sumy nhập hệ (loại web sự kiện riêng tư có máy chủ, chủ
 > dự án duyệt: không đăng nhập, riêng tư tối đa, repo ngoài org vì Vercel Hobby). XD-0024 + KN-0033 ĐÓNG. **Bước tiếp**: gộp + thẻ, nhắn wedding-sumy; rồi `KN-0032`.
 
