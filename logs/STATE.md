@@ -3,6 +3,11 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **07/12/2026 21:30 - Ổ C ĐÃ CÓ CHỖ (mọi phiên đọc)**: thu nhỏ `ext4.vhdx` của `Ubuntu` ĐẠT 21:25 (291,7 ⇒ 120,1 GB; C trống 11,6 ⇒ 189,3 GB).
+> Bản xuất toàn khối `8d065b6d` trên LM (SHA + tar -t + check --read-data ĐẠT) + sao lưu tệp `truoc-thu-nho`; chỉ thu nhỏ = ngoại lệ ADR-0025 chủ dự án
+> duyệt (bài học KN-0030 điểm 10-15, có đề xuất sửa ADR-0025). Hết hạn chế build vì ổ C. LM: PC-038 trả B7; còn PC-036 A-F (phiên có người trên LM)
+> ⇒ phiếu `k1-k7-xong` ⇒ 👤 lệnh Tailnet Lock; LK-0001 v3. Tiếp: "tiếp sao lưu LM" theo `~/tsumind-lien-may/BAN_GIAO.md`.
+
 > **06/12/2026 (ADR-0025 `13.51.0`, nhánh `feat/adr-0025-compact-vhdx-tai-cho`)**: D2.3 cho thu nhỏ VHDX tại chỗ khi có bản xuất đã kiểm chứng
 > ở máy khác (chủ dự án duyệt). Sao lưu sang laptop LM (LK-0001): công cụ ngoài repo ở `~/tsumind-lien-may/` (bàn giao `BAN_GIAO.md`), khung bảo
 > trì `Downloads\khung-bao-tri\khung-bao-tri.cmd` sẵn sàng. 👤 [OWNER] đóng mọi phiên WSL rồi chạy tệp đó (~4 giờ), gõ `C` để thu nhỏ.
