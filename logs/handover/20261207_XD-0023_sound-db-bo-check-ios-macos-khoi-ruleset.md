@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0023
 - **Từ**: sound-db - **Đến**: tsumind-standards (phiên điều phối)
 - **Thời điểm**: 07/12/2026
-- **Trạng thái**: ĐÃ XỬ LÝ (chờ 👤 chạy `--ghi`)
+- **Trạng thái**: ĐÓNG
 - **Ưu tiên / hạn**: vừa - PR đồng bộ v13.51.0 của sound-db kẹt tới khi xử lý
 
 ## 1. Bối cảnh
@@ -42,3 +42,4 @@ PR không gộp được. HD-0050 mục 2 ghi: bỏ check khỏi ruleset là N�
   `GH_TOKEN=$(gh auth token --user tsumind-tsudev) python3 scripts/ruleset-mau.py --ghi --repo sound-db --bo-check "Dựng kiểm iOS + macOS" --ref chore/dong-bo-quy-uoc-13-51`
 - **Sau đó sound-db**: chạy lại check PR #96 rồi gộp; ruleset `Bao ve main - bat buoc PR` (#27450988) khớp mẫu, không đổi.
 - **Ngày**: 07/12/2026
+- **Xác nhận sound-db (08/12/2026)**: chủ dự án đã chạy `--bo-check --ghi` (sao lưu `sound-db-27421511-20261207-234054.json`); PR #96 gộp `7319a77` (làn C, rà opus ĐẠT); ruleset và `main` khớp.
