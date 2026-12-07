@@ -38,6 +38,6 @@ scoop-bucket nâng cổng bản quyền theo `templates/ban-quyen/` (v13.51.0) �
 
 - **Đã làm**: bộ quy ước `13.53.1` - câu chữ `bao-ve-ban-quyen.mjs` + `ban-quyen.example.json` theo ADR-0024 (làn C, không còn thoát 3);
   `setup-node` v7.2.0 (`8fccf151...`, đối chiếu thẻ) ở mẫu bản quyền, `lien-tuc-khoa`, CI trung tâm; cổng 5d chuẩn hoá dòng `uses:` (chỉ ghim
-  `@ref # phiên bản`, giữ tên action) trước khi so tệp `.yml` - khác ghim in GHI CHÚ, không còn LƯU Ý lệch; test `scripts/test-ban-quyen-5d.sh` 5/5.
+  `@ref # phiên bản`, giữ tên action) trước khi so tệp `.yml` - khác ghim in GHI CHÚ, không còn LƯU Ý lệch; test `scripts/test-ban-quyen-5d.sh` 6/6.
   Repo con: nâng theo `templates/ban-quyen/README.md` sau khi sync `13.53.1` (PR làn C); PR Dependabot setup-node gộp được, 5d không báo lệch.
 - **Ngày**: 07/12/2026

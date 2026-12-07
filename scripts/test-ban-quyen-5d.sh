@@ -42,6 +42,10 @@ grep -q '0123456789abcdef' "$WF" || { echo "  SAI   không dựng được ca n�
 expect "Dependabot nâng ghim action thì không báo lệch" "chỉ khác ghim action" "lệch bản chuẩn"
 cp "$STD/bao-ve-ban-quyen.yml" "$WF"
 
+sed -i -E 's#(uses: actions/setup-node@)[^ ]+ \# v[0-9.]+#\1main#' "$WF"
+expect "hạ ghim SHA xuống nhánh @main thì báo lệch" "lệch bản chuẩn: $WF"
+cp "$STD/bao-ve-ban-quyen.yml" "$WF"
+
 sed -i 's#uses: actions/setup-node@#uses: evil/setup-node@#' "$WF"
 expect "đổi tên action thì báo lệch" "lệch bản chuẩn: $WF"
 cp "$STD/bao-ve-ban-quyen.yml" "$WF"

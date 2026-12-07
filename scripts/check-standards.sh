@@ -727,8 +727,8 @@ if [[ $IS_CENTRAL == 0 && -f scripts/bao-ve-ban-quyen.mjs && -f "$BQ_STD/bao-ve-
   echo "5d. Cổng bảo vệ bản quyền (templates/ban-quyen, ADR-0001)"
   bq_lech=""; bq_ghim=""
   # Chuẩn hoá dòng `uses: <owner>/<action>@<ref> # <phiên bản>` thành `@GHIM` trước khi so (LO-0022): Dependabot repo con nâng
-  # SHA action không bị báo lệch; tên action vẫn so nguyên văn, mọi dòng khác vẫn phải khớp từng ký tự.
-  bq_chuan() { sed -E 's#^([[:space:]]*-?[[:space:]]*uses:[[:space:]]*[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+)@[^[:space:]]+([[:space:]]+\#.*)?$#\1@GHIM#' "$1"; }
+  # SHA action (chỉ SHA đủ 40 hex; @main/@v7 vẫn lệch) không bị báo lệch; tên action vẫn so nguyên văn, mọi dòng khác vẫn phải khớp từng ký tự.
+  bq_chuan() { sed -E 's#^([[:space:]]*-?[[:space:]]*uses:[[:space:]]*[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+)@[0-9a-f]{40}([[:space:]]+\#.*)?$#\1@GHIM#' "$1"; }
   for pair in "bao-ve-ban-quyen.mjs:scripts/bao-ve-ban-quyen.mjs" "bao-ve-ban-quyen.test.mjs:scripts/bao-ve-ban-quyen.test.mjs" \
               "bao-ve-ban-quyen.yml:.github/workflows/bao-ve-ban-quyen.yml" "bao-ve-ban-quyen-tu-kiem.yml:.github/workflows/bao-ve-ban-quyen-tu-kiem.yml"; do
     src="$BQ_STD/${pair%%:*}"; dst="${pair#*:}"

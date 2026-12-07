@@ -16,9 +16,9 @@ PATCH (phiếu LO-0022 từ scoop-bucket): **mẫu cổng bản quyền khớp A
   phê duyệt"; nay ghi đúng ADR-0024 (PR chạm giấy phép, dòng bản quyền, cổng, kênh ủng hộ đi làn C, `--da-ra` + `--ra-doc-lap`). Logic cổng không đổi.
 - Ghim `actions/setup-node` v7.1.0 ⇒ v7.2.0 (`8fccf151...`, đã đối chiếu thẻ) ở `templates/ban-quyen/*.yml`, `templates/lien-tuc-khoa/ky-tuyen-bo-tauri.yml`,
   `.github/workflows/standards.yml`.
-- `check-standards.sh` 5d: tệp `.yml` của cổng so sau khi chuẩn hoá dòng `uses: <action>@<ref> # <phiên bản>` thành `@GHIM` - khác biệt chỉ ở ghim
+- `check-standards.sh` 5d: tệp `.yml` của cổng so sau khi chuẩn hoá dòng `uses: <action>@<SHA 40 hex> # <phiên bản>` thành `@GHIM` (ghim `@main`/`@v7` vẫn lệch) - khác biệt chỉ ở ghim
   (Dependabot repo con nâng) in GHI CHÚ thay vì LƯU Ý lệch; tên action và mọi dòng khác vẫn so nguyên văn, `.mjs` vẫn so từng byte.
-  Kiểm thử `scripts/test-ban-quyen-5d.sh` (5/5), chạy trong CI.
+  Kiểm thử `scripts/test-ban-quyen-5d.sh` (6/6), chạy trong CI.
 
 ## 13.53.0 - 07/12/2026
 

@@ -4,7 +4,7 @@
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
 > **08/12/2026 - LO-0022 XONG** (`13.53.1`, nhánh `fix/lo-0022-mau-ban-quyen`): mẫu bản quyền theo ADR-0024, setup-node v7.2.0, cổng 5d bỏ qua
-> khác biệt chỉ ở ghim action (test 5/5). **Bước tiếp**: gộp (làn C, rà opus) + thẻ; rồi sửa `ap-mau-quyen.py --ghi` chạy bản `main` vừa tải
+> khác biệt chỉ ở ghim action (test 6/6). **Bước tiếp**: gộp (làn C, rà opus) + thẻ; rồi sửa `ap-mau-quyen.py --ghi` chạy bản `main` vừa tải
 > (mục (3) bên dưới); rồi `KN-0032` (rà repo có bot SSH + báo workflow định kỳ đỏ liên tiếp).
 
 > **07/12/2026 23:50 - XD-0023 XONG phần bộ quy ước** (`13.53.0`, ADR-0027 `ruleset-mau.py --bo-check`); 👤 chủ dự án chạy dòng `--ghi` ở
