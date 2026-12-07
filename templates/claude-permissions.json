@@ -100,14 +100,13 @@
       "Bash(npx wrangler pages deploy *)",
       "Bash(npx wrangler deploy *)",
       "Bash(npx wrangler d1 migrations apply * --remote*)",
-      "Bash(npx wrangler d1 migrations apply --remote*)"
-    ],
-    "ask": [
+      "Bash(npx wrangler d1 migrations apply --remote*)",
       "Bash(npx wrangler d1 execute * --remote*)",
       "Bash(npx wrangler d1 execute --remote*)",
       "Bash(npx wrangler d1 time-travel*)",
       "Bash(npx wrangler d1 import*)"
     ],
+    "ask": [],
     "deny": [
       "Bash(gh pr merge * --admin*)",
       "Bash(gh pr merge --admin*)",
