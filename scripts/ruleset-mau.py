@@ -46,9 +46,9 @@ KIEM_TOAN = os.path.join(SAO_LUU, "kiem-toan.tsv")
 NEN_TANG_DUNG = re.compile(r"(?i)(?<![a-z])(ios|ipados|macos|mac os|apple|xcode|testflight|linux)(?![a-z])")
 TU_CAM = re.compile(r"(?i)(gitleaks|codeql|bí mật|bi mat|secret|quy ước|quy uoc|standards|bản quyền|ban quyen|license|scorecard|"
                     r"audit|semgrep|trivy|osv|sbom|chữ ký|chu ky|sign|egress|bảo mật|bao mat|security|fuzz|deny|depend|vuln|"
-                    r"lỗ hổng|lo hong|attest|provenance|slsa|test|kiểm thử|kiem thu|lint|scan|quét|quet)")
+                    r"lỗ hổng|lo hong|attest|provenance|slsa|test(?!flight)|kiểm thử|kiem thu|kiểm tra|kiem tra|check|verify|lint|scan|quét|quet)")
 # Danh sách CHO PHÉP: chỉ job dựng/đóng gói (không phải kiểm thử, quét). Linux phải là nền tảng sản phẩm, không phải OS runner.
-DUNG = re.compile(r"(?i)(build|dựng|dung kiem|đóng gói|dong goi|bundle|package|appimage|flatpak|snap|\.deb|\.rpm|dmg|\.ipa|ipa|xcode|"
+DUNG = re.compile(r"(?i)(build|dựng|dung kiem|đóng gói|dong goi|bundle|package|appimage|flatpak|(?<![a-z])snap(?![a-z])|\.deb|\.rpm|(?<![a-z])dmg(?![a-z])|(?<![a-z])ipa(?![a-z])|xcode|"
                   r"testflight|archive|notar)")
 DANG_SINH = re.compile(r"( / |\([^)]*\)\s*$|\$\{\{)")  # tên do matrix / workflow tái sử dụng / biểu thức sinh ra
 
@@ -149,8 +149,10 @@ def kiem_ref(repo: str, ref: str | None) -> tuple[str, str] | None:
             if not prs:
                 print(f"LỖI: --ref `{ref}` không phải nhánh của PR mở nhắm vào `{mac_dinh}` - không chấp nhận nhánh tuỳ ý", file=sys.stderr)
                 return None
-            print(f"LƯU Ý: kiểm job đã gỡ ở nhánh PR #{prs[0]['number']} `{ref}` (chưa gộp vào `{mac_dinh}`)")
-        sha = gh_json(f"repos/{repo}/commits/{urllib.parse.quote(ref, safe='')}")["sha"]
+            print(f"LƯU Ý: kiểm job đã gỡ ở nhánh PR #{prs[0]['number']} `{ref}` (chưa gộp vào `{mac_dinh}`) - "
+                  f"GỘP PR #{prs[0]['number']} NGAY sau --ghi; PR bỏ dở thì khôi phục ruleset từ bản sao lưu")
+            ref = f"{ref} (PR #{prs[0]['number']})"
+        sha = gh_json(f"repos/{repo}/commits/{urllib.parse.quote(ref.split(' (PR #')[0], safe='')}")["sha"]
         return ref, sha
     except (RuntimeError, KeyError, TypeError, ValueError) as e:
         print(f"LỖI: không xác minh được ref `{ref}` của {repo} ({str(e)[:120]})", file=sys.stderr)
@@ -174,6 +176,8 @@ def con_song(repo: str, ten: set[str], sha: str) -> list[tuple[str, str]] | None
                 raise ValueError(f"{tep['name']}: không đọc được nội dung (encoding `{nd.get('encoding') if isinstance(nd, dict) else '?'}`)")
             van = base64.b64decode(nd.get("content", "")).decode("utf-8", "replace")
             con += [(t, tep["name"]) for t in sorted(ten) if t in van]
+            if re.search(r"(?m)^\s*name:.*\$\{\{", van):  # tên job sinh bằng biểu thức: không chứng minh được check đã hết
+                con.append(("<tên job dạng ${{ }}>", tep["name"]))
         for t in sorted(ten):
             cr = gh_json(f"repos/{repo}/commits/{sha}/check-runs?check_name={urllib.parse.quote(t, safe='')}&filter=all")
             if not isinstance(cr, dict) or "total_count" not in cr:
@@ -184,6 +188,11 @@ def con_song(repo: str, ten: set[str], sha: str) -> list[tuple[str, str]] | None
     except (RuntimeError, ValueError, KeyError, TypeError, AttributeError) as e:
         print(f"LỖI: không kiểm được workflow/check-run của {repo} ở `{sha[:12]}` ({str(e)[:120]})", file=sys.stderr)
         return None
+
+
+def nguoi_ghi() -> str:
+    ma, out = gh(["user", "--jq", ".login"])
+    return f"{out.strip() or '?'} (gh) / {os.environ.get('USER', '?')}" if ma == 0 else f"? (gh) / {os.environ.get('USER', '?')}"
 
 
 def sach(x: str) -> str:
@@ -233,6 +242,8 @@ def tu_kiem() -> int:
           and hop_le_bo_check("Linux AppImage", "tsufiles") is None
           and hop_le_bo_check("Linux AppImage", "tsumind-lotus") is not None
           and hop_le_bo_check("Build macOS + Linux", "tsudev-lotus") is not None
+          and hop_le_bo_check("Upload TestFlight", "x") is None and hop_le_bo_check("Kiểm tra iPadOS", "x") is not None
+          and hop_le_bo_check("macOS Snapshot", "x") is not None and hop_le_bo_check("Đóng gói .ipa iOS", "x") is None
           and all(hop_le_bo_check(t, "x") is not None for t in ("scan (linux)", "cargo-deny (linux)", "Fuzz linux",
                   "Dependency Review linux", "Build (x86_64-unknown-linux-gnu)", "Kiểm thử lõi Linux", "ci / Build Linux",
                   "Build ${{ matrix.os }} macOS", "Lõi Rust trên Linux"))
@@ -389,7 +400,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  ĐÃ GHI - bản cũ: {tep} (đảo lại: gh api -X PUT repos/{repo}/rulesets/{tom['id']} --input <tệp đã lọc khoá>)")
                 try:
                     with open(os.open(KIEM_TOAN, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600), "a", encoding="utf-8") as f:
-                        f.write("\t".join(sach(x) for x in [time.strftime("%Y-%m-%dT%H:%M:%S%z"), os.environ.get("USER", "?"), repo,
+                        f.write("\t".join(sach(x) for x in [time.strftime("%Y-%m-%dT%H:%M:%S%z"), nguoi_ghi(), repo,
                                 str(tom["id"]), vet[0], vet[1], ", ".join(sorted(bo_check)), "; ".join(doi), tep]) + "\n")
                 except OSError as e:
                     print(f"  CẢNH BÁO: đã ghi ruleset nhưng không ghi được kiểm toán {KIEM_TOAN}: {e}")
