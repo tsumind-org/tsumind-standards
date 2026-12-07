@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0023
 - **Từ**: sound-db - **Đến**: tsumind-standards (phiên điều phối)
 - **Thời điểm**: 07/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÃ XỬ LÝ (chờ 👤 chạy `--ghi`)
 - **Ưu tiên / hạn**: vừa - PR đồng bộ v13.51.0 của sound-db kẹt tới khi xử lý
 
 ## 1. Bối cảnh
@@ -15,8 +15,8 @@ PR không gộp được. HD-0050 mục 2 ghi: bỏ check khỏi ruleset là N�
 
 ## 2. Việc / đề xuất cụ thể
 
-- [ ] Chốt: bỏ check của nền tảng đã dừng theo ADR-0009 có tính là NỚI không (job không còn tồn tại ⇒ check không còn bảo vệ gì).
-- [ ] Nếu cho phép: thêm `ruleset-mau.py --bo-check "<tên>"` chỉ nhận check của job dựng nền tảng dừng (macOS/iOS/Linux), ghi kiểm toán;
+- [x] Chốt: bỏ check của nền tảng đã dừng theo ADR-0009 có tính là NỚI không (job không còn tồn tại ⇒ check không còn bảo vệ gì).
+- [x] Nếu cho phép: thêm `ruleset-mau.py --bo-check "<tên>"` chỉ nhận check của job dựng nền tảng dừng (macOS/iOS/Linux), ghi kiểm toán;
       chủ dự án chạy cho sound-db (và repo khác cùng tình trạng).
 - [ ] Trả lời ở mục 7; sound-db chạy lại check PR rồi gộp.
 
@@ -33,5 +33,12 @@ PR không gộp được. HD-0050 mục 2 ghi: bỏ check khỏi ruleset là N�
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: ADR-0027 (v13.53.0): bỏ check của nền tảng dừng KHÔNG tính là nới khi đủ (a) tên là job dựng nền tảng dừng, không chứa từ khoá
+  cổng bảo mật/quy ước, (b) tên không còn trong workflow ở nhánh đích, (c) luật còn check khác. `ruleset-mau.py --bo-check` tự kiểm cả ba
+  (fail-closed), sao lưu + ghi `kiem-toan.tsv`. `--kiem` trên sound-db: nhánh PR `chore/dong-bo-quy-uoc-13-51` ĐẠT (chỉ bỏ đúng
+  `Dựng kiểm iOS + macOS` khỏi #27421511); nhánh mặc định bị từ chối (job còn trong `ci.yml`) - đúng thiết kế. Tên `Quy ước TsuMIND` đã
+  đổi sẵn trong ruleset, không cần `--doi-check`.
+- **👤 Chủ dự án chạy** (sau khi PR 13.53.0 gộp, từ thư mục repo tsumind-standards):
+  `GH_TOKEN=$(gh auth token --user tsumind-tsudev) python3 scripts/ruleset-mau.py --ghi --repo sound-db --bo-check "Dựng kiểm iOS + macOS" --ref chore/dong-bo-quy-uoc-13-51`
+- **Sau đó sound-db**: chạy lại check PR #96 rồi gộp; ruleset `Bao ve main - bat buoc PR` (#27450988) khớp mẫu, không đổi.
+- **Ngày**: 07/12/2026

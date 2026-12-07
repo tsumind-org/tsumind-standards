@@ -8,6 +8,15 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.53.0 - 07/12/2026
+
+MINOR (ADR-0027, phiếu XD-0023 từ sound-db): **bỏ check ruleset của nền tảng đã dừng** - gỡ khoá chéo giữa cổng 5g và ruleset.
+
+- `ruleset-mau.py --bo-check "<tên>" --repo <repo> [--ref <nhánh>]`: chỉ nhận check job dựng nền tảng dừng (macOS/iOS/Apple; Linux trừ Lotus),
+  từ chối tên chứa từ khoá cổng bảo mật/quy ước, tên còn trong workflow ở `--ref` (fail-closed) và luật sẽ rỗng check; ghi kiểm toán `kiem-toan.tsv`
+  cho mọi lần `--ghi`. Tự kiểm 5/5 đạt.
+- ADR-0027; `00-INDEX.md`. Agent chạy `--kiem`, chủ dự án chạy `--ghi`.
+
 ## 13.52.0 - 07/12/2026
 
 MINOR (ADR-0026, chủ dự án chọn 07/12/2026 sau phiếu XD-0022 từ qulythuchi): **bỏ mức `ask` cho lệnh D1 production**.
