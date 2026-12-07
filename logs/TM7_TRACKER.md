@@ -52,8 +52,10 @@ Phát phiếu: bản 1 lúc 02:14, bản 2 lúc 02:28, **bản 3 lúc 02:41 30/1
 | `tsudev-standards` (repo này) | nguồn bộ quy ước: chuỗi cũ trong tài liệu sửa dần ở trung tâm; tên repo theo ADR TM8 (D-11), thư mục theo TM-L |
 | `tsumind-infra` | 0 khớp, sinh ra với tên mới |
 | `tsusync` | đã ngừng từ 25/11/2026, chỉ đọc (README) |
-| `ubnd`, `ubnd-app`, `ubnd-app-tong`, `ubnd-ap-an-hoa`, `ubnd-ttpvhcc-qr`, `quansu-xanuicam`, `mieubathuong`, `b4djl1h-cmdb`, `wedding-sumy` | dự án riêng/khách hàng - chủ dự án 30/11/2026: **không đổi** |
+| `ubnd`, `ubnd-app`, `ubnd-app-tong`, `ubnd-ap-an-hoa`, `ubnd-ttpvhcc-qr`, `quansu-xanuicam`, `mieubathuong`, `b4djl1h-cmdb` | dự án riêng/khách hàng - chủ dự án 30/11/2026: **không đổi** |
 | `ban-do-3d`, `tsugamelabs/tsudev-ban-do-3d`, `tsudev-lotus` | symlink tới `tsudev-nuicam3d` / `lotus-share` - phiếu nằm ở repo gốc |
+
+> 08/12/2026: `wedding-sumy` rời bảng "không đổi" - thuộc TsuMIND theo ADR-0028 (`sumy.tsumind.com`, phiên wedding-sumy làm Phase T0-T3, phiếu `XD-0024`).
 
 ## TMD1 - host `*.tsumind.com` (P1-T40)
 
