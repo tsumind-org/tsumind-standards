@@ -8,6 +8,15 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.52.0 - 07/12/2026
+
+MINOR (ADR-0026, chủ dự án chọn 07/12/2026 sau phiếu XD-0022 từ qulythuchi): **bỏ mức `ask` cho lệnh D1 production**.
+
+- `templates/claude-permissions.json`: 4 quy tắc `wrangler d1 execute --remote` / `d1 time-travel` / `d1 import` chuyển từ `ask` sang `allow`; `ask` rỗng.
+- `ap-mau-quyen.py`: danh sách `BO_ASK` - `--ghi` gỡ 4 quy tắc này khỏi `ask` của máy (`ask` thắng `allow`), giữ `ask` thêm tay. Test thêm ca, 0 trượt.
+- `SECURITY_BASELINE.md` v3.20.0 mục 12.9 điểm 2; ADR-0026 (bù rủi ro: ghi bookmark `d1 time-travel info` trước lệnh ghi); `00-INDEX.md`.
+- Máy: chủ dự án chạy dòng `ap-mau-quyen.py --ghi` (agent không tự sửa quyền).
+
 ## 13.51.0 - 06/12/2026
 
 MINOR (ADR-0025, chủ dự án duyệt 06/12/2026; sao lưu máy chính sang laptop LM, LK-0001): **thu nhỏ VHDX tại chỗ khi có bản xuất đã kiểm chứng ở máy khác**.

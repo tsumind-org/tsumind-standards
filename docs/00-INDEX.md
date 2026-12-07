@@ -42,6 +42,8 @@
   giấy phép/bản quyền/cổng (làn C), Dependabot kể cả MAJOR; giữ bí mật, khoá ký, không vượt ruleset + CI xanh, cảnh báo sửa rồi mới đóng (05/12/2026, `v13.46.0`)
 - [ADR-0025](adr/0025-thu-nho-vhdx-tai-cho-khi-co-ban-xuat-ngoai-may.md) - **thu nhỏ VHDX tại chỗ** khi ổ C không đủ chỗ cho D2.3, nếu có
   bản xuất đầy đủ ở máy khác đã đối chiếu SHA-256 + `restic check --read-data` và người dùng gõ lại tên ổ (06/12/2026, `v13.51.0`)
+- [ADR-0026](adr/0026-bo-ask-d1-production-theo-uy-quyen.md) - **bỏ mức `ask` cho lệnh D1 production** (execute/time-travel/import
+  thành `allow`; agent ghi bookmark trước lệnh ghi), chủ dự án 07/12/2026, `v13.52.0`
 - Các ADR khác: [`adr/`](adr/) (0001-0007, 0013-0017).
 
 ## Đọc theo vai trò
