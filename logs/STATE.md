@@ -3,9 +3,9 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
-> **08/12/2026 - `13.53.2` ĐANG LÀM (nhánh `fix/ap-mau-quyen-chay-ban-main`)**: `ap-mau-quyen.py --ghi` giao logic gộp cho bản `main` vừa tải
+> **08/12/2026 - `v13.53.2` XONG (#331 đã gộp + thẻ + Release)**: `ap-mau-quyen.py --ghi` giao logic gộp cho bản `main` vừa tải
 > (mục (3) hàng đợi 07/12), nạp mã trong bộ nhớ (hết TOCTOU) - test đạt (bỏ phần sửa thì trượt 3 ca), cổng kiểm đạt; rà opus làn C ĐẠT (đã
-> sửa điểm nên sửa). **Bước tiếp**: gộp + thẻ `v13.53.2`; 👤 sau đó chạy `--ghi` một lần (bản cài cũ cài bản mới); rồi `KN-0032`.
+> sửa điểm nên sửa). **Bước tiếp**: 👤 chủ dự án chạy `--ghi` một lần (bản cài cũ cài bản mới); rồi `KN-0032`.
 
 > **08/12/2026 - LO-0022 XONG + ĐÓNG** (`v13.53.1`, #329 đã gộp + thẻ + Release): mẫu bản quyền theo ADR-0024, setup-node v7.2.0, cổng 5d bỏ qua
 > khác biệt chỉ ở ghim SHA 40 hex (test 6/6, rà opus ĐẠT). XD-0023 ĐÓNG (sound-db #96 đã gộp). **Bước tiếp**: sửa `ap-mau-quyen.py --ghi` chạy bản `main` vừa tải
