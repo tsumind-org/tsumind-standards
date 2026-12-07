@@ -14,7 +14,9 @@ NGUỒN (BG-0006, rà opus #312 lần 2): `--ghi` KHÔNG đọc bất kỳ đầ
 rời, `git replace`, config). Mẫu quyền, `scripts/kiem-quyen-claude.py` và tệp hook đều lấy từ `main` của repo chính thức (hằng `NGUON`)
 tải mới vào repo trần tạm (700) với git ở /usr/bin|/bin, HOME tạm, không config toàn cục/hệ thống, bỏ mọi `GIT_*` kế thừa,
 `GIT_NO_REPLACE_OBJECTS=1`, `transfer.fsckObjects` (index-pack kiểm băm từng object); in SHA commit đã dùng; xoá repo tạm. Tải lỗi ⇒
-TỪ CHỐI, không ghi gì. Xem trước và `--kiem` (SessionStart, không mạng) đọc repo cục bộ (cây làm việc + `origin/main`) CHỈ để nhắc,
+TỪ CHỐI, không ghi gì. Logic gộp cũng lấy từ bản tải (13.53.2): bản đang chạy (bản cài, có thể cũ) chỉ tải nguồn sạch rồi giao
+toàn bộ việc gộp/ghi cho `scripts/agent-hooks/ap-mau-quyen.py` của chính commit đó (nạp trong bộ nhớ, truyền dữ liệu đã tải qua
+bộ nhớ, không tải lại, không đọc đĩa) - đổi logic gộp (vd. `BO_ASK`) chỉ cần chạy `--ghi` MỘT lần. Xem trước và `--kiem` (SessionStart, không mạng) đọc repo cục bộ (cây làm việc + `origin/main`) CHỈ để nhắc,
 không cài gì.
 
 Làm gì:
@@ -36,7 +38,6 @@ Sao lưu: <tệp>.bak-<YYYYMMDD-HHMMSS> cạnh tệp gốc, quyền 600. Không 
 """
 import difflib
 import hashlib
-import importlib.util
 import json
 import os
 import shutil
@@ -44,6 +45,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import types
 
 NGUON = "https://github.com/tsumind-org/tsumind-standards"  # repo chính thức - hằng số, KHÔNG đọc từ remote/ref/biến môi trường
 # Lệnh cho chủ dự án (rà opus #312 lần 3): đường dẫn TUYỆT ĐỐI /usr/bin (agent ghi được ~/.local/bin - đứng đầu PATH), `python3 -I` (bỏ
@@ -125,6 +127,11 @@ HOOK = os.path.join(THU_MUC_HOOK, "quyen-guard.py")
 
 
 NHANH_HOOK = "origin/main"  # chỉ dùng cho xem trước/`--kiem` (NHẮC); `--ghi` không đọc ref cục bộ (BG-0006)
+
+
+# (sha, {đường dẫn: bytes}) bản cha đã tải sạch, gán khi giao việc cho bản `main` (giao_cho_ban_main); None = tự tải.
+_NGUON_DA_TAI = None
+TU_REL = "scripts/agent-hooks/ap-mau-quyen.py"
 
 
 class LoiNguon(Exception):
@@ -270,18 +277,31 @@ BO_ASK = [
 
 
 def nap_kiem(nd):
-    """Nạp nội dung `scripts/kiem-quyen-claude.py` của NGUỒN đã chọn làm module (qua tệp trong thư mục tạm 700, xoá ngay)."""
-    tam = tempfile.mkdtemp(prefix="ap-mau-quyen-kiem-")
+    """Nạp nội dung `scripts/kiem-quyen-claude.py` của NGUỒN đã chọn làm module, trong bộ nhớ (không tệp tạm)."""
+    return nap_bo_nho("kiem_quyen_claude", nd, KIEM_REL)
+
+
+def nap_bo_nho(ten, nd, nhan):
+    """Nạp mã nguồn thành module HOÀN TOÀN trong bộ nhớ (rà opus 13.53.2): không tệp tạm, không `__pycache__` ⇒ tiến trình cùng uid không
+    tráo được mã giữa lúc ghi và lúc nạp (TOCTOU). Module không có `__file__` (tim_goc đã xử lý)."""
+    m = types.ModuleType(ten)
+    exec(compile(nd, "<%s>" % nhan, "exec"), m.__dict__)
+    return m
+
+
+def giao_cho_ban_main(sha, tep):
+    """Chạy `main()` của `ap-mau-quyen.py` thuộc commit vừa tải (13.53.2): bản cài cũ không còn áp logic gộp cũ (trước đây đổi `BO_ASK`
+    phải chạy `--ghi` hai lần). HỢP ĐỒNG giữa các bản: bản được giao nhận nguồn đã tải qua biến module `_NGUON_DA_TAI` và KHÔNG giao
+    tiếp - không đổi tên biến này. Bản main lỗi khi nạp ⇒ TỪ CHỐI, không ghi gì."""
+    print("Logic gộp: ap-mau-quyen.py của main@%s (không dùng bản đang chạy)" % sha[:12])
     try:
-        p = os.path.join(tam, "kiem_quyen_claude.py")
-        with open(p, "wb") as f:
-            f.write(nd)
-        spec = importlib.util.spec_from_file_location("kiem_quyen_claude", p)
-        m = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(m)
-        return m
-    finally:
-        shutil.rmtree(tam, ignore_errors=True)
+        m = nap_bo_nho("ap_mau_quyen_main", tep[TU_REL], "ap-mau-quyen.py main@" + sha[:12])
+    except Exception as e:
+        print("TỪ CHỐI: bản main@%s lỗi khi nạp (%s: %s) - không ghi gì." % (sha[:12], type(e).__name__, e))
+        return 2
+    m.NGUON = NGUON
+    m._NGUON_DA_TAI = (sha, tep)
+    return m.main()
 
 
 def main():
@@ -291,11 +311,16 @@ def main():
         print("--ghi và --kiem loại trừ nhau")
         return 4
     if ghi:
-        try:
-            sha, tep = tai_nguon_sach()
-        except (LoiNguon, OSError, subprocess.SubprocessError) as e:
-            print("TỪ CHỐI: không tải được bản `main` sạch từ %s (%s) - không ghi gì. Kiểm mạng rồi chạy lại." % (NGUON, e))
-            return 2
+        if _NGUON_DA_TAI is not None:  # bản cha đã tải sạch và giao việc cho bản này - không tải lại, không giao tiếp
+            sha, tep = _NGUON_DA_TAI
+        else:
+            try:
+                sha, tep = tai_nguon_sach()
+            except (LoiNguon, OSError, subprocess.SubprocessError) as e:
+                print("TỪ CHỐI: không tải được bản `main` sạch từ %s (%s) - không ghi gì. Kiểm mạng rồi chạy lại." % (NGUON, e))
+                return 2
+            if TU_REL in tep:
+                return giao_cho_ban_main(sha, tep)
         hook = {p: nd for p, nd in tep.items() if p not in (MAU_REL, KIEM_REL)}
         nhan = "main@" + sha[:12]
         print("Nguồn: %s main @ %s (tải mới vào repo trần tạm, cấu hình git sạch)" % (NGUON, sha))

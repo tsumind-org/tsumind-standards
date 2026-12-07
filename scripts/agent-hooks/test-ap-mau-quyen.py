@@ -121,6 +121,40 @@ with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as nd:
        set(mau_day["autoMode"]["allow"]) <= set(sau.get("autoMode", {}).get("allow", [])))
     ca("--ghi đặt attribution theo mẫu (HD-0017)", sau.get("attribution") == mau_day["attribution"])
 
+# 13.53.2: `--ghi` chạy LOGIC GỘP của bản `main` vừa tải, không của bản đang chạy - đổi BO_ASK chỉ cần chạy một lần.
+with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as nd:
+    tao_nguon(nd)  # dựng cây rồi sửa ap-mau-quyen.py của nguồn và commit lại
+    tep_ap = os.path.join(nd, "scripts", "agent-hooks", "ap-mau-quyen.py")
+    goc_ap = open(tep_ap, encoding="utf-8").read()
+    sua = goc_ap.replace("BO_ASK = [\n", 'BO_ASK = [\n    "Bash(chi-ban-main-bo *)",\n', 1).replace(
+        "def main():\n", "def main():\n    print('DAU-BAN-MAIN')\n", 1).replace(
+        "def tai_nguon_sach():\n", "def tai_nguon_sach():\n    print('DAU-TAI')\n", 1)
+    ca("(tiền đề) đã sửa BO_ASK + dấu ở bản nguồn", sua.count("chi-ban-main-bo") == 1 and sua.count("DAU-BAN-MAIN") == 1)
+    open(tep_ap, "w", encoding="utf-8").write(sua)
+    subprocess.run(GIT + ["-C", nd, "commit", "-qam", "doi BO_ASK"], check=True, capture_output=True)
+    URL = "file://" + nd
+    p = os.path.join(d, "settings.json")
+    json.dump({"permissions": {"ask": ["Bash(chi-ban-main-bo *)", "Bash(giu-lai *)"]}}, open(p, "w"))
+    r = chay(p, "--ghi", nguon=URL)
+    ak = json.load(open(p))["permissions"]["ask"]
+    ca("--ghi một lần áp BO_ASK của bản main (bản đang chạy không biết quy tắc đó)",
+       r.returncode == 0 and "Bash(chi-ban-main-bo *)" not in ak and "Bash(giu-lai *)" in ak)
+    ca("bản main chạy đúng một lần, không giao tiếp vòng, không tải lại",
+       r.stdout.count("DAU-BAN-MAIN") == 1 and r.stdout.count("Logic gộp: ap-mau-quyen.py của main@") == 1
+       and r.stdout.count("DAU-TAI") == 0)
+    ca("bản cài ap-mau-quyen.py = bản main", open(os.path.join(d, ".claude", "hooks", "ap-mau-quyen.py"), encoding="utf-8").read() == sua)
+    # Bản main hỏng (lỗi cú pháp) ⇒ TỪ CHỐI, thoát 2, không ghi cấu hình, không cài hook.
+    open(tep_ap, "w", encoding="utf-8").write(sua + "\ndef hong(:\n")
+    subprocess.run(GIT + ["-C", nd, "commit", "-qam", "main hong"], check=True, capture_output=True)
+    d2 = os.path.join(d, "hong")
+    os.makedirs(d2)
+    p2 = os.path.join(d2, "settings.json")
+    json.dump({"permissions": {"ask": ["Bash(chi-ban-main-bo *)"]}}, open(p2, "w"))
+    r = chay(p2, "--ghi", nguon=URL)
+    ca("bản main lỗi khi nạp ⇒ TỪ CHỐI thoát 2, không ghi, không cài hook, không traceback",
+       r.returncode == 2 and "TỪ CHỐI: bản main@" in r.stdout and "Traceback" not in r.stderr
+       and json.load(open(p2)) == {"permissions": {"ask": ["Bash(chi-ban-main-bo *)"]}} and not os.path.exists(os.path.join(d2, ".claude")))
+
 # BG-0006 (rà opus #312 lần 2): `--ghi` chỉ tin bản tải mới - `git replace`/ref ở nguồn và mọi thứ cục bộ không lọt vào.
 with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as nd:
     URL = tao_nguon(nd, dau=b"# DAU-MAIN-GIA\n")
