@@ -18,7 +18,8 @@ Rào chắn (thiếu một ⇒ KHÔNG duyệt):
   5. Tệp workflow của lượt chạy (`path`) giống hệt nhau ở `head_sha` và đầu nhánh mặc định (không ai đổi workflow sau commit đó).
   6. Workflow khai `workflow_dispatch` có `inputs:` ⇒ bắt buộc `--input-da-chot "<giá trị đã chốt + nguồn: phiếu/STATE>"` (>= 20 ký tự).
      REST API không trả input của lượt chạy, nên rào chắn này là cam kết có ghi nhật ký, không phải đối chiếu máy.
-  7. Mọi Environment đang chờ có `current_user_can_approve`; `--ly-do` (>= 20 ký tự) luôn bắt buộc.
+  7. Mọi Environment đang chờ có `current_user_can_approve`; `--ly-do` (>= 20 ký tự) luôn bắt buộc. Trượt ở đây ⇒ in người duyệt hiện có +
+     `prevent_self_review` và điều kiện cấu hình (ADR-0022 mục 2.2, KN-0038) - chỉ đọc, không tự sửa cấu hình Environment.
   8. Environment KÝ (tên khớp `packages|sign|ky|updater|release|publish`, hoặc khai thêm bằng `--moi-truong-ky <tên>`) ⇒ bắt buộc thêm `--ra-doc-lap "<kết luận subagent opus
      rà độc lập workflow + diff đã gộp>"` (>= 40 ký tự).
 Duyệt bằng tài khoản `agent` (`POST .../pending_deployments`, `state=approved`), chỉ các Environment đã kiểm. Không bao giờ chạm khoá
@@ -74,6 +75,37 @@ def gh_json(path: str):
     if ma != 0:
         raise TruotRaoChan(f"gh api {path} lỗi (mã {ma})", 2)
     return json.loads(out or "null")
+
+
+def goi_y_quyen_duyet(repo: str, ten: str, run: dict) -> str:
+    """KN-0038: chỉ ĐỌC cấu hình Environment để gợi ý cách sửa khi trượt `current_user_can_approve` (không bao giờ tự sửa cấu hình)."""
+    if not re.fullmatch(r"[A-Za-z0-9_.\-]+", ten):
+        return ""
+    try:
+        cfg = gh_json(f"repos/{repo}/environments/{ten}") or {}
+    except (TruotRaoChan, ValueError):
+        return " (không đọc được cấu hình Environment để gợi ý)"
+    luat = next((r for r in cfg.get("protection_rules") or [] if r.get("type") == "required_reviewers"), None)
+    if not luat:
+        return ""
+    nguoi = []
+    for r in luat.get("reviewers") or []:
+        x = r.get("reviewer") or {}
+        nguoi.append(("team:" + str(x.get("slug"))) if r.get("type") == "Team" else str(x.get("login")))
+    tu_duyet = bool(luat.get("prevent_self_review"))
+    nguoi_kich = {((run.get(k) or {}).get("login") or "") for k in ("actor", "triggering_actor")}
+    van_de = []
+    if TAI_KHOAN_AGENT not in nguoi and not any(n.startswith("team:") for n in nguoi):
+        van_de.append(f"`{TAI_KHOAN_AGENT}` không có trong Required reviewers")
+    if tu_duyet and TAI_KHOAN_AGENT in nguoi_kich:
+        van_de.append(f"bật prevent_self_review mà `{TAI_KHOAN_AGENT}` là người kích hoạt lượt chạy")
+    goi_y = (f". Cấu hình hiện tại: Required reviewers = [{', '.join(nguoi) or 'trống'}], prevent_self_review = "
+             f"{'true' if tu_duyet else 'false'}")
+    if van_de:
+        goi_y += ". Vướng: " + "; ".join(van_de)
+    return goi_y + (f". Điều kiện cấu hình: ADR-0022 mục 2.2, đoạn 'Điều kiện cấu hình Environment' (KN-0038): thêm `{TAI_KHOAN_AGENT}` (hoặc team chứa nó) vào Required "
+                    "reviewers + tắt prevent_self_review - đổi người duyệt Environment ký là quyết định chủ dự án, ghi ADR repo; "
+                    "kiểm ngay bằng --thu khi tạo Environment")
 
 
 def vai_tro(login: str) -> str:
@@ -209,7 +241,8 @@ def kiem(repo: str, run_id: int, ly_do: str, ra_doc_lap: str, input_da_chot: str
     for d in cho:
         env = d.get("environment") or {}
         if not d.get("current_user_can_approve"):
-            raise TruotRaoChan(f"tài khoản agent không có quyền duyệt Environment `{env.get('name')}`")
+            raise TruotRaoChan(f"tài khoản agent không có quyền duyệt Environment `{env.get('name')}`"
+                               + goi_y_quyen_duyet(repo, env.get("name") or "", run))
         moi.append(env)
     ky = [e["name"] for e in moi if MOI_TRUONG_KY.search(e.get("name") or "") or (e.get("name") or "") in them_ky]
     if ky and len(ra_doc_lap.strip()) < 40:

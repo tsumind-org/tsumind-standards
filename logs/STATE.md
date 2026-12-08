@@ -3,6 +3,23 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **08/12/2026 - `13.63.0` KN-0038 + XD-0034 XONG + ĐÓNG (nhánh `fix/kn-0038-xd-0034-moi-truong-scorecard`)**: `duyet-moi-truong.py` trượt quyền
+> duyệt ⇒ in cấu hình Environment (chỉ đọc) + ADR-0022 2.2 "Điều kiện cấu hình Environment" (test 57/57); `gh-ra-quet.sh` không tính Scorecard
+> `BranchProtectionID` khi ruleset đạt RQ1, `CodeReviewID` vẫn tính, SECURITY_BASELINE v3.23.0 (test 43/43). **Bước tiếp**: gộp (làn C, rà opus) +
+> thẻ + Release, nhắn tsutmylink + tsufiles; 👤 `ap-mau-quyen.py --ghi`. **Hàng đợi**: `XD-0031` chỉ còn `CNAME scan → tsuscan.pages.dev` (proxied,
+> tsuscan tự gắn domain Pages qua CI - mục 8 phiếu) chờ 👤 DNS Edit; `KN-0039` (tài liệu NAMING_OLD); `XD-0032` (ADR, Opus).
+
+> **08/12/2026 - XD-0031 vẫn chờ 👤 [OWNER]** (kiểm lại: `scan.tsumind.com` chưa phân giải, `tsu-kv` chỉ có bộ chỉ đọc). **Hàng đợi thêm**
+> `KN-0038` (tsutmylink, phiếu đã đủ mục): sau XD-0030 `duyet-moi-truong.py` vẫn trượt `current_user_can_approve`
+> khi Environment ký chỉ có người duyệt `nguyentrangtinhsu` + `prevent_self_review`; chủ dự án chốt thêm `tsumind-tsudev` làm người duyệt + tắt
+> self-review (ADR-0013), run 48003659740 đã duyệt ⇒ ghi điều kiện cấu hình vào ADR-0022 + công cụ in gợi ý khi trượt vì lý do này.
+> `XD-0034` (tsufiles, vừa): `gh-ra-quet.sh --cong` đếm mãi Scorecard `BranchProtectionID` (trần ADR-0011: 1 người duyệt, không strict) dù ruleset
+> đạt RQ1 ⇒ hook `[RQ-dinh-ky]` nhắc mãi mọi repo. Đề xuất A: không tính vi phạm khi ruleset nhánh mặc định đạt RQ1, vẫn in "chỉ báo". Liên quan
+> Scorecard #5 của repo này. Cân nhắc gộp chung lượt với KN-0038 (cùng nhóm công cụ rà/duyệt).
+> `KN-0039` (tsufiles, thấp): `NAMING_OLD` quét chuỗi con `(?i:...)` bắt nhầm (`Filee` ⇒ `FileExists`, `MoveFileEx`... ~30/1199 dòng) ⇒ phương
+> án A: NAMING_CONVENTION 21.3 + chú thích đầu `check-naming.sh` cảnh báo dương tính giả + ví dụ lookahead `filee(?!x|ntr|rr|dit)`; tuỳ chọn đọc
+> `naming-old.txt` ở gốc repo. Việc tài liệu nhỏ - gộp chung lượt KN-0038 + XD-0034.
+
 > **08/12/2026 - `13.62.0` ĐÃ PHÁT HÀNH (#345 gộp + thẻ + Release, đã nhắn wedding-sumy)**. Rà opus: 3 phát hiện đã sửa trước khi gộp.
 > **HÀNG ĐỢI**: (1) `XD-0031` (DNS scan.tsumind.com, phiếu chưa commit); (2) `XD-0032` (phiên tsudev): đổi tên Worker/Render `tsudev-*` →
 > `tsumind-*` + tên/mô tả mọi dự án ⇒ ADR cụ thể hoá P5-T03 (D-07) + kiểm kê toàn hệ + phiếu con; PR tsumind #537 chờ ADR (lên Opus).
