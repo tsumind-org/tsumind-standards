@@ -8,6 +8,20 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.62.0 - 08/12/2026
+
+MINOR (phiếu HD-0061 từ wedding-sumy, chủ dự án chỉ đạo): **agent mỗi repo tự rà sâu repo GitHub định kỳ 3 ngày**.
+
+- `SECURITY_BASELINE.md` v3.22.0 mục 4.5.1 (MUST): `logs/RA_QUET.md` quá 3 ngày/chưa có ⇒ `gh-ra-quet.sh --sau --cong --ghi-nhat-ky` trước khi
+  mở Phase mới, xử lý mọi phát hiện (PR riêng hoặc lý do trong `THREAT_MODEL.md`). Cổng tuần của điều phối thành lưới thứ hai (thêm ngưỡng
+  14 ngày). Không dùng workflow lịch tạo issue (cần token dài hạn trong repo). `AGENT_PROTOCOL.md` v2.33.0 mục 2.
+- `gh-ra-quet.sh`: cờ `--ghi-nhat-ky` (giữ 30 dòng); `--cong --sau` tính vi phạm lỗ hổng npm cao/nghiêm trọng có bản vá + mọi lỗ hổng
+  `cargo audit` (bắt cái Dependabot không báo); báo phiếu MỞ quá hạn + nhánh xa đã gộp; không `--sau` xét tuổi `RA_QUET.md` trên nhánh
+  mặc định (`NGAY_RQ_TRAN`, mặc định 14). Test 34/34.
+- Hook `phase-context.py` nhắc `[RQ-dinh-ky]` đầu phiên (chỉ đọc tệp cục bộ); test mới `test-phase-context.py` 9/9, chạy trong CI.
+- `templates/logs/STATE.md` có dòng "Rà sâu gần nhất". Repo này: `.tsuguard.toml` cho dương tính giả `noleak-inspect.py` (KN-0010),
+  `logs/RA_QUET.md` lần đầu. Chủ dự án cài lại bản sao `phase-context.py` trên máy.
+
 ## 13.61.0 - 08/12/2026
 
 MINOR (phiếu KN-0036 từ wedding-sumy): **PR quá 300 tệp + lần đồng bộ đầu là PR riêng**.

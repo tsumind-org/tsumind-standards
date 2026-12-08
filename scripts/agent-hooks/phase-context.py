@@ -134,6 +134,48 @@ def lich_do(root):
         return []
 
 
+NGAY_RQ = 3  # HD-0061 (SECURITY_BASELINE 4.5.1): rà sâu repo mỗi 3 ngày
+DONG_RQ = re.compile(r"^\| (\d{2}):(\d{2}) (\d{2})/(\d{2})/(\d{4}) \| (\d+) \|", re.M)
+
+
+def ra_quet_dinh_ky(root, bay_gio=None):
+    """HD-0061: repo theo bo quy uoc (co gh-ra-quet.sh) + remote GitHub, dong moi nhat cua logs/RA_QUET.md qua NGAY_RQ ngay
+    (hoac chua co) => nhac chay ra sau TRUOC khi mo Phase moi. Chi doc tep cuc bo, KHONG goi mang. Loi => im lang."""
+    import datetime
+    try:
+        sc = next((c for c in (".standards/scripts/gh-ra-quet.sh", "scripts/gh-ra-quet.sh")
+                   if os.path.isfile(os.path.join(root, c))), None)
+        if not sc or "github.com" not in git(root, "remote", "get-url", "origin"):
+            return []
+        lenh = f"`{sc} --sau --cong --ghi-nhat-ky`"
+        now = bay_gio or datetime.datetime.now()
+        moi = None
+        nk = os.path.join(root, "logs", "RA_QUET.md")
+        if os.path.isfile(nk):
+            with open(nk, encoding="utf-8", errors="replace") as f:
+                for m in DONG_RQ.finditer(f.read()):
+                    try:
+                        hh, mi, dd, mo, yy, vp = (int(x) for x in m.groups())
+                        t = datetime.datetime(yy, mo, dd, hh, mi)
+                    except ValueError:
+                        continue
+                    if moi is None or t > moi[0]:
+                        moi = (t, vp)
+        if moi is None:
+            return [f"- [RQ-dinh-ky] Repo chua co lan ra sau nao (logs/RA_QUET.md): chay {lenh} TRUOC khi mo Phase moi "
+                    "(SECURITY_BASELINE 4.5.1, HD-0061)"]
+        ngay = (now - moi[0]).days
+        if (now - moi[0]).total_seconds() > NGAY_RQ * 86400:
+            return [f"- [RQ-dinh-ky] Repo chua ra sau {ngay} ngay (nguong {NGAY_RQ}): chay {lenh} TRUOC khi mo Phase moi, "
+                    "xu ly moi phat hien (SECURITY_BASELINE 4.5.1, HD-0061)"]
+        if moi[1] > 0:
+            return [f"- [RQ-dinh-ky] Lan ra sau {moi[0].strftime('%H:%M %d/%m/%Y')} con {moi[1]} vi pham: xu ly (PR rieng hoac ly do "
+                    "trong docs/THREAT_MODEL.md) truoc khi mo Phase moi (SECURITY_BASELINE 4.5.1)"]
+    except Exception:
+        return []
+    return []
+
+
 def may_lech_mau():
     """KN-0028: may lech mau quyen hoac ban cai hook cu hon repo => nhac chu du an MOT dong `!` (agent khong tu ap - 12.9).
     Goi `ap-mau-quyen.py --kiem` (chi doc); loi/het gio => im lang."""
@@ -195,6 +237,7 @@ def main():
     out += security_audit(root)
     out += token_expiry()
     out += lich_do(root)
+    out += ra_quet_dinh_ky(root)
     out += may_lech_mau()
 
     if not out and source == "startup":
