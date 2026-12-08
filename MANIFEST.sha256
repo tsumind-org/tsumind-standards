@@ -1,6 +1,6 @@
 a4b45eced6beb04968ac8bbf4a2683a2390bd82e9d84bfe5609a22b69c985d3d  AGENTS.md
 5eed145d410e3f6db10ed969358fc731fac1b210d3991d938c746128271d0b0f  SECURITY.md
-4f6dc5415310a19812a66220eaeb4241b8e63c4c9dcc23edddc0d96f09bdc400  VERSION
+598fa988a1e28c9cafad30ef77cc27899ac5c66e85023d833de035b0535fd244  VERSION
 0a34db55aec2adb7884ddbe5a58db1fcc6ff046d8f7f457232584e70dd91b4dd  docs/00-INDEX.md
 45bd92476ab7ee27a04bd35a0f8e65fd53a0cd13bad06a7d88cf6fcad6982510  docs/ACCESSIBILITY.md
 22ee800673913b87f9ad5ea3ff4516653b98ceb5a79b6bf23a402e51c72b8d37  docs/AGENT_PROTOCOL.md
@@ -50,7 +50,7 @@ a3b36d86de2333b2f0275e6f9dbe0417570d9383a200bf698294f0764145b10f  docs/adr/0002-
 791cb236d7be45d117317605d7c066661fee15479cfdf0507f12144c5c30f08d  docs/adr/0005-nguoi-duyet-tren-may-agent-duyet-code-owner.md
 addf82372387d144c848476590ef26adaba8f549fb59387eb20497413fa7dd22  docs/adr/0006-goi-github-free-va-lop-bu-repo-private.md
 c38f30493cc0e190ab68681c07d1f7cecee192452bacd37e5f1ca929c4fb979c  docs/adr/0007-kho-bi-mat-cli-may-agent.md
-40c357f229efe1cf552349bb753da3c7f7f2b2a2dda34452c591b8b0048c8d96  docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md
+a7325c6fadcfadba6aef1204f416034ac8f85f32965a62596123d0fb5d89e580  docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md
 9b55359caffdd54c9341bfaad0b12c5a41c4ebf976240bfe996a426291453d47  docs/adr/0009-thu-tu-nen-tang-website-windows-android.md
 b284b50a779d9f174323d682fbda89c7515a32c3949c0e1a5549712f2611a016  docs/adr/0010-bo-cuc-projects-va-tang-dieu-huong-agent.md
 21a3e0226d5c428fa781c0a88583e82b031418ac5a36b1c1023c9e48902e3650  docs/adr/0011-bat-buoc-nguoi-duyet-tren-main-moi-repo.md
@@ -70,7 +70,7 @@ dafd67c757cc7b721e43810bbfaef233decfa298ff4d316d8e13fefd2cafe51b  docs/adr/0020-
 839d7157a0707b13caad5101a2e8ad3435e60b85b3bfc8a9813763414d66bb19  docs/adr/0025-thu-nho-vhdx-tai-cho-khi-co-ban-xuat-ngoai-may.md
 913ac5613b90fb299e1bcaf71acfb09dde9bd2e8947dda713356495331393433  docs/adr/0026-bo-ask-d1-production-theo-uy-quyen.md
 865847c467435b59e19eb90d732d9fa334f05cff5f30e10e84090488245c7a64  docs/adr/0027-bo-check-ruleset-cua-nen-tang-da-dung.md
-9c6f3ffd21ddd561366610ad37d949c252460be6aec1d09970632d1307590e0c  docs/adr/0028-web-su-kien-rieng-tu-wedding-sumy.md
+d46f2998b7928246f4300a0259a72dba2b54407ee9adb4beec8782cca1ef5761  docs/adr/0028-web-su-kien-rieng-tu-wedding-sumy.md
 1ae84c4b7ccf4f8a1350c0d28c144c4b6788780e0d6e01ee6fa35d6aba111ddd  docs/certification/openssf-best-practices.json
 b9ab1faab1287876fdb9e0bb141e00152239259f6ac2b399dfc200f712cad550  docs/certification/openssf-best-practices.md
 5376f33d31e172bbd94134043d03aa6f3257c9a5360a83f0561cb639df53547f  docs/templates/ADR.md
@@ -121,7 +121,7 @@ d74ccad19b7f5a4fae1748eb9895f4f6cf4521c6b539c72be2fc706a76028f4a  scripts/check-
 401460f3f125b5d0592bdc405dcac8195157c6632223d9c2287e1cd4288a8109  scripts/check-contrast.mjs
 2261c9071e32f837c375cd9e6784aef9ab8a84012cf0a144092112c9ac12ba36  scripts/check-kien-truc-phu.sh
 16e831e218dc9afc906a75edb4122cad18939ba713979b708b98101585286288  scripts/check-naming.sh
-e156aab160634378c425d6657c8e42513c32b6c695b45e65383fe8965db3556e  scripts/check-network-egress.sh
+7a0c8780f76deb6db54fc2b852f3ff8f9116f77cb66714180048818651716ddf  scripts/check-network-egress.sh
 afc57add8bc3b637e34901c627fe11e09d71bca022ab448009bffb93aafbc280  scripts/check-phieu.sh
 8ae282e99d5ee2b93daf730075e268851f4eca8874ea96689a8d004809388f26  scripts/check-products.mjs
 9722b1d79eada4e13637ad01792797c808c25595b3354caf05a160b18d32aaf9  scripts/check-section-refs.py
@@ -164,7 +164,7 @@ efd0fe5110d03a6b3bcbc93c984b4c68c55a5e7278cb871e86e647012e446c67  scripts/test-b
 23ed73148930cea9ed4069c1a8b37a0900e6ea34787e9d1cf805550495497cad  scripts/test-check-ignored-source.sh
 6e6b9a77f7596e5170d32358d5c020e22513f77d24f79f1cad86b75043c7edb8  scripts/test-check-kien-truc-phu.sh
 6d0df594b4bbf775309caf70d8af95dbaf652d06d57941353c42e71ad1825678  scripts/test-check-naming.sh
-989fc83593987848129b83ed6bd2032f7b2ddd1722744d8fce2c1f721cfe0d09  scripts/test-check-network-egress.sh
+12cb65a52779702136198cc261a9a4f6fe0f676569861db98b375e4647c88612  scripts/test-check-network-egress.sh
 982f7c02f1a9b289cddb0730597f5552e4787e9e8199173f082f6c8245a758b1  scripts/test-ci-cho.sh
 212bbdc45fcf3621fdf71d3a6a674f48cf950ffd7f6c14dcfe95867521d37b5c  scripts/test-gh-ra-quet.sh
 ffe8241f8643d54035b8605ca5a92f5530b7db20f93e7f11a41813a60d8f7536  scripts/test-kiem-lan-a.sh
@@ -220,6 +220,7 @@ af3689aa4b8614c4c59f645ca499a0f9ac851456d1c761490c43f779a68fd0da  templates/lien
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  templates/logs/handover/.gitkeep
 285b509e0269e7b1349abfd5a2b4e3dd6fb0f06eebe479f1d4af50d74a6ed32a  templates/mau-giao-dien/khung.html
 7e3aea8008c6997edeff67bfa290c2fdeb34b7d3a0297b2a0cda28257a66a145  templates/network-egress.README.md
+874b9fcfd2e42564464c6c8dbb73865ed03fb0d4de771b1458281ad00f67d0a3  templates/network-egress.event-web.json
 1a002d3d3dad0a04e4c4a8e741723ca46e0add0c5b74685c5149f99c3b8e846d  templates/network-egress.json
 838262b96320a1185b5b0ac2519636cd005aebd89d6c5887d9b6cf4020a41c3c  templates/projects/AGENTS.org.md
 57e7bf00bd33c810d75b1877fa843af4d20748bd19e2370aa22240508d0de92e  templates/projects/AGENTS.workspace.md

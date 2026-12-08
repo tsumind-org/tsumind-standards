@@ -8,6 +8,18 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.57.0 - 08/12/2026
+
+MINOR (phiếu XD-0026 từ wedding-sumy): **`check-network-egress.sh` có khuôn cho web sự kiện riêng tư có máy chủ (ADR-0028)**.
+
+- `"kind": "event-web"`: chỉ nhận khi `product` có trong bảng mục 4 ADR-0028 (chủ dự án duyệt; cổng đọc từ bộ quy ước); bắt buộc `"adr"` trỏ tài
+  liệu riêng trong repo (không `.standards/`, không symlink ra ngoài) có nhắc ADR-0028; `update_hosts` được rỗng.
+- Mọi danh sách máy chủ của tệp khai chỉ nhận tên miền đủ điều kiện (>= 2 nhãn): trước đây khai `com`/`io` mở cả vùng (rà opus làn C).
+- `"server_egress": [{"hosts", "from": "server|browser|server+browser", "purpose"}]`: tên miền trần, mục đích khác rỗng; chỉ hợp lệ với
+  `event-web` (kind khác ⇒ thoát 2). Cấm SDK telemetry, CSP, quét URL vẫn áp nguyên. Cổng nhắc liệt kê cả đích lấy từ biến môi trường.
+- Test `test-check-network-egress.sh` 86/86 (thêm 22 ca). Mẫu `templates/network-egress.event-web.json`; ADR-0008 mục 2.6 điểm 5, ADR-0028 mục 2.
+- Repo `event-web` đổi `"kind"` + thêm `"adr"` trong `network-egress.json` sau khi sync.
+
 ## 13.56.0 - 08/12/2026
 
 MINOR (phiếu KN-0035 từ tsufiles): **chặn đẩy ép lên nhánh mặc định thêm một lớp + công cụ sửa hàng loạt an toàn**.
