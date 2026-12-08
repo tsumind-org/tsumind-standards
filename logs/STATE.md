@@ -3,9 +3,15 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **08/12/2026 - HÀNG ĐỢI MỚI**: (1) `KN-0035` tsufiles: mẫu quyền thiếu `deny` `--force-with-lease origin main` (lỗ bảo mật - làm TRƯỚC),
+> `check-naming.sh` chưa đọc `NAMING_OLD` (tiêu chí HD-0009 đạt giả), script sửa hàng loạt phải từ chối cờ lạ; (2) `KN-0034` tsutmylink: versionCode
+> `YYMDDNN` (VERSIONING 2.2) hạ cấp ở tháng 1-9 ⇒ tháng hai chữ số. Ghi chú: serde_json < 1.0.157 (RUSTSEC-2026-0649/0650) làm đỏ `cargo deny` mọi
+> repo Rust (AKB ISS-20261208-0640 của tsuscan; nhớ cả `fuzz/Cargo.lock`). XD-0013 mục 5 đã thêm phần tsuscan (HD-0048).
+> 👤 [OWNER] tsuscan: `GH_TOKEN=$(gh auth token --user tsumind-tsudev) python3 scripts/ruleset-mau.py --ghi --repo tsumind-org/tsuscan --doi-check "Quy ước tsudev=Quy ước TsuMIND"`.
+
 > **08/12/2026 - `13.55.0` KN-0032 XONG (nhánh `feat/kn-0032-lich-do`)**: `scripts/agent-hooks/lich-do.py` giám sát workflow lịch đỏ liên tiếp + deploy
 > key mất (chỉ đọc, bộ đệm cho hook đầu phiên), `SECURITY_BASELINE.md` 12.10. Test 28/28. Quét đầu: phiếu LO-0024 (homebrew-tap mất deploy key) và
-> LO-0023 (tsutramon link-check đỏ) đã đặt + nhắn. `13.54.0` đã gộp + thẻ, wedding-sumy đã sync. **Bước tiếp**: gộp PR + thẻ `v13.55.0`.
+> LO-0023 (tsutramon link-check đỏ) đã đặt (repo chưa có phiên mở). `v13.55.0` đã gộp (#334) + thẻ + Release; wedding-sumy đã sync 13.54.0.
 > 👤 [OWNER] sau khi gộp: (1) chạy `--ghi` (cài `lich-do.py` + `phase-context.py` mới) rồi tạo timer `tsumind-lich-do` theo README hook;
 > (2) xem Audit log org (lọc `action:public_key.delete`, 04-05/12) để biết ai/việc gì gỡ deploy key của scoop-bucket + homebrew-tap.
 
