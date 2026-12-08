@@ -13,7 +13,7 @@ Mới nhất trên cùng.
 MINOR (phiếu KN-0035 từ tsufiles): **chặn đẩy ép lên nhánh mặc định thêm một lớp + công cụ sửa hàng loạt an toàn**.
 
 - `templates/claude-permissions.json`: thêm `deny` cho `git push --force-with-lease origin main*`, `--force-with-lease origin +*`, `git push * main *`
-  (main có đối số theo sau) và cả bộ `master` (kèm biến thể `GH_TOKEN=*`). Ruleset máy chủ vẫn là lớp chặn chính (ADR-0024 rào 3). Áp vào máy: chủ
+  (main có đối số theo sau), `--mirror`, `--all` và cả bộ `master` gồm `refs/heads/master` (kèm biến thể `GH_TOKEN=*`; rà opus làn C). Ruleset máy chủ vẫn là lớp chặn chính (ADR-0024 rào 3). Áp vào máy: chủ
   dự án chạy `ap-mau-quyen.py --ghi`.
 - `TESTING_QUALITY.md` v2.5.0 mục 7: công cụ sửa hàng loạt `MUST` mặc định chỉ kiểm, sửa thật cần `--ghi`, cờ lạ thoát khác 0, có test ca cờ lạ.
 - `NAMING_CONVENTION.md` v1.8.2 mục 21.3: thử cổng `NAMING_OLD` đỏ thật trước khi nghiệm thu; câu nguồn gốc kèm `<chủ>/<repo>`. Điểm 2 của phiếu

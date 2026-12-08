@@ -192,6 +192,9 @@
       "Bash(git push * master)",
       "Bash(git push * master *)",
       "Bash(git push *:master*)",
+      "Bash(git push *refs/heads/master*)",
+      "Bash(git push *--mirror*)",
+      "Bash(git push *--all*)",
       "Bash(GH_TOKEN=* git push origin main*)",
       "Bash(GH_TOKEN=* git push * main)",
       "Bash(GH_TOKEN=* git push *:main*)",
@@ -207,7 +210,10 @@
       "Bash(GH_TOKEN=* git push origin master*)",
       "Bash(GH_TOKEN=* git push * master)",
       "Bash(GH_TOKEN=* git push * master *)",
-      "Bash(GH_TOKEN=* git push *:master*)"
+      "Bash(GH_TOKEN=* git push *:master*)",
+      "Bash(GH_TOKEN=* git push *refs/heads/master*)",
+      "Bash(GH_TOKEN=* git push *--mirror*)",
+      "Bash(GH_TOKEN=* git push *--all*)"
     ]
   },
   "attribution": {
