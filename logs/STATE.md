@@ -3,11 +3,14 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
-> **08/12/2026 - `13.65.0` XD-0032 XONG + ĐÓNG (nhánh `docs/xd-0032-adr-doi-ten-tai-nguyen`)**: ADR-0029 đổi tên tài nguyên nền tảng (Worker theo
-> sổ tay, Pages tạo mới + KHÔNG xoá dự án cũ, Render đổi tên cùng `render.yaml`, R2/D1/KV giữ); phiếu mẹ `HD-0062` + 10 phiếu con đã đặt ở repo nhận.
-> Rà định kỳ `[RQ-dinh-ky]` 23:19: 0 vi phạm. **Bước tiếp**: gộp (làn C, rà opus) + thẻ + Release, nhắn phiên tsudev + 9 repo. **Hàng đợi**: `KN-0041`
-> (tsufiles: miễn BranchProtectionID chỉ xét người duyệt + bypass; `NAMING_OLD` rỗng tắt `naming-old.txt` im lặng), `KN-0040` (apksigner 37
-> đổi định dạng `--print-certs`), `XD-0031` chờ 👤 DNS.
+> **09/12/2026 - `13.65.0` XD-0032 ĐÃ PHÁT HÀNH (#351 gộp + thẻ + Release, rà opus 2 vòng - vòng 1 có 2 Cao, đã sửa hết)**: ADR-0029 đổi tên tài nguyên
+> nền tảng; phiếu mẹ `HD-0062` + 10 phiếu con đã đặt (chưa repo nhận nào có phiên mở). Rà định kỳ 23:19 08/12: 0 vi phạm.
+> **XD-0036** (wedding-sumy → tsumind-infra, CAO - xoay khoá Resend lộ XK-0004): IaC 4 bản ghi Resend `sumy.tsumind.com` đã sửa ở nhánh
+> `feat/xd-0036-resend-sumy` của tsumind-infra (chưa commit); `apply-zone.sh tsumind` kế hoạch đúng 2 TXT; ghi lên Cloudflare bị bộ phân loại quyền
+> chặn ⇒ 👤 [OWNER] cho phép hoặc tự thêm 4 bản ghi. Bộ `cloudflare-tsumind-dns` (tài khoản tsu-kv `may-agent-ghi`) có ghi chú `han=2026-02-01` sai ⇒ 👤 sửa.
+> **XD-0035** (lotus-share): danh tính commit agent `Tsu MIND` + noreply `tsumind-tsudev`, cho phép reset-author + force-with-lease nhánh tính năng -
+> quyết định chỉ qua phiên khác ⇒ 👤 xác nhận trực tiếp trước khi rà `git config` mọi repo + ghi AGENT_PROTOCOL 6.3.1 (repo này `duyet-pr --thu` vẫn ĐẠT).
+> **Hàng đợi**: `KN-0041` (tsufiles), `KN-0040` (apksigner 37), `LO-0026` (wedding-sumy: noleak-guard chặn nhầm `so-han.py them`), `XD-0031` (DNS scan - cùng nút chặn DNS).
 
 > **08/12/2026 - `13.64.0` KN-0039 ĐÃ PHÁT HÀNH (#349 gộp + thẻ + Release, rà opus ĐẠT - 4 điểm đã sửa, đã nhắn tsufiles)**: NAMING_CONVENTION
 > v1.9.0 mục 21.3 cảnh báo dương tính giả `NAMING_OLD` (khớp chuỗi con) + mẫu lookahead; `check-naming.sh` đọc `naming-old.txt` (bỏ BOM/CRLF, tệp
