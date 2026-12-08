@@ -11,7 +11,12 @@
 #   NAMING_LEGACY=full ...                    quét MỌI dạng tên cũ, không phân biệt hoa/thường: tsudev, TsuDEV,
 #                                             TSUDEV_, tsu_dev, Tsu Dev... (nghiệm thu phiếu TM7 của repo)
 #   NAMING_OLD='Filee|LocalSend' ...          quét thêm tên cũ của sản phẩm (mục 21.3), không phân biệt hoa/thường. Chỉ phần quét
-#                                             này bỏ qua LICENSE*, NOTICE*, THIRD-PARTY-NOTICES* và dòng có chữ Copyright
+#                                             này bỏ qua LICENSE*, NOTICE*, THIRD-PARTY-NOTICES* và dòng có chữ Copyright.
+#                                             Mẫu là PCRE bọc `(?i:...)` và khớp CHUỖI CON: tên cũ là tiền tố của từ thường
+#                                             bắt nhầm (`Filee` khớp `FileExists`, `MoveFileEx`). Loại bằng lookahead, ví dụ
+#                                             `filee(?!x|ntr|rr|dit)`, và đếm từ khớp trước khi bật NAMING_STRICT (phiếu KN-0039).
+#   naming-old.txt (gốc repo)                 không đặt NAMING_OLD thì đọc mẫu từ tệp này: mỗi dòng một mẫu PCRE, bỏ dòng trống
+#                                             và dòng `#`, ghép bằng `|` - CI và người chạy tay dùng cùng một mẫu. Tệp không bị quét.
 #   NAMING_MAX=0 ...                          in HẾT danh sách vi phạm (mặc định in 50 dòng đầu; vượt thì in kèm thống kê
 #                                             số dòng theo tệp, phiếu KN-0029). Phải là số nguyên 0-999999999.
 #
@@ -56,7 +61,7 @@ allow=()
 regex=$(IFS='|'; echo "${patterns[*]}")
 rc=0
 spec=(-- . ':!*.lock' ':!package-lock.json' ':!MANIFEST.sha256' \
-  ':!docs/NAMING_CONVENTION.md' ':!scripts/check-naming.sh' ':!.standards/' ':!allowlist-legacy.txt')
+  ':!docs/NAMING_CONVENTION.md' ':!scripts/check-naming.sh' ':!.standards/' ':!allowlist-legacy.txt' ':!naming-old.txt')
 hits=$(git grep --untracked -nIP "$regex" "${spec[@]}") || rc=$?
 if (( rc > 1 )); then
   echo "check-naming: git grep lỗi (mã $rc) - không kết luận được, coi là thất bại." >&2
@@ -81,6 +86,9 @@ for f in "${utf16[@]}"; do
   [[ -z "$h" ]] && continue
   while IFS= read -r l; do hits+=$'\n'"$f:$l"; done <<<"$h"
 done
+if [[ -z "${NAMING_OLD:-}" && -f naming-old.txt ]]; then
+  NAMING_OLD=$(grep -vE '^\s*(#|$)' naming-old.txt | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | paste -sd'|' || true)
+fi
 if [[ -n "${NAMING_OLD:-}" ]]; then
   rc=0
   old=$(git grep --untracked -nIP "(?i:$NAMING_OLD)" "${spec[@]}" ':(exclude,glob)**/LICENSE*' ':(exclude,glob)**/NOTICE*' \

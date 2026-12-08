@@ -58,6 +58,17 @@ NAMING_OLD='(' expect ten-cu-sai-mau       "$d"            2 'sai cú pháp'
 printf '%s\n' "$bad" > "$d/LICENSE"
 NAMING_OLD='tencu' expect ten-cu-khong-noi "$d"            1 '^LICENSE:1:'
 
+# NAMING_OLD khớp chuỗi con (phiếu KN-0039): lookahead loại từ thường; naming-old.txt dùng khi không đặt biến, tệp không bị quét.
+d="$(mk ten-cu-con '^\(lib\|test\)/')"
+printf 'if FileExists(x) then MoveFileEx(y)\n' > "$d/c.md"
+NAMING_OLD='filee' expect ten-cu-chuoi-con             "$d" 1 '^c.md:1:'
+NAMING_OLD='filee(?!x|ntr|rr|dit)' expect ten-cu-lookahead "$d" 0 'OK'
+printf '# tên cũ\n\n  filee(?!x|ntr|rr|dit)  \nlocalsend\n' > "$d/naming-old.txt"
+expect ten-cu-tep-sach             "$d" 0 'OK'
+printf 'Dung LocalSend de gui\n' > "$d/e.md"
+expect ten-cu-tep-bat              "$d" 1 '^e.md:1:'
+NAMING_OLD='khongco' expect ten-cu-bien-thang-tep "$d" 0 'OK'
+
 # NAMING_MAX (phiếu KN-0029): cắt bớt thì in số dòng còn lại + thống kê theo tệp; 0 = in hết; giá trị sai => thoát 2.
 d="$(mk gioi-han '')"
 NAMING_MAX=1 expect max-cat-bot   "$d"                       1 'còn 1 dòng không in'
