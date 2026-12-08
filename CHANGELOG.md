@@ -8,6 +8,18 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.64.0 - 08/12/2026
+
+MINOR (phiếu KN-0039 từ tsufiles): cổng tên cũ `NAMING_OLD` bớt dương tính giả.
+
+- `NAMING_CONVENTION.md` v1.9.0 mục 21.3: mẫu `NAMING_OLD` khớp chuỗi con không phân biệt hoa/thường (`Filee` khớp `FileExists`, `MoveFileEx`)
+  ⇒ đếm từ khớp trước khi bật `NAMING_STRICT=1`, loại bằng lookahead (`filee(?!x|ntr|rr|dit)`), cấm `\b` và allowlist rộng.
+- `check-naming.sh`: không đặt `NAMING_OLD` thì đọc mẫu từ `naming-old.txt` ở gốc repo (mỗi dòng một mẫu, bỏ dòng trống/`#`); tệp này không bị
+  quét, bỏ BOM/CRLF, tệp không còn mẫu nào thì thoát 2 (fail-closed), `NAMING_OLD=` rỗng tắt tệp, lỗi cú pháp nêu nguồn mẫu. Test thêm 9 ca
+  (chuỗi con, lookahead, đọc tệp, biến thắng tệp, BOM/CRLF, tệp rỗng, mẫu sai).
+
+---
+
 ## 13.63.0 - 08/12/2026
 
 MINOR (phiếu KN-0038 từ tsutmylink, XD-0034 từ tsufiles): công cụ rà/duyệt bớt trượt mơ hồ.

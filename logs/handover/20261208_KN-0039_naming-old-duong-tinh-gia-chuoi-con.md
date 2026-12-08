@@ -3,7 +3,7 @@
 - **Mã phiếu**: KN-0039
 - **Từ**: tsumind-org/tsufiles (phiên tiếp CN2, 08/12/2026) - **Đến**: tsumind-org/tsumind-standards
 - **Thời điểm**: 22:55 08/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG
 - **Ưu tiên / hạn**: thấp
 - **AKB**: không
 
@@ -16,9 +16,9 @@ quét chuỗi con, nên tên cũ trùng tiền tố một từ tiếng Anh phổ
 
 ## 2. Việc / đề xuất cụ thể
 
-- [ ] `NAMING_CONVENTION.md` mục 21.3 + chú thích đầu `check-naming.sh`: nói rõ mẫu là PCRE không phân biệt hoa/thường theo chuỗi con, khuyên
+- [x] `NAMING_CONVENTION.md` mục 21.3 + chú thích đầu `check-naming.sh`: nói rõ mẫu là PCRE không phân biệt hoa/thường theo chuỗi con, khuyên
       dùng lookahead/lookbehind khi tên cũ là tiền tố của từ thường (ví dụ `NAMING_OLD='filee(?!x|ntr|rr|dit)'`) và đo số dòng trước/sau.
-- [ ] (Tuỳ chọn) Cho phép `NAMING_OLD` đọc từ tệp `naming-old.txt` ở gốc repo để CI và người chạy tay dùng cùng một mẫu.
+- [x] (Tuỳ chọn) Cho phép `NAMING_OLD` đọc từ tệp `naming-old.txt` ở gốc repo để CI và người chạy tay dùng cùng một mẫu.
 
 ## 3. Bằng chứng
 
@@ -47,6 +47,10 @@ Repo `tsumind-org/tsufiles`, `docs/PLAN.md` Phase DT2; phiếu `logs/handover/20
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: phương án A + tuỳ chọn, bộ quy ước `13.64.0`. `NAMING_CONVENTION.md` v1.9.0 mục 21.3 thêm khối "Dương tính giả" (đếm từ
+  khớp bằng `git grep -ohiP '\w*filee\w*' | sort | uniq -c`, mẫu lookahead, cấm `\b` và allowlist rộng); chú thích đầu `check-naming.sh`;
+  `check-naming.sh` đọc `naming-old.txt` ở gốc repo khi không đặt `NAMING_OLD` (biến thắng tệp, tệp không bị quét). Test thêm 5 ca, mọi ca đạt.
+  Phương án B (tự thêm ranh giới từ) không làm - bỏ sót vi phạm thật như phiếu đã nêu.
+- **Ngày**: 08/12/2026
+- **Ghi chú cho phiên gửi**: sau khi đồng bộ `13.64.0`, tsufiles có thể ghi `filee(?!x|ntr|rr|dit)` vào `naming-old.txt` và gọi CI bằng
+  `NAMING_STRICT=1 .standards/scripts/check-naming.sh` không cần biến.
