@@ -1,7 +1,7 @@
 # PHIẾU XD-0032 - Đổi tên tài nguyên nền tảng `tsudev-*` → `tsumind-*` cho toàn hệ (Worker, Render, tên hiển thị)
 
 - **Mã phiếu**: XD-0032
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (08/12/2026, bộ quy ước `v13.65.0`)
 - **Gửi từ**: phiên `tsudev` (repo `tsumind-org/tsumind`, `~/projects/tsudev`)
 - **Gửi tới**: phiên điều phối / bộ quy ước (`tsumind-org/tsumind-standards`)
 - **Ngày**: 08/12/2026
@@ -73,7 +73,13 @@ Phiên `tsudev` đã thêm Phase `TM-REN` vào `docs/PLAN.md` của repo mình, 
 
 ## 5. Kết quả
 
-_(phiên điều phối điền)_
+- [ADR-0029](../../docs/adr/0029-doi-ten-tai-nguyen-nen-tang.md) chấp nhận đề nghị mục 3.1 kèm hai điểm thêm: (a) **Pages không đổi tên
+  được và KHÔNG BAO GIỜ xoá dự án cũ** - `tsudev-*.pages.dev` là tên toàn cầu, xoá = mở đường chiếm tên miền con; dự án cũ deploy
+  `_redirects` 301 (riêng tsutramon giữ đủ tệp vì updater đã cài); (b) cron gỡ ở Worker cũ TRƯỚC rồi mới gắn ở mới (tránh chạy trùng).
+- Kiểm kê mục 3.2: ADR-0029 mục 5 (10 repo); phiếu mẹ `HD-0062` + 10 phiếu con `HD-0062.<repo>` đã đặt. Phần repo `tsumind`:
+  `HD-0062.tsumind` (Phase `TM-REN` làm theo).
+- Mục 3.3 (mô tả repo): quét org chỉ còn `tsusync` ⇒ `HD-0062.tsusync`.
+- Mục 3.4 (quyền): xác nhận bảng, không tạo token mới (ADR-0029 mục 2.4); không sửa SECURITY_BASELINE 12.6 vì không đổi nhóm quyền.
 
 ## 6. Bài học rút ra
 
