@@ -3,9 +3,9 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
-> **08/12/2026 - `13.64.0` KN-0039 XONG + ĐÓNG (nhánh `docs/kn-0039-naming-old`)**: NAMING_CONVENTION v1.9.0 mục 21.3 cảnh báo dương tính giả
-> `NAMING_OLD` (khớp chuỗi con) + mẫu lookahead; `check-naming.sh` đọc `naming-old.txt` (test đạt hết). **Bước tiếp**: gộp (làn C) + thẻ + Release,
-> nhắn tsufiles. **Hàng đợi**: `XD-0031` chờ 👤 DNS Edit; `XD-0032` (ADR, Opus).
+> **08/12/2026 - `13.64.0` KN-0039 ĐÃ PHÁT HÀNH (#349 gộp + thẻ + Release, rà opus ĐẠT - 4 điểm đã sửa, đã nhắn tsufiles)**: NAMING_CONVENTION
+> v1.9.0 mục 21.3 cảnh báo dương tính giả `NAMING_OLD` (khớp chuỗi con) + mẫu lookahead; `check-naming.sh` đọc `naming-old.txt` (bỏ BOM/CRLF, tệp
+> rỗng thoát 2, `NAMING_OLD=''` tắt tệp; test 9 ca mới). Bài học: máy không có `shellcheck` nên cổng cục bộ bỏ qua 6e, CI bắt SC1007. **Hàng đợi**: `XD-0031` chờ 👤 DNS Edit; `XD-0032` (ADR, Opus).
 
 > **08/12/2026 - `13.63.0` KN-0038 + XD-0034 ĐÃ PHÁT HÀNH (#347 gộp + thẻ + Release, rà opus ĐẠT, đã nhắn tsutmylink + tsufiles)**: `duyet-moi-truong.py` trượt quyền
 > duyệt ⇒ in cấu hình Environment (chỉ đọc) + ADR-0022 2.2 "Điều kiện cấu hình Environment" (test 59/59); `gh-ra-quet.sh` không tính Scorecard
