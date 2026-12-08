@@ -3,6 +3,10 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **08/12/2026 - `13.56.0` KN-0035 XONG + ĐÓNG (nhánh `fix/kn-0035-deny-force-main`)**: `deny` đẩy ép/đẩy lên main có đối số + bộ `master`;
+> TESTING_QUALITY 2.5.0 mục 7 (công cụ sửa hàng loạt dry-run mặc định, cờ lạ thoát khác 0); NAMING 21.3 (điểm 2 phiếu không tái hiện). **Bước tiếp**:
+> gộp + thẻ, nhắn tsufiles; 👤 chủ dự án chạy `ap-mau-quyen.py --ghi`; rồi `KN-0034` (versionCode tháng một chữ số).
+
 > **08/12/2026 - HÀNG ĐỢI MỚI**: (1) `KN-0035` tsufiles: mẫu quyền thiếu `deny` `--force-with-lease origin main` (lỗ bảo mật - làm TRƯỚC),
 > `check-naming.sh` chưa đọc `NAMING_OLD` (tiêu chí HD-0009 đạt giả), script sửa hàng loạt phải từ chối cờ lạ; (2) `KN-0034` tsutmylink: versionCode
 > `YYMDDNN` (VERSIONING 2.2) hạ cấp ở tháng 1-9 ⇒ tháng hai chữ số. Ghi chú: serde_json < 1.0.157 (RUSTSEC-2026-0649/0650) làm đỏ `cargo deny` mọi
