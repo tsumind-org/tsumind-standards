@@ -3,6 +3,11 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **08/12/2026 - `13.62.0` ĐÃ PHÁT HÀNH (#345 gộp + thẻ + Release, đã nhắn wedding-sumy)**. Rà opus: 3 phát hiện đã sửa trước khi gộp.
+> **HÀNG ĐỢI**: (1) `XD-0031` (DNS scan.tsumind.com, phiếu chưa commit); (2) `XD-0032` (phiên tsudev): đổi tên Worker/Render `tsudev-*` →
+> `tsumind-*` + tên/mô tả mọi dự án ⇒ ADR cụ thể hoá P5-T03 (D-07) + kiểm kê toàn hệ + phiếu con; PR tsumind #537 chờ ADR (lên Opus).
+> 👤 [OWNER] cài lại `phase-context.py` (`ap-mau-quyen.py --ghi`); điều phối: Scorecard #5 cần `require_code_owner_review`.
+
 > **08/12/2026 - `13.62.0` HD-0061 XONG + ĐÓNG (nhánh `feat/hd-0061-ra-sau-dinh-ky`)**: SECURITY_BASELINE 4.5.1 - agent mỗi repo rà sâu khi
 > `logs/RA_QUET.md` > 3 ngày (`gh-ra-quet.sh --sau --cong --ghi-nhat-ky`), hook nhắc `[RQ-dinh-ky]`, cổng tuần ngưỡng 14 ngày; test 34/34 + 9/9.
 > Rà repo này: còn Scorecard Branch-Protection (#5) - việc điều phối: bật `require_code_owner_review` khi tài khoản duyệt thuộc
