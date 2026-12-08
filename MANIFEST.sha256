@@ -41,7 +41,7 @@ b2b2e2a5339bc277598ad22629935c96410d6dab9232c6c244f06fb8a2384663  docs/SECURITY_
 b9ced52c95c9624f1ed808f853929eae0614f9cb498b5206bc7c916d2604cb53  docs/SYNC.md
 41c84d4d67898c15e9a8c16378367261ccad6faba883935e71e65d6158fafa39  docs/TESTING_QUALITY.md
 f74000bc369d70d122ca725758fd8908f98aa405475e4868d2663e5c38ff25c4  docs/THREAT_MODEL.md
-f74592916d1b33dda2fdf41dd24ac5704493271df225d4a6cbaade0b28097518  docs/TSUMIND_MIGRATION.md
+47c3c195cadfff09bcf0cb9a958f610f20ca2c6e65a907618437e60af3d22659  docs/TSUMIND_MIGRATION.md
 bc95de2e1ba75abbef0a2e249566df84703df18031e377e6c751c47259dc4fc2  docs/VERSIONING.md
 b635c254aab6b19473167e9f86c3904df289123d31c29ad83436f2e29a42b53e  docs/adr/0001-cong-ban-quyen-mien-tru-doi-ten.md
 a3b36d86de2333b2f0275e6f9dbe0417570d9383a200bf698294f0764145b10f  docs/adr/0002-agent-tu-merge-pr-cua-may.md
@@ -71,7 +71,7 @@ aaf4f7cc31e0b022029e3169d81fee137d25c5e03fc1adddae8e5b6338de10d1  docs/adr/0022-
 913ac5613b90fb299e1bcaf71acfb09dde9bd2e8947dda713356495331393433  docs/adr/0026-bo-ask-d1-production-theo-uy-quyen.md
 865847c467435b59e19eb90d732d9fa334f05cff5f30e10e84090488245c7a64  docs/adr/0027-bo-check-ruleset-cua-nen-tang-da-dung.md
 d46f2998b7928246f4300a0259a72dba2b54407ee9adb4beec8782cca1ef5761  docs/adr/0028-web-su-kien-rieng-tu-wedding-sumy.md
-b7cca0fdbd566ef18cc2c8c8be0e718325888b6dbd53e45373f7a1802bd99757  docs/adr/0029-doi-ten-tai-nguyen-nen-tang.md
+aa541922a2da4b9f8dddaea656d5de2d8ffddf76437939905c3c88cc2d4aa959  docs/adr/0029-doi-ten-tai-nguyen-nen-tang.md
 1ae84c4b7ccf4f8a1350c0d28c144c4b6788780e0d6e01ee6fa35d6aba111ddd  docs/certification/openssf-best-practices.json
 b9ab1faab1287876fdb9e0bb141e00152239259f6ac2b399dfc200f712cad550  docs/certification/openssf-best-practices.md
 5376f33d31e172bbd94134043d03aa6f3257c9a5360a83f0561cb639df53547f  docs/templates/ADR.md

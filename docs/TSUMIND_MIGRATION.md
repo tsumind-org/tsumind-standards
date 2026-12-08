@@ -673,7 +673,7 @@ Thực hiện toàn bộ **Phần A (A1-A8)**. Mã task `P1-T01` … `P1-T40`.
 |---|---|---|---|
 | P5-T01 | Với mỗi Worker/Pages: thêm **custom domain** `*.tsumind.com` song song với domain cũ | Cấu hình | Gỡ domain mới |
 | P5-T02 | Cập nhật biến môi trường/binding chứa URL, origin, issuer | PR + deploy | Hoàn nguyên |
-| P5-T03 | Với Worker cần đổi tên (ADR cho phép: [ADR-0029](adr/0029-doi-ten-tai-nguyen-nen-tang.md) mục 2.2 - sổ tay Worker/Pages/Render, kiểm kê + phiếu con mục 5): quy trình `deploy bản mới → chuyển custom domain/route/cron → sao chép secrets (qua quy trình an toàn của chủ sở hữu) → kiểm thử → gỡ bản cũ ở Phase 11`. Với Durable Objects dùng **migration** chính thức, không xóa lớp | ADR + runbook | Giữ Worker cũ phục vụ |
+| P5-T03 | Với Worker cần đổi tên (ADR cho phép: [ADR-0029](adr/0029-doi-ten-tai-nguyen-nen-tang.md) mục 2.2 - sổ tay Worker/Pages/Render, kiểm kê + phiếu con mục 5): quy trình `deploy bản mới → chuyển custom domain/route/cron → đặt lại secrets từ nguồn qua `tsu-kv`/stdin, không đọc ra - loại được/không được xoay theo ADR-0029 mục 2.2 → kiểm thử → gỡ bản cũ ở Phase 11`. Với Durable Objects dùng **migration** chính thức, không xóa lớp | ADR + runbook | Giữ Worker cũ phục vụ |
 | P5-T04 | **R2:** thêm custom domain `cdn.tsumind.com`; giữ bucket và domain cũ; cập nhật URL tài nguyên trong ứng dụng; không đổi tên bucket (R2 không đổi tên trực tiếp, cần sao chép dữ liệu - chỉ làm nếu thật sự cần, ADR + G5) | Cấu hình | Giữ domain cũ |
 | P5-T05 | **D1/KV:** không đổi tên; cập nhật dữ liệu chứa URL cũ bằng script migration có thể đảo ngược (sao lưu trước) | Migration + bản sao lưu | Khôi phục từ bản sao lưu |
 | P5-T06 | **Cron Workers** (ví dụ `tsudev-newsroom-cron`): kiểm tra URL nguồn/đích trong code, thông báo, user-agent, nội dung bài viết chứa domain cũ | PR | Hoàn nguyên |
@@ -835,7 +835,7 @@ Mọi repo thuộc `tsumind-org` phải đạt bộ tiêu chuẩn này (agent ki
 | RK-02 | Phiên/cookie không dùng chung giữa hai domain | Trung bình | P3-T04, thông báo, đăng nhập lại có hướng dẫn | P3 |
 | RK-03 | Đổi issuer làm token cũ không hợp lệ | Cao | Chấp nhận đa issuer (P3-T03) | P3 |
 | RK-04 | Ứng dụng cũ không nhận được bản cập nhật sau đổi domain | Cao | Bản bridge (P4-T06), giữ nguồn cập nhật cũ | P4 |
-| RK-05 | Đổi tên Worker làm mất secret/Durable Object | Cao | D-07, P5-T03 | P5 |
+| RK-05 | Đổi tên Worker làm mất secret/Durable Object | Cao | D-07, P5-T03, ADR-0029 | P5 |
 | RK-06 | Tên org GitHub cũ bị chiếm | Cao | P6-T05 | P6 |
 | RK-07 | Người dùng không tin bản phát hành mới (nghi giả mạo) | Cao | Key continuity (P7-T03), kênh công bố nhiều nơi | P7 |
 | RK-08 | Người dùng winget/APT/Brew không nhận cập nhật | Cao | P8-T03, P8-T06, P8-T07 | P8 |
