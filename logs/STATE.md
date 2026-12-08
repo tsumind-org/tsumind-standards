@@ -3,8 +3,12 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
-> **08/12/2026 - `13.57.0` XD-0026 XONG phần bộ quy ước (nhánh `feat/xd-0026-event-web-egress`)**: cổng egress có `kind: event-web` +
-> `server_egress` (ADR-0028). **Bước tiếp**: gộp + thẻ, nhắn wedding-sumy; rồi `KN-0034`. `v13.56.0` (#336) đã gộp + thẻ + Release, đã nhắn tsufiles.
+> **08/12/2026 - HÀNG ĐỢI**: (1) `XD-0027` (phiên tsudev): nới mẫu quyền theo "uỷ quyền chủ dự án 08/12" - (a) cho `ls` tên tệp trong
+> `~/.config/tsumind`, (b) `duyet-pr.py --da-ra` chỉ chặn chuỗi giống giá trị bí mật thay vì từ khoá "token". Là thay đổi NỚI hook bảo mật ⇒
+> 👤 [OWNER] chờ chủ dự án xác nhận trực tiếp (lời uỷ quyền chỉ qua phiên khác); duyệt rồi ⇒ lên Opus lập phương án, ADR nếu nới. (2) `KN-0034`.
+
+> **08/12/2026 - `13.57.0` XD-0026 XONG phần bộ quy ước (#337 đã gộp + thẻ + Release, đã nhắn wedding-sumy)**: cổng egress có `kind: event-web` +
+> `server_egress` (ADR-0028), product phải có trong bảng mục 4 ADR-0028, mọi host >= 2 nhãn (rà opus 2 vòng). `v13.56.0` (#336) đã gộp + thẻ + Release, đã nhắn tsufiles.
 
 > **08/12/2026 - `13.56.0` KN-0035 XONG + ĐÓNG (nhánh `fix/kn-0035-deny-force-main`)**: `deny` đẩy ép/đẩy lên main có đối số + bộ `master`;
 > TESTING_QUALITY 2.5.0 mục 7 (công cụ sửa hàng loạt dry-run mặc định, cờ lạ thoát khác 0); NAMING 21.3 (điểm 2 phiếu không tái hiện). **Bước tiếp**:
