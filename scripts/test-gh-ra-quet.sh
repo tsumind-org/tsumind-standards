@@ -2,7 +2,7 @@
 # test-gh-ra-quet.sh - test scripts/gh-ra-quet.sh bằng `gh`/`gitleaks`/`tsuguard` giả (không gọi mạng). Chạy: ./scripts/test-gh-ra-quet.sh
 # Ca: repo sạch (thoát 0, dòng TSV đúng cột), workflow đỏ, secret scanning (chỉ đếm, không in giá trị), Dependabot cao cũ/mới,
 # PR Dependabot quá hạn, code scanning 403 ⇒ "-" không tính vi phạm, ruleset (số người duyệt, bypass), --sau: gitleaks sai sha256
-# ⇒ không chạy, tsuguard đếm `.report.findings`, npm audit đếm `metadata.vulnerabilities.total`.
+# ⇒ không chạy, tsuguard đếm `.report.findings`, npm audit đếm `metadata.vulnerabilities.total`; XD-0034 trần Scorecard BranchProtectionID.
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 SCRIPT="$HERE/gh-ra-quet.sh"
@@ -121,6 +121,23 @@ expect 0 "code scanning 403 ⇒ '-' không vi phạm; ruleset 0 người duyệt
   "Code scanning mở: - .*tắt/không quyền|số người duyệt bắt buộc = 0 .*bypass_actors = 1" "" -- --cong
 echo '{"name":"khong-co-bypass"}' > "$T/fx/rs-7.json"
 expect 0 "không đủ quyền đọc bypass_actors ⇒ '?'" "bypass_actors = \?" "" -- org/gia
+
+# XD-0034: Scorecard BranchProtectionID (trần ADR-0011) không tính vi phạm khi ruleset đạt RQ1; CodeReviewID và công cụ khác vẫn tính.
+BP() { echo "{\"number\":$1,\"created_at\":\"$(ISO 20)\",\"tool\":{\"name\":\"$2\"},\"rule\":{\"id\":\"$3\",\"security_severity_level\":\"high\"},\"most_recent_instance\":{\"location\":{\"path\":\"x\",\"start_line\":1}}}"; }
+lam_sach
+echo "[$(BP 13 Scorecard BranchProtectionID)]" > "$T/fx/cs.json"
+expect 0 "XD-0034: BranchProtectionID + ruleset đạt RQ1 ⇒ chỉ báo, không vi phạm" "chỉ báo \(XD-0034\): 1 cảnh báo" "VI PHẠM" -- --cong
+echo '{"bypass_actors":[{"actor_id":5}]}' > "$T/fx/rs-7.json"
+expect 4 "XD-0034: bypass 1 (không đạt RQ1) ⇒ BranchProtectionID vẫn vi phạm" "code scanning cao/nghiêm trọng mở > 7 ngày: 1" "chỉ báo \(XD-0034" -- --cong
+echo '{"name":"khong-co-bypass"}' > "$T/fx/rs-7.json"
+expect 4 "XD-0034: bypass không đọc được ('?') ⇒ vẫn vi phạm" "mở > 7 ngày: 1" "" -- --cong
+lam_sach
+echo '[{"type":"pull_request","parameters":{"required_approving_review_count":0}}]' > "$T/fx/rules.json"
+echo "[$(BP 13 Scorecard BranchProtectionID)]" > "$T/fx/cs.json"
+expect 4 "XD-0034: 0 người duyệt ⇒ vẫn vi phạm" "mở > 7 ngày: 1" "" -- --cong
+lam_sach
+echo "[$(BP 13 Scorecard BranchProtectionID),$(BP 14 Scorecard CodeReviewID),$(BP 15 CodeQL BranchProtectionID)]" > "$T/fx/cs.json"
+expect 4 "XD-0034: CodeReviewID và công cụ khác cùng mã luật vẫn tính (2)" "mở > 7 ngày: 2" "" -- --cong
 
 lam_sach
 echo '{"report":{"findings":[{"rule":"a"},{"rule":"b"}]}}' > "$T/fx/tg.json"

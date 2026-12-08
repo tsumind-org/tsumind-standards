@@ -8,6 +8,18 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.63.0 - 08/12/2026
+
+MINOR (phiếu KN-0038 từ tsutmylink, XD-0034 từ tsufiles): công cụ rà/duyệt bớt trượt mơ hồ.
+
+- `duyet-moi-truong.py` (KN-0038): trượt `current_user_can_approve` ⇒ CHỈ ĐỌC `GET environments/<tên>`, in người duyệt hiện có,
+  `prevent_self_review` và điểm vướng (agent không có trong Required reviewers / tự duyệt bị chặn). ADR-0022 mục 2.2 thêm "Điều kiện cấu
+  hình Environment": agent trong Required reviewers + `prevent_self_review: false`; đổi người duyệt Environment ký vẫn là quyết định chủ dự
+  án từng repo (ADR repo), kiểm bằng `--thu` ngay khi tạo Environment. Test 59/59.
+- `gh-ra-quet.sh` (XD-0034): Scorecard `BranchProtectionID` (trần ADR-0011) không tính vi phạm `--cong` khi ruleset nhánh mặc định đạt RQ1
+  (>= 1 người duyệt, `bypass_actors` = 0 đọc được), in "chỉ báo"; `CodeReviewID` và công cụ khác vẫn tính. `SECURITY_BASELINE.md` v3.23.0
+  mục 4.5 điểm 4. Test 43/43.
+
 ## 13.62.0 - 08/12/2026
 
 MINOR (phiếu HD-0061 từ wedding-sumy, chủ dự án chỉ đạo): **agent mỗi repo tự rà sâu repo GitHub định kỳ 3 ngày**.

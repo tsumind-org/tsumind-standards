@@ -26,7 +26,7 @@ RA = "đã rà workflow + diff đã gộp: không đổi bước ký, không bí
 
 
 def ca(ten, mong, *, may=0, run=None, ss="identical", prs=None, reviews=None, wf_cu=WF, wf_moi=None, cho=None, ly_do=LY,
-       ra_doc_lap="", input_da_chot="", post_rc=0, thu=False, them_ky=(), the=None, nhanh=(), the_tag=None, refs_loi=False):
+       ra_doc_lap="", input_da_chot="", post_rc=0, thu=False, them_ky=(), the=None, nhanh=(), the_tag=None, refs_loi=False, env_cfg=None, loi_ra=None):
     r = {"status": "waiting", "event": "push", "head_branch": "main", "head_sha": SHA, "path": ".github/workflows/deploy.yml",
          "actor": {"login": "tsumind-tsudev"}, "triggering_actor": {"login": "tsumind-tsudev"},
          "head_repository": {"full_name": REPO}}
@@ -59,6 +59,10 @@ def ca(ten, mong, *, may=0, run=None, ss="identical", prs=None, reviews=None, wf
                 return 0, json.dumps(the_tag or {})
             if p.endswith("/pending_deployments"):
                 return 0, json.dumps(cho)
+            if "/environments/" in p:
+                if env_cfg is None:
+                    return 1, ""
+                return 0, json.dumps(env_cfg)
             if p.endswith("/actions/runs/9"):
                 return 0, json.dumps(r)
             if p == f"repos/{REPO}":
@@ -80,13 +84,23 @@ def ca(ten, mong, *, may=0, run=None, ss="identical", prs=None, reviews=None, wf
 
     goc = m.chay
     m.chay = gia
+    import contextlib
+    import io
+    buf = io.StringIO()
     try:
-        rc = m.main(["--repo", REPO, "--run", "9"] + (["--ly-do", ly_do] if ly_do else [])
+        with contextlib.redirect_stderr(buf):
+            rc = m.main(["--repo", REPO, "--run", "9"] + (["--ly-do", ly_do] if ly_do else [])
                     + (["--ra-doc-lap", ra_doc_lap] if ra_doc_lap else [])
                     + (["--input-da-chot", input_da_chot] if input_da_chot else []) + (["--thu"] if thu else [])
                     + [x for k in them_ky for x in ("--moi-truong-ky", k)])
     finally:
         m.chay = goc
+    if loi_ra is not None:
+        for mau in loi_ra:
+            if mau.startswith("!"):
+                assert mau[1:] not in buf.getvalue(), f"không được có `{mau[1:]}`: {buf.getvalue()}"
+            else:
+                assert mau in buf.getvalue(), f"thiếu `{mau}` trong: {buf.getvalue()}"
     post = [g for g in goi if g[0][:4] == ["gh", "api", "-X", "POST"]]
     if rc == 0 and not thu:
         assert post and post[0][1] == m.TAI_KHOAN_AGENT, "duyệt phải bằng tài khoản agent"
@@ -102,6 +116,7 @@ THE_DUNG = [{"ref": f"refs/tags/{THE}", "object": {"type": "commit", "sha": SHA}
 THE_ANN = [{"ref": f"refs/tags/{THE}", "object": {"type": "tag", "sha": "b" * 40}}]
 PUSH_THE = {"head_branch": THE, "path": ".github/workflows/release.yml"}
 KY = [{"environment": {"id": 12, "name": "packages"}, "current_user_can_approve": True}]
+KHONG_QUYEN = [{"environment": {"id": 12, "name": "release"}, "current_user_can_approve": False}]
 CAC_CA = [
     ca("push trên main, PR đã Approve ⇒ duyệt", 0),
     ca("--thu ⇒ đạt, không duyệt", 0, thu=True),
@@ -128,6 +143,24 @@ CAC_CA = [
     ca("dispatch không input ⇒ duyệt", 0, run={"event": "workflow_dispatch"}),
     ca("không Environment nào chờ ⇒ trượt", 1, cho=[]),
     ca("agent không có quyền duyệt ⇒ trượt", 1, cho=[{"environment": {"id": 11, "name": "production"}, "current_user_can_approve": False}]),
+    # KN-0038: trượt quyền duyệt ⇒ in cấu hình Environment (chỉ đọc) + điểm vướng
+    ca("KN-0038: chỉ nguoi-duyet + prevent_self_review ⇒ gợi ý cả hai điểm vướng", 1, cho=KHONG_QUYEN,
+       env_cfg={"protection_rules": [{"type": "required_reviewers", "prevent_self_review": True,
+                                      "reviewers": [{"type": "User", "reviewer": {"login": "nguyentrangtinhsu"}}]}]},
+       loi_ra=["Required reviewers = [nguyentrangtinhsu]", "prevent_self_review = true", "không có trong Required reviewers",
+               "là người kích hoạt", "ADR-0022"]),
+    ca("KN-0038: có agent, chỉ vướng self-review", 1, cho=KHONG_QUYEN,
+       env_cfg={"protection_rules": [{"type": "required_reviewers", "prevent_self_review": True,
+                                      "reviewers": [{"type": "User", "reviewer": {"login": "tsumind-tsudev"}}]}]},
+       loi_ra=["là người kích hoạt", "!không có trong Required reviewers"]),
+    ca("KN-0038: không đọc được cấu hình Environment ⇒ vẫn trượt 1, báo không gợi ý được", 1, cho=KHONG_QUYEN, env_cfg=None,
+       loi_ra=["không đọc được cấu hình Environment"]),
+    ca("KN-0038: cấu hình JSON lạ (list) ⇒ vẫn trượt 1 + báo không đọc được", 1, cho=KHONG_QUYEN, env_cfg=[1, 2],
+       loi_ra=["không đọc được cấu hình Environment"]),
+    ca("KN-0038: chỉ có team ⇒ ghi chưa kiểm thành viên team", 1, cho=KHONG_QUYEN,
+       env_cfg={"protection_rules": [{"type": "required_reviewers", "prevent_self_review": False,
+                                      "reviewers": [{"type": "Team", "reviewer": {"slug": "maintainers"}}]}]},
+       loi_ra=["team:maintainers", "chưa kiểm thành viên team"]),
     ca("Environment ký thiếu rà độc lập ⇒ trượt", 1, cho=KY),
     ca("Environment ký rà độc lập quá ngắn ⇒ trượt", 1, cho=KY, ra_doc_lap="ok"),
     ca("Environment ký có rà độc lập ⇒ duyệt", 0, cho=KY, ra_doc_lap=RA),
