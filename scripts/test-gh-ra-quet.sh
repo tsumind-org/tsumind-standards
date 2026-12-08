@@ -26,6 +26,7 @@ if [[ "$1" == api ]]; then
   case "$url" in
     user) echo agent; exit 0 ;;
     */code-scanning/*) f=cs ;; */dependabot/*) f=db ;; */secret-scanning/*) f=ss ;;
+    */contents/logs/RA_QUET.md*) f=raquet ;;
     */rules/branches/*) f=rules ;; */rulesets/*) f="rs-${url##*/}" ;; */rulesets*) f=rulesets ;;
     repos/*/*) f=repo ;;
     *) echo "HTTP 404" >&2; exit 1 ;;
@@ -67,6 +68,11 @@ lam_sach() {
   echo '[{"id":7,"target":"branch"},{"id":8,"target":"tag"}]' > "$T/fx/rulesets.json"
   echo '{"bypass_actors":[]}' > "$T/fx/rs-7.json"
   echo '{"report":{"findings":[]}}' > "$T/fx/tg.json"
+  raquet "$(date -d '2 days ago' +'%H:%M %d/%m/%Y')"
+}
+raquet() { # RA_QUET.md giả trên nhánh mặc định với các dòng thời điểm cho trước
+  local t; t=$(printf '| Thời điểm | Vi phạm | Tóm tắt |\n'; for x in "$@"; do printf '| %s | 0 | `x` |\n' "$x"; done)
+  jq -n --arg c "$(printf '%s\n' "$t" | base64 -w0)" '{content:$c}' > "$T/fx/raquet.json"
 }
 run() { (cd "$T/repo" && PATH="$T/bin:$PATH" FX_DIR="$T/fx" "$SCRIPT" "$@" 2>&1) ; }
 expect() { # expect <mã> <mô tả> <mẫu grep phải có ("" = bỏ qua)> <mẫu KHÔNG được có ("" = bỏ qua)> -- <đối số...>
@@ -145,12 +151,48 @@ rm -rf "$T/repo/website" "$T/repo/node_modules" "$T/repo/package-lock.json"
 # LO4: cargo audit thoát 1 khi có lỗ hổng ⇒ vẫn đúng MỘT số, chạy tiếp tới tsuguard; đầu ra hỏng ⇒ 0, không lỗi số học.
 echo '' > "$T/repo/Cargo.lock"
 expect 4 "--sau (LO4): cargo audit thoát 1 ⇒ đếm 2, chạy tiếp tới tsuguard" "cargo audit \(\.\): 2 lỗ hổng" "arithmetic|syntax error" -- --sau --cong
-expect 4 "--sau (LO4): TSV in đủ, audit = 2" "${TAB}2${TAB}sai-sha${TAB}2${TAB}2$" "" -- --sau --tom-tat --cong
+expect 4 "--sau (LO4): TSV in đủ, audit = 2, cargo audit tính vi phạm (3)" "${TAB}2${TAB}sai-sha${TAB}2${TAB}3$" "" -- --sau --tom-tat --cong
 touch "$T/fx/cargo-hong"
 expect 4 "--sau (LO4): đầu ra không phải JSON ⇒ 0, không lỗi số học" "cargo audit \(\.\): 0 lỗ hổng" "arithmetic|syntax error" -- --sau --cong
 rm -f "$T/repo/Cargo.lock" "$T/fx/cargo-hong"
 
 expect 1 "tuỳ chọn lạ ⇒ thoát 1" "Tuỳ chọn lạ" "" -- --khong-co
+
+# ---------- HD-0061: rà sâu định kỳ ----------
+lam_sach
+expect 1 "--ghi-nhat-ky không kèm --sau ⇒ thoát 1" "chỉ dùng cùng --sau" "" -- --ghi-nhat-ky
+raquet "$(date -d '20 days ago' +'%H:%M %d/%m/%Y')" "$(date -d '15 days ago' +'%H:%M %d/%m/%Y')"
+expect 4 "cổng tuần: rà sâu gần nhất 15 ngày > 14 ⇒ vi phạm (lấy dòng MỚI nhất)" "rà sâu gần nhất cách 15 ngày > 14" "" -- --cong
+raquet "$(date -d '30 days ago' +'%H:%M %d/%m/%Y')" "$(date -d '13 days ago' +'%H:%M %d/%m/%Y')"
+expect 0 "cổng tuần: 13 ngày ⇒ không vi phạm, báo cáo ghi số ngày" "Rà sâu gần nhất .*: 13 ngày trước" "" -- --cong
+rm -f "$T/fx/raquet.json"
+expect 4 "cổng tuần: chưa có RA_QUET.md ⇒ vi phạm" "chưa có lần rà sâu nào" "" -- --cong
+expect 0 "--sau: không xét tuổi RA_QUET.md trên xa (đang rà sâu)" "" "chưa có lần rà sâu" -- --sau
+
+lam_sach
+cat > "$T/bin/npm" <<'N'
+#!/usr/bin/env bash
+echo '{"metadata":{"vulnerabilities":{"total":4}},"vulnerabilities":{"cross-spawn":{"severity":"critical","fixAvailable":true},"a":{"severity":"high","fixAvailable":false},"b":{"severity":"high","fixAvailable":{"name":"b","isSemVerMajor":true}},"c":{"severity":"moderate","fixAvailable":true}}}'
+exit 1
+N
+echo '{}' > "$T/repo/package-lock.json"
+expect 4 "--sau: npm audit cao/nghiêm trọng CÓ bản vá = 2 ⇒ vi phạm (không có bản vá/moderate không tính)" \
+  "npm audit \(\.\): 4 lỗ hổng \(2 cao/nghiêm trọng có bản vá\).*|audit phụ thuộc: 2 lỗ hổng" "" -- --sau --cong
+rm -f "$T/repo/package-lock.json"
+
+mkdir -p "$T/repo/logs/handover"
+printf -- '- **Trạng thái**: MỞ\n' > "$T/repo/logs/handover/$(date -d '20 days ago' +%Y%m%d)_LO-0001_cu.md"
+printf -- '- **Trạng thái**: MỞ\n' > "$T/repo/logs/handover/$(date +%Y%m%d)_LO-0002_moi.md"
+printf -- '- **Trạng thái**: ĐÓNG\n' > "$T/repo/logs/handover/$(date -d '40 days ago' +%Y%m%d)_LO-0003_dong.md"
+expect 4 "--sau: phiếu MỞ quá hạn chỉ đếm phiếu cũ còn MỞ (1), không tính vi phạm" "phiếu logs/handover MỞ quá 7 ngày: 1 " "LO-0002|LO-0003|VI PHẠM NGƯỠNG \\(2" -- --sau --cong
+
+rm -f "$T/repo/logs/RA_QUET.md"
+expect 4 "--ghi-nhat-ky (cả khi vi phạm): tạo logs/RA_QUET.md" "Đã ghi nhật ký: logs/RA_QUET.md" "" -- --sau --cong --ghi-nhat-ky
+for i in $(seq 1 35); do run --sau --ghi-nhat-ky >/dev/null; done
+n=$(grep -cE '^\| [0-9]{2}:[0-9]{2} [0-9]{2}/[0-9]{2}/[0-9]{4} \| [0-9]+ \| `org/gia ' "$T/repo/logs/RA_QUET.md")
+if [[ "$n" == 30 ]] && head -1 "$T/repo/logs/RA_QUET.md" | grep -q '^# RA_QUET.md'; then PASS=$((PASS + 1)); echo "ĐẠT  nhật ký giữ đúng 30 dòng, giữ tiêu đề"
+else FAILN=$((FAILN + 1)); echo "TRƯỢT nhật ký có $n dòng (mong 30)"; fi
+rm -rf "$T/repo/logs"
 
 echo "---- $PASS đạt, $FAILN trượt"
 [[ "$FAILN" == 0 ]]

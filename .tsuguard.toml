@@ -1,0 +1,7 @@
+# tsuguard - ngoại lệ tương ứng với allowlist của .gitleaks.toml (SECURITY_BASELINE 4.5 điểm 5, KN-0010).
+# tsuguard KHÔNG đọc allowlist/`gitleaks:allow` của gitleaks: mỗi ngoại lệ ở đây ghim đúng một tệp + một luật, có lý do.
+
+[[allow]]
+rule = "private-key"
+path = '''^scripts/agent-hooks/noleak-inspect\.py$'''
+reason = "Chuỗi nhận diện định dạng PEM '-----BEGIN ENCRYPTED PRIVATE KEY-----' để phát hiện khoá đã mã hoá - không phải khoá (đã có gitleaks:allow trên dòng)"
