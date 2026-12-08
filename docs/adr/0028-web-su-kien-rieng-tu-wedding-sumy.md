@@ -64,7 +64,8 @@ không vừa, vì E5 đòi tính năng tắt mặc định và đích do ngườ
 | `tsumind-tsudev/sumy-wedding` | `wedding-sumy` | 08/12/2026 | sau 01/07/2027 |
 
 Cổng `check-network-egress.sh` chỉ nhận `"kind": "event-web"` khi `product` có ở cột 2 bảng này (đọc từ bộ quy ước, `v13.57.0`). Thêm dòng
-`MUST` có chủ dự án duyệt.
+`MUST` có chủ dự án duyệt. Mục này chỉ có đúng một bảng. Cổng không biết repo đang chạy là repo nào, nên người rà PR đổi `network-egress.json` sang
+`event-web` `MUST` đối chiếu repo đó với cột 1.
 
 ## 5. Phương án đã loại
 

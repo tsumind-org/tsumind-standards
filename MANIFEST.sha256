@@ -70,7 +70,7 @@ dafd67c757cc7b721e43810bbfaef233decfa298ff4d316d8e13fefd2cafe51b  docs/adr/0020-
 839d7157a0707b13caad5101a2e8ad3435e60b85b3bfc8a9813763414d66bb19  docs/adr/0025-thu-nho-vhdx-tai-cho-khi-co-ban-xuat-ngoai-may.md
 913ac5613b90fb299e1bcaf71acfb09dde9bd2e8947dda713356495331393433  docs/adr/0026-bo-ask-d1-production-theo-uy-quyen.md
 865847c467435b59e19eb90d732d9fa334f05cff5f30e10e84090488245c7a64  docs/adr/0027-bo-check-ruleset-cua-nen-tang-da-dung.md
-ef177263217ff94f645f96390831aa51820d81af3f2d9a51300facf917b3cfd5  docs/adr/0028-web-su-kien-rieng-tu-wedding-sumy.md
+d46f2998b7928246f4300a0259a72dba2b54407ee9adb4beec8782cca1ef5761  docs/adr/0028-web-su-kien-rieng-tu-wedding-sumy.md
 1ae84c4b7ccf4f8a1350c0d28c144c4b6788780e0d6e01ee6fa35d6aba111ddd  docs/certification/openssf-best-practices.json
 b9ab1faab1287876fdb9e0bb141e00152239259f6ac2b399dfc200f712cad550  docs/certification/openssf-best-practices.md
 5376f33d31e172bbd94134043d03aa6f3257c9a5360a83f0561cb639df53547f  docs/templates/ADR.md
