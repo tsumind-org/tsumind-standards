@@ -1,6 +1,6 @@
 a4b45eced6beb04968ac8bbf4a2683a2390bd82e9d84bfe5609a22b69c985d3d  AGENTS.md
 5eed145d410e3f6db10ed969358fc731fac1b210d3991d938c746128271d0b0f  SECURITY.md
-e8d68e244bf86db7f88258787240b85428b0b73f572ea7578bd49df13bb3185e  VERSION
+96d5ee706223965952726272882a8e58f6eff7be6d2e243dc0cb9dc8f479be2e  VERSION
 0a34db55aec2adb7884ddbe5a58db1fcc6ff046d8f7f457232584e70dd91b4dd  docs/00-INDEX.md
 45bd92476ab7ee27a04bd35a0f8e65fd53a0cd13bad06a7d88cf6fcad6982510  docs/ACCESSIBILITY.md
 22ee800673913b87f9ad5ea3ff4516653b98ceb5a79b6bf23a402e51c72b8d37  docs/AGENT_PROTOCOL.md
@@ -64,7 +64,7 @@ d4554d959b3ba31dfd441f7271bb872646f3050bcf5c32017d0b80dd53b534e5  docs/adr/0018-
 9a40ffaa20954dc00b60949d02004a59da1b214e9af174209cbc4980bd5d4f23  docs/adr/0019-agent-tu-xoay-bi-mat.md
 dafd67c757cc7b721e43810bbfaef233decfa298ff4d316d8e13fefd2cafe51b  docs/adr/0020-agent-tu-duyet-gop-ca-lan-c.md
 5a9ca19a116a0d707fb338ae66c311ccdd6b4f53d08199dea6722b7cad11d5f0  docs/adr/0021-chi-tieng-viet-uu-tien-toc-do.md
-590d11a780ccb3db635624a0822790fb34b80ff18e37b78c9158ec1438b67e6e  docs/adr/0022-quyen-agent-toan-phan-co-rao-chan.md
+7fc8716b6ba93a8f7dfbdaab1ede1727608f021500ddf70dfc9ffe1fa0dd4e84  docs/adr/0022-quyen-agent-toan-phan-co-rao-chan.md
 37ecb173db17fa942840ee370b1d550db0fd578d941d6029a6b9164b6705fea8  docs/adr/0023-lan-ban-quyen-agent-duyet-co-rao.md
 5bd4a66f317089bff2f8c4b8dd36c53dbf1723e2c64483d0a9f94c8888dffa8a  docs/adr/0024-toan-quyen-agent-giu-4-rao-chan.md
 839d7157a0707b13caad5101a2e8ad3435e60b85b3bfc8a9813763414d66bb19  docs/adr/0025-thu-nho-vhdx-tai-cho-khi-co-ban-xuat-ngoai-may.md
@@ -86,7 +86,7 @@ fbcddd06e9a87f6a9215369db41d1c96ba4896d130cebb94b75257f467f01b0e  docs/templates
 4058fbe20833d4df2c4a7d15da4b6b9b4a122e55fc4b65d9893d2b7920c4df10  docs/templates/XOAY_KHOA.md
 8902743ad7c2ce2498bba6b1f6629c66bac0b9d9e8c35005c81298e65bcaae20  scripts/agent-hooks/README.md
 3c37b6fdbbb559d2c1f15fb7e7909cdb849545913b1c9ef11d724a0b00d7c6f4  scripts/agent-hooks/ap-mau-quyen.py
-ee4038d0cae2c0b11018d7e0c77b1d41ce988bc800312264249f702b4c97a87d  scripts/agent-hooks/duyet-moi-truong.py
+982bddd1fed4655484cb6e74d4716cf85e3e2a95709bcf826f111a3df6cc419a  scripts/agent-hooks/duyet-moi-truong.py
 452d8ad226f63bfc12d73f5ffa9d2fa72e79a53c608b476d1d2c98aab85239ef  scripts/agent-hooks/duyet-pr.py
 14b588ffaa810f7c799612753374cd5284617c7429676315cd396b8d0c148a23  scripts/agent-hooks/ghi-github-guard.py
 ed183d42cf4cd518da63971d36906936fda0de5573e96962854a2c6f67ce36d2  scripts/agent-hooks/lich-do.py
@@ -98,7 +98,7 @@ b3efc5acda289b59d385c067b42f312e7737d6f07e058ac6f0e4b572b9988bbf  scripts/agent-
 af85e46294903507e0a42ade72c3597752b020cb7d901d230479c5618e438f23  scripts/agent-hooks/so-han.py
 20d4c48dbd58f109312a027b3793bbc55ff5c281436db68eee49cddde5a098f1  scripts/agent-hooks/statusline.py
 3343e5a8056da1d3e69f1db3fa9cb9db7cd2903ea3a153f03daf1c6bd14e799b  scripts/agent-hooks/test-ap-mau-quyen.py
-7fa6d8f9bf0f4423d05d9a95caa026f16eeec8691f23fcc077f8dc544b863680  scripts/agent-hooks/test-duyet-moi-truong.py
+3f9def10e97976ecdf730698cdd38e889c199d981606e8235d3f2291313bc6bc  scripts/agent-hooks/test-duyet-moi-truong.py
 30a7dcf75603905055a6becb7a4a978adf3d7148d5dc910260ca0e0fba912b57  scripts/agent-hooks/test-duyet-pr.py
 8e3d269df5b7fffc109919e9f16381678520e4982c5a3fb060048be8921294a9  scripts/agent-hooks/test-ghi-github-guard.py
 baf5ccdaad97b1827bf9aac7cf62c817eda45993c1bcf1dc69ae4a7e0c8baef0  scripts/agent-hooks/test-lich-do.py

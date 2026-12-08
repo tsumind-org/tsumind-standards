@@ -3,6 +3,10 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **08/12/2026 - `13.60.0` XD-0030 XONG (nhánh `fix/xd-0030-duyet-the`)**: `duyet-moi-truong.py` nhận lượt `push` theo thẻ `v*` (thẻ đúng khuôn,
+> không trùng nhánh, trỏ đúng `head_sha`; rào chắn commit ∈ `main` + PR Approve giữ nguyên), test 49/49, ADR-0022 2.2.1. **Bước tiếp**: gộp + thẻ +
+> Release, nhắn tsutmylink; 👤 [OWNER] cài lại bản sao `duyet-moi-truong.py` vào thư mục hook của máy. `13.59.0` đã gộp + thẻ.
+
 > **08/12/2026 - `13.59.0` HD-0060 XONG + ĐÓNG (nhánh `feat/hd-0060-lop-scan`)**: lớp `scan` TsuScan xanh thép H 230 C 0.04 (chủ dự án chọn mẫu A),
 > bố cục `so-sanh` + hoạ tiết `tia-quet` mới, ADR-0016 mục 5 sàn `chroma` 0.04 (cổng từ chối < 0.04). **Bước tiếp**: gộp + thẻ + Release, nhắn tsuscan;
 > rồi `XD-0030` (tsutmylink, cao): `duyet-moi-truong.py` trượt lượt phát hành theo thẻ `v*` ⇒ nhận thẻ có commit thuộc `main`.
