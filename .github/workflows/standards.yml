@@ -82,6 +82,9 @@ jobs:
       - name: Cổng 5d - mẫu bản quyền chỉ khác ghim action thì không lệch (LO-0022)
         run: ./scripts/test-ban-quyen-5d.sh
 
+      - name: Cổng 5l - Android versionCode tháng hai chữ số (KN-0034)
+        run: ./scripts/test-versioncode-5l.sh
+
       - name: Hàng đợi phê duyệt nạp được cổng chuẩn
         run: node scripts/hang-doi-phe-duyet.mjs --help
 

@@ -8,6 +8,19 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.58.0 - 08/12/2026
+
+MINOR (phiếu KN-0034 từ tsutmylink): **Android `versionCode` tháng luôn hai chữ số + cổng 5l**.
+
+- `VERSIONING.md` v3.2.0 mục 2.2.1: `versionCode = YY × 10⁶ + M × 10⁴ + DDNN` (`YYMMDDNN`), ví dụ ca biên `27.1.0101` ⇒ `27010101`. Khuôn cũ ghi
+  `YYMDDNN` nếu đọc theo nghĩa đen cho mã 7 chữ số ở tháng 1-9, nhỏ hơn mọi mã tháng 10-12 ⇒ Play coi là hạ cấp (lỗi sẽ xảy ra từ 01/2027).
+- APK cập nhật một chạm `MUST NOT` dùng `flutter build apk --split-per-abi` (Flutter cộng `1000 × mã ABI` vào `versionCode`,
+  chồng vùng `DDNN`); dựng riêng từng tệp cùng mã. Fork giữ cơ chế upstream tăng đơn điệu thì ghi ADR.
+- `check-standards.sh` mục 5l (repo con): TRƯỢT khi `pubspec.yaml` `version: YY.M.DDNN+<mã>` hoặc Gradle hằng `versionName`/`versionCode` lệch
+  công thức; khuôn cũ chưa chuyển và Gradle lấy `flutter.versionCode` thì bỏ qua. Bỏ comment, ghép theo khối (nhiều flavor), đường dẫn có dấu/khoảng trắng, tệp không UTF-8; test
+  `test-versioncode-5l.sh` 15/15 (rà opus làn C).
+- `DISTRIBUTION_TRUST.md` trỏ mục 2.2.1.
+
 ## 13.57.0 - 08/12/2026
 
 MINOR (phiếu XD-0026 từ wedding-sumy): **`check-network-egress.sh` có khuôn cho web sự kiện riêng tư có máy chủ (ADR-0028)**.
