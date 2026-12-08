@@ -60,4 +60,7 @@ chủ dự án ngay lần hỏi đầu.
     hơn repo, đo 06/12/2026).
   - Điểm 4: giữ nguyên (4 rào chắn ADR-0024 mục 2).
   - Phiếu HD-0039 (gốc) + phiếu con mỗi repo; phiếu con tsuscan gồm gộp PR #27 và đổi tên check.
-- **Ngày**: 06/12/2026
+  - **tsuscan (HD-0048, 08/12/2026)**: sync `v13.54.0` (PR #31); PR #27 (`NOTICE` ⇒ TsuMIND) gộp làn C qua `duyet-pr.py` - hook ADR-0024 chạy
+    đúng, không thoát 3 (điểm 1 kiểm chứng thực tế); PR #32 đổi job thành "Quy ước TsuMIND" xanh, chờ 👤 [OWNER]
+    `ruleset-mau.py --ghi --repo tsumind-org/tsuscan --doi-check "Quy ước tsudev=Quy ước TsuMIND"` rồi agent gộp #32 (điểm 2).
+- **Ngày**: 06/12/2026 (tsuscan bổ sung 08/12/2026)
