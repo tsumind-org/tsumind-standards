@@ -23,7 +23,7 @@
       }
     },
     "hue": { "type": "number", "minimum": 0, "exclusiveMaximum": 360, "description": "Sắc độ OKLCH của màu chính" },
-    "chroma": { "type": "number", "minimum": 0.08, "maximum": 0.3 },
+    "chroma": { "type": "number", "minimum": 0.04, "maximum": 0.3 },
     "layout": {
       "enum": ["cong", "trinh-dien", "cong-cu", "bang-dieu-khien", "do-luong", "tai-lieu", "so-sanh"],
       "description": "Kiểu bố cục chữ ký, DESIGN_SYSTEM.md mục 1.2.2"

@@ -54,7 +54,7 @@ for (const p of products) {
   for (const k of ['layout', 'shape', 'motif', 'fontDisplay', 'fontMono']) {
     if (p[k] !== undefined && !ENUM(k).includes(p[k])) err(`${at} ${k}="${p[k]}" ngoài danh sách: ${ENUM(k).join(', ')}`);
   }
-  if (typeof p.chroma === 'number' && p.chroma < MIN_CHROMA) err(`${at} chroma ${p.chroma} < ${MIN_CHROMA} (sàn ADR-0016 mục 5)`);
+  if (p.chroma !== undefined && (typeof p.chroma !== 'number' || !(p.chroma >= MIN_CHROMA))) err(`${at} chroma ${JSON.stringify(p.chroma)} phải là số >= ${MIN_CHROMA} (sàn ADR-0016 mục 5)`);
   for (const theme of ['light', 'dark']) {
     const c = p.colors?.[theme] || {};
     const keys = Object.keys(c);
