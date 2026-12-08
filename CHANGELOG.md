@@ -8,6 +8,16 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.59.0 - 08/12/2026
+
+MINOR (phiếu HD-0060 từ tsuscan): **lớp bản sắc `scan` cho TsuScan + sàn độ bão hoà 0.04**.
+
+- `tokens/products/scan.json`: xanh thép `hue` 230, `chroma` 0.04 (`#8CAAB9` / `#506C7A`, sinh bằng `gen-product-palette.mjs`), bố cục
+  `so-sanh` (mới: hero khung trước/sau), bo góc `mem`, hoạ tiết `tia-quet` (mới: tia sáng dọc), Lexend + Chivo Mono. Chủ dự án chọn qua tệp
+  mẫu 3 phương án (vùng xanh đã kín; quét toàn vòng bằng luật cổng chỉ còn xanh thép C ≤ 0.04 hoặc đồng thau trầm).
+- ADR-0016 mục 5: `chroma` 0.04 là sàn (chỉ khi vòng trầm 0.05-0.07 hết chỗ ở họ màu logo); `check-products.mjs` từ chối `chroma` < 0.04.
+- `DESIGN_SYSTEM.md` v4.7.0: danh bạ thêm `scan`, bảng bố cục thêm `so-sanh`, danh mục hoạ tiết thêm `tia-quet`; `products.css` sinh lại.
+
 ## 13.58.0 - 08/12/2026
 
 MINOR (phiếu KN-0034 từ tsutmylink): **Android `versionCode` tháng luôn hai chữ số + cổng 5l**.

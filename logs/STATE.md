@@ -3,6 +3,10 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **08/12/2026 - `13.59.0` HD-0060 XONG + ĐÓNG (nhánh `feat/hd-0060-lop-scan`)**: lớp `scan` TsuScan xanh thép H 230 C 0.04 (chủ dự án chọn mẫu A),
+> bố cục `so-sanh` + hoạ tiết `tia-quet` mới, ADR-0016 mục 5 sàn `chroma` 0.04 (cổng từ chối < 0.04). **Bước tiếp**: gộp + thẻ + Release, nhắn tsuscan;
+> rồi `XD-0030` (tsutmylink, cao): `duyet-moi-truong.py` trượt lượt phát hành theo thẻ `v*` ⇒ nhận thẻ có commit thuộc `main`.
+
 > **08/12/2026 - `13.58.0` KN-0034 XONG + ĐÓNG (nhánh `fix/kn-0034-versioncode`)**: VERSIONING v3.2.0 mục 2.2.1 (`versionCode` tháng hai chữ số,
 > cấm `--split-per-abi` cho APK một chạm) + cổng 5l (test 15/15). #339 đã gộp + thẻ + Release, đã nhắn tsutmylink. **Bước tiếp**: `HD-0060` (lớp bản sắc
 > `scan` cho TsuScan - chọn sắc theo ADR-0016; màu là giao diện ⇒ dựng tệp mẫu so sánh để chủ dự án chọn nếu cổng cho nhiều phương án).

@@ -32,6 +32,8 @@ const DANGER_GAP = 15; // độ OKLCH tối thiểu giữa màu chính và dange
 const RING_CHROMA = 0.04;
 const RING_HUE_GAP = 15;
 const RING_DELTA_E = 0.05;
+// Sàn độ bão hoà (ADR-0016 mục 5): dưới mức này nút chính trông như nút vô hiệu.
+const MIN_CHROMA = 0.04;
 
 const ROLES = ['text-link', 'primary', 'primary-hover', 'primary-active', 'on-primary', 'focus-ring', 'accent', 'glow', 'icon-info', 'icon-nav'];
 const TEXT_BGS = ['bg-base', 'bg-surface', 'bg-subtle', 'bg-hover'];
@@ -52,6 +54,7 @@ for (const p of products) {
   for (const k of ['layout', 'shape', 'motif', 'fontDisplay', 'fontMono']) {
     if (p[k] !== undefined && !ENUM(k).includes(p[k])) err(`${at} ${k}="${p[k]}" ngoài danh sách: ${ENUM(k).join(', ')}`);
   }
+  if (p.chroma !== undefined && (typeof p.chroma !== 'number' || !(p.chroma >= MIN_CHROMA))) err(`${at} chroma ${JSON.stringify(p.chroma)} phải là số >= ${MIN_CHROMA} (sàn ADR-0016 mục 5)`);
   for (const theme of ['light', 'dark']) {
     const c = p.colors?.[theme] || {};
     const keys = Object.keys(c);
