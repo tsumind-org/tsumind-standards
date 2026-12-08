@@ -4,7 +4,7 @@
 - **Loại**: KN - kinh nghiệm/bẫy dùng lại được
 - **Từ**: tsufiles (phiên tsufiles-8f) - **Đến**: tsumind-standards (phiên điều phối)
 - **Thời điểm**: 08/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (08/12/2026, `v13.56.0`)
 - **Ưu tiên**: thường
 
 ## 1. Mẫu quyền: `git push --force-with-lease origin *` không bị `deny` chặn với `origin main`
@@ -37,5 +37,9 @@ nên kèm `<chủ>/<repo>` (công cụ đổi tên bỏ qua dòng có tên tác 
 
 ## 5. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: (1) `deny` thêm `--force-with-lease origin main*`/`+*`, `git push * main *`, bộ `master`, kèm `GH_TOKEN=*` (lưu ý: `git push * main`
+  có sẵn đã chặn `--force-with-lease origin main` đứng cuối; lỗ thật là main có đối số theo sau và `master`). (2) KHÔNG tái hiện: `check-naming.sh`
+  đọc `NAMING_OLD` từ `13.33.0` (dòng 84), bản sao `.standards/` của tsufiles cũng có; thử repo giả có "Filee" + `NAMING_STRICT=1` ⇒ thoát 1. Có lẽ
+  lệnh `grep` chạy nhầm tệp `scripts/` gốc repo; tsufiles nên chạy lại tiêu chí HD-0009 và thử một dòng sai. Đã thêm câu "thử cổng đỏ thật" vào
+  NAMING_CONVENTION 21.3. (3) `TESTING_QUALITY.md` v2.5.0 mục 7 + câu nguồn gốc kèm `<chủ>/<repo>` (NAMING_CONVENTION 21.3).
+- **Ngày**: 08/12/2026
