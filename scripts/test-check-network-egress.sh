@@ -211,5 +211,27 @@ expect 1 "nội suy sau tiền tố không khớp miền nào - vẫn chặn" "$
 d=$(mk noi-suy-tron); echo 'const u = `https://gia${SUFFIX}`;' > "$d/src/a.ts"
 expect 1 "nội suy dính liền nhãn (không có dấu chấm) - vẫn chặn" "$d"
 
+# kind "event-web" + server_egress (ADR-0028, phiếu XD-0026)
+ev() { # ev <tên> <server_egress JSON> [kind] [adr]
+  local d; d=$(mk "$1"); echo "Web sự kiện riêng tư theo ADR-0028." > "$d/docs/ARCHITECTURE.md"
+  printf '{"v":1,"product":"gia","kind":"%s","adr":"%s","update_hosts":[],"allow_open_in_browser":[],"server_egress":%s}\n' \
+    "${3:-event-web}" "${4:-docs/ARCHITECTURE.md}" "$2" > "$d/network-egress.json"
+  echo 'await fetch("https://api.resend.com/emails")' > "$d/src/mail.ts"; echo "$d"
+}
+SE='[{"hosts":["api.resend.com"],"from":"server","purpose":"gửi mã đăng nhập quản trị"}]'
+d=$(ev ev-dat "$SE"); expect 0 "event-web: đích server_egress có mục đích được phép" "$d"
+echo 'fetch("https://api.la.io/x")' > "$d/src/b.ts"; expect 1 "event-web: máy chủ chưa khai vẫn trượt" "$d"
+d=$(ev ev-app "$SE" app); expect 2 "server_egress ở kind app bị từ chối" "$d"
+d=$(ev ev-khong-adr "$SE" event-web docs/khong-co.md); expect 2 "event-web thiếu tệp adr" "$d"
+d=$(ev ev-adr-khac "$SE"); echo "Kiến trúc chung." > "$d/docs/ARCHITECTURE.md"; expect 2 "event-web: adr không nhắc ADR-0028" "$d"
+d=$(ev ev-thoat "$SE" event-web ../ngoai.md); expect 2 "event-web: adr ra ngoài repo" "$d"
+d=$(ev ev-std "$SE" event-web .standards/docs/adr/0028-x.md); mkdir -p "$d/.standards/docs/adr"; echo "ADR-0028" > "$d/.standards/docs/adr/0028-x.md"
+expect 2 "event-web: adr trỏ bản sao .standards bị từ chối" "$d"
+d=$(ev ev-muc-dich '[{"hosts":["api.resend.com"],"from":"server","purpose":"  "}]'); expect 2 "server_egress thiếu mục đích" "$d"
+d=$(ev ev-from '[{"hosts":["api.resend.com"],"from":"may","purpose":"x"}]'); expect 2 "server_egress from sai" "$d"
+d=$(ev ev-sao '[{"hosts":["*"],"from":"server","purpose":"x"}]'); expect 2 "server_egress cấm ký tự đại diện" "$d"
+d=$(ev ev-rong '[{"hosts":[],"from":"server","purpose":"x"}]'); expect 2 "server_egress hosts rỗng" "$d"
+d=$(ev ev-sdk "$SE"); echo '{"dependencies":{"@sentry/nextjs":"8.0.0"}}' > "$d/package.json"; expect 1 "event-web vẫn cấm SDK telemetry" "$d"
+
 echo "Kết quả: $PASS đạt, $FAILN hỏng"
 [[ $FAILN == 0 ]]

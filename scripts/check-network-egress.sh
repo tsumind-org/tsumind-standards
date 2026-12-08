@@ -13,6 +13,9 @@
 # Cách dùng:
 #   ./scripts/check-network-egress.sh [--root DIR] [--manifest network-egress.json]
 # "kind": "library" (thư viện, không updater) cho phép "update_hosts" rỗng; mặc định "app".
+# "kind": "event-web" (web sự kiện riêng tư có máy chủ, ADR-0028, phiếu XD-0026): bắt buộc "adr" trỏ tệp của repo có nhắc ADR-0028;
+#   đích máy chủ/trình duyệt khai ở "server_egress": [{"hosts": [...], "from": "server|browser|server+browser", "purpose": "..."}];
+#   "update_hosts" (nguồn chính của trang) được rỗng. "server_egress" bị từ chối ở mọi kind khác.
 # Mã thoát: 0 đạt, 1 có vi phạm, 2 tệp khai sai/thiếu (fail-closed).
 # Giới hạn: không bắt được URL ghép chuỗi hay mã nhị phân - bổ sung bằng test chế độ máy bay + đo proxy (ADR-0008).
 set -euo pipefail
@@ -62,8 +65,35 @@ def host_list(key):
 update_hosts = host_list("update_hosts")
 browser_hosts = host_list("allow_open_in_browser")
 kind = m.get("kind", "app")  # "library": thư viện/crate/gói dùng chung - không updater, không bản kê (LO2 03/12/2026)
-if kind not in ("app", "library"):
-    die('"kind" phải là "app" (mặc định) hoặc "library"')
+if kind not in ("app", "library", "event-web"):
+    die('"kind" phải là "app" (mặc định), "library" hoặc "event-web"')
+if kind == "event-web":
+    # Chỉ loại web sự kiện đã được duyệt theo ADR-0028 mới được khai đích máy chủ (phiếu XD-0026).
+    adr = m.get("adr")
+    if not isinstance(adr, str) or not adr or os.path.isabs(adr) or ".." in adr.split("/") or not os.path.isfile(os.path.join(root, adr)):
+        die('"kind": "event-web" cần "adr" trỏ tệp có thật của repo (ADR/ARCHITECTURE nhắc ADR-0028)')
+    if adr.split("/")[0] == ".standards":
+        die('"adr" phải là tài liệu riêng của repo (vd. docs/ARCHITECTURE.md), không phải bản sao bộ quy ước .standards/')
+    with open(os.path.join(root, adr), encoding="utf-8", errors="replace") as f:
+        if "ADR-0028" not in f.read():
+            die(f'"adr" ({adr}) phải nhắc ADR-0028 (loại web sự kiện riêng tư có máy chủ)')
+server_egress = m.get("server_egress", [])
+if not isinstance(server_egress, list):
+    die('"server_egress" phải là danh sách')
+if server_egress and kind != "event-web":
+    die('"server_egress" chỉ hợp lệ với "kind": "event-web" (ADR-0028)')
+srv_hosts = []
+for i, e in enumerate(server_egress):
+    if not isinstance(e, dict):
+        die(f"server_egress[{i}] phải là đối tượng")
+    hs = e.get("hosts")
+    if not isinstance(hs, list) or not hs or not all(isinstance(x, str) and x and "/" not in x and ":" not in x and "*" not in x for x in hs):
+        die(f'server_egress[{i}].hosts phải là danh sách tên miền khác rỗng (không scheme/cổng/đường dẫn/ký tự đại diện)')
+    if e.get("from") not in ("server", "browser", "server+browser"):
+        die(f'server_egress[{i}].from phải là "server", "browser" hoặc "server+browser"')
+    if not isinstance(e.get("purpose"), str) or not e["purpose"].strip():
+        die(f'server_egress[{i}].purpose phải ghi mục đích')
+    srv_hosts += [x.lower().lstrip(".") for x in hs]
 if not update_hosts and kind == "app":
     die('"update_hosts" rỗng - tối thiểu phải có máy chủ bản kê phiên bản (E1); thư viện khai "kind": "library"')
 local_network = m.get("local_network", False)
@@ -112,7 +142,7 @@ for i, c in enumerate(os_components):
     os_declared.add(c["name"])
 
 neutral_extra = host_list("neutral_hosts")  # không gian tên XML/định dạng tệp riêng của repo - không phải đường mạng
-allowed = set(update_hosts + browser_hosts + exc_hosts)
+allowed = set(update_hosts + browser_hosts + exc_hosts + srv_hosts)
 
 # Máy chủ không phải đường mạng: không gian tên XML/lược đồ, giấy phép, tên miền dành riêng cho ví dụ/test (RFC 2606/6761).
 NEUTRAL = {
@@ -308,5 +338,8 @@ if viol:
     print(f"check-network-egress: {len(viol)} vi phạm (ADR-0008).", file=sys.stderr)
     sys.exit(1)
 extra = f"; thành phần HĐH đã khai: {', '.join(sorted(os_declared))}" if os_declared else ""
+if srv_hosts:
+    extra += f"; {len(set(srv_hosts))} đích server_egress đã khai mục đích"
+    print("LƯU Ý: đích lấy từ biến môi trường (DB, cache, lưu trữ) cổng không thấy trong mã - server_egress phải liệt kê cả chúng (XD-0026).")
 print(f"check-network-egress: ĐẠT - {m['product']} ({kind}) chỉ dùng đường mạng đã khai{extra}.")
 PY

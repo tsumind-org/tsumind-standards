@@ -3,6 +3,9 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **08/12/2026 - `13.57.0` XD-0026 XONG phần bộ quy ước (nhánh `feat/xd-0026-event-web-egress`)**: cổng egress có `kind: event-web` +
+> `server_egress` (ADR-0028). **Bước tiếp**: gộp + thẻ, nhắn wedding-sumy; rồi `KN-0034`. `v13.56.0` (#336) đã gộp + thẻ + Release, đã nhắn tsufiles.
+
 > **08/12/2026 - `13.56.0` KN-0035 XONG + ĐÓNG (nhánh `fix/kn-0035-deny-force-main`)**: `deny` đẩy ép/đẩy lên main có đối số + bộ `master`;
 > TESTING_QUALITY 2.5.0 mục 7 (công cụ sửa hàng loạt dry-run mặc định, cờ lạ thoát khác 0); NAMING 21.3 (điểm 2 phiếu không tái hiện). **Bước tiếp**:
 > gộp + thẻ, nhắn tsufiles; 👤 chủ dự án chạy `ap-mau-quyen.py --ghi`; rồi `KN-0034` (versionCode tháng một chữ số).
