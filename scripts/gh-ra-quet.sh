@@ -98,9 +98,12 @@ lay rules "repos/$R/rules/branches/$BR"
 lay rulesets "repos/$R/rulesets?includes_parents=true"
 RQ_NGAY="-"  # số ngày từ lần rà sâu gần nhất ghi trong logs/RA_QUET.md trên nhánh mặc định; "chua" = không có tệp/dòng
 if [ "$SAU" = 0 ]; then
-  if rq=$(gh api "repos/$R/contents/logs/RA_QUET.md?ref=$BR" --jq .content 2>/dev/null); then
+  if rq=$(gh api "repos/$R/contents/logs/RA_QUET.md?ref=$BR" --jq .content 2>&1); then
     RQ_NGAY=$(printf '%s' "$rq" | base64 -d 2>/dev/null | ngay_ra_sau)
-  else RQ_NGAY="chua"; fi
+  else
+    # Chỉ 404 mới là "chưa có"; rate limit/mạng/quyền ⇒ "-" (không kết luận, không báo nhầm vi phạm).
+    case "$rq" in *"HTTP 404"*) RQ_NGAY="chua" ;; *) RQ_NGAY="-" ;; esac
+  fi
 fi
 gh pr list -R "$R" --state open --limit 100 --json number,title,author,createdAt > "$TMP/pr.json" 2>/dev/null || echo '[]' > "$TMP/pr.json"
 
@@ -220,6 +223,10 @@ quet_sau() {
   [ "$AUDIT_CAO" -gt 0 ] && VI_PHAM+=("audit phụ thuộc: $AUDIT_CAO lỗ hổng cao/nghiêm trọng có bản vá hoặc cargo audit (HD-0061)")
   case "$GL" in -|0) ;; sai-sha) VI_PHAM+=("gitleaks sai sha256 ghim") ;; *) VI_PHAM+=("gitleaks: $GL phát hiện trong lịch sử (HARD STOP 4(c))") ;; esac
   case "$TG" in -|0) ;; *) VI_PHAM+=("tsuguard: $TG phát hiện trong lịch sử (HARD STOP 4(c))") ;; esac
+  # --ghi-nhat-ky: lần rà thiếu máy quét lịch sử không được ghi là "sạch" - hook nhắc tới khi rà đủ công cụ.
+  if [ "$GHI" = 1 ]; then
+    case "$GL$TG" in *-*) VI_PHAM+=("rà sâu chưa đủ công cụ (gitleaks=$GL tsuguard=$TG) - cài binary ghim rồi rà lại") ;; esac
+  fi
 }
 
 if [ "$TOM_TAT" = 1 ]; then
@@ -258,7 +265,9 @@ else
 fi
 
 # ---------- Nhật ký rà sâu (--ghi-nhat-ky, HD-0061) ----------
-if [ "$GHI" = 1 ]; then
+if [ "$GHI" = 1 ] && [ ! -d "$THU_MUC/.git" ]; then
+  echo "Không ghi nhật ký: $THU_MUC không phải bản sao git (rà sâu không chạy)" >&2
+elif [ "$GHI" = 1 ]; then
   NK="$THU_MUC/logs/RA_QUET.md"; mkdir -p "$THU_MUC/logs"
   dong="| $(date +'%H:%M %d/%m/%Y') | ${#VI_PHAM[@]} | \`$R wf=$DO cs=$CS db=$DB ss=$SS prbot=$PR_BOT($PR_BOT_CU) audit=$AUDIT($AUDIT_CAO) gitleaks=$GL tsuguard=$TG phieu_cu=$PHIEU_CU nhanh_gop=$NHANH_GOP\` |"
   {

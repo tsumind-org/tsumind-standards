@@ -167,6 +167,9 @@ raquet "$(date -d '30 days ago' +'%H:%M %d/%m/%Y')" "$(date -d '13 days ago' +'%
 expect 0 "cổng tuần: 13 ngày ⇒ không vi phạm, báo cáo ghi số ngày" "Rà sâu gần nhất .*: 13 ngày trước" "" -- --cong
 rm -f "$T/fx/raquet.json"
 expect 4 "cổng tuần: chưa có RA_QUET.md ⇒ vi phạm" "chưa có lần rà sâu nào" "" -- --cong
+echo x > "$T/fx/raquet.403"
+expect 0 "cổng tuần: lỗi API khác 404 (403) ⇒ không kết luận, không vi phạm" "" "chưa có lần rà sâu" -- --cong
+rm -f "$T/fx/raquet.403"
 expect 0 "--sau: không xét tuổi RA_QUET.md trên xa (đang rà sâu)" "" "chưa có lần rà sâu" -- --sau
 
 lam_sach
@@ -188,11 +191,20 @@ expect 4 "--sau: phiếu MỞ quá hạn chỉ đếm phiếu cũ còn MỞ (1),
 
 rm -f "$T/repo/logs/RA_QUET.md"
 expect 4 "--ghi-nhat-ky (cả khi vi phạm): tạo logs/RA_QUET.md" "Đã ghi nhật ký: logs/RA_QUET.md" "" -- --sau --cong --ghi-nhat-ky
-for i in $(seq 1 35); do run --sau --ghi-nhat-ky >/dev/null; done
+for _ in $(seq 1 35); do run --sau --ghi-nhat-ky >/dev/null; done
 n=$(grep -cE '^\| [0-9]{2}:[0-9]{2} [0-9]{2}/[0-9]{2}/[0-9]{4} \| [0-9]+ \| `org/gia ' "$T/repo/logs/RA_QUET.md")
 if [[ "$n" == 30 ]] && head -1 "$T/repo/logs/RA_QUET.md" | grep -q '^# RA_QUET.md'; then PASS=$((PASS + 1)); echo "ĐẠT  nhật ký giữ đúng 30 dòng, giữ tiêu đề"
 else FAILN=$((FAILN + 1)); echo "TRƯỢT nhật ký có $n dòng (mong 30)"; fi
 rm -rf "$T/repo/logs"
+mkdir -p "$T/khonggit"
+out=$(cd "$T/khonggit" && PATH="$T/bin:$PATH" FX_DIR="$T/fx" "$SCRIPT" --sau --ghi-nhat-ky --thu-muc "$T/khonggit" org/gia 2>&1)
+if grep -q "Không ghi nhật ký" <<<"$out" && [[ ! -e "$T/khonggit/logs" ]]; then PASS=$((PASS + 1)); echo "ĐẠT  không phải bản sao git ⇒ không ghi nhật ký, không tạo logs/"
+else FAILN=$((FAILN + 1)); echo "TRƯỢT thư mục không git vẫn ghi nhật ký"; fi
+echo "khong-phai-json" > "$T/fx/tg.json"   # tsuguard không cho kết quả ⇒ TG = "-"
+expect 4 "--ghi-nhat-ky: tsuguard không cho kết quả ⇒ tính vi phạm 'chưa đủ công cụ'" "rà sâu chưa đủ công cụ" "" -- --sau --cong --ghi-nhat-ky
+expect 4 "--sau không --ghi-nhat-ky: tsuguard hỏng không thêm vi phạm đó" "" "chưa đủ công cụ" -- --sau --cong
+echo '{"report":{"findings":[]}}' > "$T/fx/tg.json"
+rm -rf "$T/repo/logs" "$T/khonggit"
 
 echo "---- $PASS đạt, $FAILN trượt"
 [[ "$FAILN" == 0 ]]
