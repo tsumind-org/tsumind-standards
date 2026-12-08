@@ -16,7 +16,8 @@
 #                                             bắt nhầm (`Filee` khớp `FileExists`, `MoveFileEx`). Loại bằng lookahead, ví dụ
 #                                             `filee(?!x|ntr|rr|dit)`, và đếm từ khớp trước khi bật NAMING_STRICT (phiếu KN-0039).
 #   naming-old.txt (gốc repo)                 không đặt NAMING_OLD thì đọc mẫu từ tệp này: mỗi dòng một mẫu PCRE, bỏ dòng trống
-#                                             và dòng `#`, ghép bằng `|` - CI và người chạy tay dùng cùng một mẫu. Tệp không bị quét.
+#                                             và dòng `#`, ghép bằng `|` - CI và người chạy tay dùng cùng một mẫu. Tệp không bị quét;
+#                                             bỏ BOM/CRLF; tệp không còn mẫu nào => thoát 2. `NAMING_OLD=` (rỗng) tắt cả tệp.
 #   NAMING_MAX=0 ...                          in HẾT danh sách vi phạm (mặc định in 50 dòng đầu; vượt thì in kèm thống kê
 #                                             số dòng theo tệp, phiếu KN-0029). Phải là số nguyên 0-999999999.
 #
@@ -86,15 +87,24 @@ for f in "${utf16[@]}"; do
   [[ -z "$h" ]] && continue
   while IFS= read -r l; do hits+=$'\n'"$f:$l"; done <<<"$h"
 done
-if [[ -z "${NAMING_OLD:-}" && -f naming-old.txt ]]; then
-  NAMING_OLD=$(grep -vE '^\s*(#|$)' naming-old.txt | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | paste -sd'|' || true)
+nguon_old='NAMING_OLD'
+if [[ -z "${NAMING_OLD+x}" && -f naming-old.txt ]]; then # chỉ khi biến CHƯA đặt; NAMING_OLD= (rỗng) tắt cả tệp
+  nguon_old='naming-old.txt'
+  # Bỏ BOM UTF-8 và \r (tệp lưu từ Windows): BOM dính vào mẫu dòng đầu làm mẫu không bao giờ khớp = fail-open im lặng.
+  NAMING_OLD=$(sed '1s/^\xEF\xBB\xBF//; s/\r$//' naming-old.txt | grep -vE '^\s*(#|$)' \
+    | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' | paste -sd'|' || true)
+  if [[ -z "$NAMING_OLD" ]]; then
+    echo "check-naming: naming-old.txt không có mẫu nào (chỉ dòng trống/#), coi là thất bại - xoá tệp hoặc thêm mẫu." >&2
+    exit 2
+  fi
+  echo "check-naming: đọc mẫu tên cũ từ naming-old.txt."
 fi
 if [[ -n "${NAMING_OLD:-}" ]]; then
   rc=0
   old=$(git grep --untracked -nIP "(?i:$NAMING_OLD)" "${spec[@]}" ':(exclude,glob)**/LICENSE*' ':(exclude,glob)**/NOTICE*' \
     ':(exclude,glob)**/THIRD-PARTY-NOTICES*') || rc=$?
   if (( rc > 1 )); then
-    echo "check-naming: NAMING_OLD sai cú pháp hoặc git grep lỗi (mã $rc), coi là thất bại." >&2
+    echo "check-naming: mẫu tên cũ ($nguon_old) sai cú pháp hoặc git grep lỗi (mã $rc), coi là thất bại." >&2
     exit 2
   fi
   hits+=$'\n'$(printf '%s\n' "$old" | grep -vi 'copyright' || true)

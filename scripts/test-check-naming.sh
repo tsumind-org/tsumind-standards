@@ -68,6 +68,13 @@ expect ten-cu-tep-sach             "$d" 0 'OK'
 printf 'Dung LocalSend de gui\n' > "$d/e.md"
 expect ten-cu-tep-bat              "$d" 1 '^e.md:1:'
 NAMING_OLD='khongco' expect ten-cu-bien-thang-tep "$d" 0 'OK'
+NAMING_OLD= expect ten-cu-bien-rong-tat-tep       "$d" 0 'OK'
+printf '\xEF\xBB\xBFlocalsend\r\n' > "$d/naming-old.txt"
+expect ten-cu-tep-bom-crlf         "$d" 1 '^e.md:1:'
+printf '# chi chu thich\n\n' > "$d/naming-old.txt"
+expect ten-cu-tep-rong             "$d" 2 'không có mẫu nào'
+printf 'filee(\n' > "$d/naming-old.txt"
+expect ten-cu-tep-sai-mau          "$d" 2 'naming-old.txt. sai cú pháp'
 
 # NAMING_MAX (phiếu KN-0029): cắt bớt thì in số dòng còn lại + thống kê theo tệp; 0 = in hết; giá trị sai => thoát 2.
 d="$(mk gioi-han '')"

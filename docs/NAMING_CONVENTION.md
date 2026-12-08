@@ -706,7 +706,8 @@ công cụ đổi tên hàng loạt nhận ra và bỏ qua.
 - `MUST NOT` thêm `\b` quanh tên cũ (bỏ sót vi phạm thật dính liền chữ khác như `fileeDir`, `CloseFilee`), `MUST NOT` dùng allowlist theo tệp
   hay theo mẫu rộng để che dương tính giả - allowlist rộng che luôn vi phạm thật.
 - Mẫu dùng lâu dài ghi vào `naming-old.txt` ở gốc repo (mỗi dòng một mẫu, bỏ dòng trống và dòng `#`, ghép bằng `|`): không đặt `NAMING_OLD`
-  thì cổng đọc tệp này, CI và người chạy tay dùng cùng một mẫu. Đặt `NAMING_OLD` thì biến thắng tệp; tệp không bị quét.
+  thì cổng đọc tệp này, CI và người chạy tay dùng cùng một mẫu. Đặt `NAMING_OLD` thì biến thắng tệp (`NAMING_OLD=` rỗng tắt cả
+  tệp); tệp không bị quét, được bỏ BOM/CRLF, tệp không còn mẫu nào thì cổng thoát 2.
 
 ## 18. Quản trị tài liệu
 
