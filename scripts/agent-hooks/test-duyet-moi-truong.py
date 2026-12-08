@@ -26,7 +26,7 @@ RA = "đã rà workflow + diff đã gộp: không đổi bước ký, không bí
 
 
 def ca(ten, mong, *, may=0, run=None, ss="identical", prs=None, reviews=None, wf_cu=WF, wf_moi=None, cho=None, ly_do=LY,
-       ra_doc_lap="", input_da_chot="", post_rc=0, thu=False, them_ky=()):
+       ra_doc_lap="", input_da_chot="", post_rc=0, thu=False, them_ky=(), the=None, nhanh=(), the_tag=None, refs_loi=False):
     r = {"status": "waiting", "event": "push", "head_branch": "main", "head_sha": SHA, "path": ".github/workflows/deploy.yml",
          "actor": {"login": "tsumind-tsudev"}, "triggering_actor": {"login": "tsumind-tsudev"},
          "head_repository": {"full_name": REPO}}
@@ -46,6 +46,17 @@ def ca(ten, mong, *, may=0, run=None, ss="identical", prs=None, reviews=None, wf
                 return 0, VAI.get(cmd[3], "ngoai") + "\n"
         if cmd[:2] == ["gh", "api"] and "-X" not in cmd:
             p = cmd[-1]
+            if "/git/matching-refs/" in p:
+                assert p.endswith(f"/{r['head_branch']}?per_page=100"), f"URL matching-refs lạ {p}"
+                if refs_loi:
+                    return 1, ""
+                if "/matching-refs/tags/" in p:
+                    return 0, json.dumps(the or [])
+                return 0, json.dumps([{"ref": f"refs/heads/{n}"} for n in nhanh])
+            if "/git/tags/" in p:
+                if callable(the_tag):
+                    return 0, json.dumps(the_tag(p))
+                return 0, json.dumps(the_tag or {})
             if p.endswith("/pending_deployments"):
                 return 0, json.dumps(cho)
             if p.endswith("/actions/runs/9"):
@@ -86,6 +97,10 @@ def ca(ten, mong, *, may=0, run=None, ss="identical", prs=None, reviews=None, wf
     return ten, rc == mong, rc, mong
 
 
+THE = "v26.12.0801"
+THE_DUNG = [{"ref": f"refs/tags/{THE}", "object": {"type": "commit", "sha": SHA}}]
+THE_ANN = [{"ref": f"refs/tags/{THE}", "object": {"type": "tag", "sha": "b" * 40}}]
+PUSH_THE = {"head_branch": THE, "path": ".github/workflows/release.yml"}
 KY = [{"environment": {"id": 12, "name": "packages"}, "current_user_can_approve": True}]
 CAC_CA = [
     ca("push trên main, PR đã Approve ⇒ duyệt", 0),
@@ -125,6 +140,31 @@ CAC_CA = [
     ca("--moi-truong-ky `production` thiếu rà ⇒ trượt", 1, them_ky=("production",)),
     ca("--moi-truong-ky `production` có rà ⇒ duyệt", 0, them_ky=("production",), ra_doc_lap=RA),
     ca("GitHub từ chối duyệt ⇒ 2", 2, post_rc=1),
+    # XD-0030: push theo thẻ v* (khuôn phát hành chuẩn)
+    ca("push thẻ trỏ head_sha thuộc main ⇒ duyệt", 0, run=PUSH_THE, the=THE_DUNG),
+    ca("push thẻ + Environment ký có rà ⇒ duyệt", 0, run=PUSH_THE, the=THE_DUNG, cho=KY, ra_doc_lap=RA),
+    ca("push thẻ + Environment ký thiếu rà ⇒ trượt", 1, run=PUSH_THE, the=THE_DUNG, cho=KY),
+    ca("push thẻ SemVer + beta ⇒ duyệt", 0, run={"head_branch": "v13.60.0-rc.1"},
+       the=[{"ref": "refs/tags/v13.60.0-rc.1", "object": {"type": "commit", "sha": SHA}}]),
+    ca("push thẻ annotated trỏ head_sha ⇒ duyệt", 0, run=PUSH_THE, the=THE_ANN, the_tag={"object": {"type": "commit", "sha": SHA}}),
+    ca("push thẻ annotated trỏ commit khác ⇒ trượt", 1, run=PUSH_THE, the=THE_ANN, the_tag={"object": {"type": "commit", "sha": "c" * 40}}),
+    ca("push thẻ trỏ commit ngoài main ⇒ trượt", 1, run=PUSH_THE, the=THE_DUNG, ss="diverged"),
+    ca("push thẻ, commit không thuộc PR Approve ⇒ trượt", 1, run=PUSH_THE, the=THE_DUNG, prs=[]),
+    ca("push thẻ đã bị dời sang commit khác ⇒ trượt", 1, run=PUSH_THE,
+       the=[{"ref": f"refs/tags/{THE}", "object": {"type": "commit", "sha": "c" * 40}}]),
+    ca("push tên khớp khuôn nhưng không có thẻ (chỉ khớp tiền tố) ⇒ trượt", 1, run=PUSH_THE,
+       the=[{"ref": f"refs/tags/{THE}9", "object": {"type": "commit", "sha": SHA}}]),
+    ca("push có nhánh trùng tên thẻ ⇒ trượt", 1, run=PUSH_THE, the=THE_DUNG, nhanh=(THE,)),
+    ca("push nhánh tên khác khuôn thẻ ⇒ trượt", 1, run={"head_branch": "release/x"}, the=THE_DUNG),
+    ca("push thẻ sai khuôn (tiền tố tên) ⇒ trượt", 1, run={"head_branch": "tsux-v26.12.0801"},
+       the=[{"ref": "refs/tags/tsux-v26.12.0801", "object": {"type": "commit", "sha": SHA}}]),
+    ca("workflow_dispatch trên thẻ ⇒ trượt", 1, run={"event": "workflow_dispatch", "head_branch": THE}, the=THE_DUNG),
+    ca("push head_branch rỗng ⇒ trượt", 1, run={"head_branch": ""}),
+    ca("matching-refs lỗi mạng ⇒ 2", 2, run=PUSH_THE, the=THE_DUNG, refs_loi=True),
+    ca("thẻ annotated lồng quá 5 tầng ⇒ trượt", 1, run=PUSH_THE, the=THE_ANN,
+       the_tag=lambda p: {"object": {"type": "tag", "sha": "d" * 40}}),
+    ca("thẻ annotated trỏ SHA lạ ⇒ 2", 2, run=PUSH_THE, the=[{"ref": f"refs/tags/{THE}", "object": {"type": "tag", "sha": "xyz"}}]),
+    ca("git/tags thiếu object ⇒ trượt", 1, run=PUSH_THE, the=THE_ANN, the_tag={"sha": "b" * 40}),
 ]
 
 # Nhật ký không ghi được ⇒ không duyệt (fail-closed, ADR-0022 2.2.7): trỏ NHAT_KY vào thư mục con của một TỆP.

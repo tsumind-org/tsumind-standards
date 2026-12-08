@@ -8,6 +8,16 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.60.0 - 08/12/2026
+
+MINOR (phiếu XD-0030 từ tsutmylink): **`duyet-moi-truong.py` nhận lượt phát hành chạy theo thẻ**.
+
+- Sự kiện `push` có `head_branch` là thẻ (khuôn `on: push: tags: ['v*']`) được tự duyệt khi: tên khớp khuôn thẻ (VERSIONING 2.2 hoặc SemVer,
+  hậu tố `-beta.N`/`-rc.N`), có đúng `refs/tags/<tên>` (tra `matching-refs`, lọc khớp đúng), không có nhánh trùng tên, thẻ (bóc thẻ annotated)
+  trỏ đúng `head_sha`. Rào chắn commit thuộc nhánh mặc định + PR đã gộp có Approve, workflow không đổi, rà độc lập với Environment ký giữ nguyên.
+- `workflow_dispatch` trên thẻ, thẻ trỏ commit ngoài `main`, thẻ bị dời, tên sai khuôn vẫn trượt; test 54/54 (thêm 19 ca).
+- ADR-0022 mục 2.2 điểm 1 ghi trường hợp phát hành theo thẻ. Chủ dự án cài lại bản sao công cụ trên máy (như `duyet-pr.py`).
+
 ## 13.59.0 - 08/12/2026
 
 MINOR (phiếu HD-0060 từ tsuscan): **lớp bản sắc `scan` cho TsuScan + sàn độ bão hoà 0.04**.
