@@ -28,6 +28,7 @@ if [[ "$1" == api ]]; then
     */code-scanning/*) f=cs ;; */dependabot/*) f=db ;; */secret-scanning/*) f=ss ;;
     */contents/logs/RA_QUET.md*) f=raquet ;;
     */rules/branches/*) f=rules ;; */rulesets/*) f="rs-${url##*/}" ;; */rulesets*) f=rulesets ;;
+    */branches/*) f=nhanh ;;
     repos/*/*) f=repo ;;
     *) echo "HTTP 404" >&2; exit 1 ;;
   esac
@@ -64,7 +65,7 @@ lam_sach() {
   echo '{"default_branch":"main","security_and_analysis":{"secret_scanning":{"status":"enabled"},"secret_scanning_push_protection":{"status":"enabled"},"dependabot_security_updates":{"status":"enabled"}}}' > "$T/fx/repo.json"
   echo '[{"workflowName":"CI","status":"completed","conclusion":"success","databaseId":1},{"workflowName":"CI","status":"completed","conclusion":"failure","databaseId":0}]' > "$T/fx/run.json"
   echo '[]' > "$T/fx/cs.json"; echo '[]' > "$T/fx/db.json"; echo '[]' > "$T/fx/ss.json"; echo '[]' > "$T/fx/pr.json"
-  echo '[{"type":"pull_request","parameters":{"required_approving_review_count":1}},{"type":"deletion"}]' > "$T/fx/rules.json"
+  echo '[{"type":"pull_request","parameters":{"required_approving_review_count":1}},{"type":"deletion"},{"type":"non_fast_forward"},{"type":"required_status_checks","parameters":{"required_status_checks":[{"context":"CI"}]}}]' > "$T/fx/rules.json"
   echo '[{"id":7,"target":"branch"},{"id":8,"target":"tag"}]' > "$T/fx/rulesets.json"
   echo '{"bypass_actors":[]}' > "$T/fx/rs-7.json"
   echo '{"report":{"findings":[]}}' > "$T/fx/tg.json"
@@ -138,6 +139,25 @@ expect 4 "XD-0034: 0 người duyệt ⇒ vẫn vi phạm" "mở > 7 ngày: 1" "
 lam_sach
 echo "[$(BP 13 Scorecard BranchProtectionID),$(BP 14 Scorecard CodeReviewID),$(BP 15 CodeQL BranchProtectionID)]" > "$T/fx/cs.json"
 expect 4 "XD-0034: CodeReviewID và công cụ khác cùng mã luật vẫn tính (2)" "mở > 7 ngày: 2" "" -- --cong
+# KN-0041: chỉ miễn khi ruleset còn ĐỦ luật mẫu ADR-0011 2.1; check bắt buộc được nhận từ branch protection cổ điển.
+lam_sach
+echo '[{"type":"pull_request","parameters":{"required_approving_review_count":1}},{"type":"deletion"},{"type":"required_status_checks","parameters":{"required_status_checks":[{"context":"CI"}]}}]' > "$T/fx/rules.json"
+echo "[$(BP 13 Scorecard BranchProtectionID)]" > "$T/fx/cs.json"
+expect 4 "KN-0041: thiếu non_fast_forward ⇒ BranchProtectionID vẫn vi phạm" "thiếu luật mẫu ADR-0011 2.1: non_fast_forward \\(" "chỉ báo \(XD-0034" -- --cong
+echo '[{"type":"pull_request","parameters":{"required_approving_review_count":1}},{"type":"non_fast_forward"}]' > "$T/fx/rules.json"
+expect 4 "KN-0041: thiếu deletion + check bắt buộc (không có ở cả cổ điển) ⇒ vi phạm" "thiếu luật mẫu ADR-0011 2.1: deletion required_status_checks" "chỉ báo \(XD-0034" -- --cong
+echo '[{"type":"pull_request","parameters":{"required_approving_review_count":1}},{"type":"deletion"},{"type":"non_fast_forward"}]' > "$T/fx/rules.json"
+echo '{"protection":{"required_status_checks":{"enforcement_level":"everyone","contexts":["CI"],"checks":[{"context":"CI"}]}}}' > "$T/fx/nhanh.json"
+expect 0 "KN-0041: check bắt buộc ở branch protection cổ điển ⇒ đủ luật, chỉ báo" "chỉ báo \(XD-0034\): 1 cảnh báo" "VI PHẠM|thiếu luật mẫu" -- --cong
+echo '{"protection":{"required_status_checks":{"enforcement_level":"non_admins","contexts":["CI"],"checks":[{"context":"CI"}]}}}' > "$T/fx/nhanh.json"
+expect 4 "KN-0041: check cổ điển chỉ non_admins (admin vượt được) ⇒ vi phạm" "thiếu luật mẫu ADR-0011 2.1: required_status_checks \\(" "chỉ báo \\(XD-0034" -- --cong
+echo '{"protection":{"required_status_checks":{"contexts":[],"checks":[]}}}' > "$T/fx/nhanh.json"
+expect 4 "KN-0041: branch protection cổ điển không có check ⇒ vi phạm" "thiếu luật mẫu ADR-0011 2.1: required_status_checks" "chỉ báo \(XD-0034" -- --cong
+echo '[{"type":"pull_request","parameters":{"required_approving_review_count":1}},{"type":"deletion"},{"type":"non_fast_forward"},{"type":"required_status_checks","parameters":{"required_status_checks":[]}}]' > "$T/fx/rules.json"
+rm -f "$T/fx/nhanh.json"
+expect 4 "KN-0041: luật check rỗng trong ruleset, không có cổ điển ⇒ vi phạm" "thiếu luật mẫu ADR-0011 2.1: required_status_checks \\(" "chỉ báo \\(XD-0034" -- --cong
+rm -f "$T/fx/rules.json"
+expect 4 "KN-0041: không đọc được luật ⇒ không miễn" "mở > 7 ngày: 1" "chỉ báo \(XD-0034" -- --cong
 
 lam_sach
 echo '{"report":{"findings":[{"rule":"a"},{"rule":"b"}]}}' > "$T/fx/tg.json"
