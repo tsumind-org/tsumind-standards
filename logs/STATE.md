@@ -3,6 +3,11 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **09/12/2026 - `13.66.0` KN-0040 + KN-0041 XONG + ĐÓNG (nhánh `fix/kn-0040-0041-apksigner-mien-tru`)**: DISTRIBUTION_TRUST v1.8.0 mục 1.3 điểm 3
+> đối chiếu vân tay APK bền vững (apksigner 37 đổi định dạng); `gh-ra-quet.sh` miễn XD-0034 chỉ khi ruleset đủ luật mẫu ADR-0011 2.1 (test 50/50);
+> `check-naming.sh` cảnh báo khi `NAMING_OLD=` rỗng. **Bước tiếp**: gộp (làn C, rà opus) + thẻ + Release, nhắn tsutmylink + tsufiles.
+> **Hàng đợi còn**: `LO-0026` (noleak-guard - hook bảo mật), `XD-0031`/`XD-0036` (chờ 👤 DNS), `XD-0035` (chờ 👤 xác nhận danh tính git).
+
 > **09/12/2026 - `13.65.0` XD-0032 ĐÃ PHÁT HÀNH (#351 gộp + thẻ + Release, rà opus 2 vòng - vòng 1 có 2 Cao, đã sửa hết)**: ADR-0029 đổi tên tài nguyên
 > nền tảng; phiếu mẹ `HD-0062` + 10 phiếu con đã đặt (chưa repo nhận nào có phiên mở). Rà định kỳ 23:19 08/12: 0 vi phạm.
 > **XD-0036** (wedding-sumy → tsumind-infra, CAO - xoay khoá Resend lộ XK-0004): IaC 4 bản ghi Resend `sumy.tsumind.com` đã sửa ở nhánh

@@ -8,6 +8,21 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.66.0 - 09/12/2026
+
+MINOR (phiếu KN-0040 từ tsutmylink, KN-0041 từ tsufiles): đối chiếu vân tay APK bền vững, vá hai kẽ hở miễn trừ cổng.
+
+- `DISTRIBUTION_TRUST.md` v1.8.0 mục 1.3 điểm 3: CI ký APK `MUST` so SHA-256 chứng thư với vân tay ghim, đóng an toàn khi lệch/rỗng; đầu ra
+  `apksigner verify --print-certs` đổi định dạng ở build-tools 37.0.0 (`V3.0 Signer: ...`) ⇒ ghim build-tools hoặc dùng mẫu nhận mọi định dạng,
+  bỏ dòng `stamp`, bắt buộc đúng một vân tay; trang tải về không in dòng mẫu `Signer #1` cố định.
+- `gh-ra-quet.sh` (SECURITY_BASELINE v3.24.0 mục 4.5): miễn Scorecard `BranchProtectionID` (XD-0034) chỉ khi ruleset còn đủ luật mẫu ADR-0011 2.1
+  (`deletion`, `non_fast_forward`, `pull_request`, check bắt buộc: luật ruleset có ít nhất một check, hoặc branch protection cổ điển với
+  `enforcement_level: everyone`); thiếu luật thì in tên luật và vẫn tính vi phạm. Test thêm 7 ca (50/50). Rà opus ĐẠT, đã áp 1 Trung bình + 4 Thấp.
+- Đoạn mã apksigner: kiểm chữ ký riêng trước (Actions không bật pipefail), vân tay ghim là hex chữ thường không dấu `:`.
+- `check-naming.sh` (NAMING_CONVENTION v1.9.1): `NAMING_OLD=` rỗng mà có `naming-old.txt` ⇒ cảnh báo stderr (cổng tên cũ tắt không còn im lặng).
+
+---
+
 ## 13.65.0 - 08/12/2026
 
 MINOR (phiếu XD-0032 từ phiên tsudev): ADR-0029 cho phép và quy định cách đổi tên tài nguyên nền tảng `tsudev-*` → `tsumind-*`.

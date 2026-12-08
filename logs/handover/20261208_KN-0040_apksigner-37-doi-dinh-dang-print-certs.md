@@ -3,7 +3,7 @@
 - **Mã phiếu**: KN-0040
 - **Từ**: tsutmylink (phiên `agent-tsutmylink`) - **Đến**: tsumind-standards
 - **Thời điểm**: 08/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG
 - **Ưu tiên / hạn**: vừa - mọi repo Android ký lại APK trong CI rồi đối chiếu vân tay
 - **AKB**: ISS-20261208-2217-828d (tsutmylink)
 
@@ -15,10 +15,10 @@ tsutmylink phát hành Android lần đầu (P9 M7, ADR-0012). `release.yml` ký
 
 ## 2. Việc / đề xuất cụ thể
 
-- [ ] Ghi bẫy vào chuẩn phát hành Android (`APP_INTEGRITY.md` 2.7 / `PACKAGING.md`): không phân tích đầu ra apksigner theo một định dạng
+- [x] Ghi bẫy vào chuẩn phát hành Android (`APP_INTEGRITY.md` 2.7 / `PACKAGING.md`): không phân tích đầu ra apksigner theo một định dạng
       cố định; hoặc ghim phiên bản build-tools, hoặc dùng regex nhận cả hai định dạng + bắt buộc đúng một vân tay.
-- [ ] Hướng dẫn người dùng tự kiểm APK (trang Tải về các sản phẩm): không in dòng mẫu `Signer #1 ...` cố định.
-- [ ] Khuyến nghị kiểm vân tay kho khoá trước khi ký (`keytool -exportcert | sha256sum`, công khai) để tách lỗi "secret lệch ghim" khỏi lỗi đọc đầu ra.
+- [x] Hướng dẫn người dùng tự kiểm APK (trang Tải về các sản phẩm): không in dòng mẫu `Signer #1 ...` cố định.
+- [x] Khuyến nghị kiểm vân tay kho khoá trước khi ký (`keytool -exportcert | sha256sum`, công khai) để tách lỗi "secret lệch ghim" khỏi lỗi đọc đầu ra.
 
 ## 3. Bằng chứng
 
@@ -51,6 +51,6 @@ Không áp dụng (phiếu KN).
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: `DISTRIBUTION_TRUST.md` v1.8.0 mục 1.3 điểm 3 (bộ quy ước `13.66.0`): CI ký APK `MUST` đối chiếu vân tay đóng an toàn; ghi rõ hai định dạng apksigner 36/37, cách bền vững (ghim build-tools hoặc mẫu nhận mọi định dạng + bỏ `stamp` + đúng một vân tay, kèm đoạn mã), in giá trị khi lệch, kiểm vân tay kho khoá trước khi ký, trang tải về không in dòng mẫu `Signer #1` cố định.
+- **Ngày**: 09/12/2026
+- **Ghi chú cho phiên gửi**: Repo Android khác nhận qua đồng bộ `13.66.0`; tsutmylink #50 đã đúng cách làm chuẩn.
