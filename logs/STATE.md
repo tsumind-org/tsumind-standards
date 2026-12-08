@@ -3,6 +3,10 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **08/12/2026 - `13.58.0` KN-0034 XONG + ĐÓNG (nhánh `fix/kn-0034-versioncode`)**: VERSIONING v3.2.0 mục 2.2.1 (`versionCode` tháng hai chữ số,
+> cấm `--split-per-abi` cho APK một chạm) + cổng 5l (test 15/15). **Bước tiếp**: gộp + thẻ + Release, nhắn tsutmylink; rồi `HD-0060` (lớp bản sắc
+> `scan` cho TsuScan - chọn sắc theo ADR-0016; màu là giao diện ⇒ dựng tệp mẫu so sánh để chủ dự án chọn nếu cổng cho nhiều phương án).
+
 > **08/12/2026 - HÀNG ĐỢI**: (1) `XD-0027` (phiên tsudev): nới mẫu quyền theo "uỷ quyền chủ dự án 08/12" - (a) cho `ls` tên tệp trong
 > `~/.config/tsumind`, (b) `duyet-pr.py --da-ra` chỉ chặn chuỗi giống giá trị bí mật thay vì từ khoá "token". Là thay đổi NỚI hook bảo mật ⇒
 > 👤 [OWNER] chờ chủ dự án xác nhận trực tiếp (lời uỷ quyền chỉ qua phiên khác); duyệt rồi ⇒ lên Opus lập phương án, ADR nếu nới. (2) `KN-0034`.
