@@ -41,6 +41,7 @@ import re
 import subprocess
 import sys
 import time
+import urllib.parse
 
 TAI_KHOAN_AGENT = "tsumind-tsudev"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -78,34 +79,34 @@ def gh_json(path: str):
 
 
 def goi_y_quyen_duyet(repo: str, ten: str, run: dict) -> str:
-    """KN-0038: chỉ ĐỌC cấu hình Environment để gợi ý cách sửa khi trượt `current_user_can_approve` (không bao giờ tự sửa cấu hình)."""
-    if not re.fullmatch(r"[A-Za-z0-9_.\-]+", ten):
-        return ""
+    """KN-0038: chỉ ĐỌC cấu hình Environment để gợi ý cách sửa khi trượt `current_user_can_approve` (không bao giờ tự sửa cấu hình).
+    Mọi lỗi (mạng, JSON lạ) ⇒ chuỗi "không đọc được", để lượt trượt vẫn ghi nhật ký với mã 1."""
     try:
-        cfg = gh_json(f"repos/{repo}/environments/{ten}") or {}
-    except (TruotRaoChan, ValueError):
+        cfg = gh_json(f"repos/{repo}/environments/{urllib.parse.quote(ten, safe='')}") or {}
+        luat = next((r for r in cfg.get("protection_rules") or [] if r.get("type") == "required_reviewers"), None)
+        if not luat:
+            return ""
+        nguoi = []
+        for r in luat.get("reviewers") or []:
+            x = r.get("reviewer") or {}
+            nguoi.append(("team:" + str(x.get("slug"))) if r.get("type") == "Team" else str(x.get("login")))
+        tu_duyet = bool(luat.get("prevent_self_review"))
+        nguoi_kich = {((run.get(k) or {}).get("login") or "") for k in ("actor", "triggering_actor")}
+    except Exception:  # noqa: BLE001 - gợi ý là phụ, không được làm mất dòng nhật ký TRƯỢT
         return " (không đọc được cấu hình Environment để gợi ý)"
-    luat = next((r for r in cfg.get("protection_rules") or [] if r.get("type") == "required_reviewers"), None)
-    if not luat:
-        return ""
-    nguoi = []
-    for r in luat.get("reviewers") or []:
-        x = r.get("reviewer") or {}
-        nguoi.append(("team:" + str(x.get("slug"))) if r.get("type") == "Team" else str(x.get("login")))
-    tu_duyet = bool(luat.get("prevent_self_review"))
-    nguoi_kich = {((run.get(k) or {}).get("login") or "") for k in ("actor", "triggering_actor")}
     van_de = []
-    if TAI_KHOAN_AGENT not in nguoi and not any(n.startswith("team:") for n in nguoi):
-        van_de.append(f"`{TAI_KHOAN_AGENT}` không có trong Required reviewers")
+    if TAI_KHOAN_AGENT not in nguoi:
+        co_team = any(n.startswith("team:") for n in nguoi)
+        van_de.append(f"`{TAI_KHOAN_AGENT}` không có trong Required reviewers" + (" (có team - chưa kiểm thành viên team)" if co_team else ""))
     if tu_duyet and TAI_KHOAN_AGENT in nguoi_kich:
         van_de.append(f"bật prevent_self_review mà `{TAI_KHOAN_AGENT}` là người kích hoạt lượt chạy")
     goi_y = (f". Cấu hình hiện tại: Required reviewers = [{', '.join(nguoi) or 'trống'}], prevent_self_review = "
              f"{'true' if tu_duyet else 'false'}")
     if van_de:
         goi_y += ". Vướng: " + "; ".join(van_de)
-    return goi_y + (f". Điều kiện cấu hình: ADR-0022 mục 2.2, đoạn 'Điều kiện cấu hình Environment' (KN-0038): thêm `{TAI_KHOAN_AGENT}` (hoặc team chứa nó) vào Required "
-                    "reviewers + tắt prevent_self_review - đổi người duyệt Environment ký là quyết định chủ dự án, ghi ADR repo; "
-                    "kiểm ngay bằng --thu khi tạo Environment")
+    return goi_y + (f". Điều kiện cấu hình: ADR-0022 mục 2.2, đoạn 'Điều kiện cấu hình Environment' (KN-0038): thêm `{TAI_KHOAN_AGENT}` "
+                    "(hoặc team chứa nó) vào Required reviewers + tắt prevent_self_review - đổi người duyệt Environment ký là quyết định "
+                    "chủ dự án, ghi ADR repo; kiểm ngay bằng --thu khi tạo Environment")
 
 
 def vai_tro(login: str) -> str:

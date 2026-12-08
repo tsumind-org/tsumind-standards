@@ -129,7 +129,7 @@ cfg() { dem repo ".security_and_analysis.$1.status // \"-\""; }
 # `CodeReviewID` KHÔNG miễn: nó đo lịch sử commit thật (đẩy thẳng, gộp không duyệt) - là vi phạm sửa được.
 RQ1_DAT=0
 case "$DUYET" in ''|*[!0-9]*) ;; *) [ "$DUYET" -ge 1 ] && [ "$BYPASS" = 0 ] && RQ1_DAT=1 ;; esac
-TRAN_LOC='(((.tool.name//"")|test("scorecard";"i")) and ((.rule.id//"")=="BranchProtectionID"))'
+TRAN_LOC='(((.tool.name//"")=="Scorecard") and ((.rule.id//"")=="BranchProtectionID"))'
 CS_TRAN="-"
 if [ -f "$TMP/cs.json" ]; then
   if [ "$RQ1_DAT" = 1 ]; then

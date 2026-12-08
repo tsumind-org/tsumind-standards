@@ -4,7 +4,7 @@
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
 > **08/12/2026 - `13.63.0` KN-0038 + XD-0034 XONG + ĐÓNG (nhánh `fix/kn-0038-xd-0034-moi-truong-scorecard`)**: `duyet-moi-truong.py` trượt quyền
-> duyệt ⇒ in cấu hình Environment (chỉ đọc) + ADR-0022 2.2 "Điều kiện cấu hình Environment" (test 57/57); `gh-ra-quet.sh` không tính Scorecard
+> duyệt ⇒ in cấu hình Environment (chỉ đọc) + ADR-0022 2.2 "Điều kiện cấu hình Environment" (test 59/59); `gh-ra-quet.sh` không tính Scorecard
 > `BranchProtectionID` khi ruleset đạt RQ1, `CodeReviewID` vẫn tính, SECURITY_BASELINE v3.23.0 (test 43/43). **Bước tiếp**: gộp (làn C, rà opus) +
 > thẻ + Release, nhắn tsutmylink + tsufiles; 👤 `ap-mau-quyen.py --ghi`. **Hàng đợi**: `XD-0031` chỉ còn `CNAME scan → tsuscan.pages.dev` (proxied,
 > tsuscan tự gắn domain Pages qua CI - mục 8 phiếu) chờ 👤 DNS Edit; `KN-0039` (tài liệu NAMING_OLD); `XD-0032` (ADR, Opus).

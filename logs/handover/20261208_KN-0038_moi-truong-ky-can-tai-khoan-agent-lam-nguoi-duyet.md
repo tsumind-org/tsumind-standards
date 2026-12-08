@@ -44,6 +44,6 @@ Không áp dụng (phiếu KN).
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**: ADR-0022 mục 2.2 thêm đoạn "Điều kiện cấu hình Environment" (agent trong Required reviewers + `prevent_self_review: false`; đổi người duyệt Environment ký là quyết định chủ dự án từng repo, ghi ADR repo; kiểm `--thu` ngay khi tạo Environment). `duyet-moi-truong.py` trượt `current_user_can_approve` ⇒ chỉ đọc `GET environments/<tên>`, in người duyệt + `prevent_self_review` + điểm vướng. Test 57/57. Việc 3 (khuôn `tao-khoa-*.sh` ở repo sản phẩm): bộ quy ước không có khuôn chung - ADR-0022 ghi rõ khuôn cũ = đường lùi "tắt ủy quyền", chủ dự án chốt riêng từng repo.
+- **Đã làm**: ADR-0022 mục 2.2 thêm đoạn "Điều kiện cấu hình Environment" (agent trong Required reviewers + `prevent_self_review: false`; đổi người duyệt Environment ký là quyết định chủ dự án từng repo, ghi ADR repo; kiểm `--thu` ngay khi tạo Environment). `duyet-moi-truong.py` trượt `current_user_can_approve` ⇒ chỉ đọc `GET environments/<tên>`, in người duyệt + `prevent_self_review` + điểm vướng. Test 59/59. Việc 3 (khuôn `tao-khoa-*.sh` ở repo sản phẩm): bộ quy ước không có khuôn chung - ADR-0022 ghi rõ khuôn cũ = đường lùi "tắt ủy quyền", chủ dự án chốt riêng từng repo.
 - **Ngày**: 08/12/2026
 - **Ghi chú cho phiên gửi**: nâng `.standards` lên 13.63.0; chủ dự án chạy `ap-mau-quyen.py --ghi` để cài bản sao công cụ mới.
