@@ -83,7 +83,9 @@ def vai_tro(login: str) -> str:
 
 def ref_dung(repo: str, loai: str, ten: str) -> list[dict]:
     """Các ref KHỚP ĐÚNG `refs/<loai>/<ten>` (matching-refs là khớp tiền tố, luôn trả 200 nên không nhầm 404 với lỗi mạng)."""
-    ds = gh_json(f"repos/{repo}/git/matching-refs/{loai}/{ten}") or []
+    ds = gh_json(f"repos/{repo}/git/matching-refs/{loai}/{ten}?per_page=100")
+    if not isinstance(ds, list):
+        raise TruotRaoChan(f"matching-refs/{loai} trả dữ liệu lạ - không duyệt", 2)
     return [x for x in ds if isinstance(x, dict) and x.get("ref") == f"refs/{loai}/{ten}"]
 
 

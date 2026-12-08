@@ -50,7 +50,7 @@ TRƯỢT: lượt chạy trên nhánh `v26.12.0801`, không phải nhánh mặc 
 
 - **Đã làm**: phương án A (bộ quy ước `13.60.0`). `push` có `head_branch` khác nhánh mặc định chỉ nhận khi: tên khớp khuôn thẻ (VERSIONING 2.2
   hoặc SemVer, `-beta.N`/`-rc.N`), có đúng `refs/tags/<tên>`, không có nhánh trùng tên, thẻ (bóc annotated) trỏ đúng `head_sha`; sau đó vẫn
-  qua đủ rào chắn commit thuộc `main` + PR đã gộp có Approve + workflow không đổi + `--ra-doc-lap` cho Environment ký. Test 49/49 (thêm 14 ca,
+  qua đủ rào chắn commit thuộc `main` + PR đã gộp có Approve + workflow không đổi + `--ra-doc-lap` cho Environment ký. Test 54/54 (thêm 19 ca,
   gồm thẻ ngoài `main`, thẻ bị dời, nhánh trùng tên, `workflow_dispatch` trên thẻ). ADR-0022 mục 2.2 điểm 1 đã ghi; ADR-0024 chỉ trỏ ADR-0022 nên không đổi.
 - **Ngày**: 08/12/2026
 - **Ghi chú cho phiên gửi**: máy chạy bản sao trong `~/.claude/hooks/` - agent không tự ghi được; chủ dự án cài lại bản sao từ
