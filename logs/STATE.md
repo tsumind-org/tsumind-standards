@@ -3,6 +3,10 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **08/12/2026 - `13.61.0` KN-0036 XONG + ĐÓNG (nhánh `fix/kn-0036-duyet-pr-qua-300-tep`)**: `duyet-pr.py` báo rõ PR > 300 tệp (HTTP 406) + cách tách PR,
+> test 94/94; `SYNC.md` v3.3.0 mục 3.2 lần đồng bộ đầu là PR riêng `.standards/`. **Bước tiếp**: gộp (làn C, rà opus) + thẻ + Release; 👤 [OWNER] cài lại bản sao
+> `duyet-pr.py` + `duyet-moi-truong.py` trên máy; rồi `HD-0061` (wedding-sumy, cao): agent tự rà sâu repo GitHub khi > 3 ngày + hook nhắc đầu phiên.
+
 > **08/12/2026 - `13.60.0` XD-0030 XONG + ĐÓNG (#342 đã gộp + thẻ + Release, đã nhắn tsutmylink)**: `duyet-moi-truong.py` nhận lượt `push` theo thẻ `v*` (thẻ đúng khuôn,
 > không trùng nhánh, trỏ đúng `head_sha`; rào chắn commit ∈ `main` + PR Approve giữ nguyên), ADR-0022 2.2.1, test 54/54, rà opus ĐẠT (rủi ro cũ: thẻ mới gắn commit CŨ của main ⇒ hạ phiên bản; cân nhắc phiếu riêng siết Environment ký về đầu main). **Bước tiếp**:
 > 👤 [OWNER] cài lại bản sao `duyet-moi-truong.py` vào thư mục hook của máy; rồi `KN-0036` (duyet-pr diff quá 300 tệp, phiếu chưa commit). `13.59.0` đã gộp + thẻ.

@@ -8,6 +8,15 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.61.0 - 08/12/2026
+
+MINOR (phiếu KN-0036 từ wedding-sumy): **PR quá 300 tệp + lần đồng bộ đầu là PR riêng**.
+
+- `duyet-pr.py`: `gh pr diff` lỗi khi PR có hơn 300 tệp (API diff GitHub từ chối, HTTP 406) ⇒ thông điệp nêu số tệp và cách tách PR thay cho
+  "không đọc được diff PR" chung chung; vẫn mã 2, không Approve (không rà được toàn diff thì không duyệt). Test 94/94 (thêm 2 ca).
+- `SYNC.md` v3.3.0 mục 3.2: lần đồng bộ đầu `MUST` là PR riêng chỉ `.standards/` + `.standards-version` (rà bằng `MANIFEST.sha256`), hồ sơ
+  repo đi PR sau; PR thay hàng loạt `SHOULD` tách khỏi PR có thay đổi nghĩa. Chủ dự án cài lại bản sao `duyet-pr.py` trên máy.
+
 ## 13.60.0 - 08/12/2026
 
 MINOR (phiếu XD-0030 từ tsutmylink): **`duyet-moi-truong.py` nhận lượt phát hành chạy theo thẻ**.
