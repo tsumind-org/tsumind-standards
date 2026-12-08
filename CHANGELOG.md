@@ -8,6 +8,17 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.65.0 - 08/12/2026
+
+MINOR (phiếu XD-0032 từ phiên tsudev): ADR-0029 cho phép và quy định cách đổi tên tài nguyên nền tảng `tsudev-*` → `tsumind-*`.
+
+- `docs/adr/0029-doi-ten-tai-nguyen-nen-tang.md`: tên hiển thị đổi ngay; Worker không Durable Object đổi theo sổ tay 7 bước (secret đặt lại
+  từ nguồn qua `tsu-kv`/stdin, không có nguồn thì xoay; cron gỡ ở Worker cũ trước; Worker cũ giữ tới TM11); Pages tạo dự án mới và
+  **không bao giờ xoá dự án cũ** (`*.pages.dev` là tên toàn cầu - chống chiếm tên miền con), dự án cũ deploy `_redirects` 301; Render đổi
+  tên dashboard + `render.yaml` cùng lượt; R2/D1/KV giữ tên (D-07). Kiểm kê toàn hệ 10 repo + danh sách tên `.pages.dev` bất khả xâm phạm.
+- `TSUMIND_MIGRATION.md` v1.4: D-07 và P5-T03 trỏ ADR-0029. `00-INDEX.md` thêm ADR-0029.
+- Phiếu mẹ `HD-0062` + 10 phiếu con `HD-0062.<repo>`; `XD-0032` đóng.
+
 ## 13.64.0 - 08/12/2026
 
 MINOR (phiếu KN-0039 từ tsufiles): cổng tên cũ `NAMING_OLD` bớt dương tính giả.
