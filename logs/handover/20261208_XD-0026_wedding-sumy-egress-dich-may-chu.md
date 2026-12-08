@@ -65,9 +65,10 @@ Ngoài ra repo đã sửa CSP `connect-src` để không còn chuỗi máy chủ
 ## Kết quả
 
 <!-- Repo nhận điền. -->
-- **Đã làm** (08/12/2026, `v13.57.0`): theo phương án A. `"kind": "event-web"` + `"adr"` (tài liệu RIÊNG của repo nhắc ADR-0028; trỏ vào
+- **Đã làm** (08/12/2026, `v13.57.0`): theo phương án A. Chốt thêm: `product` phải có trong bảng mục 4 ADR-0028 (đã thêm cột `wedding-sumy`);
+  mọi danh sách máy chủ chỉ nhận tên miền >= 2 nhãn. `"kind": "event-web"` + `"adr"` (tài liệu RIÊNG của repo nhắc ADR-0028; trỏ vào
   `.standards/` bị từ chối để repo khác không tự xếp vào loại này), `"server_egress"` đúng khuôn đề xuất (thêm: cấm `*`, cổng, scheme; `hosts`
-  khác rỗng), `update_hosts` được rỗng, `server_egress` ở kind khác thoát 2. Test 76/76. Thử với `network-egress.json` hiện có của wedding-sumy
+  khác rỗng), `update_hosts` được rỗng, `server_egress` ở kind khác thoát 2. Test 86/86. Thử với `network-egress.json` hiện có của wedding-sumy
   (đổi `kind` + `adr`): ĐẠT, 17 đích. Mẫu `templates/network-egress.event-web.json`.
 - **Việc của wedding-sumy**: sync lên `v13.57.0`; trong `network-egress.json` đặt `"kind": "event-web"`, `"adr": "docs/ARCHITECTURE.md"` (hoặc
   tệp riêng khác có chữ `ADR-0028`), bỏ dòng "khuôn chính thức chờ phiếu XD" trong `_ghi_chu`; chạy `check-standards.sh`.

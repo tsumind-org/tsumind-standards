@@ -59,9 +59,12 @@ không vừa, vì E5 đòi tính năng tắt mặc định và đích do ngườ
 
 ## 4. Repo thuộc loại này
 
-| Repo | Chủ dự án duyệt | Xét lại |
-| --- | --- | --- |
-| `tsumind-tsudev/sumy-wedding` | 08/12/2026 | sau 01/07/2027 |
+| Repo | `product` trong `network-egress.json` | Chủ dự án duyệt | Xét lại |
+| --- | --- | --- | --- |
+| `tsumind-tsudev/sumy-wedding` | `wedding-sumy` | 08/12/2026 | sau 01/07/2027 |
+
+Cổng `check-network-egress.sh` chỉ nhận `"kind": "event-web"` khi `product` có ở cột 2 bảng này (đọc từ bộ quy ước, `v13.57.0`). Thêm dòng
+`MUST` có chủ dự án duyệt.
 
 ## 5. Phương án đã loại
 

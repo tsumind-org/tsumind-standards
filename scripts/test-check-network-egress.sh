@@ -214,8 +214,8 @@ expect 1 "nội suy dính liền nhãn (không có dấu chấm) - vẫn chặn"
 # kind "event-web" + server_egress (ADR-0028, phiếu XD-0026)
 ev() { # ev <tên> <server_egress JSON> [kind] [adr]
   local d; d=$(mk "$1"); echo "Web sự kiện riêng tư theo ADR-0028." > "$d/docs/ARCHITECTURE.md"
-  printf '{"v":1,"product":"gia","kind":"%s","adr":"%s","update_hosts":[],"allow_open_in_browser":[],"server_egress":%s}\n' \
-    "${3:-event-web}" "${4:-docs/ARCHITECTURE.md}" "$2" > "$d/network-egress.json"
+  printf '{"v":1,"product":"%s","kind":"%s","adr":"%s","update_hosts":[],"allow_open_in_browser":[],"server_egress":%s}\n' \
+    "${5:-wedding-sumy}" "${3:-event-web}" "${4:-docs/ARCHITECTURE.md}" "$2" > "$d/network-egress.json"
   echo 'await fetch("https://api.resend.com/emails")' > "$d/src/mail.ts"; echo "$d"
 }
 SE='[{"hosts":["api.resend.com"],"from":"server","purpose":"gửi mã đăng nhập quản trị"}]'
@@ -231,6 +231,19 @@ d=$(ev ev-muc-dich '[{"hosts":["api.resend.com"],"from":"server","purpose":"  "}
 d=$(ev ev-from '[{"hosts":["api.resend.com"],"from":"may","purpose":"x"}]'); expect 2 "server_egress from sai" "$d"
 d=$(ev ev-sao '[{"hosts":["*"],"from":"server","purpose":"x"}]'); expect 2 "server_egress cấm ký tự đại diện" "$d"
 d=$(ev ev-rong '[{"hosts":[],"from":"server","purpose":"x"}]'); expect 2 "server_egress hosts rỗng" "$d"
+d=$(ev ev-chua-duyet "$SE" event-web docs/ARCHITECTURE.md gia); expect 2 "event-web: product chưa có trong bảng mục 4 ADR-0028" "$d"
+d=$(ev ev-cham-std "$SE" event-web ./.standards/docs/adr/0028-x.md); mkdir -p "$d/.standards/docs/adr"; echo "ADR-0028" > "$d/.standards/docs/adr/0028-x.md"
+expect 2 "event-web: adr ./.standards bị từ chối" "$d"
+d=$(ev ev-symlink "$SE" event-web docs/a.md); mkdir -p "$d/.standards"; echo "ADR-0028" > "$d/.standards/x.md"; ln -s ../.standards/x.md "$d/docs/a.md"
+expect 2 "event-web: adr symlink vào .standards bị từ chối" "$d"
+d=$(ev ev-symlink-ngoai "$SE" event-web docs/a.md); echo "ADR-0028" > "$T/ngoai-adr.md"; ln -s "$T/ngoai-adr.md" "$d/docs/a.md"
+expect 2 "event-web: adr symlink ra ngoài repo bị từ chối" "$d"
+d=$(ev ev-adr-so "$SE"); echo "Xem ADR-00281." > "$d/docs/ARCHITECTURE.md"; expect 2 "event-web: ADR-00281 không tính là ADR-0028" "$d"
+d=$(ev ev-tld '[{"hosts":["com"],"from":"server","purpose":"x"}]'); expect 2 "server_egress cấm tên miền một nhãn (mở cả vùng)" "$d"
+d=$(ev ev-cach '[{"hosts":["a b.com"],"from":"server","purpose":"x"}]'); expect 2 "server_egress cấm dấu cách trong host" "$d"
+d=$(ev ev-acong '[{"hosts":["x@y.com"],"from":"server","purpose":"x"}]'); expect 2 "server_egress cấm @ trong host" "$d"
+d=$(ev ev-cham-cuoi '[{"hosts":["api.resend.com."],"from":"server","purpose":"x"}]'); expect 0 "server_egress chấp nhận dấu chấm cuối" "$d"
+d=$(mk tld-cu); sed -i 's/"gia.tsumind.com"/"io"/' "$d/network-egress.json"; expect 2 "allow_open_in_browser cấm tên miền một nhãn" "$d"
 d=$(ev ev-sdk "$SE"); echo '{"dependencies":{"@sentry/nextjs":"8.0.0"}}' > "$d/package.json"; expect 1 "event-web vẫn cấm SDK telemetry" "$d"
 
 echo "Kết quả: $PASS đạt, $FAILN hỏng"
