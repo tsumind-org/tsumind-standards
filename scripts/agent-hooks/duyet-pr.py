@@ -56,6 +56,7 @@ TAI_KHOAN_AGENT = "tsumind-tsudev"
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIEM = os.path.join(HERE, "kiem-tai-khoan-may.sh")
 NHAT_KY = os.path.expanduser("~/.local/share/tsumind/duyet-pr.log")
+GIOI_HAN_DIFF_TEP = 300  # API diff GitHub từ chối PR nhiều hơn số tệp này (HTTP 406, KN-0036)
 CHECK_DAT = {"success", "neutral", "skipped"}
 LOAI_DUNG = ("ruleset", "CODEOWNERS", "khoá/chứng thư", "deploy/updater/ký", "phát hành/ký/updater", "quyền/hook Claude Code",
              "hook bảo mật agent", "bản quyền", "kênh ủng hộ")  # "bản quyền" khớp cả "cổng bản quyền" (ADR-0024)
@@ -401,6 +402,12 @@ def duyet(repo: str, pr: int, da_ra: str, thu: bool, ra_doc_lap: str = "", gop: 
     ban_quyen = kiem_check(repo, sha, check_ghim_duyet(repo, mac_dinh))
     ma, diff = chay(["gh", "pr", "diff", str(pr), "--repo", repo], token_user=TAI_KHOAN_AGENT)
     if ma != 0:
+        so_tep = p.get("changed_files")
+        if isinstance(so_tep, int) and so_tep > GIOI_HAN_DIFF_TEP:
+            # API diff GitHub trả HTTP 406 khi PR quá 300 tệp (KN-0036) - không rà được toàn diff thì không duyệt.
+            raise TruotRaoChan(f"không đọc được diff PR: PR có {so_tep} tệp > {GIOI_HAN_DIFF_TEP} (API diff GitHub từ chối, HTTP 406). "
+                               "Tách PR: PR riêng chỉ `.standards/` + `.standards-version` (bản sao nguyên văn, đối chiếu MANIFEST.sha256) "
+                               "hoặc PR thay hàng loạt riêng, gộp xong rồi rebase PR còn lại (SYNC.md mục 3.2)", 2)
         raise TruotRaoChan("không đọc được diff PR", 2)
     dien = tach_diff(diff)
     tep_api = tep_cua_pr(repo, pr)

@@ -31,7 +31,7 @@ def diff_cua(tep: dict) -> str:
 
 def ca(ten, mong, *, may=0, pr_may=0, pr=None, runs=None, statuses=None, tep=None, ghim=None, da_ra="", reviews_rc=0, ra_doc_lap="", gop=False, merge_rc=0, so_sanh="identical",
        cfg_bq=None, sau_chay_lai="success", rerun_rc=0, tep_api=None, cfg_loi=False, sha_doi=False, cong_trung=False, commits=None,
-       kiem=None, than_co=None, approve_roi_truot=False):
+       kiem=None, than_co=None, approve_roi_truot=False, diff_rc=0):
     pr = pr or {"state": "open", "draft": False, "user": {"login": "tsumind-tsudev"}, "mergeable_state": "clean",
                 "head": {"sha": SHA}, "base": {"repo": {"default_branch": "main"}}}
     runs = [{"name": "build", "status": "completed", "conclusion": "success"}] if runs is None else runs
@@ -87,7 +87,7 @@ def ca(ten, mong, *, may=0, pr_may=0, pr=None, runs=None, statuses=None, tep=Non
                     return 1, ""
                 return 0, json.dumps({"content": base64.b64encode(ghim.encode()).decode()})
         if cmd[:3] == ["gh", "pr", "diff"]:
-            return 0, diff_cua(tep)
+            return (diff_rc, "") if diff_rc else (0, diff_cua(tep))
         if cmd[:4] == ["gh", "api", "-X", "POST"] and cmd[4].endswith("/actions/runs/123/rerun"):
             assert token_user == m.TAI_KHOAN_AGENT, "chạy lại cổng bằng tài khoản agent"
             da_chay_lai.append(1)
@@ -331,6 +331,24 @@ def ca_ly_do_ngoai_may():
 
 
 CAC_CA.append(ca_ly_do_ngoai_may())
+
+
+def ca_diff_qua_lon(so_tep, mong_chu):
+    """KN-0036: `gh pr diff` lỗi (HTTP 406 khi > 300 tệp) ⇒ mã 2, không Approve, thông điệp nêu số tệp + cách tách PR."""
+    import contextlib
+    import io
+    pr = {"state": "open", "draft": False, "user": {"login": "tsumind-tsudev"}, "mergeable_state": "clean",
+          "head": {"sha": SHA}, "base": {"repo": {"default_branch": "main"}}, "changed_files": so_tep}
+    err = io.StringIO()
+    with contextlib.redirect_stderr(err):
+        ten, ok, rc, mong = ca(f"diff lỗi, PR {so_tep} tệp", 2, pr=pr, diff_rc=1, da_ra=RA)
+    e = err.getvalue()
+    return f"{ten} ⇒ mã 2 + thông điệp {'tách PR' if so_tep > m.GIOI_HAN_DIFF_TEP else 'chung'} (KN-0036)", ok and (mong_chu in e) and \
+        (("tách" in e.lower()) == (so_tep > m.GIOI_HAN_DIFF_TEP)), rc, mong
+
+
+CAC_CA.append(ca_diff_qua_lon(366, "366 tệp > 300"))
+CAC_CA.append(ca_diff_qua_lon(12, "không đọc được diff PR"))
 
 dat = sum(1 for c in CAC_CA if c[1])
 for ten, ok, rc, mong in CAC_CA:
