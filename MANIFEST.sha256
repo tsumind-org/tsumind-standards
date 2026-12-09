@@ -1,6 +1,6 @@
 a4b45eced6beb04968ac8bbf4a2683a2390bd82e9d84bfe5609a22b69c985d3d  AGENTS.md
 5eed145d410e3f6db10ed969358fc731fac1b210d3991d938c746128271d0b0f  SECURITY.md
-c5e580c8e4f74670b9ac1611cd769b90533d16cd42b77be1fa9bf7e07483debc  VERSION
+8a418aca18e23c056eae11a8c26c03e373497863f9e52067621d89b2ff17805f  VERSION
 0349b013047d5268c18864fdab3782a7ee0c5916cff2801ef69f36d41fc81028  docs/00-INDEX.md
 45bd92476ab7ee27a04bd35a0f8e65fd53a0cd13bad06a7d88cf6fcad6982510  docs/ACCESSIBILITY.md
 488c0d746eb8cf24f3acd153082e188267f76f1870767d86696ab5388944c1a8  docs/AGENT_PROTOCOL.md
@@ -71,7 +71,7 @@ aaf4f7cc31e0b022029e3169d81fee137d25c5e03fc1adddae8e5b6338de10d1  docs/adr/0022-
 913ac5613b90fb299e1bcaf71acfb09dde9bd2e8947dda713356495331393433  docs/adr/0026-bo-ask-d1-production-theo-uy-quyen.md
 865847c467435b59e19eb90d732d9fa334f05cff5f30e10e84090488245c7a64  docs/adr/0027-bo-check-ruleset-cua-nen-tang-da-dung.md
 d46f2998b7928246f4300a0259a72dba2b54407ee9adb4beec8782cca1ef5761  docs/adr/0028-web-su-kien-rieng-tu-wedding-sumy.md
-648600d92ebe1c2d4e2f291e97df3ce77643ba79f1223173a69b068300f1ae85  docs/adr/0029-doi-ten-tai-nguyen-nen-tang.md
+319ce5d8b0c06c4be0d074bb305b483017651cc5eef913f6600f0424ccb70f96  docs/adr/0029-doi-ten-tai-nguyen-nen-tang.md
 1ae84c4b7ccf4f8a1350c0d28c144c4b6788780e0d6e01ee6fa35d6aba111ddd  docs/certification/openssf-best-practices.json
 b9ab1faab1287876fdb9e0bb141e00152239259f6ac2b399dfc200f712cad550  docs/certification/openssf-best-practices.md
 5376f33d31e172bbd94134043d03aa6f3257c9a5360a83f0561cb639df53547f  docs/templates/ADR.md

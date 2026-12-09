@@ -8,6 +8,16 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.68.1 - 09/12/2026
+
+PATCH (phiếu HD-0064 từ tsutmylink): bổ sung kiểm kê ADR-0029, gộp HD-0064 vào HD-0062.
+
+- `docs/adr/0029-*.md` mục 5.1: thêm Worker `tsudev-mta-sts` (tsumind-infra, phiếu XD-0039), `tsudev-swico` (tsuswico, phiếu XD-0038); mục 5.2:
+  thêm Pages `tsudev` vào danh sách không bao giờ xoá; mục 5.3 mới: tên tiếng Việt bỏ dấu (`la-ban-*`, `ban-do-3d-*`) không đổi đợt này,
+  mô tả/tên hiển thị thuộc mục 2.1.
+
+---
+
 ## 13.68.0 - 09/12/2026
 
 MINOR (phiếu KN-0043 từ tsuscan): hướng dẫn cache Gradle trong CI để tránh `429` của Maven Central.

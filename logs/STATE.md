@@ -3,8 +3,11 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
-> **09/12/2026 - `13.68.0` KN-0043 XONG + ĐÓNG (nhánh `docs/kn-0043-cache-gradle`)**: TESTING_QUALITY v2.6.0 mục 6.1 cache Gradle cho CI
-> Android/Flutter (429 Maven Central), không cache job ký. **Bước tiếp**: gộp (làn A - chỉ tài liệu) + thẻ + Release. **Hàng đợi còn**: `XD-0036` (chờ 👤 DNS).
+> **09/12/2026 - `13.68.1` HD-0064 ĐÓNG (gộp vào HD-0062, nhánh `docs/hd-0064-adr-0029-bo-sung`)**: ADR-0029 mục 5.1-5.3 thêm `tsudev-mta-sts`
+> (XD-0039), `tsudev-swico` (XD-0038), Pages `tsudev` giữ tên; tên tiếng Việt bỏ dấu không đổi đợt này. `13.68.0` KN-0043 ĐÃ PHÁT HÀNH (#360).
+> **HÀNG ĐỢI (phiên kế, `/clear` rồi "tiếp")**: (1) `KN-0044` (chủ dự án giao 09/12, từ tsutmylink): hướng dẫn cấp quyền API GitHub App/OAuth,
+> Google Cloud, Cloudflare, Telegram theo ADR-0003/0007 - đọc phiếu `logs/handover/20261209_KN-0044_*.md`, chọn tài liệu đích (nhiều khả năng
+> `SECURITY_BASELINE.md` 12.6 hoặc tài liệu mới `docs/API_ACCESS.md`), MINOR. (2) `XD-0036` chờ 👤 DNS. 👤 [OWNER] `ap-mau-quyen.py --ghi`.
 > **HD-0062 (theo dõi, phiên tsumind báo 09/12)**: TM-REN 3/5 Worker xong (`tsumind-canh-site-cron`, `tsumind-console`, `tsumind-id`, tsumind PR #543);
 > phiếu con mới XD-0039 (tsumind-infra: Worker `tsudev-mta-sts`, ngoài kiểm kê ADR-0029 5.1), XD-0038 (tsuswico: Worker `tsudev-swico`). Còn
 > Worker `tsudev` chờ 👤 nguồn secret OAuth; Render chờ 👤 dashboard.
