@@ -1,4 +1,4 @@
-# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.25.0)
+# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.26.0)
 
 > **Bất khả xâm phạm.** File này là chuẩn tối thiểu, không phải danh sách gợi ý.
 >
@@ -761,6 +761,11 @@ mạng ngoài danh sách ⇒ dừng, báo chủ dự án (thay đổi làm yếu
    thay quy tắc chữ. Bản gốc hook (`scripts/agent-hooks/**`) và cấu hình quyền trong repo (`.claude/settings*.json`, `.claude/hooks/**`)
    là **tệp nhạy cảm** (`kiem-tai-khoan-may.sh --tep-nhay-cam`): PR chạm chúng đi làn B, rà sâu theo ADR-0014 2.2; cài lại vào máy là
    việc của chủ dự án.
+3a. **`quyen-guard.py` chính xác hơn, không lỏng hơn** (v3.26.0, phiếu XD-0042): lệnh chỉ đọc vùng cấu hình quyền (`sed -n`, `find` không
+   `-delete/-exec`, `grep "a\|b"`, `git check-ignore`...) và văn bản chỉ NHẮC đường dẫn (`git commit -m`/`-F -`, `akb new`, `cat > <tệp khác>
+   <<'EOF'`) không còn bị chặn; trình thông dịch nhận nội dung nhắc đường dẫn đó (`python3 - <<EOF`, `| bash`) vẫn bị chặn - dùng Write/Edit.
+   Bịt hai lỗ: agent tự chạy `ap-mau-quyen.py --ghi` (cùng `cap-quyen-agent-may.py --ghi`, `kiem-quyen-claude.py --sua`), và đường dẫn bảo
+   vệ đi qua biến/vòng lặp tới lệnh ghi. Hook không thấy được nội dung script chạy từ tệp: điểm 1 vẫn là quy tắc chữ bắt buộc.
 4. **Chế độ quyền**: `defaultMode` không phải `bypassPermissions`; agent không đổi chế độ. Thay đổi quyền máy ghi một dòng STATE của phiên
    điều phối (ai, khi nào, quy tắc nào) để hậu kiểm.
 

@@ -8,6 +8,19 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.72.0 - 09/12/2026
+
+MINOR (phiếu XD-0042 từ lotus-share - chủ dự án ủy quyền trực tiếp 09/12/2026: bớt hỏi lại agent, giữ 4 rào chắn ADR-0024).
+
+- Căn cứ: quét nhật ký phiên 5 ngày - phần lớn lần chặn nhầm đến từ `quyen-guard.py`, không phải thiếu luật `allow`.
+- `quyen-guard.py`: tách lệnh tôn trọng dấu nháy, nhận thân heredoc là dữ liệu khi bên nhận không thực thi, thêm `sed`/`find`/`git` chỉ đọc,
+  nhận `python3 -I`/`bash`/`timeout` khi chạy công cụ đã cài.
+- **Vá hai lỗ hổng**: agent tự chạy được `ap-mau-quyen.py --ghi` (tự ghi quyền máy); đường dẫn bảo vệ đi qua biến, `for`, `while read`,
+  `xargs` tới lệnh ghi. `test-quyen-guard.py` thêm 55 ca.
+- `templates/claude-permissions.json`: `allow` thêm `gh run cancel` (hai dạng) và các lệnh `gh` chỉ đọc không tiền tố `GH_TOKEN`
+  (`run view|list|watch`, `pr list|diff`, `release view`). `deny` không đổi.
+- `SECURITY_BASELINE.md` v3.26.0 mục 12.9 điểm 3a. Áp vào máy: chủ dự án chạy `ap-mau-quyen.py --ghi` một lần.
+
 ## 13.71.0 - 09/12/2026
 
 MINOR (phiếu KN-0050 từ tsufiles - chủ dự án ủy quyền 09/12/2026: mọi repo có `app-integrity.json` tự nâng bản kê phiên bản bằng CI).

@@ -3,6 +3,13 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **09/12/2026 - `13.72.0` XD-0042 (nhánh `fix/xd-0042-quyen-guard-chinh-xac`, làn C)**: `quyen-guard.py` thôi chặn nhầm lệnh chỉ đọc/văn bản,
+> vá hai lỗ hổng (agent tự `ap-mau-quyen.py --ghi`; đường dẫn bảo vệ qua biến/vòng lặp), mẫu quyền thêm `gh run cancel` + `gh` chỉ đọc.
+> **HÀNG ĐỢI (phiên kế, `/clear` rồi "tiếp XD-0043")**: (1) **XD-0043** (tsuscan: Android trước Windows - xác minh với chủ dự án rồi ghi ADR-0009 mục
+> 4). (2) **XD-0044** (tsutmylink: Environment `versions` + ruleset thẻ `v*`; chỉ xoá `VERSIONS_RAISE_TOKEN` sau khi PR #63 gộp và secret mới đã đặt).
+> (3) **LO-0028** (tsuscan: status line mất hạn mức, có bản đề xuất). 👤 [OWNER] `! /usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi`
+> (cần cho 13.72.0); phiếu XK3 còn MỞ.
+
 > **09/12/2026 - `13.71.0` KN-0050 ĐÃ PHÁT HÀNH (#366 gộp + thẻ + Release, làn C, rà opus ĐẠT - 2 Trung bình + 6 Thấp đã sửa)**: APP_INTEGRITY
 > v2.7.0 mục 2.1.3 CI tự nâng `latest` (Environment `versions` + `TSU_VERSIONS_TOKEN`, cần ruleset thẻ `v*`), `scripts/nang-ban-ke.py` (Python - sync
 > cũ chỉ chép `.sh`/`.py`), `scripts/dat-versions-env.sh` (+`--kiem`), mẫu `templates/versions-raise/`, cổng 5e `version_raise` (LƯU Ý tới 31/12, TRƯỢT

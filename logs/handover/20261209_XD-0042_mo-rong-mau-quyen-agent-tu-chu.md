@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0042
 - **Từ**: `tsumind-org/lotus-share` (phiên Phase CN2) - **Đến**: `tsumind-org/tsumind-standards` (phiên điều phối)
 - **Thời điểm**: 22:40 09/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (13.72.0) - còn 👤 áp vào máy
 - **Ưu tiên / hạn**: vừa
 - **AKB**: không
 
@@ -16,11 +16,11 @@ sửa tay sẽ thành "lệch mẫu" (`[12.9]`) và bị ghi đè ⇒ phiên lot
 
 ## 2. Việc / đề xuất cụ thể
 
-- [ ] Rà các lệnh agent hay bị hỏi lại trên máy (`/fewer-permission-prompts` hoặc nhật ký `quyen-guard.py`) và thêm vào mẫu quyền các lệnh
+- [x] Rà các lệnh agent hay bị hỏi lại trên máy (`/fewer-permission-prompts` hoặc nhật ký `quyen-guard.py`) và thêm vào mẫu quyền các lệnh
       build/test/git/gh không phá huỷ cho mọi repo `~/projects/*`.
-- [ ] GIỮ chặn: Zero Secret Exposure (hook `noleak-guard.py`), `--admin`/force-push `main`, xoá/đổi tên repo, tên repo bất khả xâm phạm, khoá
+- [x] GIỮ chặn: Zero Secret Exposure (hook `noleak-guard.py`), `--admin`/force-push `main`, xoá/đổi tên repo, tên repo bất khả xâm phạm, khoá
       ký phát hành chỉ với uỷ quyền đích danh - nới quyền KHÔNG được làm yếu các rào chắn này (`SECURITY_BASELINE` 12.4).
-- [ ] Phát hành mẫu mới; nhắc chủ dự án chạy một dòng `ap-mau-quyen.py --ghi`.
+- [x] Phát hành mẫu mới; nhắc chủ dự án chạy một dòng `ap-mau-quyen.py --ghi`.
 
 ## 3. Bằng chứng
 
@@ -40,3 +40,11 @@ sửa tay sẽ thành "lệch mẫu" (`[12.9]`) và bị ghi đè ⇒ phiên lot
 ## 6. Tiêu chí xong
 
 - Mẫu quyền mới phát hành, chủ dự án đã `--ghi`, hook không còn báo `[12.9]`; rào chắn mục 2 giữ nguyên.
+
+## 7. Kết quả (phiên nhận điền)
+
+- **Căn cứ**: quét nhật ký phiên 5 ngày. Phần lớn lần chặn nhầm do `quyen-guard.py`; các lần bị danh sách quyền chặn đa số đúng rào chắn (token
+  người duyệt, thư mục bí mật, `gh auth switch`) nên giữ.
+- **Đã làm** (13.72.0): hook thôi chặn nhầm lệnh chỉ đọc và văn bản nhắc đường dẫn; `allow` thêm `gh run cancel` và lệnh `gh` chỉ đọc; vá hai
+  lỗ hổng (agent tự chạy `--ghi`; đường dẫn bảo vệ đi qua biến/vòng lặp). `deny` và 4 rào chắn ADR-0024 không đổi.
+- **Còn 👤**: chủ dự án chạy `! /usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi`; trước đó máy vẫn dùng hook cũ.
