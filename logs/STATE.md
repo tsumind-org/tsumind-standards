@@ -3,6 +3,12 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **09/12/2026 - `13.68.0` KN-0043 XONG + ĐÓNG (nhánh `docs/kn-0043-cache-gradle`)**: TESTING_QUALITY v2.6.0 mục 6.1 cache Gradle cho CI
+> Android/Flutter (429 Maven Central), không cache job ký. **Bước tiếp**: gộp (làn A - chỉ tài liệu) + thẻ + Release. **Hàng đợi còn**: `XD-0036` (chờ 👤 DNS).
+> **HD-0062 (theo dõi, phiên tsumind báo 09/12)**: TM-REN 3/5 Worker xong (`tsumind-canh-site-cron`, `tsumind-console`, `tsumind-id`, tsumind PR #543);
+> phiếu con mới XD-0039 (tsumind-infra: Worker `tsudev-mta-sts`, ngoài kiểm kê ADR-0029 5.1), XD-0038 (tsuswico: Worker `tsudev-swico`). Còn
+> Worker `tsudev` chờ 👤 nguồn secret OAuth; Render chờ 👤 dashboard.
+
 > **09/12/2026 - `13.67.1` LO-0026 ĐÃ PHÁT HÀNH (#358 gộp + thẻ + Release, làn C, rà opus 5 vòng - 4 vòng giữa chỉ ra lỗ miễn trừ cũ, đã siết
 > hết)**: `noleak-guard.py` phân tích cú pháp CPython (`-X utf8` không còn chặn nhầm `so-han.py`); miễn trừ chỉ đường dẫn tuyệt đối có realpath
 > đúng thư mục hook, không miễn khi `-i`/PYTHONINSPECT, đường dẫn tương đối, lệnh đổi `HOME` (test 91/91). AKB LES-20261209-1455-b30a.
