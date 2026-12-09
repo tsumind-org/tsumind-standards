@@ -9,8 +9,8 @@
 > 👤 [OWNER]: `ap-mau-quyen.py --ghi`; sửa ghi chú hạn bó `cloudflare-tsumind-dns` (`han=2026-02-01` sai) + chuyển sang `tsumind-dieu-phoi`.
 > **HD-0062**: XD-0038 ĐÓNG (tsuswico #116 - `tsudev-swico` không cron/domain/route, `workers.dev` tắt, giữ tới TM11), XD-0039 ĐÓNG (tsumind-infra
 > #26 - giữ `tsudev-mta-sts` tới TM11). Còn Worker `tsudev` (chờ 👤 nguồn secret OAuth), Render (chờ 👤 dashboard).
-> **PR #362 CHƯA GỘP**: CI xanh, chờ `--ra-doc-lap` của subagent opus (lần 1 hỏng do hết hạn mức 5 giờ, mở lại 19:10 09/12) ⇒ phiên kế: rà opus
-> độc lập `git diff main...feat/xd-0027-liet-ke-thu-muc-bi-mat` rồi `duyet-pr.py --gop` + thẻ `v13.69.0` + Release.
+> **`13.69.0` ĐÃ PHÁT HÀNH (#362 gộp + thẻ + Release, làn C, rà opus ĐẠT - 6 Thấp đã sửa ở 706c198: tên mục có ký tự điều khiển thay `?`,
+> báo mục không stat được, APP_INTEGRITY 2.1.2 chỉnh câu urllib/`gh secret set -f` + `SHOULD` xác minh chữ ký bản kê)**. Hàng đợi: trống ngoài việc 👤.
 
 > **09/12/2026 - `13.68.1` HD-0064 ĐÓNG (gộp vào HD-0062, nhánh `docs/hd-0064-adr-0029-bo-sung`)**: ADR-0029 mục 5.1-5.3 thêm `tsudev-mta-sts`
 > (XD-0039), `tsudev-swico` (XD-0038), Pages `tsudev` giữ tên; tên tiếng Việt bỏ dấu không đổi đợt này. `13.68.0` KN-0043 ĐÃ PHÁT HÀNH (#360).
