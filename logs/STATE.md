@@ -3,6 +3,16 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **10/12/2026 - `13.72.0` XD-0042 (PR #368, làn C, rà opus 5 vòng: 1-2 KHÔNG ĐẠT đã sửa, 3-5 ĐẠT)**: `quyen-guard.py` bớt chặn nhầm qua ngữ
+> pháp nhỏ (ngoài đó giữ luật cũ); chặn thêm agent tự `ap-mau-quyen.py --ghi`, đường dẫn bảo vệ qua biến/ống/lệnh lồng/glob, hook lỗi/quá
+> giờ ⇒ chặn; mẫu quyền thêm `gh run cancel` + `gh` chỉ đọc. Bản vá LO-0030 đã thử ở worktree `fix/lo-0030-nang-ban-ke-che-xuong-dong`
+> (scratchpad, chưa commit). Hàng đợi thêm: **LO-0030** (đầu tiên), **XD-0045** (tsufiles: cổng liên tục khoá nhận ECDSA P-256, hạn 18/12),
+> **LO-0029** (scoop-bucket: excavator bị ruleset chặn - phiếu ở repo đó).
+> **HÀNG ĐỢI (phiên kế, `/clear` rồi "tiếp XD-0043")**: (1) **XD-0043** (tsuscan: Android trước Windows - xác minh với chủ dự án rồi ghi ADR-0009 mục
+> 4). (2) **XD-0044** (tsutmylink: Environment `versions` + ruleset thẻ `v*`; chỉ xoá `VERSIONS_RAISE_TOKEN` sau khi PR #63 gộp và secret mới đã đặt).
+> (3) **LO-0028** (tsuscan: status line mất hạn mức, có bản đề xuất). 👤 [OWNER] `! /usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi`
+> (cần cho 13.72.0); phiếu XK3 còn MỞ.
+
 > **09/12/2026 - `13.71.0` KN-0050 ĐÃ PHÁT HÀNH (#366 gộp + thẻ + Release, làn C, rà opus ĐẠT - 2 Trung bình + 6 Thấp đã sửa)**: APP_INTEGRITY
 > v2.7.0 mục 2.1.3 CI tự nâng `latest` (Environment `versions` + `TSU_VERSIONS_TOKEN`, cần ruleset thẻ `v*`), `scripts/nang-ban-ke.py` (Python - sync
 > cũ chỉ chép `.sh`/`.py`), `scripts/dat-versions-env.sh` (+`--kiem`), mẫu `templates/versions-raise/`, cổng 5e `version_raise` (LƯU Ý tới 31/12, TRƯỢT
