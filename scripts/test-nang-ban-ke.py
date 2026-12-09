@@ -3,7 +3,9 @@
 
   python3 -I scripts/test-nang-ban-ke.py
 """
+import contextlib
 import importlib.util
+import io
 import json
 import os
 import unittest
@@ -144,6 +146,32 @@ class T(unittest.TestCase):
         self.assertEqual(nbk.latest_release(CFG, http_fn=Gia({u: (200, {"tag_name": "v26.12.0101"})})), "26.12.0101")
         with self.assertRaisesRegex(nbk.Loi, "chính thức"):
             nbk.latest_release(CFG, http_fn=Gia({u: (200, {"tag_name": "v1.2.3"})}))
+
+    def test_lo0030_token_xuong_dong(self):
+        gia = "test-token-not-real-0030"
+        for xau in (gia + "\x07x", "a\nb" + gia, "\t" + gia + "\r\nz"):
+            os.environ["TSU_VERSIONS_TOKEN"] = xau
+            loi = io.StringIO()
+            with contextlib.redirect_stderr(loi), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(nbk.main(["--version", "26.12.0101", "--channel", "github"]), 1)
+            self.assertNotIn(gia, loi.getvalue())
+            self.assertIn("không in được", loi.getvalue())
+        os.environ["TSU_VERSIONS_TOKEN"] = gia + "\n"
+        self.assertEqual(nbk.token_sach("TSU_VERSIONS_TOKEN"), gia)
+        del os.environ["TSU_VERSIONS_TOKEN"]
+        che = nbk.che_bang(gia + "\n")
+        self.assertNotIn(gia, che(repr((gia + "\n").encode())) + che(json.dumps(gia + "\n")) + che(repr(gia + "\n")))
+
+    def test_lo0030_fullmatch_va_release_thieu(self):
+        self.assertIsNone(nbk.VERSION_RE.fullmatch("26.12.0101\n"))
+        with self.assertRaisesRegex(nbk.Loi, "sai khuôn"):
+            nbk.raise_latest(CFG, "github", "26.12.0101\n", URL, "test-token-not-real")
+        g = Gia({MANIFEST: (200, ban_ke("26.12.0100")), REL: (404, {})})
+        self.assertIn("bỏ qua", nbk.run_channel(CFG, "github", "26.12.0101", "test-token-not-real", http_fn=g))
+        cho = []
+        with self.assertRaisesRegex(nbk.Loi, "kiểm lại số bản"):
+            nbk.run_channel(CFG, "github", "26.12.0101", "test-token-not-real", http_fn=g, bat_buoc_release=True, sleep=cho.append)
+        self.assertEqual(len(cho), 2)
 
 
 if __name__ == "__main__":

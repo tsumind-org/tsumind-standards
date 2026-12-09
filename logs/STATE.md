@@ -3,6 +3,9 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **10/12/2026 - `13.72.1` LO-0030 (tsutmylink)**: `nang-ban-ke.py` không còn lộ token có ký tự xuống dòng qua lỗi `http.client`; `fullmatch` số
+> bản; số bản gõ tay thiếu Release ⇒ lỗi. 👤 [OWNER] `! /usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi` (cài hook/mẫu quyền 13.72.0).
+
 > **10/12/2026 - `13.72.0` XD-0042 (PR #368, làn C, rà opus 5 vòng: 1-2 KHÔNG ĐẠT đã sửa, 3-5 ĐẠT)**: `quyen-guard.py` bớt chặn nhầm qua ngữ
 > pháp nhỏ (ngoài đó giữ luật cũ); chặn thêm agent tự `ap-mau-quyen.py --ghi`, đường dẫn bảo vệ qua biến/ống/lệnh lồng/glob, hook lỗi/quá
 > giờ ⇒ chặn; mẫu quyền thêm `gh run cancel` + `gh` chỉ đọc. Bản vá LO-0030 đã thử ở worktree `fix/lo-0030-nang-ban-ke-che-xuong-dong`
