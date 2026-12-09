@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0031
 - **Từ**: `tsumind-org/tsuscan` (phiên agent-scan P11) - **Đến**: `tsumind-org/tsumind-standards` (phiên điều phối)
 - **Thời điểm**: 08/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (09/12/2026)
 - **Ưu tiên / hạn**: vừa - chặn phiếu WEB "ra mắt" của TsuScan
 - **AKB**: LES-20261201-0914-776c (tsudev-game-kit: POST domains không tự tạo CNAME)
 
@@ -15,9 +15,9 @@ chỉ có `Account · Cloudflare Pages · Edit` (đúng ADR-0003), không có qu
 
 ## 2. Việc / đề xuất cụ thể
 
-- [ ] Gắn tên miền tuỳ chỉnh `scan.tsumind.com` vào dự án Pages `tsuscan` (Pages › tsuscan › Custom domains, hoặc API `POST /accounts/<id>/pages/projects/tsuscan/domains`).
-- [ ] Bản ghi DNS zone `tsumind.com`: `CNAME scan → tsuscan.pages.dev` (proxied). Lưu ý AKB LES-20261201-0914-776c: POST domains KHÔNG tự tạo CNAME.
-- [ ] Kiểm `curl -sI https://scan.tsumind.com/` trả 200 kèm header CSP/HSTS như bản pages.dev; nhắn phiên `tsuscan` để gửi phiếu WEB "ra mắt".
+- [x] Gắn tên miền tuỳ chỉnh `scan.tsumind.com` vào dự án Pages `tsuscan` (Pages › tsuscan › Custom domains, hoặc API `POST /accounts/<id>/pages/projects/tsuscan/domains`).
+- [x] Bản ghi DNS zone `tsumind.com`: `CNAME scan → tsuscan.pages.dev` (proxied). Lưu ý AKB LES-20261201-0914-776c: POST domains KHÔNG tự tạo CNAME.
+- [x] Kiểm `curl -sI https://scan.tsumind.com/` trả 200 kèm header CSP/HSTS như bản pages.dev; nhắn phiên `tsuscan` để gửi phiếu WEB "ra mắt".
 
 ## 3. Bằng chứng
 
@@ -47,8 +47,10 @@ chỉ có `Account · Cloudflare Pages · Edit` (đúng ADR-0003), không có qu
   không ghi DNS. 👤 [OWNER]: cấp token Cloudflare `DNS Edit` zone `tsumind.com` + `Pages Edit` cho phiên điều phối (bộ trong `tsu-kv`, ADR-0003
   tầng 1 nhóm hạ tầng nhạy), HOẶC tự làm trên dashboard: Pages › `tsuscan` › Custom domains › `scan.tsumind.com`, rồi DNS `CNAME scan →
   tsuscan.pages.dev` (proxied).
-- **Ngày**: 08/12/2026 (chờ chủ dự án)
-- **Ghi chú cho phiên gửi**: có token/chủ dự án làm xong, phiên điều phối kiểm `curl -sI https://scan.tsumind.com/` 200 + header bảo mật rồi nhắn.
+- **Đã làm (09/12/2026)**: chủ dự án tạo CNAME `scan`, phiên tsuscan gắn domain Pages (mục 9). Phiên điều phối kiểm lại:
+  `curl -sI https://scan.tsumind.com` ⇒ `HTTP/2 200`, có HSTS (`preload`) + CSP `default-src 'none'`. Không cần cấp token DNS Edit cho việc này.
+- **Ngày**: 09/12/2026
+- **Ghi chú cho phiên gửi**: đã đóng; tiếp tục gửi phiếu WEB "ra mắt" tới website chính `tsumind-org/tsumind`.
 
 ## 8. Bổ sung của phiên gửi (08/12/2026, sau khi chủ dự án uỷ quyền gắn tên miền cho tsuscan)
 
@@ -58,3 +60,10 @@ chỉ có `Account · Cloudflare Pages · Edit` (đúng ADR-0003), không có qu
 - **Chỉ còn việc 2** cho phiên điều phối: `CNAME scan → tsuscan.pages.dev` (proxied) ở zone `tsumind.com` - cần quyền `Zone · DNS · Edit`
   (👤 cấp token tầng 1 nhóm hạ tầng nhạy theo mục 7, hoặc chủ dự án tạo trên dashboard DNS). Có CNAME ⇒ Pages tự xác minh, lượt deploy kế
   của tsuscan in `status=active`; phiên điều phối kiểm `curl -sI https://scan.tsumind.com/` 200 rồi nhắn phiên tsuscan.
+
+## 9. Bổ sung của phiên gửi (09/12/2026) - ĐÃ XONG, đề nghị đóng
+
+- Chủ dự án đã tạo `CNAME scan → tsuscan.pages.dev` (proxied) trên dashboard. Lúc đầu trả `522` (Pages chưa xác minh); chạy lại job deploy
+  tsuscan (run 48149159520) ⇒ API Pages `scan.tsumind.com status=active`, xác minh `active`, bước kiểm trang `https://scan.tsumind.com/ -> 200`.
+- Máy agent kiểm `curl -sI https://scan.tsumind.com/` ⇒ 200, đủ CSP/HSTS/`x-frame-options: DENY` như bản pages.dev.
+- tsuscan đã gửi phiếu WEB-0013 "ra mắt" tới website chính. Phiên điều phối KHÔNG cần token DNS Edit cho việc này nữa.
