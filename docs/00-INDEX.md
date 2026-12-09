@@ -67,6 +67,7 @@
 
 **Bạn đang viết mã:**
 1. [`SECURITY_BASELINE.md`](SECURITY_BASELINE.md) - bắt buộc trước khi đụng xác thực, tải tệp, truy vấn
+   - cấp quyền API cho agent (token/ứng dụng chủ dự án tạo một lần): [`API_ACCESS.md`](API_ACCESS.md)
 2. [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) - token, không hard-code giao diện
 3. [`TESTING_QUALITY.md`](TESTING_QUALITY.md) - ngưỡng chất lượng và kiểm thử
 4. [`ACCESSIBILITY.md`](ACCESSIBILITY.md) - WCAG 2.1 AA

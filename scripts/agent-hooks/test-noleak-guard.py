@@ -21,7 +21,7 @@ cases=[
  ("DENY",B(f"python3 -c 'print(open(\"{S}/proj/.env\").read())' {S}/proj/.env")),("DENY",B(f"set -a; . {S}/proj/.dev.vars; set +a")),
  ("ok",B(f"set -a; . {S}/proj/.env; set +a; npm run deploy")),("ok",B("GH_TOKEN=$(gh auth token) gh api user -q .login")),
  ("ok",B(f"grep -q CF_API_TOKEN {S}/proj/.env && echo co")),("ok",B('[ -n "$CF_API_TOKEN" ] && echo "co, dai ${#CF_API_TOKEN}"')),
- ("ok",B(f"python3 {HERE}/noleak-inspect.py {S}/proj/cf-token")),
+ ("ok",B(f"python3 {HERE}/noleak-inspect.py {S}/proj/cf-token")),("ok",B(f"python3 {HERE}/noleak-inspect.py {S}/proj")),
  # LO-0026: tuy chon python mang gia tri rieng (-X utf8, -W ignore) khong phai script
  ("ok",B(f"python3 -X utf8 {HERE}/so-han.py them wedding-sumy-resend RESEND_ADMIN_API_KEY r x a 2026-12-08 2027-03-08")),
  ("ok",B(f"python3 -W ignore -I {HERE}/so-han.py them $C/wedding-sumy-resend.env RESEND_ADMIN_API_KEY r x a 1 2")),

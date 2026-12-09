@@ -8,6 +8,21 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.69.0 - 09/12/2026
+
+MINOR (phiếu XD-0027 từ tsudev, KN-0044 từ tsutmylink).
+
+- `docs/API_ACCESS.md` v1.0.0 mới (KN-0044): chủ dự án tạo token/ứng dụng một lần cho GitHub (PAT chi tiết, GitHub App qua manifest, OAuth
+  App), Google Cloud (tài khoản dịch vụ, WIF), Cloudflare (Account API token theo nhóm, nhóm điều phối), Telegram (BotFather + Bot API);
+  bảng việc tự động được; cấm token tự tạo token. Bản đồ `AGENTS.md`, `00-INDEX.md`; `SECURITY_BASELINE.md` v3.25.0 mục 12.6 điểm 6.
+- `noleak-inspect.py <thư mục>` (XD-0027): liệt kê tên mục + loại + kích thước + quyền, không mở tệp, ẩn tên khả nghi, cảnh báo quyền
+  mở; thay `ls` thư mục bí mật, luật `deny Read(~/.config/tsumind/**)` giữ nguyên (`SECURITY_BASELINE.md` 12.1 điểm 3). Kiểm thử mới
+  `test-noleak-inspect.py` (12/12, chạy trong CI), `test-noleak-guard.py` thêm ca thư mục (92/92).
+- XD-0027 mục (2) `--da-ra` có chữ "token": không tái hiện với hook hiện hành (noleak-guard/quyen-guard/ghi-github-guard đều cho qua);
+  mục (3) mẫu quyền đã phủ build/test/push/PR/duyệt-gộp - không nới thêm.
+
+---
+
 ## 13.68.1 - 09/12/2026
 
 PATCH (phiếu HD-0064 từ tsutmylink): bổ sung kiểm kê ADR-0029, gộp HD-0064 vào HD-0062.

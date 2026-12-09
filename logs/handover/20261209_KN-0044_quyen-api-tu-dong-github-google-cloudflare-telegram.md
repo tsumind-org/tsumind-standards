@@ -3,7 +3,7 @@
 - **Mã phiếu**: KN-0044
 - **Từ**: tsutmylink (phiên `agent-tsutmylink`) - **Đến**: tsumind-standards (phiên điều phối)
 - **Thời điểm**: 09/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (09/12/2026, 13.69.0)
 - **Ưu tiên / hạn**: vừa
 - **AKB**: không
 - **Chủ dự án giao**: 09/12/2026 - "hướng dẫn cách tạo API token để agent tự động thực hiện mọi thao tác GitHub OAuth App / Google Cloud /
@@ -109,5 +109,7 @@ Chung cho mọi nền tảng:
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: tài liệu mới `docs/API_ACCESS.md` v1.0.0 theo mục 2 phiếu (thêm nguyên tắc cấm token tự tạo token, luồng manifest GitHub App
+  chi tiết, nhóm điều phối Cloudflare cho `apply-zone.sh`, tồn đọng: `render.env`, bó `cloudflare-tsumind-dns` ghi chú hạn sai); bản đồ AGENTS/
+  INDEX; `SECURITY_BASELINE.md` 12.6 điểm 6. Tạo bó mới trong kho là việc 👤 chủ dự án theo `API_ACCESS.md` mục 1 khi cần.
+- **Ngày**: 09/12/2026
