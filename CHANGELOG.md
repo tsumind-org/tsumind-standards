@@ -16,8 +16,8 @@ MINOR (phiếu XD-0042 từ lotus-share - chủ dự án ủy quyền trực ti�
 - `quyen-guard.py`: lệnh nằm trọn trong một ngữ pháp nhỏ (chỉ đọc, văn bản `git commit`/`akb`, công cụ đã cài, heredoc ghi tệp khác) không
   còn bị chặn nhầm; ngoài ngữ pháp đó giữ nguyên luật cũ. Hook lỗi khi phân tích ⇒ chặn.
 - **Chặn thêm**: agent tự chạy `ap-mau-quyen.py --ghi` (tự ghi quyền máy, trước đây lọt); đường dẫn bảo vệ đi qua biến, `xargs`, `read`, ống
-  vào trình thông dịch, `bash -c`. `test-quyen-guard.py` thêm 115 ca. Rà độc lập vòng 1 KHÔNG ĐẠT (bản viết lại bộ phân tích để lọt lệnh
-  ghi) ⇒ đổi sang thiết kế này; vòng 2 tìm thêm 5 lỗi của ngữ pháp, đã sửa. Hook tự chặn khi phân tích quá 5 giây.
+  vào trình thông dịch, `bash -c`. `test-quyen-guard.py` thêm 124 ca. Rà độc lập vòng 1 KHÔNG ĐẠT (bản viết lại bộ phân tích để lọt lệnh
+  ghi) ⇒ đổi sang thiết kế này; vòng 2 tìm thêm 5 lỗi của ngữ pháp, đã sửa; vòng 3 ĐẠT. Chặn thêm glob mở rộng tới vùng bảo vệ (`settings.jso?`). Hook tự chặn khi phân tích quá 5 giây.
 - `templates/claude-permissions.json`: `allow` thêm `gh run cancel` (hai dạng) và các lệnh `gh` chỉ đọc không tiền tố `GH_TOKEN`
   (`run view|list|watch`, `pr list|diff`, `release view`). `deny` không đổi.
 - `SECURITY_BASELINE.md` v3.26.0 mục 12.9 điểm 3a. Áp vào máy: chủ dự án chạy `ap-mau-quyen.py --ghi` một lần.

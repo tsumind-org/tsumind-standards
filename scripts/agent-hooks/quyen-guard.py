@@ -26,6 +26,7 @@ thử, KHÔNG nới luật A. B, C, D không đổi.
 
 Không đọc, không in bí mật. Thoát 0 luôn; quyết định qua JSON `permissionDecision`.
 """
+import glob
 import json
 import os
 import re
@@ -224,7 +225,8 @@ def doan_ok(doan, cwd):
     if os.path.basename(tep) in ("ap-mau-quyen.py", "kiem-quyen-claude.py", "cap-quyen-agent-may.py"):
         return all(w == "--kiem" for w in dv)
     # Từ trần không `.`/`/` là tham số (`kiem`), kể cả khi đứng trong thư mục hook.
-    return van_ban_ok(doan[k + 1:]) and not any(duong_bao_ve(chuan_hoa(w, cwd)) and not re.fullmatch(r"-{0,2}[A-Za-z][\w-]*", w) for w in dv)
+    return van_ban_ok(doan[k + 1:]) and not any(duong_bao_ve(chuan_hoa(w, cwd)) and not (re.fullmatch(r"-{0,2}[A-Za-z][\w-]*", w) and not (os.path.realpath(cwd) + os.sep).startswith(os.path.join(HOME, ".claude") + os.sep))
+                                             for w in dv)
 
 
 def ngu_phap_nho(lenh, cwd):
@@ -269,9 +271,40 @@ def ngu_phap_nho(lenh, cwd):
     return True
 
 
+def glob_bao_ve(lenh, cwd):
+    """`~/.claude/settings.jso?`: luật cũ không mở rộng glob. Từ có `*?[` ngoài nháy mà mở rộng ra vùng bảo vệ ⇒ đoạn đó phải chỉ đọc cũ."""
+    if not re.search(r"[*?\[]", lenh):
+        return
+    cwd_hien = cwd
+    for d in tach_doan(lenh):
+        ws = bo_gan_bien(tu(d))
+        if ws and os.path.basename(ws[0]) == "cd" and len(ws) > 1:
+            cwd_hien = chuan_hoa(ws[1], cwd_hien)
+            if not GLOB_TRAN(ws[1]):
+                continue
+        for tho_tu in re.findall(r"(?:[^\s'\";|&<>()]|'[^']*'|\"[^\"]*\")+", d):
+            if not GLOB_TRAN(tho_tu):
+                continue
+            mau = re.sub(r"'([^']*)'|\"([^\"]*)\"", lambda m: glob.escape(m.group(1) if m.group(1) is not None else m.group(2)), tho_tu)
+            mau = re.sub(r"^\$\{?HOME\}?", HOME, mau.split("=", 1)[-1].lstrip(">"))
+            mau = os.path.join(cwd_hien, os.path.expanduser(mau))
+            # Tệp chưa có (đích ghi mới) không khớp glob: xét cả thư mục cha mang glob, ghép lại tên cuối.
+            ung = list(glob.iglob(mau, include_hidden=True))
+            if not ung and GLOB_TRAN(os.path.dirname(mau)):
+                ung = [os.path.join(t, os.path.basename(mau)) for t in glob.iglob(os.path.dirname(mau), include_hidden=True)]
+            for p in ung[:200]:
+                p = os.path.normpath(p)
+                if duong_bao_ve(p) or duong_bao_ve(os.path.realpath(p)) or (os.path.realpath(p) + os.sep).startswith(HOOKS + os.sep) \
+                        or os.path.realpath(p) in (HOOKS, os.path.join(HOME, ".claude")):
+                    if not (ws and os.path.basename(ws[0]) in CHI_DOC and not ghi_chuyen_huong(d)):
+                        ket_qua("deny", "glob `%s` mở rộng tới vùng cấu hình quyền/hook - viết thẳng đường dẫn (SECURITY_BASELINE 12.9)." % tho_tu)
+                    break
+
+
 def chan_them(lenh, cwd):
     """Luật chặn MỚI cho lệnh ngoài ngữ pháp nhỏ (chỉ siết thêm so với luật cũ)."""
     tho = bo_nhay(lenh)
+    glob_bao_ve(lenh, cwd)
     if len(lenh) > DAI_TOI_DA and any(c in tho for c in (".claude", "claude-code", "managed-settings", "ap-mau", "cap-quyen", "kiem-quyen")):
         ket_qua("deny", "lệnh quá dài (%d ký tự) và nhắc vùng cấu hình quyền - không phân tích kịp. Ghi nội dung bằng Write/Edit." % len(lenh))
     if re.search(r"(ap-mau|cap-quyen|kiem-quyen)", tho) and (
@@ -469,6 +502,7 @@ def main():
             signal.signal(signal.SIGALRM, qua_gio)
             signal.alarm(5)  # hạn của hook là 10 giây; quá giờ phải thành chặn
             kiem_bash(vao.get("command", ""), cwd)
+            signal.alarm(0)
         except Exception as e:  # fail-closed: hook lỗi không được thành cho qua
             ket_qua("deny", "hook không phân tích được lệnh (%s) - chặn; viết lệnh đơn giản hơn." % type(e).__name__)
     ket_qua("allow")
