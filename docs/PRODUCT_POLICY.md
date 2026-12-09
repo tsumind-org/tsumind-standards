@@ -225,13 +225,15 @@ trong website.
    hành", "Mã nguồn", "Ủng hộ", "Đánh giá trên cửa hàng"... - `MUST` qua **modal xác nhận**: tiêu đề nói đích, một câu mô tả việc sẽ xảy
    ra, địa chỉ đầy đủ (tên miền in đậm), nút chính "Mở <đích>" + nút "Huỷ". Focus mặc định ở "Huỷ"; Esc/nút quay lại/chạm ngoài = Huỷ.
    Không có "Đừng hỏi lại".
-2. Chỉ mở URL `https` khớp **danh sách trắng ghim trong mã**: `tsumind.com`, `*.tsumind.com` (so theo nhãn tên miền), `github.com/tsumind-org/...`,
-   trang cửa hàng của chính app. URL ngoài danh sách (kể cả tới từ bản kê có chữ ký, tệp nhập, QR) ⇒ không mở. Mục đích: app không bị lợi
-   dụng làm đường chuyển hướng.
+2. Chỉ mở URL khớp **danh sách trắng ghim trong mã**: `https` tới `tsumind.com`, `*.tsumind.com` (so theo nhãn tên miền), `github.com/tsumind-org/...`
+   (app ở org khác thêm đúng org/repo của nó), trang cửa hàng của chính app; hoặc scheme cửa hàng trong danh sách đóng (`market://details`,
+   `ms-windows-store://pdp`). Mở đúng chuỗi tuần tự hoá lại từ URL đã phân tích. URL ngoài danh sách (kể cả tới từ bản kê có chữ ký, tệp
+   nhập, QR) ⇒ không mở. Mục đích: app không bị lợi dụng làm đường chuyển hướng; vì vậy mọi host `*.tsumind.com` `MUST NOT` có chuyển hướng
+   mở và bản ghi DNS trỏ dịch vụ bên ngoài `MUST` gỡ khi bỏ dịch vụ.
 3. Nút "Cập nhật" của modal khoá cập nhật bắt buộc (`APP_INTEGRITY.md`) nằm trong luồng cập nhật một chạm, không phải lối ra ngoài app ⇒
    không thêm modal; nếu nó mở trình duyệt tới trang tải thì vẫn phải qua danh sách trắng ở điểm 2.
 4. Nội dung nguyên văn, hành vi, bảng ca test và thành phần dùng chung (Flutter `tsumind_ui`, Tauri, C#):
-   [`templates/UNG_HO_VA_MO_NGOAI_APP.md`](templates/UNG_HO_VA_MO_NGOAI_APP.md) mục 3-4. Test là `MUST`.
+   [`templates/UNG_HO_VA_MO_NGOAI_APP.md`](templates/UNG_HO_VA_MO_NGOAI_APP.md) mục 3-4 (ca test ở mục 3 điểm 9). Test là `MUST`.
 
 ## 4. (Bỏ từ v7.0.0) Huy hiệu Pro / Ủng hộ
 

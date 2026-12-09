@@ -64,7 +64,7 @@ Không telemetry (ADR-0008) nên chỉ dùng số liệu công khai/cửa hàng:
 '.[].assets[].download_count'`), Partner Center, Play Console, winget/Scoop. Agent `MUST` gợi ý lập Phase `⏰ Thêm ngôn ngữ <x>` vào
 `docs/PLAN.md` của repo (kèm số liệu đo được, ngôn ngữ đề xuất, ước lượng công) khi **đủ cả ba**:
 
-1. sản phẩm đã phát hành thương mại (có kênh Pro/Ủng hộ chạy thật, `PRODUCT_POLICY.md` mục 3);
+1. sản phẩm đã phát hành thương mại (có kênh Ủng hộ chạy thật, `PRODUCT_POLICY.md` mục 3);
 2. **3 tháng liên tiếp** mỗi tháng >= **1.000 lượt cài/tải mới** cộng mọi kênh;
 3. có tín hiệu nhu cầu ngôn ngữ: >= **20 %** lượt tải từ ngoài Việt Nam (số liệu cửa hàng theo quốc gia), hoặc yêu cầu ngôn ngữ từ người
    dùng qua kênh hỗ trợ.

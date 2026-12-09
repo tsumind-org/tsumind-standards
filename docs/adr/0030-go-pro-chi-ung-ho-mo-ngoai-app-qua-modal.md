@@ -48,8 +48,8 @@ Chọn **C**.
    Play ⇒ hiện nút.
 4. **Mọi lối ra ngoài app qua modal xác nhận** (`PRODUCT_POLICY.md` mục 3.9): tiêu đề nói đích, một câu mô tả việc sẽ xảy ra, tên miền đích,
    nút chính "Mở <đích>" + nút "Huỷ"; focus mặc định ở "Huỷ"; Esc/nút quay lại = Huỷ; không "Đừng hỏi lại" cho liên kết ủng hộ. Chỉ mở URL
-   `https` khớp danh sách trắng ghim trong mã (`tsumind.com`, `*.tsumind.com`, `github.com/tsumind-org/...`, trang cửa hàng của chính
-   app); URL ngoài danh sách ⇒ không mở.
+   khớp danh sách trắng ghim trong mã (`https` tới `tsumind.com`, `*.tsumind.com`, `github.com/tsumind-org/...`, trang cửa hàng của chính
+   app; scheme cửa hàng trong danh sách đóng); URL ngoài danh sách ⇒ không mở.
 5. **Giữ nguyên**: cấm chữ "phi lợi nhuận/non-profit/quỹ từ thiện/khấu trừ thuế" (mục 3.7.4); nhãn OPEN/PRIVATE (3.7.7); chỉ `tsumind.com`
    nhận tiền, website sản phẩm khác chỉ liên kết (3.7.5); không quảng cáo; không thông báo làm phiền (3.8).
 6. **Khoá ký `.tsulic`**: không còn dùng. Agent không đụng khoá; chủ dự án tự quyết huỷ hay cất (khoá ký ngoài phạm vi agent).
@@ -61,7 +61,7 @@ Chọn **C**.
 - (+) Mỗi repo bớt cả một mô-đun (màn mua, kiểm giấy phép, nhắc gia hạn, chủ đề, huy hiệu) và phần test, khai báo cửa hàng, rà bảo mật
   đi kèm. Mô hình mối đe doạ bớt mục "giả mạo `.tsulic`/biên nhận cửa hàng".
 - (+) Sản phẩm không còn mua bán gì: tờ khai cửa hàng "Không có mua hàng trong ứng dụng"; app không cần E3 Play Billing.
-- (+) Bấm nhầm không còn bị đưa ra trình duyệt; app không thể bị lợi dụng làm đường chuyển hướng tới URL lạ.
+- (+) Bấm nhầm không còn bị đưa ra trình duyệt; trong giới hạn danh sách trắng, app không bị lợi dụng làm đường chuyển hướng tới URL lạ (với điều kiện host `*.tsumind.com` không có chuyển hướng mở - mẫu mục 3 điểm 8).
 - (-) Không có nguồn thu nào ngoài ủng hộ tự nguyện trên web. Muốn bán lại thì ADR mới + chủ dự án duyệt, làm từ đầu.
 - (-) Người dùng bản Play/App Store không thấy lối ủng hộ trong app (vẫn tự vào được `tsumind.com`).
 - Pháp lý (`LEGAL_COMPLIANCE.md`): website chính không còn bán gói dịch vụ; nhu cầu giữ/khai sửa hồ sơ thông báo TMĐT với Bộ Công Thương
