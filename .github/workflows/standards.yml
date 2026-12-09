@@ -49,6 +49,9 @@ jobs:
       - name: Cổng đường mạng sản phẩm (ADR-0008)
         run: ./scripts/test-check-network-egress.sh
 
+      - name: Cổng cài theo người dùng + cập nhật một chạm (KN-0049)
+        run: ./scripts/test-check-install-update.sh
+
       - name: Cổng kiến trúc phụ chỉ chạy tay (ADR-0009 2.2.1, cổng 5j)
         run: ./scripts/test-check-kien-truc-phu.sh
 

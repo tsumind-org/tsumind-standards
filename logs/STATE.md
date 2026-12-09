@@ -3,6 +3,11 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **09/12/2026 - `13.70.0` KN-0049 (nhánh `kn-0049-cong-cai-dat-cap-nhat`)**: cổng chặn phát hành `check-install-update.sh` (cài theo người dùng
+> vào `TsuMIND`, Start Menu `TsuMIND`, cập nhật một chạm), 5e LƯU Ý tới 22/12 rồi TRƯỢT từ 23/12/2026; APP_INTEGRITY v2.6.0, INSTALL_LOCATIONS v1.2.0.
+> Quét toàn hệ: 12 repo trượt (bảng ở phiếu KN-0049 mục 7). **Bước tiếp**: rà opus độc lập ⇒ `duyet-pr.py --gop` ⇒ thẻ + Release `v13.70.0` ⇒
+> `tsu-phieu moi HD` cho 12 repo (nội dung sinh bằng mẫu phiếu con trong KN-0049) + nhắn phiên đang mở. KN-0050 (phiên khác đang soạn) chưa đụng.
+
 > **09/12/2026 - `13.69.0` XD-0027 + KN-0044 ĐÓNG (nhánh `feat/xd-0027-liet-ke-thu-muc-bi-mat`) + XD-0036 ĐÓNG (tsumind-infra #25)**: chủ dự án ủy
 > quyền trực tiếp ⇒ áp 4 bản ghi Resend `sumy.tsumind.com` (2 TXT qua `apply-zone.sh`, MX + CNAME qua API, bó `cloudflare-tsumind-dns`), DoH khớp;
 > phiên wedding-sumy làm tiếp xác minh Resend. `docs/API_ACCESS.md` mới; `noleak-inspect.py <thư mục>` thay `ls` thư mục bí mật. KN-0046 (tsutmylink) ĐÓNG cùng bản: `APP_INTEGRITY.md` 2.1.2 chặn chuyển hướng khi nâng bản kê; phiếu `LO-0027` ở tsudisk (chưa commit).

@@ -8,6 +8,26 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.70.0 - 09/12/2026
+
+MINOR (phiếu KN-0049 từ lotus-share - chỉ đạo chủ dự án 09/12/2026: cập nhật một chạm + chỗ cài thống nhất `TsuMIND`).
+
+- Cổng mới **chặn phát hành** `scripts/check-install-update.sh` (đồng bộ xuống repo con): `app-integrity.json` (`install_scope`, `silent_update`,
+  `update_gate.silent_test` mới), bộ cài Inno Setup (`PrivilegesRequired=lowest`, cấm `PrivilegesRequiredOverridesAllowed`, `DefaultDirName`
+  dưới `{userpf}\TsuMIND\`, lối tắt trong nhóm Start Menu `TsuMIND`), NSIS (`RequestExecutionLevel user`, `$LOCALAPPDATA\Programs\TsuMIND\`),
+  WiX (cấm `perMachine`), Tauri (cấm gói `msi`, `installMode` `currentUser`, `startMenuFolder` `TsuMIND`, updater `quiet`); thế macro
+  `#define`/`!define`. Workflow phát hành `MUST` chạy cổng trước khi tạo Release. Kiểm thử `test-check-install-update.sh` (48 ca, trong CI); WiX v3/v4 mặc định theo máy, Tauri gộp tệp đè `tauri.windows.conf.json`, Inno `#include`, NSIS `.nsh`.
+- `check-standards.sh` 5e gọi cổng mới + kiểm workflow phát hành có gọi cổng: LƯU Ý tới hết 22/12/2026, **từ 23/12/2026 TRƯỢT**
+  (`STANDARDS_TODAY` chỉ để kiểm thử); `test-check-app-integrity.sh` +4 ca, ghim ngày để không tự đỏ theo lịch.
+- `APP_INTEGRITY.md` v2.6.0: dòng quyết định chủ dự án 09/12; mục 0.1 "ngăn can thiệp" cho người không chuyên (bản sửa không nhận cập nhật,
+  vân tay APK, chống hạ cấp - không DRM/anti-debug); 2.7 chọn gói theo hệ điều hành + kiến trúc đang chạy, Android đổi `applicationId` (bản cầu
+  nối, `PackageInstaller`, xuất/nhập sao lưu, mở Cài đặt ứng dụng để gỡ); 8.1 cổng chặn phát hành + `silent_test`.
+- `INSTALL_LOCATIONS.md` v1.2.0: luật 5 thống nhất `TsuMIND`; thư mục chương trình + lối tắt Start Menu `SHOULD` → `MUST` khi công cụ đặt được;
+  bảng Inno/NSIS/WiX; Tauri thêm `startMenuFolder`/cấm `msi`/updater `quiet`; Velopack là ngoại lệ ghi rõ.
+- `TSUMIND_MIGRATION.md` 1.5: mục 0.5.1 hàng Flutter Windows - bước chép theo nơi dữ liệu thật nằm, vẫn phải chép sang `TsuMIND\<Sp>`.
+
+---
+
 ## 13.69.0 - 09/12/2026
 
 MINOR (phiếu XD-0027 từ tsudev, KN-0044 + KN-0046 từ tsutmylink).
