@@ -303,9 +303,14 @@ def nhac_rong(lenh):
     return re.search(r"\.?cla|claude", bo_nhay(lenh)) is not None
 
 
+_UNG_VIEN = {}
+
+
 def ung_vien_bao_ve(cwd):
     """Đường dẫn bảo vệ (có hay chưa có): so khớp mẫu glob với danh sách này, KHÔNG duyệt ổ đĩa (glob thật trên /mnt của WSL treo
     trong lời gọi hệ thống, hẹn giờ không ngắt được - rà vòng 4)."""
+    if cwd in _UNG_VIEN:
+        return _UNG_VIEN[cwd]
     ds = {os.path.join(HOME, ".claude.json"), os.path.join(HOME, ".claude"), HOOKS}
     for thu_muc in (HOOKS, "/etc/claude-code"):
         try:
@@ -320,17 +325,24 @@ def ung_vien_bao_ve(cwd):
             break
         p = os.path.dirname(p)
     ds.update(os.path.join(HOME, ".claude", t) for t in ("settings.json", "settings.local.json"))
+    _UNG_VIEN[cwd] = ds
     return ds
 
 
 def glob_mot(mau, cwd_hien, tho_tu, ws, d):
     mau = os.path.normpath(os.path.join(cwd_hien, os.path.expanduser(mau)))
-    try:
-        rx = re.compile(glob.translate(mau, recursive=True, include_hidden=True))
-        rx_cha = re.compile(glob.translate(os.path.dirname(mau), recursive=True, include_hidden=True))
-    except (re.error, ValueError):
-        rx = rx_cha = None
-    trung = rx is None or any(rx.fullmatch(c) for c in ung_vien_bao_ve(cwd_hien)) or rx_cha.fullmatch(HOOKS) is not None
+    if "[[:" in mau or "[=" in mau or "[." in mau:
+        trung = True  # lớp ký tự POSIX: glob của Python không hiểu như bash ⇒ coi như khớp
+    else:
+        mau = mau.replace("[^", "[!")  # bash: `[^x]` là phủ định như `[!x]`
+        phan = mau.split(os.sep)
+        try:
+            rx = re.compile(glob.translate(mau, recursive=True, include_hidden=True))
+            # Mọi tiền tố của mẫu (không chỉ thư mục cha trực tiếp) khớp thư mục hook ⇒ trúng (`h*/__pycache__/x.pyc`).
+            tien_to = [re.compile(glob.translate(os.sep.join(phan[:k]), recursive=True, include_hidden=True)) for k in range(2, len(phan))]
+        except (re.error, ValueError):
+            rx, tien_to = None, []
+        trung = rx is None or any(rx.fullmatch(c) for c in ung_vien_bao_ve(cwd_hien)) or any(t.fullmatch(HOOKS) for t in tien_to)
     if trung and not (ws and os.path.basename(ws[0]) in CHI_DOC and not ghi_chuyen_huong(d)):
         ket_qua("deny", "glob `%s` có thể mở rộng tới vùng cấu hình quyền/hook - viết thẳng đường dẫn (SECURITY_BASELINE 12.9)." % tho_tu)
 
