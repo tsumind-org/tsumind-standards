@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Kiem tra AN TOAN tep bi mat: chi in ten khoa + sieu du lieu, KHONG BAO GIO in gia tri.
 
-Dung: python3 ~/.claude/hooks/noleak-inspect.py <tep> [<tep>...]
+Dung: python3 ~/.claude/hooks/noleak-inspect.py <tep|thu-muc> [...]   (thu muc: chi ten muc + quyen + kich thuoc, khong mo tep)
       python3 ~/.claude/hooks/noleak-inspect.py --to-env <BIEN> <tep>          (doi tep token tho -> KEY=VALUE)
       python3 ~/.claude/hooks/noleak-inspect.py --ma-hoa-pem <BIEN_PASS> <tep.pem> (PEM ban ro -> PKCS#8 ma hoa tai cho)
 Ma thoat: 0 = tat ca tep dung dinh dang; 3 = co tep RAW_TOKEN/MIXED_RAW (HARD STOP, bao chu du an).
+         Thu muc KHONG kiem dinh dang tep ben trong (khong mo tep) - chay tung tep de kiem RAW_TOKEN.
 """
 import sys; sys.dont_write_bytecode = True  # khong sinh __pycache__
 import os
+import stat as _st
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -131,6 +133,39 @@ def ma_hoa_pem(var, path):
     return 0
 
 
+def ten_in_duoc(n):
+    """Tên mục có ký tự điều khiển (xuống dòng, ESC...) ⇒ thay `?`, để không giả được dòng kết quả hay mã ANSI."""
+    return "".join("?" if ord(c) < 0x20 or ord(c) == 0x7F else c for c in n)
+
+
+def liet_ke_thu_muc(d):
+    """Thư mục bí mật (XD-0027): chỉ tên mục + loại + kích thước + quyền, KHÔNG mở tệp, không đệ quy.
+    Luật `deny Read(~/.config/tsumind/**)` giữ nguyên; đây là đường được phép thay `ls`."""
+    st = os.stat(d)
+    canh = " (CANH BAO: thu muc bi mat nen chmod 700)" if st.st_mode & 0o077 else ""
+    print(f"   la thu muc, quyen {oct(st.st_mode & 0o777)}{canh}")
+    try:
+        ten = sorted(os.listdir(d))
+    except OSError as e:
+        print(f"   khong liet ke duoc: {type(e).__name__}")
+        return
+    if not ten:
+        print("   (rong)")
+    khong_stat = 0
+    for n in ten:
+        try:
+            s = os.lstat(os.path.join(d, n))
+        except OSError:
+            khong_stat += 1
+            continue
+        loai = "lien-ket" if _st.S_ISLNK(s.st_mode) else "thu-muc" if _st.S_ISDIR(s.st_mode) else "tep"
+        mo = " (CANH BAO: nhom/nguoi khac doc duoc)" if loai != "lien-ket" and s.st_mode & 0o077 else ""
+        co = f", {s.st_size} byte" if loai == "tep" else ""
+        print(f"   - {ten_in_duoc(safe_name(n))} [{loai}{co}, quyen {oct(s.st_mode & 0o777)}]{mo}")
+    if khong_stat:
+        print(f"   ({khong_stat} muc khong doc duoc sieu du lieu - thu muc thieu quyen x?)")
+
+
 def main(argv):
     if not argv:
         print(__doc__.strip())
@@ -147,7 +182,7 @@ def main(argv):
             print("   khong ton tai")
             continue
         if "size" not in r:
-            print("   la thu muc")
+            liet_ke_thu_muc(os.path.expanduser(p))
             continue
         perm = r["mode"] + (" (CANH BAO: nhom/nguoi khac doc duoc - nen chmod 600)" if r["group_or_world_readable"] else "")
         print(f"   kich thuoc {r['size']} byte, quyen {perm}, dinh dang: {r.get('format', '?')}")

@@ -1,7 +1,7 @@
 # PHIẾU XD-0027 - Mở rộng mẫu quyền theo uỷ quyền của chủ dự án (08/12/2026)
 
 - **Mã phiếu**: XD-0027
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (09/12/2026, 13.69.0)
 - **Gửi từ**: phiên `tsudev` (repo `tsumind-org/tsumind`, Phase NEON-HM)
 - **Gửi tới**: phiên bộ quy ước (`tsumind-org/tsumind-standards`)
 - **Loại**: XD - xung đột giữa yêu cầu của chủ dự án và ADR-0014 / `SECURITY_BASELINE.md` mục 12.9
@@ -30,7 +30,14 @@ phiên `tsudev` KHÔNG tự sửa. Đường đúng: mở rộng `templates/clau
 
 ## 4. Kết quả
 
-_(phiên bộ quy ước điền)_
+- (1) KHÔNG nới luật `deny Read(~/.config/tsumind/**)` (lớp phòng thủ cho công cụ Read). Thay vào đó `noleak-inspect.py <thư mục>`
+  liệt kê tên mục + loại + kích thước + quyền, không mở tệp, ẩn tên khả nghi (`SECURITY_BASELINE.md` 12.1 điểm 3, test 12/12 trong CI).
+  Cài lên máy: 👤 `ap-mau-quyen.py --ghi`.
+- (2) Không tái hiện 09/12 với hook hiện hành (bản máy = bản repo): `duyet-pr.py --da-ra "...khoá token Neon chỉ đọc..."` qua cả
+  `noleak-guard`, `quyen-guard`, `ghi-github-guard`. Nhiều khả năng đã hết sau các sửa đổi bộ phân tích lệnh (LO-0026, 13.67.1). Gặp lại ⇒ phiếu
+  `LO` kèm nguyên văn thông báo chặn.
+- (3) Mẫu đã cho phép build/test/push nhánh/mở PR/duyệt-gộp qua `duyet-pr.py`; không thêm luật allow mới (`tsu-kv chay *` dạng tiền tố sẽ cho
+  mọi lệnh con - để bộ phân loại tự động xét từng lệnh). 4 rào chắn ADR-0024 giữ nguyên.
 
 ## 5. Bài học rút ra
 

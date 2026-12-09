@@ -3,6 +3,15 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **09/12/2026 - `13.69.0` XD-0027 + KN-0044 ĐÓNG (nhánh `feat/xd-0027-liet-ke-thu-muc-bi-mat`) + XD-0036 ĐÓNG (tsumind-infra #25)**: chủ dự án ủy
+> quyền trực tiếp ⇒ áp 4 bản ghi Resend `sumy.tsumind.com` (2 TXT qua `apply-zone.sh`, MX + CNAME qua API, bó `cloudflare-tsumind-dns`), DoH khớp;
+> phiên wedding-sumy làm tiếp xác minh Resend. `docs/API_ACCESS.md` mới; `noleak-inspect.py <thư mục>` thay `ls` thư mục bí mật. KN-0046 (tsutmylink) ĐÓNG cùng bản: `APP_INTEGRITY.md` 2.1.2 chặn chuyển hướng khi nâng bản kê; phiếu `LO-0027` ở tsudisk (chưa commit).
+> 👤 [OWNER]: `ap-mau-quyen.py --ghi`; sửa ghi chú hạn bó `cloudflare-tsumind-dns` (`han=2026-02-01` sai) + chuyển sang `tsumind-dieu-phoi`.
+> **HD-0062**: XD-0038 ĐÓNG (tsuswico #116 - `tsudev-swico` không cron/domain/route, `workers.dev` tắt, giữ tới TM11), XD-0039 ĐÓNG (tsumind-infra
+> #26 - giữ `tsudev-mta-sts` tới TM11). Còn Worker `tsudev` (chờ 👤 nguồn secret OAuth), Render (chờ 👤 dashboard).
+> **PR #362 CHƯA GỘP**: CI xanh, chờ `--ra-doc-lap` của subagent opus (lần 1 hỏng do hết hạn mức 5 giờ, mở lại 19:10 09/12) ⇒ phiên kế: rà opus
+> độc lập `git diff main...feat/xd-0027-liet-ke-thu-muc-bi-mat` rồi `duyet-pr.py --gop` + thẻ `v13.69.0` + Release.
+
 > **09/12/2026 - `13.68.1` HD-0064 ĐÓNG (gộp vào HD-0062, nhánh `docs/hd-0064-adr-0029-bo-sung`)**: ADR-0029 mục 5.1-5.3 thêm `tsudev-mta-sts`
 > (XD-0039), `tsudev-swico` (XD-0038), Pages `tsudev` giữ tên; tên tiếng Việt bỏ dấu không đổi đợt này. `13.68.0` KN-0043 ĐÃ PHÁT HÀNH (#360).
 > **HÀNG ĐỢI (phiên kế, `/clear` rồi "tiếp")**: (1) `KN-0044` (chủ dự án giao 09/12, từ tsutmylink): hướng dẫn cấp quyền API GitHub App/OAuth,

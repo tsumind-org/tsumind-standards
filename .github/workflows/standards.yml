@@ -106,6 +106,7 @@ jobs:
       - name: Hook Zero Secret Exposure chặn đúng (SECURITY_BASELINE 12.1)
         run: |
           python3 scripts/agent-hooks/test-noleak-guard.py
+          python3 scripts/agent-hooks/test-noleak-inspect.py
           python3 scripts/agent-hooks/test-so-han.py
           python3 scripts/agent-hooks/test-lich-do.py
           python3 scripts/agent-hooks/test-phase-context.py
