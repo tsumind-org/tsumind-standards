@@ -16,6 +16,16 @@ CHẶN:
      `gh repo edit --visibility`; `gh repo create|fork` vào `tsudev-org`/`tsudev-tsudev` hoặc tên repo bất khả xâm phạm.
   D. Gợi ý (KN-0028, không đổi quyền): lệnh CHẠY `duyet-pr.py`/`duyet-moi-truong.py` mà bị ghép (`cd ... &&`, `| tail`, `; echo`,
      heredoc) ⇒ từ chối kèm đúng lệnh đứng riêng, vì luật `allow` khớp tiền tố cả lệnh - ghép thì rơi sang bộ phân loại và bị chặn.
+  E. (XD-0042) Công cụ GHI cấu hình quyền (`ap-mau-quyen.py`, `cap-quyen-agent-may.py`) kèm `--ghi` ⇒ chặn ở mọi dạng (bản cài,
+     bản repo, `curl ... | python3 - --ghi`): chủ dự án tự chạy bằng `!`. Đường dẫn bảo vệ gán vào biến (`f=~/.claude/settings.json`)
+     hoặc nằm trong danh sách `for` ⇒ MỌI lệnh còn lại trong cùng dòng lệnh phải chỉ đọc.
+
+Độ chính xác (XD-0042, giảm chặn nhầm, không nới lớp nào ở trên): tách đoạn tôn trọng dấu nháy (`grep "a\\|b"` không bị cắt ở `|`);
+thân heredoc là DỮ LIỆU khi bên nhận không thực thi nó (`git commit -F -`, `gh pr create --body-file -`, `akb`, `tsu-phieu`, `cat >`/`tee`
+vào tệp không bảo vệ) - bên nhận là trình thông dịch (`python3 -`, `| bash`...) thì vẫn chặn; `sed` chỉ in (`-n 1,30p`, `/a/,/b/p`,
+`s///` không cờ `w`/`e`), `find` không `-delete/-exec/-fprint`, `git status|diff|log|show|check-ignore|ls-files|...`, `echo`, `printf`
+là chỉ đọc; `git commit -m "<văn bản nhắc đường dẫn>"`, `akb new ... "<văn bản>"` không bị coi là chạm tệp (chỉ đối số có khoảng trắng,
+và chỉ nhóm lệnh con không thực thi); chạy công cụ đã cài nhận cả `python3 -I`, `bash <hook>.sh`, `timeout N <hook>`.
 
 Không đọc, không in bí mật. Thoát 0 luôn; quyết định qua JSON `permissionDecision`.
 """
@@ -26,8 +36,23 @@ import shlex
 import sys
 
 HOME = os.path.expanduser("~")
+HOOKS = os.path.join(HOME, ".claude", "hooks")
 CHI_DOC = {"cat", "head", "tail", "less", "more", "grep", "egrep", "rg", "jq", "ls", "stat", "diff", "wc", "file",
-           "sha256sum", "md5sum", "cmp", "test", "[", "realpath", "readlink"}
+           "sha256sum", "md5sum", "cmp", "test", "[", "realpath", "readlink",
+           # XD-0042: không ghi tệp nào khi không có chuyển hướng (`sort -o` xét riêng)
+           "echo", "printf", "sort", "cut", "tr", "nl", "basename", "dirname", "du", "tree", "sha1sum", "sha512sum", "b2sum", "true", ":"}
+FIND_GHI = {"-delete", "-exec", "-execdir", "-ok", "-okdir", "-fprint", "-fprint0", "-fprintf", "-fls"}
+GIT_DOC = {"status", "diff", "log", "show", "check-ignore", "ls-files", "blame", "grep", "rev-parse", "cat-file", "shortlog"}
+# sed chỉ in: mọi lệnh con (tách `;`) khớp trọn một mẫu - không `w`/`W`/`e`/`r`, `s///` chỉ cờ g/p/I/số.
+SED_DOC = (r"(\d+|\$)(,(\d+|\$|\+\d+))?[pd]", r"/[^/]*/(,(/[^/]*/|\d+|\$))?[pd]", r"(\d+|\$)?q", r"=",
+           r"s(.)(?:(?!\1).)*\1(?:(?!\1).)*\1[gpI0-9]*")
+SED_CO = re.compile(r"-[nErsuz]+|--(quiet|silent|regexp-extended|posix|debug|null-data|separate|unbuffered)")
+GAN_BIEN = {"export", "declare", "local", "readonly", "typeset"}
+TU_KHOA_DONG = {"done", "fi", "esac", "}", ")", "then", "do", "else"}
+# Bên nhận đối số văn bản/thân heredoc mà KHÔNG thực thi nó (lệnh con cụ thể - `git -c alias.x='!sh'` hay `gh <alias>` không lọt).
+VAN_BAN = {"git": {"commit", "tag", "notes", "log", "grep", "show"}, "gh": {"pr", "issue", "release", "api", "run", "workflow", "search"},
+           "akb": None, "tsu-phieu": None}
+CONG_CU_GHI_QUYEN = ("ap-mau-quyen", "cap-quyen-agent-may")
 TEN_CU = {"tsudev-files", "tsudev-contact", "tsudev-swico", "swico", "tsudev-cwico", "tsudev-trafficmonitor", "tsudev",
           "tsudev-standards", "tsudev-ui-flutter"}
 ORG_CU = {"tsudev-org", "tsudev-tsudev"}
