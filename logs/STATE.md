@@ -3,12 +3,14 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
-> **09/12/2026 - `13.71.0` KN-0050 (nhánh `feat/kn-0050-nang-ban-ke-ci`, CHƯA gộp)**: APP_INTEGRITY v2.7.0 mục 2.1.3 CI tự nâng `latest`
-> (Environment `versions` + `TSU_VERSIONS_TOKEN`), script dùng chung `scripts/nang-ban-ke.py` (Python - sync cũ chỉ chép `.sh`/`.py`),
-> `scripts/dat-versions-env.sh`, mẫu `templates/versions-raise/`, cổng 5e `version_raise` (LƯU Ý tới 31/12, TRƯỢT từ 01/01/2027).
-> **Bước tiếp**: PR + rà opus (làn C) + gộp + thẻ + Release; phiếu con `HD` tới 12 repo đợt HD-0066..0077 (`tsu-phieu moi HD ...`); phiên điều phối
-> chạy `dat-versions-env.sh` khi có nguồn token (HD-0065). **XD-0042** (lotus-share, nới mẫu quyền agent): chỉ làm sau khi 👤 xác nhận TRỰC TIẾP
-> (không nhận ủy quyền qua phiên khác).
+> **09/12/2026 - `13.71.0` KN-0050 ĐÃ PHÁT HÀNH (#366 gộp + thẻ + Release, làn C, rà opus ĐẠT - 2 Trung bình + 6 Thấp đã sửa)**: APP_INTEGRITY
+> v2.7.0 mục 2.1.3 CI tự nâng `latest` (Environment `versions` + `TSU_VERSIONS_TOKEN`, cần ruleset thẻ `v*`), `scripts/nang-ban-ke.py` (Python - sync
+> cũ chỉ chép `.sh`/`.py`), `scripts/dat-versions-env.sh` (+`--kiem`), mẫu `templates/versions-raise/`, cổng 5e `version_raise` (LƯU Ý tới 31/12, TRƯỢT
+> từ 01/01/2027). Phiếu con HD-0078..HD-0089 đã gửi 12 repo (đợt HD-0066..0077); đã nhắn tsufiles, lotus-share, tsutmylink.
+> **HÀNG ĐỢI (phiên kế, `/clear` rồi "tiếp XD-0042")**: (1) **XD-0042** (lotus-share, nới mẫu quyền `ap-mau-quyen` cho agent tự chủ) - chủ dự án ĐÃ
+> XÁC NHẬN TRỰC TIẾP 09/12 trong phiên này: đọc phiếu, đề xuất quyền cụ thể, giữ 4 rào chắn; chủ dự án tự chạy `ap-mau-quyen.py --ghi`. (2) **XD-0043**
+> (tsuscan: ngoại lệ thứ tự nền tảng Android trước Windows, báo chủ dự án đã duyệt - xác minh rồi ghi ADR-0009 mục 4). (3) Đặt Environment `versions`
+> bằng `dat-versions-env.sh` khi repo gửi `XD` + có nguồn token (HD-0065). 👤 [OWNER] `ap-mau-quyen.py --ghi`; phiếu XK3 còn MỞ.
 
 > **09/12/2026 - `13.70.0` KN-0049 ĐÃ PHÁT HÀNH (#364 gộp + thẻ + Release, làn C, rà opus 2 vòng: vòng 1 KHÔNG ĐẠT 2 Cao/6 TB đã sửa, vòng 2 ĐẠT)**:
 > cổng chặn phát hành `check-install-update.sh` (Inno/NSIS/WiX/Tauri + `app-integrity.json`, 48 ca), 5e LƯU Ý tới 22/12 rồi TRƯỢT từ 23/12/2026.
