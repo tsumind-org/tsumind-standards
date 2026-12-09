@@ -13,7 +13,7 @@ import shlex
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from noleaklib import STOP_MSG, find_secrets, inspect_file, is_secret_path  # noqa: E402
+from noleaklib import HOME, STOP_MSG, find_secrets, inspect_file, is_secret_path  # noqa: E402
 
 INSPECT = "python3 ~/.claude/hooks/noleak-inspect.py <tep>"
 READERS = {
@@ -72,13 +72,23 @@ def python_script(w):
             continue
         flags = a[1:]
         for j, ch in enumerate(flags):
-            if ch in "cm":
-                return ""  # -c <ma> / -m <module>: khong co tep script
+            if ch in "cmi":
+                return ""  # -c <ma> / -m <module>: khong co tep script; -i chay tiep ma tu stdin sau script (ra opus #358)
             if ch in "XW":
                 i += 0 if flags[j + 1:] else 1  # -Xutf8 dinh lien; -X utf8 => bo qua gia tri ke tiep
                 break
         i += 1
     return ""
+
+
+def metadata_tool(script):
+    """Chi mien tru cong cu sieu du lieu o thu muc hook da biet (ra opus #358): tep tu tao ten `so-han.py` o noi khac KHONG duoc mien.
+    Duong dan chua `$BIEN` chua mo rong (tru $HOME) => khong biet tep that => khong mien."""
+    p = script.replace("${HOME}", "$HOME").replace("$HOME", HOME)
+    if "$" in p or not re.search(r"(^|/)(noleak-inspect|so-han)\.py$", p):
+        return False
+    d = os.path.dirname(os.path.expanduser(p))
+    return d.endswith(("/.claude/hooks", "/scripts/agent-hooks"))
 
 
 HEREDOC = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1[^\n]*\n(.*?)\n\s*\2\s*(?=\n|$)", re.S)
@@ -182,7 +192,7 @@ def check_bash(cmd):
             continue  # nap bien vao moi truong khong in gia tri
         if head in READERS or head.startswith("python") or head in ("node", "ruby", "perl", "php", "deno", "bun"):
             script = python_script(w) if head.startswith("python") else ""
-            if head.startswith("python") and re.search(r"(^|/)(noleak-inspect|so-han)\.py$", script):
+            if head.startswith("python") and metadata_tool(script) and not re.search(r"\bPYTHON(INSPECT|STARTUP)=", seg):
                 continue
             extra = ""
             if os.path.isfile(full) and inspect_file(full).get("format") in ("RAW_TOKEN", "MIXED_RAW"):
