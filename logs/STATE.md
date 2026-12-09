@@ -3,6 +3,10 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **10/12/2026 - XD-0044 (tsutmylink)**: `TSU_VERSIONS_TOKEN` đã đặt, `VERSIONS_RAISE_TOKEN` đã xoá; 👤 [OWNER] tạo ruleset thẻ `v*` bằng dòng
+> trong phiếu XD-0044 (tệp `~/.local/share/tsumind/ruleset-sao-luu/tsutmylink-the-v-moi.json`), rồi `dat-versions-env.sh --kiem`. Phiếu MỞ đã nhận
+> (chưa xử lý): LO-0028, XD-0043, XD-0045.
+
 > **10/12/2026 - `13.72.1` LO-0030 (tsutmylink)**: `nang-ban-ke.py` không còn lộ token có ký tự xuống dòng qua lỗi `http.client`; `fullmatch` số
 > bản; số bản gõ tay thiếu Release ⇒ lỗi. 👤 [OWNER] `! /usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi` (cài hook/mẫu quyền 13.72.0).
 
