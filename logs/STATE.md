@@ -3,10 +3,14 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
-> **09/12/2026 - `13.70.0` KN-0049 (nhánh `kn-0049-cong-cai-dat-cap-nhat`)**: cổng chặn phát hành `check-install-update.sh` (cài theo người dùng
-> vào `TsuMIND`, Start Menu `TsuMIND`, cập nhật một chạm), 5e LƯU Ý tới 22/12 rồi TRƯỢT từ 23/12/2026; APP_INTEGRITY v2.6.0, INSTALL_LOCATIONS v1.2.0.
-> Quét toàn hệ: 12 repo trượt (bảng ở phiếu KN-0049 mục 7). **Bước tiếp**: rà opus độc lập ⇒ `duyet-pr.py --gop` ⇒ thẻ + Release `v13.70.0` ⇒
-> `tsu-phieu moi HD` cho 12 repo (nội dung sinh bằng mẫu phiếu con trong KN-0049) + nhắn phiên đang mở. KN-0050 (phiên khác đang soạn) chưa đụng.
+> **09/12/2026 - `13.70.0` KN-0049 ĐÃ PHÁT HÀNH (#364 gộp + thẻ + Release, làn C, rà opus 2 vòng: vòng 1 KHÔNG ĐẠT 2 Cao/6 TB đã sửa, vòng 2 ĐẠT)**:
+> cổng chặn phát hành `check-install-update.sh` (Inno/NSIS/WiX/Tauri + `app-integrity.json`, 48 ca), 5e LƯU Ý tới 22/12 rồi TRƯỢT từ 23/12/2026.
+> Phiếu con HD-0066..HD-0077 đã gửi (tsudisk, tsuswico, lotus-share, tsucontact, qulythuchi, tsutramon, tsuguard, tsucwico, tsufiles, sound-db,
+> tsutmylink, TsuGameLabs luyen-go-phim); đã nhắn lotus-share, tsufiles, tsutmylink. 5 phát hiện Thấp để sau (macro NSIS gộp toàn repo, `Directory
+> TsuMIND` chưa buộc dưới `LocalAppDataFolder`, `#include` ngoài repo im lặng, `tauri build --config`, grep lời gọi rộng).
+> **HÀNG ĐỢI (phiên kế, `/clear` rồi "tiếp KN-0050")**: KN-0050 (tsufiles, chủ dự án ủy quyền 09/12): bắt buộc CI phát hành tự nâng `versions.json`
+> (Environment `versions` + `TSU_VERSIONS_TOKEN`, mẫu workflow tsudisk, cổng 5e, script thiết lập) - phiếu `logs/handover/20261209_KN-0050_*.md`
+> (phiên tsufiles soạn, chưa commit). 👤 [OWNER] `ap-mau-quyen.py --ghi`; phiếu XK3 còn MỞ.
 
 > **09/12/2026 - `13.69.0` XD-0027 + KN-0044 ĐÓNG (nhánh `feat/xd-0027-liet-ke-thu-muc-bi-mat`) + XD-0036 ĐÓNG (tsumind-infra #25)**: chủ dự án ủy
 > quyền trực tiếp ⇒ áp 4 bản ghi Resend `sumy.tsumind.com` (2 TXT qua `apply-zone.sh`, MX + CNAME qua API, bó `cloudflare-tsumind-dns`), DoH khớp;

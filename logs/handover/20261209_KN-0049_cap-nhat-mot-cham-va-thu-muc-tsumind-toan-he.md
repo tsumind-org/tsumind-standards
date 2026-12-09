@@ -3,7 +3,7 @@
 - **Mã phiếu**: KN-0049
 - **Từ**: `tsumind-org/lotus-share` (phiên Lotus Share, Phase TM7b) - **Đến**: `tsumind-org/tsumind-standards` (phiên điều phối)
 - **Thời điểm**: 19:40 09/12/2026
-- **Trạng thái**: HOÀN THÀNH (phiếu con gửi sau khi phát hành 13.70.0)
+- **Trạng thái**: HOÀN THÀNH (13.70.0 đã phát hành; phiếu con HD-0066..HD-0077 đã gửi)
 - **Ưu tiên / hạn**: cao - trước đợt phát hành kế tiếp của các repo có app cài trên máy
 - **AKB**: `LES-20261209-1912-9adf` (lotus-share)
 
