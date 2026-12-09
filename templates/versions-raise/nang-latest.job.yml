@@ -36,4 +36,7 @@
             "- Lượt chạy: $RUN" \
             "- 401/503: thiếu/sai \`TSU_VERSIONS_TOKEN\` ở Environment \`versions\` - phiên điều phối chạy \`<bộ quy ước>/scripts/dat-versions-env.sh\`." \
             "- \`download_unverified\`: kiểm trang Release; workflow \`Kenh phat hanh\` tự thử lại mỗi 6 giờ." > body.md
-          gh issue create -R "$GITHUB_REPOSITORY" --title "Chưa nâng latest kênh github cho v$VERSION" --body-file body.md
+          title="Chưa nâng latest kênh github cho v$VERSION"
+          so="$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number,title --jq ".[] | select(.title == \"$title\") | .number" | head -1)"
+          if [[ -n "$so" ]]; then gh issue comment "$so" -R "$GITHUB_REPOSITORY" --body-file body.md
+          else gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body-file body.md; fi

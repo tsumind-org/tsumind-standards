@@ -96,6 +96,8 @@ expect "workflow thiếu environment: versions (chú thích không tính)" luu-y
 printf 'on: push\njobs:\n  n:\n    environment: versions\n    steps:\n      - run: curl -X POST https://tsumind.com/api/versions/raise/x/github -d "{\\"url\\":\\"https://github.com/o/x/releases/latest\\"}"\n      - run: gh api repos/o/x/releases/latest\n' > .github/workflows/nang-sai.yml
 expect "url releases/latest bị bắt, lời gọi API GitHub không" luu-y "nang-sai.yml:6 dùng releases/latest"
 out_rl="$(section5e)"; if grep -q 'nang-sai.yml:7' <<< "$out_rl"; then echo "  SAI   gh api repos/.../releases/latest bị bắt nhầm"; FAILED=1; else echo "  ĐÚNG gh api repos/.../releases/latest không bị bắt"; fi
+printf 'on: push\njobs:\n  n:\n    environment:\n      name: versions # Environment riêng\n    steps:\n      - run: python3 -I .standards/scripts/nang-ban-ke.py --channel github --version 26.12.0101\n      - run: echo "Tải bản mới nhất https://github.com/o/x/releases/latest/download/x.exe" >> notes.md\n' > .github/workflows/nang-sai.yml
+expect "environment dạng name: có chú thích + link releases/latest trong ghi chú không bị bắt" dat "Environment versions"
 rm .github/workflows/nang-sai.yml
 printf '%s,"version_raise":{"environment":"versions","workflow":".github/workflows/kenh-phat-hanh.yml"}}\n' "$BASE_WS" > app-integrity.json
 expect "channels winget+scoop thiếu khai" luu-y "version_raise.winget"

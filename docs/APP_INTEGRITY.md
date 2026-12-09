@@ -148,7 +148,9 @@ Thao tác lặp mỗi bản phát hành mà không có bước tự động thì
 
 1. **Environment GitHub riêng tên `versions`** chỉ chứa secret **`TSU_VERSIONS_TOKEN`** (giá trị = `VERSIONS_RAISE_TOKEN` của máy chủ
    tsumind); chính sách triển khai = nhánh `main` + thẻ `v*`, không người duyệt (chạy tự động). `MUST NOT` đặt token này vào `release`/
-   `production` (cô lập với khoá ký updater mục 2.7.1 và token deploy: lộ một bí mật không kéo theo cái khác).
+   `production` (cô lập với khoá ký updater mục 2.7.1 và token deploy: lộ một bí mật không kéo theo cái khác). Chính sách thẻ `v*` chỉ cô lập
+   được khi repo có **ruleset thẻ đang bật** chặn tạo/sửa/xoá `v*` trừ tài khoản máy (không có ⇒ người ghi repo đẩy thẻ trỏ commit nhánh phụ
+   có workflow bị sửa là đọc được token); `dat-versions-env.sh --kiem` TRƯỢT khi thiếu ruleset, thừa chính sách hay thừa secret.
 2. **Script dùng chung** `.standards/scripts/nang-ban-ke.py` (đồng bộ từ bộ quy ước, không chép riêng): đọc `app-integrity.json`, thoả
    mục 2.1.2 (không theo chuyển hướng, bỏ qua khi bản kê đã đủ, 409 đúng nghĩa), chốt chặn theo kênh: `github` = Release đã xuất bản (không
    nháp/pre-release), `url` `releases/tag/v<V>`; `scoop` CHỈ khi `tsumind-org/scoop-bucket` có đúng bản và `url` tệp

@@ -569,7 +569,7 @@ elif not os.path.isfile(wf):
 else:
     s = open(wf, encoding="utf-8", errors="replace").read()
     s = "\n".join(l for l in s.splitlines() if not l.lstrip().startswith("#"))
-    if not re.search(r"(?m)^\s*environment:\s*['\"]?versions['\"]?\s*$|^\s*name:\s*['\"]?versions['\"]?\s*$", s):
+    if not re.search(r"(?m)^\s*environment:\s*['\"]?versions['\"]?\s*(#.*)?$|^\s*environment:\s*(#.*)?\n\s+name:\s*['\"]?versions['\"]?\s*(#.*)?$", s):
         loi.append(f"{wf} chưa có job khai environment: versions")
     if "nang-ban-ke.py" not in s and "/api/versions/raise/" not in s:
         loi.append(f"{wf} chưa gọi .standards/scripts/nang-ban-ke.py (hoặc /api/versions/raise/)")
@@ -580,13 +580,15 @@ if "scoop" in ch:
     sc = vr.get("scoop")
     if not isinstance(sc, dict) or not isinstance(sc.get("manifest"), str) or "{version}" not in str(sc.get("asset", "")):
         loi.append('"channels" có scoop mà thiếu "version_raise.scoop" {"manifest", "asset" chứa {version}}')
-# url gửi lên máy chủ phải chứa số bản: cấm releases/latest trong tệp gọi API nâng (trừ lời gọi API GitHub tìm Release mới nhất).
+# url gửi lên máy chủ phải chứa số bản: cấm releases/latest trong tệp gọi API nâng TRỰC TIẾP, chỉ trên dòng có url (tệp chỉ gọi
+# nang-ban-ke.py đã được script chặn; link "tải bản mới nhất" trong ghi chú phát hành không bị bắt).
 for f in sorted(set(glob.glob(".github/workflows/*.y*ml") + glob.glob("packaging/**/*.*", recursive=True) + glob.glob("tools/**/*.*", recursive=True))):
     try: t = open(f, encoding="utf-8", errors="replace").read()
     except OSError: continue
-    if "versions/raise" not in t and "nang-ban-ke" not in t: continue
+    if "versions/raise" not in t: continue
     for i, l in enumerate(t.splitlines(), 1):
-        if "releases/latest" in l and "api.github.com" not in l and "repos/" not in l and not l.lstrip().startswith(("#", "//")):
+        if ("releases/latest" in l and re.search(r"url", l, re.I) and "api.github.com" not in l and "repos/" not in l
+                and not l.lstrip().startswith(("#", "//"))):
             loi.append(f"{f}:{i} dùng releases/latest - máy chủ đòi url releases/tag/v<V> (APP_INTEGRITY.md 2.1)")
 if loi: sys.exit("; ".join(loi))
 print(f"version_raise: Environment versions, {wf}")

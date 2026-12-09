@@ -89,9 +89,10 @@ def assert_allowed_url(url):
     """URL gửi máy chủ chỉ là https://github.com/... và chứa số bản (không releases/latest)."""
     try:
         u = urllib.parse.urlsplit(url)
+        port = u.port
     except ValueError:
         raise Loi("url không hợp lệ")
-    if u.scheme != "https" or u.hostname != "github.com" or u.username or u.password or u.port:
+    if u.scheme != "https" or u.hostname != "github.com" or u.username or u.password or port:
         raise Loi(f"url ngoài github.com: {u.scheme}://{u.netloc}")
     if re.search(r"/releases/latest(/|$)", u.path):
         raise Loi("url `releases/latest` bị máy chủ từ chối - dùng releases/tag/v<V>")

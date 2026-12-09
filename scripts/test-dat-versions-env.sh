@@ -26,11 +26,12 @@ if [[ "$1" == api ]]; then
     exit 0
   fi
   if [[ "$args" == *"deployment-branch-policies"* ]]; then [[ -f "$S/env" ]] || exit 1; cat "$S/pol" 2>/dev/null; exit 0; fi
+  if [[ "$args" == *"/rulesets"* ]]; then [[ -f "$S/norules" ]] || echo "the-v"; exit 0; fi
   if [[ "$args" == *"/environments/versions"* ]]; then [[ -f "$S/env" ]] && { echo versions; exit 0; }; exit 1; fi
   exit 1
 fi
 if [[ "$1 $2" == "secret set" ]]; then v="$(cat)"; echo "${#v}" > "$S/secret_len"; echo TSU_VERSIONS_TOKEN > "$S/secret"; exit 0; fi
-if [[ "$1 $2" == "secret list" ]]; then cat "$S/secret" 2>/dev/null; exit 0; fi
+if [[ "$1 $2" == "secret list" ]]; then cat "$S/secret" "$S/secret_khac" 2>/dev/null; exit 0; fi
 exit 1
 GH
 chmod +x "$TMP/bin/gh"
@@ -68,5 +69,16 @@ if [[ $rc == 1 && ! -f "$s/secret" ]] && grep -q "TRƯỢT tsumind-org/c: lỗi 
 # 6. repo sai khuôn ⇒ mã 2
 out="$(TSU_VERSIONS_TOKEN="$TOK" GH_TOKEN=x run "$TMP/s5" 'a/b;rm')" && rc=0 || rc=$?
 if [[ $rc == 2 ]]; then ok "repo sai khuôn bị từ chối"; else sai "repo sai khuôn" "$out"; fi
+
+# 7. --kiem: secret thừa, chính sách thừa, thiếu ruleset thẻ ⇒ TRƯỢT từng điều
+s="$TMP/s2"; echo DEPLOY_TOKEN > "$s/secret_khac"; echo 'branch:*' >> "$s/pol"; touch "$s/norules"
+out="$(GH_TOKEN=x run "$s" --kiem tsumind-org/a)" && rc=0 || rc=$?
+if [[ $rc == 1 ]] && grep -q "secret khác (DEPLOY_TOKEN)" <<< "$out" && grep -q 'thừa (branch:\*)' <<< "$out" && grep -q "ruleset thẻ" <<< "$out"; then
+  ok "--kiem bắt secret thừa, chính sách thừa, thiếu ruleset thẻ"; else sai "--kiem thừa" "$out"; fi
+
+# 8. Environment đã có ⇒ không PUT lại (giữ người duyệt chủ dự án đã thêm)
+s="$TMP/s8"; mkdir -p "$s"; touch "$s/env"
+out="$(TSU_VERSIONS_TOKEN="$TOK" GH_TOKEN=x run "$s" tsumind-org/d)" && rc=0 || rc=$?
+if [[ $rc == 0 ]] && ! grep -q -- "-X PUT" "$s/log"; then ok "Environment đã có ⇒ không PUT ghi đè"; else sai "không PUT lại" "$out"; fi
 
 exit $FAILED

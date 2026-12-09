@@ -19,10 +19,10 @@ MINOR (phiếu KN-0050 từ tsufiles - chủ dự án ủy quyền 09/12/2026: m
 - Script dùng chung **`scripts/nang-ban-ke.py`** (đồng bộ xuống `.standards/scripts/`, thêm vào `sync-scripts.list`): đọc `app-integrity.json` `version_raise`, không
   theo chuyển hướng, bỏ qua khi bản kê đã đủ, `--channel tu-dong`, `--version tu-release`, `--dry-run`; kiểm thử `test-nang-ban-ke.py` (11 ca); viết bằng Python thư viện chuẩn vì `sync-standards.sh` cũ ở repo con chỉ đồng bộ `.sh`/`.py`.
 - **`scripts/dat-versions-env.sh`**: tạo Environment `versions` + chính sách `main`/`v*`, đặt secret qua stdin, kiểm bằng tên, `--kiem` chỉ
-  đọc; kiểm thử `test-dat-versions-env.sh` (6 ca, `gh` giả).
+  đọc; `--kiem` TRƯỢT khi thừa chính sách/secret hoặc thiếu ruleset thẻ `v*`, không PUT đè Environment đã có; kiểm thử `test-dat-versions-env.sh` (8 ca, `gh` giả).
 - Mẫu **`templates/versions-raise/`** (`kenh-phat-hanh.yml`, `nang-latest.job.yml`, README).
 - `check-standards.sh` 5e kiểm `version_raise` (workflow có thật, `environment: versions`, gọi script/API, cấm `releases/latest` trong tệp
-  gọi API nâng): LƯU Ý tới hết 31/12/2026, **từ 01/01/2027 TRƯỢT**. `test-check-app-integrity.sh` thêm 10 ca.
+  gọi API nâng): LƯU Ý tới hết 31/12/2026, **từ 01/01/2027 TRƯỢT**. `test-check-app-integrity.sh` thêm 11 ca. Rà độc lập opus ĐẠT (2 Trung bình + 6 Thấp đã sửa).
 
 ## 13.70.0 - 09/12/2026
 

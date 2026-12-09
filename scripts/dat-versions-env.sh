@@ -11,7 +11,7 @@
 # Biến nhận token (theo thứ tự): TSU_VERSIONS_TOKEN, VERSIONS_RAISE_TOKEN (tên ở máy chủ tsumind). Máy chủ đòi >= 32 ký tự.
 # GH_TOKEN trống ⇒ lấy của tài khoản admin org `tsumind-tsudev` (không đổi tài khoản active, không in).
 # Làm gì: (1) PUT environments/versions với chính sách triển khai tuỳ chọn; (2) thêm chính sách nhánh `main` + thẻ `v*` còn thiếu;
-# (3) đặt secret qua stdin (không nằm trong argv); (4) kiểm lại CHỈ bằng tên. Mã thoát khác 0 = có repo chưa đạt.
+# (3) đặt secret qua stdin (không nằm trong argv); (4) kiểm lại CHỈ bằng tên: đúng 2 chính sách, chỉ một secret, có ruleset thẻ. Mã thoát khác 0 = có repo chưa đạt.
 set -euo pipefail
 
 ENV_NAME=versions
@@ -53,17 +53,27 @@ kiem_repo() {
   pol="$(gh api "repos/$r/environments/$ENV_NAME/deployment-branch-policies" --jq '.branch_policies[] | "\(.type // "branch"):\(.name)"' 2>/dev/null || true)"
   grep -qx 'branch:main' <<< "$pol" || { echo "  TRƯỢT $r: thiếu chính sách nhánh main"; ok=1; }
   grep -qx 'tag:v\*' <<< "$pol" || { echo "  TRƯỢT $r: thiếu chính sách thẻ v*"; ok=1; }
+  thua="$(grep -vx -e 'branch:main' -e 'tag:v\*' <<< "$pol" | grep -v '^$' | paste -sd ' ' - || true)"
+  [[ -z "$thua" ]] || { echo "  TRƯỢT $r: chính sách triển khai thừa ($thua) - chỉ được branch:main + tag:v*"; ok=1; }
   names="$(gh secret list --env "$ENV_NAME" -R "$r" --json name --jq '.[].name' 2>/dev/null || true)"
   grep -qx "$SECRET" <<< "$names" || { echo "  TRƯỢT $r: Environment $ENV_NAME chưa có secret $SECRET"; ok=1; }
-  [[ $ok == 0 ]] && echo "  ĐẠT  $r: Environment $ENV_NAME (main + v*), secret $SECRET có mặt"
+  khac="$(grep -vx "$SECRET" <<< "$names" | grep -v '^$' | paste -sd ' ' - || true)"
+  [[ -z "$khac" ]] || { echo "  TRƯỢT $r: Environment $ENV_NAME có secret khác ($khac) - chỉ được giữ $SECRET"; ok=1; }
+  # Chính sách thẻ v* chỉ cô lập được khi thẻ v* có ruleset (chặn người ghi repo đẩy thẻ trỏ commit nhánh phụ có workflow bị sửa).
+  rs="$(gh api "repos/$r/rulesets" --jq '.[] | select(.target == "tag" and .enforcement == "active") | .name' 2>/dev/null || true)"
+  [[ -n "$rs" ]] || { echo "  TRƯỢT $r: chưa có ruleset thẻ đang bật bảo vệ v* (APP_INTEGRITY.md 2.1.3 điểm 1)"; ok=1; }
+  [[ $ok == 0 ]] && echo "  ĐẠT  $r: Environment $ENV_NAME (main + v*), chỉ secret $SECRET, ruleset thẻ có"
   return $ok
 }
 
 dat_repo() {
   local r="$1" pol
-  printf '%s' '{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}' \
-    | gh api -X PUT "repos/$r/environments/$ENV_NAME" --input - >/dev/null || return 1
-  # Gọi trong `if !` nên errexit tắt ở đây: mọi bước tự `|| return 1`.
+  # Gọi trong `if !` nên errexit tắt ở đây: mọi bước tự `|| return 1`. Chỉ tạo khi chưa có: PUT lên Environment đã có có thể
+  # ghi đè người duyệt/hẹn giờ chủ dự án đã thêm.
+  if ! gh api "repos/$r/environments/$ENV_NAME" --jq .name >/dev/null 2>&1; then
+    printf '%s' '{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}' \
+      | gh api -X PUT "repos/$r/environments/$ENV_NAME" --input - >/dev/null || return 1
+  fi
   pol="$(gh api "repos/$r/environments/$ENV_NAME/deployment-branch-policies" --jq '.branch_policies[] | "\(.type // "branch"):\(.name)"')" || return 1
   if ! grep -qx 'branch:main' <<< "$pol"; then
     gh api -X POST "repos/$r/environments/$ENV_NAME/deployment-branch-policies" -f name=main -f type=branch >/dev/null || return 1
