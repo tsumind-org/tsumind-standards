@@ -16,16 +16,13 @@ CHẶN:
      `gh repo edit --visibility`; `gh repo create|fork` vào `tsudev-org`/`tsudev-tsudev` hoặc tên repo bất khả xâm phạm.
   D. Gợi ý (KN-0028, không đổi quyền): lệnh CHẠY `duyet-pr.py`/`duyet-moi-truong.py` mà bị ghép (`cd ... &&`, `| tail`, `; echo`,
      heredoc) ⇒ từ chối kèm đúng lệnh đứng riêng, vì luật `allow` khớp tiền tố cả lệnh - ghép thì rơi sang bộ phân loại và bị chặn.
-  E. (XD-0042) Công cụ GHI cấu hình quyền (`ap-mau-quyen.py`, `cap-quyen-agent-may.py` kèm `--ghi`, `kiem-quyen-claude.py` kèm `--sua`) ⇒ chặn ở mọi dạng (bản cài,
-     bản repo, `curl ... | python3 - --ghi`): chủ dự án tự chạy bằng `!`. Đường dẫn bảo vệ gán vào biến (`f=~/.claude/settings.json`)
-     hoặc nằm trong danh sách `for` ⇒ MỌI lệnh còn lại trong cùng dòng lệnh phải chỉ đọc.
+  E. (XD-0042) `ap-mau-quyen.py`/`cap-quyen-agent-may.py --ghi`, `kiem-quyen-claude.py --sua` ở mọi dạng; đường dẫn bảo vệ đi qua biến,
+     `xargs`/`read`, ống vào trình thông dịch, `bash -c`/`eval`.
 
-Độ chính xác (XD-0042, giảm chặn nhầm, không nới lớp nào ở trên): tách đoạn tôn trọng dấu nháy (`grep "a\\|b"` không bị cắt ở `|`);
-thân heredoc là DỮ LIỆU khi bên nhận không thực thi nó (`git commit -F -`, `gh pr create --body-file -`, `akb`, `tsu-phieu`, `cat >`/`tee`
-vào tệp không bảo vệ) - bên nhận là trình thông dịch (`python3 -`, `| bash`...) thì vẫn chặn; `sed` chỉ in (`-n 1,30p`, `/a/,/b/p`,
-`s///` không cờ `w`/`e`), `find` không `-delete/-exec/-fprint`, `git status|diff|log|show|check-ignore|ls-files|...`, `echo`, `printf`
-là chỉ đọc; `git commit -m "<văn bản nhắc đường dẫn>"`, `akb new ... "<văn bản>"` không bị coi là chạm tệp (chỉ đối số có khoảng trắng,
-và chỉ nhóm lệnh con không thực thi); chạy công cụ đã cài nhận cả `python3 -I`, `bash <hook>.sh`, `timeout N <hook>`.
+Bớt chặn nhầm (XD-0042): A chỉ được bỏ qua khi CẢ lệnh nằm trong ngữ pháp nhỏ `ngu_phap_nho` (một dòng, từ không có mở rộng shell, mọi
+đoạn là lệnh chỉ đọc với cờ trong danh sách cho phép, văn bản của `git commit`/`akb`/`tsu-phieu`, công cụ đã cài; hoặc đúng một heredoc
+nhãn có nháy cho `cat > <tệp khác>`/`git commit -F -`). Ngoài ngữ pháp đó ⇒ nguyên luật A cũ. Muốn mở thêm thì thêm vào ngữ pháp kèm ca
+thử, KHÔNG nới luật A. B, C, D không đổi.
 
 Không đọc, không in bí mật. Thoát 0 luôn; quyết định qua JSON `permissionDecision`.
 """
@@ -36,23 +33,8 @@ import shlex
 import sys
 
 HOME = os.path.expanduser("~")
-HOOKS = os.path.join(HOME, ".claude", "hooks")
 CHI_DOC = {"cat", "head", "tail", "less", "more", "grep", "egrep", "rg", "jq", "ls", "stat", "diff", "wc", "file",
-           "sha256sum", "md5sum", "cmp", "test", "[", "realpath", "readlink",
-           # XD-0042: không ghi tệp nào khi không có chuyển hướng (`sort -o` xét riêng)
-           "echo", "printf", "sort", "cut", "tr", "nl", "basename", "dirname", "du", "tree", "sha1sum", "sha512sum", "b2sum"}
-FIND_GHI = {"-delete", "-exec", "-execdir", "-ok", "-okdir", "-fprint", "-fprint0", "-fprintf", "-fls"}
-GIT_DOC = {"status", "diff", "log", "show", "check-ignore", "ls-files", "blame", "grep", "rev-parse", "cat-file", "shortlog"}
-# sed chỉ in: mọi lệnh con (tách `;`) khớp trọn một mẫu - không `w`/`W`/`e`/`r`, `s///` chỉ cờ g/p/I/số.
-SED_DOC = (r"(\d+|\$)(,(\d+|\$|\+\d+))?[pd]", r"/[^/]*/(,(/[^/]*/|\d+|\$))?[pd]", r"(\d+|\$)?q", r"=",
-           r"s(.)(?:(?!\1).)*\1(?:(?!\1).)*\1[gpI0-9]*")
-SED_CO = re.compile(r"-[nErsuz]+|--(quiet|silent|regexp-extended|posix|debug|null-data|separate|unbuffered)")
-GAN_BIEN = {"export", "declare", "local", "readonly", "typeset"}
-TU_KHOA_DONG = {"done", "fi", "esac", "}", ")", "then", "do", "else"}
-# Bên nhận đối số văn bản/thân heredoc mà KHÔNG thực thi nó (lệnh con cụ thể - `git -c alias.x='!sh'` hay `gh <alias>` không lọt).
-VAN_BAN = {"git": {"commit", "tag", "notes"}, "gh": {"pr", "issue", "release", "api"},
-           "akb": None, "tsu-phieu": None}
-CONG_CU_GHI_QUYEN = ("ap-mau-quyen", "cap-quyen-agent-may", "kiem-quyen-claude")
+           "sha256sum", "md5sum", "cmp", "test", "[", "realpath", "readlink"}
 TEN_CU = {"tsudev-files", "tsudev-contact", "tsudev-swico", "swico", "tsudev-cwico", "tsudev-trafficmonitor", "tsudev",
           "tsudev-standards", "tsudev-ui-flutter"}
 ORG_CU = {"tsudev-org", "tsudev-tsudev"}
@@ -85,166 +67,8 @@ def duong_bao_ve(p):
     return os.path.basename(os.path.dirname(p)) == ".claude" and re.fullmatch(r"settings(\.local)?\.json", ten) is not None
 
 
-def bo_nhay(s):
-    return s.replace("\\", "").replace('"', "").replace("'", "")
-
-
-def nhac(s):
-    s = bo_nhay(s)
-    return any(c in s for c in CHUOI_BAO_VE)
-
-
-def quet(lenh):
-    """Sinh (vị trí, ký tự, ngoài_nháy); ký tự sau `\\` và trong nháy có ngoài_nháy=False. `$(`/backtick trong nháy kép VẪN thực thi."""
-    q, i, n = None, 0, len(lenh)
-    while i < n:
-        ch = lenh[i]
-        if ch == "\\" and q != "'" and i + 1 < n:
-            yield i, ch, False
-            yield i + 1, lenh[i + 1], False
-            i += 2
-            continue
-        if q:
-            yield i, ch, False
-            if ch == q:
-                q = None
-        elif ch in "'\"":
-            q = ch
-            yield i, ch, False
-        else:
-            yield i, ch, True
-        i += 1
-
-
 def tach_doan(lenh):
-    """Tách theo toán tử shell NGOÀI dấu nháy (`grep "a\\|b"` là một đoạn); `2>&1`, `&>`, `>|` không phải dấu tách."""
-    doans, dau = [], 0
-    for i, ch, ngoai in quet(lenh):
-        if not ngoai or ch not in ";|&\n":
-            continue
-        if ch == "&" and (lenh[i - 1:i] in ("<", ">") or lenh[i + 1:i + 2] == ">"):
-            continue
-        if ch == "|" and lenh[i - 1:i] == ">":
-            continue
-        doans.append(lenh[dau:i])
-        dau = i + 1
-    doans.append(lenh[dau:])
-    return [d.strip() for d in doans if d.strip()]
-
-
-def tach_heredoc(lenh):
-    """Trả (lệnh bỏ thân heredoc, [(dòng mở, thân, có_mở_rộng)]). Chỉ nhận `<<` ngoài nháy; không chắc chắn ⇒ None (coi cả khối là lệnh)."""
-    than, con_lai, ra = [], lenh, ""
-    while True:
-        mo, het_dong = [], None
-        for i, ch, ngoai in quet(con_lai):
-            if not ngoai:
-                continue
-            if ch == "#" and (i == 0 or con_lai[i - 1] in " \t\n;|&("):
-                return None  # chú thích có thể chứa `<<` giả hoặc nháy lẻ
-            if ch == "<" and con_lai.startswith("<<", i) and con_lai[i - 1:i] != "<" and not con_lai.startswith("<<<", i):
-                m = re.compile(r"<<(-?)[ \t]*(?:'(\w+)'|\"(\w+)\"|(\w+))(?=[\s;|&<>)]|$)").match(con_lai, i)
-                if not m or "((" in con_lai[:i]:
-                    return None  # dấu kết thúc lạ, hoặc có thể là phép dịch bit `$((1<<X))`
-                mo.append((m.group(1) == "-", m.group(2) or m.group(3) or m.group(4), m.group(4) is not None))
-            elif ch == "\n" and mo:
-                het_dong = i
-                break
-        if not mo or het_dong is None:
-            return ra + con_lai, than
-        dong_mo = con_lai[:het_dong]
-        dong = con_lai[het_dong + 1:].split("\n")
-        for bo_tab, nhan, mo_rong in mo:
-            k = next((k for k, d in enumerate(dong) if (d.lstrip("\t") if bo_tab else d) == nhan), None)
-            if k is None:
-                return None
-            than.append((dong_mo, "\n".join(dong[:k]), mo_rong))
-            dong = dong[k + 1:]
-        ra += dong_mo + "\n"
-        con_lai = "\n".join(dong)
-
-
-def thay_lenh(s):
-    """Có thay lệnh/tiến trình (`$(...)`, backtick, `<(...)`) ngoài nháy đơn - phần bên trong chạy thật."""
-    s = re.sub(r"\$\(gh auth token(?: --user [\w-]+)?\)", "", s)
-    # Nháy đơn chỉ là nháy khi không nằm trong nháy kép.
-    ra, q, i = [], None, 0
-    while i < len(s):
-        ch = s[i]
-        if ch == "\\" and q != "'":
-            i += 2
-            continue
-        if q is None and ch in "'\"":
-            q = ch
-        elif ch == q:
-            q = None
-        elif q != "'":
-            ra.append(ch)
-        i += 1
-    return re.search(r"\$\(|`|[<>]\(|\$\{\w+:?=", "".join(ra)) is not None
-
-
-def sed_chi_doc(args):
-    kich_ban, co_e, k = [], False, 0
-    while k < len(args):
-        a = args[k]
-        if a in ("-e", "--expression"):
-            if k + 1 >= len(args):
-                return False
-            if not co_e:
-                kich_ban = []  # đối số trần trước -e là tệp
-            kich_ban.append(args[k + 1])
-            co_e = True
-            k += 2
-            continue
-        if a.startswith("-") and a != "-":
-            if not SED_CO.fullmatch(a):
-                return False
-        elif not co_e and not kich_ban:
-            kich_ban.append(a)
-        k += 1
-    return bool(kich_ban) and all(any(re.fullmatch(m, s) for m in SED_DOC) or
-                                  all(any(re.fullmatch(m, p.strip()) for m in SED_DOC[:-1]) for p in s.split(";"))
-                                  for s in kich_ban)
-
-
-def chi_doc(ws, doan):
-    ten = os.path.basename(ws[0])
-    if ghi_chuyen_huong(doan) or thay_lenh(doan):
-        return False
-    if ten == "sort":
-        return not any(re.match(r"-[a-zA-Z]*o|--o|--compress", w) for w in ws[1:])
-    if ten == "printf":
-        return "-v" not in ws  # `printf -v f <đường dẫn>` là gán biến
-    if ten == "tree":
-        return not any(re.match(r"-[a-zA-Z]*[oR]|--output", w) for w in ws[1:])
-    if ten == "rg":
-        return not any(w.startswith("--pre") for w in ws[1:])
-    if ten == "sed":
-        return sed_chi_doc(ws[1:])
-    if ten == "find":
-        return not any(w in FIND_GHI for w in ws[1:])
-    if ten == "git":
-        return len(ws) > 1 and ws[1] in GIT_DOC and not any(w.startswith(("--o", "-O", "--ext")) for w in ws[2:])
-    return ten in CHI_DOC
-
-
-def nhan_van_ban(ws):
-    ten = os.path.basename(ws[0])
-    return ten in VAN_BAN and (VAN_BAN[ten] is None or (len(ws) > 1 and ws[1] in VAN_BAN[ten]))
-
-
-def chay_cong_cu_da_cai(ws, cwd, cham):
-    """`[python3 [-I]|bash] ~/.claude/hooks/<tệp>`, không đối số nào khác trỏ vào vùng bảo vệ."""
-    tep = ws[0]
-    if re.fullmatch(r"python3?(\.\d+)?|bash|sh", os.path.basename(ws[0])):
-        j = 1
-        while j < len(ws) and re.fullmatch(r"-[IBEsSu]+", ws[j]) and not (ws[j] == "-s" and "python" not in ws[0]):
-            j += 1
-        if j >= len(ws):
-            return False
-        tep = ws[j]
-    return chuan_hoa(tep, cwd).startswith(HOOKS + os.sep) and cham == [tep]
+    return [d.strip() for d in re.split(r'\|\||&&|[;|\n]', lenh) if d.strip()]
 
 
 def tu(doan):
@@ -263,12 +87,6 @@ def bo_gan_bien(ws):
         i += 1
     while i < len(ws) and ws[i] in ("sudo", "env", "command", "exec", "nohup", "time"):
         i += 1
-    if i < len(ws) and os.path.basename(ws[i]) == "timeout":
-        j = i + 1
-        while j < len(ws) and ws[j].startswith("-"):
-            j += 2 if ws[j] in ("-k", "-s", "--kill-after", "--signal") else 1
-        if j + 1 < len(ws) and re.fullmatch(r'\d+(\.\d+)?[smhd]?', ws[j]):
-            return bo_gan_bien(ws[j + 1:])
     return ws[i:]
 
 
@@ -277,6 +95,186 @@ def ghi_chuyen_huong(doan):
         if m.group(2) not in ("/dev/null", "&1", "&2"):
             return True
     return False
+
+
+def bo_nhay(s):
+    return s.replace("\\", "").replace('"', "").replace("'", "")
+
+
+# --- XD-0042: ngữ pháp nhỏ kiểm được trọn vẹn. Ngoài ngữ pháp này ⇒ nguyên luật A cũ (chặt hơn), không vá từng ca. ---
+DOC_THUAN = {"cat", "head", "tail", "grep", "egrep", "wc", "ls", "stat", "diff", "cmp", "sha256sum", "md5sum", "realpath", "readlink",
+             "jq", "cut", "tr", "nl", "basename", "dirname", "echo"}
+# Một từ: chữ trần an toàn, '...' hoặc "..." không `$`, backtick, `\` thoát nháy. Không `$'`, `#`, `{}`, `()`, `\` trần, xuống dòng.
+TU_RE = re.compile(r"""(?:[\w@%+=:,./~^*?-]|\$\?|'[^'\n]*'|"(?:[^"$`\\\n]|\\[^"$`\\\n])*")+""")
+BO_QUA_RE = re.compile(r"(?:2>&1|[12]?>\s?/dev/null)(?=[\s;|&]|$)")
+TOAN_TU_RE = re.compile(r"&&|\|\||;|\|(?!&)")
+SED_IN = re.compile(r"(?:(?:\d+|\$)(?:,(?:\d+|\$))?|/[^/\\\[\];{}]*/(?:,(?:/[^/\\\[\];{}]*/|\d+|\$))?)p")
+FIND_CO_GIA_TRI = {"-name", "-iname", "-type", "-maxdepth", "-mindepth", "-newer", "-mtime", "-mmin", "-size"}
+DAI_TOI_DA = 20000  # hook có hạn 10 giây: lệnh dài hơn mà nhắc vùng bảo vệ ⇒ chặn ngay, không phân tích
+HOOKS = os.path.join(HOME, ".claude", "hooks")
+
+
+def phan_tich(dong):
+    """Trả danh sách đoạn [(từ thô, từ bỏ nháy), ...] hoặc None nếu có bất kỳ thứ gì ngoài ngữ pháp."""
+    doans, hien, i = [], [], 0
+    while i < len(dong):
+        if dong[i] in " \t":
+            i += 1
+            continue
+        moi_tu = i == 0 or dong[i - 1] in " \t;|&"
+        m = BO_QUA_RE.match(dong, i) if moi_tu and hien else None
+        if m:
+            i = m.end()
+            continue
+        m = TOAN_TU_RE.match(dong, i)
+        if m:
+            if not hien:
+                return None
+            doans.append(hien)
+            hien = []
+            i = m.end()
+            continue
+        m = TU_RE.match(dong, i) if moi_tu else None
+        if not m:
+            return None
+        tho = m.group(0)
+        hien.append((tho, re.sub(r"'([^']*)'|\"([^\"]*)\"", lambda k: k.group(1) if k.group(1) is not None else k.group(2), tho)))
+        i = m.end()
+    if hien:
+        doans.append(hien)
+    return doans or None
+
+
+def van_ban_ok(tus):
+    """Đối số văn bản được nhắc đường dẫn bảo vệ chỉ khi là một câu (có khoảng trắng) và không phải tuỳ chọn."""
+    return all(" " in w and not w.startswith("-") for _, w in tus if any(c in bo_nhay(w) for c in CHUOI_BAO_VE))
+
+
+def doan_ok(doan, cwd):
+    tho0, ten = doan[0]
+    ds = [w for _, w in doan[1:]]
+    if tho0 != ten:
+        return False  # tên lệnh phải là chữ trần
+    if ten == "timeout" and len(doan) > 2 and re.fullmatch(r"\d+[smh]?", ds[0]):
+        return doan[2][1] != "timeout" and doan_ok(doan[2:], cwd)
+    if ten in DOC_THUAN:
+        return True
+    if ten == "sed":
+        k = 1 if ds and ds[0] in ("-n", "-E", "-nE") else 0
+        return len(ds) > k and all(SED_IN.fullmatch(p) for p in ds[k].split(";")) and all(re.match(r"[\w~/.]", w) for w in ds[k + 1:])
+    if ten == "find":
+        k = 0
+        while k < len(ds) and re.match(r"[\w~/.]", ds[k]):
+            k += 1
+        while k < len(ds):
+            if ds[k] == "-print":
+                k += 1
+            elif ds[k] in FIND_CO_GIA_TRI and k + 1 < len(ds) and "'" not in ds[k + 1] and not re.search(r"^[*?]", doan[k + 2][0]):
+                k += 2  # giá trị bắt đầu bằng glob phải nằm trong nháy (không để shell mở rộng thành tuỳ chọn)
+            else:
+                return False
+        return True
+    if ten in ("sort", "uniq"):
+        return all(re.fullmatch(r"-[nrufhVcd]+|-k\d+(,\d+)?n?r?", w) for w in ds)
+    if ten == "git":
+        if ds[:1] in (["check-ignore"], ["status"], ["ls-files"]):
+            return True
+        if ds[:1] == ["add"]:
+            return all(re.match(r"[\w/.]|-A$|-u$", w) for w in ds[1:])
+        if ds[:1] == ["commit"]:
+            k = 1
+            while k < len(ds):
+                if ds[k] in ("-m", "-am", "-qm") and k + 1 < len(ds):
+                    k += 2
+                elif ds[k] in ("-q", "-a") or (ds[k] == "-F" and ds[k + 1:k + 2] == ["-"]):
+                    k += 2 if ds[k] == "-F" else 1
+                else:
+                    return False
+            return van_ban_ok(doan[1:])
+        return False
+    if ten in ("akb", "tsu-phieu"):
+        return van_ban_ok(doan[1:]) and not any(duong_bao_ve(chuan_hoa(w, cwd)) for w in ds)
+    # Chạy công cụ đã cài ở ~/.claude/hooks
+    k = 0
+    if ten in ("python3", "/usr/bin/python3"):
+        k = 2 if ds[:1] == ["-I"] else 1
+    elif ten == "bash":
+        k = 1
+    if k >= len(doan):
+        return False
+    tep, dv = chuan_hoa(doan[k][1], cwd), [w for _, w in doan[k + 1:]]
+    if os.path.dirname(tep) != HOOKS or re.search(r"[*?]", tep) or not tep.endswith(".sh" if ten == "bash" else (".py", ".sh")):
+        return False
+    if os.path.basename(tep) in ("ap-mau-quyen.py", "kiem-quyen-claude.py", "cap-quyen-agent-may.py"):
+        return all(w == "--kiem" for w in dv)
+    return van_ban_ok(doan[k + 1:]) and not any(duong_bao_ve(chuan_hoa(w, cwd)) for w in dv)
+
+
+def ngu_phap_nho(lenh, cwd):
+    """True ⇔ CẢ lệnh nằm trong ngữ pháp: một dòng toàn đoạn `doan_ok`, hoặc một dòng + đúng một heredoc nhãn có nháy ở cuối lệnh."""
+    lenh = lenh.strip("\n ")
+    dong, _, con = lenh.partition("\n")
+    if len(dong) > DAI_TOI_DA:
+        return False
+    dich = None
+    if con:
+        m = re.fullmatch(r"(.*\S)\s*<<\s*'(\w+)'", dong)
+        than = con.split("\n")
+        if not m or m.group(2) not in than or than.index(m.group(2)) != len(than) - 1:
+            return False
+        dong = m.group(1)
+        g = re.fullmatch(r"(.*&&\s*)?cat\s*>>?\s*([\w@%+=:,./~-]+)", dong)
+        if g:
+            dich, dong = g.group(2), (g.group(1) or "") + "cat"
+        elif not re.search(r"\bgit commit (?:-q )?-F -$", dong):
+            return False
+        if re.search(r"[;|]|\|\|", re.sub(r"'[^']*'|\"[^\"]*\"", "", dong)):
+            return False
+    doans = phan_tich(dong)
+    if not doans:
+        return False
+    for d in doans:
+        if d[0] == ("cd", "cd"):
+            if len(d) != 2 or d[1][0] != d[1][1] or not re.match(r"[\w~/.]", d[1][1]) or re.search(r"[*?]", d[1][1]):
+                return False
+            cwd = chuan_hoa(d[1][1], cwd)
+        elif not doan_ok(d, cwd):
+            return False
+    if dich is not None:
+        p = chuan_hoa(dich, cwd)
+        return not duong_bao_ve(p) and not duong_bao_ve(os.path.realpath(p)) and not p.startswith("/etc/claude-code")
+    return True
+
+
+def chan_them(lenh, cwd):
+    """Luật chặn MỚI cho lệnh ngoài ngữ pháp nhỏ (chỉ siết thêm so với luật cũ)."""
+    tho = bo_nhay(lenh)
+    if len(lenh) > DAI_TOI_DA and any(c in tho for c in (".claude", "claude-code", "managed-settings", "ap-mau", "cap-quyen", "kiem-quyen")):
+        ket_qua("deny", "lệnh quá dài (%d ký tự) và nhắc vùng cấu hình quyền - không phân tích kịp. Ghi nội dung bằng Write/Edit." % len(lenh))
+    if re.search(r"(ap-mau|cap-quyen|kiem-quyen)", tho) and (
+            re.search(r"(^|\s)--(g|gh|ghi|s|su|sua)(?![\w-])", tho)
+            or re.search(r"(?<!test-)(ap-mau|cap-quyen|kiem-quyen)[\w*?.-]*\s[^;|&\n]*\$(?!\?)", tho)):
+        ket_qua("deny", "`--ghi`/`--sua` của công cụ áp quyền sửa cấu hình quyền của máy - agent KHÔNG chạy. Đưa chủ dự án đúng một dòng: "
+                        "! /usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi (SECURITY_BASELINE 12.9).")
+    nhac = any(c in tho for c in CHUOI_BAO_VE)
+    long = re.search(r"\b(ba|da|z)?sh\s+-\w*c|\beval\b", tho) and re.search(r"\.claude\b", tho) and re.search(r"settings(\.local)?\.json|hooks", tho)
+    # `cd ~/.claude && echo x >settings.json`: đích chuyển hướng dính liền, luật A cũ không tách được.
+    ghi_dinh = re.search(r">[|&]?\s*settings(\.local)?\.json", tho) and (re.search(r"\.claude\b", tho) or os.path.basename(cwd) == ".claude")
+    if not nhac and not long and not ghi_dinh:
+        return
+    # Thay lệnh nhắc đường dẫn bảo vệ: bên trong phải là lệnh chỉ đọc cũ.
+    thay = any(any(c in bo_nhay(t) for c in CHUOI_BAO_VE) and not all(
+        ws and os.path.basename(ws[0]) in CHI_DOC and not ghi_chuyen_huong(d) for d, ws in ((d, bo_gan_bien(tu(d))) for d in tach_doan(t)))
+        for m in re.finditer(r"\$\(([^()]*)\)|`([^`]*)`", lenh) for t in [m.group(1) or m.group(2) or ""])
+    gan = any(any(c in m.group(0) for c in CHUOI_BAO_VE) for m in re.finditer(r"(?:^|[\s;|&(])\w+\+?=\S*", tho))
+    # Biến mang đường dẫn bảo vệ: mọi đoạn phải là gán biến, cd hoặc lệnh chỉ đọc cũ không chuyển hướng.
+    gan = gan and not all(not ws or os.path.basename(ws[0]) == "cd" or (os.path.basename(ws[0]) in CHI_DOC and not ghi_chuyen_huong(d))
+                          for d, ws in ((d, bo_gan_bien(tu(d))) for d in tach_doan(lenh)))
+    ong = re.search(r"\b(xargs|parallel|read|mapfile|readarray)\b|\$_|\$\{_|\|\s*&?\s*[({]?\s*(\S+/)?((ba|da|z)?sh|python3?|perl|node|ruby|source|\.)(\s|$)", tho)
+    ham = re.search(r"(^|[\s;&|])[\w-]+\s*\(\s*\)\s*[{(]|\bfunction\s+\w", tho)  # hàm trùng tên lệnh chỉ đọc
+    if gan or ong or long or thay or ghi_dinh or ham:
+        ket_qua("deny", "đường dẫn cấu hình quyền/hook đi qua biến, ống hoặc lệnh lồng tới bên có thể ghi - không kiểm được. Viết thẳng đường dẫn "
+                        "trong lệnh chỉ đọc đứng riêng, tách phần còn lại sang lệnh khác (SECURITY_BASELINE 12.9).")
 
 
 def kiem_dung_rieng(lenh):
@@ -335,111 +333,26 @@ def kiem_dung_rieng(lenh):
                     + chinh)
 
 
-def tach_tho(lenh):
-    return [d.strip() for d in re.split(r'\|\||&&|[;|\n]', lenh) if d.strip()]
-
-
-def la_du_lieu(doan):
-    """Đoạn không thực thi dữ liệu nó nhận: chỉ đọc, `cat`/`tee` ghi tệp (đích xét ở A), git/gh/akb/tsu-phieu nhận văn bản."""
-    ws = bo_gan_bien(tu(doan))
-    if thay_lenh(doan):
-        return False
-    return not ws or os.path.basename(ws[0]) in ("cat", "tee", "cd", "mkdir") or ws[:2] == ["git", "add"] \
-        or nhan_van_ban(ws) or chi_doc(ws, doan)
-
-
-def kiem_cau_hinh(lenh, cwd):
-    """A + E: ghi cấu hình quyền/hook."""
-    tach = tach_heredoc(lenh) if "<<" in lenh else (lenh, [])
-    if tach is not None and tach[1]:
-        # Thân là dữ liệu chỉ khi MỌI đoạn của cả lệnh không thực thi dữ liệu (chặn `cat > x.sh <<E ... E; bash x.sh`, `cat <<E | bash`).
-        if all(la_du_lieu(d) for d in tach_doan(tach[0])) and not any(mr and re.search(r"\$\(|`", t) for _, t, mr in tach[1]):
-            lenh = tach[0]
-        else:
-            tach = None
-    if tach is None and nhac(lenh):
-        ds = tach_tho(lenh.split("<<")[0])
-        if not all(os.path.basename((bo_gan_bien(tu(d)) or ["cat"])[0]) in CHI_DOC and not ghi_chuyen_huong(d) for d in ds):
-            ket_qua("deny", "heredoc đưa nội dung nhắc tới cấu hình quyền/hook của Claude Code vào chương trình - không kiểm được là chỉ "
-                            "đọc. Viết tài liệu nhắc đường dẫn này bằng công cụ Write/Edit; sửa quyền là việc của chủ dự án "
-                            "(SECURITY_BASELINE 12.9).")
-    doans = []
-    for d in (tach_doan(lenh) if tach is not None else tach_tho(lenh)):
-        doans.append(d)
-        ws = bo_gan_bien(tu(d))
-        if ws and not chi_doc(ws, d) and (thay_lenh(d) or not nhan_van_ban(ws)):
-            tho = tach_tho(d)  # `bash -c "cd ~/.claude; rm settings.json"`: xét cả lệnh bên trong nháy
-            if len(tho) > 1:
-                doans += tho
-
-    if any(c in lenh for c in CONG_CU_GHI_QUYEN):
-        for d in doans:
-            ws = bo_gan_bien(tu(d))
-            if ws and re.search(r"--(ghi|sua)\b", bo_nhay(d)) and (thay_lenh(d) or not (chi_doc(ws, d) or nhan_van_ban(ws))):
-                ket_qua("deny", "`--ghi`/`--sua` của công cụ áp quyền sửa cấu hình quyền của máy - agent KHÔNG chạy. Đưa chủ dự án đúng một dòng: "
-                                "! /usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi (SECURITY_BASELINE 12.9).")
-
-    nhac_ca_lenh = nhac(lenh)
-    gian_tiep = nhac_ca_lenh and re.search(r"\$_\b|\$\{_\}", lenh) is not None
-    lenh_chay = []
-    cwd_hien = cwd
-    for doan in doans:
-        ws = bo_gan_bien(tu(doan))
-        ten = os.path.basename(ws[0]) if ws else ""
-        if not ws or ten in GAN_BIEN or ten in ("for", "case", "select"):
-            gian_tiep = gian_tiep or nhac(doan)
-            if not thay_lenh(doan) or not nhac(doan):
-                continue
-        if ten in ("read", "mapfile", "readarray"):
-            gian_tiep = gian_tiep or nhac_ca_lenh
-            continue
-        if ten in TU_KHOA_DONG:
-            continue
-        if ten == "cd" and len(ws) > 1:
-            cwd_hien = chuan_hoa(ws[1], cwd_hien)
-            continue
-        lenh_chay.append((ws, doan))
-        if ten in ("bash", "sh", "dash", "zsh", "eval"):  # lệnh lồng: xét như lệnh thật, giữ thư mục hiện hành
-            k = next((k for k, w in enumerate(ws[1:], 1) if re.fullmatch(r"-[a-z]*c[a-z]*", w)), None)
-            long = " ".join(ws[1:]) if ten == "eval" else (ws[k + 1] if k is not None and k + 1 < len(ws) else "")
-            if long and len(long) < len(lenh):
-                kiem_cau_hinh(long, cwd_hien)
-        dich =[m.group(1) for m in re.finditer(r'>[>|&]?\s*([^\s<>;|&]+)', doan)]
-        cham = [w for w in ws[1:] if duong_bao_ve(chuan_hoa(w, cwd_hien))]
-        if ws and duong_bao_ve(chuan_hoa(ws[0], cwd_hien)):
-            cham.append(ws[0])
-        ghi_thang = any(duong_bao_ve(chuan_hoa(w, cwd_hien)) for w in dich)
-        if not ghi_thang:
-            if ten == "xargs" and nhac_ca_lenh:
-                con = [w for w in ws[1:] if w not in ("-r", "-0", "-r0", "-0r")]
-                if con and chi_doc(con, doan):
-                    continue
-            elif not cham and not nhac(doan):
-                continue
-            elif ws and not ghi_chuyen_huong(doan) and not thay_lenh(doan) and chay_cong_cu_da_cai(ws, cwd_hien, cham):
-                continue
-            elif ws and chi_doc(ws, doan):
-                continue
-            elif ws and not cham and nhan_van_ban(ws) and not ghi_chuyen_huong(doan) and not thay_lenh(doan) \
-                    and all(" " in w and (not w.startswith("-") or re.match(r"--(message|body|title|notes)=", w)) for w in ws if nhac(w)):
-                continue
-        ket_qua("deny", "lệnh chạm cấu hình quyền/hook của Claude Code (%s) không phải chỉ đọc. Agent KHÔNG tự sửa quyền: ghi đề xuất "
-                        "vào STATE `[OWNER]`, chủ dự án tự thêm qua `/permissions` theo mẫu templates/claude-permissions.json "
-                        "(SECURITY_BASELINE 12.9)." % (cham[0] if cham else "chuỗi đường dẫn bảo vệ"))
-    if gian_tiep and not all(ws and chi_doc(ws, d) for ws, d in lenh_chay):
-        ket_qua("deny", "đường dẫn cấu hình quyền/hook đi qua biến hoặc vòng lặp tới lệnh không chỉ đọc - không kiểm được. Viết thẳng đường "
-                        "dẫn trong lệnh chỉ đọc, tách riêng phần còn lại (SECURITY_BASELINE 12.9).")
-
-
 def kiem_bash(lenh, cwd):
     kiem_dung_rieng(lenh)
-    kiem_cau_hinh(lenh, cwd)
-    # B + C giữ cách tách THÔ (cả trong nháy và thân heredoc): `bash -c "x; gh repo delete y"` vẫn bị bắt.
-    for doan in tach_tho(lenh):
+    tho = lenh.replace("\\", "").replace('"', "").replace("'", "")
+    nhac_bao_ve = any(c in tho for c in CHUOI_BAO_VE)
+    cwd_hien = cwd
+    nho = ngu_phap_nho(lenh, cwd)
+    if not nho:
+        chan_them(lenh, cwd)
+    if not nho and nhac_bao_ve and "<<" in lenh and not all(os.path.basename((bo_gan_bien(tu(d)) or ["cat"])[0]) in CHI_DOC
+                                                 and not ghi_chuyen_huong(d) for d in tach_doan(lenh.split("<<")[0])):
+        ket_qua("deny", "heredoc đưa nội dung nhắc tới cấu hình quyền/hook của Claude Code vào chương trình - không kiểm được là chỉ đọc. "
+                        "Viết tài liệu nhắc đường dẫn này bằng công cụ Write/Edit; sửa quyền là việc của chủ dự án (SECURITY_BASELINE 12.9).")
+    for doan in tach_doan(lenh):
         ws = bo_gan_bien(tu(doan))
         if not ws:
             continue
         ten = os.path.basename(ws[0])
+        if ten == "cd" and len(ws) > 1:
+            cwd_hien = chuan_hoa(ws[1], cwd_hien)
+            continue
         # B. claude tự nâng quyền
         if ten == "claude":
             if len(ws) > 1 and ws[1] == "config":
@@ -493,7 +406,22 @@ def kiem_bash(lenh, cwd):
                 dich = " ".join(ws[2:])
                 if ghi and re.search(r'rulesets|/protection\b|/collaborators|/teams\b|/teams/', dich):
                     ket_qua("deny", "`gh api` ghi ruleset/bảo vệ nhánh/quyền người dùng - chờ chủ dự án (ADR-0014 2.3 điểm 4).")
-
+        # A. cấu hình quyền
+        if nho:
+            continue
+        cham = [w for w in ws[1:] if duong_bao_ve(chuan_hoa(w, cwd_hien))]
+        if duong_bao_ve(chuan_hoa(ws[0], cwd_hien)):
+            cham.append(ws[0])
+        if not cham and not (nhac_bao_ve and any(c in doan.replace('"', "").replace("'", "") for c in CHUOI_BAO_VE)):
+            continue
+        if ten in ("python3", "python") and len(ws) > 1 and cham == [ws[1]] \
+                and chuan_hoa(ws[1], cwd_hien).startswith(os.path.join(HOME, ".claude", "hooks") + os.sep):
+            continue  # chạy công cụ đã cài
+        if ten in CHI_DOC and not ghi_chuyen_huong(doan) and "-i" not in ws:
+            continue
+        ket_qua("deny", "lệnh chạm cấu hình quyền/hook của Claude Code (%s) không phải chỉ đọc. Agent KHÔNG tự sửa quyền: ghi đề xuất "
+                        "vào STATE `[OWNER]`, chủ dự án tự thêm qua `/permissions` theo mẫu templates/claude-permissions.json "
+                        "(SECURITY_BASELINE 12.9)." % (cham[0] if cham else "chuỗi đường dẫn bảo vệ"))
 
 
 def main():
@@ -509,7 +437,10 @@ def main():
         if p and duong_bao_ve(chuan_hoa(p, cwd)):
             ket_qua("deny", "agent KHÔNG tự sửa cấu hình quyền/hook (%s); chủ dự án tự sửa qua `/permissions` (SECURITY_BASELINE 12.9)." % p)
     elif ten == "Bash":
-        kiem_bash(vao.get("command", ""), cwd)
+        try:
+            kiem_bash(vao.get("command", ""), cwd)
+        except Exception as e:  # fail-closed: hook lỗi không được thành cho qua
+            ket_qua("deny", "hook không phân tích được lệnh (%s) - chặn; viết lệnh đơn giản hơn." % type(e).__name__)
     ket_qua("allow")
 
 

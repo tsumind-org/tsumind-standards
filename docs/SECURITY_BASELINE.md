@@ -761,11 +761,13 @@ mạng ngoài danh sách ⇒ dừng, báo chủ dự án (thay đổi làm yếu
    thay quy tắc chữ. Bản gốc hook (`scripts/agent-hooks/**`) và cấu hình quyền trong repo (`.claude/settings*.json`, `.claude/hooks/**`)
    là **tệp nhạy cảm** (`kiem-tai-khoan-may.sh --tep-nhay-cam`): PR chạm chúng đi làn B, rà sâu theo ADR-0014 2.2; cài lại vào máy là
    việc của chủ dự án.
-3a. **`quyen-guard.py` chính xác hơn, không lỏng hơn** (v3.26.0, phiếu XD-0042): lệnh chỉ đọc vùng cấu hình quyền (`sed -n`, `find` không
-   `-delete/-exec`, `grep "a\|b"`, `git check-ignore`...) và văn bản chỉ NHẮC đường dẫn (`git commit -m`/`-F -`, `akb new`, `cat > <tệp khác>
-   <<'EOF'`) không còn bị chặn; trình thông dịch nhận nội dung nhắc đường dẫn đó (`python3 - <<EOF`, `| bash`) vẫn bị chặn - dùng Write/Edit.
-   Bịt hai lỗ: agent tự chạy `ap-mau-quyen.py --ghi` (cùng `cap-quyen-agent-may.py --ghi`, `kiem-quyen-claude.py --sua`), và đường dẫn bảo
-   vệ đi qua biến/vòng lặp tới lệnh ghi. Hook không thấy được nội dung script chạy từ tệp: điểm 1 vẫn là quy tắc chữ bắt buộc.
+3a. **`quyen-guard.py` bớt chặn nhầm bằng ngữ pháp nhỏ** (v3.26.0, phiếu XD-0042): lệnh chỉ đọc vùng cấu hình quyền (`sed -n 1,30p`, `find`
+   với điều kiện trong danh sách, `grep "a\|b"`, `git check-ignore`...) và văn bản chỉ NHẮC đường dẫn (`git commit -m "..."`/`-F - <<'EOF'`,
+   `akb new`, `cat > <tệp khác> <<'EOF'`) qua được khi CẢ lệnh nằm trong ngữ pháp `ngu_phap_nho` (một dòng, không biến, không khối lệnh,
+   heredoc ở cuối và nhãn có nháy). Ngoài ngữ pháp đó áp nguyên luật cũ - tách thành lệnh đơn hoặc dùng Write/Edit. Mở rộng ngữ pháp `MUST`
+   kèm ca thử và rà độc lập; `MUST NOT` nới luật cũ. Chặn thêm: agent chạy `ap-mau-quyen.py`/`cap-quyen-agent-may.py --ghi`,
+   `kiem-quyen-claude.py --sua`; đường dẫn bảo vệ đi qua biến, ống, lệnh lồng. Hook là lưới an toàn, không phủ mọi cách viết shell và không
+   thấy nội dung script chạy từ tệp: điểm 1 vẫn là quy tắc bắt buộc.
 4. **Chế độ quyền**: `defaultMode` không phải `bypassPermissions`; agent không đổi chế độ. Thay đổi quyền máy ghi một dòng STATE của phiên
    điều phối (ai, khi nào, quy tắc nào) để hậu kiểm.
 
