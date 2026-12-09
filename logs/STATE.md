@@ -3,10 +3,11 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
-> **09/12/2026 - `13.67.0` XD-0035 XONG + ĐÓNG (nhánh `feat/xd-0035-danh-tinh-git`)**: AGENT_PROTOCOL v2.34.0 mục 6.3.1 điểm 2a (danh tính
-> commit agent `Tsu MIND` + noreply `tsumind-tsudev`, reset-author chỉ nhánh tính năng), hook `phase-context.py` nhắc `[6.3.1]` (test 18/18);
-> đã đặt `git config` cục bộ 29 repo hệ TsuMIND. XD-0037 (tsuscan) đã đọc + đóng (không làm). **Bước tiếp**: gộp (làn C - hook agent, rà opus)
-> + thẻ + Release, nhắn lotus-share; 👤 [OWNER] `ap-mau-quyen.py --ghi` để cài hook mới. **Hàng đợi còn**: `LO-0026` (Opus), `XD-0031`/`XD-0036` (chờ 👤 DNS).
+> **09/12/2026 - `13.67.0` XD-0035 ĐÃ PHÁT HÀNH (#355 gộp + thẻ + Release, làn C, rà opus ĐẠT - 1 Trung bình + 1 Thấp đã sửa)**: AGENT_PROTOCOL
+> v2.34.0 mục 6.3.1 điểm 2a (danh tính `Tsu MIND` + noreply `tsumind-tsudev`; reset-author chỉ nhánh tính năng VÀ chỉ commit do máy tạo), hook
+> `phase-context.py` nhắc `[6.3.1]` (test 20/20); đã đặt `git config` cục bộ 29 repo hệ TsuMIND. Đã gửi phiếu KN-0042 + nhắn lotus-share (gộp PR #142).
+> XD-0037 (tsuscan) đã đóng (không làm). Bẫy: `gh release create --target` cần SHA đủ 40 ký tự (SHA rút gọn ⇒ HTTP 422 "tag_name is not a valid tag").
+> 👤 [OWNER] `ap-mau-quyen.py --ghi` để cài hook mới. **Hàng đợi còn**: `LO-0026` (noleak-guard, Opus), `XD-0031`/`XD-0036` (chờ 👤 DNS).
 
 > **09/12/2026 - `13.66.0` KN-0040 + KN-0041 ĐÃ PHÁT HÀNH (#353 gộp + thẻ + Release, rà opus ĐẠT - 1 Trung bình + 4 Thấp đã sửa, đã nhắn tsutmylink + tsufiles)**:
 > DISTRIBUTION_TRUST v1.8.0 mục 1.3 điểm 3 đối chiếu vân tay APK bền vững (apksigner 37 đổi định dạng); `gh-ra-quet.sh` miễn XD-0034 chỉ khi ruleset đủ luật
