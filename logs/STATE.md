@@ -3,9 +3,10 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
-> **09/12/2026 - `13.67.1` LO-0026 XONG + ĐÓNG (nhánh `fix/lo-0026-noleak-python-tuy-chon`)**: `noleak-guard.py` nhận nhầm script khi có
-> `-X utf8`/`-W ignore` ⇒ mất miễn trừ `so-han.py`; thêm `python_script` theo cú pháp CPython, `-c`/`-m`/stdin vẫn chặn (test 76/76).
-> **Bước tiếp**: gộp (làn C - hook agent, rà opus) + thẻ + Release, nhắn wedding-sumy; 👤 [OWNER] `ap-mau-quyen.py --ghi`. **Hàng đợi còn**: `XD-0036` (chờ 👤 DNS).
+> **09/12/2026 - `13.67.1` LO-0026 ĐÃ PHÁT HÀNH (#358 gộp + thẻ + Release, làn C, rà opus 5 vòng - 4 vòng giữa chỉ ra lỗ miễn trừ cũ, đã siết
+> hết)**: `noleak-guard.py` phân tích cú pháp CPython (`-X utf8` không còn chặn nhầm `so-han.py`); miễn trừ chỉ đường dẫn tuyệt đối có realpath
+> đúng thư mục hook, không miễn khi `-i`/PYTHONINSPECT, đường dẫn tương đối, lệnh đổi `HOME` (test 91/91). AKB LES-20261209-1455-b30a.
+> XD-0031 ĐÓNG (#357). 👤 [OWNER] chạy `ap-mau-quyen.py --ghi` để cài `noleak-guard.py` + `phase-context.py` mới. **Hàng đợi còn**: `XD-0036` (chờ 👤 DNS).
 
 > **09/12/2026 - `13.67.0` XD-0035 ĐÃ PHÁT HÀNH (#355 gộp + thẻ + Release, làn C, rà opus ĐẠT - 1 Trung bình + 1 Thấp đã sửa)**: AGENT_PROTOCOL
 > v2.34.0 mục 6.3.1 điểm 2a (danh tính `Tsu MIND` + noreply `tsumind-tsudev`; reset-author chỉ nhánh tính năng VÀ chỉ commit do máy tạo), hook
