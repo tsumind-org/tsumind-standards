@@ -8,6 +8,22 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.71.0 - 09/12/2026
+
+MINOR (phiếu KN-0050 từ tsufiles - chủ dự án ủy quyền 09/12/2026: mọi repo có `app-integrity.json` tự nâng bản kê phiên bản bằng CI).
+
+- `APP_INTEGRITY.md` v2.7.0 mục **2.1.3 "Nâng `latest` bằng CI"** (`MUST`): Environment riêng `versions` chỉ giữ `TSU_VERSIONS_TOKEN`
+  (nhánh `main` + thẻ `v*`), job `nang-latest` sau job xuất bản Release + workflow bù `kenh-phat-hanh.yml` (6 giờ), chốt chặn từng kênh
+  (github/scoop/winget; cửa hàng tự xác nhận), kiểm sau phát hành, thiết lập một lần bởi phiên điều phối. Ví dụ `url` mục 2.1/2.1.1/2.6 đổi
+  `releases/latest` → `releases/tag/v<V>` (máy chủ từ chối URL không chứa số bản); 2.1.1 ghi hiện trạng máy chủ chưa phát `platforms`.
+- Script dùng chung **`scripts/nang-ban-ke.py`** (đồng bộ xuống `.standards/scripts/`, thêm vào `sync-scripts.list`): đọc `app-integrity.json` `version_raise`, không
+  theo chuyển hướng, bỏ qua khi bản kê đã đủ, `--channel tu-dong`, `--version tu-release`, `--dry-run`; kiểm thử `test-nang-ban-ke.py` (11 ca); viết bằng Python thư viện chuẩn vì `sync-standards.sh` cũ ở repo con chỉ đồng bộ `.sh`/`.py`.
+- **`scripts/dat-versions-env.sh`**: tạo Environment `versions` + chính sách `main`/`v*`, đặt secret qua stdin, kiểm bằng tên, `--kiem` chỉ
+  đọc; `--kiem` TRƯỢT khi thừa chính sách/secret hoặc thiếu ruleset thẻ `v*`, không PUT đè Environment đã có; kiểm thử `test-dat-versions-env.sh` (8 ca, `gh` giả).
+- Mẫu **`templates/versions-raise/`** (`kenh-phat-hanh.yml`, `nang-latest.job.yml`, README).
+- `check-standards.sh` 5e kiểm `version_raise` (workflow có thật, `environment: versions`, gọi script/API, cấm `releases/latest` trong tệp
+  gọi API nâng): LƯU Ý tới hết 31/12/2026, **từ 01/01/2027 TRƯỢT**. `test-check-app-integrity.sh` thêm 11 ca. Rà độc lập opus ĐẠT (2 Trung bình + 6 Thấp đã sửa).
+
 ## 13.70.0 - 09/12/2026
 
 MINOR (phiếu KN-0049 từ lotus-share - chỉ đạo chủ dự án 09/12/2026: cập nhật một chạm + chỗ cài thống nhất `TsuMIND`).
