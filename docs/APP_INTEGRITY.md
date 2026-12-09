@@ -110,15 +110,15 @@ tsutmylink `packaging/tools/nang_ban_ke.py`).
 
 1. **KHÔNG theo chuyển hướng HTTP** (`MUST`): Python `urllib` - `HTTPRedirectHandler` riêng có `redirect_request` trả `None`; Node `fetch` -
    `redirect: 'error'` (hoặc `'manual'` rồi coi 3xx là lỗi). Trả 3xx ⇒ job ĐỎ. Lý do: thư viện HTTP chép nguyên header xác thực TỰ ĐẶT
-   (`x-...-token`) sang `Location` - chúng chỉ bỏ `Authorization`/`Cookie` khi đổi máy chủ.
+   (`x-...-token`) sang `Location` (Node `fetch` chỉ bỏ `Authorization`/`Cookie` khi đổi máy chủ; Python `urllib` không bỏ cả `Authorization`).
 2. **Hiểu đúng 409**: máy chủ chỉ trả 409 `version_not_newer` khi bản gửi NHỎ HƠN `latest` hiện có. Gửi lại ĐÚNG bản ⇒ 200, ghi thêm một
    dòng `TrustAuditLog` và ký lại bản kê - "chạy lại an toàn" nhưng có tác dụng phụ. Chú thích mã `MUST NOT` ghi "gửi lại cùng bản ⇒ 409".
 3. **Bỏ qua khi đã đủ** (`SHOULD`): đọc `versions.json` công khai trước; `latest` của kênh (và nền tảng, mục 2.1.1) >= bản định nâng ⇒ bỏ
-   qua, in `bỏ qua: bản kê đang ở <x>`. Đọc bản kê lỗi ⇒ vẫn gọi API (máy chủ là trọng tài).
+   qua, in `bỏ qua: bản kê đang ở <x>`. `SHOULD` xác minh chữ ký bản kê (mục 2.1) trước khi tin để bỏ qua; đọc hoặc xác minh lỗi ⇒ vẫn gọi API (máy chủ là trọng tài).
 4. **Thời điểm**: Release do `release.yml` tạo ở dạng NHÁP thì `MUST NOT` nâng trong `release.yml` (trang nháp 404 ⇒ máy chủ đo URL tải trả
    `download_unverified`). Dùng workflow riêng `on: release: types: [published]` + lịch bù (vd. 6 giờ) + `workflow_dispatch`, giữ chốt chặn
    theo kênh ở mục 2.1.
-5. Khoá gọi API là Environment secret của repo (tầng 0, ADR-0003); nạp không in: `gh secret set <TEN> -f <tệp KEY=VALUE> --env <env>`.
+5. Khoá gọi API là Environment secret của repo (tầng 0, ADR-0003); nạp không in: `gh secret set -f <tệp KEY=VALUE> --env <env>` (tên secret lấy từ khoá trong tệp).
 
 ### 2.2. Kiểm bản kê trong app + modal khoá
 

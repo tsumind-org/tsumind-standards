@@ -3,7 +3,7 @@
 
 Trong tam XD-0027: liet ke thu muc bi mat chi in ten muc + loai + kich thuoc + quyen, KHONG in noi dung, an ten kha nghi."""
 import sys; sys.dont_write_bytecode = True  # khong sinh __pycache__
-import os, subprocess, tempfile
+import os, shutil, subprocess, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 I = os.path.join(HERE, "noleak-inspect.py")
@@ -20,6 +20,8 @@ with open(os.path.join(D, TEN_KHA_NGHI), "w") as f: f.write(GIA)
 os.makedirs(os.path.join(D, "khoa-ky"))
 os.symlink(os.path.join(D, "cloudflare-x.env"), os.path.join(D, "lien-ket.env"))
 R = os.path.join(S, "rong"); os.makedirs(R)
+GIA_DONG = "x\n   - dong-gia [tep]\x1b[31m"  # khong bi safe_name an, de kiem nhanh thay ky tu
+with open(os.path.join(D, GIA_DONG), "w") as f: f.write("x")
 
 def chay(*a):
     p = subprocess.run([sys.executable, I, *a], capture_output=True, text=True)
@@ -46,8 +48,16 @@ ma, out = chay(D)
 kiem("thu muc 755: canh bao chmod 700", "nen chmod 700" in out)
 ma, out = chay(R)
 kiem("thu muc rong", "(rong)" in out and ma == 0)
+os.chmod(D, 0o700)
+ma, out = chay(D)
+kiem("ten co ky tu dieu khien khong gia duoc dong", "\n   - dong-gia" not in out and "\x1b" not in out and "x?   - dong-gia [tep]?[31m" in out)
+os.chmod(D, 0o600)
+ma, out = chay(D)
+os.chmod(D, 0o700)
+kiem("thu muc thieu quyen x: bao so muc khong doc duoc", "muc khong doc duoc sieu du lieu" in out)
 ma, out = chay(os.path.join(D, "cloudflare-x.env"))
 kiem("tep: van in ten khoa, khong gia tri", "CLOUDFLARE_API_TOKEN" in out and GIA not in out)
 
-print(f"\n{12 - loi}/12 dat")
+shutil.rmtree(S, ignore_errors=True)
+print(f"\n{14 - loi}/14 dat")
 sys.exit(1 if loi else 0)

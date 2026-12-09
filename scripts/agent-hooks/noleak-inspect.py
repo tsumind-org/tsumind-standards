@@ -5,6 +5,7 @@ Dung: python3 ~/.claude/hooks/noleak-inspect.py <tep|thu-muc> [...]   (thu muc: 
       python3 ~/.claude/hooks/noleak-inspect.py --to-env <BIEN> <tep>          (doi tep token tho -> KEY=VALUE)
       python3 ~/.claude/hooks/noleak-inspect.py --ma-hoa-pem <BIEN_PASS> <tep.pem> (PEM ban ro -> PKCS#8 ma hoa tai cho)
 Ma thoat: 0 = tat ca tep dung dinh dang; 3 = co tep RAW_TOKEN/MIXED_RAW (HARD STOP, bao chu du an).
+         Thu muc KHONG kiem dinh dang tep ben trong (khong mo tep) - chay tung tep de kiem RAW_TOKEN.
 """
 import sys; sys.dont_write_bytecode = True  # khong sinh __pycache__
 import os
@@ -132,6 +133,11 @@ def ma_hoa_pem(var, path):
     return 0
 
 
+def ten_in_duoc(n):
+    """Tên mục có ký tự điều khiển (xuống dòng, ESC...) ⇒ thay `?`, để không giả được dòng kết quả hay mã ANSI."""
+    return "".join("?" if ord(c) < 0x20 or ord(c) == 0x7F else c for c in n)
+
+
 def liet_ke_thu_muc(d):
     """Thư mục bí mật (XD-0027): chỉ tên mục + loại + kích thước + quyền, KHÔNG mở tệp, không đệ quy.
     Luật `deny Read(~/.config/tsumind/**)` giữ nguyên; đây là đường được phép thay `ls`."""
@@ -145,15 +151,19 @@ def liet_ke_thu_muc(d):
         return
     if not ten:
         print("   (rong)")
+    khong_stat = 0
     for n in ten:
         try:
             s = os.lstat(os.path.join(d, n))
         except OSError:
+            khong_stat += 1
             continue
         loai = "lien-ket" if _st.S_ISLNK(s.st_mode) else "thu-muc" if _st.S_ISDIR(s.st_mode) else "tep"
         mo = " (CANH BAO: nhom/nguoi khac doc duoc)" if loai != "lien-ket" and s.st_mode & 0o077 else ""
         co = f", {s.st_size} byte" if loai == "tep" else ""
-        print(f"   - {safe_name(n)} [{loai}{co}, quyen {oct(s.st_mode & 0o777)}]{mo}")
+        print(f"   - {ten_in_duoc(safe_name(n))} [{loai}{co}, quyen {oct(s.st_mode & 0o777)}]{mo}")
+    if khong_stat:
+        print(f"   ({khong_stat} muc khong doc duoc sieu du lieu - thu muc thieu quyen x?)")
 
 
 def main(argv):
