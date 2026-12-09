@@ -87,8 +87,9 @@ def metadata_tool(script):
     p = script.replace("${HOME}", "$HOME").replace("$HOME", HOME)
     if "$" in p or not re.search(r"(^|/)(noleak-inspect|so-han)\.py$", p):
         return False
-    d = os.path.dirname(os.path.expanduser(p))
-    return d.endswith(("/.claude/hooks", "/scripts/agent-hooks"))
+    d = os.path.realpath(os.path.dirname(os.path.expanduser(p)))
+    # Dung thu muc hook cua may, hoac chinh thu muc chua hook dang chay (ban repo khi test) - khong so duoi (ra opus #358 vong 2)
+    return d in (os.path.realpath(os.path.join(HOME, ".claude", "hooks")), os.path.realpath(os.path.dirname(os.path.abspath(__file__))))
 
 
 HEREDOC = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1[^\n]*\n(.*?)\n\s*\2\s*(?=\n|$)", re.S)
@@ -192,7 +193,7 @@ def check_bash(cmd):
             continue  # nap bien vao moi truong khong in gia tri
         if head in READERS or head.startswith("python") or head in ("node", "ruby", "perl", "php", "deno", "bun"):
             script = python_script(w) if head.startswith("python") else ""
-            if head.startswith("python") and metadata_tool(script) and not re.search(r"\bPYTHON(INSPECT|STARTUP)=", seg):
+            if head.startswith("python") and metadata_tool(script) and not re.search(r"\bPYTHON(INSPECT|STARTUP)\b", raw):
                 continue
             extra = ""
             if os.path.isfile(full) and inspect_file(full).get("format") in ("RAW_TOKEN", "MIXED_RAW"):

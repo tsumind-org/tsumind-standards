@@ -33,6 +33,8 @@ cases=[
  ("DENY",B(f"python3 {S}/so-han.py them {S}/proj/.env")),("DENY",B(f"python3 ./so-han.py them {S}/proj/.env")),
  ("DENY",B(f"python3 -i {HERE}/so-han.py them {S}/proj/.env")),("DENY",B(f"PYTHONINSPECT=1 python3 {HERE}/so-han.py them {S}/proj/.env")),
  ("DENY",B(f"python3 $H/so-han.py them {S}/proj/.env")),
+ ("DENY",B(f"python3 {S}/x/.claude/hooks/so-han.py them {S}/proj/.env")),("DENY",B(f"python3 {S}/y/scripts/agent-hooks/so-han.py them {S}/proj/.env")),
+ ("DENY",B(f"export PYTHONINSPECT=1; python3 {HERE}/so-han.py them {S}/proj/.env")),
  ("ok",B("python3 $HOME/.claude/hooks/so-han.py them x-resend RESEND_ADMIN_API_KEY r x a 2026-12-08 2027-03-08")),
  ("ok",B('python3 "${HOME}/.claude/hooks/so-han.py" them $C/x-resend.env RESEND_ADMIN_API_KEY r x a 1 2')),("ok",B("cat > .env <<EOF\nA=1\nEOF")),("ok",B("cat package.json tokens/base.json")),
  ("ok",B("echo $HOME $PWD")),("ok",B("env NODE_ENV=production npm run build")),("ok",B("ls -la ~/.ssh && cat ~/.ssh/id_ed25519.pub")),

@@ -16,9 +16,10 @@ PATCH (phiếu LO-0026 từ wedding-sumy): `noleak-guard.py` chặn nhầm `so-h
   nhận nhầm script là `utf8`/`ignore`, mất miễn trừ công cụ siêu dữ liệu, rồi coi `$C/<tên>.env` hoặc tên biến `*_API_KEY` là tệp bí mật bị đọc.
 - Sửa: hàm `python_script` phân tích dòng lệnh theo cú pháp CPython (`-X`/`-W` mang giá trị rời hoặc dính liền, `--`, cụm cờ `-IB`);
   `-c`/`-m`/`-` (mã trực tiếp, module, stdin) không có tệp script nên KHÔNG được miễn trừ. Không nới luật nào khác.
-- Siết hai lỗ cũ (rà opus #358): miễn trừ chỉ cho `so-han.py`/`noleak-inspect.py` nằm trong thư mục hook đã biết (`.claude/hooks`,
-  `scripts/agent-hooks`; đường dẫn có `$BIẾN` chưa mở rộng ngoài `$HOME` thì không miễn) - tệp tự tạo cùng tên ở nơi khác hết lọt; cờ `-i`
-  hoặc `PYTHONINSPECT=`/`PYTHONSTARTUP=` (chạy thêm mã từ stdin) thì không miễn. Test thêm 15 ca (83/83).
+- Siết hai lỗ cũ (rà opus #358, 2 vòng): miễn trừ chỉ cho `so-han.py`/`noleak-inspect.py` có `realpath` thư mục ĐÚNG BẰNG thư mục hook của
+  máy (`$HOME/.claude/hooks`) hoặc thư mục chứa chính hook đang chạy (bản repo khi test); đường dẫn có `$BIẾN` chưa mở rộng ngoài `$HOME` thì
+  không miễn - tệp tự tạo cùng tên ở nơi khác hết lọt. Cờ `-i` hoặc lệnh có `PYTHONINSPECT`/`PYTHONSTARTUP` ở bất kỳ đâu (kể cả `export`
+  trước đó) thì không miễn. Test thêm 18 ca (86/86).
 
 ---
 
