@@ -1,4 +1,4 @@
-# TOÀN VẸN ỨNG DỤNG - CHỐNG CAN THIỆP, BẮT BUỘC CẬP NHẬT, LÀM RỐI MÃ (v2.4.1)
+# TOÀN VẸN ỨNG DỤNG - CHỐNG CAN THIỆP, BẮT BUỘC CẬP NHẬT, LÀM RỐI MÃ (v2.5.0)
 
 > **Bắt buộc cho mọi website, phần mềm, tool, app, trò chơi của hệ TsuMIND** (chủ dự án 25/11/2026, bộ quy ước
 > v7.0.0). Mục tiêu: một bản app bị sửa, bị dịch ngược hay quá cũ **không lấy được gì** từ hệ thống - không tài khoản,
@@ -102,6 +102,23 @@ mà không có gì để cập nhật. Cách khai:
 - `paused: true`: pipeline KHÔNG nâng `latest` của nền tảng đó; bỏ `paused` khi nền tảng có bản mới đã đo tải được (mục 2.1).
 - (Lịch sử - không còn máy chủ sản phẩm nhận lượt gọi từ v2.0.0) Máy chủ: header `X-Tsu-App: <ma-san-pham>/<phiên bản>/<kênh>[/<nền tảng>]` - phần nền tảng tuỳ chọn; có ⇒ so với `platforms.<nền tảng>`,
   không có ⇒ so với `latest` cấp kênh. Nền tảng lạ ⇒ `400`.
+
+### 2.1.2. Công cụ nâng `latest` qua API (`MUST`, từ v2.5.0, phiếu KN-0046)
+
+Áp cho mọi script/workflow gọi `POST .../api/versions/raise/...` của tsumind.com (mẫu: `tsudisk` `packaging/tools/raise-latest.mjs`,
+tsutmylink `packaging/tools/nang_ban_ke.py`).
+
+1. **KHÔNG theo chuyển hướng HTTP** (`MUST`): Python `urllib` - `HTTPRedirectHandler` riêng có `redirect_request` trả `None`; Node `fetch` -
+   `redirect: 'error'` (hoặc `'manual'` rồi coi 3xx là lỗi). Trả 3xx ⇒ job ĐỎ. Lý do: thư viện HTTP chép nguyên header xác thực TỰ ĐẶT
+   (`x-...-token`) sang `Location` - chúng chỉ bỏ `Authorization`/`Cookie` khi đổi máy chủ.
+2. **Hiểu đúng 409**: máy chủ chỉ trả 409 `version_not_newer` khi bản gửi NHỎ HƠN `latest` hiện có. Gửi lại ĐÚNG bản ⇒ 200, ghi thêm một
+   dòng `TrustAuditLog` và ký lại bản kê - "chạy lại an toàn" nhưng có tác dụng phụ. Chú thích mã `MUST NOT` ghi "gửi lại cùng bản ⇒ 409".
+3. **Bỏ qua khi đã đủ** (`SHOULD`): đọc `versions.json` công khai trước; `latest` của kênh (và nền tảng, mục 2.1.1) >= bản định nâng ⇒ bỏ
+   qua, in `bỏ qua: bản kê đang ở <x>`. Đọc bản kê lỗi ⇒ vẫn gọi API (máy chủ là trọng tài).
+4. **Thời điểm**: Release do `release.yml` tạo ở dạng NHÁP thì `MUST NOT` nâng trong `release.yml` (trang nháp 404 ⇒ máy chủ đo URL tải trả
+   `download_unverified`). Dùng workflow riêng `on: release: types: [published]` + lịch bù (vd. 6 giờ) + `workflow_dispatch`, giữ chốt chặn
+   theo kênh ở mục 2.1.
+5. Khoá gọi API là Environment secret của repo (tầng 0, ADR-0003); nạp không in: `gh secret set <TEN> -f <tệp KEY=VALUE> --env <env>`.
 
 ### 2.2. Kiểm bản kê trong app + modal khoá
 

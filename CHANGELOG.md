@@ -10,8 +10,11 @@ Mới nhất trên cùng.
 
 ## 13.69.0 - 09/12/2026
 
-MINOR (phiếu XD-0027 từ tsudev, KN-0044 từ tsutmylink).
+MINOR (phiếu XD-0027 từ tsudev, KN-0044 + KN-0046 từ tsutmylink).
 
+- `APP_INTEGRITY.md` v2.5.0 mục 2.1.2 mới (KN-0046): công cụ nâng `latest` qua API `MUST` không theo chuyển hướng HTTP (header xác thực tự
+  đặt bị chép sang `Location`), nghĩa đúng của 409 `version_not_newer` (chỉ khi bản gửi nhỏ hơn), `SHOULD` bỏ qua theo `versions.json`,
+  không nâng trong `release.yml` nháp. Phiếu `LO-0027` cho tsudisk.
 - `docs/API_ACCESS.md` v1.0.0 mới (KN-0044): chủ dự án tạo token/ứng dụng một lần cho GitHub (PAT chi tiết, GitHub App qua manifest, OAuth
   App), Google Cloud (tài khoản dịch vụ, WIF), Cloudflare (Account API token theo nhóm, nhóm điều phối), Telegram (BotFather + Bot API);
   bảng việc tự động được; cấm token tự tạo token. Bản đồ `AGENTS.md`, `00-INDEX.md`; `SECURITY_BASELINE.md` v3.25.0 mục 12.6 điểm 6.

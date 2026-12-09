@@ -5,7 +5,7 @@
 
 > **09/12/2026 - `13.69.0` XD-0027 + KN-0044 ĐÓNG (nhánh `feat/xd-0027-liet-ke-thu-muc-bi-mat`) + XD-0036 ĐÓNG (tsumind-infra #25)**: chủ dự án ủy
 > quyền trực tiếp ⇒ áp 4 bản ghi Resend `sumy.tsumind.com` (2 TXT qua `apply-zone.sh`, MX + CNAME qua API, bó `cloudflare-tsumind-dns`), DoH khớp;
-> phiên wedding-sumy làm tiếp xác minh Resend. `docs/API_ACCESS.md` mới; `noleak-inspect.py <thư mục>` thay `ls` thư mục bí mật.
+> phiên wedding-sumy làm tiếp xác minh Resend. `docs/API_ACCESS.md` mới; `noleak-inspect.py <thư mục>` thay `ls` thư mục bí mật. KN-0046 (tsutmylink) ĐÓNG cùng bản: `APP_INTEGRITY.md` 2.1.2 chặn chuyển hướng khi nâng bản kê; phiếu `LO-0027` ở tsudisk (chưa commit).
 > 👤 [OWNER]: `ap-mau-quyen.py --ghi`; sửa ghi chú hạn bó `cloudflare-tsumind-dns` (`han=2026-02-01` sai) + chuyển sang `tsumind-dieu-phoi`.
 > **HD-0062**: XD-0038 ĐÓNG (tsuswico #116 - `tsudev-swico` không cron/domain/route, `workers.dev` tắt, giữ tới TM11), XD-0039 ĐÓNG (tsumind-infra
 > #26 - giữ `tsudev-mta-sts` tới TM11). Còn Worker `tsudev` (chờ 👤 nguồn secret OAuth), Render (chờ 👤 dashboard).
