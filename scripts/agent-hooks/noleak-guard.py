@@ -57,6 +57,30 @@ def words(seg):
     return w
 
 
+def python_script(w):
+    """Tep script ma `python ...` se chay, theo cu phap dong lenh CPython (LO-0026): `-X utf8`, `-W ignore` (tuy chon mang gia
+    tri RIENG) khong phai script; `-c`/`-m`/`-` (ma truc tiep, module, stdin) => khong co script => "" (khong mien tru)."""
+    i = 1
+    while i < len(w):
+        a = w[i]
+        if a == "--":
+            return w[i + 1] if i + 1 < len(w) else ""
+        if a == "-" or not a.startswith("-"):
+            return "" if a == "-" else a
+        if a.startswith("--"):
+            i += 1  # --version, --help...: khong mang gia tri rieng
+            continue
+        flags = a[1:]
+        for j, ch in enumerate(flags):
+            if ch in "cm":
+                return ""  # -c <ma> / -m <module>: khong co tep script
+            if ch in "XW":
+                i += 0 if flags[j + 1:] else 1  # -Xutf8 dinh lien; -X utf8 => bo qua gia tri ke tiep
+                break
+        i += 1
+    return ""
+
+
 HEREDOC = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1[^\n]*\n(.*?)\n\s*\2\s*(?=\n|$)", re.S)
 
 
@@ -157,7 +181,7 @@ def check_bash(cmd):
                 deny(STOP_MSG.format(path=t0, lines=",".join(map(str, r.get("raw_line_numbers", [])))))
             continue  # nap bien vao moi truong khong in gia tri
         if head in READERS or head.startswith("python") or head in ("node", "ruby", "perl", "php", "deno", "bun"):
-            script = next((x for x in w[1:] if not x.startswith("-")), "")
+            script = python_script(w) if head.startswith("python") else ""
             if head.startswith("python") and re.search(r"(^|/)(noleak-inspect|so-han)\.py$", script):
                 continue
             extra = ""

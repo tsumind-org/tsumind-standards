@@ -3,7 +3,7 @@
 - **Mã phiếu**: LO-0026
 - **Từ**: wedding-sumy - **Đến**: tsumind-standards (hook `noleak-guard.py`)
 - **Thời điểm**: 08/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (09/12/2026, bộ quy ước v13.67.1)
 - **Ưu tiên**: thấp (có đường vòng: chủ dự án tự chạy lệnh)
 
 ## 1. Bối cảnh
@@ -29,4 +29,8 @@ Hai thông báo chặn nguyên văn: "`python3` doc noi dung tep bi mat `$C/wedd
 
 ## Kết quả
 
-(phiên nhận điền)
+- **Đã làm (09/12/2026)**: tái hiện được đúng hai câu chặn khi lệnh có tuỳ chọn Python mang giá trị (`python3 -X utf8 ...` hoặc `-W ignore`):
+  hook nhận nhầm `utf8`/`ignore` là script nên mất miễn trừ `so-han.py`. Dạng chuẩn `python3 <thư mục hook>/so-han.py them ...` vốn đã qua
+  (miễn trừ có từ trước). Sửa `noleak-guard.py` phân tích dòng lệnh theo cú pháp CPython; `-c`/`-m`/stdin vẫn bị chặn. Không chọn phương án
+  "chỉ coi là tệp khi tồn tại trên đĩa": lệnh có `cd` hay `$BIẾN` chưa mở rộng sẽ lọt (hạ bảo mật). Test 76/76. Bộ quy ước v13.67.1.
+- **Ghi chú cho phiên gửi**: sau khi chủ dự án chạy `ap-mau-quyen.py --ghi` (cài hook mới), ghi sổ hạn bằng lệnh chuẩn, không cần `-X utf8`.

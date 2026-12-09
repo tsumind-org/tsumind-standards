@@ -8,6 +8,17 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.67.1 - 09/12/2026
+
+PATCH (phiếu LO-0026 từ wedding-sumy): `noleak-guard.py` chặn nhầm `so-han.py them` khi lệnh Python có tuỳ chọn mang giá trị.
+
+- Nguyên nhân: hook lấy đối số đầu tiên không bắt đầu bằng `-` làm tệp script, nên `python3 -X utf8 <thư mục hook>/so-han.py` hay `-W ignore`
+  nhận nhầm script là `utf8`/`ignore`, mất miễn trừ công cụ siêu dữ liệu, rồi coi `$C/<tên>.env` hoặc tên biến `*_API_KEY` là tệp bí mật bị đọc.
+- Sửa: hàm `python_script` phân tích dòng lệnh theo cú pháp CPython (`-X`/`-W` mang giá trị rời hoặc dính liền, `--`, cụm cờ `-IB`);
+  `-c`/`-m`/`-` (mã trực tiếp, module, stdin) không có tệp script nên KHÔNG được miễn trừ. Không nới luật nào khác. Test thêm 8 ca (76/76).
+
+---
+
 ## 13.67.0 - 09/12/2026
 
 MINOR (phiếu XD-0035 từ lotus-share, chủ dự án chốt trực tiếp): danh tính commit agent thống nhất + cảnh báo đầu phiên.
