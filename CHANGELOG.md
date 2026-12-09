@@ -8,6 +8,17 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.68.0 - 09/12/2026
+
+MINOR (phiếu KN-0043 từ tsuscan): hướng dẫn cache Gradle trong CI để tránh `429` của Maven Central.
+
+- `TESTING_QUALITY.md` v2.6.0 mục 6.1: job build/test Android/Flutter `SHOULD` bật `actions/setup-java` `cache: gradle` với
+  `cache-dependency-path` (tệp Gradle, wrapper, `pubspec.lock`); job ký phát hành `SHOULD NOT` dùng cache (cân nhắc
+  `gradle/verification-metadata.xml`); dọn cache `refs/pull/*` của PR đã đóng khi gần hạn mức 10 GB. Cách nhận ra lỗi: `Error resolving
+  plugin ... flutter-plugin-loader` chỉ ở CI, `Caused by` có `429`.
+
+---
+
 ## 13.67.1 - 09/12/2026
 
 PATCH (phiếu LO-0026 từ wedding-sumy): `noleak-guard.py` chặn nhầm `so-han.py them` khi lệnh Python có tuỳ chọn mang giá trị.
