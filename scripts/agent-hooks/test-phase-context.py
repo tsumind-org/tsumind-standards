@@ -75,7 +75,11 @@ with tempfile.TemporaryDirectory() as R:
     cfg = lambda v: subprocess.run(["git", "-C", R, "config", "user.email", v], check=True)  # noqa: E731
     cfg("1+cam-gia@users.noreply.github.com")
     check("khong co remote GitHub => im lang", m.danh_tinh_git(R, tsv) == [])
-    subprocess.run(["git", "-C", R, "remote", "add", "origin", "https://github.com/org/gia.git"], check=True)
+    subprocess.run(["git", "-C", R, "remote", "add", "origin", "https://notgithub.com/org/gia.git"], check=True)
+    check("remote notgithub.com => im lang", m.danh_tinh_git(R, tsv) == [])
+    subprocess.run(["git", "-C", R, "remote", "set-url", "origin", "git@github.com:org/gia.git"], check=True)
+    check("remote SSH git@github.com => nhac", len(m.danh_tinh_git(R, tsv)) == 1)
+    subprocess.run(["git", "-C", R, "remote", "set-url", "origin", "https://github.com/org/gia.git"], check=True)
     r = m.danh_tinh_git(R, tsv)
     check("email noreply cua `cam` => nhac, neu vai tro, KHONG in email", len(r) == 1 and "[6.3.1]" in r[0]
           and "vai tro `cam`" in r[0] and "cam-gia" not in r[0])

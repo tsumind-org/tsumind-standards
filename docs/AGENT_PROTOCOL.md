@@ -462,7 +462,10 @@ lên GitHub, và chỉ phê duyệt những yêu cầu đó; yêu cầu từ tà
      `agent` trong `tai-khoan-may.tsv` (chỉ đọc cục bộ, không in email) ⇒ sửa `git config` TRƯỚC khi commit.
    - Commit cũ mang danh tính sai trên nhánh PR đang mở: ĐƯỢC `git rebase --exec 'git commit --amend --no-edit --reset-author' origin/main`
      rồi `git push --force-with-lease` CHỈ trên nhánh tính năng của máy (không phải nhánh mặc định, không phải nhánh của tài khoản ngoài
-     máy). Bộ phân loại quyền vẫn chặn ⇒ đưa chủ dự án đúng dòng `!` rồi làm việc khác (điểm 4a), không lách.
+     máy). CHỈ khi mọi commit sẽ bị sửa do chính máy tạo (tác giả là tài khoản `cam` hoặc email cục bộ cũ của máy - đối chiếu
+   `git log --format='%h %an <%ae>' origin/main..HEAD`); nhánh có commit của tài khoản ngoài máy ⇒ KHÔNG reset-author (sẽ tẩy commit
+   ngoài máy qua được kiểm `NGOÀI MÁY`), xử lý như điểm 5. Bộ phân loại quyền vẫn chặn ⇒ đưa chủ dự án đúng dòng `!` rồi làm việc
+   khác (điểm 4a), không lách.
 3. **Ủy quyền thường trực cho PR của máy** - agent tự làm trọn, KHÔNG hỏi lại chủ dự án từng bước: đẩy nhánh → mở PR → chờ CI
    (`scripts/ci-cho.sh`, mục 4.3.2) → sửa check đỏ → Approve bằng `nguoi-duyet` khi đủ rào chắn ADR-0005 2.2 (mục 6.3) → gộp bằng
    `agent` → tag/release/deploy theo quy trình phát hành của repo (deploy production qua CI tầng 0, ADR-0003). Ghi một dòng

@@ -184,7 +184,7 @@ def danh_tinh_git(root, tsv=None):
     khong phai dia chi noreply cua mot login vai tro `agent` => nhac sua TRUOC khi commit (commit tac gia `cam`/email la bi
     `duyet-pr.py` coi la NGOAI MAY, PR khong tu gop duoc). Chi doc tep cuc bo, KHONG goi mang, KHONG in email. Loi => im lang."""
     try:
-        if "github.com" not in git(root, "remote", "get-url", "origin"):
+        if not re.search(r"(^|[@/.])github\.com[/:]", git(root, "remote", "get-url", "origin")):
             return []
         tsv = tsv or os.environ.get("TAI_KHOAN_MAY") or os.path.expanduser("~/.local/share/tsumind/tai-khoan-may.tsv")
         if not os.path.isfile(tsv):
