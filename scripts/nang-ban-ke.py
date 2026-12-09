@@ -287,8 +287,14 @@ def run_channel(cfg, channel, version, token, gh_token="", http_fn=http, dry=Fal
     if cur and cmp_version(cur, version) >= 0:
         return f"bỏ qua {channel}: bản kê đang ở {cur}"
     res = resolve_channel_url(cfg, channel, version, gh_token, http_fn)
+    lan = 0
+    while "skip" in res and bat_buoc_release and res["skip"].startswith("chưa có Release") and lan < 2:
+        lan += 1  # API có thể tạm trả 404 ngay sau sự kiện `release: published` (độ trễ nhất quán)
+        log(f"{res['skip']} - thử lại sau {int(retry_delay)} giây ({lan}/2)")
+        sleep(retry_delay)
+        res = resolve_channel_url(cfg, channel, version, gh_token, http_fn)
     if "skip" in res and bat_buoc_release and res["skip"].startswith("chưa có Release"):
-        raise Loi(f"{res['skip']} - kiểm lại số bản gõ tay")
+        raise Loi(f"{res['skip']} - kiểm lại số bản")
     if "skip" in res:
         return f"bỏ qua {channel}: {res['skip']}"
     if dry:
@@ -308,7 +314,9 @@ def main(argv):
     except Loi as e:
         print(f"[nang-ban-ke] {che(e)}", file=sys.stderr)
         return 1
-    che = che_bang(token)
+    che_v = che_bang(token)
+    che_g = che_bang(os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or "")
+    che = lambda m: che_g(che_v(m))
     say = lambda m: print(f"[nang-ban-ke] {che(m)}", flush=True)
     loi = 0
     try:

@@ -37,6 +37,6 @@ Từ chối giá trị sai khuôn ngay đầu `main`: đơn giản, không phụ
 ## 7. Kết quả (phiên nhận điền)
 
 - **Đã làm**: 13.72.1 - `token_sach` (bỏ khoảng trắng hai đầu, từ chối ký tự không in được mà không in giá trị), `che_bang` che cả dạng repr/
-  JSON/bytes, `VERSION_RE.fullmatch`, số bản gõ tay thiếu Release ⇒ thoát 1. Test với giá trị giả: output không chứa token.
+  JSON/bytes, `VERSION_RE.fullmatch`, số bản chỉ định mà thiếu Release ⇒ thử lại 2 lần rồi thoát 1; che cả `GH_TOKEN`. Test với giá trị giả: output không chứa token.
 - **Ngày**: 10/12/2026
 - **Ghi chú cho phiên gửi**: đồng bộ `.standards/` lên `v13.72.1`; secret có xuống dòng cuối nay vẫn chạy (được cắt), không cần đặt lại.

@@ -14,7 +14,7 @@ PATCH (phiếu LO-0030 từ tsutmylink - bộ che của `nang-ban-ke.py` sót gi
 
 - `scripts/nang-ban-ke.py`: đọc `TSU_VERSIONS_TOKEN`/`GH_TOKEN`/`GITHUB_TOKEN` qua `token_sach` (bỏ khoảng trắng hai đầu; còn ký tự không in
   được thì từ chối, chỉ báo độ dài); `che_bang` che cả dạng đã thoát (repr, JSON, bytes); `VERSION_RE` dùng `fullmatch` (`$` nhận cả xuống dòng
-  cuối); số bản gõ tay mà chưa có Release ⇒ lỗi thay vì "bỏ qua" xanh. `test-nang-ban-ke.py` thêm 2 nhóm ca (token có xuống dòng không lộ ra
+  cuối); số bản chỉ định mà chưa có Release ⇒ thử lại 2 lần rồi lỗi, thay vì "bỏ qua" xanh; che cả `GH_TOKEN`. `test-nang-ban-ke.py` thêm 2 nhóm ca (token có xuống dòng không lộ ra
   output).
 
 ## 13.72.0 - 09/12/2026

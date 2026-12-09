@@ -168,8 +168,10 @@ class T(unittest.TestCase):
             nbk.raise_latest(CFG, "github", "26.12.0101\n", URL, "test-token-not-real")
         g = Gia({MANIFEST: (200, ban_ke("26.12.0100")), REL: (404, {})})
         self.assertIn("bỏ qua", nbk.run_channel(CFG, "github", "26.12.0101", "test-token-not-real", http_fn=g))
-        with self.assertRaisesRegex(nbk.Loi, "gõ tay"):
-            nbk.run_channel(CFG, "github", "26.12.0101", "test-token-not-real", http_fn=g, bat_buoc_release=True)
+        cho = []
+        with self.assertRaisesRegex(nbk.Loi, "kiểm lại số bản"):
+            nbk.run_channel(CFG, "github", "26.12.0101", "test-token-not-real", http_fn=g, bat_buoc_release=True, sleep=cho.append)
+        self.assertEqual(len(cho), 2)
 
 
 if __name__ == "__main__":
