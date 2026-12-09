@@ -117,7 +117,7 @@ HOOKS = os.path.join(HOME, ".claude", "hooks")
 
 
 def GLOB_TRAN(tho):
-    return re.search(r"[*?]", re.sub(r"'[^']*'|\"[^\"]*\"", "", tho)) is not None
+    return re.search(r"[*?\[]|\{[^{}]*(,|\.\.)[^{}]*\}", re.sub(r"'[^']*'|\"[^\"]*\"", "", tho)) is not None
 
 
 def duong_thuong(tho):
@@ -272,8 +272,8 @@ def ngu_phap_nho(lenh, cwd):
 
 
 def glob_bao_ve(lenh, cwd):
-    """`~/.claude/settings.jso?`: luật cũ không mở rộng glob. Từ có `*?[` ngoài nháy mà mở rộng ra vùng bảo vệ ⇒ đoạn đó phải chỉ đọc cũ."""
-    if not re.search(r"[*?\[]", lenh):
+    """`~/.claude/settings.jso?`, `{s,}ettings`: luật cũ không mở rộng glob/ngoặc nhọn. Từ có `*?[{` ngoài nháy mà mở rộng ra vùng bảo vệ ⇒ đoạn đó phải chỉ đọc cũ."""
+    if not re.search(r"[*?\[{]", lenh):
         return
     cwd_hien = cwd
     for d in tach_doan(lenh):
@@ -287,24 +287,57 @@ def glob_bao_ve(lenh, cwd):
                 continue
             mau = re.sub(r"'([^']*)'|\"([^\"]*)\"", lambda m: glob.escape(m.group(1) if m.group(1) is not None else m.group(2)), tho_tu)
             mau = re.sub(r"^\$\{?HOME\}?", HOME, mau.split("=", 1)[-1].lstrip(">"))
-            mau = os.path.join(cwd_hien, os.path.expanduser(mau))
-            # Tệp chưa có (đích ghi mới) không khớp glob: xét cả thư mục cha mang glob, ghép lại tên cuối.
-            ung = list(glob.iglob(mau, include_hidden=True))
-            if not ung and GLOB_TRAN(os.path.dirname(mau)):
-                ung = [os.path.join(t, os.path.basename(mau)) for t in glob.iglob(os.path.dirname(mau), include_hidden=True)]
-            for p in ung[:200]:
-                p = os.path.normpath(p)
-                if duong_bao_ve(p) or duong_bao_ve(os.path.realpath(p)) or (os.path.realpath(p) + os.sep).startswith(HOOKS + os.sep) \
-                        or os.path.realpath(p) in (HOOKS, os.path.join(HOME, ".claude")):
-                    if not (ws and os.path.basename(ws[0]) in CHI_DOC and not ghi_chuyen_huong(d)):
-                        ket_qua("deny", "glob `%s` mở rộng tới vùng cấu hình quyền/hook - viết thẳng đường dẫn (SECURITY_BASELINE 12.9)." % tho_tu)
-                    break
+            cac = [mau]
+            while any(re.search(r"\{[^{}]*,[^{}]*\}", x) for x in cac):
+                cac = [x[:m.start()] + p + x[m.end():] for x in cac for m in [re.search(r"\{([^{}]*,[^{}]*)\}", x)] if m
+                       for p in m.group(1).split(",")] + [x for x in cac if not re.search(r"\{[^{}]*,[^{}]*\}", x)]
+                if len(cac) > 64:
+                    ket_qua("deny", "mở rộng ngoặc nhọn quá nhiều tổ hợp trong lệnh nhắc đường dẫn - viết thẳng (SECURITY_BASELINE 12.9).")
+            if re.search(r"\{[^{}]*\.\.[^{}]*\}", mau) and nhac_rong(lenh):
+                ket_qua("deny", "dãy `{a..b}` trong lệnh nhắc vùng cấu hình quyền - viết thẳng đường dẫn (SECURITY_BASELINE 12.9).")
+            for mau in cac:
+                glob_mot(mau, cwd_hien, tho_tu, ws, d)
+
+
+def nhac_rong(lenh):
+    return re.search(r"\.?cla|claude", bo_nhay(lenh)) is not None
+
+
+def ung_vien_bao_ve(cwd):
+    """Đường dẫn bảo vệ (có hay chưa có): so khớp mẫu glob với danh sách này, KHÔNG duyệt ổ đĩa (glob thật trên /mnt của WSL treo
+    trong lời gọi hệ thống, hẹn giờ không ngắt được - rà vòng 4)."""
+    ds = {os.path.join(HOME, ".claude.json"), os.path.join(HOME, ".claude"), HOOKS}
+    for thu_muc in (HOOKS, "/etc/claude-code"):
+        try:
+            ds.update(os.path.join(thu_muc, t) for t in os.listdir(thu_muc))
+        except OSError:
+            pass
+    ds.add("/etc/claude-code")
+    p = cwd
+    while True:
+        ds.update(os.path.join(p, ".claude", t) for t in ("settings.json", "settings.local.json"))
+        if p in ("/", "") or len(ds) > 400:
+            break
+        p = os.path.dirname(p)
+    ds.update(os.path.join(HOME, ".claude", t) for t in ("settings.json", "settings.local.json"))
+    return ds
+
+
+def glob_mot(mau, cwd_hien, tho_tu, ws, d):
+    mau = os.path.normpath(os.path.join(cwd_hien, os.path.expanduser(mau)))
+    try:
+        rx = re.compile(glob.translate(mau, recursive=True, include_hidden=True))
+        rx_cha = re.compile(glob.translate(os.path.dirname(mau), recursive=True, include_hidden=True))
+    except (re.error, ValueError):
+        rx = rx_cha = None
+    trung = rx is None or any(rx.fullmatch(c) for c in ung_vien_bao_ve(cwd_hien)) or rx_cha.fullmatch(HOOKS) is not None
+    if trung and not (ws and os.path.basename(ws[0]) in CHI_DOC and not ghi_chuyen_huong(d)):
+        ket_qua("deny", "glob `%s` có thể mở rộng tới vùng cấu hình quyền/hook - viết thẳng đường dẫn (SECURITY_BASELINE 12.9)." % tho_tu)
 
 
 def chan_them(lenh, cwd):
     """Luật chặn MỚI cho lệnh ngoài ngữ pháp nhỏ (chỉ siết thêm so với luật cũ)."""
     tho = bo_nhay(lenh)
-    glob_bao_ve(lenh, cwd)
     if len(lenh) > DAI_TOI_DA and any(c in tho for c in (".claude", "claude-code", "managed-settings", "ap-mau", "cap-quyen", "kiem-quyen")):
         ket_qua("deny", "lệnh quá dài (%d ký tự) và nhắc vùng cấu hình quyền - không phân tích kịp. Ghi nội dung bằng Write/Edit." % len(lenh))
     if re.search(r"(ap-mau|cap-quyen|kiem-quyen)", tho) and (
@@ -395,6 +428,7 @@ def kiem_bash(lenh, cwd):
     tho = lenh.replace("\\", "").replace('"', "").replace("'", "")
     nhac_bao_ve = any(c in tho for c in CHUOI_BAO_VE)
     cwd_hien = cwd
+    glob_bao_ve(lenh, cwd)  # chạy cả khi lệnh nằm trong ngữ pháp nhỏ (rà vòng 4)
     nho = ngu_phap_nho(lenh, cwd)
     if not nho:
         chan_them(lenh, cwd)
