@@ -3,6 +3,10 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **09/12/2026 - `13.67.1` LO-0026 XONG + ĐÓNG (nhánh `fix/lo-0026-noleak-python-tuy-chon`)**: `noleak-guard.py` nhận nhầm script khi có
+> `-X utf8`/`-W ignore` ⇒ mất miễn trừ `so-han.py`; thêm `python_script` theo cú pháp CPython, `-c`/`-m`/stdin vẫn chặn (test 76/76).
+> **Bước tiếp**: gộp (làn C - hook agent, rà opus) + thẻ + Release, nhắn wedding-sumy; 👤 [OWNER] `ap-mau-quyen.py --ghi`. **Hàng đợi còn**: `XD-0036` (chờ 👤 DNS).
+
 > **09/12/2026 - `13.67.0` XD-0035 ĐÃ PHÁT HÀNH (#355 gộp + thẻ + Release, làn C, rà opus ĐẠT - 1 Trung bình + 1 Thấp đã sửa)**: AGENT_PROTOCOL
 > v2.34.0 mục 6.3.1 điểm 2a (danh tính `Tsu MIND` + noreply `tsumind-tsudev`; reset-author chỉ nhánh tính năng VÀ chỉ commit do máy tạo), hook
 > `phase-context.py` nhắc `[6.3.1]` (test 20/20); đã đặt `git config` cục bộ 29 repo hệ TsuMIND. Đã gửi phiếu KN-0042 + nhắn lotus-share (gộp PR #142).

@@ -13,7 +13,7 @@ import shlex
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from noleaklib import STOP_MSG, find_secrets, inspect_file, is_secret_path  # noqa: E402
+from noleaklib import HOME, STOP_MSG, find_secrets, inspect_file, is_secret_path  # noqa: E402
 
 INSPECT = "python3 ~/.claude/hooks/noleak-inspect.py <tep>"
 READERS = {
@@ -55,6 +55,47 @@ def words(seg):
             break
         w = w[1:]
     return w
+
+
+def python_script(w):
+    """Tep script ma `python ...` se chay, theo cu phap dong lenh CPython (LO-0026): `-X utf8`, `-W ignore` (tuy chon mang gia
+    tri RIENG) khong phai script; `-c`/`-m`/`-` (ma truc tiep, module, stdin) => khong co script => "" (khong mien tru)."""
+    i = 1
+    while i < len(w):
+        a = w[i]
+        if a == "--":
+            return w[i + 1] if i + 1 < len(w) else ""
+        if a == "-" or not a.startswith("-"):
+            return "" if a == "-" else a
+        if a.startswith("--"):
+            i += 1  # --version, --help...: khong mang gia tri rieng
+            continue
+        flags = a[1:]
+        for j, ch in enumerate(flags):
+            if ch in "cmi":
+                return ""  # -c <ma> / -m <module>: khong co tep script; -i chay tiep ma tu stdin sau script (ra opus #358)
+            if ch in "XW":
+                i += 0 if flags[j + 1:] else 1  # -Xutf8 dinh lien; -X utf8 => bo qua gia tri ke tiep
+                break
+        i += 1
+    return ""
+
+
+# Lenh doi HOME (gan, export/declare/read/unset...): `~`/`$HOME` trong lenh khong con la HOME cua hook (ra opus #358 vong 4)
+HOME_DOI = re.compile(r"\bHOME\s*\+?=|\b(export|declare|typeset|local|readonly|read|unset|mapfile|readarray|printf\s+-v)\b[^;&|\n]*\bHOME\b")
+
+
+def metadata_tool(script):
+    """Chi mien tru cong cu sieu du lieu o thu muc hook da biet (ra opus #358): tep tu tao ten `so-han.py` o noi khac KHONG duoc mien.
+    Duong dan chua `$BIEN` chua mo rong (tru $HOME) => khong biet tep that => khong mien."""
+    p = script.replace("${HOME}", "$HOME").replace("$HOME", HOME)
+    if "$" in p or not re.search(r"(^|/)(noleak-inspect|so-han)\.py$", p):
+        return False
+    if not (p.startswith("/") or p.startswith("~/")):
+        return False  # duong dan tuong doi: hook khong biet thu muc sau `cd` trong lenh (ra opus #358 vong 3)
+    d = os.path.realpath(os.path.dirname(os.path.expanduser(p)))
+    # Dung thu muc hook cua may, hoac chinh thu muc chua hook dang chay (ban repo khi test) - khong so duoi (ra opus #358 vong 2)
+    return d in (os.path.realpath(os.path.join(HOME, ".claude", "hooks")), os.path.realpath(os.path.dirname(os.path.abspath(__file__))))
 
 
 HEREDOC = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1[^\n]*\n(.*?)\n\s*\2\s*(?=\n|$)", re.S)
@@ -157,8 +198,9 @@ def check_bash(cmd):
                 deny(STOP_MSG.format(path=t0, lines=",".join(map(str, r.get("raw_line_numbers", [])))))
             continue  # nap bien vao moi truong khong in gia tri
         if head in READERS or head.startswith("python") or head in ("node", "ruby", "perl", "php", "deno", "bun"):
-            script = next((x for x in w[1:] if not x.startswith("-")), "")
-            if head.startswith("python") and re.search(r"(^|/)(noleak-inspect|so-han)\.py$", script):
+            script = python_script(w) if head.startswith("python") else ""
+            if head.startswith("python") and metadata_tool(script) and not re.search(r"\bPYTHON(INSPECT|STARTUP)\b", raw) \
+                    and not HOME_DOI.search(raw):
                 continue
             extra = ""
             if os.path.isfile(full) and inspect_file(full).get("format") in ("RAW_TOKEN", "MIXED_RAW"):
