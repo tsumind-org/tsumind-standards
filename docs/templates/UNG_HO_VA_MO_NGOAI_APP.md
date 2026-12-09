@@ -50,17 +50,21 @@ Hành vi (`MUST`):
 4. **Danh sách trắng ghim trong mã** (không đọc từ tệp/cấu hình/bản kê). Chỉ hai dạng URL được mở:
    - **`https`**: không thông tin đăng nhập (kể cả `@` rỗng, `:@`), cổng 443 (bỏ trống hoặc ghi `:443`; cổng khác trượt), máy chủ khớp
      đúng một trong: `tsumind.com`; `*.tsumind.com` (so theo nhãn, KHÔNG so chuỗi con - `tsumind.com.evil.vn`, `eviltsumind.com` trượt);
-     `github.com` với đường dẫn bắt đầu `/<org>/` - mặc định `/tsumind-org/`, app ở org khác ghim thêm đúng org/repo của chính nó (vd.
-     `/TsuGameLabs/tsumind-<x>`); trang cửa hàng của chính app (`play.google.com/store/apps/details?id=<applicationId của app>`,
+     `github.com` với đường dẫn bắt đầu `/tsumind-org/`; app ở org khác ghim thêm đúng repo của chính nó - đường dẫn bằng đúng
+     `/<org>/<repo>` hoặc bắt đầu `/<org>/<repo>/` (vd. `/TsuGameLabs/tsumind-<x>`); trang cửa hàng của chính app (`play.google.com/store/apps/details?id=<applicationId của app>`,
      `apps.microsoft.com/detail/<mã Store của app>`).
    - **Scheme cửa hàng, danh sách đóng**: `market://details?id=<applicationId của app>`, `ms-windows-store://pdp/?productid=<mã Store của
      app>`. So khớp đủ scheme, host, đường dẫn và tham số. Mọi scheme khác (`intent:`, `javascript:`, `file:`, `data:`, `http:`...) trượt.
-5. **Phân tích rồi mở đúng thứ đã kiểm**: phân tích bằng thư viện chuẩn của nền tảng (Dart `Uri.parse`, Rust `url::Url`, C#
-   `Uri.TryCreate(..., UriKind.Absolute)`); từ chối chuỗi có ký tự điều khiển, khoảng trắng hoặc `\`; host chuẩn hoá chữ thường, IDN về
-   dạng `xn--` rồi so (host `xn--` không trùng tuyệt đối với mục trong danh sách thì trượt - chặn tên miền đồng hình), bỏ một dấu chấm
-   cuối; host mã hoá phần trăm trượt. Đường dẫn GitHub so trên đường dẫn đã chuẩn hoá; có `..`, `%2e`, `%2f`, `%5c` thì trượt. Tham số
-   `id`/`productid` xuất hiện đúng một lần và khớp tuyệt đối. Sau khi qua, `MUST` mở **chuỗi tuần tự hoá lại từ đối tượng đã phân tích**
-   (Dart `uri.toString()`, Rust `url.as_str()`, C# `uri.AbsoluteUri`), không mở chuỗi gốc.
+5. **Phân tích rồi mở đúng thứ đã kiểm**:
+   - Kiểm **chuỗi gốc** trước khi phân tích: có ký tự điều khiển, khoảng trắng, `\` hoặc ký tự ngoài ASCII ⇒ trượt; phần authority (giữa `//`
+     và `/`, `?`, `#` đầu tiên) có `%` ⇒ trượt (thư viện chuẩn tự giải mã `%74` thành `t` nên phải chặn trên chuỗi gốc).
+   - Phân tích bằng thư viện chuẩn (Dart `Uri.parse`, Rust `url::Url`, C# `Uri.TryCreate(..., UriKind.Absolute)`); host so chữ thường. Host
+     kết thúc bằng dấu chấm, hoặc có nhãn bắt đầu `xn--` ⇒ trượt (hệ không dùng tên miền IDN; chặn tên miền đồng hình mà không phải đổi
+     IDN - Dart không đổi sang `xn--`).
+   - Đường dẫn GitHub so trên đường dẫn đã chuẩn hoá; có `..`, `%2e`, `%2f`, `%5c` ⇒ trượt. Tham số `id`/`productid` xuất hiện đúng một lần
+     và khớp tuyệt đối.
+   - Qua hết thì `MUST` mở **chuỗi tuần tự hoá lại từ đối tượng đã phân tích** (Dart `uri.toString()`, Rust `url.as_str()`, C#
+     `uri.AbsoluteUri`), không mở chuỗi gốc.
 6. Không khớp ⇒ không mở, không hiện modal, ghi log cục bộ một dòng chỉ gồm scheme + host (cắt 100 ký tự) - URL từ tệp nhập/QR có thể
    chứa dữ liệu người dùng.
 7. URL tới từ dữ liệu ngoài (bản kê phiên bản, tệp nhập, QR) vẫn phải qua bước 4-5 - chữ ký đúng không thay được danh sách trắng.
@@ -76,11 +80,11 @@ Hành vi (`MUST`):
    | `HTTPS://TSUMIND.COM/` | `https://tsumind.com.evil.vn/`, `https://eviltsumind.com/` |
    | `https://files.tsumind.com/` | `https://user@tsumind.com/`, `https://@tsumind.com/`, `https://:@tsumind.com/` |
    | `https://tsumind.com:443/` | `https://tsumind.com:8443/` |
-   | `https://tsumind.com./` (bỏ dấu chấm cuối) | `https://tsumind.com\@evil.vn/`, `https://%74sumind.com/` |
-   | `https://github.com/tsumind-org/tsufiles` | `https://github.com/khac/tsufiles`, `https://github.com/tsumind-orgx/a` |
+   | `https://tsumind.com/a%20b` (`%` ngoài authority) | `https://tsumind.com./`, `https://tsumind.com\@evil.vn/`, `https://%74sumind.com/` |
+   | `https://github.com/tsumind-org/tsufiles` | `https://github.com/khac/tsufiles`, `https://github.com/tsumind-orgx/a`, `https://github.com/TsuGameLabs/tsumind-xkhac` (app ghim `/TsuGameLabs/tsumind-x`) |
    | `market://details?id=<applicationId của app>` | `https://github.com/tsumind-org/../khac/x`, `https://github.com.evil.vn/tsumind-org/` |
    | `https://play.google.com/store/apps/details?id=<applicationId của app>` | cùng trang với `id` của app khác, hoặc `id` lặp hai lần |
-   | | tên miền đồng hình IDN (`xn--...`), `javascript:alert(1)`, `intent://...`, `file:///`, `data:text/html,x` |
+   | | `https://xn--tsumnd-x.com/`, `https://tsumínd.com/`, `javascript:alert(1)`, `intent://...`, `file:///`, `data:text/html,x` |
 
 ## 4. Thành phần dùng chung
 
