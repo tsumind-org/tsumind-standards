@@ -87,6 +87,8 @@ def metadata_tool(script):
     p = script.replace("${HOME}", "$HOME").replace("$HOME", HOME)
     if "$" in p or not re.search(r"(^|/)(noleak-inspect|so-han)\.py$", p):
         return False
+    if not (p.startswith("/") or p.startswith("~/")):
+        return False  # duong dan tuong doi: hook khong biet thu muc sau `cd` trong lenh (ra opus #358 vong 3)
     d = os.path.realpath(os.path.dirname(os.path.expanduser(p)))
     # Dung thu muc hook cua may, hoac chinh thu muc chua hook dang chay (ban repo khi test) - khong so duoi (ra opus #358 vong 2)
     return d in (os.path.realpath(os.path.join(HOME, ".claude", "hooks")), os.path.realpath(os.path.dirname(os.path.abspath(__file__))))
