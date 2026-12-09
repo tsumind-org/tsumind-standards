@@ -30,12 +30,12 @@ expect() {
 expect "không có workflow phát hành" dat
 
 mkdir -p .github/workflows
-printf 'on: push\njobs:\n  r:\n    runs-on: ubuntu-latest\n    steps:\n      - run: gh release create v1\n' > .github/workflows/release.yml
+printf 'on: push\njobs:\n  r:\n    runs-on: ubuntu-latest\n    steps:\n      - run: .standards/scripts/check-install-update.sh\n      - run: gh release create v1\n' > .github/workflows/release.yml
 expect "có workflow phát hành, thiếu app-integrity.json" luu-y "thiếu app-integrity.json"
 
 mkdir -p tests && : > tests/update_gate_test.dart
 mkdir -p assets/icon-update && : > tests/update_badge_test.dart
-printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows","linux"],"update_gate":{"since":"26.12.0101","test":"tests/update_gate_test.dart","badge":{"icons":"assets/icon-update","test":"tests/update_badge_test.dart"}},"legacy_mechanism":null,"install_scope":"per-user","silent_update":true}\n' > app-integrity.json
+printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows","linux"],"update_gate":{"since":"26.12.0101","test":"tests/update_gate_test.dart","silent_test":"tests/update_gate_test.dart","badge":{"icons":"assets/icon-update","test":"tests/update_badge_test.dart"}},"legacy_mechanism":null,"install_scope":"per-user","silent_update":true}\n' > app-integrity.json
 expect "app-integrity.json hợp lệ" dat
 
 printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"test":"tests/update_gate_test.dart","badge":{"na":"CLI thuần, in dòng cảnh báo"}},"install_scope":"per-user","silent_update":{"na":"CLI qua Scoop, in lệnh scoop update"}}\n' > app-integrity.json
@@ -59,8 +59,17 @@ expect "silent_update false bị từ chối" luu-y "silent_update"
 printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"install_scope":"per-user","silent_update":{"na":" "}}\n' > app-integrity.json
 expect "silent_update.na rỗng không được miễn" luu-y "silent_update"
 
-printf '{"v":1,"product":"x","channels":["github"],"platforms":["android"],"update_gate":{"test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"install_scope":"sandbox","silent_update":true}\n' > app-integrity.json
+printf '{"v":1,"product":"x","channels":["github"],"platforms":["android"],"update_gate":{"test":"tests/update_gate_test.dart","silent_test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"install_scope":"sandbox","silent_update":true}\n' > app-integrity.json
 expect "sandbox cho Android-only hợp lệ" dat
+
+# 13.70.0 (KN-0049): check-install-update.sh trong 5e - LƯU Ý tới hạn 23/12/2026, sau hạn TRƯỢT.
+printf '{"v":1,"product":"x","channels":["github"],"platforms":["android"],"update_gate":{"test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"install_scope":"sandbox","silent_update":true}\n' > app-integrity.json
+expect "silent_update true thiếu silent_test (KN-0049)" luu-y "silent_test"
+iu_sau_han="$(STANDARDS_TODAY=20261223 section5e)"
+if grep -q 'TRƯỢT.*silent_test' <<< "$iu_sau_han"; then echo "  ĐÚNG sau hạn 23/12/2026 thành TRƯỢT"; else echo "  SAI   sau hạn 23/12/2026 thành TRƯỢT"; echo "$iu_sau_han" | sed 's/^/      /'; FAILED=1; fi
+printf '{"v":1,"product":"x","channels":["github"],"platforms":["android"],"update_gate":{"test":"tests/update_gate_test.dart","silent_test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"install_scope":"sandbox","silent_update":true}\n' > app-integrity.json
+sed -i '/check-install-update/d' .github/workflows/release.yml
+expect "workflow phát hành chưa gọi check-install-update.sh" luu-y "chưa chạy check-install-update.sh"
 
 printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"test":"tests/update_gate_test.dart"}}\n' > app-integrity.json
 expect "thiếu update_gate.badge (HD9)" luu-y "update_gate.badge"

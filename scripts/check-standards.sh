@@ -537,6 +537,21 @@ PY
   else
     pass "không có workflow phát hành sản phẩm"
   fi
+  # 13.70.0 (KN-0049, chỉ đạo chủ dự án 09/12/2026): cổng cài theo người dùng vào TsuMIND + cập nhật một chạm. Workflow phát hành
+  # MUST tự chạy check-install-update.sh (chặn phát hành). Ở đây: LƯU Ý tới hết 22/12/2026, từ 23/12/2026 TRƯỢT.
+  IU_GATE="$STD_DIR/scripts/check-install-update.sh"
+  iu_today="${STANDARDS_TODAY:-$(date +%Y%m%d)}"
+  iu_bao() { if [[ "$iu_today" -ge 20261223 ]]; then fail "$1"; else warn "$1 (hạn 23/12/2026, sau đó chặn merge)"; fi; }
+  if [[ ! -f "$IU_GATE" ]]; then
+    warn "thiếu $IU_GATE - chạy ./scripts/sync-standards.sh"
+  elif iu_out="$(bash "$IU_GATE" --root "$ROOT" 2>&1)"; then
+    pass "cài theo người dùng, Start Menu TsuMIND, cập nhật một chạm (check-install-update.sh)"
+  else
+    iu_bao "cổng cài đặt: $(printf '%s\n' "$iu_out" | sed -n 's/^ *TRƯỢT //p' | head -4 | paste -sd ';' -)"
+  fi
+  if [[ -n "$rel_wf" ]] && ! grep -qs 'check-install-update\.sh' .github/workflows/*.yml .github/workflows/*.yaml; then
+    iu_bao "workflow phát hành ($rel_wf) chưa chạy check-install-update.sh trước khi tạo Release (APP_INTEGRITY.md mục 8.1)"
+  fi
 
   # 5f. Dữ liệu tuyệt đối ở thiết bị (ADR-0008 mục 2.6). Có tệp khai ⇒ cổng TRƯỢT được; repo phát hành chưa khai ⇒ LƯU Ý
   #     (hạn chót = bản phát hành kế tiếp, phiếu con NB1R).
