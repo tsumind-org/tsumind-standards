@@ -8,6 +8,27 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.73.0 - 10/12/2026
+
+MINOR (phiếu HD-0090 + HD-0091 từ repo website chính - chủ dự án quyết 10/12/2026 "chưa có người dùng thực tế nên gỡ hẳn Pro"; yêu cầu
+modal trước khi mở trình duyệt 25/11, nhắc lại 10/12/2026).
+
+- [ADR-0030](docs/adr/0030-go-pro-chi-ung-ho-mo-ngoai-app-qua-modal.md): **gỡ hẳn TsuMIND Pro** - không bán gì, không quyền lợi/huy hiệu đổi
+  lấy tiền; chỉ còn nút "Ủng hộ" (Cài đặt, Giới thiệu) mở modal "Ủng hộ tính năng mới" dẫn tới `tsumind.com/ung-ho?app=<slug>`. Bản Google
+  Play/App Store **không có nút** (chính sách thanh toán cửa hàng chưa có miễn trừ rõ cho ủng hộ). Thay PRO3 và ADR-0008 mục 2.4.
+- `PRODUCT_POLICY.md` v7.0.0: mục 3 "Không quảng cáo - chỉ Ủng hộ tự nguyện", 3.7 mới, 3.7.1-3.7.3/4/7.2-7.6 thành ghi chú đã bỏ (giữ
+  định danh để tìm và gỡ), 3.7.4 (cấm "phi lợi nhuận") và 3.7.7 (OPEN/PRIVATE) giữ; **mục 3.9 MỚI**: mọi lối ra ngoài app qua modal xác
+  nhận (focus "Huỷ", Esc = Huỷ, không "Đừng hỏi lại") + danh sách trắng URL ghim trong mã; checklist mục 8 theo đó.
+- Mẫu mới `docs/templates/UNG_HO_VA_MO_NGOAI_APP.md`: nội dung nguyên văn hai modal, hành vi, bảng ca test danh sách trắng, thành phần
+  Flutter/Tauri/C#.
+- Xoá: `tokens/pro-themes.json`, `tokens/pro-themes.css`, `scripts/gen-pro-themes.mjs` (và khối cổng kiểm), `assets/badges/` (huy hiệu
+  Pro + Ủng hộ), `templates/tsulic/`. `DESIGN_SYSTEM.md` v5.0.0 (mục 1.3 bỏ). `build-tokens.mjs` chỉ sinh `tokens.css` + `products.css`.
+- `STORE_SUBMISSION.md`, `APPLE_CICD.md`, `DISTRIBUTION_TRUST.md`, `APP_INTEGRITY.md`, `LOCAL_SYNC.md`, `EMAIL.md`, `LEGAL_COMPLIANCE.md`,
+  mẫu `templates/legal/*`: bỏ Pro; hồ sơ thông báo TMĐT giữ/sửa/thôi là việc [OWNER].
+- Repo con: phiếu con HD-0093..HD-0113 (21 repo app) gỡ mã Pro/huy hiệu/`.tsulic`/Play Billing và thêm modal ra ngoài app ở lần phát hành kế.
+- `scripts/tsu-phieu.py`: lệnh `moi` (không `--xem-truoc`) in đường dẫn **tuyệt đối** như `--xem-truoc` - trước đây in tương đối, bên gọi
+  chạy ở repo khác ghi nhầm phiếu vào thư mục hiện tại (gặp khi lập đợt phiếu con này). Test thêm 1 ca.
+
 ## 13.72.1 - 10/12/2026
 
 PATCH (phiếu LO-0030 từ tsutmylink - bộ che của `nang-ban-ke.py` sót giá trị có ký tự xuống dòng).

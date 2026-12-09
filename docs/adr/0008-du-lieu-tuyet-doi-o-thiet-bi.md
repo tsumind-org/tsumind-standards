@@ -68,6 +68,9 @@ ADR repo `MUST` nêu: chức năng chính nào cần internet, vì sao không l�
 
 ### 2.4. Pro và Ủng hộ không cần tài khoản
 
+> **ĐÃ THAY bởi [ADR-0030](0030-go-pro-chi-ung-ho-mo-ngoai-app-qua-modal.md) (10/12/2026)**: không còn Pro, quyền lợi, `.tsulic`,
+> Play Billing; Ủng hộ chỉ trên `tsumind.com/ung-ho`, không đổi lấy gì. Mục này giữ làm lịch sử. E3 không còn gồm Play Billing.
+
 - Kênh **cửa hàng**: Play Billing / Microsoft Store add-on; app xác minh quyền bằng thư viện của cửa hàng trên thiết bị (Play Billing
   `queryPurchasesAsync`, Store `StoreContext.GetAppLicenseAsync`). Không gửi biên nhận về máy chủ TsuMIND; không `obfuscatedAccountId`
   gắn tài khoản. GIỮ mã SKU đã công bố (`tsudev_pro`, `ung_ho_*`) - đổi mã làm mất giao dịch đã có.

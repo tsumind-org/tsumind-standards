@@ -91,7 +91,7 @@ này chỉ thêm một tệp chuỗi.
 các repo đang có vi/en (làm theo lần phát hành kế, không chen hàng đợi).
 
 **Việc phát sinh cần làm:**
-- [x] `PRODUCT_POLICY.md` v6.0.0 mục 1, 4.1, 5.1, 8; `AGENT_PROTOCOL.md` 6.5; ADR-0009 mục 2.2 điểm 4; `APPLE_CICD.md`; `NAMING_CONVENTION.md`
+- [x] `PRODUCT_POLICY.md` v6.0.0 mục 1, 4 (bảng huy hiệu, bỏ từ v7.0.0 - ADR-0030), 5.1, 8; `AGENT_PROTOCOL.md` 6.5; ADR-0009 mục 2.2 điểm 4; `APPLE_CICD.md`; `NAMING_CONVENTION.md`
       mục 3.3, 11.6; `AGENTS.md` mục 2.
 - [x] Phiếu `HD-0018` + phiếu con ở các repo đang có vi/en.
 - [ ] 👤 Chủ dự án thêm một dòng vào `~/.claude/CLAUDE.md` (agent không tự sửa tệp đó).

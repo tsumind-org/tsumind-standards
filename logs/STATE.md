@@ -3,6 +3,16 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **10/12/2026 - `13.73.0` HD-0090 + HD-0091 ĐÓNG (nhánh `feat/hd-0090-go-pro-chi-ung-ho`)**: ADR-0030 gỡ hẳn TsuMIND Pro (không bán gì, không huy
+> hiệu; nút Ủng hộ mở modal "Ủng hộ tính năng mới" ⇒ `tsumind.com/ung-ho?app=<slug>`, bản Play/App Store KHÔNG có nút); `PRODUCT_POLICY.md` v7.0.0
+> mục 3.9 MỚI modal xác nhận trước khi ra ngoài app + danh sách trắng URL; mẫu `docs/templates/UNG_HO_VA_MO_NGOAI_APP.md`; xoá chủ đề Pro, huy hiệu,
+> `templates/tsulic/`. Phiếu con HD-0093..HD-0113 đã đặt ở 21 repo app (chưa commit ở repo nhận). `tsu-phieu moi` in đường dẫn tuyệt đối (bản cài
+> `~/.local/bin/tsu-phieu` là bản chép - cập nhật sau khi gộp). 👤 [OWNER]: quyết giữ/sửa/thôi hồ sơ thông báo TMĐT Bộ Công Thương sau khi gỡ Pro;
+> khoá ký `.tsulic` không còn dùng - tự quyết huỷ/cất.
+> **HÀNG ĐỢI (phiên kế)**: (1) **HD-0092** (logo sản phẩm không nền, không chữ thừa), (2) **XD-0046** (danh bạ tsumind.com chỉ hiện nền tảng đang phát
+> triển - lệch ADR-0009, đề xuất A), (3) **KN-0052** (tài nguyên tĩnh `@tsumind/ui` ở mọi host), (4) **LO-0031** (nâng bản kê thử lại dựa vào câu chữ),
+> rồi XD-0043, LO-0028, XD-0045 như cũ.
+
 > **10/12/2026 - XD-0044 (tsutmylink)**: `TSU_VERSIONS_TOKEN` đã đặt, `VERSIONS_RAISE_TOKEN` đã xoá; 👤 [OWNER] tạo ruleset thẻ `v*` bằng dòng
 > trong phiếu XD-0044 (tệp `~/.local/share/tsumind/ruleset-sao-luu/tsutmylink-the-v-moi.json`), rồi `dat-versions-env.sh --kiem`. Phiếu MỞ đã nhận
 > (chưa xử lý): LO-0028, XD-0043, XD-0045.

@@ -65,6 +65,8 @@ def main() -> int:
         ca("moi cấp KN-0001", r1.stdout.splitlines()[:1] == ["KN-0001"], r1.stdout + r1.stderr)
         ca("moi cấp KN-0002 ở repo khác", r2.stdout.splitlines()[:1] == ["KN-0002"], r2.stdout + r2.stderr)
         ca("mỗi LOAI một dãy: LO-0001", r3.stdout.splitlines()[:1] == ["LO-0001"], r3.stdout)
+        l2 = r2.stdout.splitlines()[1:2]
+        ca("moi in đường dẫn tuyệt đối thuộc repo nhận", bool(l2) and os.path.isabs(l2[0]) and l2[0].startswith(str(b)), r2.stdout)
         ca("sổ quyền 600", oct(os.stat(env["TSU_SO_PHIEU"]).st_mode & 0o777) == "0o600")
 
         # 2. đối chiếu đĩa: tệp KN-0040 có sẵn (máy khác cấp) ⇒ số kế là 41

@@ -35,7 +35,7 @@ function seek(H, C, start, step, ok) {
   throw new Error(`Không tìm được độ sáng đạt WCAG cho H=${H} C=${C}`);
 }
 
-/** `b` = lớp nền để đo (mặc định lớp nền chung; chủ đề Pro truyền nền đã ngả sắc). */
+/** `b` = lớp nền để đo (mặc định lớp nền chung). */
 export function palette(H, C, b = base) {
   const ink = b.dark['on-primary'];
   const white = b.light['on-primary'];
