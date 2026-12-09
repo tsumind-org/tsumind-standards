@@ -96,4 +96,36 @@ tau "$(sed 's/"TsuMIND"/"tsudev"/' <<< "$TAURI_OK")"; ca "Tauri startMenuFolder 
 tau "$(sed 's/"quiet"/"passive"/' <<< "$TAURI_OK")"; ca "Tauri updater passive" truot "quiet"
 tau '{"bundle":{"targets":["nsis"]'; ca "Tauri JSON hỏng" truot "không đọc được JSON"
 
+# ---- Rà opus PR #364: ca báo nhầm / lọt ----
+iss "$(sed 's/^#define Sp "TsuMau"/#define Sp = "TsuMau"/' <<< "$ISS_OK")"; ca "Inno #define có dấu =" dat ""
+iss "$(sed 's/Name: "{autoprograms}\\TsuMIND\\{#Sp}"/Name: {autoprograms}\\{#Sp}/' <<< "$ISS_OK")"; ca "Inno Name không ngoặc kép vẫn bị kiểm" truot "lối tắt {autoprograms}\\TsuMau"
+iss "$(sed 's/{autodesktop}/{userstartmenu}/' <<< "$ISS_OK")"; ca "Inno gốc Start Menu {userstartmenu}" truot "gốc Start Menu"
+moi; printf '%s\n' "$AI_OK" > "$R/app-integrity.json"; mkdir -p "$R/inc"
+printf '[Setup]\nAppName=X\n#include "inc/chung.iss"\n' > "$R/main.iss"
+printf 'DefaultDirName={userpf}\\TsuMIND\\X\nPrivilegesRequired=lowest\n' > "$R/inc/chung.iss"
+ca "Inno #include mảnh ghép gộp vào tệp chính" dat "main.iss: cài theo người dùng"
+printf 'PrivilegesRequiredOverridesAllowed=dialog\n' >> "$R/inc/chung.iss"; ca "Inno lỗi nằm trong tệp #include" truot "PrivilegesRequiredOverridesAllowed"
+
+nsi "$(sed 's/^!define COMPANY "TsuMIND"/!define COMPANY TsuMIND/' <<< "$NSI_OK")"; ca "NSIS !define không ngoặc" dat ""
+nsi "$(sed 's/^RequestExecutionLevel user ; theo người dùng/RequestExecutionLevel user # theo người dùng\n\/* SetShellVarContext all *\//' <<< "$NSI_OK")"; ca "NSIS chú thích # và \/* *\/ không tính" dat ""
+nsi "$NSI_OK"; printf 'SetShellVarContext all\n' > "$R/hooks.nsh"; ca "NSIS .nsh có SetShellVarContext all" truot "hooks.nsh: SetShellVarContext all"
+
+WXS4_OK='<Wix><Package Name="X" Scope="perUser"><StandardDirectory Id="LocalAppDataFolder"><Directory Id="P" Name="Programs"><Directory Id="T" Name="TsuMIND"/></Directory></StandardDirectory></Package></Wix>'
+wxs() { moi; printf '%s\n' "$AI_OK" > "$R/app-integrity.json"; printf '%s\n' "$1" > "$R/a.wxs"; }
+wxs "$WXS4_OK"; ca "WiX v4 perUser + TsuMIND" dat "WiX cài theo người dùng"
+wxs "$(sed 's/ Scope="perUser"//' <<< "$WXS4_OK")"; ca "WiX v4 không khai Scope (mặc định perMachine)" truot 'Scope="perUser"'
+wxs "$(sed 's/LocalAppDataFolder/ProgramFiles6432Folder/' <<< "$WXS4_OK")"; ca "WiX ProgramFiles6432Folder" truot "ProgramFiles"
+wxs "$(sed 's/Name="TsuMIND"/Name="TsuMau"/' <<< "$WXS4_OK")"; ca "WiX thiếu thư mục TsuMIND" truot 'Name="TsuMIND"'
+wxs '<Wix><Product Id="*"><Package InstallerVersion="500" InstallPrivileges="elevated"/><Directory Id="T" Name="TsuMIND"/></Product></Wix>'; ca "WiX v3 không InstallScope + elevated" truot "InstallPrivileges"
+printf '<Wix><Fragment><Directory Id="X"/></Fragment></Wix>\n' > "$R/frag.wxs"; ca "WiX mảnh Fragment không bị bắt khai Scope" truot "a.wxs"
+
+tau "$(sed 's/"targets":\["nsis"\],//' <<< "$TAURI_OK")"; printf '{"bundle":{"targets":["nsis"]}}\n' > "$R/src-tauri/tauri.windows.conf.json"
+ca "Tauri tệp windows đè targets thành nsis" dat "Tauri cài theo người dùng"
+tau "$TAURI_OK"; printf '{"plugins":{"updater":{"windows":{"installMode":"passive"}}}}\n' > "$R/src-tauri/tauri.windows.conf.json"
+ca "Tauri tệp windows đè updater passive" truot "quiet"
+moi; printf '%s\n' "$AI_OK" > "$R/app-integrity.json"; mkdir -p "$R/src-tauri"; printf '%s\n' "$TAURI_OK" > "$R/src-tauri/tauri.conf.json"; printf '{bundle:{targets:"msi"}}\n' > "$R/src-tauri/tauri.windows.conf.json5"
+ca "Tauri JSON5 chưa đọc được thì TRƯỢT" truot "chưa được cổng đọc"
+tau '{"bundle":{"targets":["nsis"],"windows":{"nsis":"x"}},"plugins":{"updater":{"windows":1}}}'; ca "Tauri kiểu lạ không traceback" truot "startMenuFolder"
+moi; printf '%s\n' "$AI_OK" > "$R/app-integrity.json"; ln -s /etc/hostname "$R/ngoai.nsi"; ca "symlink ra ngoài repo bị bỏ qua" dat ""
+
 if [[ $FAILED == 0 ]]; then echo "test-check-install-update: mọi ca đúng ($N ca)"; else echo "test-check-install-update: CÓ CA SAI" >&2; exit 1; fi

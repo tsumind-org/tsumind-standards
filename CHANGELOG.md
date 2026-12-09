@@ -16,9 +16,9 @@ MINOR (phiếu KN-0049 từ lotus-share - chỉ đạo chủ dự án 09/12/2026
   `update_gate.silent_test` mới), bộ cài Inno Setup (`PrivilegesRequired=lowest`, cấm `PrivilegesRequiredOverridesAllowed`, `DefaultDirName`
   dưới `{userpf}\TsuMIND\`, lối tắt trong nhóm Start Menu `TsuMIND`), NSIS (`RequestExecutionLevel user`, `$LOCALAPPDATA\Programs\TsuMIND\`),
   WiX (cấm `perMachine`), Tauri (cấm gói `msi`, `installMode` `currentUser`, `startMenuFolder` `TsuMIND`, updater `quiet`); thế macro
-  `#define`/`!define`. Workflow phát hành `MUST` chạy cổng trước khi tạo Release. Kiểm thử `test-check-install-update.sh` (31 ca, trong CI).
+  `#define`/`!define`. Workflow phát hành `MUST` chạy cổng trước khi tạo Release. Kiểm thử `test-check-install-update.sh` (48 ca, trong CI); WiX v3/v4 mặc định theo máy, Tauri gộp tệp đè `tauri.windows.conf.json`, Inno `#include`, NSIS `.nsh`.
 - `check-standards.sh` 5e gọi cổng mới + kiểm workflow phát hành có gọi cổng: LƯU Ý tới hết 22/12/2026, **từ 23/12/2026 TRƯỢT**
-  (`STANDARDS_TODAY` chỉ để kiểm thử); `test-check-app-integrity.sh` +3 ca (20/20).
+  (`STANDARDS_TODAY` chỉ để kiểm thử); `test-check-app-integrity.sh` +4 ca, ghim ngày để không tự đỏ theo lịch.
 - `APP_INTEGRITY.md` v2.6.0: dòng quyết định chủ dự án 09/12; mục 0.1 "ngăn can thiệp" cho người không chuyên (bản sửa không nhận cập nhật,
   vân tay APK, chống hạ cấp - không DRM/anti-debug); 2.7 chọn gói theo hệ điều hành + kiến trúc đang chạy, Android đổi `applicationId` (bản cầu
   nối, `PackageInstaller`, xuất/nhập sao lưu, mở Cài đặt ứng dụng để gỡ); 8.1 cổng chặn phát hành + `silent_test`.

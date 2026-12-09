@@ -14,7 +14,8 @@ trap 'rm -rf "$TMP"' EXIT
 FAILED=0
 
 cd "$TMP" && git init -q .
-section5e() { { bash "$GATE" --standards-dir "$STD" 2>&1 || true; } | awk '/^5e\./{f=1;print;next} f&&/^[0-9]+[a-z]?\. /{exit} f'; }
+# Ghim ngày trước hạn 23/12/2026 để ca LƯU Ý không tự đỏ theo lịch; ca sau hạn đặt STANDARDS_TODAY riêng.
+section5e() { { STANDARDS_TEST=1 STANDARDS_TODAY="${STANDARDS_TODAY:-20261209}" bash "$GATE" --standards-dir "$STD" 2>&1 || true; } | awk '/^5e\./{f=1;print;next} f&&/^[0-9]+[a-z]?\. /{exit} f'; }
 
 expect() {
   # $1 = tên ca, $2 = "dat" | "luu-y", $3 = chuỗi bắt buộc có trong đầu ra (rỗng = bỏ qua)
@@ -65,7 +66,10 @@ expect "sandbox cho Android-only hợp lệ" dat
 # 13.70.0 (KN-0049): check-install-update.sh trong 5e - LƯU Ý tới hạn 23/12/2026, sau hạn TRƯỢT.
 printf '{"v":1,"product":"x","channels":["github"],"platforms":["android"],"update_gate":{"test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"install_scope":"sandbox","silent_update":true}\n' > app-integrity.json
 expect "silent_update true thiếu silent_test (KN-0049)" luu-y "silent_test"
-iu_sau_han="$(STANDARDS_TODAY=20261223 section5e)"
+iu_sau_han="$(STANDARDS_TEST=1 STANDARDS_TODAY=20261223 section5e)"
+iu_ne_han="$( { STANDARDS_TODAY=20000101 bash "$GATE" --standards-dir "$STD" 2>&1 || true; } | awk '/^5e\./{f=1;print;next} f&&/^[0-9]+[a-z]?\. /{exit} f')"
+iu_cho="LƯU Ý"; [[ "$(date +%Y%m%d)" -ge 20261223 ]] && iu_cho="TRƯỢT"
+if grep -q "$iu_cho.*silent_test" <<< "$iu_ne_han"; then echo "  ĐÚNG STANDARDS_TODAY bị bỏ qua khi không có STANDARDS_TEST=1"; else echo "  SAI   STANDARDS_TODAY không có STANDARDS_TEST=1 vẫn được nhận"; echo "$iu_ne_han" | sed 's/^/      /'; FAILED=1; fi
 if grep -q 'TRƯỢT.*silent_test' <<< "$iu_sau_han"; then echo "  ĐÚNG sau hạn 23/12/2026 thành TRƯỢT"; else echo "  SAI   sau hạn 23/12/2026 thành TRƯỢT"; echo "$iu_sau_han" | sed 's/^/      /'; FAILED=1; fi
 printf '{"v":1,"product":"x","channels":["github"],"platforms":["android"],"update_gate":{"test":"tests/update_gate_test.dart","silent_test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"install_scope":"sandbox","silent_update":true}\n' > app-integrity.json
 sed -i '/check-install-update/d' .github/workflows/release.yml

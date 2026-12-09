@@ -58,7 +58,7 @@ Lotus Share chưa đạt (xem mục 3) mà không cổng nào báo đỏ.
 ## 7. Kết quả (phiên nhận điền)
 
 - **Đã làm**: bộ quy ước `13.70.0` (nhánh `kn-0049-cong-cai-dat-cap-nhat`): cổng chặn phát hành `scripts/check-install-update.sh` (đồng
-  bộ xuống repo con, test 31 ca), `check-standards.sh` 5e gọi cổng (LƯU Ý tới hết 22/12/2026, từ 23/12/2026 TRƯỢT); `APP_INTEGRITY.md` v2.6.0
+  bộ xuống repo con, test 48 ca), `check-standards.sh` 5e gọi cổng (LƯU Ý tới hết 22/12/2026, từ 23/12/2026 TRƯỢT); `APP_INTEGRITY.md` v2.6.0
   (quyết định 09/12, mục 0.1, 2.7 đúng kiến trúc + Android đổi `applicationId`, 8.1 + `update_gate.silent_test`); `INSTALL_LOCATIONS.md` v1.2.0
   (luật 5 thống nhất `TsuMIND`, chương trình + Start Menu `MUST` khi công cụ đặt được, bảng Inno/NSIS/WiX/Tauri); `TSUMIND_MIGRATION.md` 1.5 (0.5.1).
 - **Bảng toàn hệ** (cổng 13.70.0 chạy trên bản sao máy 09/12/2026):

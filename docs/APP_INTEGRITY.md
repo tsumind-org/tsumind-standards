@@ -290,10 +290,13 @@ không có trong bản kê. Tải chỉ qua E1/E2 (ADR-0008): không gửi dữ 
   trúc đó ⇒ lỗi rõ + **Tải thủ công**, `MUST NOT` cài gói kiến trúc khác.
 - **Android đổi `applicationId`** (vd. `com.tsudev.<x>` → `com.tsumind.<x>`, Lotus Share PLAN TM7b làm mẫu): hệ điều hành coi là app khác nên
   không "cập nhật" được. Bản **cầu nối** cuối cùng của ID cũ: (1) modal khoá giải thích một câu; (2) hướng dẫn **xuất sao lưu** (mục I6) trước;
-  (3) tải APK ID mới qua luồng chuẩn (kiểm mô tả gói ký + vân tay chứng thư) rồi cài bằng `PackageInstaller` (một xác nhận của hệ điều hành);
+  (3) **kênh APK trực tiếp** (GitHub/website): tải APK ID mới qua luồng chuẩn (kiểm mô tả gói ký + vân tay chứng thư) rồi cài bằng
+  `PackageInstaller` (một xác nhận của hệ điều hành; app cần quyền `REQUEST_INSTALL_PACKAGES`, người dùng bật "cài ứng dụng không rõ nguồn" cho app);
   (4) sau khi app mới mở được, hướng dẫn **nhập sao lưu** ở app mới; (5) mở Cài đặt ứng dụng (`ACTION_APPLICATION_DETAILS_SETTINGS`) của ID cũ
   để người dùng gỡ - app `MUST NOT` tự gỡ hay yêu cầu quyền `REQUEST_DELETE_PACKAGES` trước bước 4. Test: bản cầu nối thấy modal, cài app mới,
-  dữ liệu nhập lại đủ. Google Play: không đổi được `applicationId` của một trang ⇒ trang mới + bản cầu nối như trên.
+  dữ liệu nhập lại đủ. **Google Play**: không đổi được `applicationId` của một trang ⇒ trang mới; bản cầu nối trên Play bỏ bước (3) tự tải -
+  chỉ mở trang Play của ID mới (`market://details?id=<id mới>`), vì app từ Play tự tải/cài APK ngoài Play trái chính sách Play (Device and
+  Network Abuse) và `REQUEST_INSTALL_PACKAGES` là quyền Play hạn chế.
 - CLI thuần (không giao diện): lệnh `<app> update` làm cùng luồng (tiến trình trên dòng lệnh); cài qua winget/Scoop ⇒ in đúng lệnh của
   trình quản lý gói thay vì tự ghi đè.
 - Ứng dụng nền (khay, dịch vụ) cập nhật khi người dùng bấm, không tự cài lúc đang chạy việc dài (sao lưu, đồng bộ) - hoàn tất việc trước.
@@ -457,14 +460,16 @@ chưa đạt. Repo có sản phẩm phát hành khai tệp gốc `app-integrity.
 
 `install_scope` + `silent_update` (từ v2.2.0, mục 2.7 + [`INSTALL_LOCATIONS.md`](INSTALL_LOCATIONS.md)): `install_scope` = `"per-user"`
 (bắt buộc khi `platforms` có `windows`/`linux`/`macos`) hoặc `"sandbox"` (chỉ Android/iOS/Web); `silent_update` = `true` (đã có luồng
-mục 2.7 + test) hoặc `{"na": "<lý do>"}` khi mọi kênh chỉ cho mở trang cửa hàng/in lệnh (vd. chỉ App Store, chỉ APT). Thiếu/sai ⇒ cổng 5e
-LƯU Ý (hạn chót = bản phát hành kế tiếp).
+mục 2.7 + test) hoặc `{"na": "<lý do>"}` khi mọi kênh chỉ cho mở trang cửa hàng/in lệnh (vd. chỉ App Store, chỉ APT). Thiếu/sai ⇒ cổng chặn
+phát hành dưới đây TRƯỢT; cổng 5e LƯU Ý tới hết 22/12/2026, TRƯỢT từ 23/12/2026.
 
 **Cổng chặn phát hành** (`MUST`, từ v2.6.0, KN-0049 - chuẩn `MUST` mà cổng chỉ "LƯU Ý" thì repo trôi khỏi chuẩn nhiều tuần không ai biết):
 workflow phát hành chạy `.standards/scripts/check-install-update.sh` (đồng bộ từ bộ quy ước) TRƯỚC bước tạo Release/đẩy cửa hàng. Cổng TRƯỢT
 khi: thiếu `app-integrity.json` mà repo có workflow phát hành/bộ cài; `install_scope`/`silent_update` sai; `silent_update: true` thiếu
 `update_gate.silent_test` có thật; bộ cài Inno/NSIS/WiX/Tauri sai [`INSTALL_LOCATIONS.md`](INSTALL_LOCATIONS.md) mục 3 (không theo người
-dùng, ngoài `TsuMIND`, lối tắt ngoài nhóm Start Menu `TsuMIND`, Tauri gói MSI hoặc updater không `quiet`). `check-standards.sh` 5e chạy cùng
+dùng, ngoài `TsuMIND`, lối tắt ngoài nhóm Start Menu `TsuMIND`, Tauri gói MSI hoặc updater không `quiet`; Tauri gộp `tauri.windows.conf.json`
+đè lên `tauri.conf.json` như Tauri; JSON5/TOML chưa đọc được ⇒ TRƯỢT). Ngoài phạm vi đọc của cổng (electron-builder, Velopack, MSIX, bộ cài
+tự viết khác): repo tự rà theo `INSTALL_LOCATIONS.md` mục 3, ghi kết quả trong `docs/ARCHITECTURE.md`. `check-standards.sh` 5e chạy cùng
 cổng ở mọi PR: LƯU Ý tới hết 22/12/2026, từ 23/12/2026 TRƯỢT (kể cả workflow phát hành chưa gọi cổng).
 
 ```yaml

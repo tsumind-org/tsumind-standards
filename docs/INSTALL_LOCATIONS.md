@@ -71,7 +71,7 @@ Dữ liệu người dùng vẫn `MUST` đúng bảng (đặt qua định danh/A
 | Công cụ | Thư mục chương trình thực tế | Cấu hình bắt buộc |
 | --- | --- | --- |
 | Tauri NSIS | thư mục theo người dùng của trình cài (`%LOCALAPPDATA%`) | `bundle.targets` không có `msi`/`all` (MSI của Tauri cài theo máy); `bundle.windows.nsis.installMode: "currentUser"`; `bundle.windows.nsis.startMenuFolder: "TsuMIND"`; `plugins.updater.windows.installMode: "quiet"`; `identifier` = `com.tsumind.<sp>` (quyết định `appDataDir`, xem `TSUMIND_MIGRATION.md` 0.5.1); `productName` = tên chuẩn |
-| Velopack | `%LOCALAPPDATA%\<packId>` (ngoại lệ mục 1 luật 5: Velopack không cho đặt thư mục con) | `packId` = `TsuMIND.<Sp>`; dữ liệu đặt ngoài thư mục Velopack (thư mục chương trình bị thay khi cập nhật); lối tắt theo khả năng của bản Velopack đang dùng, không đặt được nhóm `TsuMIND` ⇒ ghi `docs/ARCHITECTURE.md` |
+| Velopack | `%LOCALAPPDATA%\<packId>` (ngoại lệ mục 1 luật 5: thư mục chương trình do Velopack đặt) | `packId` = `TsuMIND.<Sp>`; dữ liệu đặt ngoài thư mục Velopack (thư mục chương trình bị thay khi cập nhật); lối tắt: thử `--shortcuts StartMenu` + `--packAuthors TsuMIND` (đối chiếu tài liệu bản Velopack đang dùng - lối tắt vào thư mục con theo tên tác giả gói); không đặt được nhóm `TsuMIND` ⇒ ghi lý do `docs/ARCHITECTURE.md` |
 | MSIX / Microsoft Store | `C:\Program Files\WindowsApps\...` do hệ điều hành quản lý | Cài theo người dùng của MSIX, không UAC ⇒ đạt luật 1; dữ liệu trong `ApplicationData.Current` (hệ điều hành ảo hoá `%APPDATA%`) chấp nhận |
 | winget (bộ cài ở trên) | như bộ cài gốc | Manifest `Scope: user`; `InstallerSwitches` im lặng |
 | Scoop | `~\scoop\apps\<app>\current` | Dữ liệu `MUST NOT` ở thư mục Scoop (bị thay khi `scoop update`); `persist` chỉ cho cấu hình di động nếu có |
@@ -84,7 +84,7 @@ Bộ cài tự viết (`MUST`, cổng `check-install-update.sh` kiểm từng d�
 | --- | --- | --- |
 | Inno Setup (`*.iss`) | `PrivilegesRequired=lowest` (không chú thích); `DefaultDirName={userpf}\TsuMIND\<Sp>` (`{autopf}` tương đương khi `lowest`); lối tắt `{autoprograms}\TsuMIND\<Sp>` hoặc `{group}\...` với `DefaultGroupName=TsuMIND` | `PrivilegesRequiredOverridesAllowed` (cho người dùng chọn cài theo máy ⇒ UAC); `{commonprograms}`/`{commondesktop}` |
 | NSIS tự viết (`*.nsi`) | `RequestExecutionLevel user`; `InstallDir "$LOCALAPPDATA\Programs\TsuMIND\<Sp>"`; `CreateShortCut "$SMPROGRAMS\TsuMIND\<Sp>.lnk"` | `SetShellVarContext all`; `$PROGRAMFILES*` |
-| WiX (`*.wxs`) | `Scope="perUser"`, thư mục dưới `LocalAppDataFolder` | `perMachine`, `ProgramFilesFolder`/`ProgramFiles64Folder` |
+| WiX (`*.wxs`) | v4+: `<Package Scope="perUser">` (bỏ trống = theo máy); v3: `<Package InstallScope="perUser">`; `<Directory Name="TsuMIND">` dưới `LocalAppDataFolder\Programs` | `perMachine`, `InstallPrivileges="elevated"`, `ProgramFiles*Folder` (cả `ProgramFiles6432Folder`) |
 
 Bộ cài theo máy hiện có ⇒ chuyển sang theo người dùng ở bản phát hành kế tiếp, kèm bước chuyển mục 6 (Inno: `UsePreviousAppDir` giữ chỗ cũ
 cho máy đã cài là chấp nhận; bản cài mới đi đúng chỗ mới; `[InstallDelete]` xoá lối tắt cũ ở gốc Start Menu).
@@ -134,7 +134,8 @@ Bản đã phát hành đang lưu chỗ khác bảng mục 2 ⇒ bản kế ti�
 - `app-integrity.json` (`APP_INTEGRITY.md` mục 8.1): `install_scope` = `"per-user"` (máy tính) hoặc `"sandbox"` (chỉ Android/iOS/Web).
 - **Cổng chặn phát hành** (`MUST`, từ v1.2.0, KN-0049): workflow phát hành chạy `.standards/scripts/check-install-update.sh` TRƯỚC bước tạo
   Release/đẩy cửa hàng; mã thoát khác 0 ⇒ không phát hành. Cổng kiểm `app-integrity.json` (`install_scope`, `silent_update`,
-  `update_gate.silent_test`) + bộ cài Inno/NSIS/WiX/Tauri theo mục 3. `check-standards.sh` mục 5e chạy cùng cổng ở mọi PR: LƯU Ý tới hết
+  `update_gate.silent_test`) + bộ cài Inno/NSIS/WiX/Tauri theo mục 3; công cụ khác (electron-builder, Velopack, MSIX) ngoài phạm vi đọc ⇒ repo
+  tự rà, ghi `docs/ARCHITECTURE.md`. `check-standards.sh` mục 5e chạy cùng cổng ở mọi PR: LƯU Ý tới hết
   22/12/2026, **từ 23/12/2026 TRƯỢT** (cả khi workflow phát hành chưa gọi cổng).
 - `docs/ARCHITECTURE.md` của repo ghi bảng ba thư mục thật (chương trình, dữ liệu, bộ đệm) + công cụ đóng gói.
 - Test (`MUST` khi app tự tính đường dẫn): đường dẫn dữ liệu dựng từ API hệ điều hành ra đúng `TsuMIND\<Sp>`; không nằm dưới thư mục
