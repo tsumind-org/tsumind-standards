@@ -176,6 +176,44 @@ def ra_quet_dinh_ky(root, bay_gio=None):
     return []
 
 
+NOREPLY = re.compile(r"^(?:\d+\+)?([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)@users\.noreply\.github\.com$", re.I)
+
+
+def danh_tinh_git(root, tsv=None):
+    """XD-0035 (AGENT_PROTOCOL 6.3.1 diem 2a): repo co remote GitHub + may co tai-khoan-may.tsv, `git config user.email` hieu luc
+    khong phai dia chi noreply cua mot login vai tro `agent` => nhac sua TRUOC khi commit (commit tac gia `cam`/email la bi
+    `duyet-pr.py` coi la NGOAI MAY, PR khong tu gop duoc). Chi doc tep cuc bo, KHONG goi mang, KHONG in email. Loi => im lang."""
+    try:
+        if not re.search(r"(^|[@/.])github\.com[/:]", git(root, "remote", "get-url", "origin")):
+            return []
+        tsv = tsv or os.environ.get("TAI_KHOAN_MAY") or os.path.expanduser("~/.local/share/tsumind/tai-khoan-may.tsv")
+        if not os.path.isfile(tsv):
+            return []
+        vai_tro = {}
+        with open(tsv, encoding="utf-8", errors="replace") as f:
+            for dong in f:
+                c = dong.rstrip("\n").split("\t")
+                if len(c) >= 3 and not dong.startswith("#") and c[0] != "login":
+                    vai_tro[c[0].strip().lower()] = c[2].strip()
+        if "agent" not in vai_tro.values():
+            return []
+        email = git(root, "config", "user.email")
+        m = NOREPLY.match(email)
+        if m and vai_tro.get(m.group(1).lower()) == "agent":
+            return []
+        if not email:
+            ly_do = "chua dat"
+        elif m:
+            ly_do = f"noreply cua login vai tro `{vai_tro.get(m.group(1).lower(), 'ngoai danh sach')}`"
+        else:
+            ly_do = "khong phai dia chi noreply GitHub"
+        return [f"- [6.3.1] git user.email cua repo lech tai khoan `agent` ({ly_do}): commit se bi duyet-pr.py coi la NGOAI MAY. "
+                "Dat danh tinh commit agent theo AGENT_PROTOCOL 6.3.1 diem 2a (`git config user.name` + `user.email` noreply cua "
+                "tai khoan `agent`) TRUOC khi commit (XD-0035)"]
+    except Exception:
+        return []
+
+
 def may_lech_mau():
     """KN-0028: may lech mau quyen hoac ban cai hook cu hon repo => nhac chu du an MOT dong `!` (agent khong tu ap - 12.9).
     Goi `ap-mau-quyen.py --kiem` (chi doc); loi/het gio => im lang."""
@@ -238,6 +276,7 @@ def main():
     out += token_expiry()
     out += lich_do(root)
     out += ra_quet_dinh_ky(root)
+    out += danh_tinh_git(root)
     out += may_lech_mau()
 
     if not out and source == "startup":

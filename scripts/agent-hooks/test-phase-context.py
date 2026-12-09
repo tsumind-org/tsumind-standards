@@ -66,5 +66,40 @@ with tempfile.TemporaryDirectory() as R:
                          capture_output=True, text=True).stdout
     check("hook SessionStart in dong [RQ-dinh-ky]", "[RQ-dinh-ky]" in out)
 
+# XD-0035: danh tinh git (AGENT_PROTOCOL 6.3.1 diem 2a) - tsv GIA, khong mang
+with tempfile.TemporaryDirectory() as R:
+    subprocess.run(["git", "init", "-q", R], check=True)
+    tsv = os.path.join(R, "tk.tsv")
+    with open(tsv, "w", encoding="utf-8") as f:
+        f.write("# ghi chu\nlogin\tnhan_gh\tvai_tro\tpham_vi\tghi_chu\nagent-gia\tagent-gia\tagent\tx\t-\ncam-gia\tcam-gia\tcam\t-\t-\n")
+    cfg = lambda v: subprocess.run(["git", "-C", R, "config", "user.email", v], check=True)  # noqa: E731
+    cfg("1+cam-gia@users.noreply.github.com")
+    check("khong co remote GitHub => im lang", m.danh_tinh_git(R, tsv) == [])
+    subprocess.run(["git", "-C", R, "remote", "add", "origin", "https://notgithub.com/org/gia.git"], check=True)
+    check("remote notgithub.com => im lang", m.danh_tinh_git(R, tsv) == [])
+    subprocess.run(["git", "-C", R, "remote", "set-url", "origin", "git@github.com:org/gia.git"], check=True)
+    check("remote SSH git@github.com => nhac", len(m.danh_tinh_git(R, tsv)) == 1)
+    subprocess.run(["git", "-C", R, "remote", "set-url", "origin", "https://github.com/org/gia.git"], check=True)
+    r = m.danh_tinh_git(R, tsv)
+    check("email noreply cua `cam` => nhac, neu vai tro, KHONG in email", len(r) == 1 and "[6.3.1]" in r[0]
+          and "vai tro `cam`" in r[0] and "cam-gia" not in r[0])
+    cfg("123+Agent-Gia@users.noreply.github.com")
+    check("noreply co ID cua `agent` (khong phan biet hoa thuong) => im lang", m.danh_tinh_git(R, tsv) == [])
+    cfg("agent-gia@users.noreply.github.com")
+    check("noreply kieu cu khong ID cua `agent` => im lang", m.danh_tinh_git(R, tsv) == [])
+    cfg("agent-gia@vi-du.test")
+    r = m.danh_tinh_git(R, tsv)
+    check("email thuong (khong noreply) => nhac", len(r) == 1 and "khong phai dia chi noreply" in r[0] and "vi-du.test" not in r[0])
+    cfg("1+la-hoac@users.noreply.github.com")
+    r = m.danh_tinh_git(R, tsv)
+    check("noreply cua login ngoai danh sach => nhac", len(r) == 1 and "ngoai danh sach" in r[0])
+    cfg("1+agent-gia@users.noreply.github.com.vi-du.test")
+    check("duoi gia mao sau noreply => nhac", len(m.danh_tinh_git(R, tsv)) == 1)
+    check("khong co tsv => im lang", m.danh_tinh_git(R, os.path.join(R, "khong-co.tsv")) == [])
+    os.environ["TAI_KHOAN_MAY"] = tsv
+    out = subprocess.run([sys.executable, os.path.join(HERE, "phase-context.py")], input=json.dumps({"cwd": R, "source": "startup"}),
+                         capture_output=True, text=True).stdout
+    check("hook SessionStart in dong [6.3.1]", "[6.3.1]" in out)
+
 print(f"{ok}/{total} dat")
 sys.exit(0 if ok == total else 1)
