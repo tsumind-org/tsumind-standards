@@ -8,6 +8,17 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.67.0 - 09/12/2026
+
+MINOR (phiếu XD-0035 từ lotus-share, chủ dự án chốt trực tiếp): danh tính commit agent thống nhất + cảnh báo đầu phiên.
+
+- `AGENT_PROTOCOL.md` v2.34.0 mục 6.3.1 điểm 2a: mọi repo dùng `user.name "Tsu MIND"` + email noreply của tài khoản `agent`; sửa tác giả
+  commit cũ (`--reset-author` + `--force-with-lease`) chỉ trên nhánh tính năng của máy đang mở PR, không bao giờ `main`.
+- Hook `phase-context.py`: dòng `[6.3.1]` khi `user.email` hiệu lực không phải noreply của login vai trò `agent` trong `tai-khoan-may.tsv`
+  (chỉ đọc cục bộ, không in email). Test thêm 9 ca (18/18).
+
+---
+
 ## 13.66.0 - 09/12/2026
 
 MINOR (phiếu KN-0040 từ tsutmylink, KN-0041 từ tsufiles): đối chiếu vân tay APK bền vững, vá hai kẽ hở miễn trừ cổng.

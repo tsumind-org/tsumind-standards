@@ -1,7 +1,7 @@
 # PHIẾU XD-0035 - danh-tinh-git-tsudev-tsudev-chan-tu-duyet
 
 - **Mã phiếu**: XD-0035
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (09/12/2026, bộ quy ước v13.67.0)
 - **Loại**: XD - xung đột cấu hình máy với cổng tự duyệt (ADR-0004/0005/0024)
 - **Từ**: `tsumind-org/lotus-share` (phiên lotus-share 08/12/2026) - **Đến**: phiên điều phối `tsumind-standards`
 - **Thời điểm**: 08/12/2026
@@ -17,13 +17,13 @@ nên mọi commit agent tạo đều bị coi là "ngoài máy"; PR không tự 
 
 ## 2. Đề xuất (phiên điều phối hoặc chủ dự án quyết)
 
-- [ ] Chủ dự án chốt danh tính commit cho agent: đề xuất `user.name="Tsu MIND"`,
+- [x] Chủ dự án chốt danh tính commit cho agent: đề xuất `user.name="Tsu MIND"`,
       `user.email=291851597+tsumind-tsudev@users.noreply.github.com` (noreply của `tsumind-tsudev`, vai trò `agent`) - áp một lượt cho
       mọi repo, ghi vào `AGENT_PROTOCOL.md` 6.3.1.
-- [ ] Chính sách cho commit cũ trên nhánh PR đang mở: cho phép `rebase --exec 'git commit --amend --reset-author'` +
+- [x] Chính sách cho commit cũ trên nhánh PR đang mở: cho phép `rebase --exec 'git commit --amend --reset-author'` +
       `push --force-with-lease` trên NHÁNH TÍNH NĂNG (không phải `main`)? Phiên lotus-share bị bộ phân loại auto mode chặn khi tự làm
       (coi là vượt cổng giám sát) ⇒ cần quyết định rõ của chủ dự án trước.
-- [ ] Rà mọi repo trong `~/projects/*`: `git config user.email` còn trỏ tài khoản `cam` ⇒ sửa một lượt (phiên điều phối).
+- [x] Rà mọi repo trong `~/projects/*`: `git config user.email` còn trỏ tài khoản `cam` ⇒ sửa một lượt (phiên điều phối).
 
 ## 3. Bài học rút ra
 
@@ -37,5 +37,9 @@ nên mọi commit agent tạo đều bị coi là "ngoài máy"; PR không tự 
   `AGENT_PROTOCOL.md` 6.3.1; (2) CHO PHÉP `rebase --exec 'git commit --amend --reset-author'` + `push --force-with-lease` CHỈ trên nhánh tính năng
   của máy đang mở PR, tuyệt đối không `main`.
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: `AGENT_PROTOCOL.md` v2.34.0 mục 6.3.1 điểm 2a (danh tính + chính sách reset-author chỉ nhánh tính năng); hook
+  `phase-context.py` nhắc `[6.3.1]` khi `user.email` lệch tài khoản `agent` (test 18/18); đặt `user.name`/`user.email` cục bộ cho 29 repo
+  hệ TsuMIND trong `~/projects` (`tsumind-org`, `TsuGameLabs`, `tsumind-tsudev`, `TsuTmyLINK`); không đụng repo UBND/xanuicam,
+  `b4djl1h-cmdb`, `mieubathuong`, `tsu2015` (ngoài phạm vi). Commit cũ trên nhánh PR đang mở của lotus-share: phiên lotus-share tự
+  `--reset-author` theo điểm 2a.
+- **Ngày**: 09/12/2026
