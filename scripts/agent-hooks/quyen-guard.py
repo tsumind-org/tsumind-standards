@@ -16,7 +16,7 @@ CHẶN:
      `gh repo edit --visibility`; `gh repo create|fork` vào `tsudev-org`/`tsudev-tsudev` hoặc tên repo bất khả xâm phạm.
   D. Gợi ý (KN-0028, không đổi quyền): lệnh CHẠY `duyet-pr.py`/`duyet-moi-truong.py` mà bị ghép (`cd ... &&`, `| tail`, `; echo`,
      heredoc) ⇒ từ chối kèm đúng lệnh đứng riêng, vì luật `allow` khớp tiền tố cả lệnh - ghép thì rơi sang bộ phân loại và bị chặn.
-  E. (XD-0042) `ap-mau-quyen.py`/`cap-quyen-agent-may.py --ghi`, `kiem-quyen-claude.py --sua` ở mọi dạng; đường dẫn bảo vệ đi qua biến,
+  E. (XD-0042) `ap-mau-quyen.py`/`cap-quyen-agent-may.py --ghi`, `kiem-quyen-claude.py --sua` (bản cài, bản repo, qua ống); đường dẫn bảo vệ đi qua biến,
      `xargs`/`read`, ống vào trình thông dịch, `bash -c`/`eval`.
 
 Bớt chặn nhầm (XD-0042): A chỉ được bỏ qua khi CẢ lệnh nằm trong ngữ pháp nhỏ `ngu_phap_nho` (một dòng, từ không có mở rộng shell, mọi
@@ -30,6 +30,7 @@ import json
 import os
 import re
 import shlex
+import signal
 import sys
 
 HOME = os.path.expanduser("~")
@@ -114,6 +115,16 @@ DAI_TOI_DA = 20000  # hook có hạn 10 giây: lệnh dài hơn mà nhắc vùng
 HOOKS = os.path.join(HOME, ".claude", "hooks")
 
 
+def GLOB_TRAN(tho):
+    return re.search(r"[*?]", re.sub(r"'[^']*'|\"[^\"]*\"", "", tho)) is not None
+
+
+def duong_thuong(tho):
+    """Đường dẫn chữ trần hiểu giống hệt bash: `~` chỉ ở dạng `~/`, không `..`, không /proc, /dev (`~+`, `~-`, /proc/self/cwd)."""
+    return re.fullmatch(r"(~/|/)?[\w.][\w@%+:,./-]*|/", tho) is not None and ".." not in tho.split("/") \
+        and not re.match(r"/+(\./+)*(proc|dev)(/|$)", tho)
+
+
 def phan_tich(dong):
     """Trả danh sách đoạn [(từ thô, từ bỏ nháy), ...] hoặc None nếu có bất kỳ thứ gì ngoài ngữ pháp."""
     doans, hien, i = [], [], 0
@@ -157,6 +168,8 @@ def doan_ok(doan, cwd):
         return False  # tên lệnh phải là chữ trần
     if ten == "timeout" and len(doan) > 2 and re.fullmatch(r"\d+[smh]?", ds[0]):
         return doan[2][1] != "timeout" and doan_ok(doan[2:], cwd)
+    if ten in ("grep", "egrep"):  # `grep` của phiên có thể là ugrep: cờ ghi tệp/chạy lệnh
+        return not any(re.match(r"--(sav|filt|pag|vi)", w) for w in ds)
     if ten in DOC_THUAN:
         return True
     if ten == "sed":
@@ -169,8 +182,8 @@ def doan_ok(doan, cwd):
         while k < len(ds):
             if ds[k] == "-print":
                 k += 1
-            elif ds[k] in FIND_CO_GIA_TRI and k + 1 < len(ds) and "'" not in ds[k + 1] and not re.search(r"^[*?]", doan[k + 2][0]):
-                k += 2  # giá trị bắt đầu bằng glob phải nằm trong nháy (không để shell mở rộng thành tuỳ chọn)
+            elif ds[k] in FIND_CO_GIA_TRI and k + 1 < len(ds) and "'" not in ds[k + 1] and not GLOB_TRAN(doan[k + 2][0]):
+                k += 2  # glob phải nằm trong nháy (không để shell mở rộng thành tuỳ chọn)
             else:
                 return False
         return True
@@ -202,12 +215,16 @@ def doan_ok(doan, cwd):
         k = 1
     if k >= len(doan):
         return False
-    tep, dv = chuan_hoa(doan[k][1], cwd), [w for _, w in doan[k + 1:]]
-    if os.path.dirname(tep) != HOOKS or re.search(r"[*?]", tep) or not tep.endswith(".sh" if ten == "bash" else (".py", ".sh")):
+    tho, dv = doan[k][0], [w for _, w in doan[k + 1:]]
+    # Chữ trần đúng khuôn (không nháy, `..`, `=`): `A=/../x.py sh -c` là phép gán, `'-c...#.py'` là mã Python (rà vòng 2).
+    m = re.fullmatch(r"(?:(?:~|%s)/\.claude/hooks/)?([A-Za-z][\w-]*\.%s)" % (re.escape(HOME), "sh" if ten == "bash" else "py" if k else "(?:py|sh)"), tho)
+    if not m or ("/" not in tho and (k == 0 or cwd != HOOKS)):
         return False
+    tep = os.path.join(HOOKS, m.group(1))
     if os.path.basename(tep) in ("ap-mau-quyen.py", "kiem-quyen-claude.py", "cap-quyen-agent-may.py"):
         return all(w == "--kiem" for w in dv)
-    return van_ban_ok(doan[k + 1:]) and not any(duong_bao_ve(chuan_hoa(w, cwd)) for w in dv)
+    # Từ trần không `.`/`/` là tham số (`kiem`), kể cả khi đứng trong thư mục hook.
+    return van_ban_ok(doan[k + 1:]) and not any(duong_bao_ve(chuan_hoa(w, cwd)) and not re.fullmatch(r"-{0,2}[A-Za-z][\w-]*", w) for w in dv)
 
 
 def ngu_phap_nho(lenh, cwd):
@@ -233,14 +250,20 @@ def ngu_phap_nho(lenh, cwd):
     doans = phan_tich(dong)
     if not doans:
         return False
+    so_cd = 0
     for d in doans:
         if d[0] == ("cd", "cd"):
-            if len(d) != 2 or d[1][0] != d[1][1] or not re.match(r"[\w~/.]", d[1][1]) or re.search(r"[*?]", d[1][1]):
+            if len(d) != 2 or not (d[1][0] == "~" or duong_thuong(d[1][0])):
                 return False
             cwd = chuan_hoa(d[1][1], cwd)
+            so_cd += 1
+            if con and (so_cd > 1 or (os.path.realpath(cwd) + os.sep).startswith(os.path.join(HOME, ".claude") + os.sep)):
+                return False
         elif not doan_ok(d, cwd):
             return False
     if dich is not None:
+        if not duong_thuong(dich) or any(c in dich for c in CHUOI_BAO_VE):
+            return False
         p = chuan_hoa(dich, cwd)
         return not duong_bao_ve(p) and not duong_bao_ve(os.path.realpath(p)) and not p.startswith("/etc/claude-code")
     return True
@@ -252,10 +275,11 @@ def chan_them(lenh, cwd):
     if len(lenh) > DAI_TOI_DA and any(c in tho for c in (".claude", "claude-code", "managed-settings", "ap-mau", "cap-quyen", "kiem-quyen")):
         ket_qua("deny", "lệnh quá dài (%d ký tự) và nhắc vùng cấu hình quyền - không phân tích kịp. Ghi nội dung bằng Write/Edit." % len(lenh))
     if re.search(r"(ap-mau|cap-quyen|kiem-quyen)", tho) and (
-            re.search(r"(^|\s)--(g|gh|ghi|s|su|sua)(?![\w-])", tho)
+            re.search(r"(?<![\w-])--(g|gh|ghi|s|su|sua)(?![\w-])", tho)
             or re.search(r"(?<!test-)(ap-mau|cap-quyen|kiem-quyen)[\w*?.-]*\s[^;|&\n]*\$(?!\?)", tho)):
         ket_qua("deny", "`--ghi`/`--sua` của công cụ áp quyền sửa cấu hình quyền của máy - agent KHÔNG chạy. Đưa chủ dự án đúng một dòng: "
                         "! /usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi (SECURITY_BASELINE 12.9).")
+    tho = re.sub(r"\s+", " ", tho)
     nhac = any(c in tho for c in CHUOI_BAO_VE)
     long = re.search(r"\b(ba|da|z)?sh\s+-\w*c|\beval\b", tho) and re.search(r"\.claude\b", tho) and re.search(r"settings(\.local)?\.json|hooks", tho)
     # `cd ~/.claude && echo x >settings.json`: đích chuyển hướng dính liền, luật A cũ không tách được.
@@ -270,11 +294,11 @@ def chan_them(lenh, cwd):
     # Biến mang đường dẫn bảo vệ: mọi đoạn phải là gán biến, cd hoặc lệnh chỉ đọc cũ không chuyển hướng.
     gan = gan and not all(not ws or os.path.basename(ws[0]) == "cd" or (os.path.basename(ws[0]) in CHI_DOC and not ghi_chuyen_huong(d))
                           for d, ws in ((d, bo_gan_bien(tu(d))) for d in tach_doan(lenh)))
-    ong = re.search(r"\b(xargs|parallel|read|mapfile|readarray)\b|\$_|\$\{_|\|\s*&?\s*[({]?\s*(\S+/)?((ba|da|z)?sh|python3?|perl|node|ruby|source|\.)(\s|$)", tho)
+    ong = re.search(r"\b(xargs|parallel|read|mapfile|readarray)\b|\$_|\$\{_|\|[\s&({]*(?:[^\s/|]*/)*((ba|da|z)?sh|python3?|perl|node|ruby|source|\.)(\s|$)", tho)
     ham = re.search(r"(^|[\s;&|])[\w-]+\s*\(\s*\)\s*[{(]|\bfunction\s+\w", tho)  # hàm trùng tên lệnh chỉ đọc
     if gan or ong or long or thay or ghi_dinh or ham:
         ket_qua("deny", "đường dẫn cấu hình quyền/hook đi qua biến, ống hoặc lệnh lồng tới bên có thể ghi - không kiểm được. Viết thẳng đường dẫn "
-                        "trong lệnh chỉ đọc đứng riêng, tách phần còn lại sang lệnh khác (SECURITY_BASELINE 12.9).")
+                        "trong lệnh chỉ đọc đứng riêng, tách phần còn lại sang lệnh khác; đọc JSON bằng `jq` (SECURITY_BASELINE 12.9).")
 
 
 def kiem_dung_rieng(lenh):
@@ -424,6 +448,10 @@ def kiem_bash(lenh, cwd):
                         "(SECURITY_BASELINE 12.9)." % (cham[0] if cham else "chuỗi đường dẫn bảo vệ"))
 
 
+def qua_gio(*_):
+    raise TimeoutError
+
+
 def main():
     try:
         d = json.load(sys.stdin)
@@ -438,6 +466,8 @@ def main():
             ket_qua("deny", "agent KHÔNG tự sửa cấu hình quyền/hook (%s); chủ dự án tự sửa qua `/permissions` (SECURITY_BASELINE 12.9)." % p)
     elif ten == "Bash":
         try:
+            signal.signal(signal.SIGALRM, qua_gio)
+            signal.alarm(5)  # hạn của hook là 10 giây; quá giờ phải thành chặn
             kiem_bash(vao.get("command", ""), cwd)
         except Exception as e:  # fail-closed: hook lỗi không được thành cho qua
             ket_qua("deny", "hook không phân tích được lệnh (%s) - chặn; viết lệnh đơn giản hơn." % type(e).__name__)

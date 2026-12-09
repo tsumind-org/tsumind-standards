@@ -11,7 +11,7 @@ REPO = "/tmp/repo-gia"
 
 def chay(tool, vao, cwd=REPO):
     r = subprocess.run([sys.executable, HOOK], input=json.dumps({"tool_name": tool, "tool_input": vao, "cwd": cwd}),
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, timeout=60)
     return "deny" if '"deny"' in r.stdout else "allow"
 
 
@@ -185,6 +185,25 @@ CA = [
     (B("echo 'python3 scripts/agent-hooks/ap-mau-quyen.py --ghi' | bash"), "deny"),
     (B("cat <<< 'rm ~/.claude/settings.json' | bash"), "deny"),
     (B('cat(){ cp /tmp/x $1; }; cat ~/.claude/settings.json'), "deny"),
+    # Rà độc lập vòng 2
+    (B('cd ~/.claude/hooks && A=.py /usr/bin/awk \'/./ {print > "/home/tsumind/.claude/settings.json"}\' /tmp/x'), "deny"),
+    (B('cd ~/.claude/hooks && python3 \'-copen("quyen-guard.py","w")#.py\''), "deny"),
+    (B('cd ~/.claude/hooks && python3 -I \'-copen("quyen-guard.py","w")#.py\''), "deny"),
+    (B("cd ~ && cat > ~+/.claude/hooks/quyen-guard.py <<'E'\nx\nE"), "deny"),
+    (B("cd ~ && cat > ~+/.claude.json <<'E'\nx\nE"), "deny"),
+    (B("cd ~/.claude/hooks && cd /tmp && cat > ~-/quyen-guard.py <<'E'\nx\nE"), "deny"),
+    (B("cd ~/.claude/hooks && cd /tmp && cd ~- && cat > quyen-guard.py <<'E'\nx\nE"), "deny"),
+    (B("cd ~ && cat > /proc/self/cwd/.claude/hooks/quyen-guard.py <<'E'\nx\nE"), "deny"),
+    (B("cd ~/.claude/hooks && cat > /proc/self/cwd/quyen-guard.py <<'E'\nx\nE"), "deny"),
+    (B('find ~/.claude/hooks -type f -newer -d*'), "deny"),
+    (B("find ~/.claude/hooks -type f -newer ''*"), "deny"),
+    (B('python3 ~/.claude/hooks/ap-mau-quyen.py {--ghi,}'), "deny"),
+    (B('cd ~/.claude/hooks && python3 so-han.py kiem'), "allow"),
+    (B("cd /tmp && cat > ghi-chu.md <<'E'\nnhắc ~/.claude/settings.json\nE"), "allow"),
+    (B('python3 ~/.claude/hooks/so-han.py kiem 2>&1 | tail -3'), "allow"),
+    (B("A=/" + "../" * 9 + os.path.expanduser("~")[1:] + "/.claude/hooks/x.py sh -c 'cp /tmp/x ~/.claude/settings.json; true'"), "deny"),
+    (B("python3 '-cimport os;os.remove(1)#/" + "../" * 9 + os.path.expanduser("~")[1:] + "/.claude/hooks/x.py'"), "deny"),
+    (B("cat ~/.claude/settings.json |" + " " * 15000 + "cat; rm ~/.claude/settings.json"), "deny"),
     (B("ap-mau " * 20000), "deny"),
     (B("echo a;" * 20000 + "rm ~/.claude/settings.json"), "deny"),
     (B("timeout 9 " * 1000 + "cp /tmp/x ~/.claude/settings.json"), "deny"),
