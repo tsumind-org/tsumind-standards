@@ -19,7 +19,7 @@ PATCH (phiếu LO-0026 từ wedding-sumy): `noleak-guard.py` chặn nhầm `so-h
 - Siết hai lỗ cũ (rà opus #358, 2 vòng): miễn trừ chỉ cho `so-han.py`/`noleak-inspect.py` có `realpath` thư mục ĐÚNG BẰNG thư mục hook của
   máy (`$HOME/.claude/hooks`) hoặc thư mục chứa chính hook đang chạy (bản repo khi test); đường dẫn có `$BIẾN` chưa mở rộng ngoài `$HOME` thì
   không miễn - tệp tự tạo cùng tên ở nơi khác hết lọt. Cờ `-i` hoặc lệnh có `PYTHONINSPECT`/`PYTHONSTARTUP` ở bất kỳ đâu (kể cả `export`
-  trước đó) thì không miễn; đường dẫn tương đối không miễn (hook không biết thư mục sau `cd`). Test thêm 20 ca (88/88).
+  trước đó) thì không miễn; đường dẫn tương đối không miễn (hook không biết thư mục sau `cd`); lệnh gán/khai báo lại `HOME` không miễn. Test thêm 23 ca (91/91).
 
 ---
 
