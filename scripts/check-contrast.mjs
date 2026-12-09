@@ -49,7 +49,7 @@ export const PAIR_CHECKS = [
   { fg: 'on-status', bg: 'info', min: 4.5, note: 'chữ trên nền info' },
 ];
 
-/** Đo một bảng màu đầy đủ (một chế độ) theo CHECKS + PAIR_CHECKS - dùng lại cho chủ đề Pro. */
+/** Đo một bảng màu đầy đủ (một chế độ) theo CHECKS + PAIR_CHECKS. */
 export function auditColors(colors) {
   const out = [];
   for (const { fg, bgs, min, note } of CHECKS) {
