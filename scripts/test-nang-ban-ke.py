@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Kiểm thử scripts/nang-ban-ke.py (APP_INTEGRITY.md 2.1.2-2.1.3, KN-0050). Không mạng: http giả.
+
+  python3 -I scripts/test-nang-ban-ke.py
+"""
+import importlib.util
+import json
+import os
+import unittest
+import urllib.request
+
+_p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "nang-ban-ke.py")
+_spec = importlib.util.spec_from_file_location("nang_ban_ke", _p)
+nbk = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(nbk)
+
+TOKEN = "test-token-not-real-0123456789abcdef"
+RAW = {
+    "product": "tsudisk",
+    "channels": ["github", "scoop", "winget", "play"],
+    "version_raise": {
+        "environment": "versions", "workflow": ".github/workflows/kenh-phat-hanh.yml",
+        "winget": "tsumind.TsuDisk", "scoop": {"manifest": "tsudisk", "asset": "tsudisk_{version}_windows-x64-portable.exe"},
+    },
+}
+CFG = nbk.load_config(RAW, "tsumind-org/tsudisk")
+MANIFEST = nbk.MANIFEST_URL
+EP = "https://tsumind.com/api/versions/raise/tsudisk/github"
+REL = "https://api.github.com/repos/tsumind-org/tsudisk/releases/tags/v26.12.0101"
+URL = "https://github.com/tsumind-org/tsudisk/releases/tag/v26.12.0101"
+
+
+class Gia:
+    """http giả: bảng tiền tố URL -> (status, body) hoặc hàm; ghi lượt gọi."""
+
+    def __init__(self, routes):
+        self.routes, self.calls = routes, []
+
+    def __call__(self, method, url, headers=None, body=None):
+        self.calls.append((method, url, headers or {}, body))
+        for k, v in self.routes.items():
+            if url.startswith(k):
+                v = v() if callable(v) else v
+                return v[0], v[1] if isinstance(v[1], str) else json.dumps(v[1])
+        raise nbk.Loi(f"không có route: {url}")
+
+
+def ban_ke(latest):
+    return (200, {"products": {"tsudisk": {"channels": {"github": {"latest": latest}}}}})
+
+
+class T(unittest.TestCase):
+    def test_load_config(self):
+        self.assertEqual(CFG["repo"], "tsumind-org/tsudisk")
+        bad = [
+            ({**RAW, "version_raise": None}, "version_raise"),
+            ({**RAW, "version_raise": {"na": "chỉ cửa hàng"}}, "na"),
+            ({**RAW, "product": "Tsu Disk"}, "product"),
+            ({**RAW, "version_raise": {**RAW["version_raise"], "winget": "x"}}, "winget"),
+            ({**RAW, "version_raise": {**RAW["version_raise"], "scoop": {"manifest": "x", "asset": "x.exe"}}}, "version"),
+        ]
+        for raw, m in bad:
+            with self.assertRaisesRegex(nbk.Loi, m):
+                nbk.load_config(raw, "a/b")
+        with self.assertRaisesRegex(nbk.Loi, "repo"):
+            nbk.load_config(RAW, None)
+        self.assertEqual(nbk.load_config({**RAW, "version_raise": {**RAW["version_raise"], "repo": "TsuGameLabs/x"}}, "a/b")["repo"], "TsuGameLabs/x")
+
+    def test_tien_ich(self):
+        self.assertGreater(nbk.cmp_version("26.12.0101", "26.11.2501"), 0)
+        self.assertLess(nbk.cmp_version("26.9.0101", "26.12.0101"), 0)
+        self.assertEqual(nbk.cmp_version("26.12.0101", "26.12.0101"), 0)
+        for u, m in [("https://github.com/o/x/releases/latest", "releases/latest"), ("https://evil.example/x", "ngoài"), ("http://github.com/x", "ngoài")]:
+            with self.assertRaisesRegex(nbk.Loi, m):
+                nbk.assert_allowed_url(u)
+        self.assertEqual(nbk.winget_dir("tsumind.TsuDisk"), "manifests/t/tsumind/TsuDisk")
+        self.assertEqual(nbk.che_bang(TOKEN)(f"a {TOKEN} b"), "a *** b")
+
+    def test_scoop_url(self):
+        ok = "https://github.com/tsumind-org/tsudisk/releases/download/v26.12.0101/tsudisk_26.12.0101_windows-x64-portable.exe"
+        self.assertEqual(nbk.scoop_download_url({"version": "26.12.0101", "architecture": {"64bit": {"url": ok + "#/tsudisk.exe"}}}, CFG, "26.12.0101"), ok)
+        self.assertIsNone(nbk.scoop_download_url({"version": "26.11.2501", "url": ok}, CFG, "26.12.0101"))
+        self.assertIsNone(nbk.scoop_download_url({"version": "26.12.0101", "url": "https://github.com/tsumind-org/tsudisk/releases/latest/download/x.exe"}, CFG, "26.12.0101"))
+
+    def test_raise_200(self):
+        g = Gia({EP: (200, {"ok": True})})
+        self.assertEqual(nbk.raise_latest(CFG, "github", "26.12.0101", URL, TOKEN, g), ("raised", None))
+        _, _, h, body = g.calls[0]
+        self.assertEqual(h["x-versions-token"], TOKEN)
+        self.assertEqual(json.loads(body), {"latest": "26.12.0101", "url": URL})
+
+    def test_raise_loi(self):
+        with self.assertRaisesRegex(nbk.Loi, "chuyển hướng"):
+            nbk.raise_latest(CFG, "github", "26.12.0101", URL, TOKEN, Gia({EP: (302, "")}))
+        self.assertEqual(nbk.raise_latest(CFG, "github", "26.12.0101", URL, TOKEN, Gia({EP: (409, {"error": "version_not_newer", "current": "26.12.0201"})})), ("higher", "26.12.0201"))
+        with self.assertRaises(nbk.Loi) as c:
+            nbk.raise_latest(CFG, "github", "26.12.0101", URL, TOKEN, Gia({EP: (401, f"bad {TOKEN}")}))
+        self.assertNotIn(TOKEN, str(c.exception))
+        self.assertIn("401", str(c.exception))
+        with self.assertRaisesRegex(nbk.Loi, "TSU_VERSIONS_TOKEN"):
+            nbk.raise_latest(CFG, "github", "26.12.0101", URL, "", Gia({}))
+
+    def test_raise_thu_lai(self):
+        n = [0]
+
+        def r():
+            n[0] += 1
+            return (409, {"error": "download_unverified"}) if n[0] < 3 else (200, {})
+        self.assertEqual(nbk.raise_latest(CFG, "github", "26.12.0101", URL, TOKEN, Gia({EP: r}), sleep=lambda s: None)[0], "raised")
+        self.assertEqual(n[0], 3)
+
+    def test_khong_theo_chuyen_huong_that(self):
+        # Bộ mở urllib thật: handler trả None ⇒ 3xx thành HTTPError, không có lượt gọi thứ hai.
+        h = nbk._KhongChuyenHuong()
+        self.assertIsNone(h.redirect_request(urllib.request.Request("https://tsumind.com/x"), None, 302, "Found", {}, "https://evil.example/"))
+
+    def test_run_github(self):
+        g = Gia({MANIFEST: ban_ke("26.12.0101")})
+        self.assertRegex(nbk.run_channel(CFG, "github", "26.12.0101", TOKEN, http_fn=g), r"bỏ qua github: bản kê đang ở 26\.12\.0101")
+        self.assertEqual(len(g.calls), 1)
+        self.assertRegex(nbk.run_channel(CFG, "github", "26.12.0101", TOKEN, http_fn=Gia({MANIFEST: ban_ke("26.11.2501"), REL: (200, {"draft": True})})), "nháp")
+        g = Gia({MANIFEST: ban_ke("26.11.2501"), REL: (200, {"draft": False}), EP: (200, {})})
+        self.assertRegex(nbk.run_channel(CFG, "github", "26.12.0101", TOKEN, http_fn=g), "đã nâng github")
+        self.assertIn(b"releases/tag/v26.12.0101", g.calls[-1][3])
+
+    def test_run_ban_ke_loi_van_goi(self):
+        def hong():
+            raise nbk.Loi("mạng")
+        g = Gia({MANIFEST: hong, REL: (200, {}), EP: (200, {})})
+        self.assertRegex(nbk.run_channel(CFG, "github", "26.12.0101", TOKEN, http_fn=g), "đã nâng")
+
+    def test_run_kenh_khac(self):
+        w = Gia({MANIFEST: ban_ke(None), "https://api.github.com/repos/microsoft/winget-pkgs/contents/manifests/t/tsumind/TsuDisk/26.12.0101": (404, "")})
+        self.assertRegex(nbk.run_channel(CFG, "winget", "26.12.0101", TOKEN, http_fn=w), "PR chưa gộp")
+        s = Gia({MANIFEST: ban_ke(None), "https://api.github.com/repos/tsumind-org/scoop-bucket/contents/bucket/tsudisk.json": (200, {"version": "26.11.2501"})})
+        self.assertRegex(nbk.run_channel(CFG, "scoop", "26.12.0101", TOKEN, http_fn=s), r"chưa phải 26\.12\.0101")
+        self.assertRegex(nbk.run_channel(CFG, "play", "26.12.0101", TOKEN, http_fn=Gia({})), "cửa hàng")
+        lone = nbk.load_config({**RAW, "channels": ["github"]}, "tsumind-org/tsudisk")
+        with self.assertRaisesRegex(nbk.Loi, "không có trong"):
+            nbk.run_channel(lone, "scoop", "26.12.0101", TOKEN, http_fn=Gia({}))
+
+    def test_latest_release(self):
+        u = "https://api.github.com/repos/tsumind-org/tsudisk/releases/latest"
+        self.assertEqual(nbk.latest_release(CFG, http_fn=Gia({u: (200, {"tag_name": "v26.12.0101"})})), "26.12.0101")
+        with self.assertRaisesRegex(nbk.Loi, "chính thức"):
+            nbk.latest_release(CFG, http_fn=Gia({u: (200, {"tag_name": "v1.2.3"})}))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)

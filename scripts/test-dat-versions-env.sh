@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+#
+# test-dat-versions-env.sh - kiểm thử scripts/dat-versions-env.sh bằng `gh` giả (không mạng, token giả rõ ràng).
+#   ./scripts/test-dat-versions-env.sh     # mã thoát khác 0 = có ca sai
+set -euo pipefail
+
+SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/dat-versions-env.sh"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+FAILED=0
+mkdir -p "$TMP/bin"
+# gh giả: trạng thái trong $STATE (env=1, chính sách, secret). Ghi nhật ký lệnh (không ghi stdin của secret, chỉ độ dài).
+cat > "$TMP/bin/gh" <<'GH'
+#!/usr/bin/env bash
+S="$STATE"; echo "$*" >> "$S/log"
+case "$1 $2" in
+  "auth token") echo "gh-token-gia"; exit 0 ;;
+esac
+if [[ "$1" == api ]]; then
+  [[ -f "$S/forbid" ]] && { echo "HTTP 403" >&2; exit 1; }
+  args="$*"
+  if [[ "$args" == *"-X PUT"*"/environments/versions"* ]]; then cat > /dev/null; touch "$S/env"; exit 0; fi
+  if [[ "$args" == *"-X POST"*"deployment-branch-policies"* ]]; then
+    [[ "$args" == *"name=main"* ]] && echo "branch:main" >> "$S/pol"
+    [[ "$args" == *"name=v*"* ]] && echo "tag:v*" >> "$S/pol"
+    exit 0
+  fi
+  if [[ "$args" == *"deployment-branch-policies"* ]]; then [[ -f "$S/env" ]] || exit 1; cat "$S/pol" 2>/dev/null; exit 0; fi
+  if [[ "$args" == *"/environments/versions"* ]]; then [[ -f "$S/env" ]] && { echo versions; exit 0; }; exit 1; fi
+  exit 1
+fi
+if [[ "$1 $2" == "secret set" ]]; then v="$(cat)"; echo "${#v}" > "$S/secret_len"; echo TSU_VERSIONS_TOKEN > "$S/secret"; exit 0; fi
+if [[ "$1 $2" == "secret list" ]]; then cat "$S/secret" 2>/dev/null; exit 0; fi
+exit 1
+GH
+chmod +x "$TMP/bin/gh"
+
+run() { STATE="$1" PATH="$TMP/bin:$PATH" bash "$SCRIPT" "${@:2}" 2>&1; }
+ok() { echo "  ĐÚNG $1"; }
+sai() { echo "  SAI   $1"; printf '%s\n' "$2" | sed 's/^/      /'; FAILED=1; }
+TOK="test-token-not-real-0123456789abcdef-xyz"
+
+# 1. thiếu token ⇒ mã 2, không gọi API ghi
+s="$TMP/s1"; mkdir -p "$s"
+out="$(env -u TSU_VERSIONS_TOKEN -u VERSIONS_RAISE_TOKEN GH_TOKEN=x STATE="$s" PATH="$TMP/bin:$PATH" bash "$SCRIPT" tsumind-org/a 2>&1)" && rc=0 || rc=$?
+if [[ $rc == 2 && ! -f "$s/env" ]] && grep -q "thiếu token" <<< "$out"; then ok "thiếu token ⇒ dừng, không ghi"; else sai "thiếu token" "$out"; fi
+
+# 2. đặt mới ⇒ ĐẠT, secret qua stdin đủ độ dài, token không xuất hiện trong đầu ra/argv
+s="$TMP/s2"; mkdir -p "$s"
+out="$(TSU_VERSIONS_TOKEN="$TOK" GH_TOKEN=x run "$s" tsumind-org/a)" && rc=0 || rc=$?
+if [[ $rc == 0 ]] && grep -q "ĐẠT  tsumind-org/a" <<< "$out" && [[ "$(cat "$s/secret_len")" == "${#TOK}" ]] \
+   && ! grep -qF "$TOK" <<< "$out" && ! grep -qF "$TOK" "$s/log"; then ok "đặt Environment + 2 chính sách + secret qua stdin"; else sai "đặt mới" "$out"; fi
+
+# 3. chạy lại ⇒ không thêm chính sách trùng
+out="$(TSU_VERSIONS_TOKEN="$TOK" GH_TOKEN=x run "$s" tsumind-org/a)" && rc=0 || rc=$?
+if [[ $rc == 0 && "$(wc -l < "$s/pol")" == 2 ]]; then ok "chạy lại an toàn (không trùng chính sách)"; else sai "chạy lại" "$out"; fi
+
+# 4. --kiem trên repo chưa có ⇒ TRƯỢT, không cần token, không ghi
+s="$TMP/s4"; mkdir -p "$s"
+out="$(env -u TSU_VERSIONS_TOKEN -u VERSIONS_RAISE_TOKEN GH_TOKEN=x STATE="$s" PATH="$TMP/bin:$PATH" bash "$SCRIPT" --kiem tsumind-org/b 2>&1)" && rc=0 || rc=$?
+if [[ $rc == 1 && ! -f "$s/env" ]] && grep -q "TRƯỢT tsumind-org/b: chưa có Environment" <<< "$out"; then ok "--kiem chỉ đọc"; else sai "--kiem" "$out"; fi
+
+# 5. API từ chối (không quyền admin) ⇒ TRƯỢT, không đặt secret
+s="$TMP/s5"; mkdir -p "$s"; touch "$s/forbid"
+out="$(TSU_VERSIONS_TOKEN="$TOK" GH_TOKEN=x run "$s" tsumind-org/c)" && rc=0 || rc=$?
+if [[ $rc == 1 && ! -f "$s/secret" ]] && grep -q "TRƯỢT tsumind-org/c: lỗi khi đặt" <<< "$out"; then ok "lỗi quyền ⇒ dừng repo đó, không đặt secret"; else sai "lỗi quyền" "$out"; fi
+
+# 6. repo sai khuôn ⇒ mã 2
+out="$(TSU_VERSIONS_TOKEN="$TOK" GH_TOKEN=x run "$TMP/s5" 'a/b;rm')" && rc=0 || rc=$?
+if [[ $rc == 2 ]]; then ok "repo sai khuôn bị từ chối"; else sai "repo sai khuôn" "$out"; fi
+
+exit $FAILED

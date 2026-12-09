@@ -35,11 +35,12 @@ printf 'on: push\njobs:\n  r:\n    runs-on: ubuntu-latest\n    steps:\n      - r
 expect "có workflow phát hành, thiếu app-integrity.json" luu-y "thiếu app-integrity.json"
 
 mkdir -p tests && : > tests/update_gate_test.dart
+cp "$STD/templates/versions-raise/kenh-phat-hanh.yml" .github/workflows/kenh-phat-hanh.yml
 mkdir -p assets/icon-update && : > tests/update_badge_test.dart
-printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows","linux"],"update_gate":{"since":"26.12.0101","test":"tests/update_gate_test.dart","silent_test":"tests/update_gate_test.dart","badge":{"icons":"assets/icon-update","test":"tests/update_badge_test.dart"}},"legacy_mechanism":null,"install_scope":"per-user","silent_update":true}\n' > app-integrity.json
+printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows","linux"],"update_gate":{"since":"26.12.0101","test":"tests/update_gate_test.dart","silent_test":"tests/update_gate_test.dart","badge":{"icons":"assets/icon-update","test":"tests/update_badge_test.dart"}},"legacy_mechanism":null,"version_raise":{"environment":"versions","workflow":".github/workflows/kenh-phat-hanh.yml"},"install_scope":"per-user","silent_update":true}\n' > app-integrity.json
 expect "app-integrity.json hợp lệ" dat
 
-printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"test":"tests/update_gate_test.dart","badge":{"na":"CLI thuần, in dòng cảnh báo"}},"install_scope":"per-user","silent_update":{"na":"CLI qua Scoop, in lệnh scoop update"}}\n' > app-integrity.json
+printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"test":"tests/update_gate_test.dart","badge":{"na":"CLI thuần, in dòng cảnh báo"}},"version_raise":{"environment":"versions","workflow":".github/workflows/kenh-phat-hanh.yml"},"install_scope":"per-user","silent_update":{"na":"CLI qua Scoop, in lệnh scoop update"}}\n' > app-integrity.json
 expect "badge.na (sản phẩm không giao diện)" dat
 
 printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"silent_update":true}\n' > app-integrity.json
@@ -60,7 +61,7 @@ expect "silent_update false bị từ chối" luu-y "silent_update"
 printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"install_scope":"per-user","silent_update":{"na":" "}}\n' > app-integrity.json
 expect "silent_update.na rỗng không được miễn" luu-y "silent_update"
 
-printf '{"v":1,"product":"x","channels":["github"],"platforms":["android"],"update_gate":{"test":"tests/update_gate_test.dart","silent_test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"install_scope":"sandbox","silent_update":true}\n' > app-integrity.json
+printf '{"v":1,"product":"x","channels":["github"],"platforms":["android"],"update_gate":{"test":"tests/update_gate_test.dart","silent_test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"version_raise":{"environment":"versions","workflow":".github/workflows/kenh-phat-hanh.yml"},"install_scope":"sandbox","silent_update":true}\n' > app-integrity.json
 expect "sandbox cho Android-only hợp lệ" dat
 
 # 13.70.0 (KN-0049): check-install-update.sh trong 5e - LƯU Ý tới hạn 23/12/2026, sau hạn TRƯỢT.
@@ -74,6 +75,32 @@ if grep -q 'TRƯỢT.*silent_test' <<< "$iu_sau_han"; then echo "  ĐÚNG sau h�
 printf '{"v":1,"product":"x","channels":["github"],"platforms":["android"],"update_gate":{"test":"tests/update_gate_test.dart","silent_test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"install_scope":"sandbox","silent_update":true}\n' > app-integrity.json
 sed -i '/check-install-update/d' .github/workflows/release.yml
 expect "workflow phát hành chưa gọi check-install-update.sh" luu-y "chưa chạy check-install-update.sh"
+
+# 13.71.0 (KN-0050): version_raise - CI tự nâng bản kê. LƯU Ý tới hết 31/12/2026, TRƯỢT từ 01/01/2027.
+printf 'on: push\njobs:\n  r:\n    runs-on: ubuntu-latest\n    steps:\n      - run: .standards/scripts/check-install-update.sh\n      - run: gh release create v1\n' > .github/workflows/release.yml
+BASE='{"v":1,"product":"x","channels":["github"],"platforms":["android"],"update_gate":{"test":"tests/update_gate_test.dart","silent_test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"install_scope":"sandbox","silent_update":true'
+BASE_WS="${BASE/'"channels":["github"]'/'"channels":["github","winget","scoop"]'}"
+printf '%s}\n' "$BASE" > app-integrity.json
+expect "thiếu version_raise (KN-0050)" luu-y "thiếu \"version_raise\""
+vr_sau="$(STANDARDS_TEST=1 STANDARDS_TODAY=20270101 section5e)"
+if grep -q 'TRƯỢT.*version_raise' <<< "$vr_sau"; then echo "  ĐÚNG version_raise sau hạn 01/01/2027 thành TRƯỢT"; else echo "  SAI   version_raise sau hạn"; echo "$vr_sau" | sed 's/^/      /'; FAILED=1; fi
+printf '%s,"version_raise":{"na":"chỉ Play, cửa hàng tự quản phiên bản"}}\n' "$BASE" > app-integrity.json
+expect "version_raise.na có lý do" dat "version_raise: na"
+printf '%s,"version_raise":{"environment":"release","workflow":".github/workflows/kenh-phat-hanh.yml"}}\n' "$BASE" > app-integrity.json
+expect "version_raise environment khác versions" luu-y '"versions"'
+printf '%s,"version_raise":{"environment":"versions","workflow":".github/workflows/khong-co.yml"}}\n' "$BASE" > app-integrity.json
+expect "version_raise workflow không tồn tại" luu-y "không tồn tại"
+printf 'on: push\njobs:\n  n:\n    runs-on: ubuntu-latest\n    # environment: versions\n    steps:\n      - run: python3 -I .standards/scripts/nang-ban-ke.py --channel github --version 26.12.0101\n' > .github/workflows/nang-sai.yml
+printf '%s,"version_raise":{"environment":"versions","workflow":".github/workflows/nang-sai.yml"}}\n' "$BASE" > app-integrity.json
+expect "workflow thiếu environment: versions (chú thích không tính)" luu-y "environment: versions"
+printf 'on: push\njobs:\n  n:\n    environment: versions\n    steps:\n      - run: curl -X POST https://tsumind.com/api/versions/raise/x/github -d "{\\"url\\":\\"https://github.com/o/x/releases/latest\\"}"\n      - run: gh api repos/o/x/releases/latest\n' > .github/workflows/nang-sai.yml
+expect "url releases/latest bị bắt, lời gọi API GitHub không" luu-y "nang-sai.yml:6 dùng releases/latest"
+out_rl="$(section5e)"; if grep -q 'nang-sai.yml:7' <<< "$out_rl"; then echo "  SAI   gh api repos/.../releases/latest bị bắt nhầm"; FAILED=1; else echo "  ĐÚNG gh api repos/.../releases/latest không bị bắt"; fi
+rm .github/workflows/nang-sai.yml
+printf '%s,"version_raise":{"environment":"versions","workflow":".github/workflows/kenh-phat-hanh.yml"}}\n' "$BASE_WS" > app-integrity.json
+expect "channels winget+scoop thiếu khai" luu-y "version_raise.winget"
+printf '%s,"version_raise":{"environment":"versions","workflow":".github/workflows/kenh-phat-hanh.yml","winget":"tsumind.TsuX","scoop":{"manifest":"tsux","asset":"tsux_{version}_windows-x64-portable.exe"}}}\n' "$BASE_WS" > app-integrity.json
+expect "version_raise đủ winget + scoop" dat "Environment versions"
 
 printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"test":"tests/update_gate_test.dart"}}\n' > app-integrity.json
 expect "thiếu update_gate.badge (HD9)" luu-y "update_gate.badge"

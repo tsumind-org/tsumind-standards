@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+#
+# dat-versions-env.sh - thiết lập MỘT LẦN mỗi repo Environment `versions` giữ secret `TSU_VERSIONS_TOKEN` để CI nâng bản kê phiên bản
+# (APP_INTEGRITY.md mục 2.1.3, phiếu KN-0050). Chỉ phiên điều phối chạy; không dấu nhắc tương tác, KHÔNG BAO GIỜ in giá trị bí mật.
+#
+#   # nạp token (KHÔNG cat/echo): qua kho bí mật hoặc tệp KEY=VALUE quyền 600
+#   tsu-kv chay <bo> -- .standards/scripts/dat-versions-env.sh tsumind-org/<repo> [tsumind-org/<repo2> ...]
+#   ( set -a; . ~/.config/tsumind/versions-raise.env; set +a; scripts/dat-versions-env.sh tsumind-org/<repo> )
+#   scripts/dat-versions-env.sh --kiem tsumind-org/<repo>     # chỉ đọc: Environment, chính sách nhánh/thẻ, TÊN secret
+#
+# Biến nhận token (theo thứ tự): TSU_VERSIONS_TOKEN, VERSIONS_RAISE_TOKEN (tên ở máy chủ tsumind). Máy chủ đòi >= 32 ký tự.
+# GH_TOKEN trống ⇒ lấy của tài khoản admin org `tsumind-tsudev` (không đổi tài khoản active, không in).
+# Làm gì: (1) PUT environments/versions với chính sách triển khai tuỳ chọn; (2) thêm chính sách nhánh `main` + thẻ `v*` còn thiếu;
+# (3) đặt secret qua stdin (không nằm trong argv); (4) kiểm lại CHỈ bằng tên. Mã thoát khác 0 = có repo chưa đạt.
+set -euo pipefail
+
+ENV_NAME=versions
+SECRET=TSU_VERSIONS_TOKEN
+KIEM=0
+repos=()
+for a in "$@"; do
+  case "$a" in
+    --kiem) KIEM=1 ;;
+    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+    -*) echo "tham số lạ: $a" >&2; exit 2 ;;
+    *)
+      if [[ ! "$a" =~ ^[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]{1,100}$ ]]; then echo "repo sai khuôn <owner>/<tên>: $a" >&2; exit 2; fi
+      repos+=("$a") ;;
+  esac
+done
+[[ ${#repos[@]} -gt 0 ]] || { echo "dùng: $0 [--kiem] <owner/repo>..." >&2; exit 2; }
+
+if [[ -z "${GH_TOKEN:-}" ]]; then
+  GH_TOKEN="$(gh auth token --user tsumind-tsudev 2>/dev/null || true)"
+  [[ -n "$GH_TOKEN" ]] || { echo "thiếu GH_TOKEN và không lấy được token của tsumind-tsudev (gh auth login)" >&2; exit 2; }
+fi
+export GH_TOKEN
+
+tok=""
+if [[ $KIEM == 0 ]]; then
+  tok="${TSU_VERSIONS_TOKEN:-${VERSIONS_RAISE_TOKEN:-}}"
+  if [[ ${#tok} -lt 32 ]]; then
+    echo "thiếu token nâng bản kê (TSU_VERSIONS_TOKEN/VERSIONS_RAISE_TOKEN, >= 32 ký tự; đang có ${#tok} ký tự) - nạp bằng tsu-kv chay hoặc set -a; . <tệp>; set +a" >&2
+    exit 2
+  fi
+fi
+
+kiem_repo() {
+  local r="$1" ok=0 pol names
+  if ! gh api "repos/$r/environments/$ENV_NAME" --jq .name >/dev/null 2>&1; then
+    echo "  TRƯỢT $r: chưa có Environment $ENV_NAME"; return 1
+  fi
+  pol="$(gh api "repos/$r/environments/$ENV_NAME/deployment-branch-policies" --jq '.branch_policies[] | "\(.type // "branch"):\(.name)"' 2>/dev/null || true)"
+  grep -qx 'branch:main' <<< "$pol" || { echo "  TRƯỢT $r: thiếu chính sách nhánh main"; ok=1; }
+  grep -qx 'tag:v\*' <<< "$pol" || { echo "  TRƯỢT $r: thiếu chính sách thẻ v*"; ok=1; }
+  names="$(gh secret list --env "$ENV_NAME" -R "$r" --json name --jq '.[].name' 2>/dev/null || true)"
+  grep -qx "$SECRET" <<< "$names" || { echo "  TRƯỢT $r: Environment $ENV_NAME chưa có secret $SECRET"; ok=1; }
+  [[ $ok == 0 ]] && echo "  ĐẠT  $r: Environment $ENV_NAME (main + v*), secret $SECRET có mặt"
+  return $ok
+}
+
+dat_repo() {
+  local r="$1" pol
+  printf '%s' '{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}' \
+    | gh api -X PUT "repos/$r/environments/$ENV_NAME" --input - >/dev/null || return 1
+  # Gọi trong `if !` nên errexit tắt ở đây: mọi bước tự `|| return 1`.
+  pol="$(gh api "repos/$r/environments/$ENV_NAME/deployment-branch-policies" --jq '.branch_policies[] | "\(.type // "branch"):\(.name)"')" || return 1
+  if ! grep -qx 'branch:main' <<< "$pol"; then
+    gh api -X POST "repos/$r/environments/$ENV_NAME/deployment-branch-policies" -f name=main -f type=branch >/dev/null || return 1
+  fi
+  if ! grep -qx 'tag:v\*' <<< "$pol"; then
+    gh api -X POST "repos/$r/environments/$ENV_NAME/deployment-branch-policies" -f 'name=v*' -f type=tag >/dev/null || return 1
+  fi
+  # stdin là ống ⇒ gh đọc giá trị từ stdin, không dấu nhắc, không nằm trong argv/ps.
+  printf '%s' "$tok" | gh secret set "$SECRET" --env "$ENV_NAME" -R "$r" >/dev/null || return 1
+}
+
+loi=0
+for r in "${repos[@]}"; do
+  if [[ $KIEM == 0 ]]; then
+    if ! dat_repo "$r"; then echo "  TRƯỢT $r: lỗi khi đặt Environment/secret (quyền admin repo?)"; loi=1; continue; fi
+  fi
+  kiem_repo "$r" || loi=1
+done
+exit $loi

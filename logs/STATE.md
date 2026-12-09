@@ -3,6 +3,13 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **09/12/2026 - `13.71.0` KN-0050 (nhánh `feat/kn-0050-nang-ban-ke-ci`, CHƯA gộp)**: APP_INTEGRITY v2.7.0 mục 2.1.3 CI tự nâng `latest`
+> (Environment `versions` + `TSU_VERSIONS_TOKEN`), script dùng chung `scripts/nang-ban-ke.py` (Python - sync cũ chỉ chép `.sh`/`.py`),
+> `scripts/dat-versions-env.sh`, mẫu `templates/versions-raise/`, cổng 5e `version_raise` (LƯU Ý tới 31/12, TRƯỢT từ 01/01/2027).
+> **Bước tiếp**: PR + rà opus (làn C) + gộp + thẻ + Release; phiếu con `HD` tới 12 repo đợt HD-0066..0077 (`tsu-phieu moi HD ...`); phiên điều phối
+> chạy `dat-versions-env.sh` khi có nguồn token (HD-0065). **XD-0042** (lotus-share, nới mẫu quyền agent): chỉ làm sau khi 👤 xác nhận TRỰC TIẾP
+> (không nhận ủy quyền qua phiên khác).
+
 > **09/12/2026 - `13.70.0` KN-0049 ĐÃ PHÁT HÀNH (#364 gộp + thẻ + Release, làn C, rà opus 2 vòng: vòng 1 KHÔNG ĐẠT 2 Cao/6 TB đã sửa, vòng 2 ĐẠT)**:
 > cổng chặn phát hành `check-install-update.sh` (Inno/NSIS/WiX/Tauri + `app-integrity.json`, 48 ca), 5e LƯU Ý tới 22/12 rồi TRƯỢT từ 23/12/2026.
 > Phiếu con HD-0066..HD-0077 đã gửi (tsudisk, tsuswico, lotus-share, tsucontact, qulythuchi, tsutramon, tsuguard, tsucwico, tsufiles, sound-db,
