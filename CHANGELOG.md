@@ -20,7 +20,7 @@ MINOR (phiếu HD-0136 từ tsutmylink - chủ dự án chốt 10/12/2026 qua ha
 - Token `4.1.0`: mỗi lớp thêm `primary-from`, `primary-to`, `primary-shadow`, `highlight`; khối `app` (bo góc, bóng, kính). Không đổi giá trị cũ
   ngoài `tmylink`. `body[data-platform="desktop"]` nay nhận bo góc, phông tiêu đề và bóng chung: app Tauri/Electron chạy lại ảnh vàng khi đồng bộ.
 - Cổng: `check-products.mjs` chặn trùng cặp `layout` + `motif`, đo chữ trên 21 điểm gradient; `check-contrast.mjs` đo chữ trên kính. Kiểm thử mới
-  `scripts/test-check-products.sh` (10 ca, chạy trong CI).
+  `scripts/test-check-products.sh` (11 ca, chạy trong CI).
 
 ## 13.76.1 - 10/12/2026
 

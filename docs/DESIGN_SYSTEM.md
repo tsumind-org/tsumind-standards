@@ -261,8 +261,8 @@ người dùng chép nhiều nhất. Hai giá trị:
 | `JetBrains Mono` | Giá trị nền; số 0 có chấm, nét kỹ thuật | Sản phẩm có font tiêu đề mềm/nhân văn (Nunito, Quicksand, Be Vietnam Pro) và sản phẩm đã dùng JetBrains Mono làm font tiêu đề (một họ, không trộn hai phông mono) |
 
 - Chọn trong PR thêm/sửa `tokens/products/<id>.json`; ghi lý do khi lệch bảng trên (vd. Tsu Guard: tiêu đề Be Vietnam Pro
-  nhưng màn đầu là terminal ⇒ `Chivo Mono`). Phông mã là MỘT nét của bản sắc - bản sắc riêng vẫn do màu, bố cục, bo góc,
-  hoạ tiết, font tiêu đề quyết (mục 1.2), không sản phẩm nào chỉ khác nhau ở phông mã.
+  nhưng màn đầu là terminal ⇒ `Chivo Mono`). Phông mã là MỘT nét của bản sắc - được trùng sản phẩm khác; thứ bắt buộc
+  khác nhau chỉ là bố cục website (mục 1.2).
 - `tokens/products.css` ghi đè `--font-mono` khi `fontMono` khác nền; CSS riêng `MUST` dùng `var(--font-mono)`, không
   ghi tên phông.
 - Web tự host (mục 4 "Nạp font"): Chivo Mono là phông biến thiên, một tệp mỗi subset - chép
@@ -290,7 +290,7 @@ người dùng chép nhiều nhất. Hai giá trị:
 
 **Feedback:**
 - **Toast**: góc phải-trên, nền `bg-surface`, viền trái 3px màu trạng thái, shadow-md, tự đóng 4s (lỗi: 6s hoặc đóng tay).
-- **Modal**: overlay token `overlay`, hộp `bg-surface` radius-lg shadow-lg; header 20px/600, nút hành động căn phải chân modal (Primary ngoài cùng bên phải), đóng bằng ESC + nút ×.
+- **Modal**: overlay token `overlay`, hộp `bg-surface` (app: kính, mục 5.1) radius-lg shadow-lg; header 20px/600, nút hành động căn phải chân modal (Primary ngoài cùng bên phải), đóng bằng ESC + nút ×.
 - **Progress bar**: cao 6px, nền `bg-subtle`, phần chạy `primary`, radius-sm.
 - **Badge status**: chữ 12px/500, padding `2px 8px`, radius-sm, nền màu trạng thái nhạt 12% + chữ màu trạng thái đậm.
 
@@ -322,11 +322,11 @@ sạch, hiện đại, tối giản, có bóng và kính vừa đủ. Giá trị
 | Phần | Quy định (`MUST`) |
 | --- | --- |
 | Khung | Thanh đầu có logo + tên sản phẩm; máy tính: điều hướng bên trái, di động: thanh dưới; mỗi màn một việc, một nút chính |
-| Bo góc, phông | `app.radius` (nút và ô nhập 10px, thẻ và hộp thoại 14px), phông Inter cho cả tiêu đề; không dùng `shape`, `fontDisplay` của website |
+| Bo góc, phông | `app.radius` (nút và ô nhập 10px, thẻ và hộp thoại 14px), phông Inter cho cả tiêu đề (phông mã theo `fontMono`, mục 4.1); không dùng `shape`, `fontDisplay` của website |
 | Nút chính | Gradient dọc `primary-from` → `primary-to` cùng tông, viền sáng trong 1px `button-edge`, bóng mềm `primary-shadow` |
 | Nút phụ | Nền `bg-surface`, viền `border-control`, bóng `shadow-sm`; nút nguy hiểm theo màu `danger`, không gradient |
 | Trạng thái nút | Hover nâng bóng, giữ nguyên màu gradient; nhấn hạ 1px và bỏ bóng; focus có `focus-ring`; vô hiệu mờ 0.5, không bóng |
-| Kính mờ | CHỈ thanh đầu, menu thả, hộp thoại. Chữ trên kính dùng `text-primary` hoặc `text-secondary`, không `text-muted` |
+| Kính mờ | CHỈ thanh đầu, menu thả, hộp thoại. Chữ trên kính dùng `text-primary` hoặc `text-secondary`, không `text-muted`. Hộp thoại có ô nhập, dòng lỗi hoặc chữ màu trạng thái: phần thân đặt trên nền đặc `bg-surface` |
 | Thẻ, bảng, danh sách | Nền đặc `bg-surface`, viền 1px, bóng `shadow-sm`. Không kính, không gradient |
 | Màu `highlight` | Chỉ trang trí (vạch, cột biểu đồ có nhãn, hoạ tiết); không làm chữ, trạng thái hay viền vùng tương tác |
 

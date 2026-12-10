@@ -67,8 +67,10 @@ for (const p of products) {
     }
     const grad = gradientContrast(m['on-primary'], m['primary-from'], m['primary-to']);
     if (grad < 4.5) err(`${at} ${theme} on-primary trên nút gradient ${grad.toFixed(2)} < 4.5`);
-    const g = hueGap(hexToOklch(m.primary).H, hexToOklch(m.danger).H);
-    if (g < DANGER_GAP) err(`${at} ${theme} primary cách danger ${g.toFixed(0)}° < ${DANGER_GAP}° - nút chính sẽ trông như nút Xoá`);
+    for (const k of ['primary', 'primary-from', 'primary-to']) {
+      const g = hueGap(hexToOklch(m[k]).H, hexToOklch(m.danger).H);
+      if (g < DANGER_GAP) err(`${at} ${theme} ${k} cách danger ${g.toFixed(0)}° < ${DANGER_GAP}° - nút chính sẽ trông như nút Xoá`);
+    }
   }
   if (!p.locked && p.colors?.light) {
     const want = palette(p.hue, p.chroma);

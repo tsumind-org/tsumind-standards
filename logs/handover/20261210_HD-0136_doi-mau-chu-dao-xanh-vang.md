@@ -4,7 +4,7 @@
 - **Loại**: HD (đổi lớp màu dùng chung)
 - **Từ**: `TsuTmyLINK/tsutmylink` (agent-tsutmylink) - **Đến**: `tsumind-org/tsumind-standards`
 - **Thời điểm**: 10/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (10/12/2026, bộ quy ước `13.77.0`)
 - **Ưu tiên / hạn**: vừa - trước bản phát hành kế của tsutmylink
 - **AKB**: không
 
@@ -16,11 +16,11 @@ hợp môi trường nhà nước và tinh thần chuyển đổi số chuyên n
 
 ## 2. Việc cụ thể
 
-- [ ] Đổi `tokens/products/tmylink.json` (Sáng + Tối) và `products.css`: màu chính xanh dương (đề xuất seed `#1F6FEB`), nhấn vàng
+- [x] Đổi `tokens/products/tmylink.json` (Sáng + Tối) và `products.css`: màu chính xanh dương (đề xuất seed `#1F6FEB`), nhấn vàng
       (đề xuất `#F2B000`). Được điều chỉnh sắc độ để đạt `check-products.mjs` và WCAG AA, giữ tinh thần "tươi sáng".
-- [ ] Xử lý rủi ro: xanh dương gần `tsumind` (H 249) và `guard` (H 273); vàng gần màu cảnh báo - vàng chỉ làm nhấn/trang trí.
+- [x] Xử lý rủi ro: xanh dương gần `tsumind` (H 249) và `guard` (H 273); vàng gần màu cảnh báo - vàng chỉ làm nhấn/trang trí.
       Nếu cổng buộc đổi sắc đáng kể thì gửi 2-3 phương án cho chủ dự án chọn (việc giao diện).
-- [ ] Phát hành bản bộ quy ước, báo phiên tsutmylink để đồng bộ (`PLAN.md` Phase MAU-0002).
+- [x] Phát hành bản bộ quy ước, báo phiên tsutmylink để đồng bộ (`PLAN.md` Phase MAU-0002).
 
 ## 3. Bằng chứng
 
@@ -37,6 +37,12 @@ hợp môi trường nhà nước và tinh thần chuyển đổi số chuyên n
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: chủ dự án chọn mẫu A "Xanh coban + vàng nắng" qua tệp mẫu; `tokens/products/tmylink.json` + `products.css` đổi theo, PR #381,
+  bộ quy ước `13.77.0`. Không sắc xanh dương nào đạt luật cách màu cũ, chủ dự án bỏ luật đó cho toàn hệ (ADR-0033).
+- **Ngày**: 10/12/2026
 - **Ghi chú cho phiên gửi**:
+  - Nút chính Sáng `#0148CB`, Tối `#4785FF`; gradient `primary-from` → `primary-to`, bóng `primary-shadow`.
+  - Vàng là vai trò `highlight` (`#F2B000` / `#FFD84D`): chỉ trang trí, không làm chữ, trạng thái hay viền vùng tương tác.
+  - App theo chuẩn chung `DESIGN_SYSTEM.md` mục 5.1: bo góc, bóng, kính ở khối `app` của `design-tokens.json` (`gen_tokens.dart` đang đọc
+    `color` nên tự nhận 4 vai trò mới, nhưng cần đọc thêm khối `app`). Bảng ánh xạ cho Flutter: `templates/app-ui/README.md`.
+  - Website giữ bố cục hiện tại; nút chính `SHOULD` dùng `var(--button-gradient)`.

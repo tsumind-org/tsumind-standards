@@ -50,6 +50,8 @@ ca "nút gradient quá sáng cho chữ trắng" check-products.mjs chan "nút gr
   const p = doc('products/tmylink'); p.colors.light['primary-from'] = '#7FAAFF'; ghi('products/tmylink', p);"
 ca "màu chính giống nút Xoá" check-products.mjs chan "nút Xoá" "
   const p = doc('products/tmylink'); p.colors.light.primary = '#C81E1E'; ghi('products/tmylink', p);"
+ca "gradient giống nút Xoá dù primary vẫn xanh" check-products.mjs chan "primary-from cách danger" "
+  const p = doc('products/tmylink'); p.colors.light['primary-from'] = '#DC2626'; p.colors.light['primary-to'] = '#B91C1C'; ghi('products/tmylink', p);"
 ca "thiếu vai trò highlight" check-products.mjs chan "phải đủ và đúng thứ tự" "
   const p = doc('products/tmylink'); delete p.colors.dark.highlight; ghi('products/tmylink', p);"
 ca "lớp nền hiện hành" check-contrast.mjs dat "đạt ngưỡng WCAG" ""
