@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0172
 - **Từ**: phiên máy `~` (thảo luận hạ tầng với chủ dự án) - **Đến**: `tsumind-org/tsumind-standards` (phiên điều phối)
 - **Thời điểm**: 10/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐANG XỬ LÝ (quy chuẩn xong ở `v13.80.0`; còn Phase CL2-CL6)
 - **Ưu tiên / hạn**: trung bình - chặn Phase CL3 (nền cloud); CL1-CL2 làm được trước
 - **AKB**: chưa (ghi khi có kết quả thí điểm)
 - **Kế hoạch đầy đủ**: `C:\Users\tsumind\Downloads\claude-code-cloud-plan.chuan-hoa.md` (bản 2.1)
