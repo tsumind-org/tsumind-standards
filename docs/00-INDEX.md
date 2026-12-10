@@ -77,7 +77,7 @@
 2. [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) - token, không hard-code giao diện
 3. [`TESTING_QUALITY.md`](TESTING_QUALITY.md) - ngưỡng chất lượng và kiểm thử
 4. [`ACCESSIBILITY.md`](ACCESSIBILITY.md) - WCAG 2.1 AA
-5. [`BRAND_ASSETS.md`](BRAND_ASSETS.md) - khi đụng logo, favicon, icon ứng dụng (bộ TsuMIND: mục 16); quy chuẩn thương
+5. [`BRAND_ASSETS.md`](BRAND_ASSETS.md) - khi đụng logo, favicon, icon ứng dụng (bộ TsuMIND: mục 16; logo giao diện không nền, không chữ: mục 15.1); quy chuẩn thương
    hiệu TsuMIND (màu, phông, vùng an toàn, điều cấm): [`BRAND_GUIDELINES.md`](BRAND_GUIDELINES.md)
 6. [`NAMING_CONVENTION.md`](NAMING_CONVENTION.md) - đặt tên thương hiệu, repo, tệp, định danh code (TsuMIND)
 
