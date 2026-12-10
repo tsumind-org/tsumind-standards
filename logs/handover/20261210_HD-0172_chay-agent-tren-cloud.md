@@ -51,3 +51,15 @@ có ràng buộc pháp lý cấm xử lý trên cloud, chọn cloud khi tối ư
 ## 5. Kết quả (phiên nhận điền)
 
 -
+
+## 6. Bổ sung 10/12/2026 (chủ dự án duyệt) - mô hình chi phí 0 đồng
+
+Gộp vào cùng ADR ở mục 3:
+- [ ] Agent tự chạy trên cloud (phiên cloud, cloud scheduled tasks, Auto-fix PR); chỉ build/ký Windows, thiết bị thật, deploy production
+      ra GitHub Actions (tầng 0) hoặc laptop. Mục tiêu: 0 chi phí ngoài gói Pro.
+- [ ] **Runner GitHub Actions tự host trên Windows của laptop** cho repo PRIVATE cần build Windows vượt hạn mức phút miễn phí:
+      CẤM gắn cho repo public (PR từ fork chạy mã lạ trên máy); runner group riêng giới hạn repo; tài khoản Windows quyền thường;
+      chỉ nhận job từ `main`/tag (`environment: production`); không giữ token ngoài Environment secret; tắt khi không dùng.
+- [ ] Không dùng `claude-code-action` làm đường chính (tốn cả hạn mức Claude lẫn phút Actions).
+- [ ] Tự gộp PR của cloud khi CI xanh: NGOÀI phạm vi ADR này - chỉ xét bằng ADR riêng.
+- Chi tiết: mục 8 của kế hoạch `C:\Users\tsumind\Downloads\claude-code-cloud-plan.chuan-hoa.md`.
