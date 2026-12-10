@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0092
 - **Từ**: `tsumind-org/tsumind` (phiên website chính, 10/12/2026) - **Đến**: `tsumind-org/tsumind-standards` (phiên điều phối)
 - **Thời điểm**: 01:40 10/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: HOÀN THÀNH
 - **Ưu tiên / hạn**: vừa
 - **AKB**: không
 
@@ -42,6 +42,12 @@ Thêm quy tắc `MUST` (đề xuất vào sổ tay nhận diện/`BRANDING` ho�
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: bộ quy ước `13.75.0` - `docs/BRAND_ASSETS.md` v4.9.0 mục 15.1 (điểm 1-5 theo đề xuất, thêm ngoại lệ chữ lồng là chính dấu
+  hiệu) + checklist mục 14 điểm 11; cổng `scripts/check-logo-nen.py` (đồng bộ xuống repo con) + test 28 ca trong CI. Phiếu con HD-0115..HD-0134
+  ở 20 repo sản phẩm (qulythuchi, sound-db, app-la-ban, tsudisk, tsutramon, tsuswico, tsucwico, lotus-share, tsuscan, tsufiles, tsucontact,
+  tsuguard, tsutmylink, tsulink, 6 game TsuGameLabs) - mỗi repo giao logo trong suốt qua phiếu `WEB` cho website chính.
+- **Ngày**: 10/12/2026
+- **Ghi chú cho phiên gửi**: cổng thay được `eco:logo-kiem` dự kiến ở ECO-a0: `python3 -I .standards/scripts/check-logo-nen.py --min-px 128
+  apps/frontend-main/public/eco/` (bản phục vụ 128 px; cần Pillow ghim cho WebP). Chạy thử 10/12: TsuScan + 6 game `game-*.webp` còn ô nền
+  (góc trong suốt nhưng ô bo góc đục - luật "4 góc" một mình bỏ sót, nên cổng dò thêm vòng viền thụt 8%). `trafficmonitor.webp` đục 94% nhưng
+  viền nhiều màu nên cổng không kết luận - soát bằng mắt.

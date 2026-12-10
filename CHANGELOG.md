@@ -8,6 +8,20 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.75.0 - 10/12/2026
+
+MINOR (phiếu HD-0092 từ repo website chính - chủ dự án yêu cầu 10/12/2026 logo không nền, không chữ thừa, đồng bộ toàn hệ).
+
+- `BRAND_ASSETS.md` v4.9.0 mục 15.1 MỚI: logo dùng trên giao diện ở MỌI website/phần mềm/tool/app là SVG hoặc PNG/WebP lossless nền
+  trong suốt >= 512 px, không nền/ô nền/khung, không chữ (tên, khẩu hiệu) trong ảnh; bản `-light`/`-adaptive` khi thiếu tương phản;
+  tách nền ở kích thước gốc, không phóng to, không nén mất dữ liệu; icon hệ điều hành/cửa hàng là ngoại lệ có tên rõ; repo sản phẩm là
+  nguồn logo cho thẻ app ở tsumind.com qua phiếu `WEB`. Checklist mục 14 thêm điểm 11.
+- Cổng mới `scripts/check-logo-nen.py` (đồng bộ xuống repo con): raster 4 góc đục cùng màu, vòng viền thụt 8% đục cùng màu (ô nền bo góc),
+  cạnh ngắn < 512 px; SVG có `<text>`, nhúng `<image>`, khối nền phủ khung; PNG đọc bằng thư viện chuẩn, WebP/AVIF cần Pillow (thiếu ⇒
+  lỗi, không bỏ qua); in LƯU Ý số tệp ngoại lệ. Test `scripts/test-check-logo-nen.py` 40 ca, chạy trong CI. Chạy thử trên
+  `public/eco/` của website chính: bắt TsuScan + 6 game còn ô nền.
+- Repo con: phiếu con gửi repo sản phẩm (giao logo đạt 15.1 cho website chính).
+
 ## 13.74.0 - 10/12/2026
 
 MINOR (phiếu HD-0114 từ tsutramon - chủ dự án ủy quyền và xác nhận 10/12/2026).

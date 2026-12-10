@@ -102,6 +102,9 @@ jobs:
       - name: Ngoại lệ bó Sigstore của mục 7.1 hoạt động đúng (XD-0011)
         run: ./scripts/test-sigstore-exempt.sh
 
+      - name: Cổng logo không nền, không chữ (BRAND_ASSETS 15.1, HD-0092)
+        run: python3 -I scripts/test-check-logo-nen.py
+
       - name: Cổng mục 3c bắt mã nguồn bị .gitignore giấu (GI1)
         run: ./scripts/test-check-ignored-source.sh
 
