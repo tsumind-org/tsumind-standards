@@ -3,12 +3,16 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **10/12/2026 - `13.79.0` HD-0151 + đóng XD-0046 (chủ dự án xác nhận trực tiếp)**: giao diện (website chính/sản phẩm, app, README, cửa hàng)
+> không hiện nền tảng đã dừng Linux/macOS/iOS; ADR-0009 2.4 điểm 2a, `PRODUCT_POLICY.md` 5.1 điểm 4a, cổng `check-nen-tang-dung.py`. Phiếu con
+> các repo có website/app. 13.78.0 ĐÃ PHÁT HÀNH (#383, thẻ + Release, rà opus ĐẠT - 2 TB + 7 Thấp đã sửa), phiếu con HD-0152..HD-0171.
+> **Phát hiện kèm XD-0049**: commit squash trên `main` (#381-#383) có `author.login` = `tsumind-tsudev`, chưa đạt kiểm sau gộp của ADR-0032
+> (email squash do GitHub đặt theo tài khoản gộp) - xử lý khi làm XD-0049. **HÀNG ĐỢI kế**: XD-0049, rồi các mục dòng `13.76.1`.
+
 > **10/12/2026 - `13.78.0` HD-0137 (tsutramon, chủ dự án yêu cầu)**: `BRAND_ASSETS.md` v4.10.0 mục 15.2 - logo/favicon/icon hiện trọn vẹn,
 > sắc nét mọi hệ điều hành/thiết bị (không cắt vào hình, không bo CSS, vùng an toàn maskable/adaptive đo bằng máy, đủ lớp DPI, ảnh chụp thật);
 > `AGENT_PROTOCOL.md` 4.2 điểm 2a; cổng `check-logo-nen.py` thêm chạm mép, vùng an toàn, `--css` (test 62 ca). Phiếu con 20 repo.
-> **HÀNG ĐỢI kế**: (1) **HD-0151** (tsutmylink, chủ dự án yêu cầu: MỌI dự án không hiển thị nền tảng đã dừng Linux/macOS/iOS - thay
-> "Tạm dừng phát triển" ở ADR-0009 + PRODUCT_POLICY 5.1; phiếu đã commit kèm PR #383), (2) XD-0049, rồi các mục ở dòng `13.76.1` dưới;
-> việc nhỏ kèm bản kế ở dòng 13.77.0.
+> (hàng đợi: xem mục 13.79.0)
 
 > **10/12/2026 - `13.77.0` HD-0136 + ADR-0033 (Phase MAU1, PR #381)**: chủ dự án chốt `tmylink` xanh coban + vàng nắng; màu ĐƯỢC trùng giữa sản
 > phẩm, chỉ bố cục website phải khác; một chuẩn giao diện cho mọi app (kính nhẹ, nút gradient dịu, `DESIGN_SYSTEM.md` 5.1, `templates/app-ui/`).
