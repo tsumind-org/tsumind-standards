@@ -122,4 +122,20 @@ expect "nền tảng lạ" luu-y '"platforms"'
 printf '{"v":1,' > app-integrity.json
 expect "JSON hỏng" luu-y "không đọc được JSON"
 
+# LO-0033: bộ quy ước thiếu check-install-update.sh. Ghim >= 13.76.1 ⇒ TRƯỢT (sync hỏng); ghim cũ hơn ⇒ LƯU Ý nâng bộ quy ước.
+STD_THIEU="$TMP/std-thieu"; mkdir -p "$STD_THIEU"
+git -C "$STD" ls-files -z | tar -C "$STD" --null -T - -cf - 2>/dev/null | tar -C "$STD_THIEU" -xf -
+rm -f "$STD_THIEU/scripts/check-install-update.sh"
+thieu_cong() { # $1 tên ca, $2 VERSION ghim, $3 "truot" | "luu-y", $4 chuỗi bắt buộc
+  local out ok=1; echo "$2" > "$STD_THIEU/VERSION"
+  out="$({ STANDARDS_TEST=1 STANDARDS_TODAY=20261209 bash "$GATE" --standards-dir "$STD_THIEU" 2>&1 || true; } \
+    | awk '/^5e\./{f=1;print;next} f&&/^[0-9]+[a-z]?\. /{exit} f' | grep 'check-install-update.sh' || true)"
+  if [[ "$3" == truot ]]; then grep -q 'TRƯỢT' <<< "$out" || ok=0; else grep -q 'LƯU Ý' <<< "$out" || ok=0; grep -q 'TRƯỢT' <<< "$out" && ok=0; fi
+  grep -qF -- "$4" <<< "$out" || ok=0
+  if [[ $ok == 1 ]]; then echo "  ĐÚNG $1"; else echo "  SAI   $1"; echo "$out" | sed 's/^/      /'; FAILED=1; fi
+}
+thieu_cong "thiếu cổng, ghim 13.76.1 ⇒ sync hỏng" 13.76.1 truot "sync hỏng"
+thieu_cong "thiếu cổng, ghim 13.80.0 ⇒ sync hỏng" 13.80.0 truot "sync hỏng"
+thieu_cong "thiếu cổng, ghim 13.74.0 ⇒ LƯU Ý nâng bộ quy ước" 13.74.0 luu-y ">= 13.76.1"
+
 if [[ $FAILED == 0 ]]; then echo "test-check-app-integrity: mọi ca đúng"; else echo "test-check-app-integrity: CÓ CA SAI" >&2; exit 1; fi

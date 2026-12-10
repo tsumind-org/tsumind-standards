@@ -3,12 +3,17 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **10/12/2026 - `13.76.1` LO-0033 (lotus-share)**: `sync-scripts.list` thêm `check-install-update.sh` + `kiem-lan-a.py`; test chéo mới
+> `test-sync-scripts-list.sh` (CI); 5e TRƯỢT khi ghim >= 13.76.1 mà thiếu cổng. **HÀNG ĐỢI kế**: (1) **XD-0049** (tsutramon: ADR-0032 thiếu
+> bước khoá ký commit - repo có `required_signatures` bị BLOCKED `unknown_key`), (2) **HD-0136** (tsutmylink: đổi lớp màu `tmylink`
+> sang xanh dương + vàng; đang chặn Phase MAU-0002 + bản phát hành kế của tsutmylink, phát hành xong nhắn phiên đó), (3) **XD-0046**,
+> (4) **KN-0052**, (5) **LO-0031**, (6) KN-0053, XD-0047, rồi XD-0043, LO-0028, XD-0045.
+
 > **10/12/2026 - `13.76.0` XD-0048 (phiên UBND, chủ dự án chọn A 10/12)**: ADR-0032 tác giả commit là chủ dự án - 32 repo + `~/.gitconfig` đổi
 > `user.email` sang noreply `nguyentrangtinhsu` (đóng góp dồn về chủ dự án); `tsumind-tsudev` vẫn là `agent`, không xoá; `tsudev-tsudev` (= `b4djl1h`)
 > không bao giờ xoá; danh mục 7 bước trước khi xoá tài khoản (ADR-0032 mục 2.3). Việc của phiên UBND: chuyển 3 repo `dieuhanhcongviecxanuicam` +
 > Pages/CNAME `ttpvhcc` sang org `xanuicam` theo 2.3 rồi mới xoá. **Kiểm sau gộp**: commit squash trên `main` có `author.login` = `nguyentrangtinhsu`.
-> **HÀNG ĐỢI kế**: (1) **LO-0033** (lotus-share: `sync-scripts.list` thiếu `check-install-update.sh`, `check-kien-truc-phu.py`, `kiem-lan-a.py`; hạn 23/12),
-> (2) **XD-0046**, (3) **KN-0052**, (4) **LO-0031**, (5) KN-0053, XD-0047, rồi XD-0043, LO-0028, XD-0045.
+> (hàng đợi: xem mục 13.76.1)
 
 > **10/12/2026 - `13.75.0` HD-0092 (website chính, chủ dự án 10/12)**: `BRAND_ASSETS.md` v4.9.0 mục 15.1 logo giao diện không nền, không chữ thừa
 > (MỌI sản phẩm); cổng mới `scripts/check-logo-nen.py` (+ test 28 ca, đồng bộ xuống repo con). Phiếu con HD-0115..HD-0134 (20 repo sản phẩm, chưa

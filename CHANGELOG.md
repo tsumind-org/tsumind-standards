@@ -8,6 +8,19 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.76.1 - 10/12/2026
+
+PATCH (phiếu LO-0033 từ lotus-share).
+
+- `scripts/sync-scripts.list` thêm `check-install-update.sh` (cổng 5e, `APP_INTEGRITY.md` 8.1) và `kiem-lan-a.py` (tài liệu gọi
+  `.standards/scripts/kiem-lan-a.py`): bản `sync-standards.sh` cũ ở repo con chỉ chép tên trong danh sách này, nên từ 13.70.0 cổng cài
+  đặt không tới `.standards/scripts/` dù có trong `MANIFEST.sha256`.
+- Cổng 5e: bộ quy ước ghim >= 13.76.1 mà thiếu `check-install-update.sh` ⇒ TRƯỢT (sync hỏng hoặc quá cũ, in lệnh thay
+  `sync-standards.sh`: bản trước v12.1.1 không đọc danh sách nên chạy lại vẫn thiếu); ghim cũ hơn ⇒ LƯU Ý nâng bộ quy ước.
+  `test-check-app-integrity.sh` thêm 3 ca.
+- Test mới `scripts/test-sync-scripts-list.sh` (chạy trong CI): mọi script trong mảng `SYNC_SCRIPTS`, mọi `$STD_DIR/scripts/<x>` của
+  `check-standards.sh` và mọi `.standards/scripts/<x>` trong `AGENTS.md`/`docs/`/`templates/` phải có trong danh sách; có ca tự kiểm.
+
 ## 13.76.0 - 10/12/2026
 
 MINOR (phiếu XD-0048 từ phiên UBND - chủ dự án chọn phương án A, 10/12/2026).
