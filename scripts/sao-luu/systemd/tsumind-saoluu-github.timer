@@ -1,0 +1,10 @@
+[Unit]
+Description=TsuMIND - mirror GitHub moi 6 gio
+
+[Timer]
+OnCalendar=*-*-* 00/6:17:00
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

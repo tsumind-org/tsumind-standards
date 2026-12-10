@@ -1,0 +1,10 @@
+[Unit]
+Description=TsuMIND - metadata GitHub hang tuan
+
+[Timer]
+OnCalendar=Sun *-*-* 03:40:00
+Persistent=true
+RandomizedDelaySec=600
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,12 @@
+[Unit]
+Description=TsuMIND - sao luu lop 1: metadata GitHub (issues, PR, release, ruleset) hang tuan
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/sao-luu-github --meta
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=3h
+UMask=0077
