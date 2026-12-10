@@ -35,6 +35,13 @@ function seek(H, C, start, step, ok) {
   throw new Error(`Không tìm được độ sáng đạt WCAG cho H=${H} C=${C}`);
 }
 
+const button = (from, to, primary, highlight) => ({
+  'primary-from': from,
+  'primary-to': to,
+  'primary-shadow': rgba(primary, 0.26),
+  highlight,
+});
+
 /** `b` = lớp nền để đo (mặc định lớp nền chung). */
 export function palette(H, C, b = base) {
   const ink = b.dark['on-primary'];
@@ -59,6 +66,8 @@ export function palette(H, C, b = base) {
     'icon-info': dP.hex,
     'icon-nav': dLink.hex,
   };
+  // Nút gradient (DESIGN_SYSTEM 5.1): sáng ở trên, đậm ở dưới, cùng tông. highlight = điểm nhấn trang trí.
+  Object.assign(dark, button(dark['primary-hover'], dP.hex, dP.hex, dAccent.hex));
   // ---- Sáng: nút đậm, chữ trắng. Dò từ sáng xuống tối, dừng ở L cao nhất đạt.
   const lP = seek(H, C, 0.7, -0.005, (h) => contrast(white, h) >= 5.0 && minOn(h, 'light', b) >= 4.5);
   const lHover = oklchToHex(lP.L - 0.06, C, H);
@@ -74,6 +83,7 @@ export function palette(H, C, b = base) {
     'icon-info': lP.hex,
     'icon-nav': lHover,
   };
+  Object.assign(light, button(lP.hex, light['primary-active'], lP.hex, light.accent));
   return { light, dark };
 }
 

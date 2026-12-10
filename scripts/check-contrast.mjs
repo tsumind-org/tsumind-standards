@@ -15,7 +15,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { contrast } from './color-lib.mjs';
+import { contrast, gradientContrast, mix } from './color-lib.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const tokens = JSON.parse(readFileSync(join(ROOT, 'tokens', 'design-tokens.json'), 'utf8'));
@@ -97,6 +97,27 @@ if (isMain) {
       const ok = r >= min;
       if (!ok) failed++;
       rows.push({ theme, pair: `${fg} / ${bg}`, ratio: r, min, ok, note });
+    }
+  }
+
+  // Nút gradient và kính mờ (DESIGN_SYSTEM.md mục 5.1). Kính đo ở ca xấu nhất: nền phía sau trắng tinh hoặc đen tuyền.
+  for (const [theme, c] of Object.entries(tokens.color)) {
+    const add = (pair, ratio, min, note) => {
+      const ok = ratio >= min;
+      if (!ok) failed++;
+      rows.push({ theme, pair, ratio, min, ok, note });
+    };
+    add('on-primary / gradient nút', gradientContrast(c['on-primary'], c['primary-from'], c['primary-to']), 4.5, 'chữ trên nút gradient');
+    const m = /^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/.exec(tokens.app[theme].glass);
+    if (!m) {
+      console.error(`LỖI: app.${theme}.glass phải là rgba(r, g, b, a)`);
+      failed++;
+      continue;
+    }
+    const tint = '#' + m.slice(1, 4).map((v) => Number(v).toString(16).padStart(2, '0')).join('');
+    for (const fg of ['text-primary', 'text-secondary']) {
+      const worst = Math.min(...['#000000', '#FFFFFF'].map((b) => contrast(c[fg], mix(b, tint, Number(m[4])))));
+      add(`${fg} / kính`, worst, 4.5, 'chữ trên kính mờ, nền sau bất kỳ');
     }
   }
 

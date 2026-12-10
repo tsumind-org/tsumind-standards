@@ -305,10 +305,11 @@ git grep -lP '\x{2014}' -- . | grep -v '^migrations/'
 
 - Mọi thay đổi giao diện phải dùng token trong `tokens/` - **cấm hard-code màu,
   cỡ chữ, radius**. Chi tiết: [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md).
-- Mỗi sản phẩm có **bản sắc riêng** (màu nhấn từ logo, bố cục, bo góc, hoạ tiết,
-  font tiêu đề) khai ở `tokens/products/<id>.json`, dùng qua
-  `<html data-product="<id>">`; nền, chữ, trạng thái và khả năng tiếp cận là chung
-  (từ `v5.0.0`, [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) mục 1.2).
+- **Màu được trùng, chỉ bố cục website phải khác** (từ `v13.77.0`, [ADR-0033](docs/adr/0033-mau-duoc-trung-chuan-app-chung.md), chủ dự án
+  10/12/2026): sản phẩm chọn màu tự do (đạt WCAG, không giống nút Xoá), khai ở `tokens/products/<id>.json`, dùng qua
+  `<html data-product="<id>">`. Chi tiết: [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) mục 1.2.
+- **Một chuẩn giao diện cho mọi app** máy tính/di động/tool (từ `v13.77.0`): tối giản, nút chính gradient cùng tông, bóng mềm, kính mờ chỉ ở
+  thanh đầu, menu, hộp thoại; giữa hai app chỉ khác màu chính, logo, nội dung. Chi tiết: `docs/DESIGN_SYSTEM.md` mục 5.1, mẫu `templates/app-ui/`.
 - Mọi vùng hiển thị danh sách bản ghi phải có bộ chọn số bản ghi đúng vị trí và
   đúng các mốc `10/20/50/100/200`, mặc định `10`. Chi tiết:
   [`docs/DATA_TABLE.md`](docs/DATA_TABLE.md).

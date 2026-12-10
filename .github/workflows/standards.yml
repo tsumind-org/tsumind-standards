@@ -31,6 +31,9 @@ jobs:
       - name: Mọi cặp màu phải đạt ngưỡng WCAG
         run: node scripts/check-contrast.mjs
 
+      - name: Màu được trùng, bố cục website không trùng, nút gradient và kính đạt WCAG (ADR-0033)
+        run: ./scripts/test-check-products.sh
+
       - name: Bộ logo TsuMIND khớp nguồn (BRAND_ASSETS 16)
         run: node assets/brand/tsumind/build.mjs --check
 

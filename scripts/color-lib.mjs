@@ -93,3 +93,14 @@ export function deltaE(a, b) {
   const qa = [q.L, q.C * Math.cos((q.H * Math.PI) / 180), q.C * Math.sin((q.H * Math.PI) / 180)];
   return Math.hypot(pa[0] - qa[0], pa[1] - qa[1], pa[2] - qa[2]);
 }
+
+/** Trộn hai mã HEX theo tỉ lệ k (0 = a, 1 = b) trong sRGB, đúng như linear-gradient và alpha của trình duyệt. */
+export function mix(a, b, k) {
+  const [p, q] = [parseHex(a), parseHex(b)];
+  return '#' + p.map((v, i) => Math.round(v + (q[i] - v) * k).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+
+/** Tương phản THẤP NHẤT của chữ trên gradient: đo 21 điểm, vì điểm tối nhất có thể nằm giữa hai đầu. */
+export function gradientContrast(text, from, to) {
+  return Math.min(...Array.from({ length: 21 }, (_, i) => contrast(text, mix(from, to, i / 20))));
+}

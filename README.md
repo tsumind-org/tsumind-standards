@@ -66,7 +66,7 @@ Bộ quy ước tự canh chính mình. Các script chạy được cục bộ v
 node scripts/build-tokens.mjs       # sinh lại tokens.css + products.css từ JSON
 node scripts/check-contrast.mjs     # kiểm mọi cặp màu lớp nền đạt ngưỡng WCAG
 node scripts/gen-product-palette.mjs <id>  # sinh màu nhấn của một sản phẩm từ hue/chroma
-node scripts/check-products.mjs     # lớp bản sắc: WCAG, chống trùng màu/hoạ tiết, khớp tài liệu
+node scripts/check-products.mjs     # lớp bản sắc: WCAG, chống trùng bố cục website, khớp tài liệu
 ./scripts/make-manifest.sh          # sinh lại MANIFEST.sha256 sau khi đổi nội dung
 ```
 
