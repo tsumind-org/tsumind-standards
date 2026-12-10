@@ -50,7 +50,7 @@ thiết bị".
 - **Đã làm**: bộ quy ước `13.78.0` - `BRAND_ASSETS.md` v4.10.0 mục 15.2 (6 điểm: không cắt vào hình, không bo/cắt CSS, vùng an toàn
   maskable 40%/Android 66dp đo bằng máy, đủ lớp mật độ điểm ảnh, ảnh chụp thật, cổng) + sửa mục 6, 8, 12.1, 14 điểm 12, 15 điểm 2 (ô cắt
   `mark_box` chứa trọn đường bao; `tile` chỉ cho icon hệ điều hành); `AGENT_PROTOCOL.md` v2.37.0 mục 4.2 điểm 2a; điểm vào `AGENTS.md`,
-  `00-INDEX.md`. Cổng `check-logo-nen.py`: luật chạm mép (lề < 0,5% cạnh, >= 2 px), vùng an toàn maskable/adaptive, `--css`; test 56 ca.
+  `00-INDEX.md`. Cổng `check-logo-nen.py`: luật chạm mép (lề < 0,5% cạnh, >= 2 px), vùng an toàn maskable/adaptive, `--css`; test 62 ca.
   Phiếu con ở 20 repo (19 repo sản phẩm + website chính).
 - **Ngày**: 10/12/2026
 - **Ghi chú cho phiên gửi**: chạy thử 10/12 - `assets/brand/mark-tsutramon.png` trượt luật chạm mép (lề trên 2 px/512); `website/src` qua

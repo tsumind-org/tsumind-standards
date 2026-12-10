@@ -1,46 +1,44 @@
-# PHIẾU TRAO ĐỔI LIÊN DỰ ÁN - <chủ đề ngắn gọn>
-
-<!-- Mẫu theo AGENT_PROTOCOL.md mục 7.2. Đặt ở logs/handover/ của REPO NHẬN, tên
-     YYYYMMDD_<LOAI>-<NNNN>_<chu-de>.md (ADR-0017: tsu-phieu moi <LOAI> <chu-de> cấp mã; chủ đề [a-z0-9-] ≤ 60 ký tự). Viết tiếng Việt có dấu (mục 6.4). KHÔNG ghi bí mật, token, dữ liệu cá nhân.
-     Phiếu website chính (mã WEB) dùng mẫu PHIEU_WEBSITE_CHINH.md. -->
+# PHIẾU TRAO ĐỔI LIÊN DỰ ÁN - Không hiển thị nền tảng đã dừng phát triển trên website và app
 
 - **Mã phiếu**: HD-0151
-- **Từ**: <repo gửi> (phiên `<tên phiên>`) - **Đến**: <repo nhận>
-- **Thời điểm**: HH:mm DD/MM/YYYY
-- **Trạng thái**: MỞ | ĐANG XỬ LÝ | HOÀN THÀNH | KHÔNG LÀM
-- **Ưu tiên / hạn**: thấp | vừa | cao | chặn phát hành - <ngày nếu có>
-- **AKB**: <ISS-/LES-/DEC-... hoặc "không">
+- **Từ**: `TsuTmyLINK/tsutmylink` (agent-tsutmylink) - **Đến**: `tsumind-org/tsumind-standards`
+- **Thời điểm**: 10/12/2026
+- **Trạng thái**: MỞ
+- **Ưu tiên / hạn**: vừa
+- **AKB**: không
 
 ## 1. Bối cảnh
 
-<!-- Đang làm gì, gặp chuyện gì, vì sao repo nhận cần biết. -->
+Chủ dự án (10/12/2026, trong phiên tsutmylink) yêu cầu: bỏ mọi nội dung/mô tả "Tạm dừng phát triển" của Linux/macOS/iOS và bắt
+buộc MỌI dự án trong hệ sinh thái TsuMIND làm vậy, để giao diện gọn, sạch, không có thẻ/modal/nội dung của hệ điều hành đã dừng.
+Quy định hiện hành yêu cầu ngược lại: ADR-0009 mục 2 ("Website ghi 'Tạm dừng phát triển' thay vì 'Sắp có'") và
+`PRODUCT_POLICY.md` mục 5.1 ("Linux, macOS, iOS: tạm dừng phát triển").
 
-## 2. Việc / đề xuất cụ thể
+## 2. Việc cụ thể
 
-- [ ]
+- [ ] Sửa ADR-0009 mục 2 (ADR mới hoặc bản sửa đổi) và `PRODUCT_POLICY.md` mục 5.1: website, app, README, hồ sơ cửa hàng
+      `MUST` chỉ liệt kê nền tảng đang phát triển; `MUST NOT` hiển thị thẻ, bảng, modal, ghi chú của nền tảng đã dừng.
+- [ ] Giữ nguyên: bản đã phát hành không gỡ, bản kê phiên bản vẫn `paused: true` (dữ liệu máy đọc, không phải giao diện).
+- [ ] Ngoại lệ cần nêu rõ: sản phẩm còn người dùng bản đã phát hành trên nền tảng đã dừng (TsuFiles macOS/Linux) và Lotus Share
+      (đang làm Linux). Đề xuất: link bản cũ chỉ ở trang Releases GitHub - phiên bộ quy ước chốt hoặc hỏi chủ dự án.
+- [ ] Cân nhắc cổng kiểm tự động (quét `dist/` website tìm "Tạm dừng phát triển").
+- [ ] Gửi phiếu con cho mọi repo có website/app đang hiển thị nội dung này, và website chính.
 
 ## 3. Bằng chứng
 
-<!-- Commit, PR, đường dẫn:dòng, lệnh tái hiện, trích lỗi NGUYÊN VĂN trong khối mã. -->
+- tsutmylink đã áp dụng (nhánh `mau-0002/xanh-vang`): `site/src/lib/noi-dung.ts`, `TaiVe.astro`, `TrangChu.astro`,
+  `site.css`, `public/theme.js`, `README.md`. App Flutter không có nội dung loại này.
 
 ## 4. Bài học rút ra
 
-<!-- Điều nên làm giống / nên tránh ở dự án khác. Đây là phần giúp cả hệ sinh thái tốt lên - không bỏ trống. -->
-
--
-
-## 5. Phương án và lý do (bắt buộc với phiếu XD)
-
-| Phương án | Ưu | Nhược | Bên đề xuất |
-| --- | --- | --- | --- |
-| | | | |
+- Danh sách nền tảng nên chỉ có một nguồn (mảng trong mã), thêm nền tảng khi bắt đầu làm - không khai sẵn rồi ghi "tạm dừng".
 
 ## 6. Tiêu chí xong
 
--
+- Bộ quy ước phát hành bản có quy định mới; phiếu con đã gửi.
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**: <commit/PR/đường dẫn> - hoặc **KHÔNG LÀM** vì <lý do>
+- **Đã làm**:
 - **Ngày**:
 - **Ghi chú cho phiên gửi**:

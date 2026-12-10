@@ -21,9 +21,15 @@ MINOR (phiếu HD-0137 từ tsutramon - chủ dự án yêu cầu trực tiếp 
 - Cổng `scripts/check-logo-nen.py`: luật **chạm mép** (raster logo giao diện có điểm đục trong lề 0,5% cạnh, >= 2 px); **vùng an toàn**
   cho icon raster `*maskable*` và `ic_launcher_foreground`/`monochrome` (áp cả khi thuộc ngoại lệ mặc định, chỉ `--bo-qua` bỏ được);
   `--css` dò bo/cắt logo trong `.css`/`.scss`/`.less` và khối `<style>` của `.html`/`.astro`/`.vue`/`.svelte`. Đối số đường dẫn nay
-  không bắt buộc khi có `--css`. Test 56 ca (thêm 16).
-- **Lưu ý nâng cấp**: logo raster cắt sát mép (lề < 0,5%) và maskable/foreground WebP (cần Pillow trong CI) trước đây được bỏ qua nay
-  bị kiểm - repo con sửa tài sản hoặc thêm `--bo-qua` kèm lý do trong tài liệu brand.
+  không bắt buộc khi có `--css`.
+- **Lưu ý nâng cấp** (repo con đã gọi cổng trong CI):
+  - logo raster xuất kiểu cắt sát hộp bao (trim, lề < 0,5%) - rất phổ biến - nay trượt luật chạm mép: thêm lề trong suốt khi sinh;
+  - `mipmap-*` trước đây bỏ qua cả thư mục; nay `ic_launcher_foreground*`/`monochrome*` bị kiểm vùng an toàn - bản `.webp` (Android Studio
+    mặc định) mà CI chưa cài Pillow sẽ ra **mã 2**: cài Pillow ghim bản hoặc `--bo-qua` kèm lý do;
+  - `--css` chỉ chạy khi repo thêm vào CI - thêm ở PR riêng để xử lý từng phát hiện.
+- Rà độc lập opus: ĐẠT; đã sửa 2 mục Trung bình (từ khoá CSS khớp theo từ - không báo nhầm `.markdown-body`/`.logout`/`.bookmark`; quét CSS
+  tuyến tính thay regex lười để tệp xấu không treo CI) và các mục Thấp (longhand `border-*-radius`, `clip`, `overflow-x/y`, thông điệp).
+  Test 62 ca.
 
 ## 13.77.0 - 10/12/2026
 

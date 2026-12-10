@@ -319,6 +319,24 @@ with tempfile.TemporaryDirectory() as tam:
     p = ghi("c/Header.astro", "<img class='logo' src='/l.svg'>\n<style>\n  .header .logo-mark svg { border-radius: var(--r) }\n</style>\n")
     ma, o = chay("--css", str(d / "c" / "Header.astro"))
     ca("Khối <style> trong .astro được quét, var() coi như khác 0", ma == 1 and "border-radius" in o, o)
+    p = ghi("c/am-tinh.css", ".markdown-body img { border-radius: 6px }\n.logout img { border-radius: 50% }\n"
+            ".bookmark { border-radius: 4px; overflow: hidden }\n.watermark img { clip-path: inset(0) }\n")
+    ma, o = chay("--css", p)
+    ca("CSS markdown-body/logout/bookmark/watermark không bị coi là logo (rà opus #383)", ma == 0, o)
+    p = ghi("c/longhand.css", ".site-logo img { border-top-left-radius: 8px }\n.brand_mark { border-radius: 9px; overflow-x: hidden }\n"
+            ".logo { clip: rect(0 10px 10px 0) }\n")
+    ma, o = chay("--css", p)
+    ca("CSS longhand radius, overflow-x, clip trượt (3 lỗi)", ma == 1 and o.count("LỖI") == 3, o)
+    import time  # noqa: E402
+    for ten, noi_dung in (("redos-chon.css", "a" + "A" * 400000 + ";x{}"), ("redos-cmt.css", "/*" * 20000),
+                          ("redos-style.html", "<style>" * 20000)):
+        p = ghi("r/" + ten, noi_dung)
+        t0 = time.monotonic()
+        ma, o = chay("--css", p)
+        ca(f"CSS xấu {ten} quét tuyến tính (< 5 giây)", ma == 0 and time.monotonic() - t0 < 5, o)
+    ma, o = chay(str(d / "t"))
+    ca("mipmap ic_launcher.png (không phải foreground) vẫn bỏ qua", ma == 0 and "bỏ qua 5 tệp" in o, o)
+
     try:
         with redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             cln.main([])

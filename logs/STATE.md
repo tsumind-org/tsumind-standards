@@ -5,8 +5,10 @@
 
 > **10/12/2026 - `13.78.0` HD-0137 (tsutramon, chủ dự án yêu cầu)**: `BRAND_ASSETS.md` v4.10.0 mục 15.2 - logo/favicon/icon hiện trọn vẹn,
 > sắc nét mọi hệ điều hành/thiết bị (không cắt vào hình, không bo CSS, vùng an toàn maskable/adaptive đo bằng máy, đủ lớp DPI, ảnh chụp thật);
-> `AGENT_PROTOCOL.md` 4.2 điểm 2a; cổng `check-logo-nen.py` thêm chạm mép, vùng an toàn, `--css` (test 56 ca). Phiếu con 20 repo.
-> **HÀNG ĐỢI kế**: XD-0049, rồi các mục ở dòng `13.76.1` dưới; việc nhỏ kèm bản kế ở dòng 13.77.0.
+> `AGENT_PROTOCOL.md` 4.2 điểm 2a; cổng `check-logo-nen.py` thêm chạm mép, vùng an toàn, `--css` (test 62 ca). Phiếu con 20 repo.
+> **HÀNG ĐỢI kế**: (1) **HD-0151** (tsutmylink, chủ dự án yêu cầu: MỌI dự án không hiển thị nền tảng đã dừng Linux/macOS/iOS - thay
+> "Tạm dừng phát triển" ở ADR-0009 + PRODUCT_POLICY 5.1; phiếu đã commit kèm PR #383), (2) XD-0049, rồi các mục ở dòng `13.76.1` dưới;
+> việc nhỏ kèm bản kế ở dòng 13.77.0.
 
 > **10/12/2026 - `13.77.0` HD-0136 + ADR-0033 (Phase MAU1, PR #381)**: chủ dự án chốt `tmylink` xanh coban + vàng nắng; màu ĐƯỢC trùng giữa sản
 > phẩm, chỉ bố cục website phải khác; một chuẩn giao diện cho mọi app (kính nhẹ, nút gradient dịu, `DESIGN_SYSTEM.md` 5.1, `templates/app-ui/`).

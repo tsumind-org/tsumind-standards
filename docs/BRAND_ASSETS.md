@@ -362,6 +362,7 @@ không vỡ. Áp cho logo sản phẩm riêng (mục 15) và mọi nơi đặt l
    **Ngoại lệ** - icon của hệ điều hành/cửa hàng giữ nền đặc theo yêu cầu nền tảng, sinh TỪ logo trong suốt và đặt tên rõ để cổng nhận
    diện: launcher Android (`mipmap-*`, `ic_launcher*`), `.ico`/`.icns`, `apple-touch-icon*`, `*maskable*`, `og-image*`, ảnh cửa hàng
    (`*store*`), màn hình chờ (`*splash*`), ô Windows (`*-tile*`, `mstile-*`), favicon trình duyệt (`favicon*`, `android-chrome-*`), `*app-icon*`, bộ `*.iconset`/`*.appiconset`/`Assets.xcassets`.
+   Ngoại lệ này chỉ miễn luật nền/chữ: icon raster maskable và Android adaptive foreground/monochrome vẫn bị kiểm vùng an toàn (mục 15.2 điểm 3, 6).
 2. **Hai chế độ**: logo không đủ tương phản (>= 3:1) trên cả nền Sáng và Tối ⇒ thêm bản `-light` (dùng trên nền Sáng) cạnh bản mặc định
    (nền Tối), và `-adaptive.svg` theo `prefers-color-scheme` khi cần một tệp - như `swico.svg`/`swico-light.svg`/`swico-adaptive.svg`
    ở `apps/frontend-main/public/eco/` của repo website chính (mục 15 điểm 4).
@@ -413,7 +414,8 @@ sản phẩm (mục 15, 15.1).
    ảnh chụp: cổng chỉ so tệp sinh với nguồn nên không bắt được ô cắt sai.
 6. **Cổng kiểm** `check-logo-nen.py` (mục 15.1 điểm 4) có thêm:
    - raster logo giao diện có điểm đục trong lề ngoài cùng (0,5% cạnh ngắn, >= 2 px) ⇒ LỖI "chạm mép" - dấu hiệu của ô cắt phóng vào
-     hình. Cổng không phân biệt được "cắt sát" với "cắt vào hình rồi thêm lề", nên ảnh chụp ở điểm 5 vẫn bắt buộc;
+     hình. Cổng không phân biệt được "cắt sát" với "cắt vào hình rồi thêm lề", nên ảnh chụp ở điểm 5 vẫn bắt buộc; logo xuất kiểu cắt
+     sát hộp bao (trim) - rất phổ biến - sẽ trượt: thêm lề trong suốt khi sinh, không phải ảnh bị hỏng;
    - icon raster `*maskable*`, `ic_launcher_foreground*`, `ic_launcher_monochrome*`, `*adaptive*foreground*`/`*adaptive*monochrome*` có
      nội dung ngoài vùng an toàn điểm 3, hoặc maskable có góc trong suốt ⇒ LỖI (áp cả khi tệp thuộc ngoại lệ mục 15.1 điểm 1; chỉ
      `--bo-qua` bỏ được);

@@ -28,7 +28,9 @@ Vùng an toàn của icon có mặt nạ hệ điều hành (mục 15.2 điểm 
 --css (mục 15.2 điểm 2): quét *.css, *.scss, *.less và khối <style> trong *.html, *.astro, *.vue, *.svelte. Luật nhắm bộ
 chọn logo (chứa logo/brand/thuong-hieu/bieu-tuong/mark): clip-path, mask, object-fit: cover ⇒ LỖI; border-radius khác 0 ⇒
 LỖI khi phần cuối bộ chọn là img/svg/picture, hoặc là lớp *logo/*mark có overflow: hidden/clip trong cùng khối.
-Lớp tiện ích (vd. Tailwind rounded-full), style nội dòng và bộ chọn lồng của SCSS không dò được - soát bằng mắt.
+Từ khoá khớp theo TỪ trong tên lớp/id (.site-logo, .brand img - không khớp .markdown-body, .logout, .bookmark). Bắt cả longhand
+border-*-radius, clip, overflow-x/y. Lớp tiện ích (vd. Tailwind rounded-full), style nội dòng, bộ chọn lồng của SCSS và :is()/:where()
+có dấu phẩy không dò được - soát bằng mắt. Quét tuyến tính (không regex lười) để tệp CSS xấu không treo CI.
 
 Ngoại lệ mặc định (icon hệ điều hành/cửa hàng, nền đặc theo yêu cầu nền tảng - mục 15.1 điểm 1): tên tệp khớp
 apple-touch-icon*, *maskable*, og-image*, ic_launcher*, *app-icon*, *store*, *splash*, *-tile*, hoặc nằm trong
@@ -43,6 +45,7 @@ kích thước khai, SVG có DOCTYPE ⇒ không đọc được (mã 2), không 
 
 Giới hạn đã biết (không kết luận ⇒ không báo): SVG có biến đổi (transform), <svg> lồng nhau, màu tô lấy từ class/<style>;
 path nền chỉ nhận đoạn thẳng (M/L/H/V/Z, tuyệt đối hoặc tương đối); SVG bị cắt bằng viewBox (luật chạm mép chỉ cho raster).
+Maskable có nền chuyển sắc xuyên tâm/hoạ tiết lệch > 40 giữa vùng an toàn và mép có thể bị báo nhầm ⇒ --bo-qua kèm lý do.
 Giải mã PNG bằng Python thuần - ảnh 2048 px mất vài giây.
 
 Mã thoát: 0 đạt, 1 có vi phạm, 2 lỗi dùng hoặc không đọc được tệp.
@@ -339,9 +342,12 @@ def kiem_vung_an_toan(p: Path, kieu: str) -> list[str]:
 
 # ---------------------------------------------------------------- CSS bo/cắt logo
 
-KHOA_LOGO = re.compile(r"logo|brand|thuong-hieu|bieu-tuong|mark")
+# Khớp theo TỪ trong tên lớp/id (tách bởi - hoặc _): .site-logo, .brand img, .thuong-hieu img; không khớp .markdown-body,
+# .logout, .bookmark, .watermark (rà opus PR #383).
+KHOA_LOGO = re.compile(r"(?<![a-z0-9])(?:logo|brand|mark|thuong-hieu|bieu-tuong)(?![a-z0-9])")
 PHAN_TU_ANH = re.compile(r"(?:^|[^\w-])(?:img|svg|picture)(?![\w-])")
-LOP_LOGO = re.compile(r"[.#][\w-]*(?:logo|mark)(?![\w-])")
+LOP_LOGO = re.compile(r"[.#](?:[\w-]*[-_])?(?:logo|mark)(?![\w-])")
+TOI_DA_BO_CHON = 4096
 GIA_TRI_RONG = ("none", "initial", "unset", "inherit", "revert", "")
 
 
@@ -358,13 +364,70 @@ def _khac_0(gia_tri: str) -> bool:
     return False
 
 
+def _khoi_style(van_ban: str) -> str:
+    """Nội dung các khối <style>...</style>; quét tuyến tính bằng str.find (không regex lười - chặn ReDoS)."""
+    thap = van_ban.lower()
+    phan = []
+    i = 0
+    while True:
+        a = thap.find("<style", i)
+        if a < 0:
+            break
+        b = thap.find(">", a)
+        if b < 0:
+            break
+        c = thap.find("</style", b)
+        if c < 0:
+            phan.append(van_ban[b + 1:])
+            break
+        phan.append(van_ban[b + 1:c])
+        i = c + 7
+    return "\n".join(phan)
+
+
+def _bo_chu_thich(van_ban: str) -> str:
+    phan = []
+    i = 0
+    while True:
+        a = van_ban.find("/*", i)
+        if a < 0:
+            phan.append(van_ban[i:])
+            break
+        phan.append(van_ban[i:a])
+        b = van_ban.find("*/", a + 2)
+        if b < 0:
+            break  # chú thích không đóng: bỏ tới hết tệp
+        i = b + 2
+    return "".join(phan)
+
+
+def _cac_khoi_css(van_ban: str):
+    """(bộ chọn, thân) của mỗi khối không lồng - tương đương ([^{};]+){([^{}]*)} nhưng tuyến tính theo độ dài tệp."""
+    bat_dau = 0
+    mo = -1
+    bo_chon = ""
+    for m in re.finditer(r"[{};]", van_ban):
+        k, vt = m.group(), m.start()
+        if k == "{":
+            bo_chon = van_ban[bat_dau:vt]
+            mo = vt
+            bat_dau = vt + 1
+        elif k == ";":
+            bat_dau = vt + 1
+        else:
+            if mo >= 0 and bo_chon.strip():
+                yield bo_chon[-TOI_DA_BO_CHON:], van_ban[mo + 1:vt]
+            mo = -1
+            bat_dau = vt + 1
+
+
 def kiem_css(p: Path) -> list[str]:
     van_ban = doc_tep(p).decode("utf-8", "replace")
     if p.suffix.lower() in DUOI_STYLE:
-        van_ban = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", van_ban, flags=re.S | re.I))
-    van_ban = re.sub(r"/\*.*?\*/", "", van_ban, flags=re.S)
+        van_ban = _khoi_style(van_ban)
+    van_ban = _bo_chu_thich(van_ban)
     loi = []
-    for bo_chon, khoi in re.findall(r"([^{};]+)\{([^{}]*)\}", van_ban):
+    for bo_chon, khoi in _cac_khoi_css(van_ban):
         kb: dict[str, str] = {}
         for phan in khoi.split(";"):
             if ":" in phan:
@@ -385,12 +448,14 @@ def kiem_css(p: Path) -> list[str]:
             for k in ("clip-path", "mask", "mask-image", "-webkit-mask", "-webkit-mask-image"):
                 if k in kb and kb[k].split("!")[0].strip() not in GIA_TRI_RONG:
                     vi_pham.append(k)
+            if kb.get("clip", "auto").split("!")[0].strip() not in ("auto", *GIA_TRI_RONG):
+                vi_pham.append("clip")
             if kb.get("object-fit", "").startswith("cover"):
                 vi_pham.append("object-fit: cover")
-            if _khac_0(kb.get("border-radius", "0")) and (
-                la_anh or kb.get("overflow", "").split("!")[0].strip() in ("hidden", "clip")
-            ):
-                vi_pham.append("border-radius")
+            tran = " ".join(kb.get(k, "") for k in ("overflow", "overflow-x", "overflow-y"))
+            bo_goc = [k for k, v in kb.items() if k.endswith("radius") and k.startswith("border") and _khac_0(v)]
+            if bo_goc and (la_anh or re.search(r"\b(hidden|clip)\b", tran)):
+                vi_pham.append(bo_goc[0])
             if vi_pham:
                 loi.append(f"bộ chọn '{sel}' đặt {', '.join(vi_pham)} lên logo - cắt mất góc/nét logo trong suốt "
                            "(mục 15.2 điểm 2)")
@@ -638,7 +703,7 @@ def main(argv: list[str] | None = None) -> int:
         print(e, file=sys.stderr)
         return 2
     lien_ket += lien_ket_css
-    vi_pham = khong_doc = bo = da_kiem = vung = 0
+    vi_pham = khong_doc = bo = da_kiem = vung = css_da_kiem = 0
     viec = [(p, "css") for p in tep_css] + [(p, "anh") for p in tep]
     for p, loai in viec:
         rel = PurePosixPath(p.as_posix().removeprefix("./") or p.name)
@@ -652,6 +717,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             if loai == "css":
                 loi = kiem_css(p)
+                css_da_kiem += 1
             elif kieu_vung:
                 loi = kiem_vung_an_toan(p, kieu_vung)
                 vung += 1
@@ -668,14 +734,12 @@ def main(argv: list[str] | None = None) -> int:
     if lien_ket:
         print(f"LƯU Ý: bỏ qua {lien_ket} symlink/tệp không phải tệp thường (không đọc theo liên kết).")
     if bo:
-        print(f"LƯU Ý: bỏ qua {bo} tệp icon hệ điều hành/cửa hàng hoặc khớp --bo-qua (mục 15.1 điểm 1).")
-    them = []
-    if vung:
-        them.append(f"{vung} icon có mặt nạ")
-    if tep_css:
-        them.append(f"{len(tep_css)} tệp CSS")
-    kem = f" (gồm {', '.join(them)})" if them else ""
-    print(f"Đã kiểm {da_kiem} logo{kem}: {vi_pham} vi phạm, {khong_doc} không đọc được (BRAND_ASSETS.md mục 15.1-15.2).")
+        print(f"LƯU Ý: bỏ qua {bo} tệp (icon hệ điều hành/cửa hàng theo mục 15.1 điểm 1, hoặc khớp --bo-qua).")
+    n_css = css_da_kiem
+    kem = f" (gồm {vung} icon có mặt nạ)" if vung else ""
+    css = f" + {n_css} tệp CSS" if n_css else ""
+    print(f"Đã kiểm {da_kiem - n_css} logo{kem}{css}: {vi_pham} vi phạm, {khong_doc} không đọc được "
+          "(BRAND_ASSETS.md mục 15.1-15.2).")
     if khong_doc:
         return 2
     return 1 if vi_pham else 0
