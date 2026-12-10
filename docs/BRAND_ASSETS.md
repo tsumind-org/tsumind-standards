@@ -346,7 +346,7 @@ không vỡ. Áp cho logo sản phẩm riêng (mục 15) và mọi nơi đặt l
    chữ lồng) thì được, vì đó là hình chứ không phải tên.
    **Ngoại lệ** - icon của hệ điều hành/cửa hàng giữ nền đặc theo yêu cầu nền tảng, sinh TỪ logo trong suốt và đặt tên rõ để cổng nhận
    diện: launcher Android (`mipmap-*`, `ic_launcher*`), `.ico`/`.icns`, `apple-touch-icon*`, `*maskable*`, `og-image*`, ảnh cửa hàng
-   (`*store*`), màn hình chờ (`*splash*`), ô Windows (`*-tile*`), `*app-icon*`, bộ `*.iconset`/`*.appiconset`/`Assets.xcassets`.
+   (`*store*`), màn hình chờ (`*splash*`), ô Windows (`*-tile*`, `mstile-*`), favicon trình duyệt (`favicon*`, `android-chrome-*`), `*app-icon*`, bộ `*.iconset`/`*.appiconset`/`Assets.xcassets`.
 2. **Hai chế độ**: logo không đủ tương phản (>= 3:1) trên cả nền Sáng và Tối ⇒ thêm bản `-light` (dùng trên nền Sáng) cạnh bản mặc định
    (nền Tối), và `-adaptive.svg` theo `prefers-color-scheme` khi cần một tệp - như `swico.svg`/`swico-light.svg`/`swico-adaptive.svg`
    ở `apps/frontend-main/public/eco/` của repo website chính (mục 15 điểm 4).
@@ -360,7 +360,9 @@ không vỡ. Áp cho logo sản phẩm riêng (mục 15) và mọi nơi đặt l
    cạnh ngắn < 512 px (`--min-px` hạ cho bản phục vụ đã thu nhỏ, `MUST NOT` hạ cho tệp nguồn); SVG có `<text>`, nhúng `<image>`, hoặc
    hình đầu tiên là khối tô đục phủ khung. PNG đọc bằng thư viện chuẩn; WebP/AVIF cần Pillow (CI cài bản ghim) - thiếu thì cổng báo lỗi,
    không bỏ qua im lặng. Ngoại lệ ngoài điểm 1 ⇒ `--bo-qua <glob>` kèm một dòng lý do trong tài liệu brand của repo; cổng in **LƯU Ý** số tệp
-   bỏ qua. Chữ vẽ sẵn trong raster máy không dò được ⇒ soát bằng mắt khi duyệt PR đổi logo.
+   bỏ qua. Đầu vào hỏng/quá lớn (> 32 MiB, > 16 triệu điểm ảnh, bom nén, SVG có DOCTYPE) ⇒ mã 2; symlink bỏ qua. Cổng KHÔNG kết luận
+   (không báo) khi SVG dùng `transform`, `<svg>` lồng hay màu từ class/`<style>`, và khi ô nền raster chuyển sắc mạnh - cùng chữ vẽ sẵn
+   trong raster, các ca này soát bằng mắt khi duyệt PR đổi logo.
 5. **Một nguồn cho thẻ app**: repo sản phẩm giao logo đạt điểm 1-2 (URL trên website sản phẩm hoặc tệp trong repo) cho repo website chính
    qua phiếu `WEB` (`AGENT_PROTOCOL.md` mục 7.2); repo website chính lấy về `apps/frontend-main/public/eco/` (mục 15 điểm 6), không tự vẽ
    lại hay tách nền thay repo sản phẩm trừ khi chờ quá một lần phát hành (ghi nợ trong PLAN của website).

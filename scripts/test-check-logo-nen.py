@@ -183,14 +183,54 @@ with tempfile.TemporaryDirectory() as tam:
     ma, o = chay(p)
     ca("SVG khai ENTITY bị từ chối (mã 2)", ma == 2, o)
 
+    # Đầu vào hỏng/độc (rà opus PR #374)
+    import struct as _st
+    hong_ihdr = b"\x89PNG\r\n\x1a\n" + _st.pack(">I", 5) + b"IHDR" + b"\x00" * 5 + b"\x00" * 4
+    ma, o = chay(ghi("x/ihdr.png", hong_ihdr))
+    ca("IHDR sai độ dài ⇒ mã 2", ma == 2, o)
+
+    bom = png(1, 1, lambda x, y: (0, 0, 0, 0))
+    idat_bom = zlib.compress(b"\x00" * 5_000_000)
+    def chunk(t, d):
+        return _st.pack(">I", len(d)) + t + d + _st.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
+    bom = bom[:33] + chunk(b"IDAT", idat_bom) + chunk(b"IEND", b"")
+    ma, o = chay(ghi("x/bom.png", bom))
+    ca("Bom nén IDAT ⇒ mã 2, không nổ bộ nhớ", ma == 2 and "bom" in o, o)
+
+    ma, o = chay(ghi("x/vb.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 a b"><circle r="1"/></svg>'))
+    ca("viewBox không phải số ⇒ mã 2", ma == 2, o)
+
+    sau = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8">' + "<g>" * 3000 + "<circle r='1'/>" + "</g>" * 3000 + "</svg>"
+    ma, o = chay(ghi("x/sau.svg", sau))
+    ca("SVG lồng 3000 <g> không traceback", ma in (0, 2), o)
+
+    ma, o = chay(ghi("x/doctype.svg", '<?xml version="1.0"?><!DOCTYPE svg><svg xmlns="http://www.w3.org/2000/svg"/>'))
+    ca("SVG có DOCTYPE (không ENTITY) ⇒ mã 2", ma == 2 and "DOCTYPE" in o, o)
+
+    ma, o = chay(ghi("s/nen-tuong-doi.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path d="m0 0h512v512H0z" fill="#000"/><circle cx="9" cy="9" r="3" fill="#fff"/></svg>'))
+    ca("SVG path nền lệnh tương đối (kiểu Inkscape) trượt", ma == 1 and "còn nền" in o, o)
+
+    ma, o = chay(ghi("s/class.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><style>.bg{fill:none}</style><rect class="bg" width="64" height="64"/><circle cx="32" cy="32" r="9"/></svg>'))
+    ca("SVG rect màu từ class - không kết luận, đạt", ma == 0, o)
+
+    ma, o = chay(ghi("s/g-none.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g fill="none"><rect width="64" height="64"/></g><circle cx="32" cy="32" r="9"/></svg>'))
+    ca("SVG rect kế thừa fill=none từ <g> đạt", ma == 0, o)
+
+    import os as _os
+    _os.symlink("/dev/zero", d / "x" / "zero.png")
+    ma, o = chay(str(d / "x" / "zero.png"))
+    ca("Symlink bị bỏ qua", ma == 0 and "Đã kiểm 0 logo" in o, o)
+
     # Ngoại lệ + quét thư mục
+    ghi("t/public/favicon-32x32.png", png(32, 32, nen))
+    ghi("t/public/mstile-150x150.png", png(150, 150, nen))
     ghi("t/public/apple-touch-icon.png", png(180, 180, nen))
     ghi("t/android/mipmap-xxhdpi/ic_launcher.png", png(144, 144, nen))
     ghi("t/res/mipmap-hdpi/khac.png", png(72, 72, nen))
     ghi("t/node_modules/x/logo.png", png(16, 16, nen))
     ghi("t/public/logo.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3"/></svg>')
     ma, o = chay(str(d / "t"))
-    ca("Quét thư mục: icon OS + mipmap bỏ qua, node_modules không quét", ma == 0 and "bỏ qua 3 tệp" in o and "Đã kiểm 1 logo" in o, o)
+    ca("Quét thư mục: icon OS + mipmap bỏ qua, node_modules không quét", ma == 0 and "bỏ qua 5 tệp" in o and "Đã kiểm 1 logo" in o, o)
 
     ghi("u/public/eco/scan.png", png(512, 512, nen))
     ma, o = chay(str(d / "u"))

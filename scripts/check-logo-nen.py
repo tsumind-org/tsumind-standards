@@ -24,6 +24,12 @@ Mỗi lần chạy in LƯU Ý số tệp được bỏ qua để ngoại lệ kh
 PNG đọc bằng thư viện chuẩn. WebP/AVIF và PNG xen kẽ cần Pillow; không có Pillow thì báo lỗi (mã 2), không bỏ qua
 im lặng.
 
+Đầu vào không tin cậy: bỏ qua symlink và tệp không phải tệp thường; tệp > 32 MiB, ảnh > 16 triệu điểm ảnh, IDAT nở quá
+kích thước khai, SVG có DOCTYPE ⇒ không đọc được (mã 2), không traceback.
+
+Giới hạn đã biết (không kết luận ⇒ không báo): SVG có biến đổi (transform), <svg> lồng nhau, màu tô lấy từ class/<style>;
+path nền chỉ nhận đoạn thẳng (M/L/H/V/Z, tuyệt đối hoặc tương đối). Giải mã PNG bằng Python thuần - ảnh 2048 px mất vài giây.
+
 Mã thoát: 0 đạt, 1 có vi phạm, 2 lỗi dùng hoặc không đọc được tệp.
 """
 from __future__ import annotations
@@ -34,7 +40,9 @@ import os
 import re
 import struct
 import sys
+import stat
 import xml.etree.ElementTree as ET
+from xml.parsers import expat
 import zlib
 from pathlib import Path, PurePosixPath
 
@@ -42,9 +50,12 @@ DUOI = {".png", ".svg", ".webp", ".avif"}
 THU_MUC_BO = {"node_modules", ".git", "build", "dist", ".dart_tool", "target", "__pycache__", ".next", "out"}
 MAU_NGOAI_LE = [
     "apple-touch-icon*", "*maskable*", "og-image*", "ic_launcher*", "*app-icon*", "*store*", "*splash*", "*-tile*",
+    "favicon*", "android-chrome-*", "mstile-*",
 ]
 THU_MUC_NGOAI_LE = ["mipmap-*", "*.iconset", "*.appiconset", "Assets.xcassets"]
 LECH_MAU = 8
+TOI_DA_BYTE = 32 * 1024 * 1024
+TOI_DA_PX = 16_000_000
 VIEN_THUT = 0.08   # vòng viền thụt vào 8% cạnh ngắn: nằm trong ô nền bo góc (bán kính tới ~25%), ngoài nét logo thường
 VIEN_LECH = 32     # ô nền có thể chuyển sắc nhẹ
 VIEN_TI_LE = 0.90
@@ -82,6 +93,8 @@ def doc_png(du_lieu: bytes):
             raise KhongDocDuoc("PNG cụt")
         vt += 12 + dai
         if loai == b"IHDR":
+            if dai != 13:
+                raise KhongDocDuoc("IHDR sai độ dài")
             ihdr = struct.unpack(">IIBBBBB", noi_dung)
         elif loai == b"PLTE":
             plte = noi_dung
@@ -99,15 +112,19 @@ def doc_png(du_lieu: bytes):
     kenh = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(kieu)
     if kenh is None or sau not in (1, 2, 4, 8, 16):
         raise KhongDocDuoc(f"PNG kiểu màu {kieu}/độ sâu {sau} không hỗ trợ")
-    if rong == 0 or cao == 0 or rong * cao > 64_000_000:
+    if rong == 0 or cao == 0 or rong * cao > TOI_DA_PX:
         raise KhongDocDuoc("kích thước PNG bất thường")
     bit_px = kenh * sau
     bpp = max(1, bit_px // 8)
     dong = (rong * bit_px + 7) // 8
+    can_byte = cao * (dong + 1)
     try:
-        tho = zlib.decompress(bytes(idat))
+        bo_giai = zlib.decompressobj()
+        tho = bo_giai.decompress(bytes(idat), can_byte)
     except zlib.error as e:
         raise KhongDocDuoc(f"IDAT hỏng: {e}") from None
+    if bo_giai.unconsumed_tail:
+        raise KhongDocDuoc("IDAT nở quá kích thước khai (nghi bom nén)")
     if len(tho) < cao * (dong + 1):
         raise KhongDocDuoc("IDAT thiếu dữ liệu")
     truoc = bytearray(dong)
@@ -172,8 +189,14 @@ def doc_png(du_lieu: bytes):
     return rong, cao, mau
 
 
+def doc_tep(p: Path) -> bytes:
+    if p.stat().st_size > TOI_DA_BYTE:
+        raise KhongDocDuoc(f"tệp lớn hơn {TOI_DA_BYTE // (1024 * 1024)} MiB")
+    return p.read_bytes()
+
+
 def doc_raster(p: Path):
-    du_lieu = p.read_bytes()
+    du_lieu = doc_tep(p)
     if p.suffix.lower() == ".png":
         try:
             return doc_png(du_lieu)
@@ -182,13 +205,18 @@ def doc_raster(p: Path):
                 raise
     try:
         from PIL import Image  # noqa: PLC0415 - chỉ cần cho WebP/AVIF/PNG xen kẽ
+        Image.MAX_IMAGE_PIXELS = TOI_DA_PX
     except ImportError:
         raise KhongDocDuoc("cần Pillow để đọc tệp này (pip install pillow)") from None
     try:
         with Image.open(p) as im:
+            if im.size[0] * im.size[1] > TOI_DA_PX:
+                raise KhongDocDuoc("ảnh quá lớn")
             im = im.convert("RGBA")
             rong, cao = im.size
             px = im.load()
+    except KhongDocDuoc:
+        raise
     except Exception as e:  # noqa: BLE001 - mọi lỗi giải mã đều là không đọc được
         raise KhongDocDuoc(f"Pillow không đọc được: {e}") from None
     return rong, cao, (lambda x, y: px[x, y])
@@ -248,9 +276,14 @@ def _style(el) -> dict[str, str]:
     return kq
 
 
-def _to_duc(el) -> bool:
+def _to_duc(el, ke_thua: str | None = None) -> bool:
     st = _style(el)
-    fill = st.get("fill", el.get("fill", "black")).strip().lower()
+    fill = st.get("fill", el.get("fill"))
+    if fill is None:
+        if el.get("class"):
+            return False  # màu từ class/<style> - không kết luận
+        fill = ke_thua or "black"
+    fill = fill.strip().lower()
     if fill in ("none", "transparent") or re.fullmatch(r"rgba\(.*,\s*0(\.0*)?\s*\)", fill):
         return False
     for k in ("opacity", "fill-opacity"):
@@ -264,25 +297,27 @@ def _to_duc(el) -> bool:
 
 def _hop_path(d: str):
     """Hộp bao của path chỉ gồm lệnh tuyệt đối M/L/H/V/Z; lệnh khác ⇒ None (không kết luận)."""
-    if re.search(r"[^MLHVZmlhvz0-9eE.,+\-\s]", d) or re.search(r"[mlhv]", d):
+    if re.search(r"[^MLHVZmlhvz0-9eE.,+\-\s]", d):
         return None
     xs, ys = [], []
     x = y = 0.0
-    for lenh, so in re.findall(r"([MLHVZ])([^MLHVZ]*)", d):
+    for lenh, so in re.findall(r"([MLHVZmlhvz])([^MLHVZmlhvz]*)", d):
         n = [float(t) for t in re.findall(r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?", so)]
-        if lenh in "ML":
+        tuong_doi = lenh.islower()
+        L = lenh.upper()
+        if L in "ML":
             for i in range(0, len(n) - 1, 2):
-                x, y = n[i], n[i + 1]
+                x, y = (x + n[i], y + n[i + 1]) if tuong_doi else (n[i], n[i + 1])
                 xs.append(x)
                 ys.append(y)
-        elif lenh == "H":
+        elif L == "H":
             for v in n:
-                x = v
+                x = x + v if tuong_doi else v
                 xs.append(x)
                 ys.append(y)
-        elif lenh == "V":
+        elif L == "V":
             for v in n:
-                y = v
+                y = y + v if tuong_doi else v
                 xs.append(x)
                 ys.append(y)
     if not xs:
@@ -291,9 +326,18 @@ def _hop_path(d: str):
 
 
 def kiem_svg(p: Path) -> list[str]:
-    noi_dung = p.read_bytes()
-    if b"<!ENTITY" in noi_dung or b"<!entity" in noi_dung:
-        raise KhongDocDuoc("SVG khai ENTITY - từ chối phân tích")
+    noi_dung = doc_tep(p)
+    soat = expat.ParserCreate()
+
+    def _cam_doctype(*_a):
+        raise KhongDocDuoc("SVG có DOCTYPE - từ chối phân tích (chặn thực thể/XXE)")
+
+    soat.StartDoctypeDeclHandler = _cam_doctype
+    soat.EntityDeclHandler = _cam_doctype
+    try:
+        soat.Parse(noi_dung, True)
+    except expat.ExpatError as e:
+        raise KhongDocDuoc(f"SVG hỏng: {e}") from None
     try:
         goc = ET.fromstring(noi_dung)
     except ET.ParseError as e:
@@ -307,7 +351,10 @@ def kiem_svg(p: Path) -> list[str]:
 
     vb = (goc.get("viewBox") or "").replace(",", " ").split()
     if len(vb) == 4:
-        vx, vy, vw, vh = (float(t) for t in vb)
+        try:
+            vx, vy, vw, vh = (float(t) for t in vb)
+        except ValueError:
+            raise KhongDocDuoc("viewBox không phải số") from None
     else:
         vx = vy = 0.0
         vw = _so(goc.get("width")) or 0.0
@@ -316,24 +363,29 @@ def kiem_svg(p: Path) -> list[str]:
         bo_qua = {"defs", "clipPath", "mask", "symbol", "pattern", "linearGradient", "radialGradient", "filter",
                   "style", "title", "desc", "metadata"}
 
-        def hinh_dau(el):
+        def hinh_dau(el, ke_thua, sau):
+            if sau > 32:
+                return None  # lồng quá sâu - không kết luận
             for con in el:
                 t = _ten(con.tag)
                 if t in bo_qua:
                     continue
                 if t == "g":
-                    if con.get("transform"):
-                        return None  # có biến đổi - không kết luận
-                    kq = hinh_dau(con)
+                    if con.get("transform") or con.get("class") or not _to_duc(con, ke_thua):
+                        return None  # biến đổi/class/nhóm vô hình - không kết luận
+                    kq = hinh_dau(con, _style(con).get("fill", con.get("fill", ke_thua)), sau + 1)
                     if kq is not False:
                         return kq
                     continue
+                if t == "svg":
+                    return None  # <svg> lồng - không kết luận
                 if t in ("rect", "path", "circle", "ellipse", "polygon", "polyline", "line", "use"):
-                    return con
+                    return (con, ke_thua)
             return False
 
-        el = hinh_dau(goc)
-        if el is not None and el is not False and _to_duc(el) and not el.get("transform"):
+        kq = hinh_dau(goc, goc.get("fill"), 0)
+        el, ke = kq if isinstance(kq, tuple) else (None, None)
+        if el is not None and _to_duc(el, ke) and not el.get("transform"):
             t = _ten(el.tag)
             hop = None
             if t == "rect":
@@ -369,12 +421,17 @@ def gom_tep(duong_dan: list[str]) -> list[Path]:
     tep = []
     for d in duong_dan:
         p = Path(d)
+        if p.is_symlink():
+            continue
         if p.is_file():
             tep.append(p)
         elif p.is_dir():
             for goc, thu_muc, ten in os.walk(p):
                 thu_muc[:] = sorted(t for t in thu_muc if t not in THU_MUC_BO)
-                tep += [Path(goc) / t for t in sorted(ten) if Path(t).suffix.lower() in DUOI]
+                for t in sorted(ten):
+                    q = Path(goc) / t
+                    if q.suffix.lower() in DUOI and stat.S_ISREG(os.lstat(q).st_mode):
+                        tep.append(q)
         else:
             raise SystemExit(f"LỖI: không có tệp/thư mục {d}")
     return tep
@@ -401,7 +458,7 @@ def main(argv: list[str] | None = None) -> int:
             continue
         try:
             loi = kiem_svg(p) if p.suffix.lower() == ".svg" else kiem_raster(p, a.min_px)
-        except (KhongDocDuoc, OSError) as e:
+        except (KhongDocDuoc, OSError, struct.error, ValueError, RecursionError, MemoryError, zlib.error) as e:
             print(f"LỖI {p}: không đọc được - {e}")
             khong_doc += 1
             continue
