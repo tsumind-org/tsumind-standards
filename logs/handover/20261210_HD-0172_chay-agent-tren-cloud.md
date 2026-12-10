@@ -54,6 +54,9 @@ có ràng buộc pháp lý cấm xử lý trên cloud, chọn cloud khi tối ư
 - Khác đề xuất: dùng kho restic trên thiết bị thứ hai đã có thay vì thêm kho trên máy chính; repo chỉ được gắn cloud khi có ruleset cưỡng chế phía máy chủ
   và không secret ghi cấp repo (repo Private trên gói Free chưa gắn).
 - Phát hiện kèm: XK-0008, LO-0034.
+- 11/12/2026, CL2 (phiên "Kế hoạch Claude Code trên cloud"): `v13.81.0` (#389) đã phát hành; mirror lớp 1 + hai timer đã cài, 35/35
+  repo, khôi phục thử `tsumind-standards` + `lotus-share` build đạt. Còn 👤 token chỉ đọc (STATE).
+- Còn thiếu so với mục 6: ADR-0034 chưa quy định cloud scheduled tasks và Auto-fix PR - đã ghi vào Phase CL5.
 
 ## 6. Bổ sung 10/12/2026 (chủ dự án duyệt) - mô hình chi phí 0 đồng
 

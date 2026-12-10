@@ -3,7 +3,7 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
-> **11/12/2026 - `13.81.0` HD-0172 Phase CL2 (mirror GitHub, lớp 1)**: `scripts/sao-luu/sao-luu-github.sh` + 27 ca test; đã cài trên máy
+> **11/12/2026 - `13.81.0` HD-0172 Phase CL2 ĐÃ PHÁT HÀNH (#389, thẻ + Release, rà opus 2 vòng ĐẠT; mirror GitHub, lớp 1)**: `scripts/sao-luu/sao-luu-github.sh` + 27 ca test; đã cài trên máy
 > (`~/.local/bin/sao-luu-github`, timer `tsumind-saoluu-github` 6 giờ + `-meta` Chủ nhật 03:40); 35/35 mirror ở `~/sao-luu/github` (700), khôi phục
 > 2 repo + build đạt. 👤 [OWNER]: tạo fine-grained PAT **chỉ đọc** (Contents, Metadata, Issues, Pull requests, Administration: Read; hạn <= 90
 > ngày) cho TỪNG chủ sở hữu tsumind-org, TsuGameLabs, tsumind-tsudev (GitHub không cho tạo PAT qua API) rồi cất vào kho; agent đổi cột
