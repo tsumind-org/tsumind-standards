@@ -5,7 +5,9 @@
 
 > **10/12/2026 - `13.77.0` HD-0136 + ADR-0033 (Phase MAU1, PR #381)**: chủ dự án chốt `tmylink` xanh coban + vàng nắng; màu ĐƯỢC trùng giữa sản
 > phẩm, chỉ bố cục website phải khác; một chuẩn giao diện cho mọi app (kính nhẹ, nút gradient dịu, `DESIGN_SYSTEM.md` 5.1, `templates/app-ui/`).
-> **Bước tiếp**: thẻ + Release `v13.77.0`, nhắn tsutmylink; phiếu `HD` cho `tsumind-ui-flutter`. **HÀNG ĐỢI kế**: **HD-0137** (logo/favicon trọn vẹn,
+> **ĐÃ PHÁT HÀNH** (thẻ + Release, rà opus 2 vòng ĐẠT, đã nhắn tsutmylink); phiếu con HD-0138..HD-0150, `app-la-ban` chưa gửi (không có bản sao).
+> **Việc nhỏ kèm bản kế**: `mau-giao-dien.sh` khi PowerShell lỗi thì rơi về `$HOME` (không có Downloads) mà vẫn báo thành công; `quyen-guard.py` nhầm
+> mảng số/chú thích JSDoc trong heredoc là glob. **HÀNG ĐỢI kế**: **HD-0137** (logo/favicon trọn vẹn,
 > sắc nét), rồi XD-0049 và các mục ở dòng `13.76.1` dưới.
 
 > **10/12/2026 - XK3 (chủ dự án ủy quyền agent tự xoay)**: nhóm C XONG hết (Resend, Neon, VirusTotal, wedding-sumy `XK-0004` ĐÓNG). Nhóm D còn: D1 khoá bản
