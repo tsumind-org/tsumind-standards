@@ -296,7 +296,8 @@ nội bộ và repo hạ tầng không bắt buộc (giới thiệu trên trang 
    - **cổng**: repo có website/app `MUST` chạy trong CI `python3 -I .standards/scripts/check-nen-tang-dung.py <mã website> <tệp chuỗi app>
      README.md` (Lotus Share thêm `--cho-phep linux`); ngoại lệ ⇒ `--bo-qua <glob>` kèm một dòng lý do trong README/ARCHITECTURE. Cổng dò
      cụm "tạm dừng/ngừng phát triển" và tên Linux/macOS/iOS cùng dòng với "tạm dừng", "sắp có", "coming soon", "paused"; bỏ qua bản kê
-     phiên bản, CHANGELOG, test, bộ đệm build.
+     phiên bản, CHANGELOG, test, bộ đệm build. Chỉ truyền mã nguồn giao diện, tệp chuỗi, README (không `docs/`, ADR, `dist/` minified);
+     ghi chú phát hành mới trong CHANGELOG rà bằng mắt.
 5. Kỹ thuật: tĩnh trước (Astro hoặc tương đương) trên Cloudflare Pages/Workers 0 đồng; ngân sách tốc độ
    `LANGUAGE_SELECTION.md` 5.1 (LCP ≤ 2,5 giây, JS ≤ 170 KB); CSP không `unsafe-inline` cho script, HSTS, `nosniff`,
    `frame-ancestors 'none'`, `Permissions-Policy` tối thiểu; SEO: `canonical`, Open Graph `/og-image.png` (1200×630, `BRAND_ASSETS.md` mục 12), `sitemap.xml`

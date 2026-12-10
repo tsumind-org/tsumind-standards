@@ -20,7 +20,9 @@ MINOR (phiếu HD-0151 từ tsutmylink, kèm đóng XD-0046 - chủ dự án yê
   v4.3.0 mục 5.3 điểm 2; mẫu `PHIEU_WEBSITE_CHINH.md` bỏ dòng nền tảng tạm dừng; `AGENTS.md` mục 7.2.
 - Cổng mới `scripts/check-nen-tang-dung.py` (thư viện chuẩn, đồng bộ xuống repo con): dò cụm "tạm dừng/ngừng phát triển" và tên nền tảng
   đã dừng cùng dòng với "tạm dừng/sắp có/coming soon/paused"; bỏ qua bản kê phiên bản, CHANGELOG, test, bộ đệm build; `--cho-phep linux`,
-  `--bo-qua`. Test 13 ca trong CI.
+  `--bo-qua`. Test 17 ca trong CI.
+- Rà độc lập opus: ĐẠT (0 Cao); đã sửa 2 Trung bình (không báo nhầm 'sắp có' của Android trên dòng gộp; quét thêm `.cs`, `.xaml`,
+  `.rs`, `.kt`, `.webmanifest`, `.toml`, `.po`) và các mục Thấp (NFC, UTF-16, thêm từ khoá, phạm vi quét).
 
 ## 13.78.0 - 10/12/2026
 

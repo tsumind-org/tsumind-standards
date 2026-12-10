@@ -68,6 +68,17 @@ with tempfile.TemporaryDirectory() as tam:
     ma, o = chay(ghi("f2/ios.ts", "const bios = 'paused';\nconst iosx = 1;\n"))
     ca("Chuỗi chứa 'ios' trong từ khác (bios) không báo", ma == 0, o)
 
+    ma, o = chay(ghi("i/min.html", "<li>Android: sắp có</li><li>Windows</li><li>Hỗ trợ Linux qua WSL</li>\n"))
+    ca("Dòng gộp: 'sắp có' của Android không gán cho Linux (rà opus #384)", ma == 0, o)
+    ma, o = chay(ghi("i/App.xaml", '<TextBlock Text="macOS - đang dừng"/>\n'))
+    ca("Đuôi .xaml được quét, 'đang dừng' trượt", ma == 1, o)
+    import unicodedata
+    ma, o = chay(ghi("i/nfd.md", unicodedata.normalize("NFD", "Tạm dừng phát triển\n")))
+    ca("Văn bản NFD vẫn bắt được", ma == 1, o)
+    (d / "i/app.rc").write_bytes("iPhone: sắp có\r\n".encode("utf-16"))
+    ma, o = chay(str(d / "i/app.rc"))
+    ca("Tệp .rc UTF-16 được giải mã", ma == 1, o)
+
     ghi("g/site/CHANGELOG.md", "## 1.0 - macOS tạm dừng phát triển\n")
     ghi("g/site/public/versions.json", '{"macos": {"paused": true}}\n')
     ghi("g/site/test/x.test.ts", "expect('Linux tạm dừng').toBe(1)\n")

@@ -47,7 +47,7 @@ Chọn A.
 - **Đã làm**: bộ quy ước `13.79.0` - ADR-0009 mục 2.4 điểm 2a (thay câu "Website ghi 'Tạm dừng phát triển'"), `PRODUCT_POLICY.md` v7.1.0
   mục 5.1 điểm 4a (website chính + website sản phẩm + app + README + cửa hàng chỉ hiện nền tảng đang phát triển; danh sách nền tảng một
   mảng trong mã; giữ bản kê `paused: true`, Release cũ, nhật ký đã viết), `LANGUAGE_SELECTION.md` v4.3.0, mẫu `PHIEU_WEBSITE_CHINH.md`,
-  điểm vào `AGENTS.md` mục 7.2. Cổng mới `scripts/check-nen-tang-dung.py` (+ test 13 ca, đồng bộ xuống repo con, `--cho-phep linux` cho
+  điểm vào `AGENTS.md` mục 7.2. Cổng mới `scripts/check-nen-tang-dung.py` (+ test 17 ca, đồng bộ xuống repo con, `--cho-phep linux` cho
   Lotus Share). Phiếu con ở các repo có website/app.
 - **Ngày**: 10/12/2026
 - **Ghi chú cho phiên gửi**: chủ dự án xác nhận trực tiếp với phiên bộ quy ước 10/12/2026 - ẩn ở MỌI nơi (phương án C của XD-0046),

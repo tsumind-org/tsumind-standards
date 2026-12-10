@@ -13,6 +13,8 @@ Cách dùng:
 Luật (mỗi dòng khớp là một LỖI):
   - "tạm dừng phát triển", "ngừng phát triển", "tạm ngưng phát triển" (không phân biệt hoa thường).
   - Tên nền tảng đã dừng (Linux, macOS, iOS, iPadOS) cùng dòng với "tạm dừng", "sắp có", "coming soon", "paused" trong vòng 60 ký tự.
+Quét MÃ NGUỒN giao diện (không quét docs/, ADR - ghi lịch sử quyết định; bản dựng minified dễ báo nhầm). --bo-qua so với đường dẫn
+như đã truyền vào ⇒ viết glob bắt đầu bằng *. Ghi chú phát hành mới nằm trong CHANGELOG* không được quét - rà tay.
 --cho-phep linux: nền tảng đang phát triển ở repo này (vd. Lotus Share làm Linux song song - ADR-0009 mục 2.4 điểm 1) không bị báo.
 
 Không dò: khoá `paused` của bản kê phiên bản (`versions*.json`, `latest.json`, `manifest*.json` - dữ liệu máy đọc, APP_INTEGRITY.md
@@ -29,19 +31,23 @@ import os
 import re
 import stat
 import sys
+import unicodedata
 from pathlib import Path, PurePosixPath
 
 DUOI = {".astro", ".html", ".htm", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".vue", ".svelte", ".md", ".mdx", ".json",
-        ".arb", ".dart", ".xml", ".resx", ".rc", ".yml", ".yaml", ".txt"}
+        ".arb", ".dart", ".xml", ".resx", ".rc", ".yml", ".yaml", ".txt",
+        ".cs", ".xaml", ".rs", ".kt", ".webmanifest", ".toml", ".po"}
 THU_MUC_BO = {"node_modules", ".git", ".standards", "build", "target", ".dart_tool", "__pycache__", ".next", "logs", "changelog",
               "UpdateLog", ".github", ".open-next", ".vercel", ".wrangler", ".astro", ".svelte-kit", ".turbo", "coverage",
               "test", "tests", "__tests__"}
 MAU_BO_MAC_DINH = ["changelog*", "versions*.json", "latest*.json", "manifest*.json", "*.lock", "package-lock.json", "*.test.*",
                    "*.spec.*", "*_test.dart"]
 TOI_DA_BYTE = 4 * 1024 * 1024
-NEN_TANG = {"linux": r"linux", "macos": r"mac\s?os|os\s?x", "ios": r"ipados|ios"}
+NEN_TANG = {"linux": r"linux", "macos": r"mac\s?os|os\s?x|máy\s+mac", "ios": r"ipados|ios|iphone|ipad"}
 CUM_DUNG = re.compile(r"(tạm\s+dừng|tạm\s+ngưng|ngừng)\s+phát\s+triển", re.I)
-TRANG_THAI = r"(tạm\s+dừng|tạm\s+ngưng|sắp\s+có|coming\s+soon|paused)"
+TRANG_THAI = r"(tạm\s+dừng|tạm\s+ngưng|đang\s+dừng|tạm\s+hoãn|chưa\s+hỗ\s+trợ|sắp\s+có|coming\s+soon|paused)"
+# khoảng giữa tên nền tảng và trạng thái không được vượt qua Android/Windows (trạng thái khi đó thuộc nền tảng đang làm)
+GIUA = r"(?:(?!android|windows).){0,60}?"
 
 
 def mau_nen_tang(cho_phep: set[str]) -> re.Pattern | None:
@@ -49,7 +55,7 @@ def mau_nen_tang(cho_phep: set[str]) -> re.Pattern | None:
     if not con:
         return None
     ten = r"\b(?:" + "|".join(con) + r")\b"
-    return re.compile(rf"{ten}.{{0,60}}?{TRANG_THAI}|{TRANG_THAI}.{{0,60}}?{ten}", re.I)
+    return re.compile(rf"{ten}{GIUA}{TRANG_THAI}|{TRANG_THAI}{GIUA}{ten}", re.I)
 
 
 def gom_tep(duong_dan: list[str]) -> list[Path]:
@@ -95,9 +101,11 @@ def main(argv: list[str] | None = None) -> int:
             if p.stat().st_size > TOI_DA_BYTE:
                 bo += 1
                 continue
-            van_ban = p.read_text(encoding="utf-8", errors="replace")
+            du_lieu = p.read_bytes()
+            ma_hoa = "utf-16" if du_lieu[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig"  # .rc/.resx Windows
+            van_ban = unicodedata.normalize("NFC", du_lieu.decode(ma_hoa, errors="replace"))
         except OSError as e:
-            print(f"LỖI {p}: không đọc được - {e}")
+            print(f"LỖI {p}: không đọc được - {e}", file=sys.stderr)
             return 2
         da_kiem += 1
         for so, dong in enumerate(van_ban.splitlines(), 1):
