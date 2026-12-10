@@ -18,7 +18,7 @@ MINOR (phiếu HD-0092 từ repo website chính - chủ dự án yêu cầu 10/1
   nguồn logo cho thẻ app ở tsumind.com qua phiếu `WEB`. Checklist mục 14 thêm điểm 11.
 - Cổng mới `scripts/check-logo-nen.py` (đồng bộ xuống repo con): raster 4 góc đục cùng màu, vòng viền thụt 8% đục cùng màu (ô nền bo góc),
   cạnh ngắn < 512 px; SVG có `<text>`, nhúng `<image>`, khối nền phủ khung; PNG đọc bằng thư viện chuẩn, WebP/AVIF cần Pillow (thiếu ⇒
-  lỗi, không bỏ qua); in LƯU Ý số tệp ngoại lệ. Test `scripts/test-check-logo-nen.py` 28 ca, chạy trong CI. Chạy thử trên
+  lỗi, không bỏ qua); in LƯU Ý số tệp ngoại lệ. Test `scripts/test-check-logo-nen.py` 40 ca, chạy trong CI. Chạy thử trên
   `public/eco/` của website chính: bắt TsuScan + 6 game còn ô nền.
 - Repo con: phiếu con gửi repo sản phẩm (giao logo đạt 15.1 cho website chính).
 

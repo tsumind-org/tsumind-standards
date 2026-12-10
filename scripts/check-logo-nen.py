@@ -276,6 +276,16 @@ def _style(el) -> dict[str, str]:
     return kq
 
 
+def _an(el) -> bool:
+    """Phần tử (hoặc nhóm) vô hình/bán trong suốt - nội dung bên trong không thể là nền đục."""
+    st = _style(el)
+    v = _so(st.get("opacity", el.get("opacity")), 1.0)
+    if v is not None and v < 0.999:
+        return True
+    return st.get("display") == "none" or el.get("display") == "none" or \
+        st.get("visibility") == "hidden" or el.get("visibility") == "hidden"
+
+
 def _to_duc(el, ke_thua: str | None = None) -> bool:
     st = _style(el)
     fill = st.get("fill", el.get("fill"))
@@ -296,18 +306,23 @@ def _to_duc(el, ke_thua: str | None = None) -> bool:
 
 
 def _hop_path(d: str):
-    """Hộp bao của path chỉ gồm lệnh tuyệt đối M/L/H/V/Z; lệnh khác ⇒ None (không kết luận)."""
+    """Hộp bao của path chỉ gồm đoạn thẳng M/L/H/V/Z (tuyệt đối/tương đối); lệnh khác ⇒ None (không kết luận)."""
     if re.search(r"[^MLHVZmlhvz0-9eE.,+\-\s]", d):
         return None
     xs, ys = [], []
     x = y = 0.0
+    dau_x = dau_y = 0.0
     for lenh, so in re.findall(r"([MLHVZmlhvz])([^MLHVZmlhvz]*)", d):
         n = [float(t) for t in re.findall(r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?", so)]
         tuong_doi = lenh.islower()
         L = lenh.upper()
-        if L in "ML":
+        if L == "Z":
+            x, y = dau_x, dau_y  # đóng đường con: điểm hiện tại về đầu đường con
+        elif L in "ML":
             for i in range(0, len(n) - 1, 2):
                 x, y = (x + n[i], y + n[i + 1]) if tuong_doi else (n[i], n[i + 1])
+                if L == "M" and i == 0:
+                    dau_x, dau_y = x, y
                 xs.append(x)
                 ys.append(y)
         elif L == "H":
@@ -371,8 +386,9 @@ def kiem_svg(p: Path) -> list[str]:
                 if t in bo_qua:
                     continue
                 if t == "g":
-                    if con.get("transform") or con.get("class") or not _to_duc(con, ke_thua):
-                        return None  # biến đổi/class/nhóm vô hình - không kết luận
+                    if con.get("transform") or _an(con):
+                        return None  # biến đổi/nhóm vô hình - không kết luận
+                    # fill của <g> (kể cả "none" kiểu Sketch/Figma) chỉ là giá trị kế thừa; con tự có fill thì dùng của con
                     kq = hinh_dau(con, _style(con).get("fill", con.get("fill", ke_thua)), sau + 1)
                     if kq is not False:
                         return kq
@@ -417,11 +433,13 @@ def la_ngoai_le(rel: PurePosixPath, them: list[str]) -> bool:
     return any(fnmatch.fnmatch(str(rel), m) for m in them)
 
 
-def gom_tep(duong_dan: list[str]) -> list[Path]:
+def gom_tep(duong_dan: list[str]) -> tuple[list[Path], int]:
     tep = []
+    lien_ket = 0
     for d in duong_dan:
         p = Path(d)
         if p.is_symlink():
+            lien_ket += 1
             continue
         if p.is_file():
             tep.append(p)
@@ -430,11 +448,15 @@ def gom_tep(duong_dan: list[str]) -> list[Path]:
                 thu_muc[:] = sorted(t for t in thu_muc if t not in THU_MUC_BO)
                 for t in sorted(ten):
                     q = Path(goc) / t
-                    if q.suffix.lower() in DUOI and stat.S_ISREG(os.lstat(q).st_mode):
+                    if q.suffix.lower() not in DUOI:
+                        continue
+                    if stat.S_ISREG(os.lstat(q).st_mode):
                         tep.append(q)
+                    else:
+                        lien_ket += 1
         else:
             raise SystemExit(f"LỖI: không có tệp/thư mục {d}")
-    return tep
+    return tep, lien_ket
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -446,7 +468,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.min_px < 1:
         ap.error("--min-px phải >= 1")
     try:
-        tep = gom_tep(a.duong_dan)
+        tep, lien_ket = gom_tep(a.duong_dan)
     except SystemExit as e:
         print(e, file=sys.stderr)
         return 2
@@ -466,6 +488,8 @@ def main(argv: list[str] | None = None) -> int:
         for dong in loi:
             print(f"LỖI {p}: {dong}")
         vi_pham += bool(loi)
+    if lien_ket:
+        print(f"LƯU Ý: bỏ qua {lien_ket} symlink/tệp không phải tệp thường (không đọc theo liên kết).")
     if bo:
         print(f"LƯU Ý: bỏ qua {bo} tệp icon hệ điều hành/cửa hàng hoặc khớp --bo-qua (mục 15.1 điểm 1).")
     print(f"Đã kiểm {da_kiem} logo: {vi_pham} vi phạm, {khong_doc} không đọc được (BRAND_ASSETS.md mục 15.1).")

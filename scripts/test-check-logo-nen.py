@@ -219,7 +219,16 @@ with tempfile.TemporaryDirectory() as tam:
     import os as _os
     _os.symlink("/dev/zero", d / "x" / "zero.png")
     ma, o = chay(str(d / "x" / "zero.png"))
-    ca("Symlink bị bỏ qua", ma == 0 and "Đã kiểm 0 logo" in o, o)
+    ca("Symlink bị bỏ qua có LƯU Ý", ma == 0 and "Đã kiểm 0 logo" in o and "1 symlink" in o, o)
+
+    ma, o = chay(ghi("s/sketch.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><g fill="none" fill-rule="evenodd"><rect fill="#123456" width="512" height="512"/><circle cx="9" cy="9" r="3" fill="#fff"/></g></svg>'))
+    ca("SVG kiểu Sketch <g fill=none> + rect tô màu phủ khung trượt", ma == 1 and "còn nền" in o, o)
+
+    ma, o = chay(ghi("s/g-mo.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g opacity="0.2"><rect width="64" height="64" fill="#000"/></g></svg>'))
+    ca("SVG nền nằm trong <g opacity=0.2> - không kết luận, đạt", ma == 0, o)
+
+    ma, o = chay(ghi("s/z-tuong-doi.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M40 40 h20 v20 h-20 z m0 0 h1 v1 z" fill="#000"/></svg>'))
+    ca("Path nhiều đường con: z đưa điểm về đầu đường con, không phình hộp", ma == 0, o)
 
     # Ngoại lệ + quét thư mục
     ghi("t/public/favicon-32x32.png", png(32, 32, nen))
