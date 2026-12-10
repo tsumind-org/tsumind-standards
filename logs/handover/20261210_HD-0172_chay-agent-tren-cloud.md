@@ -50,7 +50,10 @@ có ràng buộc pháp lý cấm xử lý trên cloud, chọn cloud khi tối ư
 
 ## 5. Kết quả (phiên nhận điền)
 
--
+- 10/12/2026 (phiên bộ quy ước): xác nhận các phân vùng sao lưu cùng ổ vật lý với dữ liệu gốc. ADR-0034, `v13.80.0`; kế hoạch `docs/PLAN.md` Phase CL1-CL6.
+- Khác đề xuất: dùng kho restic trên thiết bị thứ hai đã có thay vì thêm kho trên máy chính; repo chỉ được gắn cloud khi có ruleset cưỡng chế phía máy chủ
+  và không secret ghi cấp repo (repo Private trên gói Free chưa gắn).
+- Phát hiện kèm: XK-0008, LO-0034.
 
 ## 6. Bổ sung 10/12/2026 (chủ dự án duyệt) - mô hình chi phí 0 đồng
 
