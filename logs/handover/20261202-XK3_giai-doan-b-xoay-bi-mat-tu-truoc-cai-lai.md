@@ -77,10 +77,13 @@ Kiểm kê lại 04/12 (chỉ ngày tệp + tên khoá qua `noleak-inspect.py`, 
   - Ghi sổ hạn (`so-han.py them ... khong-han` - khoá VirusTotal không có hạn, ghi chú "xoay khi nghi lộ").
   - Lưu ý cho chủ dự án: trang khoá miễn phí ghi "Must not be used in business workflows, commercial products or services".
   - Xong khi: API 200 bằng khoá mới, secret tsudisk + tsufiles (+ org nếu có) mới đặt, khoá cũ đã bị VirusTotal vô hiệu.
+  - 10/12/2026 (tối): khoá mới (tài khoản mới, kho `virustotal-tsumind`) đã đặt ở tệp máy + secret cấp repo của 9 repo dùng nó: tsudisk, tsufiles,
+    lotus-share, tsutramon, tsuswico, tsucwico, tsucontact, qulythuchi, sound-db (quét đủ 22 repo của org). Kiểm thật: qulythuchi run 48515646402, job
+    "VirusTotal tên miền" đạt. Secret cấp ORG `VT_API_KEY` còn khoá cũ, nay bị secret repo che ⇒ **còn 👤**: xoá secret org + xoá tài khoản VirusTotal cũ.
   - 10/12/2026: khoá cũ VẪN hiệu lực (API 200). Đường nhanh: 👤 tạo tài khoản VirusTotal mới, nạp khoá vào kho `VIRUSTOTAL_TSUMIND__VT_API_KEY`
     (project `tsumind-ghi`) ⇒ agent đặt `VT_API_KEY` ở tsudisk + tsufiles + tệp máy, kiểm 200; 👤 xoá tài khoản cũ để khoá cũ chết.
   - 05/12/2026 (lần hỏi 2): chủ dự án báo VirusTotal CHƯA đặt lại khoá. Hỏi lại từ 12/12/2026 theo nhánh "chưa sau 7 ngày" ở trên.
-- [ ] **C2. Resend (Neon xong 10/12/2026) (xác nhận dashboard)** - tệp cũ đã mất, khoá mới đã dùng từ 01-03/12.
+- [x] **C2. Resend + Neon XONG 10/12/2026 (xác nhận dashboard)** - tệp cũ đã mất, khoá mới đã dùng từ 01-03/12.
   - Hỏi: "Trên Resend, mọi API key tạo TRƯỚC 29/11/2026 đã xoá chưa? Trên Neon, mật khẩu role đã đặt lại SAU 29/11/2026 chưa?"
   - Chủ dự án xác nhận ⇒ agent ghi ngày vào dòng `neon.env`, `resend.env` bảng 3.1. Chưa ⇒ hướng dẫn: Resend → API Keys → xoá khoá cũ;
     Neon → Roles → Reset password, rồi nạp lại qua `tsu-kv`/`tsu-nhan-bi-mat` và cập nhật nơi dùng (hỏi phiên repo dùng Neon).
@@ -93,15 +96,27 @@ Kiểm kê lại 04/12 (chỉ ngày tệp + tên khoá qua `noleak-inspect.py`, 
     (`restricted_api_key`), không liệt kê/tạo/xoá khoá được ⇒ 👤 nạp một khoá **Full access** của team Resend đăng nhập bằng GitHub
     `tsudev-tsudev` (tên cũ `b4djl1h`) vào kho: `RESEND_TSUMIND_TAO_TOKEN__RESEND_API_KEY`, project `tsumind-ghi`. Có rồi agent tự: tạo khoá gửi mới
     chỉ `tsumind.com`, gửi thử, đặt lên Render `srv-da0buctbedkc73ae1kmg`, deploy, kiểm thư, xoá MỌI khoá gửi cũ (gồm khoá `wedding-sumy`).
-- [ ] **C3. `resend-wedding.env` + `.env` cũ của wedding-sumy** - phiếu con `XK-0004` ở `~/projects/wedding-sumy/logs/handover/20261204_XK-0004_xoay-resend.md`.
+  - 10/12/2026 (tối, khoá Full access trong kho `resend-tsumind-tao-token`): API liệt kê ngày tạo ⇒ khoá của hệ `tsumind-sending` tạo 01/12, SAU mốc
+    ⇒ không thuộc diện, KHÔNG xoay. Khoá duy nhất tạo trước 29/11 là `wedding-sumy` (23/11) ⇒ đã xoá (id `8f0fb31c-67ae-47c9-b35e-ced908bb65d7`), thử
+    lại bằng khoá cũ: 400.
+- [x] **C3. `resend-wedding.env` + `.env` cũ của wedding-sumy** - phiếu con `XK-0004` ở `~/projects/wedding-sumy/logs/handover/20261204_XK-0004_xoay-resend.md`.
   - Phiên bộ quy ước KHÔNG làm hộ: kiểm trạng thái phiếu con; còn MỞ ⇒ nhắc chủ dự án mở phiên ở `~/projects/wedding-sumy` gõ "tiếp XK-0004".
   - Xong khi: `XK-0004` ĐÓNG.
   - 10/12/2026 (chủ dự án ủy quyền, phiên bộ quy ước làm): Resend xác minh `sumy.tsumind.com`, khoá gửi mới `wedding-sumy-gui-20261210` (id
     `8df1f920-9e76-4134-a19d-be4c73a854cc`, chỉ tên miền đó), thư thử `delivered`, đặt `RESEND_API_KEY` + `EMAIL_FROM` lên Vercel, redeploy
     `dpl_DgePcXJSGXhdXbMywrN85dtKPT8o` READY, 3 trang 200. **Còn**: thu hồi khoá cũ (chung khoá Full access ở C2), 👤 đăng nhập admin thử nhận OTP,
     rồi huỷ `resend-wedding.env` + `wedding-sumy.env.bak-20261123`.
+  - 10/12/2026 (tối): chủ dự án đăng nhập admin nhận OTP (khoá mới dùng lần cuối 09:19 UTC), khoá cũ đã thu hồi ⇒ `XK-0004` ĐÓNG. 👤 huỷ hai tệp trên
+    (máy không cho agent chạy `shred`): mọi bí mật trong đó đã vô hiệu.
 - [x] **C4. Phiếu con còn mở** - ✅ 08/12/2026: `XK-0001` ĐÓNG (đã đối chiếu trạng thái tệp phiếu), `XD-0007` ĐÓNG phía bộ quy ước (chờ tsumind ký + công bố khuôn v2, thuộc nhóm D).
       Lịch sử: - `XK-0001` ở `~/projects/tsudev/logs/handover/20261204_XK-0001_xoay-cloudflare-render.md` (nhóm A đã xoay 05/12;
       kiểm nhóm B/C trong phiếu đó) + `XD-0007` (tuyên bố liên tục khoá, hàng đợi bộ quy ước). Kiểm trạng thái, không sửa repo khác.
 - [ ] **Nhóm D** (khoá ký) - KHÔNG thuộc agent; chỉ hỏi chủ dự án đã có kế hoạch chuyển khoá từng repo chưa và ghi lại.
+  - Phương án đề xuất 10/12/2026 (chờ chủ dự án chốt; agent không xoay khoá ký):
+    - D1 khoá bản kê `tsu-versions-2026`: đã chọn XOAY (05/12), theo HD-0029. tsutmylink + tsudisk đã ghim khoá mới, chờ phát hành; tsucwico + tsuguard
+      chưa làm. Đủ 4 app phát hành thì chuyển ký và gỡ khoá cũ.
+    - D2 `android/upload.jks` (sound-db): chưa lên Google Play (hoãn tới 26/12), APK bản mới nhất 3-5 lượt tải mỗi tệp ⇒ đề xuất tạo khoá MỚI trước lần
+      nộp Play đầu tiên; người đã cài APK phải gỡ và cài lại một lần. Đi ngược dòng "KHÔNG BAO GIỜ xoay" ở `docs/DEPLOYMENT.md` 4.1 ⇒ cần chủ dự án chốt.
+    - D3 `doc-cccd.jks`: thuộc app cccd-reader của dự án `ubnd` ⇒ chủ dự án cho biết app còn dùng không rồi phiên `ubnd` lập kế hoạch.
+    - D4 `signpath-applicant.json`: hồ sơ người nộp đơn, không phải khoá ⇒ không cần xoay. `keys/id.env`: tệp không còn trên máy.
 - [ ] **Đóng XK3** khi C1-C4 xong + 4 phiếu con ĐÓNG + nhóm D có kế hoạch chủ dự án chốt: đổi "Trạng thái" đầu phiếu thành `ĐÓNG`, ghi STATE.
