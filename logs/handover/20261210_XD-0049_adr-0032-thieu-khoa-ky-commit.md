@@ -33,7 +33,7 @@ Ghi chú phụ: `.git/config` tsutramon trỏ `user.signingkey /home/devtsuitstm
 - tsutramon PR #143: commit `762cf48` verification `false / unknown_key`; vân tay khoá cũ `SHA256:Z8lX…36c` có trong
   `users/tsumind-tsudev/ssh_signing_keys`, `users/nguyentrangtinhsu/ssh_signing_keys` rỗng (10/12/2026 14:50).
 - Đã làm ở tsutramon: tạo `~/.ssh/tsumind_ky_commit_ed25519` (vân tay `SHA256:4GEzLLXgE/b+6wfdKrPs2cALQMXrpAleUufy7UNrtW8`), repo trỏ
-  `user.signingkey` sang khoá này + `~/.ssh/allowed_signers`; ký lại PR #143, #144 - chờ chủ dự án đăng ký khoá trên `nguyentrangtinhsu`.
+  `user.signingkey` sang khoá này + `~/.ssh/allowed_signers`; ký lại PR #143, #144 - chủ dự án đã đăng ký khoá trên `nguyentrangtinhsu` (15:30 10/12), commit Verified, PR #143/#144 đã gộp. Phần còn lại cho bộ quy ước: ADR, `duyet-pr.py`, hook.
 
 ## 4. Bài học rút ra
 

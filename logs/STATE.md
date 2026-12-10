@@ -3,11 +3,12 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
-> **10/12/2026 - `13.76.1` LO-0033 (lotus-share)**: `sync-scripts.list` thêm `check-install-update.sh` + `kiem-lan-a.py`; test chéo mới
-> `test-sync-scripts-list.sh` (CI); 5e TRƯỢT khi ghim >= 13.76.1 mà thiếu cổng. **HÀNG ĐỢI kế**: (1) **XD-0049** (tsutramon: ADR-0032 thiếu
-> bước khoá ký commit - repo có `required_signatures` bị BLOCKED `unknown_key`), (2) **HD-0136** (tsutmylink: đổi lớp màu `tmylink`
-> sang xanh dương + vàng; đang chặn Phase MAU-0002 + bản phát hành kế của tsutmylink, phát hành xong nhắn phiên đó), (3) **XD-0046**,
+> **10/12/2026 - `13.76.1` LO-0033 (lotus-share) ĐÃ PHÁT HÀNH (#376, thẻ + Release, rà opus 2 vòng ĐẠT; đã nhắn lotus-share)**: `sync-scripts.list` thêm `check-install-update.sh` + `kiem-lan-a.py`; test chéo mới
+> `test-sync-scripts-list.sh` (CI); 5e TRƯỢT khi ghim >= 13.76.1 mà thiếu cổng. **HÀNG ĐỢI kế**: (1) **HD-0136** (tsutmylink: đổi lớp màu `tmylink` sang xanh
+> dương + vàng; đang chặn Phase MAU-0002 + bản phát hành kế của tsutmylink, phát hành xong nhắn phiên đó), (2) **XD-0049** (tsutramon: bổ sung
+> khoá ký commit vào ADR-0032, `duyet-pr.py`, hook; tsutramon đã hết bị chặn), (3) **XD-0046**,
 > (4) **KN-0052**, (5) **LO-0031**, (6) KN-0053, XD-0047, rồi XD-0043, LO-0028, XD-0045.
+> **Việc nhỏ kèm bản kế**: thông báo "sync hỏng" của 5j/5k in lệnh thay `sync-standards.sh` như 5e (sync trước v12.1.1 chạy lại vẫn thiếu cổng).
 
 > **10/12/2026 - `13.76.0` XD-0048 (phiên UBND, chủ dự án chọn A 10/12)**: ADR-0032 tác giả commit là chủ dự án - 32 repo + `~/.gitconfig` đổi
 > `user.email` sang noreply `nguyentrangtinhsu` (đóng góp dồn về chủ dự án); `tsumind-tsudev` vẫn là `agent`, không xoá; `tsudev-tsudev` (= `b4djl1h`)
