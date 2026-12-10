@@ -8,6 +8,20 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.79.0 - 10/12/2026
+
+MINOR (phiếu HD-0151 từ tsutmylink, kèm đóng XD-0046 - chủ dự án yêu cầu trực tiếp 10/12/2026).
+
+- **Giao diện không hiện nền tảng đã dừng**: website chính, website sản phẩm, giao diện app, README, hồ sơ cửa hàng chỉ liệt kê nền tảng
+  đang phát triển; `MUST NOT` có thẻ, bảng, modal, ghi chú, nút tải, lệnh cài hay dòng "Tạm dừng phát triển"/"Sắp có" của Linux/macOS/iOS
+  đã dừng. Danh sách nền tảng là một mảng trong mã, chỉ thêm khi bắt đầu làm. Giữ bản kê `paused: true`, Release/gói cũ (người dùng cũ tra
+  trang Releases GitHub), nhật ký đã viết. Lotus Share: Linux là nền tảng đang phát triển.
+- ADR-0009 mục 2.4 điểm 2a (thay câu "Website ghi 'Tạm dừng phát triển'"); `PRODUCT_POLICY.md` v7.1.0 mục 5.1 điểm 4a; `LANGUAGE_SELECTION.md`
+  v4.3.0 mục 5.3 điểm 2; mẫu `PHIEU_WEBSITE_CHINH.md` bỏ dòng nền tảng tạm dừng; `AGENTS.md` mục 7.2.
+- Cổng mới `scripts/check-nen-tang-dung.py` (thư viện chuẩn, đồng bộ xuống repo con): dò cụm "tạm dừng/ngừng phát triển" và tên nền tảng
+  đã dừng cùng dòng với "tạm dừng/sắp có/coming soon/paused"; bỏ qua bản kê phiên bản, CHANGELOG, test, bộ đệm build; `--cho-phep linux`,
+  `--bo-qua`. Test 13 ca trong CI.
+
 ## 13.78.0 - 10/12/2026
 
 MINOR (phiếu HD-0137 từ tsutramon - chủ dự án yêu cầu trực tiếp 10/12/2026, ca logo `tramon.tsumind.com` mất tai cú).

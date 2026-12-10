@@ -111,6 +111,9 @@ jobs:
       - name: Cổng logo không nền, không chữ (BRAND_ASSETS 15.1, HD-0092)
         run: python3 -I scripts/test-check-logo-nen.py
 
+      - name: Cổng không hiện nền tảng đã dừng (PRODUCT_POLICY 5.1 điểm 4a, HD-0151)
+        run: python3 -I scripts/test-check-nen-tang-dung.py
+
       - name: Cổng mục 3c bắt mã nguồn bị .gitignore giấu (GI1)
         run: ./scripts/test-check-ignored-source.sh
 
