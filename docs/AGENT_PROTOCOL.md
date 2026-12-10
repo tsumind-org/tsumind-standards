@@ -736,7 +736,7 @@ Phiên Claude Code cloud không có hook, `~/.claude/CLAUDE.md`, AKB, phiếu li
 
 1. **Chỉ** sửa mã/tài liệu, chạy test, lint, build Linux/web, mở PR từ nhánh `claude/*`. `MUST NOT` giữ token production/khoá ký,
    deploy, gộp PR, tạo/đổi tên/xoá repo, đổi ruleset/secret/cấu hình repo.
-2. Nối GitHub **chỉ** bằng Claude GitHub App cài theo từng repo, uỷ quyền bằng tài khoản vai trò `agent` (ADR-0004). `MUST NOT` chạy
+2. Nối GitHub **chỉ** bằng Claude GitHub App cài theo từng repo, ủy quyền bằng tài khoản vai trò `agent` (ADR-0004). `MUST NOT` chạy
    `/web-setup`.
 3. Chỉ gắn repo đủ điều kiện ADR-0034 mục 3.2: ruleset do máy chủ cưỡng chế; không đường nào cho mã nhánh `claude/*` dùng quyền ghi;
    cấu hình đã commit của repo tắt chữ ký AI.

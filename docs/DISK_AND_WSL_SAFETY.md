@@ -209,7 +209,7 @@ Giữ bản build đang dùng cho nhánh hiện tại: xoá đi chỉ tốn th�
 
 1. Chuẩn: `SECURITY_BASELINE.md` mục 12.12, ADR-0034 mục 3.5 (3-2-1).
 2. Ổ ảo WSL và mọi phân vùng cùng một ổ vật lý mất cùng nhau: bản sao ở phân vùng khác chỉ chống hỏng đĩa ảo, xoá nhầm, ghi đè.
-3. Trước thao tác đĩa/VHDX vẫn phải có bản xuất đã kiểm chứng ở máy khác (mục 2, ADR-0025); mirror GitHub không thay được.
+3. Trước thao tác đĩa/VHDX vẫn phải có bản xuất đã kiểm chứng ở máy khác (D2.3 ở mục 1, ADR-0025); mirror GitHub không thay được.
 
 ## Lịch sử
 

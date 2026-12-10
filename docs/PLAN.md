@@ -1010,8 +1010,8 @@ Nghiệm thu: `check-standards.sh` + CI đạt, đã phát hành.
 
 ## Phase CL2 - Mirror GitHub (lớp 1)
 
-- [ ] `scripts/sao-luu/sao-luu-github` + test: lặp từng tài khoản bằng `GH_TOKEN`, không token trong URL, không prune, LFS, lỗi một repo
-      không dừng cả lượt, log; mirror ở `~/sao-luu/github` (700)
+- [ ] `scripts/sao-luu/sao-luu-github` + test: lặp từng tài khoản bằng `GH_TOKEN` chỉ đọc, không token trong URL hay cấu hình mirror,
+      không prune, `gc` không xoá đối tượng, LFS, lỗi một repo không dừng cả lượt, log; mirror ở `~/sao-luu/github` (700)
 - [ ] Timer systemd 6 giờ; metadata (issues, PR, releases, rulesets) + tệp release của repo có updater hằng tuần
 
 Nghiệm thu: số mirror = số repo từng chủ sở hữu; khôi phục 2 repo (1 có submodule/LFS) và build được.
@@ -1019,7 +1019,8 @@ Nghiệm thu: số mirror = số repo từng chủ sở hữu; khôi phục 2 re
 ## Phase CL3 - Lớp 2 và lớp 3
 
 - [ ] Phiếu thêm `~/sao-luu/github` vào phạm vi restic LM (sau LO-0034)
-- [ ] R2: bucket riêng có khoá chống xoá + token chỉ bucket đó (ADR-0031); `[OWNER]` nếu cần bật thanh toán; restic hằng ngày
+- [ ] `[OWNER]` bật R2 (cần phương thức thanh toán)
+- [ ] R2: bucket riêng, khoá chống xoá theo tiền tố (không khoá `locks/`) + token chỉ bucket đó (ADR-0031); restic hằng ngày
 - [ ] Khôi phục thử từ LM và R2
 
 Nghiệm thu: khôi phục đạt cả hai, `restic check` đạt, chi phí 0.
