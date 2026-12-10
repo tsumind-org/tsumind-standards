@@ -3,9 +3,9 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
-> **10/12/2026 - XK3 (chủ dự án ủy quyền agent tự xoay bằng token đang có)**: Neon xong (mật khẩu role đổi 03/12); wedding-sumy chạy khoá Resend mới
-> `wedding-sumy-gui-20261210`. 👤 [OWNER] nạp kho (project `tsumind-ghi`): `RESEND_TSUMIND_TAO_TOKEN__RESEND_API_KEY` (Full access, team GitHub
-> `tsudev-tsudev`) và `VIRUSTOTAL_TSUMIND__VT_API_KEY`; có rồi gõ "tiếp XK3" (phiếu XK3 mục 3.3). Nhóm D (khoá ký) giữ ở chủ dự án + HD-0029.
+> **10/12/2026 - XK3 (chủ dự án ủy quyền agent tự xoay)**: C2 Resend + Neon và C3 wedding-sumy XONG (khoá lộ đã thu hồi, `XK-0004` ĐÓNG); C1 VirusTotal
+> đã thay ở 9 repo. 👤 [OWNER]: xoá secret org `VT_API_KEY` + tài khoản VirusTotal cũ; huỷ 2 tệp wedding cũ; chốt phương án nhóm D (D2 sound-db trước
+> 26/12, D3 doc-cccd) ở phiếu XK3 mục 3.3.
 
 > **10/12/2026 - `13.76.1` LO-0033 (lotus-share) ĐÃ PHÁT HÀNH (#376, thẻ + Release, rà opus 2 vòng ĐẠT; đã nhắn lotus-share)**: `sync-scripts.list` thêm `check-install-update.sh` + `kiem-lan-a.py`; test chéo mới
 > `test-sync-scripts-list.sh` (CI); 5e TRƯỢT khi ghim >= 13.76.1 mà thiếu cổng. **HÀNG ĐỢI kế**: (1) **HD-0136** (tsutmylink: đổi lớp màu `tmylink` sang xanh
