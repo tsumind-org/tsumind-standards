@@ -77,8 +77,10 @@ Kiểm kê lại 04/12 (chỉ ngày tệp + tên khoá qua `noleak-inspect.py`, 
   - Ghi sổ hạn (`so-han.py them ... khong-han` - khoá VirusTotal không có hạn, ghi chú "xoay khi nghi lộ").
   - Lưu ý cho chủ dự án: trang khoá miễn phí ghi "Must not be used in business workflows, commercial products or services".
   - Xong khi: API 200 bằng khoá mới, secret tsudisk + tsufiles (+ org nếu có) mới đặt, khoá cũ đã bị VirusTotal vô hiệu.
+  - 10/12/2026: khoá cũ VẪN hiệu lực (API 200). Đường nhanh: 👤 tạo tài khoản VirusTotal mới, nạp khoá vào kho `VIRUSTOTAL_TSUMIND__VT_API_KEY`
+    (project `tsumind-ghi`) ⇒ agent đặt `VT_API_KEY` ở tsudisk + tsufiles + tệp máy, kiểm 200; 👤 xoá tài khoản cũ để khoá cũ chết.
   - 05/12/2026 (lần hỏi 2): chủ dự án báo VirusTotal CHƯA đặt lại khoá. Hỏi lại từ 12/12/2026 theo nhánh "chưa sau 7 ngày" ở trên.
-- [ ] **C2. Resend + Neon (xác nhận dashboard)** - tệp cũ đã mất, khoá mới đã dùng từ 01-03/12.
+- [ ] **C2. Resend (Neon xong 10/12/2026) (xác nhận dashboard)** - tệp cũ đã mất, khoá mới đã dùng từ 01-03/12.
   - Hỏi: "Trên Resend, mọi API key tạo TRƯỚC 29/11/2026 đã xoá chưa? Trên Neon, mật khẩu role đã đặt lại SAU 29/11/2026 chưa?"
   - Chủ dự án xác nhận ⇒ agent ghi ngày vào dòng `neon.env`, `resend.env` bảng 3.1. Chưa ⇒ hướng dẫn: Resend → API Keys → xoá khoá cũ;
     Neon → Roles → Reset password, rồi nạp lại qua `tsu-kv`/`tsu-nhan-bi-mat` và cập nhật nơi dùng (hỏi phiên repo dùng Neon).
@@ -86,9 +88,18 @@ Kiểm kê lại 04/12 (chỉ ngày tệp + tên khoá qua `noleak-inspect.py`, 
     (1) Resend: tạo khoá mới (quyền "Sending access", gắn đúng domain) → nạp qua `tsu-kv` → phiên repo dùng Resend cập nhật nơi dùng + gửi
     thử → **xoá MỌI khoá khác** trong danh sách API Keys; (2) Neon: Reset password mọi role → nạp lại → cập nhật nơi dùng. Agent soạn phiếu
     cho từng repo dùng Resend/Neon khi chủ dự án sẵn sàng tạo khoá (agent không tự tạo token - ADR-0003).
+  - 10/12/2026 (chủ dự án ủy quyền agent tự xoay XK3 bằng token đang có): **Neon XONG** - API Neon trả role `neondb_owner` (role duy nhất,
+    nhánh duy nhất `production`) `updated_at` 03/12/2026, sau mốc 29/11, khớp sổ hạn. **Resend của hệ CÒN**: khoá trên máy chỉ có quyền gửi
+    (`restricted_api_key`), không liệt kê/tạo/xoá khoá được ⇒ 👤 nạp một khoá **Full access** của team Resend đăng nhập bằng GitHub
+    `tsudev-tsudev` (tên cũ `b4djl1h`) vào kho: `RESEND_TSUMIND_TAO_TOKEN__RESEND_API_KEY`, project `tsumind-ghi`. Có rồi agent tự: tạo khoá gửi mới
+    chỉ `tsumind.com`, gửi thử, đặt lên Render `srv-da0buctbedkc73ae1kmg`, deploy, kiểm thư, xoá MỌI khoá gửi cũ (gồm khoá `wedding-sumy`).
 - [ ] **C3. `resend-wedding.env` + `.env` cũ của wedding-sumy** - phiếu con `XK-0004` ở `~/projects/wedding-sumy/logs/handover/20261204_XK-0004_xoay-resend.md`.
   - Phiên bộ quy ước KHÔNG làm hộ: kiểm trạng thái phiếu con; còn MỞ ⇒ nhắc chủ dự án mở phiên ở `~/projects/wedding-sumy` gõ "tiếp XK-0004".
   - Xong khi: `XK-0004` ĐÓNG.
+  - 10/12/2026 (chủ dự án ủy quyền, phiên bộ quy ước làm): Resend xác minh `sumy.tsumind.com`, khoá gửi mới `wedding-sumy-gui-20261210` (id
+    `8df1f920-9e76-4134-a19d-be4c73a854cc`, chỉ tên miền đó), thư thử `delivered`, đặt `RESEND_API_KEY` + `EMAIL_FROM` lên Vercel, redeploy
+    `dpl_DgePcXJSGXhdXbMywrN85dtKPT8o` READY, 3 trang 200. **Còn**: thu hồi khoá cũ (chung khoá Full access ở C2), 👤 đăng nhập admin thử nhận OTP,
+    rồi huỷ `resend-wedding.env` + `wedding-sumy.env.bak-20261123`.
 - [x] **C4. Phiếu con còn mở** - ✅ 08/12/2026: `XK-0001` ĐÓNG (đã đối chiếu trạng thái tệp phiếu), `XD-0007` ĐÓNG phía bộ quy ước (chờ tsumind ký + công bố khuôn v2, thuộc nhóm D).
       Lịch sử: - `XK-0001` ở `~/projects/tsudev/logs/handover/20261204_XK-0001_xoay-cloudflare-render.md` (nhóm A đã xoay 05/12;
       kiểm nhóm B/C trong phiếu đó) + `XD-0007` (tuyên bố liên tục khoá, hàng đợi bộ quy ước). Kiểm trạng thái, không sửa repo khác.
