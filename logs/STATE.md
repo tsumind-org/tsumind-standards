@@ -3,9 +3,16 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **10/12/2026 - `13.76.0` XD-0048 (phiên UBND, chủ dự án chọn A 10/12)**: ADR-0032 tác giả commit là chủ dự án - 32 repo + `~/.gitconfig` đổi
+> `user.email` sang noreply `nguyentrangtinhsu` (đóng góp dồn về chủ dự án); `tsumind-tsudev` vẫn là `agent`, không xoá; `tsudev-tsudev` (= `b4djl1h`)
+> không bao giờ xoá; danh mục 7 bước trước khi xoá tài khoản (ADR-0032 mục 2.3). Việc của phiên UBND: chuyển 3 repo `dieuhanhcongviecxanuicam` +
+> Pages/CNAME `ttpvhcc` sang org `xanuicam` theo 2.3 rồi mới xoá. **Kiểm sau gộp**: commit squash trên `main` có `author.login` = `nguyentrangtinhsu`.
+> **HÀNG ĐỢI kế**: (1) **LO-0033** (lotus-share: `sync-scripts.list` thiếu `check-install-update.sh`, `check-kien-truc-phu.py`, `kiem-lan-a.py`; hạn 23/12),
+> (2) **XD-0046**, (3) **KN-0052**, (4) **LO-0031**, (5) KN-0053, XD-0047, rồi XD-0043, LO-0028, XD-0045.
+
 > **10/12/2026 - `13.75.0` HD-0092 (website chính, chủ dự án 10/12)**: `BRAND_ASSETS.md` v4.9.0 mục 15.1 logo giao diện không nền, không chữ thừa
 > (MỌI sản phẩm); cổng mới `scripts/check-logo-nen.py` (+ test 28 ca, đồng bộ xuống repo con). Phiếu con HD-0115..HD-0134 (20 repo sản phẩm, chưa
-> commit ở repo nhận). **HÀNG ĐỢI kế**: (0) **XD-0048** (phiên UBND: gộp tài khoản GitHub về `nguyentrangtinhsu` - xoá ngay làm chết `ttpvhcc.xanuicam.vn`, mở lỗ chiếm tên miền con, gãy chuyển hướng `tsudev-tsudev`; chốt chính sách tài khoản ADR-0004/0005), (1) **XD-0046**, (2) **KN-0052**, (3) **LO-0031**, (4) KN-0053, XD-0047, rồi XD-0043, LO-0028, XD-0045.
+> commit ở repo nhận). (hàng đợi: xem mục 13.76.0)
 
 > **10/12/2026 - `13.74.0` HD-0114 (tsutramon, chủ dự án xác nhận 10/12)**: ADR-0031 token gốc trong kho ⇒ mọi agent tự tạo/sửa/xoay/thu hồi
 > token con + tài nguyên trên mọi nền tảng; token gốc hết hạn/thiếu quyền ⇒ báo chủ dự án + `XD`. SECURITY_BASELINE v3.27.0, API_ACCESS v1.1.0,

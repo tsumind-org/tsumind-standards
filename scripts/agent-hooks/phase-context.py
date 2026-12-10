@@ -181,7 +181,7 @@ NOREPLY = re.compile(r"^(?:\d+\+)?([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)@use
 
 def danh_tinh_git(root, tsv=None):
     """XD-0035 (AGENT_PROTOCOL 6.3.1 diem 2a): repo co remote GitHub + may co tai-khoan-may.tsv, `git config user.email` hieu luc
-    khong phai dia chi noreply cua mot login vai tro `agent` => nhac sua TRUOC khi commit (commit tac gia `cam`/email la bi
+    khong phai dia chi noreply cua mot login vai tro `agent`/`nguoi-duyet` (ADR-0032) => nhac sua TRUOC khi commit (commit tac gia `cam`/email la bi
     `duyet-pr.py` coi la NGOAI MAY, PR khong tu gop duoc). Chi doc tep cuc bo, KHONG goi mang, KHONG in email. Loi => im lang."""
     try:
         if not re.search(r"(^|[@/.])github\.com[/:]", git(root, "remote", "get-url", "origin")):
@@ -199,7 +199,7 @@ def danh_tinh_git(root, tsv=None):
             return []
         email = git(root, "config", "user.email")
         m = NOREPLY.match(email)
-        if m and vai_tro.get(m.group(1).lower()) == "agent":
+        if m and vai_tro.get(m.group(1).lower()) in ("agent", "nguoi-duyet"):  # ADR-0032: tac gia commit = noreply `nguoi-duyet`
             return []
         if not email:
             ly_do = "chua dat"
@@ -207,9 +207,9 @@ def danh_tinh_git(root, tsv=None):
             ly_do = f"noreply cua login vai tro `{vai_tro.get(m.group(1).lower(), 'ngoai danh sach')}`"
         else:
             ly_do = "khong phai dia chi noreply GitHub"
-        return [f"- [6.3.1] git user.email cua repo lech tai khoan `agent` ({ly_do}): commit se bi duyet-pr.py coi la NGOAI MAY. "
-                "Dat danh tinh commit agent theo AGENT_PROTOCOL 6.3.1 diem 2a (`git config user.name` + `user.email` noreply cua "
-                "tai khoan `agent`) TRUOC khi commit (XD-0035)"]
+        return [f"- [6.3.1] git user.email cua repo lech danh tinh commit cua may ({ly_do}): commit se bi duyet-pr.py coi la NGOAI MAY. "
+                "Dat danh tinh commit theo AGENT_PROTOCOL 6.3.1 diem 2a (`git config user.name` + `user.email` noreply cua "
+                "tai khoan `nguoi-duyet`, ADR-0032) TRUOC khi commit (XD-0035, XD-0048)"]
     except Exception:
         return []
 

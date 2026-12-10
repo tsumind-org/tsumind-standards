@@ -8,6 +8,19 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.76.0 - 10/12/2026
+
+MINOR (phiếu XD-0048 từ phiên UBND - chủ dự án chọn phương án A, 10/12/2026).
+
+- [ADR-0032](docs/adr/0032-tac-gia-commit-la-chu-du-an.md): **tác giả commit là chủ dự án** - mọi repo trên máy ghi
+  `user.email` noreply của `nguyentrangtinhsu` (đóng góp GitHub dồn về chủ dự án ngay qua tác giả/đồng tác giả `Co-authored-by` do GitHub sinh khi gộp squash, không xoá tài khoản nào); `tsumind-tsudev` vẫn là
+  tài khoản `agent` (đẩy, mở PR, gộp), `nguyentrangtinhsu` vẫn chỉ Approve; `tsudev-tsudev` (tên cũ `b4djl1h`) không bao giờ xoá; danh mục
+  7 bước bắt buộc trước khi xoá một tài khoản GitHub (repo, Pages + CNAME chống chiếm tên miền con, org, CODEOWNERS/FUNDING, OAuth nền
+  tảng, luật tên bất khả xâm phạm, đo 14 ngày).
+- `AGENT_PROTOCOL.md` v2.36.0 mục 6.3.1 điểm 2a; ADR-0004/0005 thêm dẫn chiếu.
+- Hook `phase-context.py`: dòng `[6.3.1]` chấp nhận noreply của vai trò `agent` hoặc `nguoi-duyet`; test thêm 2 ca.
+- `kiem-tai-khoan-may.sh` gợi ý email theo ADR-0032; mẫu `templates/tai-khoan-may.tsv` ghi vai trò tác giả.
+
 ## 13.75.0 - 10/12/2026
 
 MINOR (phiếu HD-0092 từ repo website chính - chủ dự án yêu cầu 10/12/2026 logo không nền, không chữ thừa, đồng bộ toàn hệ).
