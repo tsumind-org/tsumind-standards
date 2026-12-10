@@ -8,6 +8,17 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.80.0 - 10/12/2026
+
+MINOR (phiếu HD-0172 - chủ dự án yêu cầu; duyệt phương án 10/12/2026).
+
+- [ADR-0034](docs/adr/0034-chay-agent-tren-cloud-va-sao-luu-may-agent.md): phiên cloud chỉ sửa mã, test và mở PR nhánh `claude/*`; nối
+  GitHub bằng GitHub App theo repo, cấm `/web-setup`; không bí mật trên cloud; chỉ gắn repo có ruleset cưỡng chế phía máy chủ và không
+  có secret ghi cấp repo (repo Private trên gói Free chưa gắn).
+- Sao lưu máy agent 3-2-1: mirror mọi repo, restic trên máy thứ hai, restic ngoài địa điểm; phân vùng cùng ổ vật lý không tính.
+- `AGENT_PROTOCOL.md` v2.38.0 mục 7.3; `SECURITY_BASELINE.md` v3.28.0 mục 12.11-12.12; `DISK_AND_WSL_SAFETY.md` v1.5.0 mục 7.
+- Phiếu mở: XK-0008 (xoay khoá), LO-0034 (kiểm toàn vẹn sao lưu).
+
 ## 13.79.0 - 10/12/2026
 
 MINOR (phiếu HD-0151 từ tsutmylink, kèm đóng XD-0046 - chủ dự án yêu cầu trực tiếp 10/12/2026).
