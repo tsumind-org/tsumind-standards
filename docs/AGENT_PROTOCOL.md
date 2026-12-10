@@ -455,7 +455,7 @@ lên GitHub, và chỉ phê duyệt những yêu cầu đó; yêu cầu từ tà
 2. **PR của máy** = `kiem-tai-khoan-may.sh` OK VÀ `kiem-tai-khoan-may.sh --pr <n> --repo <o/r>` thoát 0: tác giả PR vai trò `agent`, mọi
    commit có tác giả + committer là tài khoản trên máy (`web-flow` làm committer và `dependabot[bot]` làm tác giả commit cherry-pick có
    committer là tài khoản máy được chấp nhận). Commit có email không gắn tài khoản GitHub ⇒ ngoài máy (cấu hình `git config user.email`
-   bằng địa chỉ noreply của tài khoản `agent`; repo đặt `user.email` cục bộ khác ⇒ MỌI PR của repo đó bị coi là ngoài máy). `duyet-pr.py`
+   bằng địa chỉ noreply của tài khoản `nguoi-duyet` theo điểm 2a/ADR-0032, hoặc `agent`; repo đặt `user.email` cục bộ khác ⇒ MỌI PR của repo đó bị coi là ngoài máy). `duyet-pr.py`
    thoát 4 in nguyên dòng `NGOÀI MÁY:`/`GỢI Ý:` (sha, tác giả, committer) - đọc lý do trước khi báo chủ dự án (LO-0020). Người push không có trong API: ruleset ADR-0011 (bỏ duyệt cũ khi push mới, người duyệt
    khác người push cuối) che phần đó - tài khoản ngoài máy đẩy thêm commit ⇒ lượt Approve cũ mất, `--pr` thoát 1.
 2a. **Danh tính commit của agent** (v2.34.0, XD-0035; đổi email từ v2.36.0, [ADR-0032](adr/0032-tac-gia-commit-la-chu-du-an.md), XD-0048 -

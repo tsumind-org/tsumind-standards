@@ -3,7 +3,7 @@
 e49369e6b8e3661db9b4be6565f9f4238c05f9d77f03f476484e8d428d54a89c  VERSION
 b8f822e71321271f89e88b27f7206c76a0cfb03e9e1067f3d080102ffdf51212  docs/00-INDEX.md
 45bd92476ab7ee27a04bd35a0f8e65fd53a0cd13bad06a7d88cf6fcad6982510  docs/ACCESSIBILITY.md
-ae4c7af3fd5acf837b85d0fe3d7dace0e8a7812a6c9312441567ca670bb0fcc8  docs/AGENT_PROTOCOL.md
+3b016ceabd7055a28d0209477e83861b0f5d9262967f67875bfad9320afd5699  docs/AGENT_PROTOCOL.md
 d172307e2a4c7a1166eab52853d079ebde9fc6888902cbc482e0f216dce4d731  docs/API_ACCESS.md
 525e18622139300bcb6b74240a100269f2446bb29274b525c14e9741b004f87e  docs/APPLE_CICD.md
 0e221a278994b1c65b912ff4678565d188bc9a3d6e940d5c1fd6a8fd6c1759d6  docs/APP_INTEGRITY.md
@@ -75,7 +75,7 @@ d46f2998b7928246f4300a0259a72dba2b54407ee9adb4beec8782cca1ef5761  docs/adr/0028-
 319ce5d8b0c06c4be0d074bb305b483017651cc5eef913f6600f0424ccb70f96  docs/adr/0029-doi-ten-tai-nguyen-nen-tang.md
 aad6d9277b4123221670c58c30cd9a4dc2455ee8c83faf59339b1a6218bd282c  docs/adr/0030-go-pro-chi-ung-ho-mo-ngoai-app-qua-modal.md
 732e539d89bbed800c94d117af53664f032b19e26e6f30cc1bdc6a4c9f5bcde5  docs/adr/0031-token-goc-agent-tu-quan-ly-token-va-tai-nguyen.md
-0871dd21687b689d73457f5b7f0d3ea2cbb2b55e8aff178e3a65a95128710dcc  docs/adr/0032-tac-gia-commit-la-chu-du-an.md
+38b73c1716fd19e928edd26969d13b826731ce4239115345a561b1d2b9908e80  docs/adr/0032-tac-gia-commit-la-chu-du-an.md
 1ae84c4b7ccf4f8a1350c0d28c144c4b6788780e0d6e01ee6fa35d6aba111ddd  docs/certification/openssf-best-practices.json
 b9ab1faab1287876fdb9e0bb141e00152239259f6ac2b399dfc200f712cad550  docs/certification/openssf-best-practices.md
 5376f33d31e172bbd94134043d03aa6f3257c9a5360a83f0561cb639df53547f  docs/templates/ADR.md

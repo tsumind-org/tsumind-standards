@@ -13,7 +13,7 @@ Mới nhất trên cùng.
 MINOR (phiếu XD-0048 từ phiên UBND - chủ dự án chọn phương án A, 10/12/2026).
 
 - [ADR-0032](docs/adr/0032-tac-gia-commit-la-chu-du-an.md): **tác giả commit là chủ dự án** - mọi repo trên máy ghi
-  `user.email` noreply của `nguyentrangtinhsu` (đóng góp GitHub dồn về chủ dự án ngay, không xoá tài khoản nào); `tsumind-tsudev` vẫn là
+  `user.email` noreply của `nguyentrangtinhsu` (đóng góp GitHub dồn về chủ dự án ngay qua tác giả/đồng tác giả `Co-authored-by` do GitHub sinh khi gộp squash, không xoá tài khoản nào); `tsumind-tsudev` vẫn là
   tài khoản `agent` (đẩy, mở PR, gộp), `nguyentrangtinhsu` vẫn chỉ Approve; `tsudev-tsudev` (tên cũ `b4djl1h`) không bao giờ xoá; danh mục
   7 bước bắt buộc trước khi xoá một tài khoản GitHub (repo, Pages + CNAME chống chiếm tên miền con, org, CODEOWNERS/FUNDING, OAuth nền
   tảng, luật tên bất khả xâm phạm, đo 14 ngày).

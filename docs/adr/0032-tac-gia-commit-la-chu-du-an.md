@@ -18,8 +18,10 @@
 Chủ dự án muốn đóng góp và huy hiệu GitHub dồn về MỘT tài khoản cá nhân `nguyentrangtinhsu`, và định xoá `dieuhanhcongviecxanuicam`,
 `tsumind-tsudev`, `b4djl1h` (có thể cả `tsudev-tsudev`). Phiên UBND đo trạng thái thật (XD-0048 mục 2); phiên bộ quy ước đo thêm:
 
-- Đóng góp tính theo **email tác giả commit** trên nhánh mặc định, không theo tài khoản đẩy hay gộp. Commit squash trên `main` giữ tác giả
-  của commit trong PR (PR Dependabot do `tsumind-tsudev` gộp vẫn ghi tác giả `dependabot[bot]`).
+- Đóng góp tính theo email **tác giả hoặc đồng tác giả** (`Co-authored-by`) của commit trên nhánh mặc định. Gộp squash: GitHub ghi tác giả
+  commit squash là tác giả PR (`tsumind-tsudev`; PR Dependabot thì `dependabot[bot]`) và tự thêm dòng `Co-authored-by` cho tác giả các
+  commit trong PR khác tác giả PR (đo trên `main`, 10/12/2026) ⇒ đóng góp đến `nguyentrangtinhsu` qua dòng đồng tác giả đó; gộp merge
+  commit/rebase giữ nguyên commit gốc nên tác giả đến thẳng.
 - Máy đang ghi tác giả `291851597+tsumind-tsudev@users.noreply.github.com` ở 32 repo (XD-0035) ⇒ mọi đóng góp đang dồn cho tài khoản máy.
 - `b4djl1h` là tên cũ của tài khoản giữ tên `tsudev-tsudev` (id `245447864`, D-19), không phải tài khoản riêng.
 - Xoá `dieuhanhcongviecxanuicam` ngay làm chết `ttpvhcc.xanuicam.vn` (GitHub Pages, 92 mã QR đã in) và để CNAME trỏ `<tên>.github.io` bỏ
@@ -40,7 +42,11 @@ và GitHub không cho tự duyệt PR mình mở ⇒ mất người duyệt đ�
   GitHub chỉ chặn tác giả PR và người đẩy cuối tự duyệt, không chặn tác giả commit, nên ruleset ADR-0011 giữ nguyên.
 - Commit cũ mang tác giả `tsumind-tsudev` giữ nguyên, KHÔNG viết lại lịch sử `main`. Nhánh PR đang mở trộn hai tác giả vẫn là PR của máy
   (cả hai vai trò được `--pr` chấp nhận) - không cần reset-author.
-- Không thêm dòng `Co-Authored-By` nào (quy tắc máy "Sản phẩm đứng tên chủ dự án").
+- Agent không tự viết dòng `Co-Authored-By` nào (quy tắc máy "Sản phẩm đứng tên chủ dự án" cấm đồng tác giả AI). Dòng
+  `Co-authored-by: ... nguyentrangtinhsu ...` do GitHub sinh khi gộp squash là của chủ dự án, không vi phạm quy tắc đó.
+- Phụ thuộc: gộp squash phải để GitHub tự sinh thông điệp (repo `squash_merge_commit_message` = `PR_BODY` hoặc `COMMIT_MESSAGES`;
+  `duyet-pr.py` gọi `PUT .../merge` không truyền `commit_message`). Công cụ gộp nào tự đặt `commit_message` `MUST` giữ các dòng
+  `Co-authored-by` GitHub sinh, nếu không đóng góp mất.
 
 ### 2.2. Giữ tài khoản
 
