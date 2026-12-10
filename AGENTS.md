@@ -123,6 +123,12 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
   quyền/cổng bản quyền/kênh ủng hộ (làn C, hết "chờ chủ dự án") và PR Dependabot kể cả MAJOR. Chỉ giữ 4 rào chắn: bí mật, khoá ký/updater,
   không vượt ruleset + CI xanh, cảnh báo bảo mật sửa rồi mới đóng (báo nhầm thì đóng kèm lý do).
 
+- **Token gốc - agent tự quản lý token và tài nguyên nền tảng** (chủ dự án 10/12/2026, từ `v13.74.0`,
+  [ADR-0031](docs/adr/0031-token-goc-agent-tu-quan-ly-token-va-tai-nguyen.md)): chủ dự án tạo một token gốc cho mỗi nền tảng, cất chỉ trong
+  kho (`*-tao-token`); mọi agent tự tạo/sửa/xoay/thu hồi token con và tài nguyên (GitHub, Cloudflare, Vercel, Render...), giá trị chỉ qua
+  stdin, token con hẹp nhất có hạn, không leo thang. Token gốc hết hạn/thiếu quyền ⇒ báo chủ dự án + phiếu `XD`. Khoá ký/updater vẫn chỉ
+  chủ dự án. Chi tiết: `docs/AGENT_PROTOCOL.md` mục 6.7, `docs/API_ACCESS.md` mục 8.
+
 - **Bị chặn ⇒ phiếu** (chủ dự án 04/12/2026, từ `v13.34.0`): việc mình cần mà không tự làm được (repo, quyền, phiên khác) ⇒ ngay trong
   phiên tạo phiếu `XD` ở repo làm được + tin nhắn; ghi chú trong tệp của mình không thay được phiếu. Chi tiết: `docs/AGENT_PROTOCOL.md` mục 7.2 điểm 8.
 

@@ -27,6 +27,9 @@ Làm gì:
      (mục NGUỒN) -> ~/.claude/hooks/ khi thiếu hoặc khác byte; in sha256 + số dòng diff từng tệp; mkstemp rồi thay nguyên tử, 755.
      `--kiem` báo bản cài cũ hơn `origin/main` cục bộ (chỉ nhắc).
   4. Đăng ký hook `quyen-guard.py` CHỈ KHI tệp đã cài ở ~/.claude/hooks/ (đăng ký trước khi cài ⇒ mọi lệnh lỗi - bẫy 03/12/2026).
+  4c. (HD-0114, 13.74.0) Gộp `env` của mẫu CHỈ với khoá trong ENV_CHO_PHEP (hẹn giờ lệnh Bash) và giá trị là chuỗi số nguyên dương;
+      khoá khác trong mẫu ⇒ TỪ CHỐI (mẫu không được đặt biến môi trường tuỳ ý cho mọi phiên); biến `env` khác của máy giữ nguyên.
+      Giá trị máy tự đặt khác mẫu cho đúng khoá đó bị đưa về giá trị mẫu (in dòng `+ env.*`; mẫu là nguồn sự thật).
   4b. Gộp `autoMode.allow` (bộ phân loại auto mode chỉ đọc khối này - XD-0006) và `attribution` của mẫu (HD-0017); dòng
       `autoMode.allow` thêm tay ngoài mẫu được GIỮ và chỉ báo (chủ dự án tự xoá nếu trùng ý với dòng của mẫu).
   5. Kiểm khuôn bằng `scripts/kiem-quyen-claude.py` (HD-0002): mẫu có quy tắc lỗi ⇒ TỪ CHỐI (thoát 2, không ghi); cấu hình máy sau gộp
@@ -304,6 +307,20 @@ def giao_cho_ban_main(sha, tep):
     return m.main()
 
 
+# Khoá `env` mẫu được phép đặt (HD-0114): chỉ hẹn giờ lệnh Bash - không biến nào đổi mô hình, mạng, đường dẫn hay quyền.
+ENV_CHO_PHEP = ("BASH_DEFAULT_TIMEOUT_MS", "BASH_MAX_TIMEOUT_MS")
+
+
+def loi_env_mau(env):
+    if env is None:
+        return []
+    if not isinstance(env, dict):
+        return ["env phải là object"]
+    return ["env.%s: %s" % (k, "khoá ngoài ENV_CHO_PHEP" if k not in ENV_CHO_PHEP else "giá trị phải là chuỗi số nguyên 1..3600000")
+            for k, v in env.items()
+            if k not in ENV_CHO_PHEP or not (isinstance(v, str) and v.isascii() and v.isdigit() and 0 < int(v) <= 3600000)]
+
+
 def main():
     args = sys.argv[1:]
     ghi, kiem = "--ghi" in args, "--kiem" in args
@@ -335,6 +352,10 @@ def main():
     mau_day = json.loads(tep[MAU_REL].decode("utf-8"))
     mau = mau_day["permissions"]
     loi_mau = kq.kiem_perm(mau)
+    loi_env = loi_env_mau(mau_day.get("env"))
+    if loi_env:
+        print("TỪ CHỐI: mẫu %s (%s) có khối env không hợp lệ: %s" % (MAU_REL, nhan, "; ".join(loi_env)))
+        return 2
     if loi_mau:
         print("TỪ CHỐI: mẫu %s (%s) có quy tắc lỗi - sửa mẫu trước:" % (MAU_REL, nhan))
         for ma, k, r in loi_mau:
@@ -367,11 +388,11 @@ def main():
                 ds.append(r)
                 doi.append("+ %-6s %s" % (k, r))
         perm[k] = ds
-    sai_kieu = [k for k, kieu in (("autoMode", dict), ("attribution", dict)) if k in d and not isinstance(d[k], kieu)]
+    sai_kieu = [k for k, kieu in (("autoMode", dict), ("attribution", dict), ("env", dict)) if k in d and not isinstance(d[k], kieu)]
     sai_kieu += ["autoMode." + k for k in (mau_day.get("autoMode") or {})
                  if isinstance(d.get("autoMode"), dict) and k in d["autoMode"] and not isinstance(d["autoMode"][k], list)]
     if sai_kieu:
-        print("TỪ CHỐI: %s trong %s sai kiểu - sửa tay (autoMode/attribution là object, autoMode.<khoá> là mảng) rồi chạy lại"
+        print("TỪ CHỐI: %s trong %s sai kiểu - sửa tay (autoMode/attribution/env là object, autoMode.<khoá> là mảng) rồi chạy lại"
               % (", ".join(sai_kieu), CAU_HINH))
         return 2
     if ghi and lech_hook:
@@ -401,6 +422,11 @@ def main():
         if at.get(k) != v:
             at[k] = v
             doi.append("+ attribution.%s = %s" % (k, json.dumps(v)))
+    for k, v in (mau_day.get("env") or {}).items():
+        ev = d.setdefault("env", {})
+        if ev.get(k) != v:
+            ev[k] = v
+            doi.append("+ env.%s = %s" % (k, json.dumps(v)))
     pre = d.setdefault("hooks", {}).setdefault("PreToolUse", [])
     da_dk = any("quyen-guard.py" in h.get("command", "") for e in pre for h in e.get("hooks", []))
     if not da_dk:

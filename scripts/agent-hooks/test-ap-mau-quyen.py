@@ -2,6 +2,7 @@
 """Kiểm thử ap-mau-quyen.py (HD-0002, KN-0028, BG-0006) trên tệp cấu hình GIẢ trong thư mục tạm (biến CLAUDE_SETTINGS, HOME tạm) -
 không chạm cấu hình máy, không mạng: `--ghi` tải từ repo nguồn GIẢ `file://` (gán hằng NGUON qua trình nạp chỉ có trong test - công cụ
 không có cờ/biến môi trường nào đổi nguồn)."""
+import importlib.util
 import json
 import os
 import shutil
@@ -82,7 +83,8 @@ with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as nd:
     sau = json.load(open(p))
     al = sau["permissions"]["allow"]
     ca("--ghi thoát 0, in SHA nguồn", r.returncode == 0 and "Nguồn: file://" in r.stdout and "main @ " in r.stdout)
-    ca("--ghi giữ khoá khác (env)", sau.get("env") == {"X": "1"})
+    ca("--ghi giữ biến env khác của máy, thêm env của mẫu (HD-0114)",
+       sau.get("env") == dict({"X": "1"}, **(mau_day.get("env") or {})))
     ca("--ghi gỡ sai khuôn + QUA-RONG + allow rộng đã thay", not any(x in al for x in
        ("GH_TOKEN=$(gh auth token) gh pr view", "Bash(*)", "Bash(gh pr merge:*)")))
     ca("--ghi không để trùng", len(al) == len(set(al)) and al.count("Bash(ls)") == 1)
@@ -262,6 +264,17 @@ with tempfile.TemporaryDirectory() as d:
     ca("phase-context bỏ qua dòng `!` lạ do --kiem in (không đưa lệnh tuỳ ý vào lời nhắc)", pc.may_lech_mau() == [])
     open(gia, "w").write("import sys\nprint('LỆCH MẪU: 3 thay đổi')\nprint('  ! %s')\nsys.exit(1)\n" % ap.LENH_CAI)
     ca("phase-context nhận đúng lệnh hằng", len(pc.may_lech_mau()) == 1)
+
+# HD-0114: khối env của mẫu chỉ nhận khoá hẹn giờ Bash, giá trị chuỗi số nguyên dương
+_s = importlib.util.spec_from_file_location("apm", TOOL)
+_m = importlib.util.module_from_spec(_s)
+_s.loader.exec_module(_m)
+ca("env mẫu hợp lệ ⇒ không lỗi", _m.loi_env_mau({"BASH_DEFAULT_TIMEOUT_MS": "300000"}) == [] and _m.loi_env_mau(None) == [])
+ca("env mẫu khoá ngoài danh sách trắng ⇒ lỗi", len(_m.loi_env_mau({"ANTHROPIC_BASE_URL": "https://x"})) == 1)
+ca("env mẫu giá trị không phải số nguyên dương ⇒ lỗi", all(len(_m.loi_env_mau({"BASH_MAX_TIMEOUT_MS": v})) == 1
+                                                         for v in ("0", "-1", "1e9", 600000, "٣٠٠", "3600001")))
+ca("env mẫu không phải object ⇒ lỗi", _m.loi_env_mau(["x"]) == ["env phải là object"])
+ca("mẫu thật qua kiểm env", _m.loi_env_mau(mau_day.get("env")) == [])
 
 print(("ĐẠT" if fail == 0 else "TRƯỢT") + ": %d ca trượt" % fail)
 sys.exit(1 if fail else 0)

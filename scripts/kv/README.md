@@ -104,3 +104,81 @@ tsu-kv so-sanh cloudflare-tsumind-chi-doc ~/.config/tsumind/cloudflare-tsumind-c
   mới, `tsu-kv dat-khoa` lại. Xoay luôn các token nền tảng trong project mà token đó đọc được.
 - `tsu-kv kiem` báo lỗi xác thực: token hết hạn/bị thu hồi - tạo mới (mục 1.2 bước 5).
 - Nâng `bws`: PR sửa `bws.sha256` (đối chiếu checksum bản phát hành + digest GitHub API + tự tính), chạy test, cài lại.
+
+## 4. Token gốc: tạo token con không lộ giá trị (ADR-0031)
+
+Token gốc nằm trong bó `<nen-tang>-<tai-khoan>-tao-token`, project `tsumind-ghi`. Agent dùng nó qua `tsu-kv chay`, giá trị token con đi thẳng
+qua stdin vào nơi dùng. Mẫu Cloudflare đã chạy thật ở tsutramon (HD-0114): tạo token CI chỉ `Pages Write` rồi đặt vào Environment secret.
+
+```bash
+tsu-kv --tai-khoan may-agent-ghi chay cloudflare-tsumind-tao-token -- \
+  python3 -I tao_token_con.py tsutramon-ci-pages "Pages Write" 90 tsumind-org/tsutramon production CLOUDFLARE_API_TOKEN
+```
+
+```python
+# tao_token_con.py <ten> <nhom-quyen> <so-ngay> <repo> <environment> <ten-secret> - chỉ in tên/id/quyền/hạn
+# Đặt tệp ở scratchpad của phiên (ngoài repo). Xoay: dùng TÊN MỚI có hậu tố ngày (vd. tsutramon-ci-pages-20270301), kiểm chứng,
+# rồi thu hồi token cũ theo id (DELETE /tokens/<id-cũ>) - script dừng khi trùng tên để không tạo trùng.
+import datetime, json, os, subprocess, sys, urllib.error, urllib.request
+ten, nhom, ngay, repo, env_gh, ten_secret = sys.argv[1:7]
+TOK, ACC = os.environ.pop("CLOUDFLARE_API_TOKEN"), os.environ.pop("CLOUDFLARE_ACCOUNT_ID")
+GOC = f"https://api.cloudflare.com/client/v4/accounts/{ACC}"
+
+def call(m, path, body=None):
+    rq = urllib.request.Request(GOC + path, method=m, data=json.dumps(body).encode() if body else None,
+                                headers={"Authorization": f"Bearer {TOK}", "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(rq, timeout=30) as r:
+            d = json.load(r)
+    except urllib.error.HTTPError as e:                          # không in body/header
+        sys.exit(f"HTTP {e.code} ở {m} {path.split('?')[0]}"
+                 + (" - token gốc hết hạn/thiếu quyền/sai IP ⇒ ADR-0031 mục 2.4 (báo chủ dự án)" if e.code in (401, 403) else ""))
+    if not d.get("success"):
+        sys.exit(f"Cloudflare từ chối {m} {path.split('?')[0]}: {[e.get('message') for e in d.get('errors', [])]}")
+    return d
+
+def tat_ca(path):                                                # đọc đủ mọi trang
+    kq, trang = [], 1
+    while True:
+        d = call("GET", f"{path}?per_page=50&page={trang}")
+        kq += d["result"]
+        if trang >= ((d.get("result_info") or {}).get("total_pages") or 1):
+            return kq
+        trang += 1
+
+call("GET", "/tokens/verify")                                    # token gốc còn hiệu lực
+if any(t["name"] == ten for t in tat_ca("/tokens")):
+    sys.exit(f"Đã có token tên {ten} - xoay bằng tên mới (xem đầu tệp), không tạo trùng")
+pg = [g for g in tat_ca("/tokens/permission_groups") if g["name"] == nhom]
+if len(pg) != 1:
+    sys.exit(f"Không thấy đúng một nhóm quyền {nhom!r}")
+het = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=int(ngay))).strftime("%Y-%m-%dT%H:%M:%SZ")
+res = call("POST", "/tokens", {"name": ten, "expires_on": het, "policies": [{"effect": "allow",
+      "permission_groups": [{"id": pg[0]["id"]}], "resources": {f"com.cloudflare.api.account.{ACC}": "*"}}]})["result"]
+gia_tri = res.pop("value")
+env_con = {k: os.environ[k] for k in ("PATH", "HOME", "GH_TOKEN", "GH_CONFIG_DIR", "XDG_CONFIG_HOME", "DBUS_SESSION_BUS_ADDRESS")
+           if k in os.environ}                                   # tiến trình con chỉ nhận biến cần (keyring cần DBUS)
+r = subprocess.run(["gh", "secret", "set", ten_secret, "--env", env_gh, "-R", repo],
+                   input=gia_tri, text=True, env=env_con, capture_output=True)
+del gia_tri
+if r.returncode != 0:                                            # không để token mồ côi
+    ly_do = r.stderr.strip().splitlines()[-1:]                  # stderr của gh không chứa giá trị secret
+    print(f"gh secret set lỗi (mã {r.returncode}): {ly_do} - thu hồi token vừa tạo {res['id']} (lỗi ở bước này ⇒ thu hồi tay)")
+    call("DELETE", f"/tokens/{res['id']}")
+    sys.exit(f"Đã thu hồi {res['id']}")
+print(f"Đã tạo {ten} id={res['id']} quyền={nhom} hạn={het} ⇒ secret {ten_secret} ({repo}, {env_gh})")
+```
+
+Sau đó:
+- Ghi sổ hạn: `so-han.py them`.
+- Ghi một dòng STATE ở repo dùng token (tên, id, quyền, hạn, nơi dùng).
+- Kiểm chứng: chạy workflow hoặc `--kiem`.
+- Nếu là xoay: chạy với tên mới có hậu tố ngày, kiểm chứng, rồi thu hồi token cũ bằng `DELETE /tokens/<id-cũ>` và sửa sổ hạn.
+
+Nền tảng khác làm theo cùng khuôn:
+- `verify`.
+- Kiểm trùng tên.
+- Tạo với phạm vi và hạn.
+- Đưa giá trị qua stdin.
+- Chỉ in siêu dữ liệu.
+
