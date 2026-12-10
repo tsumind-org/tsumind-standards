@@ -8,6 +8,29 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.78.0 - 10/12/2026
+
+MINOR (phiếu HD-0137 từ tsutramon - chủ dự án yêu cầu trực tiếp 10/12/2026, ca logo `tramon.tsumind.com` mất tai cú).
+
+- `BRAND_ASSETS.md` v4.10.0 mục 15.2 MỚI: bộ biểu tượng/logo/favicon `MUST` hiện trọn vẹn, sắc nét trên mọi hệ điều hành và thiết bị -
+  không cắt vào hình ở bất kỳ cỡ nào (cỡ nhỏ dùng nguyên hình, giữ lề trong suốt); không `border-radius`/`clip-path`/`mask`/
+  `object-fit: cover` lên logo trong suốt; icon maskable (40%) và Android adaptive (66/108dp) thu vừa vùng an toàn bằng số đo; đủ lớp mật
+  độ điểm ảnh (khay 16-64); nghiệm thu bằng ảnh chụp thật 390/1280 px Sáng/Tối, favicon, icon hệ điều hành. Mục 6, 8, 12.1, 14, 15 điểm 2
+  sửa theo (ô cắt `mark_box` phải chứa trọn đường bao; chế độ `tile` chỉ cho icon hệ điều hành).
+- `AGENT_PROTOCOL.md` v2.37.0 mục 4.2 điểm 2a: Phase/PR đụng logo/favicon/icon phải có ảnh chụp thật trong tiêu chí xong.
+- Cổng `scripts/check-logo-nen.py`: luật **chạm mép** (raster logo giao diện có điểm đục trong lề 0,5% cạnh, >= 2 px); **vùng an toàn**
+  cho icon raster `*maskable*` và `ic_launcher_foreground`/`monochrome` (áp cả khi thuộc ngoại lệ mặc định, chỉ `--bo-qua` bỏ được);
+  `--css` dò bo/cắt logo trong `.css`/`.scss`/`.less` và khối `<style>` của `.html`/`.astro`/`.vue`/`.svelte`. Đối số đường dẫn nay
+  không bắt buộc khi có `--css`.
+- **Lưu ý nâng cấp** (repo con đã gọi cổng trong CI):
+  - logo raster xuất kiểu cắt sát hộp bao (trim, lề < 0,5%) - rất phổ biến - nay trượt luật chạm mép: thêm lề trong suốt khi sinh;
+  - `mipmap-*` trước đây bỏ qua cả thư mục; nay `ic_launcher_foreground*`/`monochrome*` bị kiểm vùng an toàn - bản `.webp` (Android Studio
+    mặc định) mà CI chưa cài Pillow sẽ ra **mã 2**: cài Pillow ghim bản hoặc `--bo-qua` kèm lý do;
+  - `--css` chỉ chạy khi repo thêm vào CI - thêm ở PR riêng để xử lý từng phát hiện.
+- Rà độc lập opus: ĐẠT; đã sửa 2 mục Trung bình (từ khoá CSS khớp theo từ - không báo nhầm `.markdown-body`/`.logout`/`.bookmark`; quét CSS
+  tuyến tính thay regex lười để tệp xấu không treo CI) và các mục Thấp (longhand `border-*-radius`, `clip`, `overflow-x/y`, thông điệp).
+  Test 62 ca.
+
 ## 13.77.0 - 10/12/2026
 
 MINOR (phiếu HD-0136 từ tsutmylink - chủ dự án chốt 10/12/2026 qua hai tệp mẫu).

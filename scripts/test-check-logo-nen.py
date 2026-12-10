@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Kiểm thử check-logo-nen.py (BRAND_ASSETS.md mục 15.1, HD-0092). Chỉ thư viện chuẩn: tự sinh PNG/SVG trong thư mục tạm."""
+"""Kiểm thử check-logo-nen.py (BRAND_ASSETS.md mục 15.1-15.2, HD-0092, HD-0137). Chỉ thư viện chuẩn: tự sinh PNG/SVG trong thư mục tạm."""
 from __future__ import annotations
 
+import contextlib
 import io
 import struct
 import subprocess
@@ -103,7 +104,8 @@ with tempfile.TemporaryDirectory() as tam:
 
     p = ghi("a/goc-khac-mau.png", png(512, 512, lambda x, y: (x // 2, y // 2, 128, 255)))
     ma, o = chay(p)
-    ca("PNG ảnh tràn khung chuyển sắc mạnh (góc khác màu) không bị coi là nền", ma == 0, o)
+    ca("PNG ảnh tràn khung chuyển sắc mạnh (góc khác màu) không bị coi là nền, nhưng chạm mép",
+       ma == 1 and "còn nền" not in o and "chạm mép" in o, o)
 
     def o_bo_goc(x, y, n=512, r=110):
         cx = min(max(x, r), n - 1 - r)
@@ -249,6 +251,98 @@ with tempfile.TemporaryDirectory() as tam:
 
     ma, o = chay(str(d / "khong-co"))
     ca("Đường dẫn không có ⇒ mã 2", ma == 2, o)
+
+    # HD-0137 mục 15.2: chạm mép (ô cắt phóng vào hình)
+    cat_tai = lambda x, y: (40, 120, 220, 255) if y < 300 and 100 < x < 412 else (0, 0, 0, 0)  # noqa: E731
+    p = ghi("m/mark-cat.png", png(512, 512, cat_tai))
+    ma, o = chay(p)
+    ca("PNG logo chạm mép trên (ô cắt mất tai) trượt", ma == 1 and "chạm mép" in o, o)
+    sat = lambda x, y: (40, 120, 220, 255) if 180 ** 2 < (x - 255.5) ** 2 + (y - 255.5) ** 2 < 249 ** 2 else (0, 0, 0, 0)  # noqa: E731
+    p = ghi("m/mark-le-6px.png", png(512, 512, sat))
+    ma, o = chay(p)
+    ca("PNG logo chừa lề 6 px (> 0,5%) đạt", ma == 0, o)
+    vien_mo = lambda x, y: (40, 120, 220, 60) if x == 0 else (0, 0, 0, 0)  # noqa: E731
+    p = ghi("m/vien-mo.png", png(512, 512, vien_mo))
+    ma, o = chay(p)
+    ca("PNG chỉ có điểm mờ (alpha 60) ở mép đạt", ma == 0, o)
+    ma, o = chay(ghi("m/co-nen-va-mep.png", png(512, 512, nen)))
+    ca("Logo còn nền chỉ báo nền, không báo thêm chạm mép", ma == 1 and "còn nền" in o and "chạm mép" not in o, o)
+
+    # Vùng an toàn maskable / Android adaptive
+    def maskable(r_noi):
+        def f(x, y, n=192):
+            d2 = (x - 95.5) ** 2 + (y - 95.5) ** 2
+            return (255, 255, 255, 255) if d2 < (r_noi * n) ** 2 else (17, 40, 68, 255)
+        return f
+
+    p = ghi("v/icon-maskable-192.png", png(192, 192, maskable(0.36)))
+    ma, o = chay(p)
+    ca("maskable nội dung trong 40% đạt (không bị coi là ngoại lệ bỏ qua)", ma == 0 and "1 icon có mặt nạ" in o, o)
+    p = ghi("v/icon-maskable-to.png", png(192, 192, maskable(0.47)))
+    ma, o = chay(p)
+    ca("maskable nội dung ra 47% trượt", ma == 1 and "vùng an toàn 40.0%" in o, o)
+    p = ghi("v/x-maskable-trong.png", png(192, 192, tron))
+    ma, o = chay(p)
+    ca("maskable góc trong suốt trượt", ma == 1 and "phủ kín nền" in o, o)
+    chuyen = lambda x, y: (x, 40, 200 - x // 2, 255)  # noqa: E731
+    p = ghi("v/nen-chuyen-sac-maskable.png", png(192, 192, chuyen))
+    ma, o = chay(p)
+    ca("maskable nền chuyển sắc mịn, không nội dung ngoài vùng đạt", ma == 0, o)
+
+    def fg(r_noi, n=432):
+        c = (n - 1) / 2
+        return lambda x, y: (255, 255, 255, 255) if (x - c) ** 2 + (y - c) ** 2 < (r_noi * n) ** 2 else (0, 0, 0, 0)
+
+    p = ghi("v/mipmap-xxxhdpi/ic_launcher_foreground.png", png(432, 432, fg(0.28)))
+    ma, o = chay(p)
+    ca("Android foreground trong 33/108 đạt", ma == 0, o)
+    p = ghi("v/mipmap-xxxhdpi/ic_launcher_monochrome.png", png(432, 432, fg(0.40)))
+    ma, o = chay(p)
+    ca("Android monochrome ra 40% trượt", ma == 1 and "Android adaptive" in o, o)
+    ma, o = chay("--bo-qua", "*monochrome*", p)
+    ca("--bo-qua bỏ được cả kiểm vùng an toàn", ma == 0 and "bỏ qua 1 tệp" in o, o)
+
+    # CSS bo/cắt logo
+    p = ghi("c/site.css", "/* .thuong-hieu img { clip-path: circle() } */\n"
+            ".thuong-hieu img { border-radius: 22%; width: 40px }\n.nut { border-radius: 8px }\n")
+    ma, o = chay("--css", p)
+    ca("CSS .thuong-hieu img bo góc trượt (ca TsuTramon), chú thích không tính", ma == 1 and o.count("LỖI") == 1
+       and "border-radius" in o and "1 tệp CSS" in o, o)
+    p = ghi("c/ok.css", ".brand-card { border-radius: 12px }\n.logo { border-radius: 4px }\n"
+            ".site-logo img { border-radius: 0 }\n@media (min-width: 40em) { .header .logo { width: 48px } }\n")
+    ma, o = chay("--css", p)
+    ca("CSS bo góc thẻ chứa / lớp logo không overflow / radius 0 đạt", ma == 0, o)
+    p = ghi("c/xau.scss", "@media (prefers-color-scheme: dark) {\n  .brand-mark { border-radius: 50%; overflow: hidden }\n}\n"
+            ".logo-wrap > picture { object-fit: cover }\n#app-logo { -webkit-mask-image: url(m.svg) }\n")
+    ma, o = chay("--css", p)
+    ca("CSS lớp mark overflow hidden, object-fit cover, mask trượt (3 lỗi)", ma == 1 and o.count("LỖI") == 3, o)
+    p = ghi("c/Header.astro", "<img class='logo' src='/l.svg'>\n<style>\n  .header .logo-mark svg { border-radius: var(--r) }\n</style>\n")
+    ma, o = chay("--css", str(d / "c" / "Header.astro"))
+    ca("Khối <style> trong .astro được quét, var() coi như khác 0", ma == 1 and "border-radius" in o, o)
+    p = ghi("c/am-tinh.css", ".markdown-body img { border-radius: 6px }\n.logout img { border-radius: 50% }\n"
+            ".bookmark { border-radius: 4px; overflow: hidden }\n.watermark img { clip-path: inset(0) }\n")
+    ma, o = chay("--css", p)
+    ca("CSS markdown-body/logout/bookmark/watermark không bị coi là logo (rà opus #383)", ma == 0, o)
+    p = ghi("c/longhand.css", ".site-logo img { border-top-left-radius: 8px }\n.brand_mark { border-radius: 9px; overflow-x: hidden }\n"
+            ".logo { clip: rect(0 10px 10px 0) }\n")
+    ma, o = chay("--css", p)
+    ca("CSS longhand radius, overflow-x, clip trượt (3 lỗi)", ma == 1 and o.count("LỖI") == 3, o)
+    import time  # noqa: E402
+    for ten, noi_dung in (("redos-chon.css", "a" + "A" * 400000 + ";x{}"), ("redos-cmt.css", "/*" * 20000),
+                          ("redos-style.html", "<style>" * 20000)):
+        p = ghi("r/" + ten, noi_dung)
+        t0 = time.monotonic()
+        ma, o = chay("--css", p)
+        ca(f"CSS xấu {ten} quét tuyến tính (< 5 giây)", ma == 0 and time.monotonic() - t0 < 5, o)
+    ma, o = chay(str(d / "t"))
+    ca("mipmap ic_launcher.png (không phải foreground) vẫn bỏ qua", ma == 0 and "bỏ qua 5 tệp" in o, o)
+
+    try:
+        with redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            cln.main([])
+        ca("Không đường dẫn, không --css ⇒ lỗi dùng", False)
+    except SystemExit as e:
+        ca("Không đường dẫn, không --css ⇒ lỗi dùng", e.code == 2)
 
     # Chạy như lệnh (python3 -I)
     r = subprocess.run([sys.executable, "-I", str(Path(__file__).resolve().parent / "check-logo-nen.py"), str(d / "t")],
