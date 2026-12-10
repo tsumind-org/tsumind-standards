@@ -3,6 +3,16 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **10/12/2026 - `13.74.0` HD-0114 (tsutramon, chủ dự án xác nhận 10/12)**: ADR-0031 token gốc trong kho ⇒ mọi agent tự tạo/sửa/xoay/thu hồi
+> token con + tài nguyên trên mọi nền tảng; token gốc hết hạn/thiếu quyền ⇒ báo chủ dự án + `XD`. SECURITY_BASELINE v3.27.0, API_ACCESS v1.1.0,
+> AGENT_PROTOCOL v2.35.0 mục 6.7, `scripts/kv/README.md` mục 4, `~/.claude/CLAUDE.md` mục 🔑. Mẫu quyền: dòng `autoMode.allow` ADR-0031 + `env`
+> `BASH_DEFAULT_TIMEOUT_MS=300000` (công cụ áp mẫu quyền gộp `env` chỉ với khoá hẹn giờ Bash). Sổ hạn có `kho:cloudflare-tsumind-tao-token`
+> (hết 09/01/2027, nhắc 26/12). 👤 [OWNER]: chạy dòng áp mẫu quyền (in ở đầu phiên / `--kiem`) rồi mở phiên mới để có hẹn giờ 5 phút; token gốc
+> GitHub/Vercel/Render tạo khi cần (`API_ACCESS.md` mục 8). **Việc kế (rà opus T2)**: `quyen-guard.py` chặn `gh repo delete/rename/transfer`
+> và `gh api -X DELETE repos/...` khi chạy dưới `tsu-kv chay github-*-tao-token` - làm trước khi chủ dự án tạo token gốc GitHub.
+> **Phiếu mới nhận, CHƯA xử lý**: **KN-0053** (lotus-share: workflow chụp số liệu BQ1 bot commit + PR bị `duyet-pr.py` chặn NGOÀI-MÁY ⇒ chỉ kiểm +
+> issue, đề xuất mẫu chung), **XD-0047** (tsutmylink: ngoại lệ PRODUCT_POLICY 3.9 cho liên kết là dữ liệu người dùng - chủ dự án đã chốt "không modal" ở ADR-0014 tsutmylink 10/12, bộ quy ước đối chiếu 3.9 theo quyết định đó). Xếp sau HD-0092.
+
 > **10/12/2026 - `13.73.0` HD-0090 + HD-0091 ĐÃ PHÁT HÀNH (#371 gộp + thẻ + Release, làn C, rà opus 2 vòng ĐẠT - 5 TB + 10 Thấp về danh sách trắng URL đã vá)**: ADR-0030 gỡ hẳn TsuMIND Pro (không bán gì, không huy
 > hiệu; nút Ủng hộ mở modal "Ủng hộ tính năng mới" ⇒ `tsumind.com/ung-ho?app=<slug>`, bản Play/App Store KHÔNG có nút); `PRODUCT_POLICY.md` v7.0.0
 > mục 3.9 MỚI modal xác nhận trước khi ra ngoài app + danh sách trắng URL; mẫu `docs/templates/UNG_HO_VA_MO_NGOAI_APP.md`; xoá chủ đề Pro, huy hiệu,

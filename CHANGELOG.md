@@ -8,6 +8,21 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.74.0 - 10/12/2026
+
+MINOR (phiếu HD-0114 từ tsutramon - chủ dự án ủy quyền và xác nhận 10/12/2026).
+
+- [ADR-0031](docs/adr/0031-token-goc-agent-tu-quan-ly-token-va-tai-nguyen.md): **token gốc trong kho** - chủ dự án tạo một token gốc cho
+  mỗi nền tảng (chỉ trong kho `tsu-kv`, bó `<nen-tang>-<tai-khoan>-tao-token`, hạn <= 30 ngày, lọc IP, phạm vi chỉ quản lý token/tài
+  nguyên); mọi agent tự tạo/sửa/xoay/thu hồi token con và tài nguyên trên mọi nền tảng của hệ. Rào chắn: giá trị chỉ qua stdin, token con
+  hẹp nhất có hạn, không leo thang (không token con quản lý token hay hạ tầng nhạy), `verify` trước, sổ hạn + STATE, kiểm kê định kỳ. Token
+  gốc hết hạn/thiếu quyền ⇒ báo chủ dự án + phiếu `XD`. Sửa ADR-0003 mục 4.5, ADR-0019 (nhóm C thu hẹp).
+- `SECURITY_BASELINE.md` v3.27.0 (12.3 điểm 3, 12.6 điểm 3); `API_ACCESS.md` v1.1.0 (mục 0, bảng mục 2, mục 8 token gốc theo nền tảng);
+  `AGENT_PROTOCOL.md` v2.35.0 mục 6.7; `scripts/kv/README.md` mục 4 mẫu tạo token con Cloudflare không lộ giá trị.
+- Mẫu quyền `templates/claude-permissions.json`: dòng `autoMode.allow` cho ADR-0031; khối `env` mới `BASH_DEFAULT_TIMEOUT_MS=300000` (lệnh
+  Bash chờ 5 phút thay 2 phút rồi mới chuyển nền - chủ dự án hỏi 10/12/2026). Công cụ áp mẫu quyền gộp `env` CHỈ với khoá hẹn giờ Bash, giá
+  trị chuỗi số nguyên dương; khoá khác trong mẫu ⇒ TỪ CHỐI. Test thêm 5 ca. Chủ dự án chạy dòng `!` mà `--kiem` in ra để áp lên máy.
+
 ## 13.73.0 - 10/12/2026
 
 MINOR (phiếu HD-0090 + HD-0091 từ repo website chính - chủ dự án quyết 10/12/2026 "chưa có người dùng thực tế nên gỡ hẳn Pro"; yêu cầu
