@@ -81,11 +81,15 @@ co_token_trong_config() { # $1 mirror: thoát 0 nếu config chứa thông tin x
   grep -qiE '://[^/@[:space:]]+@|x-access-token|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_' "$1/config" 2>/dev/null
 }
 
-dung_lfs() { # $1 mirror: thoát 0 nếu đỉnh nhánh/thẻ nào có .gitattributes khai filter=lfs (không quét cả lịch sử)
-  local dinh; dinh="$(git -C "$1" for-each-ref --format='%(objectname)' refs/heads refs/tags | sort -u)"
-  [[ -n "$dinh" ]] || return 1
-  # shellcheck disable=SC2086
-  git -C "$1" grep -q 'filter=lfs' $dinh -- '.gitattributes' '*/.gitattributes' 2>/dev/null
+dung_lfs() { # $1 mirror: thoát 0 nếu đỉnh nhánh/thẻ nào có .gitattributes khai filter=lfs
+  # Đánh đổi: chỉ xét đỉnh nhánh/thẻ (không quét cả lịch sử mỗi 6 giờ) - repo chỉ dùng LFS ở commit cũ đã bỏ khỏi mọi đỉnh thì không
+  # tải đối tượng LFS cũ. Lỗi git grep (khác 0/1) ⇒ coi như có LFS để vẫn thử tải (an toàn hơn bỏ sót).
+  local o rc
+  while IFS= read -r o; do
+    rc=0; git -C "$1" grep -q 'filter=lfs' "$o" -- '.gitattributes' '*/.gitattributes' 2>/dev/null || rc=$?
+    (( rc == 1 )) || return 0
+  done < <(git -C "$1" for-each-ref --format='%(objectname)' refs/heads refs/tags | sort -u)
+  return 1
 }
 
 mirror_mot() { # $1 owner $2 repo -> 0 đạt
@@ -133,7 +137,8 @@ lan_mirror() {
     if (( n == 0 )); then log "LỖI $owner: danh sách repo rỗng (token thiếu quyền?)"; n_loi=$((n_loi + 1)); fi
     if [[ "$kieu" == org ]]; then
       local mong; mong="$(so_repo_org "$owner")"
-      if [[ -n "$mong" && "$mong" != "$n" ]]; then log "LỖI $owner: liệt kê $n repo nhưng org khai $mong"; n_loi=$((n_loi + 1)); fi
+      if [[ -z "$mong" ]]; then log "LƯU Ý $owner: không đối chiếu được số repo private (token không đọc được total_private_repos)"
+      elif [[ "$mong" != "$n" ]]; then log "LỖI $owner: liệt kê $n repo nhưng org khai $mong"; n_loi=$((n_loi + 1)); fi
     fi
     # Mirror không còn trên GitHub giữ nguyên (không prune) và được báo; KHÔNG bù vào số mirror của repo đang có.
     while IFS= read -r m; do
