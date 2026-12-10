@@ -3,9 +3,9 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
-> **10/12/2026 - XK3 (chủ dự án ủy quyền agent tự xoay)**: C2 Resend + Neon và C3 wedding-sumy XONG (khoá lộ đã thu hồi, `XK-0004` ĐÓNG); C1 VirusTotal
-> đã thay ở 9 repo. 👤 [OWNER]: xoá secret org `VT_API_KEY` + tài khoản VirusTotal cũ; huỷ 2 tệp wedding cũ; chốt phương án nhóm D (D2 sound-db trước
-> 26/12, D3 doc-cccd) ở phiếu XK3 mục 3.3.
+> **10/12/2026 - XK3 (chủ dự án ủy quyền agent tự xoay)**: nhóm C XONG hết (Resend, Neon, VirusTotal, wedding-sumy `XK-0004` ĐÓNG). Nhóm D còn: D1 khoá bản
+> kê theo HD-0029; D2 khoá Android sound-db MỚI đã vào CI, chờ phát hành trước 26/12 (`XK-0007` ở sound-db); D3 `doc-cccd.jks` thuộc Kiosk (`XD-0050` ở
+> ubnd). Không còn việc 👤 ngay. Phiếu mới nhận: **HD-0137** (logo/favicon trọn vẹn, sắc nét - chủ dự án yêu cầu), xếp sau HD-0136.
 
 > **10/12/2026 - `13.76.1` LO-0033 (lotus-share) ĐÃ PHÁT HÀNH (#376, thẻ + Release, rà opus 2 vòng ĐẠT; đã nhắn lotus-share)**: `sync-scripts.list` thêm `check-install-update.sh` + `kiem-lan-a.py`; test chéo mới
 > `test-sync-scripts-list.sh` (CI); 5e TRƯỢT khi ghim >= 13.76.1 mà thiếu cổng. **HÀNG ĐỢI kế**: (1) **HD-0136** (tsutmylink: đổi lớp màu `tmylink` sang xanh
