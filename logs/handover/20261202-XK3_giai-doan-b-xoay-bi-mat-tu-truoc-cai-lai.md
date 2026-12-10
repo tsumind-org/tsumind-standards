@@ -61,7 +61,7 @@ Kiểm kê lại 04/12 (chỉ ngày tệp + tên khoá qua `noleak-inspect.py`, 
 > lịch sử Win+V) hoặc `tsu-kv`. Lệnh bị auto mode chặn (thu hồi token, `gh auth switch`) ⇒ viết script vào scratchpad, chủ dự án chạy `! bash <script>`.
 > Đã xong 05/12: `WINGET_TOKEN` (tài khoản riêng `nttslinux`), OAuth `gh` 4 tài khoản. Bài học: AKB `LES-20261205-1233-301e`.
 
-- [ ] **C1. VirusTotal `VT_API_KEY`** - chờ bộ phận hỗ trợ VirusTotal đặt lại khoá (yêu cầu gửi 05/12/2026 qua `virustotal.com/gui/contact-us/support`,
+- [x] **C1. VirusTotal `VT_API_KEY`** (XONG 10/12/2026: chủ dự án báo đã xoá tài khoản cũ + secret org; API xác nhận secret org không còn) - chờ bộ phận hỗ trợ VirusTotal đặt lại khoá (yêu cầu gửi 05/12/2026 qua `virustotal.com/gui/contact-us/support`,
       trả lời về email của tài khoản GitHub đăng nhập VirusTotal; tài khoản miễn phí KHÔNG có nút đặt lại).
   - Hỏi: "VirusTotal đã trả lời/đặt lại khoá chưa?" Chưa sau 7 ngày (12/12/2026) ⇒ đề nghị chủ dự án nhắc lại qua nút chat của VirusTotal,
     hoặc tạo tài khoản VirusTotal mới bằng email khác rồi xoá tài khoản cũ.
@@ -118,5 +118,8 @@ Kiểm kê lại 04/12 (chỉ ngày tệp + tên khoá qua `noleak-inspect.py`, 
     - D2 `android/upload.jks` (sound-db): chưa lên Google Play (hoãn tới 26/12), APK bản mới nhất 3-5 lượt tải mỗi tệp ⇒ đề xuất tạo khoá MỚI trước lần
       nộp Play đầu tiên; người đã cài APK phải gỡ và cài lại một lần. Đi ngược dòng "KHÔNG BAO GIỜ xoay" ở `docs/DEPLOYMENT.md` 4.1 ⇒ cần chủ dự án chốt.
     - D3 `doc-cccd.jks`: thuộc app cccd-reader của dự án `ubnd` ⇒ chủ dự án cho biết app còn dùng không rồi phiên `ubnd` lập kế hoạch.
+    - **Chủ dự án chốt 10/12/2026**: D2 ủy quyền agent tạo khoá mới ⇒ đã tạo, ký thử, sao lưu `age`, đặt 4 secret Environment `release`; còn phát hành bản ký
+      khoá mới: `XK-0007` ở sound-db (trước 26/12). D3 app đọc CCCD thuộc dự án Kiosk riêng, không thuộc UBND ⇒ `XD-0050` ở ubnd (xác minh Kiosk đã
+      tách, rà kiến trúc UBND); app Kiosk mới dùng khoá mới. Hai tệp wedding cũ đã huỷ.
     - D4 `signpath-applicant.json`: hồ sơ người nộp đơn, không phải khoá ⇒ không cần xoay. `keys/id.env`: tệp không còn trên máy.
-- [ ] **Đóng XK3** khi C1-C4 xong + 4 phiếu con ĐÓNG + nhóm D có kế hoạch chủ dự án chốt: đổi "Trạng thái" đầu phiếu thành `ĐÓNG`, ghi STATE.
+- [ ] **Đóng XK3** khi HD-0029 (D1), `XK-0007` (D2), `XD-0050` mục 3.3 (D3) xong - C1-C4 xong + 4 phiếu con ĐÓNG + nhóm D có kế hoạch chủ dự án chốt: đổi "Trạng thái" đầu phiếu thành `ĐÓNG`, ghi STATE.
