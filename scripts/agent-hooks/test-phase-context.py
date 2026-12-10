@@ -71,7 +71,8 @@ with tempfile.TemporaryDirectory() as R:
     subprocess.run(["git", "init", "-q", R], check=True)
     tsv = os.path.join(R, "tk.tsv")
     with open(tsv, "w", encoding="utf-8") as f:
-        f.write("# ghi chu\nlogin\tnhan_gh\tvai_tro\tpham_vi\tghi_chu\nagent-gia\tagent-gia\tagent\tx\t-\ncam-gia\tcam-gia\tcam\t-\t-\n")
+        f.write("# ghi chu\nlogin\tnhan_gh\tvai_tro\tpham_vi\tghi_chu\nagent-gia\tagent-gia\tagent\tx\t-\ncam-gia\tcam-gia\tcam\t-\t-\n"
+                "duyet-gia\tduyet-gia\tnguoi-duyet\tx\t-\nngoai-gia\tngoai-gia\tngoai-pham-vi\tUBND\t-\n")
     cfg = lambda v: subprocess.run(["git", "-C", R, "config", "user.email", v], check=True)  # noqa: E731
     cfg("1+cam-gia@users.noreply.github.com")
     check("khong co remote GitHub => im lang", m.danh_tinh_git(R, tsv) == [])
@@ -87,6 +88,11 @@ with tempfile.TemporaryDirectory() as R:
     check("noreply co ID cua `agent` (khong phan biet hoa thuong) => im lang", m.danh_tinh_git(R, tsv) == [])
     cfg("agent-gia@users.noreply.github.com")
     check("noreply kieu cu khong ID cua `agent` => im lang", m.danh_tinh_git(R, tsv) == [])
+    cfg("2+duyet-gia@users.noreply.github.com")
+    check("ADR-0032: noreply cua `nguoi-duyet` (tac gia commit) => im lang", m.danh_tinh_git(R, tsv) == [])
+    cfg("3+ngoai-gia@users.noreply.github.com")
+    r = m.danh_tinh_git(R, tsv)
+    check("noreply cua `ngoai-pham-vi` => nhac", len(r) == 1 and "vai tro `ngoai-pham-vi`" in r[0])
     cfg("agent-gia@vi-du.test")
     r = m.danh_tinh_git(R, tsv)
     check("email thuong (khong noreply) => nhac", len(r) == 1 and "khong phai dia chi noreply" in r[0] and "vi-du.test" not in r[0])
