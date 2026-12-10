@@ -3,11 +3,13 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
-> **10/12/2026 - `13.79.0` HD-0151 + đóng XD-0046 (chủ dự án xác nhận trực tiếp)**: giao diện (website chính/sản phẩm, app, README, cửa hàng)
-> không hiện nền tảng đã dừng Linux/macOS/iOS; ADR-0009 2.4 điểm 2a, `PRODUCT_POLICY.md` 5.1 điểm 4a, cổng `check-nen-tang-dung.py`. Phiếu con
-> các repo có website/app. 13.78.0 ĐÃ PHÁT HÀNH (#383, thẻ + Release, rà opus ĐẠT - 2 TB + 7 Thấp đã sửa), phiếu con HD-0152..HD-0171.
-> **Phát hiện kèm XD-0049**: commit squash trên `main` (#381-#383) có `author.login` = `tsumind-tsudev`, chưa đạt kiểm sau gộp của ADR-0032
-> (email squash do GitHub đặt theo tài khoản gộp) - xử lý khi làm XD-0049. **HÀNG ĐỢI kế**: XD-0049, rồi các mục dòng `13.76.1`.
+> **10/12/2026 - `13.79.0` HD-0151 + đóng XD-0046 ĐÃ PHÁT HÀNH (#384, thẻ + Release, rà opus ĐẠT - 2 TB + Thấp đã sửa)**: giao diện (website,
+> app, README, cửa hàng) không hiện nền tảng đã dừng; ADR-0009 2.4 điểm 2a, `PRODUCT_POLICY.md` 5.1 điểm 4a, cổng `check-nen-tang-dung.py`
+> (test 17 ca). Phiếu con HD-0173..HD-0193 (21 repo, chưa commit ở repo nhận). `13.78.0` (#383) cũng đã phát hành, phiếu con HD-0152..HD-0171.
+> **Phát hiện kèm XD-0049**: commit squash trên `main` (#381-#384) chưa đạt kiểm sau gộp của ADR-0032 (`author.login` = `tsumind-tsudev`).
+> **HÀNG ĐỢI kế (mỗi ngữ cảnh một phiếu)**: (1) **HD-0172** (agent chạy trên cloud + sao lưu GitHub 3-2-1, viết ADR; phiên gửi báo C:/E:/G:
+> cùng một SSD nên bản sao ở E:/G: không phải khác thiết bị - cần kiểm và báo chủ dự án), (2) XD-0049, (3) KN-0052, LO-0031, KN-0053, XD-0047,
+> XD-0043, LO-0028, XD-0045.
 
 > **10/12/2026 - `13.78.0` HD-0137 (tsutramon, chủ dự án yêu cầu)**: `BRAND_ASSETS.md` v4.10.0 mục 15.2 - logo/favicon/icon hiện trọn vẹn,
 > sắc nét mọi hệ điều hành/thiết bị (không cắt vào hình, không bo CSS, vùng an toàn maskable/adaptive đo bằng máy, đủ lớp DPI, ảnh chụp thật);
