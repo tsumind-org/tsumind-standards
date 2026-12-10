@@ -8,6 +8,20 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.77.0 - 10/12/2026
+
+MINOR (phiếu HD-0136 từ tsutmylink - chủ dự án chốt 10/12/2026 qua hai tệp mẫu).
+
+- [ADR-0033](docs/adr/0033-mau-duoc-trung-chuan-app-chung.md): **màu được trùng giữa các sản phẩm**, chỉ bố cục website phải khác; bỏ luật cách
+  sắc độ 20°/15° và ΔE của ADR-0016. Giữ WCAG, cách `danger` ≥ 15°, sàn độ bão hoà 0.04.
+- **Một chuẩn giao diện cho mọi app** máy tính/di động/tool (`DESIGN_SYSTEM.md` v5.1.0 mục 5.1): kính nhẹ, nút gradient dịu, một bộ bo góc,
+  phông và bóng. Mẫu dùng ngay `templates/app-ui/`.
+- `tmylink`: xanh coban + vàng nắng (nút Sáng `#0148CB`, Tối `#4785FF`), thay hồng phấn trầm.
+- Token `4.1.0`: mỗi lớp thêm `primary-from`, `primary-to`, `primary-shadow`, `highlight`; khối `app` (bo góc, bóng, kính). Không đổi giá trị cũ
+  ngoài `tmylink`. `body[data-platform="desktop"]` nay nhận bo góc, phông tiêu đề và bóng chung: app Tauri/Electron chạy lại ảnh vàng khi đồng bộ.
+- Cổng: `check-products.mjs` chặn trùng cặp `layout` + `motif`, đo chữ trên 21 điểm gradient; `check-contrast.mjs` đo chữ trên kính. Kiểm thử mới
+  `scripts/test-check-products.sh` (10 ca, chạy trong CI).
+
 ## 13.76.1 - 10/12/2026
 
 PATCH (phiếu LO-0033 từ lotus-share).

@@ -985,12 +985,12 @@ Nghiệm thu: test hook + cổng có ca đạt và ca chặn; `check-standards.s
 > `#FFD84D`); (2) mọi dự án ĐƯỢC chọn màu trùng dự án khác, chỉ bố cục website phải khác nhau; (3) mọi app desktop/mobile/tool thống nhất một
 > chuẩn: gọn, nhẹ, sạch, đẹp, hiện đại, tối giản, đủ bóng đổ + bóng kính, ưu tiên nút gradient bóng kính hài hoà.
 
-- [ ] Chủ dự án chọn kiểu nút/kính chung qua tệp mẫu (`AGENT_PROTOCOL.md` 6.5 điểm 4a)
-- [ ] ADR mới: thay luật cách sắc độ giữa sản phẩm (ADR-0016), chuẩn app chung, thứ tự chuyển đổi
-- [ ] `tmylink.json` mẫu A; vai trò vàng trang trí; `products.css`
-- [ ] `design-tokens.json`: bóng, kính, nút gradient (Sáng + Tối); `build-tokens.mjs`; cổng đo tương phản tại mọi điểm gradient
-- [ ] `check-products.mjs`: bỏ cách màu giữa sản phẩm, GIỮ WCAG + cách `danger`; chặn trùng chữ ký bố cục website; có ca kiểm thử
-- [ ] Sửa chỗ mâu thuẫn: `DESIGN_SYSTEM.md`, `ECOSYSTEM_IDENTITY.md` 4.2, `BRAND_ASSETS.md` 12.3, `PRODUCT_POLICY.md` 5.1, `AGENTS.md` 7.2
+- [x] Chủ dự án chọn kiểu nút/kính chung qua tệp mẫu (`AGENT_PROTOCOL.md` 6.5 điểm 4a): mẫu A "Kính nhẹ, nút gradient dịu"
+- [x] ADR-0033: thay luật cách sắc độ giữa sản phẩm (ADR-0016), chuẩn app chung, thứ tự chuyển đổi
+- [x] `tmylink.json` mẫu A; vai trò vàng trang trí; `products.css`
+- [x] `design-tokens.json`: bóng, kính, nút gradient (Sáng + Tối); `build-tokens.mjs`; cổng đo tương phản tại mọi điểm gradient
+- [x] `check-products.mjs`: bỏ cách màu giữa sản phẩm, GIỮ WCAG + cách `danger`; chặn trùng chữ ký bố cục website; có ca kiểm thử
+- [x] Sửa chỗ mâu thuẫn: `DESIGN_SYSTEM.md`, `ECOSYSTEM_IDENTITY.md` 4.2, `BRAND_ASSETS.md` 12.3, `PRODUCT_POLICY.md` 5.1, `AGENTS.md` 7.2
 - [ ] Phát hành; đóng HD-0136, nhắn tsutmylink; phiếu `HD` cho `tsumind-ui-flutter` và repo có giao diện
 
 Nghiệm thu: mọi cổng token/màu/tương phản + `check-standards.sh` đạt; CI xanh; bản phát hành có `tmylink` mới.

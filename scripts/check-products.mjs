@@ -3,17 +3,16 @@
  * check-products.mjs - cổng kiểm LỚP BẢN SẮC (tokens/products/*.json),
  * DESIGN_SYSTEM.md mục 1.2.
  *
- * Bắt bốn lỗi mà mắt người dễ bỏ sót khi hệ sinh thái có thêm sản phẩm:
+ * Từ ADR-0033 (chủ dự án 10/12/2026) màu ĐƯỢC trùng giữa các sản phẩm; chỉ bố cục website phải khác. Cổng bắt:
  *   1. Khai thiếu/sai trường (bố cục, bo góc, hoạ tiết, font ngoài danh sách).
- *   2. Bảng nhấn trượt WCAG trên lớp nền chung.
- *   3. Hai sản phẩm trông như một (trước 21/11/2026 Lotus Share và TsuFiles dùng
- *      chung #A970FF, chín sản phẩm khác dùng chung một màu xanh).
+ *   2. Bảng nhấn trượt WCAG trên lớp nền chung, kể cả chữ trên mọi điểm của nút gradient.
+ *   3. Hai website cùng chữ ký bố cục (layout + motif).
  *   4. Màu chính trông như nút "Xoá" (quá gần sắc độ danger).
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { contrast, hexToOklch, hueGap, deltaE } from './color-lib.mjs';
+import { contrast, gradientContrast, hexToOklch, hueGap } from './color-lib.mjs';
 import { palette } from './gen-product-palette.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -23,19 +22,11 @@ const schema = JSON.parse(readFileSync(join(DIR, 'product.schema.json'), 'utf8')
 const ENUM = (k) => schema.properties[k].enum;
 
 /** Ngưỡng - đổi ở đây thì MUST đổi cùng DESIGN_SYSTEM.md mục 1.2. */
-const MIN_HUE_GAP = 20; // độ OKLCH giữa màu chính của hai sản phẩm, ở CẢ hai chế độ
-const MIN_DELTA_E = 0.045; // ΔE OKLab tối thiểu giữa màu chính hai sản phẩm
-const NEAR_DELTA_E = 0.08; // dưới ngưỡng này: hai sản phẩm MUST khác cả layout lẫn shape
 const DANGER_GAP = 15; // độ OKLCH tối thiểu giữa màu chính và danger
-// Vòng trầm (ADR-0016): hai màu chính khác độ bão hoà OKLCH >= RING_CHROMA ở một chế độ thì ở chế độ đó chỉ cần cách
-// RING_HUE_GAP độ, đổi lại ΔE >= RING_DELTA_E (vẫn khác layout + shape + motif như mọi cặp gần nhau).
-const RING_CHROMA = 0.04;
-const RING_HUE_GAP = 15;
-const RING_DELTA_E = 0.05;
 // Sàn độ bão hoà (ADR-0016 mục 5): dưới mức này nút chính trông như nút vô hiệu.
 const MIN_CHROMA = 0.04;
 
-const ROLES = ['text-link', 'primary', 'primary-hover', 'primary-active', 'on-primary', 'focus-ring', 'accent', 'glow', 'icon-info', 'icon-nav'];
+const ROLES = ['text-link', 'primary', 'primary-hover', 'primary-active', 'on-primary', 'focus-ring', 'accent', 'glow', 'icon-info', 'icon-nav', 'primary-from', 'primary-to', 'primary-shadow', 'highlight'];
 const TEXT_BGS = ['bg-base', 'bg-surface', 'bg-subtle', 'bg-hover'];
 const STABLE_BGS = ['bg-base', 'bg-surface', 'bg-subtle'];
 
@@ -74,6 +65,8 @@ for (const p of products) {
       const r = contrast(m['on-primary'], m[bg]);
       if (r < 4.5) err(`${at} ${theme} on-primary/${bg} ${r.toFixed(2)} < 4.5`);
     }
+    const grad = gradientContrast(m['on-primary'], m['primary-from'], m['primary-to']);
+    if (grad < 4.5) err(`${at} ${theme} on-primary trên nút gradient ${grad.toFixed(2)} < 4.5`);
     const g = hueGap(hexToOklch(m.primary).H, hexToOklch(m.danger).H);
     if (g < DANGER_GAP) err(`${at} ${theme} primary cách danger ${g.toFixed(0)}° < ${DANGER_GAP}° - nút chính sẽ trông như nút Xoá`);
   }
@@ -83,45 +76,17 @@ for (const p of products) {
   }
 }
 
-// Cặp cũ/kế nhiệm khi đổi thương hiệu (supersededBy) cùng một bản sắc - miễn kiểm cách nhau.
-const succession = (a, b) => a.supersededBy === b.id || b.supersededBy === a.id;
 for (const p of products) {
   if (p.supersededBy && !products.some((q) => q.id === p.supersededBy)) err(`${p.file}: supersededBy "${p.supersededBy}" không có tệp kế nhiệm`);
 }
 
-const seenMotif = new Map();
+// Chữ ký bố cục website: cặp layout + motif. Lớp đã có kế nhiệm (supersededBy) sắp gỡ nên không giữ chỗ.
+const seen = new Map();
 for (const p of products) {
   if (p.supersededBy) continue;
-  if (seenMotif.has(p.motif)) err(`${p.file}: hoạ tiết "${p.motif}" đã thuộc ${seenMotif.get(p.motif)} - mỗi sản phẩm một hoạ tiết riêng`);
-  else seenMotif.set(p.motif, p.id);
-}
-
-let minGap = [Infinity];
-let minDE = [Infinity];
-for (let i = 0; i < products.length; i++) {
-  for (let j = i + 1; j < products.length; j++) {
-    const [a, b] = [products[i], products[j]];
-    if (!a.colors?.light || !b.colors?.light || succession(a, b)) continue;
-    let near = false;
-    for (const theme of ['light', 'dark']) {
-      const [x, y] = [a.colors[theme].primary, b.colors[theme].primary];
-      const [ox, oy] = [hexToOklch(x), hexToOklch(y)];
-      const gap = hueGap(ox.H, oy.H);
-      const dE = deltaE(x, y);
-      const ring = Math.abs(ox.C - oy.C) >= RING_CHROMA;
-      const [needGap, needDE] = ring ? [RING_HUE_GAP, RING_DELTA_E] : [MIN_HUE_GAP, MIN_DELTA_E];
-      if (gap < minGap[0]) minGap = [gap, `${a.id}/${b.id} ${theme}`];
-      if (dE < minDE[0]) minDE = [dE, `${a.id}/${b.id} ${theme}`];
-      // Lớp đã có kế nhiệm (supersededBy) sắp gỡ: chỉ còn kiểm ΔE + layout/shape, không giữ chỗ trên vòng sắc độ.
-      const tag = ring ? ' (vòng trầm)' : '';
-      if (gap < needGap && !a.supersededBy && !b.supersededBy) err(`${a.id} và ${b.id}: màu chính ${theme} cách ${gap.toFixed(0)}° < ${needGap}°${tag}`);
-      if (dE < needDE) err(`${a.id} và ${b.id}: màu chính ${theme} ΔE ${dE.toFixed(3)} < ${needDE}${tag}`);
-      if (dE < NEAR_DELTA_E) near = true;
-    }
-    if (near && (a.layout === b.layout || a.shape === b.shape)) {
-      err(`${a.id} và ${b.id}: màu gần nhau (ΔE < ${NEAR_DELTA_E}) nên MUST khác cả layout lẫn shape (đang ${a.layout}/${a.shape} và ${b.layout}/${b.shape})`);
-    }
-  }
+  const sig = `${p.layout} + ${p.motif}`;
+  if (seen.has(sig)) err(`${p.file}: bố cục website "${sig}" đã thuộc ${seen.get(sig)} - màu được trùng, bố cục website thì không (ADR-0033)`);
+  else seen.set(sig, p.id);
 }
 
 // Danh bạ ở DESIGN_SYSTEM.md mục 1.2 là bản người đọc - lệch JSON là tài liệu nói sai.
@@ -137,6 +102,4 @@ if (errors.length) {
   console.error(`\n${errors.length} lỗi ở lớp bản sắc sản phẩm (DESIGN_SYSTEM.md mục 1.2).`);
   process.exit(1);
 }
-console.log(
-  `OK: ${products.length} sản phẩm - đạt WCAG, hoạ tiết không trùng, sắc độ gần nhất ${minGap[0].toFixed(1)}° (${minGap[1]}), ΔE gần nhất ${minDE[0].toFixed(3)} (${minDE[1]}).`,
-);
+console.log(`OK: ${products.length} sản phẩm - đạt WCAG (kể cả nút gradient), không trùng bố cục website.`);
