@@ -3,9 +3,10 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
-> **10/12/2026 - `13.80.0` HD-0172 Phase CL1 (ADR-0034 agent trên cloud + sao lưu 3-2-1)**: kế hoạch
-> `docs/PLAN.md` CL1-CL6 (sao lưu trước cloud). Repo Private trên Free chưa được gắn cloud. 👤 [OWNER]: **XK-0008** (khoá bản rõ, xem
-> `MH1_TRACKER.md`). **LO-0034**: kiểm toàn vẹn sao lưu liên máy trượt từ 07/12 (cách sửa trong AKB). **HÀNG ĐỢI kế**: Phase CL2 (mirror GitHub), rồi XD-0049, KN-0052, LO-0031, KN-0053, XD-0047, XD-0043, LO-0028, XD-0045.
+> **11/12/2026 - `13.80.0` HD-0172 Phase CL1 ĐÃ PHÁT HÀNH (#387, thẻ + Release, rà opus ĐẠT; ADR-0034 agent trên cloud + sao lưu
+> 3-2-1)**: Phase CL2 do phiên "Kế hoạch Claude Code trên cloud" làm trong worktree riêng (đừng làm trùng). Chưa phát phiếu con: repo con
+> chưa phải làm gì tới CL5. Kế hoạch `docs/PLAN.md` CL1-CL6 (sao lưu trước cloud). Repo Private trên Free chưa được gắn cloud. 👤 [OWNER]: **XK-0008** (khoá bản rõ, xem
+> `MH1_TRACKER.md`). **LO-0034**: kiểm toàn vẹn sao lưu liên máy trượt từ 07/12 (cách sửa trong AKB). **HÀNG ĐỢI phiên này**: XD-0049, KN-0052, LO-0031, KN-0053, XD-0047, XD-0043, LO-0028, XD-0045.
 
 > **10/12/2026 - `13.79.0` HD-0151 + đóng XD-0046 ĐÃ PHÁT HÀNH (#384, thẻ + Release, rà opus ĐẠT - 2 TB + Thấp đã sửa)**: giao diện (website,
 > app, README, cửa hàng) không hiện nền tảng đã dừng; ADR-0009 2.4 điểm 2a, `PRODUCT_POLICY.md` 5.1 điểm 4a, cổng `check-nen-tang-dung.py`

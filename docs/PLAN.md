@@ -1000,11 +1000,11 @@ Nghiệm thu: mọi cổng token/màu/tương phản + `check-standards.sh` đ�
 
 > Mỗi ngữ cảnh một Phase. Sao lưu (CL2-CL3) làm trước cloud (CL5-CL6).
 
-## Phase CL1 - ADR-0034 + quy chuẩn (`13.80.0`)
+## Phase CL1 - ADR-0034 + quy chuẩn (`13.80.0`) - XONG
 
 - [x] ADR-0034; `AGENT_PROTOCOL.md` 7.3; `SECURITY_BASELINE.md` 12.11-12.12; `DISK_AND_WSL_SAFETY.md` mục 7; CHANGELOG, chỉ mục
 - [x] Phiếu XK-0008, LO-0034; kiểm tài liệu chính thức Claude Code cloud
-- [ ] Rà độc lập opus, PR, `duyet-pr.py --gop`, thẻ + Release `v13.80.0`, "Kết quả" HD-0172
+- [x] Rà độc lập opus, PR #387, `duyet-pr.py --gop`, thẻ + Release `v13.80.0`, "Kết quả" HD-0172
 
 Nghiệm thu: `check-standards.sh` + CI đạt, đã phát hành.
 
