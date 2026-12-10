@@ -22,7 +22,6 @@ loi() { echo "TRƯỢT: $1"; fail=1; }
 
 declare -A TRONG_DS=()
 while IFS= read -r dong || [[ -n "$dong" ]]; do
-  dong="${dong%$'\r'}"
   [[ -z "$dong" || "$dong" == \#* ]] && continue
   if [[ ! "$dong" =~ ^[A-Za-z0-9._-]+\.(sh|py)$ ]]; then
     loi "$LIST: '$dong' sai dạng - sync-standards.sh bỏ qua (chỉ nhận tên tệp .sh/.py, không đường dẫn)"
@@ -45,28 +44,43 @@ kiem_ten() { # $1 tên, $2 nguồn
   loi "$nguon dùng scripts/$ten nhưng $LIST thiếu - repo con sẽ không có .standards/scripts/$ten"
 }
 
-# 2. Mảng cố định trong sync-standards.sh.
+# 2. Mảng cố định trong sync-standards.sh (một dòng; nối thêm bằng += thì test không đọc được ⇒ trượt).
 mang="$(sed -n 's/^SYNC_SCRIPTS=(\(.*\))$/\1/p' scripts/sync-standards.sh)"
 [[ -n "$mang" ]] || loi "không đọc được SYNC_SCRIPTS trong scripts/sync-standards.sh"
+if grep -qE 'SYNC_SCRIPTS\+=' scripts/sync-standards.sh; then loi "sync-standards.sh nối SYNC_SCRIPTS bằng += - khai trong một dòng"; fi
 for ten in $mang; do kiem_ten "$ten" "sync-standards.sh SYNC_SCRIPTS"; done
 
-# 3 + 4. Tham chiếu trong cổng kiểm và tài liệu. Chỉ lấy tên tệp .sh/.py nằm thẳng dưới scripts/ (thư mục con như apple/ không đồng bộ).
-trich() { grep -rhoE "$1" "${@:2}" 2>/dev/null | sed -E 's#.*/scripts/##' | grep -E '^[A-Za-z0-9._-]+\.(sh|py)$' | sort -u || true; }
-while IFS= read -r ten; do
-  [[ -n "$ten" ]] && kiem_ten "$ten" "check-standards.sh"
-done < <(trich '(\$STD_DIR|\$\{STD_DIR\}|\.standards)/scripts/[A-Za-z0-9._-]+' scripts/check-standards.sh)
-while IFS= read -r ten; do
-  [[ -n "$ten" ]] && kiem_ten "$ten" "tài liệu (AGENTS.md/docs/templates)"
-done < <(trich '\.standards/scripts/[A-Za-z0-9._-]+' AGENTS.md docs templates)
+# 3 + 4. Tham chiếu trong cổng kiểm và tài liệu. Chỉ lấy tên tệp nằm thẳng dưới scripts/ (thư mục con như apple/ không đồng bộ). Đuôi
+# .mjs/.js cũng lấy: sync không chép được loại này nên tham chiếu tới nó luôn là lỗi. Không trích được gì = biểu thức hỏng ⇒ trượt.
+trich() { # $1 biểu thức trước /scripts/, còn lại: nơi quét
+  grep -rhoE "($1)/scripts/[A-Za-z0-9._-]+" "${@:2}" | sed -E 's#.*/scripts/##; s#\.+$##' | grep -E '\.(sh|py|mjs|js)$' | sort -u
+}
+kiem_nguon() { # $1 tên nguồn, còn lại: tham số của trich
+  local ds ten
+  if ! ds="$(trich "${@:2}")" || [[ -z "$ds" ]]; then loi "không trích được tham chiếu nào từ $1"; return 0; fi
+  while IFS= read -r ten; do kiem_ten "$ten" "$1"; done <<< "$ds"
+}
+kiem_nguon "check-standards.sh" '\$STD_DIR"?|\$\{STD_DIR[^}]*\}"?|\.standards' scripts/check-standards.sh
+kiem_nguon "tài liệu (AGENTS.md/docs/templates)" '\.standards' AGENTS.md docs templates
 
-# Tự kiểm: test phải bắt được ca thiếu thật (chống test luôn xanh).
-if [[ "${TEST_SYNC_TU_KIEM:-1}" == 1 ]]; then
+# Tự kiểm (chống test luôn xanh): bản sao nguyên vẹn phải đạt; bỏ một tên mà CHỈ một nguồn tham chiếu thì đúng nguồn đó phải bắt.
+if [[ "${TEST_SYNC_TU_KIEM:-1}" == 1 && "$fail" == 0 ]]; then
   tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
-  cp -R scripts "$tmp/"; mkdir -p "$tmp/docs" "$tmp/templates"; printf '# x\n' > "$tmp/AGENTS.md"
-  grep -v '^check-install-update\.sh$' scripts/sync-scripts.list > "$tmp/scripts/sync-scripts.list"
-  if TEST_SYNC_TU_KIEM=0 bash "$tmp/scripts/test-sync-scripts-list.sh" >/dev/null 2>&1; then
-    loi "tự kiểm: bỏ check-install-update.sh khỏi danh sách mà test vẫn đạt"
-  fi
+  cp -R scripts docs templates AGENTS.md "$tmp/"
+  chay() { TEST_SYNC_TU_KIEM=0 bash "$tmp/scripts/test-sync-scripts-list.sh" 2>&1; }
+  chay >/dev/null || loi "tự kiểm: bản sao nguyên vẹn không đạt"
+  bat() { # $1 tên ca, $2 chuỗi phải có trong đầu ra
+    local out
+    if out="$(chay)"; then loi "tự kiểm: $1 mà test vẫn đạt"
+    elif ! grep -qF -- "$2" <<< "$out"; then loi "tự kiểm: $1 trượt sai lý do"; fi
+    cp "$LIST" "$tmp/$LIST"
+  }
+  bo() { grep -vxF -- "$1" "$LIST" > "$tmp/$LIST"; bat "bỏ $1" "$2 dùng scripts/$1"; }
+  bo check-install-update.sh "sync-standards.sh SYNC_SCRIPTS"
+  bo check-phieu.sh "check-standards.sh"
+  bo kiem-lan-a.py "tài liệu (AGENTS.md/docs/templates)"
+  sed 's/^kiem-lan-a\.py$/&\r/' "$LIST" > "$tmp/$LIST"
+  bat "dòng CRLF" "sai dạng"
 fi
 
 if [[ "$fail" == 0 ]]; then

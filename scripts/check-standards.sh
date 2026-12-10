@@ -612,7 +612,7 @@ PY
   # = sync hỏng ⇒ TRƯỢT; ghim cũ hơn ⇒ LƯU Ý (nâng bộ quy ước là hết).
   iu_ver="$(tr -d '[:space:]' < "$STD_DIR/VERSION" 2>/dev/null || true)"
   if [[ ! -f "$IU_GATE" && -n "$iu_ver" && "$(printf '%s\n%s\n' 13.76.1 "$iu_ver" | sort -V | head -n1)" == "13.76.1" ]]; then
-    fail "thiếu $IU_GATE dù bộ quy ước ghim $iu_ver - sync hỏng; chạy lại ./scripts/sync-standards.sh"
+    fail "thiếu $IU_GATE dù bộ quy ước ghim $iu_ver - sync hỏng hoặc quá cũ; chạy: cp $STD_DIR/scripts/sync-standards.sh scripts/ && chmod +x scripts/sync-standards.sh && ./scripts/sync-standards.sh --ref v$iu_ver"
   elif [[ ! -f "$IU_GATE" ]]; then
     warn "thiếu $IU_GATE - nâng bộ quy ước lên >= 13.76.1 (./scripts/sync-standards.sh; bản cũ hơn thiếu cổng trong sync-scripts.list)"
   elif iu_out="$(bash "$IU_GATE" --root "$ROOT" 2>&1)"; then

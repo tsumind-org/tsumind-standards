@@ -40,9 +40,9 @@ không hết), và workflow theo mẫu YAML của 8.1 sẽ lỗi "No such file".
 - **Đã làm**: bộ quy ước `13.76.1` - `sync-scripts.list` thêm `check-install-update.sh` + `kiem-lan-a.py`. `check-kien-truc-phu.py`
   KHÔNG thêm: tệp không còn tồn tại, chỉ là nhánh dự phòng của 5j khi thiếu vỏ `check-kien-truc-phu.sh` (vỏ .sh đã có trong danh sách).
   Test mới `scripts/test-sync-scripts-list.sh` (CI): mảng `SYNC_SCRIPTS`, mọi `$STD_DIR/scripts/<x>` của `check-standards.sh`, mọi
-  `.standards/scripts/<x>` trong `AGENTS.md`/`docs/`/`templates/` phải có trong danh sách; có ca tự kiểm (bỏ `check-install-update.sh`
-  khỏi danh sách ⇒ test phải trượt). Cổng 5e: ghim >= 13.76.1 mà thiếu cổng ⇒ TRƯỢT (sync hỏng), ghim cũ hơn ⇒ LƯU Ý nâng bộ quy ước.
+  `.standards/scripts/<x>` trong `AGENTS.md`/`docs/`/`templates/` phải có trong danh sách; có ca tự kiểm cho từng nguồn
+  (bỏ một tên khỏi danh sách ⇒ test phải trượt). Cổng 5e: ghim >= 13.76.1 mà thiếu cổng ⇒ TRƯỢT (sync hỏng), ghim cũ hơn ⇒ LƯU Ý nâng bộ quy ước.
 - **Ngày**: 10/12/2026
 - **Ghi chú cho phiên gửi**: sau khi thẻ `v13.76.1` có, chạy `./scripts/sync-standards.sh --ref v13.76.1` rồi bỏ cách tạm
   `scripts/cong-cai-dat.sh`, gọi thẳng `.standards/scripts/check-install-update.sh` như mẫu `APP_INTEGRITY.md` 8.1. Nguyên nhân gốc:
-  `sync-standards.sh` của repo con không tự cập nhật, mảng cố định của nó (trước 13.71.0) không có cổng này, nên chỉ danh sách quyết định.
+  `sync-standards.sh` của repo con không tự cập nhật, mảng cố định của nó (trước 13.70.0) không có cổng này, nên chỉ danh sách quyết định.
