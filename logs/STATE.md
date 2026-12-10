@@ -3,6 +3,11 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **10/12/2026 - `13.78.0` HD-0137 (tsutramon, chủ dự án yêu cầu)**: `BRAND_ASSETS.md` v4.10.0 mục 15.2 - logo/favicon/icon hiện trọn vẹn,
+> sắc nét mọi hệ điều hành/thiết bị (không cắt vào hình, không bo CSS, vùng an toàn maskable/adaptive đo bằng máy, đủ lớp DPI, ảnh chụp thật);
+> `AGENT_PROTOCOL.md` 4.2 điểm 2a; cổng `check-logo-nen.py` thêm chạm mép, vùng an toàn, `--css` (test 56 ca). Phiếu con 20 repo.
+> **HÀNG ĐỢI kế**: XD-0049, rồi các mục ở dòng `13.76.1` dưới; việc nhỏ kèm bản kế ở dòng 13.77.0.
+
 > **10/12/2026 - `13.77.0` HD-0136 + ADR-0033 (Phase MAU1, PR #381)**: chủ dự án chốt `tmylink` xanh coban + vàng nắng; màu ĐƯỢC trùng giữa sản
 > phẩm, chỉ bố cục website phải khác; một chuẩn giao diện cho mọi app (kính nhẹ, nút gradient dịu, `DESIGN_SYSTEM.md` 5.1, `templates/app-ui/`).
 > **ĐÃ PHÁT HÀNH** (thẻ + Release, rà opus 2 vòng ĐẠT, đã nhắn tsutmylink); phiếu con HD-0138..HD-0150, `app-la-ban` chưa gửi (không có bản sao).

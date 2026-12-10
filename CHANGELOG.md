@@ -8,6 +8,23 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.78.0 - 10/12/2026
+
+MINOR (phiếu HD-0137 từ tsutramon - chủ dự án yêu cầu trực tiếp 10/12/2026, ca logo `tramon.tsumind.com` mất tai cú).
+
+- `BRAND_ASSETS.md` v4.10.0 mục 15.2 MỚI: bộ biểu tượng/logo/favicon `MUST` hiện trọn vẹn, sắc nét trên mọi hệ điều hành và thiết bị -
+  không cắt vào hình ở bất kỳ cỡ nào (cỡ nhỏ dùng nguyên hình, giữ lề trong suốt); không `border-radius`/`clip-path`/`mask`/
+  `object-fit: cover` lên logo trong suốt; icon maskable (40%) và Android adaptive (66/108dp) thu vừa vùng an toàn bằng số đo; đủ lớp mật
+  độ điểm ảnh (khay 16-64); nghiệm thu bằng ảnh chụp thật 390/1280 px Sáng/Tối, favicon, icon hệ điều hành. Mục 6, 8, 12.1, 14, 15 điểm 2
+  sửa theo (ô cắt `mark_box` phải chứa trọn đường bao; chế độ `tile` chỉ cho icon hệ điều hành).
+- `AGENT_PROTOCOL.md` v2.37.0 mục 4.2 điểm 2a: Phase/PR đụng logo/favicon/icon phải có ảnh chụp thật trong tiêu chí xong.
+- Cổng `scripts/check-logo-nen.py`: luật **chạm mép** (raster logo giao diện có điểm đục trong lề 0,5% cạnh, >= 2 px); **vùng an toàn**
+  cho icon raster `*maskable*` và `ic_launcher_foreground`/`monochrome` (áp cả khi thuộc ngoại lệ mặc định, chỉ `--bo-qua` bỏ được);
+  `--css` dò bo/cắt logo trong `.css`/`.scss`/`.less` và khối `<style>` của `.html`/`.astro`/`.vue`/`.svelte`. Đối số đường dẫn nay
+  không bắt buộc khi có `--css`. Test 56 ca (thêm 16).
+- **Lưu ý nâng cấp**: logo raster cắt sát mép (lề < 0,5%) và maskable/foreground WebP (cần Pillow trong CI) trước đây được bỏ qua nay
+  bị kiểm - repo con sửa tài sản hoặc thêm `--bo-qua` kèm lý do trong tài liệu brand.
+
 ## 13.77.0 - 10/12/2026
 
 MINOR (phiếu HD-0136 từ tsutmylink - chủ dự án chốt 10/12/2026 qua hai tệp mẫu).
