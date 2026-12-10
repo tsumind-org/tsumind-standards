@@ -1040,6 +1040,14 @@ if [[ $IS_CENTRAL == 1 ]]; then
     warn "thiếu python3 - bỏ qua kiểm thử hook"
   fi
 
+  if [[ -f scripts/sao-luu/test-sao-luu-github.sh ]]; then
+    if bash scripts/sao-luu/test-sao-luu-github.sh >/dev/null 2>&1; then
+      pass "sao-luu-github.sh: mirror lớp 1 không prune, giữ commit bị đè, lỗi một repo không dừng lượt, không thông tin xác thực trong config - mọi ca đạt (ADR-0034 3.5)"
+    else
+      fail "sao-luu-github.sh trượt kiểm thử - chạy: bash scripts/sao-luu/test-sao-luu-github.sh"
+    fi
+  fi
+
   echo
   echo "6e. Phân tích tĩnh script shell, 0 cảnh báo (shellcheck -S warning; OpenSSF Best Practices 'warnings', ADR-0012)"
   if command -v shellcheck >/dev/null 2>&1; then

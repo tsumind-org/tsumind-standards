@@ -99,6 +99,9 @@ thì chỉ gắn runner ở cấp repo.
   `gc.auto=0` hoặc `gc.pruneExpire=never`.
 - Khoá chống xoá của lớp 3 đặt theo tiền tố `data/`, `index/`, `snapshots/`, `keys/`, giữ 90 ngày; **không** khoá `locks/` (restic phải
   tạo rồi xoá). Dung lượng khi chưa prune được phải còn trong 10 GB miễn phí.
+- Thực thi lớp 1 (CL2, `13.81.0`): `scripts/sao-luu/sao-luu-github.sh` (cài thành `~/.local/bin/sao-luu-github` bằng `--cai-dat`, timer
+  `tsumind-saoluu-github` 6 giờ + `tsumind-saoluu-github-meta` tuần, `--kiem` báo trượt > 26 giờ). Submodule trỏ repo ngoài hệ (vd.
+  `flutter/flutter`) không được mirror: mirror chỉ giữ gitlink SHA.
 - `sao-luu-tuan` ghi sang G: giữ nguyên nhưng **không tính** là bản trên thiết bị khác.
 - Lớp 3 thay cho ổ USB rút rời mà chủ dự án chưa duyệt ngày 07/12; chỉ tập con nhỏ nên nằm trong hạn mức miễn phí. Bật R2 luôn đòi phương
   thức thanh toán, kể cả gói miễn phí: việc của chủ dự án; vượt hạn mức ⇒ dừng, hỏi chủ dự án.

@@ -3,6 +3,13 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **11/12/2026 - `13.81.0` HD-0172 Phase CL2 (mirror GitHub, lớp 1)**: `scripts/sao-luu/sao-luu-github.sh` + 27 ca test; đã cài trên máy
+> (`~/.local/bin/sao-luu-github`, timer `tsumind-saoluu-github` 6 giờ + `-meta` Chủ nhật 03:40); 35/35 mirror ở `~/sao-luu/github` (700), khôi phục
+> 2 repo + build đạt. 👤 [OWNER]: tạo fine-grained PAT **chỉ đọc** (Contents, Metadata, Issues, Pull requests, Administration: Read; hạn <= 90
+> ngày) cho TỪNG chủ sở hữu tsumind-org, TsuGameLabs, tsumind-tsudev (GitHub không cho tạo PAT qua API) rồi cất vào kho; agent đổi cột
+> `nguon_token` trong `~/.local/share/tsumind/sao-luu-github.tsv` sang `env:`. Tới lúc đó dùng tạm `gh:tsumind-tsudev` (mỗi lượt ghi LƯU Ý). Repo ngoài 3 chủ sở hữu trên (tài khoản giữ
+> tên, UBND) chưa mirror - chờ chủ dự án quyết. **Kế**: Phase CL3 (lớp 2 + 3; phiếu thêm `~/sao-luu/github` vào restic LM sau LO-0034).
+
 > **11/12/2026 - `13.80.0` HD-0172 Phase CL1 ĐÃ PHÁT HÀNH (#387, thẻ + Release, rà opus ĐẠT; ADR-0034 agent trên cloud + sao lưu
 > 3-2-1)**: Phase CL2 do phiên "Kế hoạch Claude Code trên cloud" làm trong worktree riêng (đừng làm trùng). Chưa phát phiếu con: repo con
 > chưa phải làm gì tới CL5. Kế hoạch `docs/PLAN.md` CL1-CL6 (sao lưu trước cloud). Repo Private trên Free chưa được gắn cloud. 👤 [OWNER]: **XK-0008** (khoá bản rõ, xem

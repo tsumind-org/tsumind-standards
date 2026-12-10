@@ -196,6 +196,7 @@
 | `templates/AGENTS.downstream.md` | Mẫu `AGENTS.md` cho repo con |
 | `scripts/sync-standards.sh` | Đồng bộ quy ước xuống repo con |
 | `scripts/check-standards.sh` | Cổng kiểm quy ước |
+| `scripts/sao-luu/` | Sao lưu máy agent lớp 1: mirror GitHub + timer systemd (ADR-0034 mục 3.5) |
 | `scripts/build-tokens.mjs` | Sinh `tokens.css` từ JSON |
 | `scripts/check-contrast.mjs` | Cổng canh tương phản WCAG |
 | `proposals/` | Đề xuất đẩy ngược từ repo con |

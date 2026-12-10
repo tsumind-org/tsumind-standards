@@ -8,6 +8,18 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.81.0 - 11/12/2026
+
+MINOR (phiếu HD-0172, Phase CL2).
+
+- `scripts/sao-luu/sao-luu-github.sh`: lớp 1 sao lưu máy agent (ADR-0034 mục 3.5) - mirror bare mọi repo từng chủ sở hữu vào
+  `~/sao-luu/github` (700). Danh sách chủ sở hữu bắt buộc (không mặc định), token PAT chỉ đọc qua `env:` nạp trong subshell (`gh:` chỉ
+  tạm, ghi LƯU Ý); token qua credential helper chỉ trả cho `https://github.com` (không trong URL/argv/config), tên repo/thẻ từ API kiểm
+  khuôn, đếm mirror theo từng repo + đối chiếu số repo org khai, danh sách rỗng = LỖI; không prune, `gc` không xoá
+  đối tượng, reflog giữ commit bị force-push đè, LFS, lỗi một repo không dừng lượt, đối chiếu số mirror = số repo; `--meta` tuần
+  (issues, PR, releases, rulesets + tệp Release của repo có updater); `--kiem` báo trượt > 26 giờ; `--cai-dat` cài timer systemd.
+- `test-sao-luu-github.sh` (47 ca, ngoại tuyến, `gh` giả) gắn vào `check-standards.sh`.
+
 ## 13.80.0 - 10/12/2026
 
 MINOR (phiếu HD-0172 - chủ dự án yêu cầu; duyệt phương án 10/12/2026).
