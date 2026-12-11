@@ -8,6 +8,14 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.84.1 - 11/12/2026
+
+PATCH (phiếu XD-0052 của tsufiles).
+
+- `check-logo-nen.py`: ngoại lệ mặc định thêm đầu ra của `templates/update-badge/ghep-huy-hieu.mjs` (`*-warning[-hc]-<n>`,
+  `*-critical[-hc]-<n>`) - huy hiệu cố ý sát góc và là cỡ đích đã thu nhỏ nên vấp luật chạm mép và ">= 512 px"; chỉ quét nguồn SVG.
+  `BRAND_ASSETS.md` mục 15.1 điểm 1 ghi theo; test thêm 2 ca (65/65). Tên không có hậu tố cỡ vẫn bị kiểm.
+
 ## 13.84.0 - 11/12/2026
 
 MINOR (phiếu KN-0053 của lotus-share).

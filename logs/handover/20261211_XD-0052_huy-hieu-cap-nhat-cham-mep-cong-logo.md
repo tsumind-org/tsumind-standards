@@ -4,7 +4,7 @@
 - **Loại**: XD (xung đột và cách xử lý)
 - **Từ**: `tsumind-org/tsufiles` (phiên REL1 R2f, 11/12/2026) - **Đến**: `tsumind-org/tsumind-standards`
 - **Thời điểm**: 11/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÃ XỬ LÝ (13.84.1)
 - **Ưu tiên / hạn**: thấp - repo nhận đã có cách xử lý tạm, không chặn phát hành
 - **Phiếu liên quan**: HD-0160 (con của HD-0137), HD9R (huy hiệu cập nhật)
 
@@ -42,6 +42,6 @@ Không quét `src/TsuFiles.App/Assets/UpdateBadge/*`; lý do ghi ở `assets/bra
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: chọn đề xuất 1 - `check-logo-nen.py` bỏ qua mặc định đầu ra `ghep-huy-hieu.mjs` (`*-warning[-hc]-<n>`, `*-critical[-hc]-<n>`), ghi ở `BRAND_ASSETS.md` 15.1; test 64/64.
+- **Ngày**: 11/12/2026
+- **Ghi chú cho phiên gửi**: sync bộ quy ước >= 13.84.1 rồi bỏ dòng "không quét UpdateBadge" trong `assets/brand/README.md`.
