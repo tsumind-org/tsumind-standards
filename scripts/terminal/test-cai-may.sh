@@ -4,6 +4,7 @@ set -uo pipefail
 cd "$(dirname "$0")" || exit 2
 t="$(mktemp -d)"; trap 'rm -rf "$t"' EXIT
 export TSU_HOOKS_DIR="$t/hooks" TSU_BIN_DIR="$t/bin" TSU_TMUX_DIR="$t/tmux"
+export TSU_CAI_BO_KIEM_GIT=1   # test chạy được khi cây làm việc đang sửa dở; kiểm git có ca riêng bên dưới
 dat=0; truot=0
 ok() { if [ "$2" = "$3" ]; then echo "ĐẠT  $1"; dat=$((dat+1)); else echo "TRƯỢT $1: muốn [$3], được [$2]"; truot=$((truot+1)); fi; }
 
@@ -28,4 +29,19 @@ bash cai-may.sh --de >/dev/null 2>&1; ok "--de thoát 0" $? 0
 bash cai-may.sh --kiem >/dev/null 2>&1; ok "sau --de: --kiem thoát 0" $? 0
 ok "có đúng một bản sao lưu" "$(ls "$t/hooks" | grep -c '^statusline.py.bak-')" 1
 grep -q "sửa tay" "$t"/hooks/statusline.py.bak-*; ok "bản sao lưu giữ phần sửa tay" $? 0
+# kiểm git: không bỏ qua ⇒ cây sạch thì qua, cây bẩn thì dừng (chỉ chạy được khi repo có git)
+if git -C .. rev-parse --git-dir >/dev/null 2>&1; then
+  sach=$(git status --porcelain -- . ../agent-hooks ../kiem-tai-khoan-may.sh | wc -l)
+  if [ "$sach" = 0 ]; then
+    t2="$(mktemp -d)"; TSU_CAI_BO_KIEM_GIT= TSU_HOOKS_DIR="$t2/h" TSU_BIN_DIR="$t2/b" TSU_TMUX_DIR="$t2/t" bash cai-may.sh >/dev/null 2>&1
+    ok "cây sạch + tệp đã theo dõi: cài thoát 0" $? 0; rm -rf "$t2"
+  else echo "BỎ QUA ca git sạch (cây đang sửa dở)"; fi
+fi
+
+# ccx rm: gỡ tài khoản cuối cùng thật sự làm danh sách rỗng, không để tệp tạm, quyền 600
+h="$t/home"; mkdir -p "$h/.config/cc"; echo "mot@example.com" > "$h/.config/cc/accounts.list"
+HOME="$h" bash ./ccx rm 1 >/dev/null 2>&1; ok "ccx rm tài khoản cuối thoát 0" $? 0
+ok "danh sách rỗng sau rm" "$(wc -c < "$h/.config/cc/accounts.list")" 0
+ok "không sót tệp tạm" "$(ls "$h/.config/cc" | grep -vc '^accounts.list$')" 0
+ok "accounts.list quyền 600" "$(stat -c %a "$h/.config/cc/accounts.list")" 600
 echo "--- $dat đạt, $truot trượt"; [ "$truot" = 0 ]

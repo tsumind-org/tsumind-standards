@@ -3,9 +3,10 @@
 
 Dòng 1: mô hình · effort | repo@nhánh | ngữ cảnh. Dòng 2: tài khoản | hạn mức CÒN LẠI 5 giờ + tuần, giờ reset.
 `--tmux`: in hạn mức còn lại của mọi profile từ cache, cho `status-right` (chỉ số và nhãn "TK n").
-Cache: ~/.cache/tsudev/cc-usage/<profile>.json (600, chỉ % và giờ reset) - `cc ls` đọc cùng tệp.
+Cache: ~/.cache/tsudev/cc-usage/<profile>.json (600, chỉ % và giờ reset) - `ccx ls` đọc cùng tệp.
 """
 import json
+import math
 import os
 import re
 import subprocess
@@ -21,7 +22,7 @@ WD = ("T2", "T3", "T4", "T5", "T6", "T7", "CN")
 
 
 def num(v):
-    return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+    return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) else None
 
 
 def obj(v):

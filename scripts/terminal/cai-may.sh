@@ -44,6 +44,15 @@ echo "--- ${du} đủ, ${#thieu[@]} thiếu, ${#lech[@]} lệch"
 
 [ "$mode" = kiem ] && { [ $((${#thieu[@]} + ${#lech[@]})) -eq 0 ]; exit $?; }
 
+# Cài vào nơi hook tự chạy: chỉ từ bản gốc ĐÃ commit (cây làm việc sạch, mọi tệp nguồn do git theo dõi).
+if [ -z "${TSU_CAI_BO_KIEM_GIT:-}" ] && [ -n "$(git -C "$repo" status --porcelain -- scripts/agent-hooks scripts/terminal scripts/kiem-tai-khoan-may.sh 2>/dev/null)" ]; then
+  echo "LỖI: bản gốc trong repo đang sửa dở hoặc có tệp chưa theo dõi (git status). Commit/dọn rồi chạy lại." >&2; exit 1
+fi
+for m in "${muc[@]}"; do
+  IFS='|' read -r src _ _ <<<"$m"
+  git -C "$repo" ls-files --error-unmatch -- "${src#"$repo"/}" >/dev/null 2>&1 || { echo "LỖI: ${src#"$repo"/} chưa được git theo dõi" >&2; exit 1; }
+done
+
 if [ "${#lech[@]}" -gt 0 ] && [ "$mode" != de ]; then
   echo "Có tệp đã cài LỆCH bản gốc: xem diff (diff <gốc> <đích>), đưa phần đáng giữ về repo, rồi chạy lại với --de (có sao lưu)." >&2
   exit 1
@@ -56,7 +65,8 @@ cai() { # nguồn đích quyền
 for m in "${thieu[@]}"; do IFS='|' read -r s d q <<<"$m"; cai "$s" "$d" "$q" || exit 1; done
 for m in "${lech[@]}"; do
   IFS='|' read -r s d q <<<"$m"
-  cp -p "$d" "$d.bak-$ts" && echo "SAO LƯU $d.bak-$ts"
+  cp -p "$d" "$d.bak-$ts" || { echo "LỖI: không sao lưu được $d - dừng, chưa đè" >&2; exit 1; }
+  echo "SAO LƯU $d.bak-$ts"
   cai "$s" "$d" "$q" || exit 1
 done
 echo "Xong. Việc còn lại (👤): gộp mẫu settings.json (scripts/agent-hooks/README.md), hook can-xem (scripts/terminal/README.md), tmux source-file."

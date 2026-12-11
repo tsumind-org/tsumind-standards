@@ -12,7 +12,7 @@ A, B đạt 04/12/2026). Sửa công cụ thì sửa ở đây rồi cài lại;
 | `ccx` | `~/.local/bin/ccx` | Chạy Claude Code theo tài khoản (`ccx <số|tên>`, `ccx ls`, `login`, `add`...); danh sách `~/.config/cc/accounts.list` do chủ dự án tự thêm (`ccx add <email>`), repo KHÔNG chứa email. `cc` là trình biên dịch C nên lệnh tên `ccx` |
 | `cc-ls` | `~/.local/bin/cc-ls` | Bảng tài khoản + hạn mức 5 giờ/tuần cho `ccx ls`; đọc cache do `statusline.py` ghi |
 | `cai-may.sh` | - | Cài + `--kiem` cho máy mới (hook, tmux, `da`, `nang`, `can-xem`, `ccx`, `cc-ls`); báo tệp LỆCH bản gốc trước khi đè, `--de` sao lưu rồi đè |
-| `test-cai-may.sh` | - | 16 ca của `cai-may.sh` trên thư mục tạm |
+| `test-cai-may.sh` | - | 20 ca của `cai-may.sh` (kèm `ccx rm`) trên thư mục tạm |
 | `test-tmux.sh` | - | 19 ca: nạp `tmux.conf`, tuỳ chọn bảo mật, đếm/gỡ "cần xem"; chạy trên máy chủ tmux riêng |
 | `test-nang.sh` | - | 8 ca của `KN-0012` mục 8; cần systemd `--user`, thiếu thì BỎ QUA |
 

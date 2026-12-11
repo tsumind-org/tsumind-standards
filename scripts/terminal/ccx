@@ -67,7 +67,9 @@ case "${1:-}" in
     echo "Đã thêm $e (số $(( ${#ACCOUNTS[@]} + 1 ))). Đăng nhập: ccx login $(( ${#ACCOUNTS[@]} + 1 ))"; exit 0 ;;
   rm)
     a="$(need "${2:-}")"; e="$(email_of "$a")"
-    grep -vxF "$e" "$LIST" > "$LIST.tmp" && mv "$LIST.tmp" "$LIST"; chmod 600 "$LIST"
+    tmp="$(mktemp "$LIST.XXXXXX")" || exit 1   # mktemp tạo tệp 600
+    { grep -vxF "$e" "$LIST" || true; } > "$tmp" && mv "$tmp" "$LIST" || { rm -f "$tmp"; echo "không ghi được $LIST" >&2; exit 1; }
+    chmod 600 "$LIST"
     echo "Đã gỡ $e khỏi danh sách. Thư mục ~/.claude-$a vẫn còn (xoá tay nếu chắc chắn; nên 'ccx logout' trước)."; exit 0 ;;
   *)
     a="$(need "$1")"; shift
