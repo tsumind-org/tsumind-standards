@@ -3,7 +3,7 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
-> **11/12/2026 - `13.87.0` XD-0045 (tsufiles)**: cổng liên tục khoá nhận `ecdsa-p256`; chờ rà opus + gộp + thẻ. **HÀNG ĐỢI kế**: (trống); CL3 chờ LO-0034 + 👤 R2. 👤: chạy `cai-may.sh --kiem` rồi `--de` (LO-0028).
+> **11/12/2026 - `13.87.0` XD-0045 (tsufiles)**: cổng liên tục khoá nhận `ecdsa-p256`; ĐÃ PHÁT HÀNH (#403, thẻ + Release, rà opus ĐẠT); phiên tsufiles đồng bộ >= 13.87.0. **HÀNG ĐỢI kế**: (trống); CL3 chờ LO-0034 + 👤 R2. 👤: chạy `cai-may.sh --kiem` rồi `--de` (LO-0028).
 
 > **11/12/2026 - `13.86.0` LO-0028 (tsuscan)**: status line hạn mức, `ccx`/`cc-ls`, tmux hạn mức, `cai-may.sh`; chờ gộp + thẻ. 👤 [OWNER]: chạy `cai-may.sh --kiem` rồi `--de` trên máy này. **HÀNG ĐỢI kế**: XD-0045; CL3 chờ LO-0034 + 👤 R2.
 
