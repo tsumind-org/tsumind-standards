@@ -3,6 +3,9 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **11/12/2026 - `13.83.1` LO-0031 (tsutmylink)**: `nang-ban-ke.py` thử lại/lỗi "thiếu Release" theo mã máy đọc `ma`, không theo câu chữ.
+> **HÀNG ĐỢI kế**: KN-0053, XD-0052, XD-0047, XD-0043, LO-0028, XD-0045; CL3 chờ LO-0034 + 👤 R2.
+
 > **11/12/2026 - `13.83.0` KN-0052 (website chính)**: `PROJECT_STRUCTURE.md` v3.2.0 mục 2.1 - tài nguyên tĩnh của package UI dùng chung phải
 > có ở MỌI host (chép lúc dựng hoặc URL tuyệt đối trong CSP), `MUST` test quét nguồn; mẫu `templates/shared-assets/shared-assets.test.ts`; AKB
 > LES-20261211-0959-3ee6. XD-0052 (tsufiles, cổng logo vs huy hiệu) chưa commit, thêm vào hàng đợi. **HÀNG ĐỢI kế**: LO-0031, KN-0053, XD-0052,

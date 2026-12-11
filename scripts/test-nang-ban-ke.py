@@ -173,6 +173,33 @@ class T(unittest.TestCase):
             nbk.run_channel(CFG, "github", "26.12.0101", "test-token-not-real", http_fn=g, bat_buoc_release=True, sleep=cho.append)
         self.assertEqual(len(cho), 2)
 
+    def test_lo0031_ma_may_doc_khong_phu_thuoc_cau_chu(self):
+        g = Gia({MANIFEST: (200, ban_ke("26.12.0100")), REL: (404, {})})
+        self.assertEqual(nbk.resolve_channel_url(CFG, "github", "26.12.0101", http_fn=g)["ma"], nbk.MA_THIEU_RELEASE)
+        nhap = Gia({REL: (200, {"draft": True})})
+        self.assertEqual(nbk.resolve_channel_url(CFG, "github", "26.12.0101", http_fn=nhap)["ma"], nbk.MA_RELEASE_NHAP)
+        goc = nbk.resolve_channel_url
+
+        def doi_chu(*a, **k):
+            r = goc(*a, **k)
+            if "skip" in r:
+                r["skip"] = "câu chữ đã đổi hoàn toàn"
+            return r
+        nbk.resolve_channel_url = doi_chu
+        try:
+            cho = []
+            with self.assertRaisesRegex(nbk.Loi, "câu chữ đã đổi"):
+                nbk.run_channel(CFG, "github", "26.12.0101", "test-token-not-real", http_fn=g, bat_buoc_release=True, sleep=cho.append)
+            self.assertEqual(len(cho), 2)
+            # Release nháp: không phải "thiếu Release" ⇒ không thử lại, không lỗi, chỉ bỏ qua
+            g2 = Gia({MANIFEST: (200, ban_ke("26.12.0100")), REL: (200, {"prerelease": True})})
+            cho2 = []
+            self.assertIn("bỏ qua", nbk.run_channel(CFG, "github", "26.12.0101", "test-token-not-real", http_fn=g2,
+                                                    bat_buoc_release=True, sleep=cho2.append))
+            self.assertEqual(cho2, [])
+        finally:
+            nbk.resolve_channel_url = goc
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)
