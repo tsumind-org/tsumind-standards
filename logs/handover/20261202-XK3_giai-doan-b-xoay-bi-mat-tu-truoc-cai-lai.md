@@ -122,4 +122,7 @@ Kiểm kê lại 04/12 (chỉ ngày tệp + tên khoá qua `noleak-inspect.py`, 
       khoá mới: `XK-0007` ở sound-db (trước 26/12). D3 app đọc CCCD thuộc dự án Kiosk riêng, không thuộc UBND ⇒ `XD-0050` ở ubnd (xác minh Kiosk đã
       tách, rà kiến trúc UBND); app Kiosk mới dùng khoá mới. Hai tệp wedding cũ đã huỷ.
     - D4 `signpath-applicant.json`: hồ sơ người nộp đơn, không phải khoá ⇒ không cần xoay. `keys/id.env`: tệp không còn trên máy.
+  - 11/12/2026 (phiên điều phối, chủ dự án ủy quyền): **D2 XONG** - `XK-0007` ĐÓNG: Sound Db `v26.12.1101` ký bằng khoá mới, `apksigner` cả hai APK đúng
+    vân tay; trang tải có hướng dẫn cài lại. 👤 huỷ khoá cũ. **D1**: tsutmylink `26.12.0803` + tsudisk `26.12.1101` đã phát hành bản ghim hai khoá;
+    tsucwico, tsuguard đã gộp mã ghim, chưa có bản công khai; tsumind HOÃN chuyển ký (PLAN tsumind #587, phiếu HD-0197). **D3** `XD-0050` còn MỞ.
 - [ ] **Đóng XK3** khi HD-0029 (D1), `XK-0007` (D2), `XD-0050` mục 3.3 (D3) xong - C1-C4 xong + 4 phiếu con ĐÓNG + nhóm D có kế hoạch chủ dự án chốt: đổi "Trạng thái" đầu phiếu thành `ĐÓNG`, ghi STATE.
