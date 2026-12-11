@@ -3,7 +3,7 @@
 - **Mã phiếu**: KN-0053
 - **Từ**: `tsumind-org/lotus-share` (phiên Claude, phiếu BQ1) - **Đến**: `tsumind-org/tsumind-standards` (phiên điều phối)
 - **Thời điểm**: 10/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÃ XỬ LÝ (13.84.0, 11/12/2026)
 - **Ưu tiên / hạn**: thường - trước khi repo khác dựng workflow BQ1 (tsufiles đang làm Phase BQ1)
 - **Phiếu liên quan**: 20261125-BQ1 (mọi repo sản phẩm), tsutramon #119 (mẫu gốc), lotus-share #166/#168/#169
 
@@ -26,7 +26,7 @@ Mẫu workflow `ban-quyen.yml` của tsutramon (#119) chụp số liệu GitHub 
 
 ## 3. Đề xuất
 
-- [ ] Bộ quy ước ghi mẫu "workflow dữ liệu định kỳ = chỉ kiểm + issue; ghi repo qua máy" (áp chung cho mọi job định kỳ đổi tệp trong
+- [x] Bộ quy ước ghi mẫu "workflow dữ liệu định kỳ = chỉ kiểm + issue; ghi repo qua máy" (áp chung cho mọi job định kỳ đổi tệp trong
       repo, không riêng BQ1), có thể kèm mẫu `templates/` từ `lotus-share/.github/workflows/ban-quyen.yml`.
 - [ ] Báo tsutramon (workflow cùng mẫu, sẽ gặp cùng lỗi ở lần đổi đầu tiên) và tsufiles (đang dựng Phase BQ1).
 
@@ -37,4 +37,4 @@ Mẫu workflow `ban-quyen.yml` của tsutramon (#119) chụp số liệu GitHub 
 
 ## 5. Kết quả
 
-(phiên nhận điền)
+Đã ghi `GIT_WORKFLOW.md` mục 4.8 + mẫu `templates/workflow-chi-kiem/chi-kiem-mo-issue.yml` (13.84.0). Còn: nhắn tsutramon và tsufiles (xem STATE).

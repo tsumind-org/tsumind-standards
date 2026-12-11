@@ -8,6 +8,15 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.84.0 - 11/12/2026
+
+MINOR (phiếu KN-0053 của lotus-share).
+
+- `GIT_WORKFLOW.md` v2.8.0 mục 4.8 MỚI: workflow dữ liệu định kỳ `MUST` chỉ kiểm + mở issue (mã 3 = lệch), không để `github-actions[bot]`
+  commit + mở PR (trượt cổng tài khoản máy của `duyet-pr.py`); quyền job `contents: read` + `issues: write`; chạy `workflow_dispatch` ngay
+  sau khi gộp.
+- Mẫu mới `templates/workflow-chi-kiem/chi-kiem-mo-issue.yml` (gốc lotus-share #169).
+
 ## 13.83.1 - 11/12/2026
 
 PATCH (phiếu LO-0031 của tsutmylink).
