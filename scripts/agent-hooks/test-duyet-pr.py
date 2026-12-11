@@ -31,7 +31,7 @@ def diff_cua(tep: dict) -> str:
 
 def ca(ten, mong, *, may=0, pr_may=0, pr=None, runs=None, statuses=None, tep=None, ghim=None, da_ra="", reviews_rc=0, ra_doc_lap="", gop=False, merge_rc=0, so_sanh="identical",
        cfg_bq=None, sau_chay_lai="success", rerun_rc=0, tep_api=None, cfg_loi=False, sha_doi=False, cong_trung=False, commits=None,
-       kiem=None, than_co=None, approve_roi_truot=False, diff_rc=0):
+       kiem=None, than_co=None, approve_roi_truot=False, diff_rc=0, rules=None):
     pr = pr or {"state": "open", "draft": False, "user": {"login": "tsumind-tsudev"}, "mergeable_state": "clean",
                 "head": {"sha": SHA}, "base": {"repo": {"default_branch": "main"}}}
     runs = [{"name": "build", "status": "completed", "conclusion": "success"}] if runs is None else runs
@@ -63,6 +63,8 @@ def ca(ten, mong, *, may=0, pr_may=0, pr=None, runs=None, statuses=None, tep=Non
                 if sha_doi and len(doc_pr) > 1:
                     return 0, json.dumps(dict(pr, head={"sha": "c" * 40}))
                 return 0, json.dumps(pr)
+            if "/rules/branches/" in path:
+                return 0, json.dumps(rules or [])
             if "/pulls/7/commits" in path:
                 return 0, json.dumps(commits or [])
             if "/pulls/7/files" in path:
@@ -349,6 +351,45 @@ def ca_diff_qua_lon(so_tep, mong_chu):
 
 CAC_CA.append(ca_diff_qua_lon(366, "366 tệp > 300"))
 CAC_CA.append(ca_diff_qua_lon(12, "không đọc được diff PR"))
+
+
+def ca_chu_ky(ten, mong, mong_chu, khong_chu=(), **kw):
+    """XD-0049: ruleset `required_signatures` + commit chưa Verified ⇒ trượt TRƯỚC Approve, nêu sha + lý do GitHub."""
+    import contextlib
+    import io
+    err = io.StringIO()
+    with contextlib.redirect_stderr(err):
+        _, ok, rc, mong_ = ca(ten, mong, **kw)
+    e = err.getvalue()
+    ok = ok and all(c in e for c in mong_chu) and not any(c in e for c in khong_chu)
+    return ten + " (XD-0049)", ok, rc, mong_
+
+
+KY = [{"type": "required_signatures"}, {"type": "pull_request"}]
+
+
+def cm(sha, ok, ly_do):
+    return {"sha": sha * 40, "commit": {"verification": {"verified": ok, "reason": ly_do}}}
+
+
+CAC_CA += [
+    ca_chu_ky("bắt buộc ký, commit unknown_key ⇒ trượt 1 trước Approve", 1, ("required_signatures", "bbbbbbb unknown_key", "ADR-0032 mục 2.4"),
+              rules=KY, commits=[cm("b", False, "unknown_key"), cm("a", True, "valid")]),
+    ca_chu_ky("bắt buộc ký, commit unsigned + gộp ⇒ trượt, không gộp", 1, ("ccccccc unsigned",),
+              rules=KY, commits=[cm("c", False, "unsigned"), cm("a", True, "valid")], gop=True),
+    ca_chu_ky("bắt buộc ký, mọi commit Verified ⇒ đạt", 0, (), rules=KY, commits=[cm("a", True, "valid")]),
+    ca_chu_ky("không bắt buộc ký, commit unsigned ⇒ đạt (không đọc commit)", 0, (), ("unsigned",),
+              rules=[{"type": "pull_request"}], commits=[cm("c", False, "unsigned")]),
+    ca_chu_ky("head đổi giữa chừng (commit cuối khác head) ⇒ không kết luận ở rào 4b", 0, (), ("unknown_key",),
+              rules=KY, commits=[cm("b", False, "unknown_key")]),
+    ca_chu_ky("gộp blocked + đọc luật lỗi ⇒ nêu không xác định (không nói 'không do chữ ký')", 1, ("không xác định được nguyên nhân",),
+              ("không do chữ ký",), gop=True, approve_roi_truot=True, rules={"message": "lỗi"},
+              pr={"state": "open", "draft": False, "user": {"login": "tsumind-tsudev"}, "mergeable_state": "blocked",
+                  "head": {"sha": SHA}, "base": {"ref": "main", "repo": {"default_branch": "main"}}}),
+    ca_chu_ky("gộp gặp blocked không do chữ ký ⇒ trượt, nêu không do chữ ký", 1, ("`blocked`", "không do chữ ký"), gop=True, approve_roi_truot=True,
+              pr={"state": "open", "draft": False, "user": {"login": "tsumind-tsudev"}, "mergeable_state": "blocked",
+                  "head": {"sha": SHA}, "base": {"ref": "main", "repo": {"default_branch": "main"}}}),
+]
 
 dat = sum(1 for c in CAC_CA if c[1])
 for ten, ok, rc, mong in CAC_CA:

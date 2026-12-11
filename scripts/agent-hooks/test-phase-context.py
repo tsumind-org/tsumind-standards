@@ -107,5 +107,70 @@ with tempfile.TemporaryDirectory() as R:
                          capture_output=True, text=True).stdout
     check("hook SessionStart in dong [6.3.1]", "[6.3.1]" in out)
 
+# XD-0049: khoa ky commit (ADR-0032 muc 2.4) - khoa CONG KHAI gia, ham lay gia, khong mang
+with tempfile.TemporaryDirectory() as R:
+    subprocess.run(["git", "init", "-q", R], check=True)
+    C = os.path.join(R, "cache")
+    g = lambda *a: subprocess.run(["git", "-C", R, "config", *a], check=True)  # noqa: E731
+    KHOA = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGiaKhoaKyCommitChiDeTestKhongPhaiKhoaThat0001"
+    KHAC = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGiaKhoaKhacCuaTaiKhoanKhacChiDeTest000000002"
+    pub = os.path.join(R, "ky_ed25519.pub")
+    with open(pub, "w", encoding="utf-8") as f:
+        f.write(KHOA + " ghi-chu\n")
+    goi = []
+
+    def lay(dk):
+        def f(login):
+            goi.append(login)
+            return dk
+        return f
+
+    g("user.email", "2+Duyet-Gia@users.noreply.github.com")
+    check("khong bat gpgsign => im lang, khong goi mang", m.khoa_ky_commit(R, lay([]), C) == [] and not goi)
+    g("commit.gpgsign", "true")
+    check("gpg.format khac ssh => im lang", m.khoa_ky_commit(R, lay([]), C) == [] and not goi)
+    g("gpg.format", "ssh")
+    r = m.khoa_ky_commit(R, lay([]), C)
+    check("bat ky ma chua dat user.signingkey => nhac", len(r) == 1 and "chua dat `user.signingkey`" in r[0])
+    g("user.signingkey", os.path.join(R, "khong-co_ed25519"))
+    r = m.khoa_ky_commit(R, lay([]), C)
+    check("signingkey thieu .pub => nhac 'khong kiem duoc' (khong noi commit loi)", len(r) == 1 and "khong kiem duoc" in r[0])
+    g("user.signingkey", pub[:-4])  # tro khoa rieng => doc ban .pub canh no
+    import shutil
+    import time as _t
+    T = _t.time()
+    r = m.khoa_ky_commit(R, lay([KHAC]), C, bay_gio=T)
+    check("khoa chua dang ky tren login cua email => nhac, neu login, KHONG in khoa", len(r) == 1 and "`duyet-gia`" in r[0]
+          and "AAAA" not in r[0] and goi == ["duyet-gia"])
+    tam = os.path.join(C, "khoa-ky-duyet-gia.chua.json")
+    check("dem am: tep quyen 600", os.path.isfile(tam) and (os.stat(tam).st_mode & 0o777) == 0o600)
+    r = m.khoa_ky_commit(R, lay([KHOA]), C, bay_gio=T + 60)
+    check("dem am 30 phut: van nhac, khong goi mang moi phien", len(r) == 1 and len(goi) == 1)
+    r = m.khoa_ky_commit(R, lay([KHAC]), C, bay_gio=T + 2000)
+    check("dem am qua 30 phut => hoi lai", len(r) == 1 and len(goi) == 2)
+    check("khoa da dang ky (so loai + than khoa) => im lang", m.khoa_ky_commit(R, lay([KHOA + " x"]), C, bay_gio=T + 4000) == []
+          and len(goi) == 3)
+    check("da dang ky => dem 24 gio, khong goi lai mang", m.khoa_ky_commit(R, lay([KHAC]), C) == [] and len(goi) == 3)
+    check("dem qua 24 gio => hoi lai", len(m.khoa_ky_commit(R, lay([KHAC]), C, bay_gio=_t.time() + 90000)) == 1 and len(goi) == 4)
+    shutil.rmtree(C)
+    os.makedirs(C)
+    that = os.path.join(R, "dem-gia.json")
+    with open(that, "w", encoding="utf-8") as f:
+        f.write(json.dumps([KHOA]))
+    os.symlink(that, os.path.join(C, "khoa-ky-duyet-gia.json"))
+    r = m.khoa_ky_commit(R, lay([KHAC]), C)
+    check("tep dem la symlink => khong tin, van hoi mang + nhac", len(r) == 1 and len(goi) == 5)
+    shutil.rmtree(C)
+    g("user.signingkey", "key::" + KHOA)
+    check("signingkey dang key:: da dang ky => im lang", m.khoa_ky_commit(R, lay([KHOA]), C) == [])
+    shutil.rmtree(C)
+    check("lay tra None (qua gio) => im lang", m.khoa_ky_commit(R, lambda _l: None, C) == [])
+
+    def loi(login):
+        raise OSError("mang loi")
+    check("mang loi => im lang", m.khoa_ky_commit(R, loi, C) == [])
+    g("user.email", "a@vi-du.test")
+    check("email khong noreply => im lang (danh_tinh_git lo)", m.khoa_ky_commit(R, lay([]), C) == [])
+
 print(f"{ok}/{total} dat")
 sys.exit(0 if ok == total else 1)
