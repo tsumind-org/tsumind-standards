@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0047
 - **Từ**: `TsuTmyLINK/tsutmylink` (agent-tsutmylink, đang làm HD-0106) - **Đến**: `tsumind-org/tsumind-standards`
 - **Thời điểm**: 10/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÃ XONG
 - **Ưu tiên / hạn**: trung bình - trước khi cổng nào kiểm mục 3.9 tự động
 - **Phiếu liên quan**: HD-0106 (phiếu giao ở tsutmylink), HD-0090, HD-0091, ADR-0030
 
@@ -38,6 +38,6 @@ ADR-0014 của repo (`docs/adr/ADR-0014-lien-ket-danh-ba-ngoai-le-danh-sach-tran
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: bộ quy ước `13.85.0` - `PRODUCT_POLICY.md` v7.2.0 mục 3.9 điểm 5 (ngoại lệ có điều kiện: bấm chủ động, giữ kiểm cú pháp + test, ghi ADR) + mẫu `UNG_HO_VA_MO_NGOAI_APP.md` mục 3.1.
+- **Ngày**: 11/12/2026
+- **Ghi chú cho phiên gửi**: ADR-0014 của tsutmylink khớp ngoại lệ; đồng bộ `.standards` >= 13.85.0. Liên kết nhập từ nguồn ngoài chưa được người dùng xác nhận (tệp nhập, QR, bản kê) không thuộc ngoại lệ - phải qua danh sách trắng hoặc người dùng chấp nhận trước khi lưu.

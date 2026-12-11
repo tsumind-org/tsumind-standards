@@ -8,6 +8,14 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.85.0 - 11/12/2026
+
+MINOR (phiếu XD-0047 của tsutmylink).
+
+- `PRODUCT_POLICY.md` v7.2.0 mục 3.9 điểm 5 MỚI: ngoại lệ có điều kiện cho liên kết là dữ liệu của người dùng/đơn vị mà mở liên kết là chức
+  năng chính (danh bạ liên kết, dấu trang, RSS) - miễn danh sách trắng tên miền + modal; `MUST` bấm chủ động, giữ kiểm cú pháp + test, ghi ADR.
+- Mẫu `UNG_HO_VA_MO_NGOAI_APP.md` mục 3.1 MỚI nêu hành vi và test của ngoại lệ.
+
 ## 13.84.1 - 11/12/2026
 
 PATCH (phiếu XD-0052 của tsufiles).
