@@ -72,7 +72,7 @@ MAU_NGOAI_LE = [
     "apple-touch-icon*", "*maskable*", "og-image*", "ic_launcher*", "*app-icon*", "*store*", "*splash*", "*-tile*",
     "favicon*", "android-chrome-*", "mstile-*",
     # đầu ra của templates/update-badge/ghep-huy-hieu.mjs (APP_INTEGRITY 2.6): huy hiệu cố ý sát góc, cỡ đích đã thu nhỏ (XD-0052)
-    "*-warning-[0-9]*", "*-warning-hc-[0-9]*", "*-critical-[0-9]*", "*-critical-hc-[0-9]*",
+    "*-warning-[0-9]*.png", "*-warning-hc-[0-9]*.png", "*-critical-[0-9]*.png", "*-critical-hc-[0-9]*.png",
 ]
 THU_MUC_NGOAI_LE = ["mipmap-*", "*.iconset", "*.appiconset", "Assets.xcassets"]
 LECH_MAU = 8

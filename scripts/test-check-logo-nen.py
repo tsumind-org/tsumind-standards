@@ -259,6 +259,9 @@ with tempfile.TemporaryDirectory() as tam:
     ghi("w/logo-warning.png", png(48, 48, nen))
     ma, o = chay(str(d / "w"))
     ca("logo-warning.png (không có hậu tố cỡ) vẫn bị kiểm", ma == 1, o)
+    ghi("w2/icon-warning-64.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><text>x</text></svg>')
+    ma, o = chay(str(d / "w2"))
+    ca("SVG tên giống huy hiệu (-warning-64.svg) vẫn bị kiểm", ma == 1, o)
 
     ma, o = chay(str(d / "khong-co"))
     ca("Đường dẫn không có ⇒ mã 2", ma == 2, o)
