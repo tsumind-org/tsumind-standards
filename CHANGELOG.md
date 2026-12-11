@@ -8,6 +8,15 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.87.0 - 11/12/2026
+
+MINOR (phiếu XD-0045 của tsufiles).
+
+- `kiem-lien-tuc-khoa.py` nhận `alg: "ecdsa-p256"` (updater .NET: SPKI DER P-256, chữ ký `r||s` P1363 trên SHA-256, vân tay = SHA-256 của SPKI
+  DER; thuần Python như Ed25519). Test 125 ca: vector RFC 6979 A.2.5, ngoài miền, điểm ngoài đường cong, SPKI sai, khoá khác, sửa 1 bit,
+  tuyên bố đầu-cuối, đối chiếu chéo `cryptography` khi có.
+- `DISTRIBUTION_TRUST.md` v1.8.1 mục 2.1 điểm 1 và `templates/lien-tuc-khoa/README.md` (bảng thuật toán) ghi `ecdsa-p256`.
+
 ## 13.86.0 - 11/12/2026
 
 MINOR (phiếu LO-0028 của tsuscan).
