@@ -8,7 +8,8 @@
 > tsumind HOÃN chuyển ký (HD-0197). `XK-0007` ĐÓNG: sound-db `26.12.1101`. **Còn của XK3**: D1 chờ tsucwico/tsuguard công khai, D3 `XD-0050` (ubnd).
 > Khoá Android cũ của sound-db đã huỷ (XK-0007, sound-db #103). Chủ dự án xác nhận CHƯA có người dùng thật ⇒ tsumind khuyến nghị chuyển ký
 > `2026b` (HD-0197), 👤 chạy/duyệt thao tác khoá. **Bước tiếp (phiên mới ở sound-db)**: HD-0007 (`sound.tsumind.com` chưa phân giải, đổi tên),
-> HD-0174 (ẩn nền tảng đã dừng); `docs/DEPLOYMENT.md` 4.1 còn tên tệp biến cũ (thiếu `-202612`). 👤: hook `can-xem` (`/hooks`).
+> HD-0174 (ẩn nền tảng đã dừng); `docs/DEPLOYMENT.md` 4.1 còn tên tệp biến cũ (thiếu `-202612`).
+> Hook `can-xem` XONG. **Chuyển ký bản kê CHƯA chạy** (chủ dự án đã đồng ý ở phiên này): làm ở phiên `tsumind` theo mục cuối phiếu HD-0197.
 
 > **11/12/2026 - `13.87.0` XD-0045 (tsufiles)**: cổng liên tục khoá nhận `ecdsa-p256`; ĐÃ PHÁT HÀNH (#403, thẻ + Release, rà opus ĐẠT); phiên tsufiles đồng bộ >= 13.87.0. **HÀNG ĐỢI kế**: (trống); CL3 chờ LO-0034 + 👤 R2. 👤: chạy `cai-may.sh --kiem` rồi `--de` (LO-0028).
 
