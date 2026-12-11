@@ -144,7 +144,7 @@
 | [`KNOWLEDGE_BASE.md`](KNOWLEDGE_BASE.md) | Kho tri thức agent ngoài repo (AKB): cấu trúc, schema, CLI `akb`, lint | Bất khả xâm phạm |
 | [`SECURITY_BASELINE.md`](SECURITY_BASELINE.md) | Chuẩn bảo mật kỹ thuật | Bất khả xâm phạm |
 | [`GITIGNORE_POLICY.md`](GITIGNORE_POLICY.md) | Duy trì `.gitignore` | Bất khả xâm phạm |
-| [`GIT_WORKFLOW.md`](GIT_WORKFLOW.md) | Nhánh, commit, PR, phát hành | Bất khả xâm phạm |
+| [`GIT_WORKFLOW.md`](GIT_WORKFLOW.md) | Nhánh, commit, PR, phát hành; mục 4.8 workflow định kỳ chỉ kiểm + mở issue (`v13.84.0`) | Bất khả xâm phạm |
 | [`VERSIONING.md`](VERSIONING.md) | Ba khuôn phiên bản, thẻ git, tên tệp phát hành | Bất khả xâm phạm |
 | [`SYNC.md`](SYNC.md) | Đồng bộ quy ước xuống repo con | Bất khả xâm phạm |
 | [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md) | Cây thư mục chuẩn; mục 2.1 tài nguyên tĩnh package dùng chung có ở mọi host (`v13.83.0`) | Bất khả xâm phạm |
