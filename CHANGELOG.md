@@ -8,6 +8,16 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.86.0 - 11/12/2026
+
+MINOR (phiếu LO-0028 của tsuscan).
+
+- `statusline.py` thay bản có hạn mức còn lại 5 giờ/tuần + giờ reset + `--tmux`; `test-statusline.py` (18 ca) vào CI.
+- `scripts/terminal/`: thêm `ccx`, `cc-ls` (bỏ danh sách email ghi cứng - danh sách bắt đầu trống, thêm bằng `ccx add`; sửa `ccx add` giữ dấu
+  chấm lệch tên profile), `cai-may.sh` (cài + `--kiem`, báo LỆCH trước khi đè, `--de` sao lưu) + `test-cai-may.sh` (20 ca); `tmux.conf`
+  thêm hạn mức mọi tài khoản vào `status-right` (độ dài 200), `test-tmux.sh` 19 ca vào CI.
+- `AGENT_PROTOCOL.md` v2.40.0 mục 4.4 và `AGENTS.md`: tên lệnh đúng là `ccx` (`cc` là trình biên dịch C).
+
 ## 13.85.1 - 11/12/2026
 
 PATCH (phiếu XD-0043 của tsuscan).

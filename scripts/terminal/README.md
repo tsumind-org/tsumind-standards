@@ -9,10 +9,16 @@ A, B đạt 04/12/2026). Sửa công cụ thì sửa ở đây rồi cài lại;
 | `da` | `~/.local/bin/da` | Chọn dự án trong `~/projects` bằng `fzf`, mỗi dự án một phiên tmux (● = đang mở) |
 | `tmux.conf` | `~/.config/tmux/tmux.conf` | F9 chọn dự án, F8 quay lại, tiền tố `Ctrl+Space` (để `Ctrl+B` cho Claude Code), `Ctrl+Space r` nạp lại; thanh tối giản không màu nền, chỉ báo cửa sổ cần xem |
 | `can-xem` | `~/.local/bin/can-xem` | Gọi từ Claude Code: đánh dấu cửa sổ tmux "cần xem" (● vàng), `can-xem xoa` gỡ |
-| `test-tmux.sh` | - | 17 ca: nạp `tmux.conf`, tuỳ chọn bảo mật, đếm/gỡ "cần xem"; chạy trên máy chủ tmux riêng |
+| `ccx` | `~/.local/bin/ccx` | Chạy Claude Code theo tài khoản (`ccx <số|tên>`, `ccx ls`, `login`, `add`...); danh sách `~/.config/cc/accounts.list` do chủ dự án tự thêm (`ccx add <email>`), repo KHÔNG chứa email. `cc` là trình biên dịch C nên lệnh tên `ccx` |
+| `cc-ls` | `~/.local/bin/cc-ls` | Bảng tài khoản + hạn mức 5 giờ/tuần cho `ccx ls`; đọc cache do `statusline.py` ghi |
+| `cai-may.sh` | - | Cài + `--kiem` cho máy mới (hook, tmux, `da`, `nang`, `can-xem`, `ccx`, `cc-ls`); báo tệp LỆCH bản gốc trước khi đè, `--de` sao lưu rồi đè |
+| `test-cai-may.sh` | - | 20 ca của `cai-may.sh` (kèm `ccx rm`) trên thư mục tạm |
+| `test-tmux.sh` | - | 19 ca: nạp `tmux.conf`, tuỳ chọn bảo mật, đếm/gỡ "cần xem"; chạy trên máy chủ tmux riêng |
 | `test-nang.sh` | - | 8 ca của `KN-0012` mục 8; cần systemd `--user`, thiếu thì BỎ QUA |
 
 ## 1. Cài đặt (không cần sudo)
+
+Máy mới hoặc cập nhật: `bash scripts/terminal/cai-may.sh --kiem` (chỉ đọc: ĐỦ/THIẾU/LỆCH), rồi `bash scripts/terminal/cai-may.sh` (cài tệp thiếu; gặp LỆCH thì dừng và báo), `--de` (sao lưu `.bak-<giờ>` rồi đè). Script cài cả hook agent vào thư mục hook của Claude Code, nên do chủ dự án chạy. Các bước dưới là cách thủ công tương đương cho riêng phần terminal.
 
 ```bash
 cd ~/projects/tsudev-standards/tsudev-standards   # hoặc .standards/ của repo con
@@ -24,7 +30,7 @@ d=$(mktemp -d) && (cd "$d" && apt-get download fzf && dpkg -x fzf_*.deb x) && in
 # Sao lưu cấu hình tmux cũ nếu có, rồi cài
 [ -e ~/.config/tmux/tmux.conf ] && cp ~/.config/tmux/tmux.conf ~/.config/tmux/tmux.conf.bak-$(date +%Y%m%d)
 install -d ~/.local/bin ~/.config/tmux
-install -m 755 scripts/terminal/nang scripts/terminal/da scripts/terminal/can-xem ~/.local/bin/
+install -m 755 scripts/terminal/nang scripts/terminal/da scripts/terminal/can-xem scripts/terminal/ccx scripts/terminal/cc-ls ~/.local/bin/
 install -m 644 scripts/terminal/tmux.conf ~/.config/tmux/tmux.conf
 tmux source-file ~/.config/tmux/tmux.conf 2>/dev/null || true   # nếu tmux đang chạy
 

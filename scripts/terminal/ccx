@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# ccx - chạy Claude Code với profile theo tài khoản (CLAUDE_CONFIG_DIR=~/.claude-<phần-trước-@>).
+#   ccx <số|tên> [đối số claude...]   chạy Claude Code bằng tài khoản đó (vd: ccx 1 | ccx wiki)
+#   ccx ls                            bảng: đăng nhập (đối chiếu email thật), hạn mức 5 giờ/tuần, gói/gia hạn
+#   ccx login <số|tên>                đăng nhập tài khoản (điền sẵn email; làm MỘT lần)
+#   ccx logout <số|tên>               đăng xuất profile đó (hỏi xác nhận; không ảnh hưởng tài khoản khác)
+#   ccx add <email>                   thêm tài khoản mới vào danh sách, tạo profile rồi hướng dẫn đăng nhập
+#   ccx rm <số|tên>                   gỡ khỏi danh sách (KHÔNG xoá thư mục profile)
+#   ccx set <số> plan=Pro start=YYYY-MM-DD renew=YYYY-MM-DD [default=yes]   ghi tay gói/gia hạn
+#   ccx init                          tạo/sửa liên kết dùng chung cho mọi profile
+# Danh sách tài khoản: ~/.config/cc/accounts.list (mỗi dòng một email). KHÔNG đọc token.
+set -euo pipefail
+
+BASE="$HOME/.claude"
+LIST="$HOME/.config/cc/accounts.list"
+SHARED=(CLAUDE.md settings.json hooks skills agents commands plugins)
+
+if [ ! -s "$LIST" ]; then   # lần đầu: tạo danh sách TRỐNG (thêm tài khoản: ccx add <email>)
+  mkdir -p "$(dirname "$LIST")"; chmod 700 "$(dirname "$LIST")"
+  : > "$LIST"; chmod 600 "$LIST"
+fi
+mapfile -t EMAILS < <(grep -v '^[[:space:]]*\(#\|$\)' "$LIST" || true)
+ACCOUNTS=(); for e in "${EMAILS[@]}"; do n="${e%%@*}"; ACCOUNTS+=("${n//./}"); done   # tên profile = phần trước @, bỏ dấu chấm (Gmail bỏ qua dấu chấm)
+
+init_profile() {
+  local d="$HOME/.claude-$1" f
+  mkdir -p "$d"; chmod 700 "$d"
+  for f in "${SHARED[@]}"; do
+    [ -e "$BASE/$f" ] || continue
+    if [ -L "$d/$f" ] || [ ! -e "$d/$f" ]; then ln -sfn "$BASE/$f" "$d/$f"
+    else echo "bỏ qua $d/$f (đã tồn tại, không phải symlink)" >&2; fi
+  done
+}
+
+resolve() { # số | tên đầy đủ | chuỗi khớp duy nhất -> in tên; trả 1 nếu không rõ
+  local q="$1" a hits=()
+  if [[ "$q" =~ ^[0-9]+$ ]]; then
+    [ "$q" -ge 1 ] && [ "$q" -le "${#ACCOUNTS[@]}" ] && { echo "${ACCOUNTS[$((q-1))]}"; return 0; }
+    return 1
+  fi
+  for a in "${ACCOUNTS[@]}"; do [ "$a" = "$q" ] && { echo "$a"; return 0; }; done
+  for a in "${ACCOUNTS[@]}"; do case "$a" in "$q"*|*"$q") hits+=("$a");; esac; done
+  [ "${#hits[@]}" -eq 1 ] && { echo "${hits[0]}"; return 0; }
+  return 1
+}
+email_of() { local i; for i in "${!ACCOUNTS[@]}"; do [ "${ACCOUNTS[$i]}" = "$1" ] && { echo "${EMAILS[$i]}"; return; }; done; }
+need() { local a; a="$(resolve "${1:-}")" || { echo "không rõ tài khoản '${1:-}' - xem: ccx ls" >&2; exit 2; }; echo "$a"; }
+
+case "${1:-}" in
+  ""|-h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+  init) for a in "${ACCOUNTS[@]}"; do init_profile "$a"; done; echo "xong"; exit 0 ;;
+  ls) exec cc-ls ls "${EMAILS[@]}" ;;
+  set) shift; exec cc-ls set "${EMAILS[@]}" -- "$@" ;;
+  login)
+    a="$(need "${2:-}")"; init_profile "$a"
+    echo "Đăng nhập $(email_of "$a"). Trình duyệt phải đang đăng nhập đúng Gmail này (hoặc dùng cửa sổ ẩn danh)."
+    CLAUDE_CONFIG_DIR="$HOME/.claude-$a" exec claude auth login --claudeai --email "$(email_of "$a")" ;;
+  logout)
+    a="$(need "${2:-}")"
+    read -r -p "Đăng xuất $(email_of "$a")? Chỉ xoá đăng nhập của profile này [y/N] " ans
+    [[ "$ans" =~ ^[yY]$ ]] || { echo "đã huỷ"; exit 0; }
+    CLAUDE_CONFIG_DIR="$HOME/.claude-$a" exec claude auth logout ;;
+  add)
+    e="${2:-}"; [[ "$e" =~ ^[^@/[:space:]]+@[^@/[:space:]]+$ ]] || { echo "dùng: ccx add <email>" >&2; exit 2; }
+    n="${e%%@*}"; n="${n//./}"; for a in "${ACCOUNTS[@]}"; do [ "$a" = "$n" ] && { echo "đã có: $e" >&2; exit 1; }; done
+    printf '%s\n' "$e" >> "$LIST"; init_profile "$n"
+    echo "Đã thêm $e (số $(( ${#ACCOUNTS[@]} + 1 ))). Đăng nhập: ccx login $(( ${#ACCOUNTS[@]} + 1 ))"; exit 0 ;;
+  rm)
+    a="$(need "${2:-}")"; e="$(email_of "$a")"
+    tmp="$(mktemp "$LIST.XXXXXX")" || exit 1   # mktemp tạo tệp 600
+    { grep -vxF "$e" "$LIST" || true; } > "$tmp" && mv "$tmp" "$LIST" || { rm -f "$tmp"; echo "không ghi được $LIST" >&2; exit 1; }
+    chmod 600 "$LIST"
+    echo "Đã gỡ $e khỏi danh sách. Thư mục ~/.claude-$a vẫn còn (xoá tay nếu chắc chắn; nên 'ccx logout' trước)."; exit 0 ;;
+  *)
+    a="$(need "$1")"; shift
+    [ -d "$HOME/.claude-$a" ] || init_profile "$a"
+    export CLAUDE_CONFIG_DIR="$HOME/.claude-$a"
+    printf '\033]0;claude · %s\007' "$a"
+    exec claude "$@" ;;
+esac

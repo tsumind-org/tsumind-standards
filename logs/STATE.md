@@ -3,6 +3,8 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **11/12/2026 - `13.86.0` LO-0028 (tsuscan)**: status line hạn mức, `ccx`/`cc-ls`, tmux hạn mức, `cai-may.sh`; chờ gộp + thẻ. 👤 [OWNER]: chạy `cai-may.sh --kiem` rồi `--de` trên máy này. **HÀNG ĐỢI kế**: XD-0045; CL3 chờ LO-0034 + 👤 R2.
+
 > **11/12/2026 - `13.85.1` XD-0043 (tsuscan)**: ADR-0009 ghi ngoại lệ TsuScan (Android thử nghiệm trước Windows); chờ gộp + thẻ. **HÀNG ĐỢI kế**: LO-0028, XD-0045; CL3 chờ LO-0034 + 👤 R2.
 
 > **11/12/2026 - `13.85.0` XD-0047 (tsutmylink)**: `PRODUCT_POLICY.md` v7.2.0 mục 3.9 điểm 5 ngoại lệ liên kết là dữ liệu người dùng + mẫu mục 3.1; ĐÃ PHÁT HÀNH (#399, thẻ + Release); phiên tsutmylink đồng bộ >= 13.85.0. **HÀNG ĐỢI kế**: XD-0043, LO-0028, XD-0045; CL3 chờ LO-0034 + 👤 R2.

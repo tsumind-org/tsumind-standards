@@ -15,8 +15,8 @@ Bản gốc của các hook cài trên máy phát triển tại `~/.claude/hooks
 | `ap-mau-quyen.py` | Công cụ cho CHỦ DỰ ÁN (agent bị `quyen-guard.py` chặn; `--ghi` tải `main` sạch, không đọc repo cục bộ - BG-0006): gộp mẫu `templates/claude-permissions.json` vào cấu hình máy - thêm `allow`/`ask`/`deny` thiếu, gỡ `allow` rộng đã thay thế, gộp `autoMode.allow` + `attribution` (từ `13.41.0`); chạy bản trong repo (bản sao ở thư mục hook tự dò về repo - LO-0016); mặc định chỉ xem trước, `--ghi` sao lưu + kiểm JSON; đăng ký hook chỉ khi tệp hook đã cài | `SECURITY_BASELINE.md` 12.9 |
 | `duyet-pr.py` | Công cụ cho AGENT tự Approve và gộp PR của máy qua rào chắn tất định (ADR-0015, ADR-0020): PR của máy, check xanh (trừ check ghim duyệt khai ở nhánh mặc định), làn B bắt `--da-ra`, làn C bắt thêm `--ra-doc-lap`, PR ngoài máy thoát 4, nhánh bắt buộc ký mà commit chưa Verified ⇒ trượt trước Approve kèm lý do (XD-0049), `--gop` gộp ghim head SHA. Nhật ký `~/.local/share/tsumind/duyet-pr.log`. Bản gốc duy nhất ở đây; bản cài là bản sao, ngoài tầm ghi của agent | ADR-0015, ADR-0020 |
 | `duyet-moi-truong.py` | Công cụ cho AGENT tự duyệt lượt chạy chờ Environment (deploy và khoá ký) qua rào chắn tất định (ADR-0022, XD-0003): actor trên máy (khác ⇒ thoát 4), sự kiện `push`/`schedule`/`workflow_dispatch`/`release` trên nhánh mặc định, `head_sha` thuộc PR đã gộp có Approve, workflow không đổi, `--input-da-chot` khi có input, Environment ký bắt `--ra-doc-lap`. Nhật ký `~/.local/share/tsumind/duyet-moi-truong.log` | ADR-0022 |
-| `statusline.py` | Status line: mô hình, repo@nhánh, `ctx %` theo `autoCompactWindow` (vàng 70%, đỏ 90%) | `AGENT_PROTOCOL.md` 4.3 |
-| `test-noleak-guard.py`, `test-so-han.py`, `test-lich-do.py`, `test-ghi-github-guard.py`, `test-quyen-guard.py`, `test-duyet-pr.py`, `test-duyet-moi-truong.py` | Kiểm thử bằng dữ liệu giả | - |
+| `statusline.py` | Status line hai dòng: (1) mô hình, effort, repo@nhánh, `ctx %` theo `autoCompactWindow` (vàng 70%, đỏ 90%); (2) số tài khoản, hạn mức CÒN LẠI 5 giờ + tuần, giờ reset (từ `rate_limits` Claude Code đưa vào; không in email). Ghi cache `~/.cache/tsudev/cc-usage/<profile>.json` (600, chỉ % và giờ reset). `--tmux`: hạn mức mọi profile cho `status-right` (LO-0028) | `AGENT_PROTOCOL.md` 4.3, 4.4 |
+| `test-noleak-guard.py`, `test-so-han.py`, `test-lich-do.py`, `test-ghi-github-guard.py`, `test-quyen-guard.py`, `test-duyet-pr.py`, `test-duyet-moi-truong.py`, `test-statusline.py` | Kiểm thử bằng dữ liệu giả | - |
 
 ## Cài đặt
 
@@ -28,6 +28,8 @@ python3 scripts/agent-hooks/test-ghi-github-guard.py
 python3 scripts/agent-hooks/test-quyen-guard.py
 python3 scripts/agent-hooks/test-duyet-pr.py          # ADR-0015
 python3 scripts/agent-hooks/test-duyet-moi-truong.py  # ADR-0022
+python3 scripts/agent-hooks/test-statusline.py        # LO-0028
+# Máy mới / cập nhật: bash scripts/terminal/cai-may.sh --kiem (rồi không đối số, hoặc --de) thay cho hai lệnh install dưới
 install -d ~/.claude/hooks
 install -m 755 scripts/agent-hooks/*.py ~/.claude/hooks/
 install -m 755 scripts/kiem-tai-khoan-may.sh ~/.claude/hooks/   # ghi-github-guard.py gọi bản này
