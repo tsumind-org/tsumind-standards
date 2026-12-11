@@ -3,6 +3,11 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **11/12/2026 - phiên điều phối (chủ dự án ủy quyền)**: `XK-0008` ĐÓNG (#405, #406); `cai-may.sh --de` xong (19 đủ). HD-0029: tsutmylink +
+> tsudisk `26.12.1101` đã phát hành bản ghim 2 khoá (cờ VirusTotal Tamiza 1/69 chủ dự án chấp nhận), tsucwico #153 + tsuguard #54 đã gộp;
+> tsumind HOÃN chuyển ký (HD-0197). `XK-0007` ĐÓNG: sound-db `26.12.1101`. **Còn của XK3**: D1 chờ tsucwico/tsuguard công khai, D3 `XD-0050` (ubnd).
+> 👤: hook `can-xem` trong settings.json; huỷ khoá Android cũ của sound-db.
+
 > **11/12/2026 - `13.87.0` XD-0045 (tsufiles)**: cổng liên tục khoá nhận `ecdsa-p256`; ĐÃ PHÁT HÀNH (#403, thẻ + Release, rà opus ĐẠT); phiên tsufiles đồng bộ >= 13.87.0. **HÀNG ĐỢI kế**: (trống); CL3 chờ LO-0034 + 👤 R2. 👤: chạy `cai-may.sh --kiem` rồi `--de` (LO-0028).
 
 > **11/12/2026 - `13.86.0` LO-0028 (tsuscan)**: status line hạn mức, `ccx`/`cc-ls`, tmux hạn mức, `cai-may.sh`; chờ gộp + thẻ. 👤 [OWNER]: chạy `cai-may.sh --kiem` rồi `--de` trên máy này. **HÀNG ĐỢI kế**: XD-0045; CL3 chờ LO-0034 + 👤 R2.
