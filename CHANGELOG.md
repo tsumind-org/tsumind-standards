@@ -8,6 +8,13 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.83.1 - 11/12/2026
+
+PATCH (phiếu LO-0031 của tsutmylink).
+
+- `scripts/nang-ban-ke.py`: lý do "bỏ qua" kèm mã máy đọc `ma`; thử lại và lỗi "thiếu Release" so theo mã, không so câu chữ hiển thị
+  (đổi câu chữ không còn tắt im lặng việc thử lại). Test 14 ca.
+
 ## 13.83.0 - 11/12/2026
 
 MINOR (phiếu KN-0052 của website chính).
