@@ -9,7 +9,7 @@
 > Khoá Android cũ của sound-db đã huỷ (XK-0007, sound-db #103). Chủ dự án xác nhận CHƯA có người dùng thật ⇒ tsumind khuyến nghị chuyển ký
 > `2026b` (HD-0197), 👤 chạy/duyệt thao tác khoá. **Bước tiếp (phiên mới ở sound-db)**: HD-0007 (`sound.tsumind.com` chưa phân giải, đổi tên),
 > HD-0174 (ẩn nền tảng đã dừng); `docs/DEPLOYMENT.md` 4.1 còn tên tệp biến cũ (thiếu `-202612`).
-> Hook `can-xem` XONG. **Chuyển ký bản kê CHƯA chạy** (chủ dự án đã đồng ý): do phiên BỘ QUY ƯỚC chạy `chuyen-khoa-ban-ke.sh` (phiên `tsumind` không chạy) sau khi tsumind #591 gộp; THIẾU đường dẫn tệp khoá `tsu-versions-2026b` (👤 cho đường dẫn hoặc tự chạy); xong thì báo `tsumind` cập nhật key-continuity.
+> Hook `can-xem` XONG. **Chuyển ký bản kê CHƯA chạy**: chủ dự án đã ủy quyền, đã giao phiên `tsumind` qua phiếu `XD-0053` (ở `tsudev/logs/handover`, kèm đường dẫn khoá `~/.config/tsumind/khoa-ky/tsu-versions-2026b/key.env`; làm sau khi tsumind #591 gộp, `--kiem` trước). Việc tồn ở sound-db: phiếu `XD-0054`. Phiếu mới chưa commit ở repo nhận (đúng quy ước, repo nhận tự commit).
 
 > **11/12/2026 - `13.87.0` XD-0045 (tsufiles)**: cổng liên tục khoá nhận `ecdsa-p256`; ĐÃ PHÁT HÀNH (#403, thẻ + Release, rà opus ĐẠT); phiên tsufiles đồng bộ >= 13.87.0. **HÀNG ĐỢI kế**: (trống); CL3 chờ LO-0034 + 👤 R2. 👤: chạy `cai-may.sh --kiem` rồi `--de` (LO-0028).
 
