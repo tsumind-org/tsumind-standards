@@ -14,6 +14,8 @@ Rào chắn (thiếu một ⇒ KHÔNG Approve):
   3. PR mở, không nháp, không xung đột (`mergeable_state` khác `dirty`); tác giả khác người duyệt.
   4. Mọi check trên head SHA xong và đạt (`success`/`neutral`/`skipped`), có ít nhất một check. Ngoại lệ DUY NHẤT: check có tên
      trong `.github/check-ghim-duyet.txt` đọc từ NHÁNH MẶC ĐỊNH (không phải từ PR) - check đòi lượt duyệt đúng head SHA (ADR-0014 2.4.1).
+  4b. Nhánh đích có luật ruleset `required_signatures` ⇒ mọi commit của PR phải Verified; không thì trượt TRƯỚC Approve, in sha + lý do
+     GitHub (`unknown_key`, `unsigned`...) - XD-0049, ADR-0032 mục 2.4. Gộp bị `blocked` cũng in lý do chữ ký nếu có.
   5. Làn C (ADR-0020, thay nhóm DỪNG của ADR-0014 2.3): ruleset, CODEOWNERS, khoá/chứng thư, cấu hình ký/updater/deploy/phát hành
      (trừ tài liệu `.md`/`.txt`), quyền/hook Claude Code, bản gốc hook agent (gồm chính tệp này), giấy phép/bản quyền/cổng bản quyền/
      kênh ủng hộ (ADR-0024: phần của chủ dự án nay đi làn C thay vì thoát 3); workflow THÊM dòng `permissions:`,
@@ -318,6 +320,51 @@ def kiem_dependabot(repo: str, pr: int) -> list[dict]:
     return cs
 
 
+def kiem_chu_ky(repo: str, pr: int, nhanh: str, sha: str = "") -> list[str] | None:
+    """XD-0049: nhánh đích có luật `required_signatures` (ruleset) ⇒ liệt kê commit của PR chưa Verified kèm lý do GitHub
+    (`unknown_key`, `unsigned`, `bad_email`...). [] = không bắt buộc ký hoặc mọi commit Verified; None = không xác định (đọc luật/commit
+    lỗi, head đổi) - gop() vẫn chặn ở `blocked`, rào này chỉ chẩn đoán sớm. Chỉ đọc ruleset, không đọc bảo vệ nhánh kiểu cũ."""
+    import urllib.parse
+    ma, out = chay(["gh", "api", "-H", "Accept: application/vnd.github+json",
+                    f"repos/{repo}/rules/branches/{urllib.parse.quote(nhanh, safe='/')}?per_page=100"], token_user=TAI_KHOAN_AGENT)
+    try:
+        luat = json.loads(out or "[]") if ma == 0 else None
+    except ValueError:
+        luat = None
+    if not isinstance(luat, list):
+        return None
+    if not any(isinstance(x, dict) and x.get("type") == "required_signatures" for x in luat):
+        return []
+    sai, cuoi = [], ""
+    for trang in (1, 2, 3):  # API trả tối đa 250 commit/PR
+        ma, out = chay(["gh", "api", "-H", "Accept: application/vnd.github+json",
+                        f"repos/{repo}/pulls/{pr}/commits?per_page=100&page={trang}"], token_user=TAI_KHOAN_AGENT)
+        try:
+            cs = json.loads(out or "[]") if ma == 0 else None
+        except ValueError:
+            cs = None
+        if not isinstance(cs, list):
+            return None
+        for c in cs:
+            v = (c.get("commit") or {}).get("verification") or {}
+            if not v.get("verified"):
+                sai.append(f"{(c.get('sha') or '?')[:7]} {v.get('reason') or 'unsigned'}")
+        if cs:
+            cuoi = cs[-1].get("sha") or ""
+        if len(cs) < 100:
+            break
+    if sha and cuoi and cuoi != sha:
+        return None  # head đổi giữa chừng: không kết luận (TOCTOU), bước kiểm head SHA sau sẽ trượt
+    return sai
+
+
+def loi_chu_ky(sai: list[str]) -> str:
+    return (f"nhánh đích bắt buộc ký commit (ruleset `required_signatures`) mà {len(sai)} commit chưa Verified: " + ", ".join(sai[:6])
+            + ("..." if len(sai) > 6 else "") + ". `unknown_key` ⇒ khoá ký chưa đăng ký Signing key trên tài khoản của email COMMITTER "
+            "(trên máy = `user.email`); `bad_email` ⇒ email committer chưa xác minh trên tài khoản đó; `unsigned` ⇒ commit không ký. Sửa "
+            "theo ADR-0032 mục 2.4 rồi ký lại nhánh (rebase --exec 'git commit --amend --no-edit -S') + force-with-lease nhánh tính năng")
+
+
 def ngu(giay: float) -> None:
     time.sleep(giay)
 
@@ -400,6 +447,9 @@ def duyet(repo: str, pr: int, da_ra: str, thu: bool, ra_doc_lap: str = "", gop: 
         raise TruotRaoChan(f"--gop từ chối: nhánh đích `{dich}` khác nhánh mặc định `{mac_dinh}` (PR xếp chồng - KN-0024). Gộp PR gốc, "
                            "chờ PR này đổi đích sang nhánh mặc định + CI chạy lại rồi mới gộp")
     ban_quyen = kiem_check(repo, sha, check_ghim_duyet(repo, mac_dinh))
+    sai_ky = kiem_chu_ky(repo, pr, dich, sha)
+    if sai_ky:  # trước Approve: duyệt rồi cũng không gộp được, ký lại (force-push) còn làm mất lượt duyệt
+        raise TruotRaoChan(loi_chu_ky(sai_ky))
     ma, diff = chay(["gh", "pr", "diff", str(pr), "--repo", repo], token_user=TAI_KHOAN_AGENT)
     if ma != 0:
         so_tep = p.get("changed_files")
@@ -460,7 +510,15 @@ def gop(repo: str, pr: int, sha: str) -> str:
         if tt in GOP_DUOC:
             break
         if lan == 5 or tt not in ("unknown", "blocked", None):
-            raise TruotRaoChan(f"đã Approve nhưng PR ở trạng thái `{tt}` (cần clean) - không gộp; `behind` ⇒ gh pr update-branch rồi chạy lại")
+            them = ""
+            if tt == "blocked":
+                dich = ((gh_json(f"repos/{repo}/pulls/{pr}").get("base") or {}).get("ref")) or r.get("default_branch") or "main"
+                sai_ky = kiem_chu_ky(repo, pr, dich, sha)
+                them = (f"; lý do: {loi_chu_ky(sai_ky)}" if sai_ky else
+                        "; không xác định được nguyên nhân (đọc luật/commit lỗi) - xem trang PR" if sai_ky is None else
+                        "; không do chữ ký (ruleset) - xem check bắt buộc/lượt duyệt/bảo vệ nhánh")
+            raise TruotRaoChan(f"đã Approve nhưng PR ở trạng thái `{tt}` (cần clean) - không gộp; `behind` ⇒ gh pr update-branch rồi chạy lại"
+                               + them)
         ngu(5)
     ma, out = chay(["gh", "api", "-X", "PUT", f"repos/{repo}/pulls/{pr}/merge", "-f", f"sha={sha}", "-f", f"merge_method={cach}"],
                    token_user=TAI_KHOAN_AGENT)

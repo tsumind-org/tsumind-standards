@@ -214,6 +214,99 @@ def danh_tinh_git(root, tsv=None):
         return []
 
 
+def _lay_khoa_ky(login, timeout=2):
+    """Khoa Signing key CONG KHAI cua login (API cong khai, khong token). Chay trong luong daemon, tong <= 2.5 giay (DNS khong bi
+    `timeout` cua urlopen gioi han - ra doc lap XD-0049 TB-1, hook SessionStart chi co 10 giay). Loi/qua gio => None."""
+    import threading
+    import urllib.request
+    kq = {}
+
+    def chay():
+        try:
+            req = urllib.request.Request(f"https://api.github.com/users/{login}/ssh_signing_keys",
+                                         headers={"Accept": "application/vnd.github+json", "User-Agent": "tsumind-phase-context"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:  # nosec - URL hang, chi doc du lieu cong khai
+                kq["ds"] = [k.get("key", "") for k in json.load(r) if isinstance(k, dict)]
+        except Exception:
+            pass
+    t = threading.Thread(target=chay, daemon=True)
+    t.start()
+    t.join(2.5)
+    return kq.get("ds")
+
+
+def _ghi_an_toan(tep, noi_dung):
+    """Ghi tep dem: khong theo symlink, quyen 600, thay nguyen tu (ra doc lap XD-0049 Thap-4)."""
+    os.makedirs(os.path.dirname(tep), mode=0o700, exist_ok=True)
+    tam = f"{tep}.{os.getpid()}.tam"
+    fd = os.open(tam, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(noi_dung)
+    os.replace(tam, tep)
+
+
+def _doc_dem(tep, bay_gio, tuoi):
+    if os.path.islink(tep) or not os.path.isfile(tep) or bay_gio - os.path.getmtime(tep) >= tuoi:
+        return None
+    with open(tep, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def khoa_ky_commit(root, lay=None, cache_dir=None, bay_gio=None):
+    """XD-0049 (ADR-0032 muc 2.4): repo bat `commit.gpgsign` dang SSH ma khoa `user.signingkey` CHUA dang ky Signing key tren tai khoan
+    so huu `user.email` (email committer = tac gia tren may) => commit Unverified (`unknown_key`), ruleset `required_signatures` chan gop.
+    Chi doc KHOA CONG KHAI (`.pub`), du lieu GitHub cong khai; dem 24 gio khi da dang ky, 30 phut khi chua (khong goi mang moi phien);
+    loi/khong xac dinh duoc => im lang. KHONG in email/khoa."""
+    try:
+        import time
+        if git(root, "config", "--bool", "commit.gpgsign") != "true" or git(root, "config", "gpg.format") != "ssh":
+            return []
+        m = NOREPLY.match(git(root, "config", "user.email"))
+        if not m:
+            return []  # email khong noreply: danh_tinh_git da nhac
+        login = m.group(1).lower()
+        sk = git(root, "config", "user.signingkey")
+        if not sk:
+            return [f"- [ADR-0032 2.4] repo bat ky commit (`commit.gpgsign`) nhung chua dat `user.signingkey` - dat khoa ky rieng (XD-0049)"]
+        if sk.startswith("key::"):
+            sk = sk[5:]
+        if not re.match(r"^(ssh-|sk-|ecdsa-)", sk):
+            duong = os.path.expanduser(sk)
+            duong = duong if duong.endswith(".pub") else duong + ".pub"
+            if not os.path.isfile(duong):
+                return [f"- [ADR-0032 2.4] khong kiem duoc khoa ky commit: thieu tep `.pub` cua `user.signingkey` (`{sk}`) - dat khoa .pub "
+                        "canh khoa rieng, duong dan that (XD-0049)"]
+            with open(duong, encoding="utf-8", errors="replace") as f:
+                sk = f.read()
+        phan = sk.split()
+        if len(phan) < 2:
+            return []
+        khoa = f"{phan[0]} {phan[1]}"
+        cache_dir = cache_dir or os.path.expanduser("~/.cache/tsumind")
+        tep = os.path.join(cache_dir, f"khoa-ky-{login}.json")
+        tep_am = os.path.join(cache_dir, f"khoa-ky-{login}.chua.json")
+        bay_gio = time.time() if bay_gio is None else bay_gio
+        co = lambda ds: any(" ".join(str(k).split()[:2]) == khoa for k in ds or [])  # noqa: E731
+        nhac = [f"- [ADR-0032 2.4] repo ky commit nhung khoa `user.signingkey` CHUA dang ky Signing key tren `{login}` (tai khoan cua "
+                "user.email) => commit Unverified, ruleset required_signatures chan gop. 👤 chu du an dang ky khoa .pub (Settings > SSH and "
+                "GPG keys > New SSH key > Key type: Signing Key) TRUOC khi day nhanh (XD-0049)"]
+        if co(_doc_dem(tep, bay_gio, 86400)):
+            return []
+        am = _doc_dem(tep_am, bay_gio, 1800)
+        if am is not None and khoa in am:
+            return nhac
+        ds = (lay or _lay_khoa_ky)(login)
+        if ds is None:
+            return []
+        if co(ds):
+            _ghi_an_toan(tep, json.dumps(ds))
+            return []
+        _ghi_an_toan(tep_am, json.dumps([khoa]))
+        return nhac
+    except Exception:
+        return []
+
+
 def may_lech_mau():
     """KN-0028: may lech mau quyen hoac ban cai hook cu hon repo => nhac chu du an MOT dong `!` (agent khong tu ap - 12.9).
     Goi `ap-mau-quyen.py --kiem` (chi doc); loi/het gio => im lang."""
@@ -277,6 +370,7 @@ def main():
     out += lich_do(root)
     out += ra_quet_dinh_ky(root)
     out += danh_tinh_git(root)
+    out += khoa_ky_commit(root)
     out += may_lech_mau()
 
     if not out and source == "startup":

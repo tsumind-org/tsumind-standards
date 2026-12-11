@@ -61,7 +61,8 @@
 - [ADR-0033](adr/0033-mau-duoc-trung-chuan-app-chung.md) - **màu được trùng giữa các sản phẩm, chỉ bố cục website phải khác**; một chuẩn
   giao diện cho mọi app (kính nhẹ, nút gradient dịu): [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) mục 5.1, mẫu `templates/app-ui/` (10/12/2026, `v13.77.0`)
 - [ADR-0032](adr/0032-tac-gia-commit-la-chu-du-an.md) - **tác giả commit là chủ dự án**: máy ghi tác giả noreply `nguyentrangtinhsu`
-  (đóng góp dồn về chủ dự án), `tsumind-tsudev` vẫn đẩy/mở PR/gộp; danh mục bắt buộc trước khi xoá một tài khoản GitHub (XD-0048).
+  (đóng góp dồn về chủ dự án), `tsumind-tsudev` vẫn đẩy/mở PR/gộp; danh mục bắt buộc trước khi xoá một tài khoản GitHub (XD-0048); mục 2.4 khoá ký commit riêng đăng ký trên tài khoản của
+  email tác giả (XD-0049, `v13.82.0`).
 - Các ADR khác: [`adr/`](adr/) (0001-0007, 0013-0017).
 
 ## Đọc theo vai trò

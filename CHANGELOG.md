@@ -8,6 +8,19 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.82.0 - 11/12/2026
+
+MINOR (phiếu XD-0049 của tsutramon).
+
+- [ADR-0032](docs/adr/0032-tac-gia-commit-la-chu-du-an.md) mục 2.4 MỚI: repo bắt buộc ký commit dùng khoá SSH riêng chỉ để ký, đăng ký
+  *Signing Key* trên tài khoản của email committer (= tác giả, `nguyentrangtinhsu`; việc của chủ dự án); `user.signingkey` trỏ đường dẫn thật,
+  `allowedSignersFile` để kiểm tại máy. Sửa tiêu chí kiểm sau gộp: gộp squash ghi tác giả là người gộp (agent) + dòng `Co-authored-by` của chủ dự án là đúng.
+- `duyet-pr.py` rào 4b: nhánh đích có luật `required_signatures` mà commit của PR chưa Verified ⇒ trượt TRƯỚC Approve, in sha + lý do
+  GitHub; gộp gặp `blocked` in lý do chữ ký, "không do chữ ký" hoặc "không xác định". Test 101 ca.
+- Hook `phase-context.py`: dòng `[ADR-0032 2.4]` khi khoá ký SSH của repo chưa đăng ký trên tài khoản của `user.email` (API công khai,
+  không token, luồng giới hạn 2,5 giây, đệm 24 giờ khi đã đăng ký và 30 phút khi chưa, tệp đệm 600 không theo symlink). Test 38 ca.
+- `AGENT_PROTOCOL.md` v2.39.0 mục 6.3.1 điểm 2a.
+
 ## 13.81.0 - 11/12/2026
 
 MINOR (phiếu HD-0172, Phase CL2).

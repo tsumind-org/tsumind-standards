@@ -3,6 +3,12 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **11/12/2026 - `13.82.0` XD-0049 (tsutramon)**: ADR-0032 mục 2.4 khoá ký commit riêng đăng ký Signing Key trên `nguyentrangtinhsu`;
+> `duyet-pr.py` rào 4b (commit chưa Verified ở nhánh bắt buộc ký ⇒ trượt trước Approve, in lý do); hook `[ADR-0032 2.4]`; AGENT_PROTOCOL
+> v2.39.0. "Phát hiện kèm XD-0049" ở dòng 13.79.0 ĐÓNG: squash ghi tác giả là người gộp (agent) + `Co-authored-by` chủ dự án là đúng ADR-0032 2.1 (đo
+> #387-#390). 👤 [OWNER]: chạy dòng `[12.9]` hook in để cài bản hook mới. **HÀNG ĐỢI kế**: KN-0052, LO-0031, KN-0053, XD-0047, XD-0043,
+> LO-0028, XD-0045; CL3 chờ LO-0034 + 👤 R2.
+
 > **11/12/2026 - `13.81.0` HD-0172 Phase CL2 ĐÃ PHÁT HÀNH (#389, thẻ + Release, rà opus 2 vòng ĐẠT; mirror GitHub, lớp 1)**: `scripts/sao-luu/sao-luu-github.sh` + 27 ca test; đã cài trên máy
 > (`~/.local/bin/sao-luu-github`, timer `tsumind-saoluu-github` 6 giờ + `-meta` Chủ nhật 03:40); 35/35 mirror ở `~/sao-luu/github` (700), khôi phục
 > 2 repo + build đạt. 👤 [OWNER]: tạo fine-grained PAT **chỉ đọc** (Contents, Metadata, Issues, Pull requests, Administration: Read; hạn <= 90
