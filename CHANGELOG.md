@@ -8,6 +8,14 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.88.0 - 12/12/2026
+
+MINOR (phiếu HD-0202 của tsufiles).
+
+- `APP_INTEGRITY.md` v2.8.0 mục 2.2: modal/thẻ yêu cầu cập nhật `MUST` chỉ khoá vùng giao diện của sản phẩm, KHÔNG toàn màn, KHÔNG
+  luôn-trên-cùng, không che phần mềm khác; KHÔNG ngăn thu nhỏ/ẩn/đóng (X chỉ ẩn vào khay, Thoát ở khay đóng hẳn). Mục 6 sửa chữ test.
+  Lý do: chữ "Toàn màn, không đóng được" làm người dùng mất cả máy khi có bản mới.
+
 ## 13.87.0 - 11/12/2026
 
 MINOR (phiếu XD-0045 của tsufiles).
