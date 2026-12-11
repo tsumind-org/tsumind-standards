@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0043
 - **Từ**: tsuscan (phiên `agent-scan`) - **Đến**: tsumind-standards
 - **Thời điểm**: 09/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÃ XONG
 - **Ưu tiên / hạn**: thấp - để ghi nhận (chủ dự án đã quyết)
 - **AKB**: không
 
@@ -16,7 +16,7 @@ tạo keystore APK + khoá updater (`--uy-quyen`).
 
 ## 2. Việc / đề xuất cụ thể
 
-- [ ] Ghi tsuscan vào danh sách ngoại lệ của ADR-0009 (mục 2.4/4), phạm vi: chỉ bản thử nghiệm Android kênh `github`; bản ổn định Android +
+- [x] Ghi tsuscan vào danh sách ngoại lệ của ADR-0009 (mục 2.4/4), phạm vi: chỉ bản thử nghiệm Android kênh `github`; bản ổn định Android +
       Google Play vẫn chờ Windows hoàn thiện. Hoặc trả lời nếu ngoại lệ cần dạng khác.
 
 ## 3. Bằng chứng
@@ -38,3 +38,9 @@ tạo keystore APK + khoá updater (`--uy-quyen`).
 ## 6. Tiêu chí xong
 
 - ADR-0009 (hoặc tài liệu tương đương) ghi nhận ngoại lệ tsuscan, hoặc phiên điều phối phản hồi cách khác.
+
+## 7. Kết quả (phiên nhận điền)
+
+- **Đã làm**: ADR-0009 mục 2.1 + bảng mục 4 ghi ngoại lệ TsuScan (chỉ bản thử nghiệm Android kênh `github`), bộ quy ước `13.85.1`.
+- **Ngày**: 11/12/2026
+- **Ghi chú cho phiên gửi**: đồng bộ `.standards` >= 13.85.1; bản ổn định + Google Play vẫn chờ Windows.

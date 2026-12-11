@@ -8,6 +8,12 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.85.1 - 11/12/2026
+
+PATCH (phiếu XD-0043 của tsuscan).
+
+- ADR-0009 mục 2.1 + bảng mục 4: ngoại lệ TsuScan, bản thử nghiệm Android (Pre-release `-beta.N`, kênh `github`) trước Windows; ổn định + Play chờ Windows.
+
 ## 13.85.0 - 11/12/2026
 
 MINOR (phiếu XD-0047 của tsutmylink).
