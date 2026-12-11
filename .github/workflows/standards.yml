@@ -129,6 +129,9 @@ jobs:
           python3 scripts/agent-hooks/test-noleak-inspect.py
           python3 scripts/agent-hooks/test-so-han.py
           python3 scripts/agent-hooks/test-lich-do.py
+          python3 scripts/agent-hooks/test-statusline.py
+          bash scripts/terminal/test-cai-may.sh
+          bash scripts/terminal/test-tmux.sh
           python3 scripts/agent-hooks/test-phase-context.py
 
       - name: Script phải chạy được trên shell chuẩn

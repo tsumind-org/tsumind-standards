@@ -19,6 +19,8 @@ ok "monitor-activity off" "$(T show -gwv monitor-activity)" off
 ok "nền thanh trong suốt" "$(T show -gv status-style)" "bg=default,fg=colour244"
 ok "thanh ở dưới" "$(T show -gv status-position)" bottom
 sr() { T display-message -p -t "$1" "$(T show -gv status-right)"; }
+ok "status-right-length đủ chỗ cho hạn mức" "$(T show -gv status-right-length)" 200
+co "status-right có hạn mức mọi tài khoản" "$(T show -gv status-right)" "statusline.py --tmux"
 khong "chưa có gì cần xem" "$(sr a:1)" "cần xem"
 
 # can-xem đặt cờ cho cửa sổ 2 (không ai đang nhìn: không client nào gắn vào)

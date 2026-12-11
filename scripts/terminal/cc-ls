@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""cc-ls - bảng tài khoản Claude: đăng nhập, hạn mức 5 giờ/tuần, gói/gia hạn. Gọi qua `ccx ls` / `ccx set`.
+
+Nguồn: cache do status line ghi (~/.cache/tsudev/cc-usage/<profile>.json: chỉ % và giờ reset).
+Gói/gia hạn: nhập tay, ~/.config/cc/accounts.json. KHÔNG đọc .credentials.json (chỉ kiểm tra tồn tại).
+"""
+import datetime as dt
+import json
+import os
+import subprocess
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+HOME = os.path.expanduser("~")
+CACHE = os.path.join(HOME, ".cache/tsudev/cc-usage")
+CONF = os.path.join(HOME, ".config/cc/accounts.json")
+WD = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"]
+USE_COLOR = sys.stdout.isatty() and "NO_COLOR" not in os.environ
+
+
+def c(txt, code):
+    return f"\033[{code}m{txt}\033[0m" if USE_COLOR else txt
+
+
+def pct_color(p):
+    return "32" if p < 70 else ("33" if p < 90 else "31")
+
+
+def load(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def save_conf(data):
+    os.makedirs(os.path.dirname(CONF), mode=0o700, exist_ok=True)
+    tmp = CONF + ".tmp"
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, CONF)
+
+
+def when(ts):
+    t = dt.datetime.fromtimestamp(ts)
+    now = dt.datetime.now()
+    if t.date() == now.date():
+        return t.strftime("%H:%M")
+    if t.date() == (now + dt.timedelta(days=1)).date():
+        return "mai " + t.strftime("%H:%M")
+    return f"{WD[t.weekday()]} {t.strftime('%d/%m %H:%M')}"
+
+
+def ago(sec):
+    if sec < 90:
+        return "vừa xong"
+    if sec < 5400:
+        return f"{round(sec / 60)} phút trước"
+    if sec < 172800:
+        return f"{round(sec / 3600)} giờ trước"
+    return f"{round(sec / 86400)} ngày trước"
+
+
+def window(cache, key, now):
+    """-> (used_pct | None, text, state) ; state: ok | reset | none"""
+    v = (cache.get("rate_limits") or {}).get(key) or {}
+    p, r = v.get("used_percentage"), v.get("resets_at")
+    if p is None:
+        return None, "—", "none"
+    if isinstance(r, (int, float)) and r <= now:
+        return 0.0, "đã reset (≈0%)", "reset"   # cửa sổ đã qua: dữ liệu cũ, mức dùng hiện tại chắc chắn thấp
+    txt = f"{p:.0f}%"
+    if isinstance(r, (int, float)):
+        txt += f" · reset {when(r)}"
+    return float(p), txt, "ok"
+
+
+def plan_text(meta, today):
+    if not meta:
+        return "(chưa nhập: ccx set <số> plan=Pro renew=YYYY-MM-DD)"
+    out = [meta.get("plan", "")]
+    try:
+        rn = dt.date.fromisoformat(meta["renew"])
+        d = (rn - today).days
+        s = f"gia hạn {rn.strftime('%d/%m/%Y')} (còn {d} ngày)" if d >= 0 else f"QUÁ HẠN {-d} ngày ({rn.strftime('%d/%m/%Y')})"
+        out.append(c(s, "31" if d < 0 else ("33" if d <= 5 else "0")))
+    except Exception:
+        pass
+    if meta.get("start"):
+        out.append("từ " + meta["start"])
+    return " · ".join(x for x in out if x)
+
+
+def norm(email):
+    """Gmail bỏ qua dấu chấm trong phần tên: so sánh không phân biệt chấm/hoa-thường."""
+    local, _, dom = email.lower().partition("@")
+    return local.replace(".", "") + "@" + dom
+
+
+def auth_status(cfg_dir):
+    """`claude auth status --json` cho một profile -> dict rút gọn (email, gói, hạn đăng nhập). Không đụng token."""
+    env = dict(os.environ)
+    if cfg_dir:
+        env["CLAUDE_CONFIG_DIR"] = cfg_dir
+    else:
+        env.pop("CLAUDE_CONFIG_DIR", None)
+    try:
+        r = subprocess.run(["claude", "auth", "status", "--json"], capture_output=True, text=True, timeout=20, env=env)
+        j = json.loads(r.stdout)
+    except Exception:
+        return {"ok": False}
+    return {"ok": True, "logged": bool(j.get("loggedIn")), "email": (j.get("email") or "").lower(),
+            "plan": j.get("subscriptionType") or j.get("planTier"), "exp": j.get("loginExpiresAt")}
+
+
+def cmd_ls(emails):
+    now = time.time()
+    today = dt.date.today()
+    names = [e.split("@")[0].replace(".", "") for e in emails]
+    conf = load(CONF)
+    accts = conf.get("accounts", {})
+    dirs = [os.path.join(HOME, f".claude-{n}") for n in names] + [None]  # None = profile mặc định ~/.claude
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        sts = list(ex.map(auth_status, dirs))
+    dstat = sts.pop()
+    # profile mặc định đang đăng nhập bằng tài khoản nào (đọc từ email thật, không cần gán tay)
+    default_is = None
+    if dstat.get("logged"):
+        for n, e in zip(names, emails):
+            if norm(dstat["email"]) == norm(e):
+                default_is = n
+    if default_is is None:
+        default_is = conf.get("default_is")
+    rows, best = [], []
+    for i, (n, e, st) in enumerate(zip(names, emails, sts), 1):
+        cache = load(os.path.join(CACHE, f"{n}.json"))
+        if default_is == n:
+            dc = load(os.path.join(CACHE, "default.json"))
+            if dc.get("ts", 0) > cache.get("ts", 0):
+                cache = dc
+        h5 = window(cache, "five_hour", now)
+        w7 = window(cache, "seven_day", now)
+        age = now - cache["ts"] if cache.get("ts") else None
+        logged = st.get("ok") and st.get("logged")
+        mismatch = logged and norm(st["email"]) != norm(e)
+        rows.append((i, e, st, logged, mismatch, h5, w7, age, accts.get(n) or {}, default_is == n))
+        if logged and not mismatch and h5[0] is not None and w7[0] is not None:
+            best.append((max(h5[0], w7[0]), i))
+    star = min(best)[1] if best else None
+
+    print(c(f"{'#':<2} {'TÀI KHOẢN':<32} {'ĐĂNG NHẬP':<10} {'5 GIỜ':<24} {'TUẦN':<26} GÓI / GIA HẠN", "1"))
+    for i, e, st, logged, mismatch, h5, w7, age, meta, is_def in rows:
+        def cell(w, width):
+            return c(f"{w[1]:<{width}}", pct_color(w[0]) if w[0] is not None else "90")
+        if not st.get("ok"):
+            login = c(f"{'?':<10}", "33")
+        elif mismatch:
+            login = c(f"{'SAI':<10}", "31")
+        elif logged:
+            login = c(f"{'có':<10}", "32")
+        else:
+            login = c(f"{'chưa':<10}", "90")
+        mark = c(" ★ còn nhiều nhất", "36") if i == star else ""
+        m = dict(meta)
+        if st.get("plan") and not m.get("plan"):
+            m["plan"] = str(st["plan"]).capitalize()
+        print(f"{i:<2} {e:<32} {login} {cell(h5, 24)} {cell(w7, 26)} {plan_text(m, today)}{mark}")
+        if mismatch:
+            print("   " + c(f"↳ profile này đang đăng nhập NHẦM tài khoản ({st['email']}). Sửa: ccx logout {i} rồi ccx login {i}", "31"))
+        elif logged:
+            note = f"cập nhật {ago(age)}" if age is not None else f"chưa có số liệu hạn mức: mở ccx {i} một lần"
+            if age is not None and age > 6 * 3600:
+                note += "  (số liệu có thể đã cũ)"
+            if is_def:
+                note += "  · đang là tài khoản của profile mặc định ~/.claude"
+            if st.get("exp"):
+                try:
+                    note += "  · đăng nhập đến " + dt.datetime.fromisoformat(st["exp"].replace("Z", "+00:00")).astimezone().strftime("%d/%m/%Y")
+                except Exception:
+                    pass
+            print("   " + c("↳ " + note, "90"))
+        else:
+            print("   " + c(f"↳ chưa đăng nhập: ccx login {i}", "90"))
+    if dstat.get("logged") and default_is is None:
+        print(c(f"\nProfile mặc định ~/.claude đang dùng {dstat['email']} (không có trong danh sách: ccx add {dstat['email']})", "33"))
+    print(c("\n% = mức đã dùng (thấp hơn = còn nhiều). Số liệu chỉ cập nhật khi tài khoản đó có phiên đang chạy.", "90"))
+    for d in sorted(os.listdir(HOME)):
+        if d.startswith(".claude-") and d[8:] not in names and os.path.isdir(os.path.join(HOME, d)):
+            print(c(f"(ngoài danh sách: {d})", "90"))
+
+
+def cmd_set(emails, args):
+    names = [e.split("@")[0].replace(".", "") for e in emails]
+    if len(args) < 2:
+        sys.exit("dùng: ccx set <số|tên> plan=Pro start=YYYY-MM-DD renew=YYYY-MM-DD")
+    q, kv = args[0], args[1:]
+    n = names[int(q) - 1] if q.isdigit() and 1 <= int(q) <= len(names) else q
+    if n not in names:
+        sys.exit(f"không rõ tài khoản '{q}'")
+    conf = load(CONF)
+    meta = conf.setdefault("accounts", {}).setdefault(n, {})
+    for item in kv:
+        k, _, v = item.partition("=")
+        if k in ("start", "renew"):
+            try:
+                dt.date.fromisoformat(v)
+            except ValueError:
+                sys.exit(f"{k} phải dạng YYYY-MM-DD")
+            meta[k] = v
+        elif k == "plan":
+            meta["plan"] = v
+        elif k == "default":   # dự phòng khi không đọc được email thật
+            if v.lower() in ("yes", "y", "1", "true"):
+                conf["default_is"] = n
+            elif conf.get("default_is") == n:
+                conf.pop("default_is")
+        else:
+            sys.exit(f"khóa không hợp lệ: {k}")
+    save_conf(conf)
+    print(f"đã lưu cho {n}")
+
+
+if __name__ == "__main__":
+    mode, rest = sys.argv[1], sys.argv[2:]
+    if mode == "ls":
+        cmd_ls(rest)
+    elif mode == "set":
+        k = rest.index("--")
+        cmd_set(rest[:k], rest[k + 1:])
