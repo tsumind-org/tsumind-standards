@@ -3,7 +3,7 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
-> **11/12/2026 - `13.84.1` XD-0052 (tsufiles)**: `check-logo-nen.py` bỏ qua mặc định đầu ra huy hiệu cập nhật (`*-warning[-hc]-<n>`, `*-critical[-hc]-<n>`); test 64/64; chờ gộp + phát hành.
+> **11/12/2026 - `13.84.1` XD-0052 (tsufiles)**: `check-logo-nen.py` bỏ qua mặc định đầu ra huy hiệu cập nhật (`*-warning[-hc]-<n>`, `*-critical[-hc]-<n>`); test 65/65, rà opus ĐẠT; ĐÃ PHÁT HÀNH (#397, thẻ + Release); chờ phiên tsufiles sync >= 13.84.1 rồi bỏ dòng "không quét UpdateBadge".
 > **HÀNG ĐỢI kế**: XD-0047, XD-0043, LO-0028, XD-0045; CL3 chờ LO-0034 + 👤 R2.
 
 > **11/12/2026 - `13.84.0` KN-0053 (lotus-share)**: `GIT_WORKFLOW.md` v2.8.0 mục 4.8 + mẫu `templates/workflow-chi-kiem/` (workflow định kỳ chỉ kiểm + issue). ĐÃ PHÁT HÀNH (#395, thẻ + Release); phiếu con KN-0054 (tsufiles, đã nhắn) + KN-0055 (tsutramon, phiên không chạy). **HÀNG ĐỢI kế**: XD-0052, XD-0047, XD-0043, LO-0028, XD-0045; CL3 chờ LO-0034 + 👤 R2.
