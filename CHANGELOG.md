@@ -8,6 +8,15 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.83.0 - 11/12/2026
+
+MINOR (phiếu KN-0052 của website chính).
+
+- `PROJECT_STRUCTURE.md` v3.2.0 mục 2.1 MỚI: package giao diện dùng chung tham chiếu tài nguyên tĩnh bằng đường gốc thì MỌI app/host dùng
+  package `MUST` phục vụ được tệp đó (chép lúc dựng từ một nơi gốc, hoặc URL tuyệt đối có trong CSP của mọi host); `MUST` có test quét
+  nguồn tự dò tham chiếu mới; cách chẩn ảnh vỡ trên host phụ.
+- Mẫu test mới `templates/shared-assets/shared-assets.test.ts` (Vitest/Jest).
+
 ## 13.82.0 - 11/12/2026
 
 MINOR (phiếu XD-0049 của tsutramon).

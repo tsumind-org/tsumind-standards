@@ -3,6 +3,11 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **11/12/2026 - `13.83.0` KN-0052 (website chính)**: `PROJECT_STRUCTURE.md` v3.2.0 mục 2.1 - tài nguyên tĩnh của package UI dùng chung phải
+> có ở MỌI host (chép lúc dựng hoặc URL tuyệt đối trong CSP), `MUST` test quét nguồn; mẫu `templates/shared-assets/shared-assets.test.ts`; AKB
+> LES-20261211-0959-3ee6. XD-0052 (tsufiles, cổng logo vs huy hiệu) chưa commit, thêm vào hàng đợi. **HÀNG ĐỢI kế**: LO-0031, KN-0053, XD-0052,
+> XD-0047, XD-0043, LO-0028, XD-0045; CL3 chờ LO-0034 + 👤 R2.
+
 > **11/12/2026 - `13.82.0` XD-0049 (tsutramon) ĐÃ PHÁT HÀNH (#391, thẻ + Release, rà opus ĐẠT - 2 TB + 6 Thấp đã sửa)**: ADR-0032 mục 2.4 khoá ký commit riêng đăng ký Signing Key trên `nguyentrangtinhsu`;
 > `duyet-pr.py` rào 4b (commit chưa Verified ở nhánh bắt buộc ký ⇒ trượt trước Approve, in lý do); hook `[ADR-0032 2.4]`; AGENT_PROTOCOL
 > v2.39.0. "Phát hiện kèm XD-0049" ở dòng 13.79.0 ĐÓNG: squash ghi tác giả là người gộp (agent) + `Co-authored-by` chủ dự án là đúng ADR-0032 2.1 (đo

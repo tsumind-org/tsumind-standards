@@ -3,7 +3,7 @@
 - **Mã phiếu**: KN-0052
 - **Từ**: `tsumind-org/tsumind` (phiên website chính, 10/12/2026) - **Đến**: `tsumind-org/tsumind-standards` (bộ quy ước + AKB)
 - **Thời điểm**: 01:40 10/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÃ XONG (11/12/2026, `v13.83.0`)
 - **Ưu tiên / hạn**: vừa
 - **AKB**: lỗi ghi ở `ISS` của dự án tsudev (phiên 10/12)
 
@@ -44,6 +44,8 @@ Triệu chứng production: `id.` trả 307 sang tên miền chính rồi CSP `i
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: `PROJECT_STRUCTURE.md` v3.2.0 mục 2.1 (đề xuất 1-3 thành quy tắc `MUST`); mẫu test tổng quát
+  `templates/shared-assets/shared-assets.test.ts` (4 hằng số cấu hình, hỗ trợ app dùng thẳng `public/` gốc, kiểm kiểu `tsc --strict` đạt); AKB lesson trỏ tới.
+- **Ngày**: 11/12/2026 - bộ quy ước `v13.83.0`.
+- **Ghi chú cho phiên gửi**: test `apps/id/test/sharedAssets.test.ts` của website chính đã đạt quy tắc; không cần đổi. Regex mẫu bỏ `$` trong
+  lớp ký tự (`[/$]` khớp chữ `$` nguyên văn, không phải cuối chuỗi) - vô hại ở bản gốc.
