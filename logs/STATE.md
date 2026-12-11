@@ -3,6 +3,8 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **11/12/2026 - `13.87.0` XD-0045 (tsufiles)**: cổng liên tục khoá nhận `ecdsa-p256`; chờ rà opus + gộp + thẻ. **HÀNG ĐỢI kế**: (trống); CL3 chờ LO-0034 + 👤 R2. 👤: chạy `cai-may.sh --kiem` rồi `--de` (LO-0028).
+
 > **11/12/2026 - `13.86.0` LO-0028 (tsuscan)**: status line hạn mức, `ccx`/`cc-ls`, tmux hạn mức, `cai-may.sh`; chờ gộp + thẻ. 👤 [OWNER]: chạy `cai-may.sh --kiem` rồi `--de` trên máy này. **HÀNG ĐỢI kế**: XD-0045; CL3 chờ LO-0034 + 👤 R2.
 
 > **11/12/2026 - `13.85.1` XD-0043 (tsuscan)**: ADR-0009 ghi ngoại lệ TsuScan (Android thử nghiệm trước Windows); chờ gộp + thẻ. **HÀNG ĐỢI kế**: LO-0028, XD-0045; CL3 chờ LO-0034 + 👤 R2.

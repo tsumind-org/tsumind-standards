@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0045
 - **Từ**: tsumind-org/tsufiles (phiên REL1 R3) - **Đến**: tsumind-org/tsumind-standards
 - **Thời điểm**: 10/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÃ XONG
 - **Ưu tiên / hạn**: vừa - chặn DP-0005.tsufiles (hạn soạn **18/12/2026**)
 - **AKB**: không
 
@@ -18,13 +18,13 @@ thuật toán (đổi = xoay khoá, trái D-06).
 
 ## 2. Việc / đề xuất cụ thể
 
-- [ ] Thêm `alg: "ecdsa-p256"` vào `scripts/kiem-lien-tuc-khoa.py` (bản vá đã thử ở mục 3, thuần Python như Ed25519, không gói ngoài):
+- [x] Thêm `alg: "ecdsa-p256"` vào `scripts/kiem-lien-tuc-khoa.py` (bản vá đã thử ở mục 3, thuần Python như Ed25519, không gói ngoài):
       `public_key` = base64 SPKI DER P-256 không nén (91 byte, tiền tố cố định, kiểm điểm nằm trên đường cong); `fingerprint` =
       `sha256:` + SHA-256 của SPKI DER; chữ ký `.sig` = base64 `r||s` 64 byte trên SHA-256 của tệp.
-- [ ] Thêm ca vào `scripts/test-kiem-lien-tuc-khoa.py` (đúng / sai khoá / sửa 1 byte / khoá không trên đường cong / chữ ký 0 hoặc >= n)
-- [ ] Ghi `ecdsa-p256` vào `DISTRIBUTION_TRUST.md` 2.1 điểm 1 + `templates/lien-tuc-khoa/README.md` (cách ký: cùng công cụ ký tệp
+- [x] Thêm ca vào `scripts/test-kiem-lien-tuc-khoa.py` (đúng / sai khoá / sửa 1 byte / khoá không trên đường cong / chữ ký 0 hoặc >= n)
+- [x] Ghi `ecdsa-p256` vào `DISTRIBUTION_TRUST.md` 2.1 điểm 1 + `templates/lien-tuc-khoa/README.md` (cách ký: cùng công cụ ký tệp
       kiểm tổng của sản phẩm; chủ dự án ký ngoại tuyến)
-- [ ] Phát hành tag, nhắn phiên tsufiles để sync
+- [x] Phát hành tag, nhắn phiên tsufiles để sync
 
 ## 3. Bằng chứng
 
@@ -200,6 +200,6 @@ Bản vá (diff so với 13.64.0, áp được lên 13.71.0 nếu vùng này ch�
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: bộ quy ước `13.87.0` - áp bản vá của phiếu vào `kiem-lien-tuc-khoa.py` (`ecdsa-p256`); test 125 ca (RFC 6979 A.2.5, ngoài miền, điểm ngoài đường cong, SPKI sai, đầu-cuối, đối chiếu chéo `cryptography`); `DISTRIBUTION_TRUST.md` v1.8.1 + `templates/lien-tuc-khoa/README.md`.
+- **Ngày**: 11/12/2026
+- **Ghi chú cho phiên gửi**: sync `.standards` >= 13.87.0 rồi chạy `kiem-lien-tuc-khoa.py --nhap docs/key-continuity/tsufiles.json` (mong thoát 3 = nháp đủ khuôn, thiếu chữ ký); ký ngoại tuyến bằng `tools/sign-checksums-vn.sh` (chủ dự án). Cổng không thấy khoá riêng.

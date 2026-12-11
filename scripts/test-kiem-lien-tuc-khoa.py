@@ -124,6 +124,87 @@ def khoa(id_: str, alg: str, pub: str, purpose: str = "updater") -> dict:
     return {"id": id_, "alg": alg, "purpose": purpose, "public_key": pub, "fingerprint": klk.van_tay(alg, pub), "changed": False}
 
 
+# --- ECDSA P-256 / SHA-256 (khoá updater .NET, XD-0045) ---------------------------------------------------------------
+def ecdsa_spki(d_: int) -> bytes:
+    x, y = klk._ec_nhan(d_, klk._EG)
+    return klk._SPKI_P256 + b"\x04" + x.to_bytes(32, "big") + y.to_bytes(32, "big")
+
+
+def ecdsa_ky(d_: int, msg: bytes, k_: int) -> bytes:
+    """Chỉ để kiểm thử (k cố định): r||s IEEE P1363."""
+    n = klk._EN
+    r_ = klk._ec_nhan(k_, klk._EG)[0] % n
+    e_ = int.from_bytes(hashlib.sha256(msg).digest(), "big")
+    s_ = pow(k_, -1, n) * (e_ + r_ * d_) % n
+    return r_.to_bytes(32, "big") + s_.to_bytes(32, "big")
+
+
+# Vector RFC 6979 phụ lục A.2.5 (P-256, SHA-256, thông điệp "sample")
+D6979 = 0xC9AFA9D845BA75166B5C215767B1D6934E50C3DB36E89B127B8A622B120F6721
+K6979 = 0xA6E3C57DD01ABE90086538398355DD4C3B17AA873382B0F24D6129493D8AAD60
+SIG6979 = bytes.fromhex(
+    "EFD48B2AACB6A8FD1140DD9CD45E81D69D2C877B56AAF991C34D0EA84EAF3716F7CB1C942D657C41D436C7A1B6E29F65F3E900DBB9AFF4064DC4AB2F843ACDA8"
+)
+PUB6979 = base64.b64encode(ecdsa_spki(D6979)).decode()
+ca("RFC6979 khoá công khai", klk._ec_nhan(D6979, klk._EG)[0]
+   == 0x60FED4BA255A9D31C961EB74C6356D68C049B8923B61FA6CE669622E60F29FB6)
+ca("RFC6979 chữ ký (k cố định)", ecdsa_ky(D6979, b"sample", K6979) == SIG6979)
+B64_6979 = base64.b64encode(SIG6979).decode()
+ca("RFC6979 kiểm đạt", klk.ecdsa_p256_kiem(PUB6979, b"sample", B64_6979) is None)
+ca("RFC6979 sai thông điệp", klk.ecdsa_p256_kiem(PUB6979, b"samplf", B64_6979) is not None)
+sua = bytearray(SIG6979); sua[40] ^= 1
+ca("sửa 1 bit chữ ký", klk.ecdsa_p256_kiem(PUB6979, b"sample", base64.b64encode(bytes(sua)).decode()) is not None)
+khac = base64.b64encode(ecdsa_spki(D6979 + 1)).decode()
+ca("khoá khác ⇒ trượt", klk.ecdsa_p256_kiem(khac, b"sample", B64_6979) is not None)
+n_ = klk._EN
+for ten, r_, s_ in (("r = 0", 0, 1), ("s = 0", 1, 0), ("r >= n", n_, 1), ("s >= n", 1, n_)):
+    chu_ky = base64.b64encode(r_.to_bytes(32, "big") + s_.to_bytes(32, "big")).decode()
+    ca(f"chữ ký {ten} ngoài miền", "ngoài miền" in (klk.ecdsa_p256_kiem(PUB6979, b"sample", chu_ky) or ""))
+ca("chữ ký sai độ dài", "64 byte" in (klk.ecdsa_p256_kiem(PUB6979, b"sample", base64.b64encode(b"x" * 63).decode()) or ""))
+# khoá không nằm trên đường cong: giữ X, đổi Y
+der = bytearray(ecdsa_spki(D6979)); der[-1] ^= 1
+ca("điểm không trên đường cong bị từ chối", "đường cong" in (klk.ecdsa_p256_kiem(base64.b64encode(bytes(der)).decode(), b"sample", B64_6979) or ""))
+ca("SPKI sai tiền tố bị từ chối", "SubjectPublicKeyInfo" in (klk.ecdsa_p256_kiem(base64.b64encode(b"\x00" * 91).decode(), b"sample", B64_6979) or ""))
+ca("khoá Ed25519 32 byte không nhận là ecdsa-p256", "SubjectPublicKeyInfo" in (klk.ecdsa_p256_kiem(base64.b64encode(pk1).decode(), b"sample", B64_6979) or ""))
+# vân tay = sha256 của SPKI DER
+ca("vân tay ecdsa-p256 = sha256(SPKI DER)", klk.van_tay("ecdsa-p256", PUB6979) == "sha256:" + hashlib.sha256(ecdsa_spki(D6979)).hexdigest())
+# đối chiếu chéo với `cryptography` nếu có
+try:
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
+
+    for i in range(3):
+        kk = ec.generate_private_key(ec.SECP256R1())
+        spki = kk.public_key().public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
+        m = b"doi-chieu-ecdsa-%d" % i
+        r_, s_ = decode_dss_signature(kk.sign(m, ec.ECDSA(hashes.SHA256())))
+        chu_ky = base64.b64encode(r_.to_bytes(32, "big") + s_.to_bytes(32, "big")).decode()
+        ca(f"đối chiếu cryptography ecdsa #{i}", klk.ecdsa_p256_kiem(base64.b64encode(spki).decode(), m, chu_ky) is None)
+        ca(f"đối chiếu cryptography vân tay #{i}", klk.van_tay("ecdsa-p256", base64.b64encode(spki).decode()) == "sha256:" + hashlib.sha256(spki).hexdigest())
+except ImportError:
+    print("BỎ QUA: không có cryptography - ca đối chiếu chéo ECDSA")
+
+with tempfile.TemporaryDirectory() as td_e:
+    de = Path(td_e)
+    tb = tuyen_bo([khoa("tsufiles-updater", "ecdsa-p256", PUB6979)], product="tsufiles")
+    tep_e = de / "tsufiles.json"
+    tep_e.write_text(json.dumps(tb, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    msg_e = tep_e.read_bytes()
+    sig_e = de / "tsufiles.json.tsufiles-updater.sig"
+    ma, out = chay("--nhap", str(tep_e))
+    ca("ecdsa-p256: thiếu chữ ký ⇒ nháp thoát 3", ma == 3 and "0/1" in out)
+    sig_e.write_text(base64.b64encode(ecdsa_ky(D6979, msg_e, K6979)).decode() + "\n", encoding="utf-8")
+    ma, out = chay(str(tep_e))
+    ca("ecdsa-p256: chữ ký đúng ⇒ thoát 0", ma == 0 and "1/1" in out)
+    sig_e.write_text(base64.b64encode(ecdsa_ky(D6979, msg_e + b" ", K6979)).decode(), encoding="utf-8")
+    ca("ecdsa-p256: chữ ký trên nội dung khác ⇒ thoát 1", chay(str(tep_e))[0] == 1)
+    sig_e.write_text(base64.b64encode(ecdsa_ky(D6979 + 1, msg_e, K6979)).decode(), encoding="utf-8")
+    ca("ecdsa-p256: chữ ký bởi khoá khác ⇒ thoát 1", chay(str(tep_e))[0] == 1)
+    tb["keys"][0]["fingerprint"] = "sha256:" + "0" * 64
+    tep_e.write_text(json.dumps(tb, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    ca("ecdsa-p256: vân tay khai sai ⇒ thoát 1", chay(str(tep_e))[0] == 1)
+
 with tempfile.TemporaryDirectory() as td:
     d = Path(td)
     pub_a = minisign_pub(HAT_A, KID_A)
