@@ -147,7 +147,7 @@
 | [`GIT_WORKFLOW.md`](GIT_WORKFLOW.md) | Nhánh, commit, PR, phát hành | Bất khả xâm phạm |
 | [`VERSIONING.md`](VERSIONING.md) | Ba khuôn phiên bản, thẻ git, tên tệp phát hành | Bất khả xâm phạm |
 | [`SYNC.md`](SYNC.md) | Đồng bộ quy ước xuống repo con | Bất khả xâm phạm |
-| [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md) | Cây thư mục chuẩn | Bất khả xâm phạm |
+| [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md) | Cây thư mục chuẩn; mục 2.1 tài nguyên tĩnh package dùng chung có ở mọi host (`v13.83.0`) | Bất khả xâm phạm |
 | [`PROJECTS_LAYOUT.md`](PROJECTS_LAYOUT.md) | Bố cục `~/projects/<org>/<kind>-<slug>`, tên chuẩn, `.tsu/project.json`, tầng điều hướng agent (ADR-0010) | Bất khả xâm phạm |
 | [`PROJECTS_MIGRATION.md`](PROJECTS_MIGRATION.md) | Kế hoạch chuyển `~/projects` sang bố cục mới, quy trình một dự án, hoàn tác, sẵn sàng bàn giao | Kế hoạch |
 | [`AUTH_AND_ACCOUNT.md`](AUTH_AND_ACCOUNT.md) | (LỊCH SỬ từ v12.0.0, ADR-0008) Đăng nhập, đăng ký, xác minh tài khoản - chỉ dùng khi gỡ | Lịch sử |
