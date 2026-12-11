@@ -28,7 +28,7 @@ Mẫu workflow `ban-quyen.yml` của tsutramon (#119) chụp số liệu GitHub 
 
 - [x] Bộ quy ước ghi mẫu "workflow dữ liệu định kỳ = chỉ kiểm + issue; ghi repo qua máy" (áp chung cho mọi job định kỳ đổi tệp trong
       repo, không riêng BQ1), có thể kèm mẫu `templates/` từ `lotus-share/.github/workflows/ban-quyen.yml`.
-- [ ] Báo tsutramon (workflow cùng mẫu, sẽ gặp cùng lỗi ở lần đổi đầu tiên) và tsufiles (đang dựng Phase BQ1).
+- [x] Báo tsutramon (workflow cùng mẫu, sẽ gặp cùng lỗi ở lần đổi đầu tiên) và tsufiles (đang dựng Phase BQ1).
 
 ## 4. Bài học rút ra
 
@@ -37,4 +37,4 @@ Mẫu workflow `ban-quyen.yml` của tsutramon (#119) chụp số liệu GitHub 
 
 ## 5. Kết quả
 
-Đã ghi `GIT_WORKFLOW.md` mục 4.8 + mẫu `templates/workflow-chi-kiem/chi-kiem-mo-issue.yml` (13.84.0). Còn: nhắn tsutramon và tsufiles (xem STATE).
+Đã ghi `GIT_WORKFLOW.md` mục 4.8 + mẫu `templates/workflow-chi-kiem/chi-kiem-mo-issue.yml` (13.84.0). Đã gửi phiếu KN-0054 (tsufiles) + KN-0055 (tsutramon).
