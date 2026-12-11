@@ -238,16 +238,27 @@ with tempfile.TemporaryDirectory() as tam:
     ghi("t/public/apple-touch-icon.png", png(180, 180, nen))
     ghi("t/android/mipmap-xxhdpi/ic_launcher.png", png(144, 144, nen))
     ghi("t/res/mipmap-hdpi/khac.png", png(72, 72, nen))
+    for ten in ("tsufiles-warning-48", "tsufiles-warning-hc-128", "tsufiles-critical-16", "tsufiles-critical-hc-256"):
+        ghi(f"t/badge/{ten}.png", png(48, 48, nen))
     ghi("t/node_modules/x/logo.png", png(16, 16, nen))
     ghi("t/public/logo.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3"/></svg>')
     ma, o = chay(str(d / "t"))
-    ca("Quét thư mục: icon OS + mipmap bỏ qua, node_modules không quét", ma == 0 and "bỏ qua 5 tệp" in o and "Đã kiểm 1 logo" in o, o)
+    ca("Quét thư mục: icon OS + mipmap bỏ qua, node_modules không quét", ma == 0 and "bỏ qua 9 tệp" in o and "Đã kiểm 1 logo" in o, o)
 
     ghi("u/public/eco/scan.png", png(512, 512, nen))
     ma, o = chay(str(d / "u"))
     ca("Quét thư mục có logo nền ⇒ trượt", ma == 1, o)
     ma, o = chay("--bo-qua", "*eco/scan.png", str(d / "u"))
     ca("--bo-qua theo glob đường dẫn", ma == 0 and "bỏ qua 1 tệp" in o, o)
+
+    # XD-0052: đầu ra ghep-huy-hieu.mjs bỏ qua, nhưng tên na ná ngoài khuôn vẫn bị kiểm
+    ghi("v/badge/tsufiles-warning-48.png", png(48, 48, nen))
+    ghi("v/badge/tsufiles-warning-hc-128.png", png(128, 128, nen))
+    ma, o = chay(str(d / "v"))
+    ca("Đầu ra huy hiệu cập nhật (-warning[-hc]-<n>) bỏ qua", ma == 0 and "bỏ qua 2 tệp" in o, o)
+    ghi("w/logo-warning.png", png(48, 48, nen))
+    ma, o = chay(str(d / "w"))
+    ca("logo-warning.png (không có hậu tố cỡ) vẫn bị kiểm", ma == 1, o)
 
     ma, o = chay(str(d / "khong-co"))
     ca("Đường dẫn không có ⇒ mã 2", ma == 2, o)
@@ -335,7 +346,7 @@ with tempfile.TemporaryDirectory() as tam:
         ma, o = chay("--css", p)
         ca(f"CSS xấu {ten} quét tuyến tính (< 5 giây)", ma == 0 and time.monotonic() - t0 < 5, o)
     ma, o = chay(str(d / "t"))
-    ca("mipmap ic_launcher.png (không phải foreground) vẫn bỏ qua", ma == 0 and "bỏ qua 5 tệp" in o, o)
+    ca("mipmap ic_launcher.png (không phải foreground) vẫn bỏ qua", ma == 0 and "bỏ qua 9 tệp" in o, o)
 
     try:
         with redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
