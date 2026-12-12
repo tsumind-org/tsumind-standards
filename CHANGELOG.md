@@ -8,6 +8,14 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.88.1 - 12/12/2026
+
+PATCH (phiếu XD-0058 của tsuswico, XD-0057 của tsufiles).
+
+- `tokens/products/swico.json` gieo lại từ logo cú xanh dương mới (`#046FCE`, hue 253,5, chroma 0,17; trước là vàng hổ phách hue 68); sinh lại
+  bảng màu + `tokens/products.css`; `DESIGN_SYSTEM.md` mục 1.2 cập nhật dòng `swico`.
+- Nhãn `v13.88.0` (thiếu sau #412) đã tạo + Release.
+
 ## 13.88.0 - 12/12/2026
 
 MINOR (phiếu HD-0202 của tsufiles).
