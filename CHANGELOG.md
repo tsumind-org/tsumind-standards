@@ -8,6 +8,15 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.89.0 - 12/12/2026
+
+MINOR (phiếu XD-0059 của tsuswico).
+
+- `INSTALL_LOCATIONS.md` v1.3.0 mục 1A: ngoại lệ có điều kiện cho tệp chạy `requireAdministrator` - cài theo máy vào `%ProgramFiles%\TsuMIND\<Sp>`
+  (đặt tệp tự nâng quyền vào thư mục người dùng ghi được là leo thang quyền). Khai `install_scope: "per-machine"` + `admin_required {reason, manifest}`.
+- `APP_INTEGRITY.md` v2.9.0 mục 8.1; `check-install-update.sh`: nhận per-machine khi manifest trong repo thật sự có `requireAdministrator`, chỉ Windows,
+  đảo kiểm Inno/NSIS/WiX (admin + Program Files), Tauri TRƯỢT (fail-closed); `check-standards.sh` 5e nhận giá trị mới; test 81 ca (thêm 35). Sau rà độc lập opus lần 1-2: manifest đọc bằng XML thật (đúng đường trustInfo/security/requestedPrivileges, một thẻ), tệp dựng tham chiếu theo đường dẫn không tính chú thích, cấm lệnh đổi ACL/SDDL/SID, cấm thư mục người dùng ghi được, từ chối `..`; lần 1: manifest phải `*.manifest` do git theo dõi, mọi thẻ `requireAdministrator` (bỏ chú thích), có tệp dựng tham chiếu; `platforms` đúng `["windows"]`; cấm nới ACL (Inno/NSIS/WiX); chỉ Program Files 64-bit; mục 1A thêm chống TOCTOU khi cập nhật.
+
 ## 13.88.1 - 12/12/2026
 
 PATCH (phiếu XD-0058 của tsuswico, XD-0057 của tsufiles).
