@@ -3,6 +3,8 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **12/12/2026 - `13.88.1` + `13.89.0`**: XD-0057 (nhãn `v13.88.0` thiếu, đã tạo), XD-0058 (màu `swico` gieo lại từ logo xanh, `13.88.1`, #413), XD-0059 (tsuswico: ngoại lệ cài theo máy cho tệp `requireAdministrator`, `INSTALL_LOCATIONS.md` v1.3.0 mục 1A, cổng `check-install-update.sh` + 81 ca test, rà opus 2 lần, `13.89.0`, #414). Cả hai nhãn + Release đã tạo. Phiên tsuswico chưa được nhắn (socket cũ hết hạn); kết quả đã ghi trong phiếu XD-0059, tsuswico sync >= 13.89.0 rồi khai per-machine. Rà quét `gh-ra-quet.sh` 12/12: tsuguard 1 phát hiện trong lịch sử (HARD STOP 4(c)) - 👤 báo chủ dự án. **HÀNG ĐỢI kế**: (trống); CL3 chờ LO-0034 + 👤 R2.
+
 > **11/12/2026 - phiên điều phối (chủ dự án ủy quyền)**: `XK-0008` ĐÓNG (#405, #406); `cai-may.sh --de` xong (19 đủ). HD-0029: tsutmylink +
 > tsudisk `26.12.1101` đã phát hành bản ghim 2 khoá (cờ VirusTotal Tamiza 1/69 chủ dự án chấp nhận), tsucwico #153 + tsuguard #54 đã gộp;
 > tsumind HOÃN chuyển ký (HD-0197). `XK-0007` ĐÓNG: sound-db `26.12.1101`. **Còn của XK3**: D1 chờ tsucwico/tsuguard công khai, D3 `XD-0050` (ubnd).
