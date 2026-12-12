@@ -76,14 +76,14 @@ SectionEnd'
 nsi() { moi; printf '%s\n' "$AI_OK" > "$R/app-integrity.json"; printf '%s\n' "$1" > "$R/a.nsi"; }
 nsi "$NSI_OK"; ca "NSIS đúng chuẩn (macro)" dat "a.nsi: cài theo người dùng"
 nsi "$(sed 's/^RequestExecutionLevel user.*/RequestExecutionLevel admin/' <<< "$NSI_OK")"; ca "NSIS admin" truot "RequestExecutionLevel"
-nsi "$(sed '/^RequestExecutionLevel/d' <<< "$NSI_OK")"; ca "NSIS không khai mức quyền" truot "không khai = admin"
+nsi "$(sed '/^RequestExecutionLevel/d' <<< "$NSI_OK")"; ca "NSIS không khai mức quyền" truot "phải khai tường minh"
 nsi "$(sed 's/\$LOCALAPPDATA\\Programs/$PROGRAMFILES64/' <<< "$NSI_OK")"; ca "NSIS Program Files" truot "InstallDir"
 nsi "$(printf '%s\nSetShellVarContext all' "$NSI_OK")"; ca "NSIS SetShellVarContext all" truot "SetShellVarContext all"
 nsi "$(sed 's/CreateShortCut "\$SMPROGRAMS\\${COMPANY}\\/CreateShortCut "$SMPROGRAMS\\/' <<< "$NSI_OK")"; ca "NSIS lối tắt gốc Start Menu" truot "lối tắt"
 
 # ---- WiX ----
 moi; printf '%s\n' "$AI_OK" > "$R/app-integrity.json"; printf '<Package Scope="perMachine"><StandardDirectory Id="ProgramFiles6432Folder"/></Package>\n' > "$R/a.wxs"
-ca "WiX perMachine" truot "perMachine"
+ca "WiX perMachine" truot "Scope=\"perUser\""
 
 # ---- Tauri ----
 TAURI_OK='{"bundle":{"targets":["nsis"],"windows":{"nsis":{"installMode":"currentUser","startMenuFolder":"TsuMIND"}}},"plugins":{"updater":{"windows":{"installMode":"quiet"}}}}'
@@ -127,5 +127,75 @@ moi; printf '%s\n' "$AI_OK" > "$R/app-integrity.json"; mkdir -p "$R/src-tauri"; 
 ca "Tauri JSON5 chưa đọc được thì TRƯỢT" truot "chưa được cổng đọc"
 tau '{"bundle":{"targets":["nsis"],"windows":{"nsis":"x"}},"plugins":{"updater":{"windows":1}}}'; ca "Tauri kiểu lạ không traceback" truot "startMenuFolder"
 moi; printf '%s\n' "$AI_OK" > "$R/app-integrity.json"; ln -s /etc/hostname "$R/ngoai.nsi"; ca "symlink ra ngoài repo bị bỏ qua" dat ""
+
+# ---- Ngoại lệ per-machine (INSTALL_LOCATIONS.md mục 1A, XD-0059) ----
+MF_ADMIN='<assembly><trustInfo><security><requestedPrivileges><requestedExecutionLevel level="requireAdministrator" uiAccess="false"/></requestedPrivileges></security></trustInfo></assembly>'
+AI_PM='{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"test":"t.dart","silent_test":"t.dart","badge":{"na":"CLI"}},"install_scope":"per-machine","admin_required":{"reason":"quét hệ thống cần quản trị","manifest":"app.manifest"},"silent_update":true}'
+CSPROJ='<Project><PropertyGroup><ApplicationManifest>app.manifest</ApplicationManifest></PropertyGroup></Project>'
+pm() { moi; printf '%s\n' "${2:-$AI_PM}" > "$R/app-integrity.json"; printf '%s\n' "${3:-$MF_ADMIN}" > "$R/app.manifest"; printf '%s\n' "$CSPROJ" > "$R/a.csproj"; printf '%s\n' "$1" > "$R/setup.iss"; }
+ISS_PM='[Setup]
+DefaultDirName={autopf}\TsuMIND\TsuMau
+DefaultGroupName=TsuMIND
+PrivilegesRequired=admin
+[Icons]
+Name: "{commonprograms}\TsuMIND\TsuMau"; Filename: "{app}\a.exe"'
+pm "$ISS_PM"; ca "per-machine Inno admin + Program Files đúng" dat "setup.iss: cài theo máy"
+pm "$(sed 's/=admin/=lowest/' <<< "$ISS_PM")"; ca "per-machine nhưng Inno lowest" truot "phải là admin"
+pm "$(sed 's/{autopf}/{userpf}/' <<< "$ISS_PM")"; ca "per-machine nhưng thư mục theo người dùng" truot "Program Files"
+pm "$ISS_PM" "$(sed 's/,"manifest":"app.manifest"//' <<< "$AI_PM")"; ca "per-machine thiếu manifest" truot "admin_required.manifest"
+pm "$ISS_PM" "$(sed 's/"admin_required":{[^}]*},//' <<< "$AI_PM")"; ca "per-machine thiếu admin_required" truot "admin_required"
+pm "$ISS_PM" "" '<assembly><requestedExecutionLevel level="asInvoker"/></assembly>'; ca "per-machine nhưng manifest không đòi quản trị" truot "requireAdministrator"
+pm "$ISS_PM" "$(sed 's/"windows"/"windows","linux"/' <<< "$AI_PM")"; ca "per-machine có nền tảng ngoài Windows" truot "chỉ cho"
+pm2() { moi; printf '%s\n' "$AI_PM" > "$R/app-integrity.json"; printf '%s\n' "$MF_ADMIN" > "$R/app.manifest"; printf '%s\n' "$CSPROJ" > "$R/a.csproj"; }
+pm2
+printf '!define SP "TsuMau"\nRequestExecutionLevel admin\nInstallDir "$PROGRAMFILES64\\TsuMIND\\${SP}"\nSetShellVarContext all\nCreateShortCut "$SMPROGRAMS\\TsuMIND\\${SP}.lnk" "$INSTDIR\\a.exe"\n' > "$R/s.nsi"
+ca "per-machine NSIS admin + PROGRAMFILES64" dat "theo máy (Program Files)"
+sed -i 's/admin$/user/' "$R/s.nsi"; ca "per-machine NSIS user" truot "RequestExecutionLevel admin"
+pm2
+printf '<Wix><Package Scope="perMachine"><StandardDirectory Id="ProgramFiles64Folder"><Directory Id="T" Name="TsuMIND"/></StandardDirectory></Package></Wix>\n' > "$R/a.wxs"
+ca "per-machine WiX perMachine + ProgramFiles64Folder" dat "WiX cài theo máy"
+mkdir -p "$R/src-tauri"; printf '{"bundle":{"targets":["nsis"]}}\n' > "$R/src-tauri/tauri.conf.json"; ca "per-machine Tauri chưa hỗ trợ" truot "chưa hỗ trợ cho Tauri"
+
+# ---- Rà độc lập opus (XD-0059): các ca lách ----
+pm "$ISS_PM" "" '<assembly><!-- <requestedExecutionLevel level="requireAdministrator"/> --><requestedExecutionLevel level="asInvoker"/></assembly>'; ca "manifest: requireAdministrator chỉ trong chú thích" truot "requireAdministrator"
+pm "$ISS_PM" "" '<assembly><requestedExecutionLevel level="requireAdministrator"/><requestedExecutionLevel level="asInvoker"/></assembly>'; ca "manifest: có thẻ asInvoker lẫn" truot "requireAdministrator"
+pm "$ISS_PM" "$(sed 's/app.manifest/note.md/' <<< "$AI_PM")"; printf '%s\n' "$MF_ADMIN" > "$R/note.md"; ca "manifest không đuôi .manifest" truot "*.manifest"
+pm "$ISS_PM" "$(sed 's/app.manifest/..\/x.manifest/' <<< "$AI_PM")"; ca "manifest ngoài repo" truot "admin_required.manifest"
+pm "$ISS_PM"; rm -f "$R/a.csproj"; ca "manifest không được tệp dựng tham chiếu" truot "chưa chứng minh"
+pm "$ISS_PM" "$(sed 's/"platforms":\["windows"\]/"platforms":[]/' <<< "$AI_PM")"; ca "per-machine platforms rỗng" truot "chỉ cho"
+pm "$(printf '%s\n[Dirs]\nName: "{app}"; Permissions: users-modify\n' "$ISS_PM")"; ca "per-machine Inno nới ACL users-modify" truot "cấm Permissions"
+pm "$(sed 's/PrivilegesRequired=admin/PrivilegesRequired=admin\nPrivilegesRequiredOverridesAllowed=dialog/' <<< "$ISS_PM")"; ca "per-machine Inno OverridesAllowed" truot "PrivilegesRequiredOverridesAllowed"
+pm "$(sed 's/{commonprograms}\\TsuMIND/{commonprograms}\\Khac/' <<< "$ISS_PM")"; ca "per-machine Inno commonprograms ngoài TsuMIND" truot "{commonprograms}"
+pm "$(printf '%s\nName: "{commondesktop}\\x"; Filename: "{app}\\a.exe"\n' "$ISS_PM")"; ca "per-machine Inno commondesktop" truot "vùng mọi người dùng"
+pm "$(sed 's/{autopf}/{pf32}/' <<< "$ISS_PM")"; ca "per-machine Inno Program Files 32-bit" truot "Program Files"
+pm2
+printf '!define SP "TsuMau"\nRequestExecutionLevel admin\nInstallDir "$PROGRAMFILES64\\TsuMIND\\${SP}"\nAccessControl::GrantOnFile "$INSTDIR" "(BU)" "FullAccess"\n' > "$R/s.nsi"; ca "per-machine NSIS nới ACL" truot "cấm nới ACL"
+printf '!define SP "TsuMau"\nRequestExecutionLevel admin\nInstallDir "$LOCALAPPDATA\\Programs\\TsuMIND\\${SP}"\n' > "$R/s.nsi"; ca "per-machine NSIS thư mục người dùng" truot "PROGRAMFILES64"
+pm2
+printf '<Wix><Package Scope="perUser"><StandardDirectory Id="ProgramFiles64Folder"><Directory Id="T" Name="TsuMIND"/></StandardDirectory></Package></Wix>\n' > "$R/a.wxs"; ca "per-machine WiX perUser" truot 'Scope="perMachine"'
+printf '<Wix><Package Scope="perMachine"><StandardDirectory Id="LocalAppDataFolder"><Directory Id="T" Name="TsuMIND"/></StandardDirectory></Package></Wix>\n' > "$R/a.wxs"; ca "per-machine WiX LocalAppDataFolder" truot "ProgramFiles64Folder"
+printf '<Wix><Package Scope="perMachine"><StandardDirectory Id="ProgramFiles64Folder"><Directory Id="T" Name="TsuMIND"><Component><File Source="a"><util:PermissionEx User="Users" GenericAll="yes"/></File></Component></Directory></StandardDirectory></Package></Wix>\n' > "$R/a.wxs"; ca "per-machine WiX nới ACL Users" truot "cấm cấp quyền ghi"
+
+# ---- Rà độc lập opus lần 2 (XD-0059) ----
+pm "$(printf '%s\n[Run]\nFilename: "{sys}\\icacls.exe"; Parameters: "{app} /grant *S-1-5-32-545:M"\n' "$ISS_PM")"; ca "per-machine Inno icacls trong [Run]" truot "lệnh đổi ACL"
+pm "$(printf '#define P "users-modify"\n%s\n[Dirs]\nName: "{app}"; Permissions: {#P}\n' "$ISS_PM")"; ca "per-machine Inno Permissions qua macro" truot "cấm Permissions"
+pm "$(printf '%s\n[Dirs]\nName: "{app}"; Permissions: powerusers-modify\n' "$ISS_PM")"; ca "per-machine Inno powerusers-modify" truot "cấm Permissions"
+pm "$(printf '%s\n[Files]\nSource: "r.json"; DestDir: "{commonappdata}\\TsuMIND\\x"\n' "$ISS_PM")"; ca "per-machine Inno DestDir commonappdata" truot "thư mục người dùng ghi được"
+pm "$(sed 's/{autopf}\\TsuMIND/{autopf}\\TsuMIND\\..\\..\\Users\\Public/' <<< "$ISS_PM")"; ca "per-machine Inno đường dẫn có .." truot "Program Files"
+pm "$ISS_PM" "" '<assembly xmlns="urn:schemas-microsoft-com:asm.v1"><trustInfo xmlns="urn:schemas-microsoft-com:asm.v3"><security><requestedPrivileges><requestedExecutionLevel level='"'"'requireAdministrator'"'"' uiAccess="false"/></requestedPrivileges></security></trustInfo></assembly>'
+ca "manifest nháy đơn + namespace hợp lệ" dat "setup.iss: cài theo máy"
+pm "$ISS_PM" "" '<assembly><requestedExecutionLevel level="requireAdministrator"/></assembly>'; ca "manifest thẻ ngoài trustInfo/security" truot "requireAdministrator"
+pm "$ISS_PM" "" '<assembly><trustInfo><security><requestedPrivileges><requestedExecutionLevel foo-level="requireAdministrator" level="asInvoker"/></requestedPrivileges></security></trustInfo></assembly>'; ca "manifest thuộc tính foo-level lừa" truot "requireAdministrator"
+pm "$ISS_PM"; printf '<Project><!-- <ApplicationManifest>app.manifest</ApplicationManifest> --></Project>\n' > "$R/a.csproj"; ca "tệp dựng chỉ nhắc manifest trong chú thích" truot "chưa chứng minh"
+pm "$ISS_PM"; mkdir -p "$R/decoy" "$R/src"; cp "$R/app.manifest" "$R/decoy/app.manifest"; printf '<Project><PropertyGroup><ApplicationManifest>src\\app.manifest</ApplicationManifest></PropertyGroup></Project>\n' > "$R/a.csproj"
+sed -i 's/"app.manifest"/"decoy\/app.manifest"/' "$R/app-integrity.json"; ca "manifest khai decoy khác tệp dựng nhúng" truot "chưa chứng minh"
+pm2
+printf '<Wix><Package Scope="perMachine"><StandardDirectory Id="ProgramFiles64Folder"><Directory Id="T" Name="TsuMIND"><util:PermissionEx Sddl="D:(A;OICI;GA;;;BU)"/></Directory></StandardDirectory></Package></Wix>\n' > "$R/a.wxs"; ca "per-machine WiX SDDL" truot "cấm cấp quyền ghi"
+printf '<Wix><Package Scope="perMachine"><StandardDirectory Id="ProgramFiles64Folder"><Directory Id="T" Name="TsuMIND"><util:PermissionEx User="S-1-5-32-545" GenericAll="yes"/></Directory></StandardDirectory></Package></Wix>\n' > "$R/a.wxs"; ca "per-machine WiX SID Users" truot "cấm cấp quyền ghi"
+printf '<Wix><Package Scope="perMachine"><StandardDirectory Id="ProgramFiles64Folder"><Directory Id="T" Name="TsuMIND"><util:PermissionEx User="Users" Read="yes"/></Directory></StandardDirectory></Package></Wix>\n' > "$R/a.wxs"; ca "per-machine WiX Users chỉ đọc là hợp lệ" dat "WiX cài theo máy"
+printf '<Wix><Package Scope="perMachine"><StandardDirectory Id="CommonAppDataFolder"><Directory Id="T" Name="TsuMIND"/></StandardDirectory><Property Value="ProgramFiles64Folder"/></Package></Wix>\n' > "$R/a.wxs"; ca "per-machine WiX CommonAppDataFolder" truot "CommonAppData"
+printf '<Wix><Package Scope="perMachine"><StandardDirectory Id="ProgramFiles64Folder"><Directory Id="T" Name="TsuMIND"/></StandardDirectory><CustomAction ExeCommand="icacls x /grant Users:F"/></Package></Wix>\n' > "$R/a.wxs"; ca "per-machine WiX CustomAction icacls" truot "lệnh đổi ACL"
+printf '!define SP "x"\nRequestExecutionLevel admin\nInstallDir "$PROGRAMFILES64\\TsuMIND\\..\\..\\Users"\n' > "$R/s.nsi"; ca "per-machine NSIS đường dẫn có .." truot "PROGRAMFILES64"
+printf '!define SP "x"\nRequestExecutionLevel admin\nInstallDir "$PROGRAMFILES64\\TsuMIND\\x"\nnsExec::Exec "powershell -c Set-Acl x"\n' > "$R/s.nsi"; ca "per-machine NSIS Set-Acl" truot "cấm nới ACL"
 
 if [[ $FAILED == 0 ]]; then echo "test-check-install-update: mọi ca đúng ($N ca)"; else echo "test-check-install-update: CÓ CA SAI" >&2; exit 1; fi
