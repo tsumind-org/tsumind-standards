@@ -17,7 +17,7 @@ FX="$FX_DIR"
 case "$1 $2" in
   "auth status") exit 0 ;;
   "repo view") echo org/gia; exit 0 ;;
-  "run list") cat "$FX/run.json"; exit 0 ;;
+  "run list") if [[ "$*" != *--branch* && -f "$FX/run_all.json" ]]; then cat "$FX/run_all.json"; else cat "$FX/run.json"; fi; exit 0 ;;
   "pr list") cat "$FX/pr.json"; exit 0 ;;
 esac
 if [[ "$1" == api ]]; then
@@ -94,8 +94,22 @@ expect 0 "repo sạch: báo cáo đầy đủ không vi phạm" "Không vi phạ
 
 lam_sach
 echo '[{"workflowName":"CI","status":"completed","conclusion":"failure","databaseId":2},{"workflowName":"CI","status":"in_progress","conclusion":"","databaseId":3}]' > "$T/fx/run.json"
-expect 4 "workflow đỏ (bỏ qua lượt đang chạy) ⇒ thoát 4" "workflow đỏ trên main: 1" "" -- --cong
+expect 4 "workflow đỏ (bỏ qua lượt đang chạy) ⇒ thoát 4" "workflow đỏ trên main hoặc startup_failure: 1" "" -- --cong
 expect 0 "không --cong thì vi phạm vẫn thoát 0" "VI PHẠM NGƯỠNG \(1\)" "" -- org/gia
+# KN-0056: startup_failure ở workflow chạy trên nhánh PR (không có lượt trên main) vẫn tính đỏ; lượt sau đã xanh thì không.
+lam_sach
+echo '[{"workflowName":"CI","status":"completed","conclusion":"success","databaseId":1}]' > "$T/fx/run.json"
+echo '[{"workflowName":"Gan nhan PR","status":"completed","conclusion":"startup_failure","databaseId":9},{"workflowName":"CI","status":"completed","conclusion":"success","databaseId":1}]' > "$T/fx/run_all.json"
+expect 4 "startup_failure ngoài nhánh mặc định ⇒ đỏ (KN-0056)" "workflow đỏ trên main hoặc startup_failure: 1" "" -- --cong
+expect 0 "báo cáo in tên workflow startup_failure" "startup_failure .*Gan nhan PR" "" -- org/gia
+echo '[{"workflowName":"Gan nhan PR","status":"completed","conclusion":"success","databaseId":10},{"workflowName":"Gan nhan PR","status":"completed","conclusion":"startup_failure","databaseId":9}]' > "$T/fx/run_all.json"
+echo '[{"workflowName":"CI","status":"completed","conclusion":"failure","databaseId":2}]' > "$T/fx/run.json"
+echo '[{"workflowName":"CI","status":"completed","conclusion":"startup_failure","databaseId":3}]' > "$T/fx/run_all.json"
+expect 4 "đỏ trên main + startup_failure nhánh khác cùng workflow ⇒ chỉ đếm 1" "workflow đỏ trên main hoặc startup_failure: 1" "" -- --cong
+echo '[{"workflowName":"CI","status":"completed","conclusion":"success","databaseId":1}]' > "$T/fx/run.json"
+echo '[{"workflowName":"Gan nhan PR","status":"completed","conclusion":"success","databaseId":10},{"workflowName":"Gan nhan PR","status":"completed","conclusion":"startup_failure","databaseId":9}]' > "$T/fx/run_all.json"
+expect 0 "startup_failure cũ đã có lượt xanh sau ⇒ không đỏ" "" "workflow đỏ trên main" -- --cong
+lam_sach
 
 lam_sach
 echo '[{"number":1,"secret":"GIA-BI-MAT-KHONG-THAT","secret_type":"x"}]' > "$T/fx/ss.json"
