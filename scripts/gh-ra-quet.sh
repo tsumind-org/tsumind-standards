@@ -162,7 +162,7 @@ if [ -f "$TMP/cs.json" ]; then
   fi
 else CS_CAO_CU="-"; fi
 
-[ "$DO" != "0" ] && VI_PHAM+=("workflow đỏ trên $BR: $DO")
+[ "$DO" != "0" ] && VI_PHAM+=("workflow đỏ trên $BR hoặc startup_failure: $DO")
 case "$SS" in -|0) ;; *) VI_PHAM+=("secret scanning mở: $SS (HARD STOP 4(c))") ;; esac
 case "$CS_CAO_CU" in -|0) ;; *) VI_PHAM+=("code scanning cao/nghiêm trọng mở > $NGAY_TRAN ngày: $CS_CAO_CU") ;; esac
 case "$DB_CAO_CU" in -|0) ;; *) VI_PHAM+=("Dependabot cao/nghiêm trọng mở > $NGAY_TRAN ngày: $DB_CAO_CU") ;; esac
@@ -272,7 +272,7 @@ if [ "$TOM_TAT" = 1 ]; then
     "$AUDIT" "$GL" "$TG" "${#VI_PHAM[@]}"
 else
   echo "== $R  (nhánh mặc định: $BR, ngưỡng $NGAY_TRAN ngày)"
-  echo; echo "-- Workflow ở lượt hoàn tất gần nhất trên $BR (failure = ĐỎ): $DO đỏ"
+  echo; echo "-- Workflow ở lượt hoàn tất gần nhất trên $BR (failure/startup_failure = ĐỎ; startup_failure tính cả nhánh khác, cửa sổ 100 lượt): $DO đỏ"
   jq -r 'group_by(.workflowName)[]|map(select(.status=="completed"))|.[0]|select(.!=null)|"\(.conclusion)\t\(.workflowName)\t\(.databaseId)"' "$TMP/run.json"
   [ -n "$SF_TEN" ] && printf '%s\n' "$SF_TEN" | sed 's/^/startup_failure (nhánh khác, KN-0056: đọc annotation trên trang web của run)\t/'
   echo; echo "-- Code scanning mở: $CS (cao/nghiêm trọng quá hạn: $CS_CAO_CU)"

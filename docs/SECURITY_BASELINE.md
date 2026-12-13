@@ -275,8 +275,10 @@ Phần lớn mã chạy trong sản phẩm là mã của người khác. Đối 
   on public repositories by default..."); `actionlint`/`zizmor` không bắt. Đã đo 13/12/2026: workflow chỉ đọc (cổng bản quyền
   `templates/ban-quyen/`) vẫn chạy; workflow có quyền ghi (gắn nhãn PR, `pull-requests: write`) bị chặn. Cách làm (`MUST`): workflow mới
   dùng `pull_request` và chỉ chạy việc cần ghi khi `github.event.pull_request.head.repo.full_name == github.repository` và
-  `github.actor != 'dependabot[bot]'` (fork + Dependabot chỉ có token đọc); `MUST NOT` nới chính sách Actions của org/repo để mở lại.
-  `gh-ra-quet.sh` tính workflow có lượt hoàn tất gần nhất (mọi nhánh) là `startup_failure` vào số workflow đỏ.
+  `github.event.pull_request.user.login != 'dependabot[bot]'` (fork + Dependabot chỉ có token đọc; theo tác giả PR, không theo
+  `github.actor` - người đẩy thêm commit/chạy lại làm `actor` đổi); `MUST NOT` nới chính sách Actions của org/repo để mở lại.
+  `gh-ra-quet.sh` tính workflow có lượt hoàn tất gần nhất (mọi nhánh, trong 100 lượt gần nhất) là `startup_failure` vào số
+  workflow đỏ - PR làm hỏng YAML cũng đỏ tới khi workflow chạy lại; repo rất nhiều lượt chạy có thể trượt khỏi cửa sổ.
 - `MUST` rà soát trước khi thêm phụ thuộc mới: gói có được bảo trì không (commit
   gần nhất, số người bảo trì), giấy phép có tương thích không, có gói tương đương
   đã dùng trong project chưa, kích thước có xứng đáng không.
