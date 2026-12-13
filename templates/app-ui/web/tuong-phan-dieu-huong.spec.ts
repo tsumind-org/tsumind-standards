@@ -2,6 +2,8 @@
 // Chép vào tests/ của website/app web, sửa TRANG và BO_CHON, chạy `npx playwright test`.
 // Đo ở CẢ Sáng và Tối: mỗi mục điều hướng (đang chọn và chưa chọn) - biểu tượng >= 3:1, chữ >= 4.5:1 so với nền
 // thật phía sau (đi ngược lên cây DOM tới nền đặc đầu tiên, trộn các lớp trong suốt).
+// Giới hạn: nền là background-image (viên chỉ báo gradient) không đo được - đo thêm bằng ảnh chụp hoặc thêm bộ chọn riêng;
+// biểu tượng đo theo fill/stroke/color của <svg> gốc (path tô màu riêng thì kiểm bằng mắt).
 import { expect, test } from '@playwright/test';
 
 const TRANG = ['/']; // SỬA: các trang có thanh điều hướng, tab, menu
@@ -13,9 +15,15 @@ for (const cheDo of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: cheDo });
       await page.goto(duong);
       const loi = await page.evaluate((boChon) => {
+        // Chuẩn hoá mọi định dạng màu CSS (rgb, color(srgb ...), oklch, color-mix) qua canvas 1x1.
+        const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
         const rgba = (s: string) => {
-          const m = s.match(/[\d.]+/g)?.map(Number) ?? [0, 0, 0, 0];
-          return [m[0], m[1], m[2], m[3] ?? 1];
+          ctx.clearRect(0, 0, 1, 1);
+          ctx.fillStyle = '#000';
+          ctx.fillStyle = s;
+          ctx.fillRect(0, 0, 1, 1);
+          const d = ctx.getImageData(0, 0, 1, 1).data;
+          return [d[0], d[1], d[2], d[3] / 255];
         };
         const tron = (tren: number[], duoi: number[]) =>
           [0, 1, 2].map((i) => tren[i] * tren[3] + duoi[i] * (1 - tren[3])).concat(1);

@@ -59,7 +59,7 @@ TsuScan (bộ quy ước 13.89.0) vẫn lọt: `NavigationBarThemeData` chỉ đ
 
 - **Quyết định**:
   - 2.1: `DESIGN_SYSTEM.md` v5.2.0 mục 1.1 + `ACCESSIBILITY.md` v2.1.0; cổng mới `scripts/check-giao-dien-app.py` (A1-A5: Flutter
-    NavigationBar/Rail/TabBar, Android BottomNavigationView; test 35 ca, đồng bộ xuống repo con); mẫu test đo thật Flutter + Playwright ở
+    NavigationBar/Rail/TabBar, Android BottomNavigationView; test 41 ca, đồng bộ xuống repo con); mẫu test đo thật Flutter + Playwright ở
     `templates/app-ui/`. Chạy thử: bắt đúng `tsuscan/apps/app/lib/src/ui/theme/app_theme.dart:189` (A1).
   - 2.2: thứ tự + nhãn "Sáng / Tối / Hệ thống" bắt buộc, cổng B1-B4; sửa `templates/mau-giao-dien/khung.html`, `AGENT_PROTOCOL.md`.
     Phiếu HD-0209 + phiếu con cho tsutmylink, tsuguard, tsudisk, app-la-ban.

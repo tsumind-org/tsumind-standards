@@ -118,6 +118,18 @@ with tempfile.TemporaryDirectory() as tam:
         '<select>\n<option value="system">Hệ thống</option>\n<option value="light">Sáng</option>\n'
         '<option value="dark">Tối</option>\n</select>\n', 1, "B1 bộ chọn")
 
+    thu("B1 mã: nhãn ngôn ngữ 'Theo hệ thống' trước bộ chọn chế độ đúng không báo", "cai_dat.dart",
+        "[Text('Theo hệ thống'), Text('Tiếng Việt')]\n[Text('Sáng'), Text('Tối'), Text('Hệ thống')]\n", 0)
+    thu("B1 mã: nhãn ngôn ngữ trước bộ chọn chế độ SAI thứ tự vẫn trượt", "CaiDat.tsx",
+        "<b>Theo hệ thống</b><b>Hệ thống</b><b>Sáng</b><b>Tối</b>\n", 1, "B1")
+    thu("A1 ngoặc trong chuỗi không cắt đối số", "theme.dart",
+        "NavigationBarThemeData(labelTextStyle: f(')'), indicatorColor: c, iconTheme: i)\n", 0)
+    thu("A1 ngoặc mở trong chuỗi không lan sang widget sau", "theme.dart",
+        "NavigationBarThemeData(indicatorColor: c, x: '(')\nNavigationBarThemeData(iconTheme: i)\n", 1, "A1")
+    thu("JSON lồng quá sâu không làm cổng đổ", "sau.json", "[" * 5000 + "]" * 5000 + "\n", 0)
+    ma, o = chay(ghi("cham.dart", "TabBar(" * 20000 + "\n"))
+    ca("Nhiều TabBar( không đóng chạy được (giới hạn quét)", ma == 0, o)
+
     # --- bỏ qua, lỗi dùng
     ma, o = chay(str(d / "khong-co"))
     ca("Đường dẫn không có ⇒ mã 2", ma == 2, o)

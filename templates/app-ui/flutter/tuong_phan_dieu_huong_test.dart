@@ -2,6 +2,7 @@
 // Chép vào test/ của app Flutter, sửa dòng import + hàm taoTheme() cho đúng app, chạy `flutter test`.
 // Đo ở CẢ Sáng và Tối: biểu tượng đang chọn trên viên chỉ báo (>= 3:1), biểu tượng chưa chọn trên nền thanh (>= 3:1),
 // nhãn tab đang chọn trên nền thanh (>= 4.5:1). Màu có độ trong suốt được trộn lên nền phía sau trước khi đo.
+// Mẫu đo NavigationBar; app có NavigationRail/TabBar thêm test cùng cách (selectedIconTheme/indicatorColor, labelColor/indicator).
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';

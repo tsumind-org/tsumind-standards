@@ -22,6 +22,9 @@ Luật B - bộ chọn chế độ giao diện đúng thứ tự "Sáng / Tối 
   B3 Dart dựng giao diện từ `ThemeMode.values` (`ThemeMode.values.map(` hoặc `in ThemeMode.values`) - thứ tự enum là system, light, dark.
   B4 Tệp chuỗi .arb/.json: khoá có "theme"/"mode"/"giaoDien"/"cheDo" + "system"/"heThong" mà giá trị khác "Hệ thống".
 
+Giới hạn (cổng tĩnh, dò theo mẫu chữ): không hiểu chuỗi Dart ba nháy (nhiều dòng) và chuỗi raw; không bắt nhãn viết hoa toàn bộ
+(SÁNG/TỐI), `navigationBarTheme.copyWith(indicatorColor: ...)`, danh sách ThemeMode dài > 800 ký tự; lời gọi không đóng ngoặc chỉ xét 2 000
+ký tự sau nó. Có thể báo nhầm khi "Hệ thống" (mục menu) đứng gần "Sáng"/"Tối" (buổi) trong 600 ký tự. Phần cổng không thấy do test đo thật bắt.
 Ngoại lệ ⇒ --bo-qua <glob> (so với đường dẫn như đã truyền) kèm một dòng lý do trong README/ARCHITECTURE; cổng in LƯU Ý số tệp bỏ qua.
 Cổng tĩnh không thay test đo thật: mẫu templates/app-ui/flutter/tuong_phan_dieu_huong_test.dart, templates/app-ui/web/tuong-phan-dieu-huong.spec.ts.
 
@@ -104,18 +107,28 @@ def bo_chu_thich_dart(s: str) -> str:
     return "".join(ra)
 
 
-def doi_so(s: str, mo: int) -> str:
-    """Trả phần đối số giữa '(' tại vị trí mo và ')' khớp."""
-    sau, i = 0, mo
-    while i < len(s):
-        if s[i] == "(":
-            sau += 1
-        elif s[i] == ")":
-            sau -= 1
-            if sau == 0:
-                return s[mo + 1:i]
+def ghep_ngoac(s: str) -> dict[int, int]:
+    """Ghép '(' với ')' khớp trong một lượt (tuyến tính), bỏ qua ngoặc nằm trong chuỗi một dòng."""
+    cap, ngan, i, n = {}, [], 0, len(s)
+    while i < n:
+        c = s[i]
+        if c in "'\"":
+            j = i + 1
+            while j < n and s[j] != c and s[j] != "\n":
+                j += 2 if s[j] == "\\" else 1
+            i = j + 1
+            continue
+        if c == "(":
+            ngan.append(i)
+        elif c == ")" and ngan:
+            cap[ngan.pop()] = i
         i += 1
-    return s[mo + 1:]
+    return cap
+
+
+def doi_so(s: str, mo: int, cap: dict[int, int]) -> str:
+    """Phần đối số giữa '(' tại vị trí mo và ')' khớp; không khớp thì 2 000 ký tự sau nó."""
+    return s[mo + 1:cap[mo]] if mo in cap else s[mo + 1:mo + 2000]
 
 
 def co_tham_so(doi: str, ten: str) -> bool:
@@ -128,10 +141,11 @@ def dong(s: str, vt: int) -> int:
 
 def kiem_dart(van_ban: str) -> list[tuple[int, str]]:
     s = bo_chu_thich_dart(van_ban)
+    cap = ghep_ngoac(s)
     loi = []
     for m in re.finditer(r"(?<![\w.])(NavigationBarThemeData|NavigationRailThemeData|NavigationRail|NavigationBar|TabBarThemeData|"
                          r"TabBarTheme|TabBar)\s*(?:<[^>()]*>)?\s*\(", s):
-        ten, d = m.group(1), doi_so(s, m.end() - 1)
+        ten, d = m.group(1), doi_so(s, m.end() - 1, cap)
         so = dong(s, m.start())
         if ten == "NavigationBarThemeData" and co_tham_so(d, "indicatorColor") and not co_tham_so(d, "iconTheme"):
             loi.append((so, "A1 NavigationBarThemeData có indicatorColor mà thiếu iconTheme (biểu tượng đang chọn sẽ lấy màu mặc định "
@@ -184,10 +198,11 @@ def kiem_nhan(van_ban: str, chi_nhan: bool = False) -> list[tuple[int, str]]:
         if {b[0] for b in bo} == {SANG, TOI, HE} and bo[2][1] - bo[0][1] <= CUA_SO:
             thu_tu = [b[0] for b in bo]
             nhan_he = next(b[2] for b in bo if b[0] == HE)
-            # "Theo hệ thống" của bộ chọn NGÔN NGỮ ngay cạnh "Hệ thống" của chế độ: lấy nhãn chế độ.
+            # "Theo hệ thống" của bộ chọn NGÔN NGỮ cạnh "Hệ thống" của chế độ: bỏ nhãn ngôn ngữ rồi xét lại bộ ba.
             if nhan_he != "Hệ thống" and i + 3 < len(ds) and ds[i + 3][0] == HE and ds[i + 3][2] == "Hệ thống" \
                     and ds[i + 3][1] - bo[0][1] <= CUA_SO:
-                nhan_he, i = "Hệ thống", i + 1
+                del ds[next(k for k in range(i, i + 3) if ds[k][0] == HE)]
+                continue
             if thu_tu != [SANG, TOI, HE] and not chi_nhan:
                 loi.append((dong(van_ban, bo[0][1]), "B1 bộ chọn chế độ theo thứ tự " + " / ".join(b[2] for b in bo)
                             + " - cần Sáng / Tối / Hệ thống"))
@@ -202,7 +217,7 @@ def kiem_nhan(van_ban: str, chi_nhan: bool = False) -> list[tuple[int, str]]:
 def kiem_chuoi_json(van_ban: str) -> list[tuple[int, str]]:
     try:
         du_lieu = json.loads(van_ban)
-    except ValueError:
+    except (ValueError, RecursionError):
         return []
     loi = []
 
@@ -258,7 +273,8 @@ def main(argv: list[str] | None = None) -> int:
         elif duoi == ".xml":
             loi += kiem_xml(van_ban)
         elif duoi in (".arb", ".json"):
-            loi += kiem_chuoi_json(van_ban)
+            if not any(l.startswith("B1") for _, l in loi):  # B1 đã báo nhãn thì không báo trùng B4
+                loi += kiem_chuoi_json(van_ban)
         for so, ly_do in sorted(loi):
             print(f"LỖI {p}:{so}: {ly_do}")
             vi_pham += 1
