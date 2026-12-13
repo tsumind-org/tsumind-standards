@@ -8,6 +8,8 @@
  *   2. Bảng nhấn trượt WCAG trên lớp nền chung, kể cả chữ trên mọi điểm của nút gradient.
  *   3. Hai website cùng chữ ký bố cục (layout + motif).
  *   4. Màu chính trông như nút "Xoá" (quá gần sắc độ danger).
+ *   5. Bảng màu dùng chung (tokens/color-presets.json, mục 1.2.0): mỗi mục sinh được bảng đạt WCAG, cách danger; sản phẩm khai
+ *      seed.preset thì hue/chroma đúng bảng. KHÔNG bắt trùng màu giữa các sản phẩm.
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -76,6 +78,33 @@ for (const p of products) {
     const want = palette(p.hue, p.chroma);
     if (JSON.stringify(want) !== JSON.stringify(p.colors)) err(`${at} colors lệch bản sinh - chạy: node scripts/gen-product-palette.mjs ${p.id}`);
   }
+}
+
+// Bảng màu dùng chung (mục 1.2.0): mục nào cũng phải dùng được ngay cho mọi sản phẩm.
+const presets = JSON.parse(readFileSync(join(ROOT, 'tokens', 'color-presets.json'), 'utf8')).presets;
+for (const [id, q] of Object.entries(presets)) {
+  if (!/^[a-z][a-z0-9-]*$/.test(id) || typeof q.ten !== 'string' || typeof q.hue !== 'number' || typeof q.chroma !== 'number') {
+    err(`color-presets.json ${id}: cần id chữ thường, ten, hue, chroma`);
+    continue;
+  }
+  if (q.chroma < MIN_CHROMA) err(`color-presets.json ${id}: chroma ${q.chroma} < ${MIN_CHROMA}`);
+  let pal;
+  try { pal = palette(q.hue, q.chroma); } catch (e) { err(`color-presets.json ${id}: ${e.message}`); continue; }
+  for (const theme of ['light', 'dark']) {
+    for (const k of ['primary', 'primary-from', 'primary-to']) {
+      const g = hueGap(hexToOklch(pal[theme][k]).H, hexToOklch(base[theme].danger).H);
+      if (g < DANGER_GAP) err(`color-presets.json ${id} ${theme} ${k} cách danger ${g.toFixed(0)}° < ${DANGER_GAP}°`);
+    }
+    const grad = gradientContrast(pal[theme]['on-primary'], pal[theme]['primary-from'], pal[theme]['primary-to']);
+    if (grad < 4.5) err(`color-presets.json ${id} ${theme} on-primary trên gradient ${grad.toFixed(2)} < 4.5`);
+  }
+}
+for (const p of products) {
+  const id = p.seed?.preset;
+  if (!id) continue;
+  const q = presets[id];
+  if (!q) err(`${p.file}: seed.preset "${id}" không có trong tokens/color-presets.json`);
+  else if (p.hue !== q.hue || p.chroma !== q.chroma) err(`${p.file}: seed.preset "${id}" cần hue ${q.hue}, chroma ${q.chroma} (đang ${p.hue}/${p.chroma})`);
 }
 
 for (const p of products) {

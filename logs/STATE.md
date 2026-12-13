@@ -3,6 +3,7 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **13/12/2026 - `13.90.0` XD-0061 (tsuscan)**: cổng mới `check-giao-dien-app.py` (tương phản biểu tượng điều hướng A1-A5, bộ chọn Sáng / Tối / Hệ thống B1-B4, test 41 ca, đồng bộ xuống repo con) + mẫu test đo thật Flutter/Playwright; `DESIGN_SYSTEM.md` v5.2.0: màu chủ đạo bất kỳ, không tránh trùng (chủ dự án 13/12), bảng dùng chung `tokens/color-presets.json` + `seed.preset`; TsuScan sang `xanh-tuoi`. Phiếu HD-0209 (chạy thử 41 repo: vi phạm ở tsuscan, tsutmylink, tsuguard, tsudisk, app-la-ban - phiếu con). XD-0056 (versions.json tsuscan) thuộc hàng đợi repo website chính `tsudev`, không phải repo này.
 > **12/12/2026 - `13.88.1` + `13.89.0`**: XD-0057 (nhãn `v13.88.0` thiếu, đã tạo), XD-0058 (màu `swico` gieo lại từ logo xanh, `13.88.1`, #413), XD-0059 (tsuswico: ngoại lệ cài theo máy cho tệp `requireAdministrator`, `INSTALL_LOCATIONS.md` v1.3.0 mục 1A, cổng `check-install-update.sh` + 81 ca test, rà opus 2 lần, `13.89.0`, #414). Cả hai nhãn + Release đã tạo. Phiên tsuswico chưa được nhắn (socket cũ hết hạn); kết quả đã ghi trong phiếu XD-0059, tsuswico sync >= 13.89.0 rồi khai per-machine. Rà quét `gh-ra-quet.sh` 12/12: tsuguard 1 phát hiện trong lịch sử (HARD STOP 4(c)) - 👤 báo chủ dự án. **HÀNG ĐỢI kế**: (trống); CL3 chờ LO-0034 + 👤 R2.
 
 > **11/12/2026 - phiên điều phối (chủ dự án ủy quyền)**: `XK-0008` ĐÓNG (#405, #406); `cai-may.sh --de` xong (19 đủ). HD-0029: tsutmylink +
