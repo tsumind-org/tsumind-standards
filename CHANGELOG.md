@@ -8,6 +8,21 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.90.0 - 13/12/2026
+
+MINOR (phiếu XD-0061 của tsuscan; chủ dự án 13/12/2026).
+
+- `DESIGN_SYSTEM.md` v5.2.0 mục 1.1: tương phản biểu tượng/menu với nền thật thành luật **có cổng**; bộ chọn chế độ bắt buộc thứ tự
+  **Sáng / Tối / Hệ thống**, nhãn đúng "Hệ thống", cấm dựng từ `ThemeMode.values`. Cổng mới `scripts/check-giao-dien-app.py` (Flutter
+  `NavigationBarThemeData`/`NavigationRail`/`NavigationBar`/`TabBar`, Android `BottomNavigationView`, bộ ba nhãn, danh sách `ThemeMode`,
+  khoá chuỗi `*theme*system*`) + test 31 ca; đồng bộ xuống repo con. Mẫu test đo thật `templates/app-ui/flutter/tuong_phan_dieu_huong_test.dart`,
+  `templates/app-ui/web/tuong-phan-dieu-huong.spec.ts`. `ACCESSIBILITY.md` v2.1.0 thêm mục kiểm.
+- `DESIGN_SYSTEM.md` mục 1.2.0 + ADR-0033 mục 5: **chọn màu chủ đạo bất kỳ, không tránh trùng**; bảng màu dùng chung
+  `tokens/color-presets.json` (7 màu, có `xanh-tuoi` gradient bóng kính), trường `seed.preset`; `check-products.mjs` đo bảng dùng chung
+  và bắt preset lệch (thêm 4 ca test).
+- `tokens/products/scan.json`: TsuScan sang `xanh-tuoi` (hue 256,5, C 0,19; nút Sáng `#0166D0`, Tối `#67A8FF`); sinh lại `products.css`.
+- `templates/mau-giao-dien/khung.html`, `AGENT_PROTOCOL.md` mục 6.5: "Sáng / Tối / Hệ thống".
+
 ## 13.89.0 - 12/12/2026
 
 MINOR (phiếu XD-0059 của tsuswico).
