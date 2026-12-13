@@ -124,5 +124,5 @@ Kiểm kê lại 04/12 (chỉ ngày tệp + tên khoá qua `noleak-inspect.py`, 
     - D4 `signpath-applicant.json`: hồ sơ người nộp đơn, không phải khoá ⇒ không cần xoay. `keys/id.env`: tệp không còn trên máy.
   - 11/12/2026 (phiên điều phối, chủ dự án ủy quyền): **D2 XONG** - `XK-0007` ĐÓNG: Sound Db `v26.12.1101` ký bằng khoá mới, `apksigner` cả hai APK đúng
     vân tay; trang tải có hướng dẫn cài lại. 👤 huỷ khoá cũ. **D1**: tsutmylink `26.12.0803` + tsudisk `26.12.1101` đã phát hành bản ghim hai khoá;
-    tsucwico, tsuguard đã gộp mã ghim, chưa có bản công khai; tsumind HOÃN chuyển ký (PLAN tsumind #587, phiếu HD-0197). **D3** `XD-0050` còn MỞ.
+    tsucwico, tsuguard đã gộp mã ghim, chưa có bản công khai; tsumind HOÃN chuyển ký (PLAN tsumind #587, phiếu HD-0197). **D3** XONG 14/12/2026 (`XD-0050` mục 7 ở ubnd): `doc-cccd.jks` không còn nơi dùng ở ubnd/ubnd-app, chưa ký bản nào đã phát hành (chủ dự án xác nhận APK debug chưa cài máy nào); Kiosk làm lại từ đầu với khoá ký mới (chủ dự án chốt 13/12) ⇒ còn 👤 huỷ tệp khoá `doc-cccd.jks` (agent không đụng khoá ký).
 - [ ] **Đóng XK3** khi HD-0029 (D1), `XK-0007` (D2), `XD-0050` mục 3.3 (D3) xong - C1-C4 xong + 4 phiếu con ĐÓNG + nhóm D có kế hoạch chủ dự án chốt: đổi "Trạng thái" đầu phiếu thành `ĐÓNG`, ghi STATE.

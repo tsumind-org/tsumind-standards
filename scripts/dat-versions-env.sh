@@ -3,12 +3,14 @@
 # dat-versions-env.sh - thiết lập MỘT LẦN mỗi repo Environment `versions` giữ secret `TSU_VERSIONS_TOKEN` để CI nâng bản kê phiên bản
 # (APP_INTEGRITY.md mục 2.1.3, phiếu KN-0050). Chỉ phiên điều phối chạy; không dấu nhắc tương tác, KHÔNG BAO GIỜ in giá trị bí mật.
 #
-#   # nạp token (KHÔNG cat/echo): qua kho bí mật hoặc tệp KEY=VALUE quyền 600
-#   tsu-kv chay <bo> -- .standards/scripts/dat-versions-env.sh tsumind-org/<repo> [tsumind-org/<repo2> ...]
-#   ( set -a; . ~/.config/tsumind/versions-raise.env; set +a; scripts/dat-versions-env.sh tsumind-org/<repo> )
+#   scripts/dat-versions-env.sh --chi-moi-truong tsumind-org/<repo>   # tạo Environment + 2 chính sách, KHÔNG đặt secret
+#   ( set -a; . ~/.config/tsumind/versions-raise-<sp>.env; set +a; scripts/dat-versions-env.sh tsumind-org/<repo> )
 #   scripts/dat-versions-env.sh --kiem tsumind-org/<repo>     # chỉ đọc: Environment, chính sách nhánh/thẻ, TÊN secret
 #
-# Biến nhận token (theo thứ tự): TSU_VERSIONS_TOKEN, VERSIONS_RAISE_TOKEN (tên ở máy chủ tsumind). Máy chủ đòi >= 32 ký tự.
+# Bí mật RIÊNG từng sản phẩm (HD-0210, VR1/HD-0065): phiên website chính `tsumind` cấp bằng `scripts/bi-mat-nang-ban-ke.sh --dat <sp>
+# <repo> <kênh,...>` (sinh, đặt secret repo, đăng ký băm ở máy chủ). Cách thường dùng: `--chi-moi-truong` rồi gửi phiếu cho tsumind.
+# Biến nhận token khi tự đặt: TSU_VERSIONS_TOKEN hoặc VERSIONS_RAISE_SECRET (tệp riêng sản phẩm). Máy chủ đòi >= 32 ký tự.
+# `VERSIONS_RAISE_TOKEN` (bí mật CHUNG cũ) bị TỪ CHỐI: bí mật chung không được rải thêm sang repo nào.
 # GH_TOKEN trống ⇒ lấy của tài khoản admin org `tsumind-tsudev` (không đổi tài khoản active, không in).
 # Làm gì: (1) PUT environments/versions với chính sách triển khai tuỳ chọn; (2) thêm chính sách nhánh `main` + thẻ `v*` còn thiếu;
 # (3) đặt secret qua stdin (không nằm trong argv); (4) kiểm lại CHỈ bằng tên: đúng 2 chính sách, chỉ một secret, có ruleset thẻ. Mã thoát khác 0 = có repo chưa đạt.
@@ -17,11 +19,13 @@ set -euo pipefail
 ENV_NAME=versions
 SECRET=TSU_VERSIONS_TOKEN
 KIEM=0
+CHI_MT=0
 repos=()
 for a in "$@"; do
   case "$a" in
     --kiem) KIEM=1 ;;
-    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+    --chi-moi-truong) CHI_MT=1 ;;
+    -h|--help) sed -n '2,/^set -euo/p' "$0" | sed '$d'; exit 0 ;;
     -*) echo "tham số lạ: $a" >&2; exit 2 ;;
     *)
       if [[ ! "$a" =~ ^[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]{1,100}$ ]]; then echo "repo sai khuôn <owner>/<tên>: $a" >&2; exit 2; fi
@@ -37,10 +41,14 @@ fi
 export GH_TOKEN
 
 tok=""
-if [[ $KIEM == 0 ]]; then
-  tok="${TSU_VERSIONS_TOKEN:-${VERSIONS_RAISE_TOKEN:-}}"
+if [[ $KIEM == 0 && $CHI_MT == 0 ]]; then
+  if [[ -n "${VERSIONS_RAISE_TOKEN:-}" && -z "${TSU_VERSIONS_TOKEN:-}${VERSIONS_RAISE_SECRET:-}" ]]; then
+    echo "từ chối VERSIONS_RAISE_TOKEN (bí mật CHUNG, HD-0210) - dùng bí mật riêng sản phẩm: --chi-moi-truong rồi phiếu cho tsumind (bi-mat-nang-ban-ke.sh --dat)" >&2
+    exit 2
+  fi
+  tok="${TSU_VERSIONS_TOKEN:-${VERSIONS_RAISE_SECRET:-}}"
   if [[ ${#tok} -lt 32 ]]; then
-    echo "thiếu token nâng bản kê (TSU_VERSIONS_TOKEN/VERSIONS_RAISE_TOKEN, >= 32 ký tự; đang có ${#tok} ký tự) - nạp bằng tsu-kv chay hoặc set -a; . <tệp>; set +a" >&2
+    echo "thiếu token nâng bản kê (TSU_VERSIONS_TOKEN/VERSIONS_RAISE_SECRET riêng sản phẩm, >= 32 ký tự; đang có ${#tok} ký tự) - hoặc dùng --chi-moi-truong" >&2
     exit 2
   fi
 fi
@@ -81,6 +89,7 @@ dat_repo() {
   if ! grep -qx 'tag:v\*' <<< "$pol"; then
     gh api -X POST "repos/$r/environments/$ENV_NAME/deployment-branch-policies" -f 'name=v*' -f type=tag >/dev/null || return 1
   fi
+  [[ $CHI_MT == 1 ]] && return 0
   # stdin là ống ⇒ gh đọc giá trị từ stdin, không dấu nhắc, không nằm trong argv/ps.
   printf '%s' "$tok" | gh secret set "$SECRET" --env "$ENV_NAME" -R "$r" >/dev/null || return 1
 }

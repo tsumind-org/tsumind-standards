@@ -43,8 +43,23 @@ TOK="test-token-not-real-0123456789abcdef-xyz"
 
 # 1. thiếu token ⇒ mã 2, không gọi API ghi
 s="$TMP/s1"; mkdir -p "$s"
-out="$(env -u TSU_VERSIONS_TOKEN -u VERSIONS_RAISE_TOKEN GH_TOKEN=x STATE="$s" PATH="$TMP/bin:$PATH" bash "$SCRIPT" tsumind-org/a 2>&1)" && rc=0 || rc=$?
+out="$(env -u TSU_VERSIONS_TOKEN -u VERSIONS_RAISE_TOKEN -u VERSIONS_RAISE_SECRET GH_TOKEN=x STATE="$s" PATH="$TMP/bin:$PATH" bash "$SCRIPT" tsumind-org/a 2>&1)" && rc=0 || rc=$?
 if [[ $rc == 2 && ! -f "$s/env" ]] && grep -q "thiếu token" <<< "$out"; then ok "thiếu token ⇒ dừng, không ghi"; else sai "thiếu token" "$out"; fi
+
+# 1b. chỉ có VERSIONS_RAISE_TOKEN (bí mật CHUNG cũ) ⇒ từ chối, không ghi (HD-0210)
+s="$TMP/s1b"; mkdir -p "$s"
+out="$(env -u TSU_VERSIONS_TOKEN -u VERSIONS_RAISE_SECRET VERSIONS_RAISE_TOKEN="$TOK" GH_TOKEN=x STATE="$s" PATH="$TMP/bin:$PATH" bash "$SCRIPT" tsumind-org/a 2>&1)" && rc=0 || rc=$?
+if [[ $rc == 2 && ! -f "$s/env" ]] && grep -q "từ chối VERSIONS_RAISE_TOKEN" <<< "$out" && ! grep -qF "$TOK" <<< "$out"; then ok "bí mật chung bị từ chối"; else sai "bí mật chung" "$out"; fi
+
+# 1c. --chi-moi-truong ⇒ tạo Environment + 2 chính sách, không đặt secret, --kiem báo thiếu secret
+s="$TMP/s1c"; mkdir -p "$s"
+out="$(env -u TSU_VERSIONS_TOKEN -u VERSIONS_RAISE_SECRET -u VERSIONS_RAISE_TOKEN GH_TOKEN=x STATE="$s" PATH="$TMP/bin:$PATH" bash "$SCRIPT" --chi-moi-truong tsumind-org/a 2>&1)" && rc=0 || rc=$?
+if [[ $rc == 1 && -f "$s/env" && ! -f "$s/secret" && "$(wc -l < "$s/pol")" == 2 ]] && grep -q "chưa có secret" <<< "$out"; then ok "--chi-moi-truong không đặt secret"; else sai "--chi-moi-truong" "$out"; fi
+
+# 1d. VERSIONS_RAISE_SECRET (tệp riêng sản phẩm) được nhận
+s="$TMP/s1d"; mkdir -p "$s"
+out="$(env -u TSU_VERSIONS_TOKEN -u VERSIONS_RAISE_TOKEN VERSIONS_RAISE_SECRET="$TOK" GH_TOKEN=x STATE="$s" PATH="$TMP/bin:$PATH" bash "$SCRIPT" tsumind-org/a 2>&1)" && rc=0 || rc=$?
+if [[ $rc == 0 && "$(cat "$s/secret_len")" == "${#TOK}" ]] && ! grep -qF "$TOK" <<< "$out"; then ok "nhận VERSIONS_RAISE_SECRET riêng sản phẩm"; else sai "secret riêng" "$out"; fi
 
 # 2. đặt mới ⇒ ĐẠT, secret qua stdin đủ độ dài, token không xuất hiện trong đầu ra/argv
 s="$TMP/s2"; mkdir -p "$s"
