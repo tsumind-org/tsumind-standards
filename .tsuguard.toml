@@ -5,3 +5,8 @@
 rule = "private-key"
 path = '''^scripts/agent-hooks/noleak-inspect\.py$'''
 reason = "Chuỗi nhận diện định dạng PEM '-----BEGIN ENCRYPTED PRIVATE KEY-----' để phát hiện khoá đã mã hoá - không phải khoá (đã có gitleaks:allow trên dòng)"
+
+[[allow]]
+rule = "tsuguard-env-password"
+path = '''^scripts/dat-versions-env\.sh$'''
+reason = "Dòng SECRET=TSU_VERSIONS_TOKEN là TÊN secret GitHub Environment (hằng số trong script), không phải giá trị; token chỉ nạp từ biến môi trường/kho bí mật (rà 13/12/2026)"
