@@ -90,6 +90,10 @@ TUOI='(($now|tonumber) - (sub("\\.[0-9]+Z$";"Z")|fromdateiso8601)) / 86400 | flo
 # ---------- Thu thập (từ xa) ----------
 gh run list -R "$R" --branch "$BR" --limit 50 --json workflowName,conclusion,databaseId,status > "$TMP/run.json" 2>/dev/null \
   || echo '[]' > "$TMP/run.json"
+# Mọi nhánh/sự kiện: `startup_failure` (trigger bị chặn, vd. pull_request_target theo chính sách mặc định của GitHub) không để lại log và
+# thường không chạy trên nhánh mặc định - KN-0056 (im lặng 10 ngày ở tsufiles).
+gh run list -R "$R" --limit 100 --json workflowName,conclusion,databaseId,status > "$TMP/run_all.json" 2>/dev/null \
+  || echo '[]' > "$TMP/run_all.json"
 lay cs "repos/$R/code-scanning/alerts?state=open&per_page=100"
 lay db "repos/$R/dependabot/alerts?state=open&per_page=100"
 lay ss "repos/$R/secret-scanning/alerts?state=open&per_page=100"
@@ -108,7 +112,12 @@ if [ "$SAU" = 0 ]; then
 fi
 gh pr list -R "$R" --state open --limit 100 --json number,title,author,createdAt > "$TMP/pr.json" 2>/dev/null || echo '[]' > "$TMP/pr.json"
 
-DO=$(jq '[group_by(.workflowName)[]|map(select(.status=="completed"))|.[0]|select(.!=null)|select(.conclusion=="failure")]|length' "$TMP/run.json")
+DO=$(jq '[group_by(.workflowName)[]|map(select(.status=="completed"))|.[0]|select(.!=null)|select(.conclusion=="failure" or .conclusion=="startup_failure")]|length' "$TMP/run.json")
+# Workflow mà lượt hoàn tất gần nhất (mọi nhánh) là startup_failure, chưa tính ở trên ⇒ cộng vào số đỏ.
+SF_TEN=$(jq -r --slurpfile m "$TMP/run.json" '($m[0]|group_by(.workflowName)|map(map(select(.status=="completed"))|.[0]|select(.!=null)|select(.conclusion=="failure" or .conclusion=="startup_failure")|.workflowName)) as $da
+  | group_by(.workflowName)[]|map(select(.status=="completed"))|.[0]|select(.!=null)|select(.conclusion=="startup_failure")|select(.workflowName as $w|$da|index($w)|not)|"\(.workflowName)\t\(.databaseId)"' "$TMP/run_all.json" 2>/dev/null || true)
+SF=$(printf '%s' "$SF_TEN" | grep -c . || true)
+DO=$((DO + SF))
 CS=$(dem cs 'length'); DB=$(dem db 'length'); SS=$(dem ss 'length')
 jqn() { jq -r --arg now "$BAY_GIO" "$2" "$1" 2>/dev/null || echo "-"; }
 [ -f "$TMP/db.json" ] && DB_CAO_CU=$(jqn "$TMP/db.json" "[.[]|select(.security_advisory.severity|test(\"high|critical\"))|select((.created_at|$TUOI) > $NGAY_TRAN)]|length") || DB_CAO_CU="-"
@@ -265,6 +274,7 @@ else
   echo "== $R  (nhánh mặc định: $BR, ngưỡng $NGAY_TRAN ngày)"
   echo; echo "-- Workflow ở lượt hoàn tất gần nhất trên $BR (failure = ĐỎ): $DO đỏ"
   jq -r 'group_by(.workflowName)[]|map(select(.status=="completed"))|.[0]|select(.!=null)|"\(.conclusion)\t\(.workflowName)\t\(.databaseId)"' "$TMP/run.json"
+  [ -n "$SF_TEN" ] && printf '%s\n' "$SF_TEN" | sed 's/^/startup_failure (nhánh khác, KN-0056: đọc annotation trên trang web của run)\t/'
   echo; echo "-- Code scanning mở: $CS (cao/nghiêm trọng quá hạn: $CS_CAO_CU)"
   case "$CS_TRAN" in -|0) ;; *) echo "   chỉ báo (XD-0034): $CS_TRAN cảnh báo Scorecard BranchProtectionID không tính vi phạm - ruleset đạt RQ1, phần còn lại là trần ADR-0011" ;; esac
   [ -f "$TMP/cs.json" ] && jq -r '.[]|"\(.number) \(.tool.name) \(.rule.security_severity_level // .rule.severity) \(.rule.id) \(.most_recent_instance.location.path):\(.most_recent_instance.location.start_line)"' "$TMP/cs.json" || cat "$TMP/cs.err" 2>/dev/null

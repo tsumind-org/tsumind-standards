@@ -8,6 +8,15 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.92.0 - 14/12/2026
+
+MINOR (phiếu KN-0056 của tsufiles, KN-0057 của tsuscan).
+
+- `SECURITY_BASELINE.md` v3.29.0: GitHub chặn mặc định `pull_request_target` (có quyền ghi) ở repo công khai - `startup_failure` không log;
+  dùng `pull_request` + điều kiện repo/actor, không nới chính sách. `gh-ra-quet.sh` tính `startup_failure` (mọi nhánh) là workflow đỏ, test thêm 3 ca.
+- `LANGUAGE_SELECTION.md` v4.4.0 mục 5.4 điểm 5: `local_auth` trên Android 8/9 hỏng khi `androidx.core` >= 1.18 - ép `biometric:1.4.0`,
+  thử API 28, `AndroidAuthMessages` tiếng Việt.
+
 ## 13.91.0 - 14/12/2026
 
 MINOR (phiếu HD-0210 của tsumind; rà định kỳ 13/12).
