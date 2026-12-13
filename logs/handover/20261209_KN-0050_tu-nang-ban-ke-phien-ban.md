@@ -1,5 +1,7 @@
 # PHIẾU TRAO ĐỔI LIÊN DỰ ÁN - Bắt buộc tự nâng bản kê phiên bản chung trong CI phát hành (Environment `versions`)
 
+> **Cập nhật 14/12/2026 (HD-0210, bộ quy ước v13.91.0)**: `TSU_VERSIONS_TOKEN` nay là bí mật RIÊNG từng sản phẩm do phiên website chính `tsumind` cấp bằng `scripts/bi-mat-nang-ban-ke.sh --dat <sp> <repo> <kênh,...>`; KHÔNG dùng `VERSIONS_RAISE_TOKEN` chung. Quy trình hiện hành: `APP_INTEGRITY.md` mục 2.1.3 điểm 1 + 5.
+
 - **Mã phiếu**: KN-0050
 - **Từ**: `tsumind-org/tsufiles` (phiên `tsufiles-c6`) - **Đến**: `tsumind-org/tsumind-standards` (phiên điều phối)
 - **Thời điểm**: 09/12/2026

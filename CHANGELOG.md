@@ -8,6 +8,15 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.91.0 - 14/12/2026
+
+MINOR (phiếu HD-0210 của tsumind; rà định kỳ 13/12).
+
+- `APP_INTEGRITY.md` v2.10.0 mục 2.1.3: `TSU_VERSIONS_TOKEN` là bí mật RIÊNG từng sản phẩm (tsumind cấp bằng `bi-mat-nang-ban-ke.sh --dat`,
+  máy chủ giữ băm + danh sách kênh); `MUST NOT` dùng `VERSIONS_RAISE_TOKEN` chung. Quy trình repo mới: `--chi-moi-truong` → phiếu cho tsumind → `--kiem`.
+- `dat-versions-env.sh`: thêm `--chi-moi-truong`, từ chối bí mật chung, nhận `VERSIONS_RAISE_SECRET`; test thêm 4 ca (chặn cả giá trị trùng bí mật chung). Mẫu `templates/versions-raise/` theo.
+- `.tsuguard.toml`: miễn báo nhầm tên secret ở `scripts/dat-versions-env.sh` (#417, đã gộp trước bản này).
+
 ## 13.90.0 - 13/12/2026
 
 MINOR (phiếu XD-0061 của tsuscan; chủ dự án 13/12/2026).
