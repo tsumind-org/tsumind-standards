@@ -35,7 +35,7 @@ VR1 (HD-0065, PR tsumind-org/tsumind#627) đã triển khai: `TSU_VERSIONS_TOKEN
 - **Đã làm** (bộ quy ước `13.91.0`, 14/12/2026): `APP_INTEGRITY.md` v2.10.0 mục 2.1.3 điểm 1 (bí mật RIÊNG sản phẩm, máy chủ giữ băm + kênh,
   cấm `VERSIONS_RAISE_TOKEN` chung) và điểm 5 (quy trình: `dat-versions-env.sh --chi-moi-truong` → phiếu cho tsumind → `bi-mat-nang-ban-ke.sh
   --dat` → `--kiem`). `dat-versions-env.sh`: thêm `--chi-moi-truong`, TỪ CHỐI `VERSIONS_RAISE_TOKEN`, nhận `VERSIONS_RAISE_SECRET` của tệp riêng;
-  test thêm 3 ca (11 ca đạt). Mẫu `templates/versions-raise/` (README bước 3, thông báo lỗi 401/403 trong `nang-latest.job.yml`). KN-0050
+  test thêm 3 ca (12 ca đạt). Mẫu `templates/versions-raise/` (README bước 3, thông báo lỗi 401/403 trong `nang-latest.job.yml`). KN-0050
   thêm dòng cập nhật trỏ về mục 2.1.3. `nang-ban-ke.py` không đổi (vẫn đọc `TSU_VERSIONS_TOKEN` của Environment).
 - **Ghi chú**: tsuscan được đặt bí mật chung lúc 13/12 (XD-0056) trước khi VR1 cấp riêng; theo phiếu này tsuscan đã được cấp riêng (`github,play`).
 - **Ngày**: 14/12/2026

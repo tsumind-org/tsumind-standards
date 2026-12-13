@@ -24,7 +24,7 @@ Chuẩn: [`docs/APP_INTEGRITY.md`](../../docs/APP_INTEGRITY.md) mục 2.1.2-2.1.
    ```
 
 2. Chép `kenh-phat-hanh.yml`, dán job `nang-latest` vào `release.yml`. Release tạo ở dạng nháp ⇒ `needs` là job xuất bản.
-3. Phiên điều phối: `<bộ quy ước>/scripts/dat-versions-env.sh --chi-moi-truong tsumind-org/<repo>`; rồi gửi phiếu cho website chính
+3. Phiên điều phối: `<bộ quy ước>/scripts/dat-versions-env.sh --chi-moi-truong tsumind-org/<repo>` (mã 1 "chưa có secret" là bình thường); rồi gửi phiếu cho website chính
    `tsumind-org/tsumind` (mã sản phẩm, repo, danh sách kênh) để phiên đó cấp bí mật RIÊNG bằng `scripts/bi-mat-nang-ban-ke.sh --dat <sp>
    <repo> <kênh,...>` (HD-0210); cuối cùng `... --kiem tsumind-org/<repo>` ĐẠT. Repo sản phẩm KHÔNG tự nạp bí mật chung.
 4. Thử không ghi: `python3 -I .standards/scripts/nang-ban-ke.py --channel tu-dong --version tu-release --dry-run` (cần `GITHUB_REPOSITORY`

@@ -51,6 +51,11 @@ s="$TMP/s1b"; mkdir -p "$s"
 out="$(env -u TSU_VERSIONS_TOKEN -u VERSIONS_RAISE_SECRET VERSIONS_RAISE_TOKEN="$TOK" GH_TOKEN=x STATE="$s" PATH="$TMP/bin:$PATH" bash "$SCRIPT" tsumind-org/a 2>&1)" && rc=0 || rc=$?
 if [[ $rc == 2 && ! -f "$s/env" ]] && grep -q "từ chối VERSIONS_RAISE_TOKEN" <<< "$out" && ! grep -qF "$TOK" <<< "$out"; then ok "bí mật chung bị từ chối"; else sai "bí mật chung" "$out"; fi
 
+# 1b2. TSU_VERSIONS_TOKEN trùng VERSIONS_RAISE_TOKEN chung ⇒ từ chối
+s="$TMP/s1b2"; mkdir -p "$s"
+out="$(env -u VERSIONS_RAISE_SECRET TSU_VERSIONS_TOKEN="$TOK" VERSIONS_RAISE_TOKEN="$TOK" GH_TOKEN=x STATE="$s" PATH="$TMP/bin:$PATH" bash "$SCRIPT" tsumind-org/a 2>&1)" && rc=0 || rc=$?
+if [[ $rc == 2 && ! -f "$s/env" ]] && grep -q "trùng VERSIONS_RAISE_TOKEN" <<< "$out" && ! grep -qF "$TOK" <<< "$out"; then ok "token trùng bí mật chung bị từ chối"; else sai "token trùng chung" "$out"; fi
+
 # 1c. --chi-moi-truong ⇒ tạo Environment + 2 chính sách, không đặt secret, --kiem báo thiếu secret
 s="$TMP/s1c"; mkdir -p "$s"
 out="$(env -u TSU_VERSIONS_TOKEN -u VERSIONS_RAISE_SECRET -u VERSIONS_RAISE_TOKEN GH_TOKEN=x STATE="$s" PATH="$TMP/bin:$PATH" bash "$SCRIPT" --chi-moi-truong tsumind-org/a 2>&1)" && rc=0 || rc=$?

@@ -167,9 +167,10 @@ Thao tác lặp mỗi bản phát hành mà không có bước tự động thì
    + `"winget": "<mã winget>"` khi `channels` có `winget`, `"scoop": {"manifest": "<tên>", "asset": "<tệp có {version}>"}` khi có `scoop`,
    `"repo"` khi khác repo chạy workflow. Không nâng qua CI (vd. chỉ cửa hàng tự quản phiên bản) ⇒ `{"na": "<lý do>"}`.
 5. **Thiết lập một lần mỗi repo do phiên điều phối** (không phải lệnh rời cho chủ dự án gõ):
-   `<bộ quy ước>/scripts/dat-versions-env.sh --chi-moi-truong tsumind-org/<repo>` tạo Environment + hai chính sách (không đặt secret);
+   `<bộ quy ước>/scripts/dat-versions-env.sh --chi-moi-truong tsumind-org/<repo>` tạo Environment + hai chính sách (không đặt secret;
+   mã 1 kèm "chưa có secret" ở bước này là bình thường);
    rồi gửi phiếu cho website chính `tsumind-org/tsumind` (mã sản phẩm, repo, kênh) - phiên đó cấp bí mật riêng bằng `scripts/bi-mat-nang-ban-ke.sh
-   --dat <sp> <repo> <kênh,...>` (sinh, đặt secret repo qua stdin, đăng ký băm ở máy chủ; `--xoay` khi cần xoay); cuối cùng `--kiem` (chỉ
+   --dat <sp> <repo> <kênh,...>` (sinh, đặt secret repo qua stdin TRƯỚC rồi mới đăng ký băm ở máy chủ - mục máy chủ có hiệu lực thì bí mật chung thôi nâng được sản phẩm đó; `--xoay` khi cần xoay); cuối cùng `--kiem` (chỉ
    đọc, kiểm CHỈ bằng tên) ĐẠT. Script từ chối `VERSIONS_RAISE_TOKEN` chung; tự đặt chỉ với `TSU_VERSIONS_TOKEN`/`VERSIONS_RAISE_SECRET`
    từ tệp riêng sản phẩm `~/.config/tsumind/versions-raise-<sp>.env`. Repo mới cần kênh tự nâng ⇒ phiếu cho tsumind.
 6. **Kiểm sau phát hành** (`MUST`): GET `https://tsumind.com/.well-known/tsudev/versions.json` (công khai) thấy `latest` kênh `github` =

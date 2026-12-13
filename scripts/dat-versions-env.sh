@@ -4,6 +4,7 @@
 # (APP_INTEGRITY.md mục 2.1.3, phiếu KN-0050). Chỉ phiên điều phối chạy; không dấu nhắc tương tác, KHÔNG BAO GIỜ in giá trị bí mật.
 #
 #   scripts/dat-versions-env.sh --chi-moi-truong tsumind-org/<repo>   # tạo Environment + 2 chính sách, KHÔNG đặt secret
+#     (mã thoát 1 với dòng "chưa có secret" là BÌNH THƯỜNG ở bước này - secret do tsumind đặt sau)
 #   ( set -a; . ~/.config/tsumind/versions-raise-<sp>.env; set +a; scripts/dat-versions-env.sh tsumind-org/<repo> )
 #   scripts/dat-versions-env.sh --kiem tsumind-org/<repo>     # chỉ đọc: Environment, chính sách nhánh/thẻ, TÊN secret
 #
@@ -32,7 +33,7 @@ for a in "$@"; do
       repos+=("$a") ;;
   esac
 done
-[[ ${#repos[@]} -gt 0 ]] || { echo "dùng: $0 [--kiem] <owner/repo>..." >&2; exit 2; }
+[[ ${#repos[@]} -gt 0 ]] || { echo "dùng: $0 [--kiem|--chi-moi-truong] <owner/repo>..." >&2; exit 2; }
 
 if [[ -z "${GH_TOKEN:-}" ]]; then
   GH_TOKEN="$(gh auth token --user tsumind-tsudev 2>/dev/null || true)"
@@ -47,6 +48,10 @@ if [[ $KIEM == 0 && $CHI_MT == 0 ]]; then
     exit 2
   fi
   tok="${TSU_VERSIONS_TOKEN:-${VERSIONS_RAISE_SECRET:-}}"
+  if [[ -n "${VERSIONS_RAISE_TOKEN:-}" && "$tok" == "$VERSIONS_RAISE_TOKEN" ]]; then
+    echo "từ chối: token cần đặt trùng VERSIONS_RAISE_TOKEN (bí mật CHUNG, HD-0210) - dùng bí mật riêng sản phẩm" >&2
+    exit 2
+  fi
   if [[ ${#tok} -lt 32 ]]; then
     echo "thiếu token nâng bản kê (TSU_VERSIONS_TOKEN/VERSIONS_RAISE_SECRET riêng sản phẩm, >= 32 ký tự; đang có ${#tok} ký tự) - hoặc dùng --chi-moi-truong" >&2
     exit 2
