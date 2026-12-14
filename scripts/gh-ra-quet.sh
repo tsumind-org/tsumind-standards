@@ -174,7 +174,10 @@ if ai=$(gh api "repos/$R/contents/app-integrity.json?ref=$BR" --jq .content 2>/d
     if [[ "$RL_V" =~ ^[0-9]{2}\.([1-9]|1[0-2])\.[0-3][0-9][0-9]{2}$ ]]; then
       BK_V=$(curl -fsS --max-time 20 -H 'cache-control: no-cache' "https://tsumind.com/.well-known/tsudev/versions.json" 2>/dev/null \
              | jq -r --arg p "$SP" '.products[$p].channels.github.latest // ""' 2>/dev/null) || BK_V="?"
-      RL_GIO=$(( (BAY_GIO - $(date -d "$RL_T" +%s 2>/dev/null || echo "$BAY_GIO")) / 3600 ))
+      # Giá trị sai khuôn trên bản kê = như chưa có (app coi là không đọc được); thời điểm xuất bản lạ ⇒ không kết luận.
+      [[ "$BK_V" == "?" || "$BK_V" =~ ^[0-9]{2}\.([1-9]|1[0-2])\.[0-3][0-9]{3}$ ]] || BK_V=""
+      RL_GIO=-1
+      [[ "$RL_T" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T ]] && RL_GIO=$(( (BAY_GIO - $(date -d "$RL_T" +%s 2>/dev/null || echo "$BAY_GIO")) / 3600 ))
       if [ "$BK_V" != "?" ] && { [ -z "$BK_V" ] || [ "$(printf '%s\n%s\n' "$BK_V" "$RL_V" | sort -V | head -1)" != "$RL_V" ]; } \
          && [ "$RL_GIO" -gt 24 ]; then
         BK_LECH="bản kê github của $SP = ${BK_V:-chưa có}, Release chính thức v$RL_V đã $RL_GIO giờ (> 24) - cổng cập nhật không hoạt động (APP_INTEGRITY.md 8.1, HD-0211)"

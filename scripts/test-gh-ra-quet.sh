@@ -285,6 +285,12 @@ expect 0 "HD-0211: không đọc được bản kê ⇒ không kết luận" "" 
 echo '{"products":{}}' > "$T/fx/bk.json"
 ai_fx '{"product":"sp","channels":["github"],"version_raise":{"na":"chỉ cửa hàng"}}'
 expect 0 "HD-0211: version_raise na ⇒ bỏ qua" "" "cổng cập nhật không hoạt động" -- --cong
+ai_fx "$AI_GH"; echo "{\"tag_name\":\"v26.12.0101\",\"published_at\":\"$(ISO 3)\"}" > "$T/fx/rel.json"
+echo '{"products":{"sp":{"channels":{"github":{"latest":"99"}}}}}' > "$T/fx/bk.json"
+expect 4 "HD-0211: latest sai khuôn trên bản kê ⇒ như chưa có, vi phạm" "= chưa có, Release" "" -- --cong
+echo '{"products":{}}' > "$T/fx/bk.json"
+echo '{"tag_name":"v26.12.0101","published_at":""}' > "$T/fx/rel.json"
+expect 0 "HD-0211: published_at rỗng ⇒ không kết luận" "" "cổng cập nhật không hoạt động" -- --cong
 ai_fx "$AI_GH"; echo "{\"tag_name\":\"tsudev-x-v26.11.10.2\",\"published_at\":\"$(ISO 3)\"}" > "$T/fx/rel.json"
 expect 0 "HD-0211: thẻ khuôn cũ ⇒ bỏ qua" "" "cổng cập nhật không hoạt động" -- --cong
 lam_sach

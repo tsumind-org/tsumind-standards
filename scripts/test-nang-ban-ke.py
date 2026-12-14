@@ -31,6 +31,7 @@ EP = "https://tsumind.com/api/versions/raise/tsudisk/github"
 REL = "https://api.github.com/repos/tsumind-org/tsudisk/releases/tags/v26.12.0101"
 URL = "https://github.com/tsumind-org/tsudisk/releases/tag/v26.12.0101"
 LATEST = "https://api.github.com/repos/tsumind-org/tsudisk/releases/latest"
+REPO = "https://api.github.com/repos/tsumind-org/tsudisk"
 
 
 @contextlib.contextmanager
@@ -223,7 +224,7 @@ class T(unittest.TestCase):
             nbk.resolve_channel_url = goc
 
     def test_lo0037_chua_co_release_chinh_thuc(self):
-        g = Gia({LATEST: (404, {"message": "Not Found"})})
+        g = Gia({LATEST: (404, {"message": "Not Found"}), REPO: (200, {})})
         self.assertIsNone(nbk.latest_release(CFG, http_fn=g))
         goc = nbk.latest_release
         nbk.latest_release = lambda cfg, gh_token="", http_fn=None: goc(cfg, gh_token, g)
@@ -238,6 +239,14 @@ class T(unittest.TestCase):
             del os.environ["TSU_VERSIONS_TOKEN"]
         self.assertIn("chưa có Release chính thức", ra.getvalue())
         self.assertFalse([c for c in g.calls if c[0] == "POST"])
+        # 404 mà repo cũng không đọc được (riêng tư/sai tên) ⇒ lỗi, không coi là "chưa có Release" (đóng an toàn)
+        with self.assertRaisesRegex(nbk.Loi, "repo không đọc được"):
+            nbk.latest_release(CFG, http_fn=Gia({LATEST: (404, {}), REPO: (404, {})}))
+        self.assertTrue(nbk.kiem_da_noi(CFG, "26.12.0201", http_fn=Gia({LATEST: (404, {}), REPO: (404, {})}))[0])
+        # chạy lại cùng phiên bản ⇒ lưu ý riêng, không nói "bản đầu tiên"
+        loi, ly = nbk.kiem_da_noi(CFG, "26.12.0101", http_fn=Gia({LATEST: (200, {"tag_name": "v26.12.0101"})}))
+        self.assertEqual(loi, [])
+        self.assertTrue(any("chạy lại cùng phiên bản" in m for m in ly))
         # lỗi khác 404 vẫn là lỗi
         with self.assertRaises(nbk.Loi):
             nbk.latest_release(CFG, http_fn=Gia({LATEST: (500, {})}))
@@ -258,7 +267,7 @@ class T(unittest.TestCase):
         loi, _ = nbk.kiem_da_noi(CFG, "26.12.0201", http_fn=Gia({LATEST: rel, MANIFEST: (503, "")}))
         self.assertTrue(loi)
         # bản chính thức đầu tiên (404) ⇒ đạt, không đọc bản kê
-        g = Gia({LATEST: (404, {})})
+        g = Gia({LATEST: (404, {}), REPO: (200, {})})
         self.assertEqual(nbk.kiem_da_noi(CFG, "26.12.0201", http_fn=g)[0], [])
         self.assertFalse([c for c in g.calls if c[1].startswith(MANIFEST)])
         # Release mới nhất khuôn thẻ cũ ⇒ coi như chưa có bản chính thức, lưu ý
@@ -283,7 +292,7 @@ class T(unittest.TestCase):
         os.environ.pop("TSU_VERSIONS_TOKEN", None)
         os.environ["GITHUB_REPOSITORY"] = "tsumind-org/tsudisk"
         goc = nbk.latest_release
-        g = Gia({LATEST: (404, {})})
+        g = Gia({LATEST: (404, {}), REPO: (200, {})})
         nbk.latest_release = lambda cfg, gh_token="", http_fn=None: goc(cfg, gh_token, g)
         try:
             with tam_cfg() as f, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):

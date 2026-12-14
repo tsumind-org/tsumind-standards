@@ -56,7 +56,7 @@ def bao_han(m, han="20270201"):
     if HOM_NAY >= han:
         loi.append(m)
     else:
-        luu.append(f"{m} (hạn {han[6:]}/{han[4:6]}/{han[:4]}, sau đó TRƯỢT)")
+        luu.append(f"{m} (hạn {han[6:]}/{han[4:6]}/{han[:4]}, sau đó chặn phát hành)")
 BO_QUA_GIT = {".standards", "node_modules", "vendor", "third_party"}
 BO_QUA_WALK = BO_QUA_GIT | {".git", "target", "build", "dist", "out", "bin", "obj", ".dart_tool"}
 
@@ -205,8 +205,10 @@ if os.path.isfile("app-integrity.json"):
             goi = False
             for q in TEP:
                 if q.startswith(".github/") and q.endswith((".yml", ".yaml")):
-                    for dong in doc(q).splitlines():
-                        if re.search(r"^[^#]*nang-ban-ke\.py[^#]*--kiem-da-noi", dong):
+                    # Nối dòng tiếp `\` của shell; bỏ dòng chú thích; lời gọi kèm `|| true`/`|| :` trên cùng lệnh không tính (nuốt lỗi).
+                    txt = re.sub(r"\\\s*\n\s*", " ", doc(q))
+                    for dong in txt.splitlines():
+                        if re.search(r"^[^#]*nang-ban-ke\.py[^#]*--kiem-da-noi", dong) and not re.search(r"\|\|\s*(true|:)\b|\|\|\s*:\s*$", dong):
                             goi = True
             if not goi:
                 bao_han(f"workflow phát hành ({rel_wf[0]}) chưa chạy `nang-ban-ke.py --kiem-da-noi` trước khi ký/xuất bản - cổng cập nhật có thể chưa bao giờ hoạt động (APP_INTEGRITY.md 8.1, HD-0211)")

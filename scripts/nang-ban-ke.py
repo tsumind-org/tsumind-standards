@@ -196,7 +196,12 @@ def _json(text):
 def latest_release(cfg, gh_token="", http_fn=http):
     st, t = http_fn("GET", f"https://api.github.com/repos/{cfg['repo']}/releases/latest", _gh_headers(gh_token))
     if st == 404:
-        return None  # chưa có Release chính thức nào (chỉ nháp/pre-release) - LO-0037
+        # 404 cũng là "không thấy repo" (repo riêng thiếu/sai token, gõ sai version_raise.repo, đổi tên) ⇒ chỉ coi là "chưa có Release
+        # chính thức" (LO-0037) khi chính repo đọc được; còn lại là lỗi (đóng an toàn, rà độc lập PR #425).
+        st2, _ = http_fn("GET", f"https://api.github.com/repos/{cfg['repo']}", _gh_headers(gh_token))
+        if st2 == 200:
+            return None
+        raise Loi(f"GET releases/latest {cfg['repo']} -> 404 và GET repos/{cfg['repo']} -> {st2} - repo không đọc được (token/tên repo)")
     if st != 200:
         raise Loi(f"GET releases/latest {cfg['repo']} -> {st}")
     tag = _json(t).get("tag_name")
@@ -234,9 +239,12 @@ def kiem_da_noi(cfg, version, gh_token="", http_fn=http):
         else:
             loi.append(str(e))
             return loi, luu_y
-    if truoc is None or truoc == version:
+    if truoc is None:
         luu_y.append("bản chính thức đầu tiên: chưa có gì để đối chiếu; sau khi xuất bản, job nang-latest + --kiem-sau phải đạt "
                      "(`dat-versions-env.sh --kiem` ĐẠT trước)")
+        return loi, luu_y
+    if truoc == version:
+        luu_y.append(f"chạy lại cùng phiên bản v{version} (đã xuất bản) - không đối chiếu bản kê; --kiem-sau và rà 24 giờ kiểm bản này")
         return loi, luu_y
     try:
         bk = ban_ke_cong_khai(http_fn)
@@ -398,7 +406,8 @@ def _opt(argv, k, default=None):
 
 def main_kiem(argv):
     """--kiem-da-noi / --kiem-sau: không cần TSU_VERSIONS_TOKEN."""
-    che = che_bang(os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or "")
+    che_a, che_b = che_bang(os.environ.get("GH_TOKEN", "")), che_bang(os.environ.get("GITHUB_TOKEN", ""))
+    che = lambda m: che_b(che_a(m))
     say = lambda m: print(f"[nang-ban-ke] {che(m)}", flush=True)
     try:
         cfg = load_config(json.load(open(_opt(argv, "config", "app-integrity.json"), encoding="utf-8")), os.environ.get("GITHUB_REPOSITORY"))

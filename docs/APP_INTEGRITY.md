@@ -571,7 +571,8 @@ chính thức mới nhất (bản trước chưa từng nâng); không đọc đ
 trước là `dat-versions-env.sh --kiem` ĐẠT, lỗi sau xuất bản do `--kiem-sau` + rà 24 giờ bắt. Cổng đọc KẾT QUẢ (bản kê thật), không đọc
 biến cờ của repo. Kênh `scoop`/`winget` thiếu mục chỉ LƯU Ý (chờ duyệt
 bên ngoài). `version_raise: {"na"}` ⇒ không áp dụng. Cổng `check-install-update.sh` luật F đòi workflow gọi bước này: LƯU Ý tới hết
-31/01/2027, TRƯỢT từ 01/02/2027.
+31/01/2027, TRƯỢT từ 01/02/2027. Giới hạn (cổng tĩnh): luật F nhận lời gọi trên một dòng hoặc nối bằng `\`, không tính lời gọi kèm `|| true`;
+không thấy `continue-on-error: true` hay bước đặt sai thứ tự - người rà PR workflow phát hành `MUST` kiểm hai điều đó.
 
 `version_raise` (từ v2.7.0, mục 2.1.3): CI tự nâng `latest` bản kê; `{"na": "<lý do>"}` khi không nâng qua CI. Cổng 5e LƯU Ý tới hết
 31/12/2026, TRƯỢT từ 01/01/2027.

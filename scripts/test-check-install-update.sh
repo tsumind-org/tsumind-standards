@@ -211,6 +211,14 @@ STANDARDS_TEST=1 STANDARDS_TODAY=20270201 ca "F lời gọi chỉ trong chú th�
 moi; printf '%s\n' "$AI_VR" > "$R/app-integrity.json"; relwf '      - run: python3 -I .standards/scripts/nang-ban-ke.py --kiem-da-noi --version "$V"
 '
 STANDARDS_TEST=1 STANDARDS_TODAY=20270201 ca "F có --kiem-da-noi: đạt" dat "install_scope + silent_update hợp lệ"
+moi; printf '%s\n' "$AI_VR" > "$R/app-integrity.json"; relwf '      - run: |
+          python3 -I .standards/scripts/nang-ban-ke.py \\
+            --kiem-da-noi --version "$V"
+'
+STANDARDS_TEST=1 STANDARDS_TODAY=20270201 ca "F lời gọi nối dòng bằng \\ vẫn tính" dat "install_scope + silent_update hợp lệ"
+moi; printf '%s\n' "$AI_VR" > "$R/app-integrity.json"; relwf '      - run: python3 -I .standards/scripts/nang-ban-ke.py --kiem-da-noi --version "$V" || true
+'
+STANDARDS_TEST=1 STANDARDS_TODAY=20270201 ca "F lời gọi kèm || true không tính" truot "--kiem-da-noi"
 moi; printf '%s\n' "$AI_VR" | sed 's/"version_raise":{[^}]*}/"version_raise":{"na":"chỉ cửa hàng"}/' > "$R/app-integrity.json"; relwf ""
 STANDARDS_TEST=1 STANDARDS_TODAY=20270201 ca "F version_raise na: không đòi --kiem-da-noi" dat ""
 moi; printf '%s\n' "$AI_OK" > "$R/app-integrity.json"
