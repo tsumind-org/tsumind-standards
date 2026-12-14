@@ -3,6 +3,8 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **15/12/2026 - `13.93.0` đợt 1/4 phiếu 14-15/12**: XD-0062 (giữ `/.well-known/tsudev/` vĩnh viễn), XD-0063 (tsuguard ra khỏi điều kiện D1 XK3), XD-0064 (ADR-0009 "chỉ điện thoại", TsuScan chỉ Android) ĐÓNG. XD-0065 + BS1 (tsucwico) đóng phía bộ quy ước - 👤 [OWNER] chạy 3 lệnh: `gh api -X PUT repos/tsumind-org/tsucwico/rulesets/27450972 --input ~/.local/share/tsumind/ruleset-sao-luu/tsucwico-main-them-status-checks.json` và `gh api -X POST repos/tsumind-org/tsucwico/rulesets --input ~/.local/share/tsumind/ruleset-sao-luu/tsucwico-release-tags{,-admin-only}.json` (kèm `GH_TOKEN=$(gh auth token --user tsumind-tsudev)`). **Bước tiếp**: đợt 2 LO-0037 + HD-0211 (bản kê/cổng cập nhật), đợt 3 KN-0058/0059/0060, đợt 4 XD-0066 + BS1 (hạn 23/12).
+
 > **14/12/2026 - XK3 D3 ĐÓNG**: chủ dự án ủy quyền ⇒ đã `shred -u` khoá ký app đọc CCCD (`~/.config/tsudev/doc-cccd.jks`, bản duy nhất). XK3 còn DUY NHẤT D1 (tsucwico, tsuguard phát hành bản ghim hai khoá, HD-0029). Ruleset thẻ `v*` của tsuscan (XD-0056): XONG 10:52 - chủ dự án tạo `release-tags` (29448963) + `release-tags-admin-only` (29448977) từ tệp agent soạn (hook `quyen-guard` chặn agent ghi ruleset); `dat-versions-env.sh --kiem tsumind-org/tsuscan` ĐẠT.
 
 > **14/12/2026 - `13.92.0` KN-0056 + KN-0057**: `pull_request_target` bị chặn mặc định ở repo công khai (SECURITY_BASELINE v3.29.0, `gh-ra-quet.sh` bắt `startup_failure`); `local_auth` Android 8/9 (LANGUAGE_SELECTION v4.4.0 mục 5.4 điểm 5, phiếu con qulythuchi + tsutmylink). `13.91.0` HD-0210 đã phát hành (#420). XK3 dòng D3 xong (👤 huỷ `doc-cccd.jks`).

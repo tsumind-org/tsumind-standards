@@ -8,6 +8,16 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.93.0 - 15/12/2026
+
+MINOR (phiếu XD-0062, XD-0064 của tsuscan; XD-0063 của tsuguard; XD-0065 của tsucwico).
+
+- ADR-0009 mục 2.1 + 4: lối ra **sản phẩm chỉ điện thoại** (luồng cốt lõi chỉ làm được trên điện thoại ⇒ Website → Android, bỏ Windows; cần chủ
+  dự án duyệt + dòng ở mục 4 + ADR repo + `app-integrity.json` chỉ `android`). TsuScan: chỉ Android từ 14/12/2026 (chủ dự án quyết).
+- `APP_INTEGRITY.md` v2.10.1 mục 2.1: bản kê ở `tsumind.com`; đường `/.well-known/tsudev/` là hợp đồng vĩnh viễn, không đổi, không phục vụ song
+  song. `NAMING_CONVENTION.md` 1.9.2 mục 21.2 thêm dòng tương ứng.
+- XK3 D1: tsuguard không còn là điều kiện (chưa từng phát hành) - phiếu xoay khoá chỉ chờ app đã có bản cài ngoài thực tế.
+
 ## 13.92.0 - 14/12/2026
 
 MINOR (phiếu KN-0056 của tsufiles, KN-0057 của tsuscan).
