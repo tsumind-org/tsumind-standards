@@ -349,6 +349,7 @@ không có trong bản kê. Tải chỉ qua E1/E2 (ADR-0008): không gửi dữ 
 | Kênh | Cách cài ngầm | Giới hạn nền tảng (được phép) |
 | --- | --- | --- |
 | Windows - GitHub Release (Tauri) | `tauri-plugin-updater` + gói NSIS `installMode: "currentUser"`, updater `windows.installMode: "quiet"` | - |
+| Windows - GitHub Release (Tauri cài theo máy, `INSTALL_LOCATIONS.md` 1A) | `check()` + `download()` + tiến trình nâng quyền tự đặt gói vào `<thư mục cài>\updates\` và chạy khi còn giữ handle (mẫu 1A.5, `requireSignedVersion: true`, không `Update::install()`) | một UAC khi app chưa nâng quyền (cho chính tệp ở Program Files); thư mục cài ngoài Program Files ⇒ chỉ tải thủ công |
 | Windows - GitHub Release (.NET, Flutter, Rust khác) | Velopack (cài theo người dùng vào `%LOCALAPPDATA%`, cập nhật delta, tự khởi động lại); Velopack KHÔNG tự có chữ ký gói khi thiếu Authenticode ⇒ app kiểm mô tả gói ký (mục 2.7.1) TRƯỚC khi giao gói cho Velopack | Không Authenticode (chi phí 0) ⇒ SmartScreen có thể cảnh báo lần cài đầu - không ảnh hưởng cập nhật ngầm |
 | Windows - MSIX / Microsoft Store | API cập nhật gói của Store (`StoreContext.TrySilentDownloadAndInstallStorePackageUpdatesAsync`) | Store có thể hiện xác nhận riêng |
 | Windows - winget / Scoop | gọi ngầm `winget upgrade --id <id> --silent --accept-package-agreements --accept-source-agreements` / `scoop update <app>` rồi khởi động lại; `MUST NOT` tự ghi đè tệp do trình quản lý gói quản lý | winget cần bản trên kho winget đã duyệt (có thể trễ bản kê) ⇒ hiện "đang chờ kho winget" thay vì lỗi |

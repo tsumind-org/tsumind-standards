@@ -18,8 +18,10 @@
 #      không SetShellVarContext all, CreateShortCut $SMPROGRAMS chỉ dưới $SMPROGRAMS\TsuMIND\.
 #   D. WiX (*.wxs có <Package>/<Product>): Scope="perUser" (v4+) / InstallScope="perUser" (v3), không InstallPrivileges="elevated",
 #      không ProgramFiles*Folder, có thư mục Name="TsuMIND" khi dùng LocalAppDataFolder.
-#   Ngoại lệ (INSTALL_LOCATIONS.md mục 1A, XD-0059): "install_scope": "per-machine" + "admin_required" {reason, manifest có
-#      requireAdministrator, trong repo}, chỉ Windows ⇒ đảo B/C/D: admin, Program Files\TsuMIND\<Sp> (Tauri chưa hỗ trợ).
+#   Ngoại lệ (INSTALL_LOCATIONS.md mục 1A, XD-0059, XD-0066): "install_scope": "per-machine" + "admin_required" {reason, manifest có
+#      requireAdministrator} hoặc {reason, elevation: "runas-theo-yeu-cau", source: tệp mã có lời gọi runas}, trong repo, chỉ Windows
+#      ⇒ đảo B/C/D: admin, Program Files\TsuMIND\<Sp>; Tauri: nsis.installMode "perMachine" + plugins.updater.requireSignedVersion true,
+#      mã không gọi Update::install()/download_and_install()/downloadAndInstall() (TOCTOU %TEMP%, INSTALL_LOCATIONS.md 1A.5).
 #   E. Tauri: tauri.conf.json gộp đè tauri.windows.conf.json (JSON Merge Patch như Tauri) rồi mới kiểm: không gói "msi"/"all",
 #      nsis.installMode "currentUser" (bỏ trống = mặc định), nsis.startMenuFolder "TsuMIND", plugins.updater.windows.installMode "quiet".
 #      Định dạng JSON5/TOML chưa đọc được ⇒ TRƯỢT (fail-closed).
@@ -127,6 +129,15 @@ def manifest_dong_quan_tri(mf):
                 dung += [e for e in rp if ten(e) == "requestedExecutionLevel"]
     return len(moi) == 1 and len(dung) == 1 and dung[0].get("level") == "requireAdministrator"
 
+RUNAS_RE = re.compile(r'(?i)(?:ShellExecute(?:Ex)?W?\b[^;]{0,300}?["\']runas["\']|lpVerb[^;]{0,80}?runas|Verb\s*=\s*@?"runas"|'
+                      r'-Verb\s+["\']?RunAs\b|open_path\s*\([^;]{0,200}?Some\s*\(\s*"runas"|w!\s*\(\s*"runas"\s*\))')
+
+def co_loi_goi_runas(src):
+    """Tệp mã có lời gọi nâng quyền runas thật (bỏ chú thích //, #, /* */)."""
+    txt = re.sub(r"/\*.*?\*/", " ", doc(src), flags=re.S)
+    txt = "\n".join(re.sub(r"(^|\s)(//|#(?!\[)|::|REM\b).*$", " ", d) for d in txt.splitlines())
+    return RUNAS_RE.search(txt) is not None
+
 def bo_chu_thich_dung(q, txt):
     txt = re.sub(r"<!--.*?-->|/\*.*?\*/", " ", txt, flags=re.S)
     if not q.endswith((".csproj", ".vcxproj", ".fsproj", ".props", ".targets")):
@@ -171,8 +182,22 @@ if os.path.isfile("app-integrity.json"):
             ar = d.get("admin_required")
             mf = ar.get("manifest") if isinstance(ar, dict) else None
             ly = ar.get("reason") if isinstance(ar, dict) else None
+            el = ar.get("elevation") if isinstance(ar, dict) else None
+            src = ar.get("source") if isinstance(ar, dict) else None
             if not (isinstance(ly, str) and ly.strip()):
-                loi.append('app-integrity.json: "install_scope" = "per-machine" phải kèm "admin_required": {"reason": <lý do>, "manifest": <đường dẫn>} (INSTALL_LOCATIONS.md mục 1A)')
+                loi.append('app-integrity.json: "install_scope" = "per-machine" phải kèm "admin_required": {"reason": <lý do>, "manifest": <đường dẫn>} hoặc {"reason", "elevation": "runas-theo-yeu-cau", "source"} (INSTALL_LOCATIONS.md mục 1A)')
+            elif el is not None or src is not None:
+                # Dạng (a2), XD-0066: tự mở lại bằng runas theo yêu cầu (không manifest).
+                if el != "runas-theo-yeu-cau" or mf is not None:
+                    loi.append('app-integrity.json: "admin_required.elevation" phải đúng "runas-theo-yeu-cau" và không khai kèm "manifest" (chọn MỘT dạng, INSTALL_LOCATIONS.md 1A.1)')
+                elif not (isinstance(src, str) and trong_repo(src) and os.path.normpath(src) in TEP):
+                    loi.append(f'app-integrity.json: "admin_required.source" = {src!r} - phải là tệp mã có thật, do git theo dõi (không thuộc .standards/vendor)')
+                elif not co_loi_goi_runas(src):
+                    loi.append(f'app-integrity.json: "admin_required.source" = {src} - không thấy lời gọi nâng quyền runas (ShellExecute/Verb="runas"/-Verb RunAs) ngoài chú thích')
+                elif set(x for x in pf if isinstance(x, str)) != {"windows"}:
+                    loi.append('app-integrity.json: "install_scope" = "per-machine" chỉ cho "platforms" = ["windows"]')
+                else:
+                    PER_MACHINE = True
             elif not (isinstance(mf, str) and trong_repo(mf)):
                 loi.append(f'app-integrity.json: "admin_required.manifest" = {mf!r} - phải là tệp có thật trong repo (bằng chứng requireAdministrator)')
             elif not (mf.endswith(".manifest") and os.path.normpath(mf) in TEP):
@@ -418,9 +443,6 @@ for td in thu_muc:
             loi.append(f"{p}: không đọc được JSON ({e})"); hong = True
     if hong:
         continue
-    if PER_MACHINE:
-        loi.append(f"{nhan}: per-machine chưa hỗ trợ cho Tauri - dùng Inno/NSIS/WiX tự viết (fail-closed)")
-        continue
     l0 = len(loi)
     b = la_dict(d.get("bundle") if isinstance(d, dict) else None)
     tg = b.get("targets", "all")
@@ -430,8 +452,9 @@ for td in thu_muc:
     nsis = la_dict(la_dict(b.get("windows")).get("nsis"))
     if "nsis" in tg or "all" in tg or nsis:
         im = nsis.get("installMode", "currentUser")
-        if im != "currentUser":
-            loi.append(f'{nhan}: bundle.windows.nsis.installMode = "{im}" - phải "currentUser"')
+        can = "perMachine" if PER_MACHINE else "currentUser"
+        if im != can:
+            loi.append(f'{nhan}: bundle.windows.nsis.installMode = "{im}" - phải "{can}"' + (" (ngoại lệ INSTALL_LOCATIONS.md 1A)" if PER_MACHINE else ""))
         if nsis.get("startMenuFolder") != "TsuMIND":
             loi.append(f'{nhan}: bundle.windows.nsis.startMenuFolder = {nsis.get("startMenuFolder")!r} - phải "TsuMIND" (lối tắt ...\\Programs\\TsuMIND\\)')
     up = la_dict(d.get("plugins") if isinstance(d, dict) else None).get("updater")
@@ -439,8 +462,22 @@ for td in thu_muc:
         wm = la_dict(up.get("windows")).get("installMode", "passive")
         if wm != "quiet":
             loi.append(f'{nhan}: plugins.updater.windows.installMode = "{wm}" - phải "quiet" (không cửa sổ trình cài, APP_INTEGRITY.md mục 2.7)')
+    if PER_MACHINE:
+        # INSTALL_LOCATIONS.md 1A.5 (XD-0066-BS1): plugin ghi gói ra %TEMP% rồi ShellExecuteW("open") ⇒ UAC cho tệp người dùng thay được.
+        if not (isinstance(up, dict) and up.get("requireSignedVersion") is True):
+            loi.append(f'{nhan}: Tauri cài theo máy phải đặt plugins.updater.requireSignedVersion = true (INSTALL_LOCATIONS.md 1A.5)')
+        cam = re.compile(r"\b(?:download_and_install|downloadAndInstall)\s*\(|\b(?:update|upd|ban_moi|cap_nhat)\s*\.\s*install\s*\(")
+        for q in TEP:
+            if not q.endswith((".rs", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".svelte", ".vue")):
+                continue
+            txt = re.sub(r"/\*.*?\*/", " ", doc(q), flags=re.S)
+            for i, dg in enumerate(txt.splitlines(), 1):
+                if cam.search(re.sub(r"//.*$", "", dg)):
+                    loi.append(f"{q}:{i}: Tauri cài theo máy không được gọi Update::install()/download_and_install()/downloadAndInstall() - "
+                               "gói bị ghi ra %TEMP% rồi chạy với UAC (TOCTOU); dùng download() + mẫu 1A.5")
+                    break
     if len(loi) == l0:
-        ok.append(f"{nhan}: Tauri cài theo người dùng, Start Menu TsuMIND")
+        ok.append(f"{nhan}: Tauri cài {'theo máy (Program Files, mẫu cập nhật 1A.5)' if PER_MACHINE else 'theo người dùng'}, Start Menu TsuMIND")
 
 for m in ok:
     print(f"  ĐẠT  {m}")

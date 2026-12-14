@@ -154,7 +154,27 @@ sed -i 's/admin$/user/' "$R/s.nsi"; ca "per-machine NSIS user" truot "RequestExe
 pm2
 printf '<Wix><Package Scope="perMachine"><StandardDirectory Id="ProgramFiles64Folder"><Directory Id="T" Name="TsuMIND"/></StandardDirectory></Package></Wix>\n' > "$R/a.wxs"
 ca "per-machine WiX perMachine + ProgramFiles64Folder" dat "WiX cài theo máy"
-mkdir -p "$R/src-tauri"; printf '{"bundle":{"targets":["nsis"]}}\n' > "$R/src-tauri/tauri.conf.json"; ca "per-machine Tauri chưa hỗ trợ" truot "chưa hỗ trợ cho Tauri"
+mkdir -p "$R/src-tauri"; printf '{"bundle":{"targets":["nsis"]}}\n' > "$R/src-tauri/tauri.conf.json"; ca "per-machine Tauri currentUser bị từ chối" truot 'phải "perMachine"'
+
+# ---- XD-0066: nâng quyền theo yêu cầu (runas) + Tauri cài theo máy ----
+AI_RA='{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"test":"t.dart","silent_test":"t.dart","badge":{"na":"CLI"}},"install_scope":"per-machine","admin_required":{"reason":"gỡ phần mềm cho mọi người dùng","elevation":"runas-theo-yeu-cau","source":"src/lib.rs"},"silent_update":true}'
+TAURI_PM='{"bundle":{"targets":["nsis"],"windows":{"nsis":{"installMode":"perMachine","startMenuFolder":"TsuMIND"}}},"plugins":{"updater":{"requireSignedVersion":true,"windows":{"installMode":"quiet"}}}}'
+ra() { moi; mkdir -p "$R/src" "$R/src-tauri"; printf '%s\n' "${1:-$AI_RA}" > "$R/app-integrity.json"; printf '%s\n' "${2:-$TAURI_PM}" > "$R/src-tauri/tauri.conf.json"
+  printf '%s\n' "${3:-unsafe { ShellExecuteW(None, w!(\"runas\"), exe, args, None, SW_SHOW) };}" > "$R/src/lib.rs"; }
+ra; ca "runas theo yêu cầu + Tauri perMachine đủ mẫu 1A.5" dat "Tauri cài theo máy"
+ra "" "" 'let verb = HSTRING::from("open");'; ca "source không có lời gọi runas" truot "không thấy lời gọi nâng quyền"
+ra "" "" '// ShellExecuteW(None, w!("runas"), exe, args, None, SW_SHOW)'; ca "runas chỉ trong chú thích không tính" truot "không thấy lời gọi nâng quyền"
+ra "$(sed 's/"src\/lib.rs"/"src\/khong-co.rs"/' <<< "$AI_RA")"; ca "source không có thật" truot "admin_required.source"
+ra "$(sed 's/runas-theo-yeu-cau/tu-y/' <<< "$AI_RA")"; ca "elevation sai giá trị" truot "runas-theo-yeu-cau"
+ra "$(sed 's/"source":"src\/lib.rs"/"source":"src\/lib.rs","manifest":"app.manifest"/' <<< "$AI_RA")"; ca "khai cả manifest lẫn elevation" truot "chọn MỘT dạng"
+ra "$(sed 's/"windows"\]/"windows","android"]/' <<< "$AI_RA")"; ca "runas per-machine có Android" truot "chỉ cho"
+ra "" "$(sed 's/"requireSignedVersion":true,//' <<< "$TAURI_PM")"; ca "Tauri perMachine thiếu requireSignedVersion" truot "requireSignedVersion"
+ra; printf 'async fn f(u: Update) { u.download_and_install(|_, _| {}, || {}).await; }\n' > "$R/src/update.rs"; ca "Tauri perMachine gọi download_and_install" truot "TOCTOU"
+ra; printf 'await update.downloadAndInstall();\n' > "$R/src/u.ts"; ca "Tauri perMachine gọi downloadAndInstall phía JS" truot "TOCTOU"
+ra; printf '// update.install(bytes) - không dùng (1A.5)\nlet bytes = update.download(|_, _| {}, || {}).await?;\n' > "$R/src/update.rs"; ca "download() + install trong chú thích: đạt" dat "Tauri cài theo máy"
+ra "" "" 'Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true, Verb = "runas" });'; ca "runas kiểu .NET Verb=\"runas\"" dat ""
+ra "" "" 'Start-Process -FilePath $exe -Verb RunAs'; ca "runas kiểu PowerShell -Verb RunAs" dat ""
+moi; mkdir -p "$R/src-tauri"; printf '%s\n' "$AI_OK" > "$R/app-integrity.json"; printf '%s\n' "$TAURI_PM" > "$R/src-tauri/tauri.conf.json"; ca "per-user mà Tauri perMachine vẫn bị từ chối" truot 'phải "currentUser"'
 
 # ---- Rà độc lập opus (XD-0059): các ca lách ----
 pm "$ISS_PM" "" '<assembly><!-- <requestedExecutionLevel level="requireAdministrator"/> --><requestedExecutionLevel level="asInvoker"/></assembly>'; ca "manifest: requireAdministrator chỉ trong chú thích" truot "requireAdministrator"
