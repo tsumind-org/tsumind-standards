@@ -27,6 +27,7 @@ if [[ "$1" == api ]]; then
     user) echo agent; exit 0 ;;
     */code-scanning/*) f=cs ;; */dependabot/*) f=db ;; */secret-scanning/*) f=ss ;;
     */contents/logs/RA_QUET.md*) f=raquet ;;
+    */contents/app-integrity.json*) f=ai ;; */releases/latest) f=rel ;;
     */rules/branches/*) f=rules ;; */rulesets/*) f="rs-${url##*/}" ;; */rulesets*) f=rulesets ;;
     */branches/*) f=nhanh ;;
     repos/*/*) f=repo ;;
@@ -56,6 +57,11 @@ echo '{"vulnerabilities":{"count":2}}'
 exit 1
 C
 printf '#!/usr/bin/env bash\nexit 0\n' > "$T/bin/cargo-audit"
+cat > "$T/bin/curl" <<'CU'
+#!/usr/bin/env bash
+[ -f "$FX_DIR/bk.json" ] || exit 22
+cat "$FX_DIR/bk.json"
+CU
 chmod +x "$T/bin/"*
 git -C "$T/repo" init -q 2>/dev/null
 
@@ -256,6 +262,38 @@ expect 4 "--ghi-nhat-ky: tsuguard không cho kết quả ⇒ tính vi phạm 'ch
 expect 4 "--sau không --ghi-nhat-ky: tsuguard hỏng không thêm vi phạm đó" "" "chưa đủ công cụ" -- --sau --cong
 echo '{"report":{"findings":[]}}' > "$T/fx/tg.json"
 rm -rf "$T/repo/logs" "$T/khonggit"
+
+# ---- HD-0211: Release chính thức cao hơn latest bản kê quá 24 giờ ----
+ai_fx() { jq -n --arg c "$(printf '%s' "$1" | base64 -w0)" '{content:$c}' > "$T/fx/ai.json"; }
+AI_GH='{"product":"sp","channels":["github"],"version_raise":{"environment":"versions"}}'
+lam_sach; ai_fx "$AI_GH"
+echo "{\"tag_name\":\"v26.12.0101\",\"published_at\":\"$(ISO 3)\"}" > "$T/fx/rel.json"
+echo '{"products":{"sp":{"channels":{"github":{"latest":"26.11.3001"}}}}}' > "$T/fx/bk.json"
+expect 4 "HD-0211: bản kê thấp hơn Release > 24 giờ ⇒ vi phạm" "cổng cập nhật không hoạt động" "" -- --cong
+echo '{"products":{}}' > "$T/fx/bk.json"
+expect 4 "HD-0211: bản kê chưa có sản phẩm ⇒ vi phạm" "= chưa có, Release" "" -- --cong
+echo '{"products":{"sp":{"channels":{"github":{"latest":"26.12.0101"}}}}}' > "$T/fx/bk.json"
+expect 0 "HD-0211: bản kê bằng Release ⇒ không vi phạm" "" "cổng cập nhật không hoạt động" -- --cong
+echo '{"products":{"sp":{"channels":{"github":{"latest":"26.12.0102"}}}}}' > "$T/fx/bk.json"
+expect 0 "HD-0211: bản kê cao hơn Release ⇒ không vi phạm" "" "cổng cập nhật không hoạt động" -- --cong
+echo '{"products":{}}' > "$T/fx/bk.json"
+echo "{\"tag_name\":\"v26.12.0101\",\"published_at\":\"$(date -u -d '2 hours ago' +%Y-%m-%dT%H:%M:%SZ)\"}" > "$T/fx/rel.json"
+expect 0 "HD-0211: Release mới 2 giờ ⇒ chưa tính" "" "cổng cập nhật không hoạt động" -- --cong
+echo "{\"tag_name\":\"v26.12.0101\",\"published_at\":\"$(ISO 3)\"}" > "$T/fx/rel.json"
+rm -f "$T/fx/bk.json"
+expect 0 "HD-0211: không đọc được bản kê ⇒ không kết luận" "" "cổng cập nhật không hoạt động" -- --cong
+echo '{"products":{}}' > "$T/fx/bk.json"
+ai_fx '{"product":"sp","channels":["github"],"version_raise":{"na":"chỉ cửa hàng"}}'
+expect 0 "HD-0211: version_raise na ⇒ bỏ qua" "" "cổng cập nhật không hoạt động" -- --cong
+ai_fx "$AI_GH"; echo "{\"tag_name\":\"v26.12.0101\",\"published_at\":\"$(ISO 3)\"}" > "$T/fx/rel.json"
+echo '{"products":{"sp":{"channels":{"github":{"latest":"99"}}}}}' > "$T/fx/bk.json"
+expect 4 "HD-0211: latest sai khuôn trên bản kê ⇒ như chưa có, vi phạm" "= chưa có, Release" "" -- --cong
+echo '{"products":{}}' > "$T/fx/bk.json"
+echo '{"tag_name":"v26.12.0101","published_at":""}' > "$T/fx/rel.json"
+expect 0 "HD-0211: published_at rỗng ⇒ không kết luận" "" "cổng cập nhật không hoạt động" -- --cong
+ai_fx "$AI_GH"; echo "{\"tag_name\":\"tsudev-x-v26.11.10.2\",\"published_at\":\"$(ISO 3)\"}" > "$T/fx/rel.json"
+expect 0 "HD-0211: thẻ khuôn cũ ⇒ bỏ qua" "" "cổng cập nhật không hoạt động" -- --cong
+lam_sach
 
 echo "---- $PASS đạt, $FAILN trượt"
 [[ "$FAILN" == 0 ]]
