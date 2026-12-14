@@ -130,6 +130,16 @@ with tempfile.TemporaryDirectory() as tam:
     ma, o = chay(ghi("cham.dart", "TabBar(" * 20000 + "\n"))
     ca("Nhiều TabBar( không đóng chạy được (giới hạn quét)", ma == 0, o)
 
+    # --- C1 SnackBar persist (cảnh báo, KN-0060)
+    ma, o = chay(ghi("snack.dart", "showSnackBar(SnackBar(content: Text('Đã xoá'), action: SnackBarAction(label: 'Hoàn tác', onPressed: f)))\n"))
+    ca("C1 SnackBar có action thiếu persist ⇒ CẢNH BÁO, mã 0", ma == 0 and "CẢNH BÁO" in o and "C1" in o and "1 cảnh báo" in o, o)
+    ma, o = chay(ghi("snack2.dart", "SnackBar(content: t, action: a, persist: false, duration: d)\n"))
+    ca("C1 có persist ⇒ không cảnh báo", ma == 0 and "C1" not in o, o)
+    ma, o = chay(ghi("snack3.dart", "SnackBar(content: Text('Đã lưu'))\n// SnackBar(action: a)\n"))
+    ca("C1 không action / trong chú thích ⇒ không cảnh báo", ma == 0 and "C1" not in o, o)
+    ma, o = chay(ghi("snack4.dart", "SnackBar(content: Text('x'), action: a)\nNavigationBar(indicatorColor: c)\n"))
+    ca("C1 cảnh báo không che lỗi luật A (mã 1)", ma == 1 and "C1" in o and "A3" in o, o)
+
     # --- bỏ qua, lỗi dùng
     ma, o = chay(str(d / "khong-co"))
     ca("Đường dẫn không có ⇒ mã 2", ma == 2, o)
