@@ -154,7 +154,34 @@ sed -i 's/admin$/user/' "$R/s.nsi"; ca "per-machine NSIS user" truot "RequestExe
 pm2
 printf '<Wix><Package Scope="perMachine"><StandardDirectory Id="ProgramFiles64Folder"><Directory Id="T" Name="TsuMIND"/></StandardDirectory></Package></Wix>\n' > "$R/a.wxs"
 ca "per-machine WiX perMachine + ProgramFiles64Folder" dat "WiX cài theo máy"
-mkdir -p "$R/src-tauri"; printf '{"bundle":{"targets":["nsis"]}}\n' > "$R/src-tauri/tauri.conf.json"; ca "per-machine Tauri chưa hỗ trợ" truot "chưa hỗ trợ cho Tauri"
+mkdir -p "$R/src-tauri"; printf '{"bundle":{"targets":["nsis"]}}\n' > "$R/src-tauri/tauri.conf.json"; ca "per-machine Tauri currentUser bị từ chối" truot 'phải "perMachine"'
+
+# ---- XD-0066: nâng quyền theo yêu cầu (runas) + Tauri cài theo máy ----
+AI_RA='{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"test":"t.dart","silent_test":"t.dart","badge":{"na":"CLI"}},"install_scope":"per-machine","admin_required":{"reason":"gỡ phần mềm cho mọi người dùng","elevation":"runas-theo-yeu-cau","source":"src/lib.rs"},"silent_update":true}'
+TAURI_PM='{"bundle":{"targets":["nsis"],"windows":{"nsis":{"installMode":"perMachine","startMenuFolder":"TsuMIND"}}},"plugins":{"updater":{"requireSignedVersion":true,"windows":{"installMode":"quiet"}}}}'
+ra() { moi; mkdir -p "$R/src" "$R/src-tauri"; printf '%s\n' "${1:-$AI_RA}" > "$R/app-integrity.json"; printf '%s\n' "${2:-$TAURI_PM}" > "$R/src-tauri/tauri.conf.json"
+  printf '%s\n' "${3:-unsafe { ShellExecuteW(None, w!(\"runas\"), exe, args, None, SW_SHOW) };}" > "$R/src/lib.rs"; }
+ra; ca "runas theo yêu cầu + Tauri perMachine đủ mẫu 1A.5" dat "Tauri cài theo máy"
+ra "" "" 'let verb = HSTRING::from("open");'; ca "source không có lời gọi runas" truot "không thấy lời gọi nâng quyền"
+ra "" "" '// ShellExecuteW(None, w!("runas"), exe, args, None, SW_SHOW)'; ca "runas chỉ trong chú thích không tính" truot "không thấy lời gọi nâng quyền"
+ra "$(sed 's/"src\/lib.rs"/"src\/khong-co.rs"/' <<< "$AI_RA")"; ca "source không có thật" truot "admin_required.source"
+ra "$(sed 's/runas-theo-yeu-cau/tu-y/' <<< "$AI_RA")"; ca "elevation sai giá trị" truot "runas-theo-yeu-cau"
+ra "$(sed 's/"source":"src\/lib.rs"/"source":"src\/lib.rs","manifest":"app.manifest"/' <<< "$AI_RA")"; ca "khai cả manifest lẫn elevation" truot "chọn MỘT dạng"
+ra "$(sed 's/"windows"\]/"windows","android"]/' <<< "$AI_RA")"; ca "runas per-machine có Android" truot "chỉ cho"
+ra "" "$(sed 's/"requireSignedVersion":true,//' <<< "$TAURI_PM")"; ca "Tauri perMachine thiếu requireSignedVersion" truot "requireSignedVersion"
+ra; printf 'async fn f(u: Update) { u.download_and_install(|_, _| {}, || {}).await; }\n' > "$R/src/update.rs"; ca "Tauri perMachine gọi download_and_install" truot "TOCTOU"
+ra; printf 'await update.downloadAndInstall();\n' > "$R/src/u.ts"; ca "Tauri perMachine gọi downloadAndInstall phía JS" truot "TOCTOU"
+ra; printf '// update.install(bytes) - không dùng (1A.5)\nlet bytes = update.download(|_, _| {}, || {}).await?;\n' > "$R/src/update.rs"; ca "download() + install trong chú thích: đạt" dat "Tauri cài theo máy"
+ra "" "" 'Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true, Verb = "runas" });'; ca "runas kiểu .NET Verb=\"runas\"" dat ""
+ra; printf 'import { check } from "@tauri-apps/plugin-updater";\nconst u = await check();\nawait u?.install();\n' > "$R/src/u.ts"; ca "Tauri perMachine: u?.install() trong tệp có import updater" truot "TOCTOU"
+ra; printf 'use tauri_plugin_updater::UpdaterExt;\nfn f(n: Update, b: Vec<u8>) -> R { n.install(&b)?; Ok(()) }\n' > "$R/src/x.rs"; ca "Tauri perMachine: biến tên lạ .install(&b) trong tệp có import updater" truot "TOCTOU"
+ra; printf 'fn g(p: &Pip) { p.install("x"); }\n' > "$R/src/khac.rs"; ca "Tệp không import updater: .install( không bị báo" dat "Tauri cài theo máy"
+ra "" "" '    let v = ::windows::core::w!("runas"); unsafe { ShellExecuteW(None, v, exe, None, None, SW_SHOW) };'; ca "Rust :: đầu dòng không bị coi là chú thích bat" dat ""
+moi; mkdir -p "$R/src" "$R/src-tauri"; printf '%s\n' "$(sed 's/src\/lib.rs/src\/a.bat/' <<< "$AI_RA")" > "$R/app-integrity.json"; printf '%s\n' "$TAURI_PM" > "$R/src-tauri/tauri.conf.json"; printf 'rem powershell Start-Process x -Verb RunAs\n' > "$R/src/a.bat"; ca "bat: rem viết thường là chú thích" truot "không thấy lời gọi nâng quyền"
+mkdir -p "$R/src-tauri2"; ra; mkdir -p "$R/b"; printf '%s\n' "$TAURI_PM" > "$R/b/tauri.conf.json"; printf 'await update.downloadAndInstall();\n' > "$R/src/u.ts"
+out="$(bash "$GATE" --root "$R" 2>&1 || true)"; n=$(grep -c "u.ts:1" <<< "$out"); N=$((N + 1)); if [[ $n == 1 ]]; then echo "  ĐÚNG nhiều thư mục Tauri: lỗi cấm chỉ in một lần"; else echo "  SAI   nhiều thư mục Tauri ($n lần)"; FAILED=1; fi
+ra "" "" 'Start-Process -FilePath $exe -Verb RunAs'; ca "runas kiểu PowerShell -Verb RunAs" dat ""
+moi; mkdir -p "$R/src-tauri"; printf '%s\n' "$AI_OK" > "$R/app-integrity.json"; printf '%s\n' "$TAURI_PM" > "$R/src-tauri/tauri.conf.json"; ca "per-user mà Tauri perMachine vẫn bị từ chối" truot 'phải "currentUser"'
 
 # ---- Rà độc lập opus (XD-0059): các ca lách ----
 pm "$ISS_PM" "" '<assembly><!-- <requestedExecutionLevel level="requireAdministrator"/> --><requestedExecutionLevel level="asInvoker"/></assembly>'; ca "manifest: requireAdministrator chỉ trong chú thích" truot "requireAdministrator"
@@ -199,7 +226,7 @@ printf '!define SP "x"\nRequestExecutionLevel admin\nInstallDir "$PROGRAMFILES64
 printf '!define SP "x"\nRequestExecutionLevel admin\nInstallDir "$PROGRAMFILES64\\TsuMIND\\x"\nnsExec::Exec "powershell -c Set-Acl x"\n' > "$R/s.nsi"; ca "per-machine NSIS Set-Acl" truot "cấm nới ACL"
 
 # ---- HD-0211: cổng "đã nối" (F) + test modal không chính thức (G), LƯU Ý tới 31/01/2027 ----
-AI_VR='{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"test":"t.dart","silent_test":"t.dart","unofficial_test":"t.dart","badge":{"na":"CLI"}},"install_scope":"per-user","silent_update":true,"version_raise":{"environment":"versions","workflow":".github/workflows/k.yml"}}'
+AI_VR='{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"test":"t.dart","silent_test":"t.dart","unofficial_test":"t.dart","relaunch":{"na":"x"},"badge":{"na":"CLI"}},"install_scope":"per-user","silent_update":true,"version_raise":{"environment":"versions","workflow":".github/workflows/k.yml"}}'
 relwf() { mkdir -p "$R/.github/workflows"; printf 'jobs:\n  r:\n    steps:\n      - run: .standards/scripts/check-install-update.sh\n%s      - run: gh release create v1\n' "$1" > "$R/.github/workflows/rel.yml"; }
 moi; printf '%s\n' "$AI_VR" > "$R/app-integrity.json"; relwf ""
 STANDARDS_TEST=1 STANDARDS_TODAY=20261215 ca "F thiếu --kiem-da-noi trước hạn: LƯU Ý, đạt" dat "LƯU Ý workflow phát hành"
@@ -224,10 +251,24 @@ STANDARDS_TEST=1 STANDARDS_TODAY=20270201 ca "F version_raise na: không đòi -
 moi; printf '%s\n' "$AI_OK" > "$R/app-integrity.json"
 STANDARDS_TEST=1 STANDARDS_TODAY=20270201 ca "G windows thiếu unofficial_test từ hạn: TRƯỢT" truot "unofficial_test"
 STANDARDS_TEST=1 STANDARDS_TODAY=20261215 ca "G thiếu unofficial_test trước hạn: LƯU Ý" dat "LƯU Ý app-integrity.json: thiếu"
-moi; printf '%s\n' "$AI_OK" | sed 's/"badge"/"unofficial_test":{"na":"bản Windows chưa ký Authenticode"},"badge"/' > "$R/app-integrity.json"
+moi; printf '%s\n' "$AI_OK" | sed 's/"badge"/"unofficial_test":{"na":"bản Windows chưa ký Authenticode"},"relaunch":{"na":"x"},"badge"/' > "$R/app-integrity.json"
 STANDARDS_TEST=1 STANDARDS_TODAY=20270201 ca "G unofficial_test na có lý do: đạt" dat ""
 moi; printf '%s\n' "$AI_OK" | sed 's/"badge"/"unofficial_test":"khong-co.dart","badge"/' > "$R/app-integrity.json"; ca "G unofficial_test trỏ tệp không có: TRƯỢT ngay" truot "không tồn tại trong repo"
-moi; printf '%s\n' "$AI_OK" | sed 's/"windows"/"web"/; s/"per-user"/"sandbox"/' > "$R/app-integrity.json"
+moi; printf '%s\n' "$AI_OK" | sed 's/"windows"/"web"/; s/"per-user"/"sandbox"/; s/"badge"/"relaunch":{"na":"x"},"badge"/' > "$R/app-integrity.json"
 STANDARDS_TEST=1 STANDARDS_TODAY=20270201 ca "G chỉ web: không đòi unofficial_test" dat ""
+
+# ---- HD-0214: luật H tự mở lại sau cập nhật ----
+moi; printf '%s\n' "$AI_OK" > "$R/app-integrity.json"
+STANDARDS_TEST=1 STANDARDS_TODAY=20261215 ca "H thiếu relaunch trước hạn: LƯU Ý" dat "update_gate.relaunch"
+STANDARDS_TEST=1 STANDARDS_TODAY=20270201 ca "H thiếu relaunch từ hạn: TRƯỢT" truot "update_gate.relaunch"
+moi; printf '%s\n' "$AI_OK" | sed 's/"badge"/"relaunch":{"test":"t.dart","device_check":"15\/12\/2026 - Galaxy M32 Android 13"},"unofficial_test":{"na":"x"},"badge"/' > "$R/app-integrity.json"
+STANDARDS_TEST=1 STANDARDS_TODAY=20270201 ca "H đủ test + device_check: đạt" dat "install_scope + silent_update hợp lệ"
+moi; printf '%s\n' "$AI_OK" | sed 's/"badge"/"relaunch":{"test":"khong-co.dart","device_check":"15\/12\/2026 - M32"},"badge"/' > "$R/app-integrity.json"; ca "H relaunch.test không có: TRƯỢT ngay" truot "relaunch.test"
+moi; printf '%s\n' "$AI_OK" | sed 's/"badge"/"relaunch":{"test":"t.dart","device_check":"sẽ thử"},"unofficial_test":{"na":"x"},"badge"/' > "$R/app-integrity.json"
+STANDARDS_TEST=1 STANDARDS_TODAY=20270201 ca "H device_check không có ngày: TRƯỢT từ hạn" truot "device_check"
+moi; printf '%s\n' "$AI_OK" | sed 's/"badge"/"relaunch":{"na":"CLI chạy một lượt"},"unofficial_test":{"na":"x"},"badge"/' > "$R/app-integrity.json"
+STANDARDS_TEST=1 STANDARDS_TODAY=20270201 ca "H relaunch na có lý do: đạt" dat ""
+moi; printf '%s\n' "$AI_OK" | sed 's/"silent_update":true/"silent_update":{"na":"chỉ App Store"}/; s/"badge"/"unofficial_test":{"na":"x"},"badge"/' > "$R/app-integrity.json"
+STANDARDS_TEST=1 STANDARDS_TODAY=20270201 ca "H silent_update na: không đòi relaunch" dat ""
 
 if [[ $FAILED == 0 ]]; then echo "test-check-install-update: mọi ca đúng ($N ca)"; else echo "test-check-install-update: CÓ CA SAI" >&2; exit 1; fi

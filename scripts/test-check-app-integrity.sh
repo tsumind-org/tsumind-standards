@@ -37,10 +37,10 @@ expect "có workflow phát hành, thiếu app-integrity.json" luu-y "thiếu app
 mkdir -p tests && : > tests/update_gate_test.dart
 cp "$STD/templates/versions-raise/kenh-phat-hanh.yml" .github/workflows/kenh-phat-hanh.yml
 mkdir -p assets/icon-update && : > tests/update_badge_test.dart
-printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows","linux"],"update_gate":{"unofficial_test":{"na":"test giả"},"since":"26.12.0101","test":"tests/update_gate_test.dart","silent_test":"tests/update_gate_test.dart","badge":{"icons":"assets/icon-update","test":"tests/update_badge_test.dart"}},"legacy_mechanism":null,"version_raise":{"environment":"versions","workflow":".github/workflows/kenh-phat-hanh.yml"},"install_scope":"per-user","silent_update":true}\n' > app-integrity.json
+printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows","linux"],"update_gate":{"unofficial_test":{"na":"test giả"},"relaunch":{"na":"test giả"},"since":"26.12.0101","test":"tests/update_gate_test.dart","silent_test":"tests/update_gate_test.dart","badge":{"icons":"assets/icon-update","test":"tests/update_badge_test.dart"}},"legacy_mechanism":null,"version_raise":{"environment":"versions","workflow":".github/workflows/kenh-phat-hanh.yml"},"install_scope":"per-user","silent_update":true}\n' > app-integrity.json
 expect "app-integrity.json hợp lệ" dat
 
-printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"unofficial_test":{"na":"test giả"},"test":"tests/update_gate_test.dart","badge":{"na":"CLI thuần, in dòng cảnh báo"}},"version_raise":{"environment":"versions","workflow":".github/workflows/kenh-phat-hanh.yml"},"install_scope":"per-user","silent_update":{"na":"CLI qua Scoop, in lệnh scoop update"}}\n' > app-integrity.json
+printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"unofficial_test":{"na":"test giả"},"relaunch":{"na":"test giả"},"test":"tests/update_gate_test.dart","badge":{"na":"CLI thuần, in dòng cảnh báo"}},"version_raise":{"environment":"versions","workflow":".github/workflows/kenh-phat-hanh.yml"},"install_scope":"per-user","silent_update":{"na":"CLI qua Scoop, in lệnh scoop update"}}\n' > app-integrity.json
 expect "badge.na (sản phẩm không giao diện)" dat
 
 # HD-0211: luật F (workflow gọi --kiem-da-noi) + G (unofficial_test) hiện LƯU Ý ở 5e trước hạn 01/02/2027
@@ -52,42 +52,42 @@ expect "HD-0211 luật F thiếu --kiem-da-noi ⇒ LƯU Ý" luu-y "--kiem-da-noi
 sed -i 's/nang-ban-ke.py --version 1/nang-ban-ke.py --kiem-da-noi --version 1/' .github/workflows/release.yml
 mv "$AI_TAM" app-integrity.json
 
-printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"unofficial_test":{"na":"test giả"},"test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"silent_update":true}\n' > app-integrity.json
+printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"unofficial_test":{"na":"test giả"},"relaunch":{"na":"test giả"},"test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"silent_update":true}\n' > app-integrity.json
 expect "thiếu install_scope (CN2)" luu-y "install_scope"
 
-printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"unofficial_test":{"na":"test giả"},"test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"install_scope":"per-machine","silent_update":true}\n' > app-integrity.json
+printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"unofficial_test":{"na":"test giả"},"relaunch":{"na":"test giả"},"test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"install_scope":"per-machine","silent_update":true}\n' > app-integrity.json
 expect "install_scope per-machine bị từ chối" luu-y "per-machine"
 
-printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows","android"],"update_gate":{"unofficial_test":{"na":"test giả"},"test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"install_scope":"sandbox","silent_update":true}\n' > app-integrity.json
+printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows","android"],"update_gate":{"unofficial_test":{"na":"test giả"},"relaunch":{"na":"test giả"},"test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"install_scope":"sandbox","silent_update":true}\n' > app-integrity.json
 expect "sandbox cho máy tính bị từ chối" luu-y "phải \"per-user\""
 
-printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"unofficial_test":{"na":"test giả"},"test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"install_scope":"per-user"}\n' > app-integrity.json
+printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"unofficial_test":{"na":"test giả"},"relaunch":{"na":"test giả"},"test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"install_scope":"per-user"}\n' > app-integrity.json
 expect "thiếu silent_update (CN2)" luu-y "silent_update"
 
-printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"unofficial_test":{"na":"test giả"},"test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"install_scope":"per-user","silent_update":false}\n' > app-integrity.json
+printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"unofficial_test":{"na":"test giả"},"relaunch":{"na":"test giả"},"test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"install_scope":"per-user","silent_update":false}\n' > app-integrity.json
 expect "silent_update false bị từ chối" luu-y "silent_update"
 
-printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"unofficial_test":{"na":"test giả"},"test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"install_scope":"per-user","silent_update":{"na":" "}}\n' > app-integrity.json
+printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"unofficial_test":{"na":"test giả"},"relaunch":{"na":"test giả"},"test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"install_scope":"per-user","silent_update":{"na":" "}}\n' > app-integrity.json
 expect "silent_update.na rỗng không được miễn" luu-y "silent_update"
 
-printf '{"v":1,"product":"x","channels":["github"],"platforms":["android"],"update_gate":{"unofficial_test":{"na":"test giả"},"test":"tests/update_gate_test.dart","silent_test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"version_raise":{"environment":"versions","workflow":".github/workflows/kenh-phat-hanh.yml"},"install_scope":"sandbox","silent_update":true}\n' > app-integrity.json
+printf '{"v":1,"product":"x","channels":["github"],"platforms":["android"],"update_gate":{"unofficial_test":{"na":"test giả"},"relaunch":{"na":"test giả"},"test":"tests/update_gate_test.dart","silent_test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"version_raise":{"environment":"versions","workflow":".github/workflows/kenh-phat-hanh.yml"},"install_scope":"sandbox","silent_update":true}\n' > app-integrity.json
 expect "sandbox cho Android-only hợp lệ" dat
 
 # 13.70.0 (KN-0049): check-install-update.sh trong 5e - LƯU Ý tới hạn 23/12/2026, sau hạn TRƯỢT.
-printf '{"v":1,"product":"x","channels":["github"],"platforms":["android"],"update_gate":{"unofficial_test":{"na":"test giả"},"test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"install_scope":"sandbox","silent_update":true}\n' > app-integrity.json
+printf '{"v":1,"product":"x","channels":["github"],"platforms":["android"],"update_gate":{"unofficial_test":{"na":"test giả"},"relaunch":{"na":"test giả"},"test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"install_scope":"sandbox","silent_update":true}\n' > app-integrity.json
 expect "silent_update true thiếu silent_test (KN-0049)" luu-y "silent_test"
 iu_sau_han="$(STANDARDS_TEST=1 STANDARDS_TODAY=20261223 section5e)"
 iu_ne_han="$( { STANDARDS_TODAY=20000101 bash "$GATE" --standards-dir "$STD" 2>&1 || true; } | awk '/^5e\./{f=1;print;next} f&&/^[0-9]+[a-z]?\. /{exit} f')"
 iu_cho="LƯU Ý"; [[ "$(date +%Y%m%d)" -ge 20261223 ]] && iu_cho="TRƯỢT"
 if grep -q "$iu_cho.*silent_test" <<< "$iu_ne_han"; then echo "  ĐÚNG STANDARDS_TODAY bị bỏ qua khi không có STANDARDS_TEST=1"; else echo "  SAI   STANDARDS_TODAY không có STANDARDS_TEST=1 vẫn được nhận"; echo "$iu_ne_han" | sed 's/^/      /'; FAILED=1; fi
 if grep -q 'TRƯỢT.*silent_test' <<< "$iu_sau_han"; then echo "  ĐÚNG sau hạn 23/12/2026 thành TRƯỢT"; else echo "  SAI   sau hạn 23/12/2026 thành TRƯỢT"; echo "$iu_sau_han" | sed 's/^/      /'; FAILED=1; fi
-printf '{"v":1,"product":"x","channels":["github"],"platforms":["android"],"update_gate":{"unofficial_test":{"na":"test giả"},"test":"tests/update_gate_test.dart","silent_test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"install_scope":"sandbox","silent_update":true}\n' > app-integrity.json
+printf '{"v":1,"product":"x","channels":["github"],"platforms":["android"],"update_gate":{"unofficial_test":{"na":"test giả"},"relaunch":{"na":"test giả"},"test":"tests/update_gate_test.dart","silent_test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"install_scope":"sandbox","silent_update":true}\n' > app-integrity.json
 sed -i '/check-install-update/d' .github/workflows/release.yml
 expect "workflow phát hành chưa gọi check-install-update.sh" luu-y "chưa chạy check-install-update.sh"
 
 # 13.71.0 (KN-0050): version_raise - CI tự nâng bản kê. LƯU Ý tới hết 31/12/2026, TRƯỢT từ 01/01/2027.
 printf 'on: push\njobs:\n  r:\n    runs-on: ubuntu-latest\n    steps:\n      - run: .standards/scripts/check-install-update.sh\n      - run: python3 -I .standards/scripts/nang-ban-ke.py --kiem-da-noi --version 1\n      - run: gh release create v1\n' > .github/workflows/release.yml
-BASE='{"v":1,"product":"x","channels":["github"],"platforms":["android"],"update_gate":{"unofficial_test":{"na":"test giả"},"test":"tests/update_gate_test.dart","silent_test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"install_scope":"sandbox","silent_update":true'
+BASE='{"v":1,"product":"x","channels":["github"],"platforms":["android"],"update_gate":{"unofficial_test":{"na":"test giả"},"relaunch":{"na":"test giả"},"test":"tests/update_gate_test.dart","silent_test":"tests/update_gate_test.dart","badge":{"na":"CLI"}},"install_scope":"sandbox","silent_update":true'
 BASE_WS="${BASE/'"channels":["github"]'/'"channels":["github","winget","scoop"]'}"
 printf '%s}\n' "$BASE" > app-integrity.json
 expect "thiếu version_raise (KN-0050)" luu-y "thiếu \"version_raise\""
@@ -113,19 +113,19 @@ expect "channels winget+scoop thiếu khai" luu-y "version_raise.winget"
 printf '%s,"version_raise":{"environment":"versions","workflow":".github/workflows/kenh-phat-hanh.yml","winget":"tsumind.TsuX","scoop":{"manifest":"tsux","asset":"tsux_{version}_windows-x64-portable.exe"}}}\n' "$BASE_WS" > app-integrity.json
 expect "version_raise đủ winget + scoop" dat "Environment versions"
 
-printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"unofficial_test":{"na":"test giả"},"test":"tests/update_gate_test.dart"}}\n' > app-integrity.json
+printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"unofficial_test":{"na":"test giả"},"relaunch":{"na":"test giả"},"test":"tests/update_gate_test.dart"}}\n' > app-integrity.json
 expect "thiếu update_gate.badge (HD9)" luu-y "update_gate.badge"
 
-printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"unofficial_test":{"na":"test giả"},"test":"tests/update_gate_test.dart","badge":{"icons":"assets/khong-co","test":"tests/update_badge_test.dart"}}}\n' > app-integrity.json
+printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"unofficial_test":{"na":"test giả"},"relaunch":{"na":"test giả"},"test":"tests/update_gate_test.dart","badge":{"icons":"assets/khong-co","test":"tests/update_badge_test.dart"}}}\n' > app-integrity.json
 expect "badge.icons trỏ thư mục không tồn tại" luu-y "badge.icons"
 
-printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"unofficial_test":{"na":"test giả"},"test":"tests/update_gate_test.dart","badge":{"na":"  "}}}\n' > app-integrity.json
+printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"unofficial_test":{"na":"test giả"},"relaunch":{"na":"test giả"},"test":"tests/update_gate_test.dart","badge":{"na":"  "}}}\n' > app-integrity.json
 expect "badge.na rỗng không được miễn" luu-y "badge.icons"
 
-printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"unofficial_test":{"na":"test giả"},"test":"tests/khong-co.dart"}}\n' > app-integrity.json
+printf '{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"unofficial_test":{"na":"test giả"},"relaunch":{"na":"test giả"},"test":"tests/khong-co.dart"}}\n' > app-integrity.json
 expect "update_gate.test trỏ tệp không tồn tại" luu-y "không tồn tại"
 
-printf '{"v":1,"product":"x","channels":["github"],"platforms":["amiga"],"update_gate":{"unofficial_test":{"na":"test giả"},"test":"tests/update_gate_test.dart"}}\n' > app-integrity.json
+printf '{"v":1,"product":"x","channels":["github"],"platforms":["amiga"],"update_gate":{"unofficial_test":{"na":"test giả"},"relaunch":{"na":"test giả"},"test":"tests/update_gate_test.dart"}}\n' > app-integrity.json
 expect "nền tảng lạ" luu-y '"platforms"'
 
 printf '{"v":1,' > app-integrity.json
