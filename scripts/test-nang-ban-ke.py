@@ -30,6 +30,17 @@ MANIFEST = nbk.MANIFEST_URL
 EP = "https://tsumind.com/api/versions/raise/tsudisk/github"
 REL = "https://api.github.com/repos/tsumind-org/tsudisk/releases/tags/v26.12.0101"
 URL = "https://github.com/tsumind-org/tsudisk/releases/tag/v26.12.0101"
+LATEST = "https://api.github.com/repos/tsumind-org/tsudisk/releases/latest"
+
+
+@contextlib.contextmanager
+def tam_cfg():
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        f = os.path.join(d, "app-integrity.json")
+        with open(f, "w", encoding="utf-8") as h:
+            json.dump(RAW, h)
+        yield f
 
 
 class Gia:
@@ -49,6 +60,17 @@ class Gia:
 
 def ban_ke(latest):
     return (200, {"products": {"tsudisk": {"channels": {"github": {"latest": latest}}}}})
+
+
+def _cam_mang(*a, **k):
+    raise AssertionError("test không được gọi mạng thật")
+
+
+nbk.http = _cam_mang
+for _f in (nbk.latest_release, nbk.current_latest, nbk.resolve_channel_url, nbk.raise_latest, nbk.run_channel,
+           nbk.ban_ke_cong_khai, nbk.kiem_da_noi, nbk.kiem_sau):
+    if _f.__defaults__:
+        _f.__defaults__ = tuple(_cam_mang if d is _f.__globals__["http"] else d for d in _f.__defaults__)
 
 
 class T(unittest.TestCase):
@@ -200,6 +222,78 @@ class T(unittest.TestCase):
         finally:
             nbk.resolve_channel_url = goc
 
+    def test_lo0037_chua_co_release_chinh_thuc(self):
+        g = Gia({LATEST: (404, {"message": "Not Found"})})
+        self.assertIsNone(nbk.latest_release(CFG, http_fn=g))
+        goc = nbk.latest_release
+        nbk.latest_release = lambda cfg, gh_token="", http_fn=None: goc(cfg, gh_token, g)
+        os.environ["TSU_VERSIONS_TOKEN"] = TOKEN
+        os.environ["GITHUB_REPOSITORY"] = "tsumind-org/tsudisk"
+        ra = io.StringIO()
+        try:
+            with tam_cfg() as f, contextlib.redirect_stdout(ra), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(nbk.main(["--config", f, "--channel", "tu-dong", "--version", "tu-release"]), 0)
+        finally:
+            nbk.latest_release = goc
+            del os.environ["TSU_VERSIONS_TOKEN"]
+        self.assertIn("chưa có Release chính thức", ra.getvalue())
+        self.assertFalse([c for c in g.calls if c[0] == "POST"])
+        # lỗi khác 404 vẫn là lỗi
+        with self.assertRaises(nbk.Loi):
+            nbk.latest_release(CFG, http_fn=Gia({LATEST: (500, {})}))
+
+    def test_hd0211_kiem_da_noi(self):
+        rel = (200, {"tag_name": "v26.12.0101"})
+        # bản kê github = Release mới nhất ⇒ đạt; scoop/winget thiếu chỉ lưu ý
+        loi, ly = nbk.kiem_da_noi(CFG, "26.12.0201", http_fn=Gia({LATEST: rel, MANIFEST: ban_ke("26.12.0101")}))
+        self.assertEqual(loi, [])
+        self.assertTrue(any("scoop" in m for m in ly) and any("winget" in m for m in ly))
+        # bản kê thiếu sản phẩm (lỗi tsuscan) ⇒ trượt
+        loi, _ = nbk.kiem_da_noi(CFG, "26.12.0201", http_fn=Gia({LATEST: rel, MANIFEST: (200, {"products": {}})}))
+        self.assertTrue(any("CHƯA BAO GIỜ" in m for m in loi))
+        # bản kê thấp hơn Release mới nhất ⇒ trượt
+        loi, _ = nbk.kiem_da_noi(CFG, "26.12.0201", http_fn=Gia({LATEST: rel, MANIFEST: ban_ke("26.11.3001")}))
+        self.assertTrue(any("chưa được nâng" in m for m in loi))
+        # không đọc được bản kê ⇒ trượt (đóng an toàn)
+        loi, _ = nbk.kiem_da_noi(CFG, "26.12.0201", http_fn=Gia({LATEST: rel, MANIFEST: (503, "")}))
+        self.assertTrue(loi)
+        # bản chính thức đầu tiên (404) ⇒ đạt, không đọc bản kê
+        g = Gia({LATEST: (404, {})})
+        self.assertEqual(nbk.kiem_da_noi(CFG, "26.12.0201", http_fn=g)[0], [])
+        self.assertFalse([c for c in g.calls if c[1].startswith(MANIFEST)])
+        # Release mới nhất khuôn thẻ cũ ⇒ coi như chưa có bản chính thức, lưu ý
+        loi, ly = nbk.kiem_da_noi(CFG, "26.12.0201", http_fn=Gia({LATEST: (200, {"tag_name": "tsudev-cwico-v26.11.10.2"})}))
+        self.assertEqual(loi, [])
+        self.assertTrue(any("không phải bản chính thức" in m for m in ly))
+        # GitHub API lỗi ⇒ trượt
+        self.assertTrue(nbk.kiem_da_noi(CFG, "26.12.0201", http_fn=Gia({LATEST: (500, {})}))[0])
+
+    def test_hd0211_kiem_sau(self):
+        self.assertIn("26.12.0101", nbk.kiem_sau(CFG, "26.12.0101", http_fn=Gia({MANIFEST: ban_ke("26.12.0101")})))
+        self.assertIn("26.12.0102", nbk.kiem_sau(CFG, "26.12.0101", http_fn=Gia({MANIFEST: ban_ke("26.12.0102")})))
+        cho = []
+        with self.assertRaisesRegex(nbk.Loi, "chưa thấy"):
+            nbk.kiem_sau(CFG, "26.12.0101", http_fn=Gia({MANIFEST: ban_ke("26.12.0100")}), retries=2, sleep=cho.append)
+        self.assertEqual(len(cho), 2)
+        # CDN chậm: lượt đầu cũ, lượt sau mới ⇒ đạt
+        luot = iter([ban_ke("26.12.0100"), ban_ke("26.12.0101")])
+        self.assertIn("26.12.0101", nbk.kiem_sau(CFG, "26.12.0101", http_fn=Gia({MANIFEST: lambda: next(luot)}), sleep=lambda x: None))
+
+    def test_hd0211_main_kiem_khong_can_token(self):
+        os.environ.pop("TSU_VERSIONS_TOKEN", None)
+        os.environ["GITHUB_REPOSITORY"] = "tsumind-org/tsudisk"
+        goc = nbk.latest_release
+        g = Gia({LATEST: (404, {})})
+        nbk.latest_release = lambda cfg, gh_token="", http_fn=None: goc(cfg, gh_token, g)
+        try:
+            with tam_cfg() as f, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(nbk.main(["--kiem-da-noi", "--config", f, "--version", "26.12.0101-beta.1"]), 0)
+            with tam_cfg() as f, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(nbk.main(["--kiem-sau", "--config", f, "--version", "26.12.0101-beta.1"]), 0)
+                self.assertEqual(nbk.main(["--kiem-da-noi", "--config", f, "--version", "26.12.0101\n"]), 1)
+        finally:
+            nbk.latest_release = goc
+        self.assertTrue(g.calls)
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

@@ -8,6 +8,19 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.94.0 - 15/12/2026
+
+MINOR (phiếu HD-0211, LO-0037 của tsuscan; yêu cầu chủ dự án 14/12/2026 "mọi phiên bản phải cập nhật mới dùng tiếp").
+
+- `APP_INTEGRITY.md` v2.11.0: mục 8.1 **cổng đã nối** - `nang-ban-ke.py --kiem-da-noi` trước khi ký/xuất bản, TRƯỢT khi đã có Release chính
+  thức mà bản kê thật thiếu/thấp hơn; mục 2.1.3 điểm 6 kiểm sau phát hành tự động (`--kiem-sau`); mục 2.1.4 bản thử nghiệm cũng bị khoá
+  (`latest_pre` - phiếu HD-0212 cho máy chủ tsumind); mục 2.3 modal "Phiên bản không chính thức" `MUST` kèm test.
+- `check-install-update.sh` luật F (workflow gọi `--kiem-da-noi`) + G (`update_gate.unofficial_test`): LƯU Ý tới hết 31/01/2027, TRƯỢT từ
+  01/02/2027; `check-standards.sh` 5e hiện các LƯU Ý đó. Test 89 ca.
+- `gh-ra-quet.sh`: VI PHẠM khi Release chính thức mới nhất > `latest` bản kê quá 24 giờ. Test 62 ca.
+- `nang-ban-ke.py`: repo chỉ có pre-release ⇒ `--version tu-release` bỏ qua, mã 0 (LO-0037). Test 18 ca, chặn gọi mạng thật trong test.
+- Mẫu `templates/versions-raise/`: bước `--kiem-sau` trong job `nang-latest`, hướng dẫn cổng đã nối.
+
 ## 13.93.0 - 15/12/2026
 
 MINOR (phiếu XD-0062, XD-0064 của tsuscan; XD-0063 của tsuguard; XD-0065 của tsucwico).
