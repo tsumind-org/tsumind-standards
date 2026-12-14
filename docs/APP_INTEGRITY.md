@@ -565,7 +565,7 @@ cổng ở mọi PR: LƯU Ý tới hết 22/12/2026, từ 23/12/2026 TRƯỢT (k
 ```
 
 **Cổng "đã nối"** (`MUST`, từ v2.11.0, HD-0211 - tsuscan phát hành 2 bản mà cổng cập nhật chưa từng hoạt động vì bản kê không có mục
-sản phẩm, trong khi test "bản cũ thấy modal" vẫn đạt): bước trên chạy TRƯỚC khi ký/xuất bản (kể cả bản thử nghiệm), không cần token ghi.
+sản phẩm, trong khi test "bản cũ thấy modal" vẫn đạt): bước trên chạy TRƯỚC khi ký/xuất bản (kể cả bản thử nghiệm), không cần token ghi. Job chạy bước này `MUST` có `permissions: contents: read` (repo riêng tư thiếu quyền đọc nội dung thì `releases/latest` trả 404 như "chưa có Release").
 TRƯỢT khi: repo đã có Release chính thức mà bản kê công khai thiếu `products.<sp>.channels.github.latest` hoặc `latest` thấp hơn Release
 chính thức mới nhất (bản trước chưa từng nâng); không đọc được bản kê (đóng an toàn, chạy lại). Bản chính thức đầu tiên: LƯU Ý - điều kiện
 trước là `dat-versions-env.sh --kiem` ĐẠT, lỗi sau xuất bản do `--kiem-sau` + rà 24 giờ bắt. Cổng đọc KẾT QUẢ (bản kê thật), không đọc

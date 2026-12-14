@@ -56,7 +56,7 @@ def bao_han(m, han="20270201"):
     if HOM_NAY >= han:
         loi.append(m)
     else:
-        luu.append(f"{m} (hạn {han[6:]}/{han[4:6]}/{han[:4]}, sau đó chặn phát hành)")
+        luu.append(f"{m} (hạn {han[6:]}/{han[4:6]}/{han[:4]}, sau hạn chặn gộp và phát hành)")
 BO_QUA_GIT = {".standards", "node_modules", "vendor", "third_party"}
 BO_QUA_WALK = BO_QUA_GIT | {".git", "target", "build", "dist", "out", "bin", "obj", ".dart_tool"}
 
