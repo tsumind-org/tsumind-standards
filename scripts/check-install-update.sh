@@ -31,6 +31,7 @@
 #      (APP_INTEGRITY.md 2.3), hoặc {"na": lý do} khi nền tảng chưa có cơ chế cục bộ (vd. bản Windows chưa ký Authenticode).
 #   H. (HD-0214) "silent_update": true ⇒ "update_gate.relaunch" = {"test": tệp có thật, "device_check": ngày + máy thử thật} hoặc
 #      {"na": lý do} - app tự mở lại sau cập nhật (APP_INTEGRITY.md 2.7.2).
+#      Thiếu hẳn trường ⇒ LƯU Ý theo hạn; ĐÃ khai mà sai (relaunch.test không có thật) ⇒ TRƯỢT ngay (khai thì phải đúng).
 #   F, G, H: LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027 (STANDARDS_TODAY chỉ nhận khi STANDARDS_TEST=1).
 # Ngoài phạm vi đọc (electron-builder, Velopack, MSIX, bộ cài tự viết khác): tự rà theo INSTALL_LOCATIONS.md mục 3.
 # Macro (#define X "..."/#define X = "..." của Inno, !define X "..."/!define X giá_trị của NSIS) được thế trước khi kiểm.
@@ -134,11 +135,20 @@ def manifest_dong_quan_tri(mf):
 RUNAS_RE = re.compile(r'(?i)(?:ShellExecute(?:Ex)?W?\b[^;]{0,300}?["\']runas["\']|lpVerb[^;]{0,80}?runas|Verb\s*=\s*@?"runas"|'
                       r'-Verb\s+["\']?RunAs\b|open_path\s*\([^;]{0,200}?Some\s*\(\s*"runas"|w!\s*\(\s*"runas"\s*\))')
 
+def bo_chu_thich_ma(q, txt):
+    """Bỏ chú thích theo loại tệp: /* */ + // (C-like), # (PowerShell/Python/shell), :: và REM (bat/cmd)."""
+    duoi = os.path.splitext(q)[1].lower()
+    if duoi in (".bat", ".cmd"):
+        return "\n".join("" if re.match(r"(?i)^\s*(::|rem\b)", d) else d for d in txt.splitlines())
+    if duoi in (".ps1", ".psm1", ".py", ".sh"):
+        txt = re.sub(r"<#.*?#>", " ", txt, flags=re.S) if duoi.startswith(".ps") else txt
+        return "\n".join(re.sub(r"(^|\s)#.*$", " ", d) for d in txt.splitlines())
+    txt = re.sub(r"/\*.*?\*/", " ", txt, flags=re.S)
+    return "\n".join(re.sub(r"(^|[^:])//.*$", r"\1", d) for d in txt.splitlines())
+
 def co_loi_goi_runas(src):
-    """Tệp mã có lời gọi nâng quyền runas thật (bỏ chú thích //, #, /* */)."""
-    txt = re.sub(r"/\*.*?\*/", " ", doc(src), flags=re.S)
-    txt = "\n".join(re.sub(r"(^|\s)(//|#(?!\[)|::|REM\b).*$", " ", d) for d in txt.splitlines())
-    return RUNAS_RE.search(txt) is not None
+    """Tệp mã có lời gọi nâng quyền runas thật (ngoài chú thích). Bằng chứng tĩnh - người duyệt vẫn đọc tệp source (đích runas)."""
+    return RUNAS_RE.search(bo_chu_thich_ma(src, doc(src))) is not None
 
 def bo_chu_thich_dung(q, txt):
     txt = re.sub(r"<!--.*?-->|/\*.*?\*/", " ", txt, flags=re.S)
@@ -443,6 +453,7 @@ def merge_patch(goc, de):
 for p in [x for x in TEP if os.path.basename(x) in TAURI_KHAC]:
     loi.append(f"{p}: định dạng cấu hình Tauri chưa được cổng đọc - dùng tauri.conf.json/tauri.windows.conf.json (fail-closed)")
 thu_muc = sorted({os.path.dirname(x) for x in TEP if os.path.basename(x) in TAURI_TEN})
+TAURI_THEO_MAY = False
 for td in thu_muc:
     pg, pw = os.path.join(td, "tauri.conf.json"), os.path.join(td, "tauri.windows.conf.json")
     nhan = pg if os.path.isfile(pg) else pw
@@ -479,21 +490,28 @@ for td in thu_muc:
         # INSTALL_LOCATIONS.md 1A.5 (XD-0066-BS1): plugin ghi gói ra %TEMP% rồi ShellExecuteW("open") ⇒ UAC cho tệp người dùng thay được.
         if not (isinstance(up, dict) and up.get("requireSignedVersion") is True):
             loi.append(f'{nhan}: Tauri cài theo máy phải đặt plugins.updater.requireSignedVersion = true (INSTALL_LOCATIONS.md 1A.5)')
-        cam = re.compile(r"\b(?:download_and_install|downloadAndInstall)\s*\(|\b(?:update|upd|ban_moi|cap_nhat)\s*\.\s*install\s*\(")
-        for q in TEP:
-            if not q.endswith((".rs", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".svelte", ".vue")):
-                continue
-            txt = re.sub(r"/\*.*?\*/", " ", doc(q), flags=re.S)
-            for i, dg in enumerate(txt.splitlines(), 1):
-                if cam.search(re.sub(r"//.*$", "", dg)):
-                    loi.append(f"{q}:{i}: Tauri cài theo máy không được gọi Update::install()/download_and_install()/downloadAndInstall() - "
-                               "gói bị ghi ra %TEMP% rồi chạy với UAC (TOCTOU); dùng download() + mẫu 1A.5")
-                    break
+        TAURI_THEO_MAY = True
     if len(loi) == l0:
         ok.append(f"{nhan}: Tauri cài {'theo máy (Program Files, mẫu cập nhật 1A.5)' if PER_MACHINE else 'theo người dùng'}, Start Menu TsuMIND")
 
 for m in ok:
     print(f"  ĐẠT  {m}")
+# Quét MỘT lần (không theo từng thư mục Tauri): Tauri cài theo máy cấm Update::install()/download_and_install()/downloadAndInstall().
+# Tệp có import updater ⇒ mọi `.install(` (kể cả `?.install(`, `!.install(`) bị coi là lời gọi cài của plugin (rà độc lập PR #426).
+if TAURI_THEO_MAY:
+    CAM_LUON = re.compile(r"\b(?:download_and_install|downloadAndInstall)\s*\(")
+    CAM_CAI = re.compile(r"[?!]?\.\s*install\s*\(")
+    for q in TEP:
+        if not q.endswith((".rs", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".svelte", ".vue")):
+            continue
+        txt = bo_chu_thich_ma(q, doc(q))
+        co_updater = re.search(r"tauri_plugin_updater|@tauri-apps/plugin-updater", txt) is not None
+        for i, dg in enumerate(txt.splitlines(), 1):
+            if CAM_LUON.search(dg) or (co_updater and CAM_CAI.search(dg)):
+                loi.append(f"{q}:{i}: Tauri cài theo máy không được gọi Update::install()/download_and_install()/downloadAndInstall() - "
+                           "gói bị ghi ra %TEMP% rồi chạy với UAC (TOCTOU); dùng download() + mẫu 1A.5")
+                break
+
 for m in luu:
     print(f"  LƯU Ý {m}")
 for m in loi:

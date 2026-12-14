@@ -173,6 +173,13 @@ ra; printf 'async fn f(u: Update) { u.download_and_install(|_, _| {}, || {}).awa
 ra; printf 'await update.downloadAndInstall();\n' > "$R/src/u.ts"; ca "Tauri perMachine gọi downloadAndInstall phía JS" truot "TOCTOU"
 ra; printf '// update.install(bytes) - không dùng (1A.5)\nlet bytes = update.download(|_, _| {}, || {}).await?;\n' > "$R/src/update.rs"; ca "download() + install trong chú thích: đạt" dat "Tauri cài theo máy"
 ra "" "" 'Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true, Verb = "runas" });'; ca "runas kiểu .NET Verb=\"runas\"" dat ""
+ra; printf 'import { check } from "@tauri-apps/plugin-updater";\nconst u = await check();\nawait u?.install();\n' > "$R/src/u.ts"; ca "Tauri perMachine: u?.install() trong tệp có import updater" truot "TOCTOU"
+ra; printf 'use tauri_plugin_updater::UpdaterExt;\nfn f(n: Update, b: Vec<u8>) -> R { n.install(&b)?; Ok(()) }\n' > "$R/src/x.rs"; ca "Tauri perMachine: biến tên lạ .install(&b) trong tệp có import updater" truot "TOCTOU"
+ra; printf 'fn g(p: &Pip) { p.install("x"); }\n' > "$R/src/khac.rs"; ca "Tệp không import updater: .install( không bị báo" dat "Tauri cài theo máy"
+ra "" "" '    let v = ::windows::core::w!("runas"); unsafe { ShellExecuteW(None, v, exe, None, None, SW_SHOW) };'; ca "Rust :: đầu dòng không bị coi là chú thích bat" dat ""
+moi; mkdir -p "$R/src" "$R/src-tauri"; printf '%s\n' "$(sed 's/src\/lib.rs/src\/a.bat/' <<< "$AI_RA")" > "$R/app-integrity.json"; printf '%s\n' "$TAURI_PM" > "$R/src-tauri/tauri.conf.json"; printf 'rem powershell Start-Process x -Verb RunAs\n' > "$R/src/a.bat"; ca "bat: rem viết thường là chú thích" truot "không thấy lời gọi nâng quyền"
+mkdir -p "$R/src-tauri2"; ra; mkdir -p "$R/b"; printf '%s\n' "$TAURI_PM" > "$R/b/tauri.conf.json"; printf 'await update.downloadAndInstall();\n' > "$R/src/u.ts"
+out="$(bash "$GATE" --root "$R" 2>&1 || true)"; n=$(grep -c "u.ts:1" <<< "$out"); N=$((N + 1)); if [[ $n == 1 ]]; then echo "  ĐÚNG nhiều thư mục Tauri: lỗi cấm chỉ in một lần"; else echo "  SAI   nhiều thư mục Tauri ($n lần)"; FAILED=1; fi
 ra "" "" 'Start-Process -FilePath $exe -Verb RunAs'; ca "runas kiểu PowerShell -Verb RunAs" dat ""
 moi; mkdir -p "$R/src-tauri"; printf '%s\n' "$AI_OK" > "$R/app-integrity.json"; printf '%s\n' "$TAURI_PM" > "$R/src-tauri/tauri.conf.json"; ca "per-user mà Tauri perMachine vẫn bị từ chối" truot 'phải "currentUser"'
 

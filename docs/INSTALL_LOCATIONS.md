@@ -98,10 +98,13 @@ thay tệp (hoặc tệp luật/cấu hình nó nạp), rồi chờ lần UAC k�
    - App chưa nâng quyền: "Cập nhật ngay" ⇒ `ShellExecuteExW("runas", <chính tệp chạy ở Program Files>, "--cap-nhat")` - một UAC cho tệp chỉ
      quản trị viên ghi được; tiến trình nâng quyền tự cập nhật (app đã nâng quyền thì không UAC thứ hai).
    - Tiến trình nâng quyền: `download()` ⇒ tự kiểm lại chữ ký bằng khoá ghim + `version` ký == bản công bố và > bản đang chạy ⇒ ghi gói vào
-     `<thư mục cài>\updates\` CHỈ khi thư mục cài nằm trong Program Files (lấy bằng `SHGetKnownFolderPath(FOLDERID_ProgramFiles)`, không lấy
-     biến `%ProgramFiles%`), từ chối reparse point, xoá gói cũ trước ⇒ mở lại tệp chỉ chia sẻ đọc (không `FILE_SHARE_WRITE|DELETE`), băm SHA-256
+     `<thư mục cài>\updates\` CHỈ khi thư mục cài nằm trong Program Files (lấy bằng `SHGetKnownFolderPath(FOLDERID_ProgramFilesX64)` - tiến
+     trình 32-bit nhận `FOLDERID_ProgramFiles` là thư mục x86 - không lấy biến `%ProgramFiles%`; so bằng `GetFinalPathNameByHandle` trên handle
+     thư mục đã mở, không so tiền tố chuỗi), từ chối reparse point, xoá gói cũ trước ⇒ mở lại tệp chỉ `GENERIC_READ`, chỉ chia sẻ đọc (không
+     `FILE_SHARE_WRITE|DELETE`; handle có quyền ghi/xoá làm trình nạp ảnh báo vi phạm chia sẻ), băm SHA-256
      qua chính handle đó ⇒ `CreateProcess` bộ cài `/S /UPDATE /R` khi CÒN giữ handle, với `TEMP`/`TMP` = `updates\tmp` (DLL plug-in NSIS
-     `$PLUGINSDIR` cũng nằm trong thư mục chỉ quản trị ghi) ⇒ thoát; bộ cài mở lại app bằng quyền người dùng (`/R`).
+     `$PLUGINSDIR` cũng nằm trong thư mục chỉ quản trị ghi) ⇒ thoát; bộ cài mở lại app bằng quyền người dùng (`/R`) - `MUST` thử trên máy
+     thật rằng app mở lại KHÔNG mang quyền quản trị (`APP_INTEGRITY.md` 2.7.2, `device_check`).
    - Thư mục cài ngoài Program Files ⇒ không tự cập nhật, chỉ "Tải thủ công" (đóng an toàn). Hook `NSIS_HOOK_POSTUNINSTALL` xoá
      `$INSTDIR\updates` khi không phải chế độ cập nhật.
    - Test 6 ca mục 2.7 tách thành hàm thuần chạy trên Linux (chữ ký minisign sinh trong test, không khoá thật) + ca thư mục liên kết bị từ
