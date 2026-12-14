@@ -8,6 +8,22 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.95.0 - 15/12/2026
+
+MINOR (phiếu XD-0066 + XD-0066-BS1 của tsucwico; HD-0214 của tsuscan theo yêu cầu chủ dự án 15/12/2026; KN-0058, KN-0059 của tsuguard;
+KN-0060 của tsuscan).
+
+- `INSTALL_LOCATIONS.md` v1.4.0: mục 1A dạng nâng quyền thứ hai `runas` theo yêu cầu (`admin_required.elevation` + `source`), nhận Tauri
+  NSIS `perMachine`, mẫu cập nhật Tauri cài theo máy chặn hẳn TOCTOU (1A.5); mục 1B MỚI - mọi lời nâng quyền chỉ nhắm tệp ở thư mục chỉ
+  quản trị ghi được. Rà toàn hệ: phiếu LO-0038 (tsudisk), LO-0039 (tsuswico), LO-0040 (tsufiles).
+- `APP_INTEGRITY.md` v2.12.0: mục 2.7.2 **tự mở lại app sau cập nhật** `MUST` + bảng theo nền tảng; trường `update_gate.relaunch`; dòng
+  Tauri cài theo máy ở bảng 2.7. Cổng `check-install-update.sh`: dạng a2, Tauri `perMachine` + `requireSignedVersion` + cấm
+  `Update::install()`/`downloadAndInstall()`, luật H (hạn 01/02/2027). Test 111 ca. Phiếu con `HD-0214.<repo>` ở 8 repo.
+- `TESTING_QUALITY.md` v2.7.0 mục 5: đo màu ở trạng thái tĩnh, axe `setLegacyMode(true)`, đo chập chờn bằng `--repeat-each`, Flutter
+  `SnackBar.persist`, `BlendMode` trên Impeller/Mali. `LANGUAGE_SELECTION.md` v4.5.0 mục 5.5: provider rustls theo dữ liệu qua kênh,
+  PowerShell 5 BOM. Mẫu `tuong-phan-dieu-huong.spec.ts` chờ chế độ áp + tắt transition + kiểu `Mau` (qua `tsc` strict).
+  `check-giao-dien-app.py` luật C1 (cảnh báo): `SnackBar` có `action` thiếu `persist`. Phiếu con KN-0059 ở lotus-share, tsucwico, tsu2015.
+
 ## 13.94.0 - 15/12/2026
 
 MINOR (phiếu HD-0211, LO-0037 của tsuscan; yêu cầu chủ dự án 14/12/2026 "mọi phiên bản phải cập nhật mới dùng tiếp").

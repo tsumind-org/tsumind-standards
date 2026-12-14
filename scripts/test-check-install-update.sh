@@ -219,7 +219,7 @@ printf '!define SP "x"\nRequestExecutionLevel admin\nInstallDir "$PROGRAMFILES64
 printf '!define SP "x"\nRequestExecutionLevel admin\nInstallDir "$PROGRAMFILES64\\TsuMIND\\x"\nnsExec::Exec "powershell -c Set-Acl x"\n' > "$R/s.nsi"; ca "per-machine NSIS Set-Acl" truot "cấm nới ACL"
 
 # ---- HD-0211: cổng "đã nối" (F) + test modal không chính thức (G), LƯU Ý tới 31/01/2027 ----
-AI_VR='{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"test":"t.dart","silent_test":"t.dart","unofficial_test":"t.dart","badge":{"na":"CLI"}},"install_scope":"per-user","silent_update":true,"version_raise":{"environment":"versions","workflow":".github/workflows/k.yml"}}'
+AI_VR='{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"update_gate":{"test":"t.dart","silent_test":"t.dart","unofficial_test":"t.dart","relaunch":{"na":"x"},"badge":{"na":"CLI"}},"install_scope":"per-user","silent_update":true,"version_raise":{"environment":"versions","workflow":".github/workflows/k.yml"}}'
 relwf() { mkdir -p "$R/.github/workflows"; printf 'jobs:\n  r:\n    steps:\n      - run: .standards/scripts/check-install-update.sh\n%s      - run: gh release create v1\n' "$1" > "$R/.github/workflows/rel.yml"; }
 moi; printf '%s\n' "$AI_VR" > "$R/app-integrity.json"; relwf ""
 STANDARDS_TEST=1 STANDARDS_TODAY=20261215 ca "F thiếu --kiem-da-noi trước hạn: LƯU Ý, đạt" dat "LƯU Ý workflow phát hành"
@@ -244,10 +244,24 @@ STANDARDS_TEST=1 STANDARDS_TODAY=20270201 ca "F version_raise na: không đòi -
 moi; printf '%s\n' "$AI_OK" > "$R/app-integrity.json"
 STANDARDS_TEST=1 STANDARDS_TODAY=20270201 ca "G windows thiếu unofficial_test từ hạn: TRƯỢT" truot "unofficial_test"
 STANDARDS_TEST=1 STANDARDS_TODAY=20261215 ca "G thiếu unofficial_test trước hạn: LƯU Ý" dat "LƯU Ý app-integrity.json: thiếu"
-moi; printf '%s\n' "$AI_OK" | sed 's/"badge"/"unofficial_test":{"na":"bản Windows chưa ký Authenticode"},"badge"/' > "$R/app-integrity.json"
+moi; printf '%s\n' "$AI_OK" | sed 's/"badge"/"unofficial_test":{"na":"bản Windows chưa ký Authenticode"},"relaunch":{"na":"x"},"badge"/' > "$R/app-integrity.json"
 STANDARDS_TEST=1 STANDARDS_TODAY=20270201 ca "G unofficial_test na có lý do: đạt" dat ""
 moi; printf '%s\n' "$AI_OK" | sed 's/"badge"/"unofficial_test":"khong-co.dart","badge"/' > "$R/app-integrity.json"; ca "G unofficial_test trỏ tệp không có: TRƯỢT ngay" truot "không tồn tại trong repo"
-moi; printf '%s\n' "$AI_OK" | sed 's/"windows"/"web"/; s/"per-user"/"sandbox"/' > "$R/app-integrity.json"
+moi; printf '%s\n' "$AI_OK" | sed 's/"windows"/"web"/; s/"per-user"/"sandbox"/; s/"badge"/"relaunch":{"na":"x"},"badge"/' > "$R/app-integrity.json"
 STANDARDS_TEST=1 STANDARDS_TODAY=20270201 ca "G chỉ web: không đòi unofficial_test" dat ""
+
+# ---- HD-0214: luật H tự mở lại sau cập nhật ----
+moi; printf '%s\n' "$AI_OK" > "$R/app-integrity.json"
+STANDARDS_TEST=1 STANDARDS_TODAY=20261215 ca "H thiếu relaunch trước hạn: LƯU Ý" dat "update_gate.relaunch"
+STANDARDS_TEST=1 STANDARDS_TODAY=20270201 ca "H thiếu relaunch từ hạn: TRƯỢT" truot "update_gate.relaunch"
+moi; printf '%s\n' "$AI_OK" | sed 's/"badge"/"relaunch":{"test":"t.dart","device_check":"15\/12\/2026 - Galaxy M32 Android 13"},"unofficial_test":{"na":"x"},"badge"/' > "$R/app-integrity.json"
+STANDARDS_TEST=1 STANDARDS_TODAY=20270201 ca "H đủ test + device_check: đạt" dat "install_scope + silent_update hợp lệ"
+moi; printf '%s\n' "$AI_OK" | sed 's/"badge"/"relaunch":{"test":"khong-co.dart","device_check":"15\/12\/2026 - M32"},"badge"/' > "$R/app-integrity.json"; ca "H relaunch.test không có: TRƯỢT ngay" truot "relaunch.test"
+moi; printf '%s\n' "$AI_OK" | sed 's/"badge"/"relaunch":{"test":"t.dart","device_check":"sẽ thử"},"unofficial_test":{"na":"x"},"badge"/' > "$R/app-integrity.json"
+STANDARDS_TEST=1 STANDARDS_TODAY=20270201 ca "H device_check không có ngày: TRƯỢT từ hạn" truot "device_check"
+moi; printf '%s\n' "$AI_OK" | sed 's/"badge"/"relaunch":{"na":"CLI chạy một lượt"},"unofficial_test":{"na":"x"},"badge"/' > "$R/app-integrity.json"
+STANDARDS_TEST=1 STANDARDS_TODAY=20270201 ca "H relaunch na có lý do: đạt" dat ""
+moi; printf '%s\n' "$AI_OK" | sed 's/"silent_update":true/"silent_update":{"na":"chỉ App Store"}/; s/"badge"/"unofficial_test":{"na":"x"},"badge"/' > "$R/app-integrity.json"
+STANDARDS_TEST=1 STANDARDS_TODAY=20270201 ca "H silent_update na: không đòi relaunch" dat ""
 
 if [[ $FAILED == 0 ]]; then echo "test-check-install-update: mọi ca đúng ($N ca)"; else echo "test-check-install-update: CÓ CA SAI" >&2; exit 1; fi

@@ -29,7 +29,9 @@
 #      (cổng "đã nối": bản kê thật có mục sản phẩm, latest không thấp hơn Release chính thức) TRƯỚC khi ký/xuất bản.
 #   G. (HD-0211) "platforms" có android/windows ⇒ "update_gate.unofficial_test" trỏ test có thật của modal "Phiên bản không chính thức"
 #      (APP_INTEGRITY.md 2.3), hoặc {"na": lý do} khi nền tảng chưa có cơ chế cục bộ (vd. bản Windows chưa ký Authenticode).
-#   F, G: LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027 (STANDARDS_TODAY chỉ nhận khi STANDARDS_TEST=1).
+#   H. (HD-0214) "silent_update": true ⇒ "update_gate.relaunch" = {"test": tệp có thật, "device_check": ngày + máy thử thật} hoặc
+#      {"na": lý do} - app tự mở lại sau cập nhật (APP_INTEGRITY.md 2.7.2).
+#   F, G, H: LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027 (STANDARDS_TODAY chỉ nhận khi STANDARDS_TEST=1).
 # Ngoài phạm vi đọc (electron-builder, Velopack, MSIX, bộ cài tự viết khác): tự rà theo INSTALL_LOCATIONS.md mục 3.
 # Macro (#define X "..."/#define X = "..." của Inno, !define X "..."/!define X giá_trị của NSIS) được thế trước khi kiểm.
 set -euo pipefail
@@ -224,6 +226,17 @@ if os.path.isfile("app-integrity.json"):
                 loi.append(f'app-integrity.json: "update_gate.silent_test" trỏ tới {st} - không tồn tại')
         elif not (isinstance(su, dict) and isinstance(su.get("na"), str) and su["na"].strip()):
             loi.append('app-integrity.json: "silent_update" phải là true hoặc {"na": lý do} (cập nhật một chạm, APP_INTEGRITY.md mục 2.7)')
+        # H. tự mở lại sau cập nhật (HD-0214)
+        if su is True:
+            rl = g.get("relaunch")
+            if isinstance(rl, dict) and isinstance(rl.get("na"), str) and rl["na"].strip():
+                pass
+            elif not isinstance(rl, dict):
+                bao_han('app-integrity.json: "silent_update": true mà thiếu "update_gate.relaunch" {"test", "device_check"} - app phải tự mở lại sau cập nhật (APP_INTEGRITY.md 2.7.2, HD-0214)')
+            elif not (isinstance(rl.get("test"), str) and rl["test"] and trong_repo(rl["test"])):
+                loi.append(f'app-integrity.json: "update_gate.relaunch.test" = {rl.get("test")!r} - phải là tệp test có thật trong repo')
+            elif not (isinstance(rl.get("device_check"), str) and re.search(r"[0-9]{2}/[0-9]{2}/[0-9]{4}", rl["device_check"])):
+                bao_han('app-integrity.json: "update_gate.relaunch.device_check" phải ghi ngày DD/MM/YYYY + máy đã thử thật cập nhật từ bản N-1 (APP_INTEGRITY.md 2.7.2)')
         # F. cổng "đã nối" trong workflow phát hành (HD-0211)
         vr = d.get("version_raise")
         if rel_wf and isinstance(vr, dict) and not isinstance(vr.get("na"), str):

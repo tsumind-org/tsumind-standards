@@ -326,7 +326,7 @@ lõi Rust gọi qua `flutter_rust_bridge` (mục 5.1, 5.2) khi tới bước And
    - Client chỉ tải dữ liệu CÔNG KHAI đã ký (bản kê phiên bản + gói có chữ ký/sha256, ADR-0008 E1-E2) **được giữ** `ring` với
      `#[expect(deprecated, reason = "...")]` tại đúng chỗ gọi + ghi ADR repo. Lý do: trao đổi khoá hậu lượng tử chỉ bảo vệ tính BÍ MẬT
      ("thu trước, giải mã sau"); dữ liệu công khai đã ký không có gì để giữ bí mật, tính toàn vẹn do chữ ký lo. Mẫu: tsuguard
-     `crates/tsuguard-cli/src/update_cmd.rs`, ADR-0013 mục 4.1.
+     `crates/tsuguard-cli/src/update_cmd.rs`, `docs/adr/0013-*.md` (mục 4.1) của repo tsuguard.
    - Client mang dữ liệu bí mật (đồng bộ nội bộ có nội dung người dùng, khoá, mã ghép đôi) `MUST` chuyển `aws-lc-rs` với
      `prefer-post-quantum`.
    - `MUST NOT` dùng `#[allow(deprecated)]` phủ cả crate/mô-đun: `#[expect]` đặt hẹp sẽ tự báo khi cảnh báo hết (rustls bỏ hẳn `ring`).
