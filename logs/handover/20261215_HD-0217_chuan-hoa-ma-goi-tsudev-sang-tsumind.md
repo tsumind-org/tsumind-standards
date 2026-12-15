@@ -4,7 +4,7 @@
 - **Loại**: HD (đổi hợp đồng dùng chung - quy tắc đặt tên + kế hoạch toàn hệ)
 - **Từ**: `tsumind-org/tsumind` (phiên website chính) - **Đến**: phiên điều phối (tsumind-standards) ⇒ mọi repo sản phẩm
 - **Thời điểm**: 15/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG phía bộ quy ước (theo dõi phiếu con ở Phase TM13 `docs/PLAN.md`)
 - **Ưu tiên / hạn**: CAO - chủ dự án yêu cầu làm "càng sớm càng tốt"
 
 ## 0. Quyết định của chủ dự án (15/12/2026, nguyên ý)
@@ -78,5 +78,16 @@ Rà 39 URL production + mã các trang cần đăng nhập: chữ `tsudev` ngư�
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm** (bộ quy ước v13.98.0): `NAMING_CONVENTION.md` v1.10.0 mục 21.4 (`MUST` mã gói/định danh mới dùng `tsumind`, `tsudev` hiện có đổi
+  ở bản phát hành kế; bảng đích + cách đổi an toàn theo kênh; rào giữ); `TSUMIND_MIGRATION.md` 1.6 mục 0.5 (thời điểm đổi); `PACKAGING.md`
+  khuôn `tsumind-<ten>`, mặc định CI kho gói, winget đổi ở bản kế; cổng mới `check-ma-goi.py` + 13 ca test (miễn trừ theo tệp `.standards-ma-goi-bo-qua` có lý do), mục 5m `check-standards.sh` (LƯU Ý
+  tới hết 31/01/2027, TRƯỢT từ 01/02/2027 - cùng lộ trình luật F/G/H), chạy thử ~/projects 15/12 (bảng ở Phase TM13). Phase TM13 trong PLAN.
+  Phiếu con `HD-0217.<repo>` ở 17 repo: tsucwico, tsuswico, tsutramon, lotus-share, tsucontact, tsufiles, sound-db, linux-packages,
+  scoop-bucket, homebrew-tap, app-la-ban, qulythuchi, tsudisk, tsuguard, tsuscan, tsumind (website chính), wedding-sumy. luyen-go-phim chưa có
+  bản sao trên máy - ghi việc chờ ở TM13.
+- **Mục 3 điểm "đường `tsumind` song song"**: KHÔNG áp. Giữ quyết định XD-0062 (`APP_INTEGRITY.md` 2.1, `NAMING_CONVENTION.md` 21.2):
+  `/.well-known/tsudev/` là hợp đồng vĩnh viễn; người dùng không thấy đường này; phục vụ hai đường là hai nơi CI phải ghi và có thể lệch chữ
+  ký. Chỉ đảo khi chủ dự án yêu cầu rõ.
+- **Ngoài phạm vi**: khoá localStorage `tsudev-theme`, `tsudev.pagesize.*` (hợp đồng `ECOSYSTEM_IDENTITY.md`/`DATA_TABLE.md`, không phải mã
+  gói) - đổi bằng phiếu riêng kèm đọc khoá cũ khi cần.
+- **Ngày**: 15/12/2026
