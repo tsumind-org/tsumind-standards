@@ -57,7 +57,8 @@ thiếu `destinations` ⇒ có nguy cơ gỡ `console.tsumind.com` khỏi ứng 
   domain, destinations, policy KHÔNG đổi. Kiểm ngoài: `console.tsumind.com` và `console.tsudev.com` đều 302 về
   `purple-cake-8f2a.cloudflareaccess.com` (vẫn được bảo vệ); trang đăng nhập hiện "TsuMIND console". Không chạy
   `scripts/cloudflare-access-console.sh` của repo tsumind. Tệp token tạm đã `shred -u` trên máy.
-- **Còn lại**: 👤 [OWNER] thu hồi token tạm ở Cloudflare (My Profile/Account → API Tokens) - token không có quyền tự thu hồi. Phiếu
+- **Token tạm**: chủ dự án ĐÃ THU HỒI 15/12/2026.
+- **Còn lại**: Phiếu
   `LO-0042` ở repo tsumind: sửa `scripts/cloudflare-access-console.sh` (giữ `destinations`, DOMAIN mặc định `console.tsumind.com`). Tên tổ
   chức Zero Trust (tuỳ chọn): chưa kiểm - token chỉ có quyền Access Apps.
 - **Ngày**: 15/12/2026
