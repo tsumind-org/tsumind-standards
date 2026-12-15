@@ -3,6 +3,8 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **15/12/2026 - `13.95.1`**: LO-0040 tsufiles đã sửa (PR tsufiles #324, chờ thử thật Windows); bài học `%ProgramData%\<Hãng>` không an toàn vì người dùng tạo trước được ⇒ `INSTALL_LOCATIONS.md` v1.4.1 (1A.5 bỏ ví dụ sai, 1B điểm 5).
+
 > **15/12/2026 - `13.95.0` đợt 3+4 + HD-0214**: XD-0066 + BS1 (runas theo yêu cầu, Tauri cài theo máy chặn TOCTOU, mục 1B), HD-0214 (tự mở lại app sau cập nhật, luật H hạn 01/02/2027), KN-0058/0059/0060 ĐÓNG. Phiếu đã phát: LO-0038 tsudisk, LO-0039 tsuswico, LO-0040 tsufiles (leo thang quyền runas - ưu tiên cao); HD-0214.<repo> ×8; KN-0059.<repo> ×3. Chờ: HD-0212 (tsumind, `latest_pre`). Ruleset tsucwico XONG 07:05 15/12 (chủ dự án chạy): `main` thêm 5 check bắt buộc (strict), `release-tags` 29532414 + `release-tags-admin-only` 29532424; `dat-versions-env.sh --kiem tsumind-org/tsucwico` ĐẠT.
 
 > **15/12/2026 - `13.94.0` đợt 2/4**: HD-0211 (cổng cập nhật phải hoạt động THẬT - `--kiem-da-noi`, `--kiem-sau`, rà lệch bản kê 24 giờ, luật F/G hạn 01/02/2027, modal không chính thức `MUST`) + LO-0037 ĐÓNG. Phiếu con `HD-0211.<repo>` ở 8 repo (tsudisk thiếu `app-integrity.json`). Chờ: **HD-0212** ở tsumind (`latest_pre` cho bản thử nghiệm) ⇒ khi xong thêm chế độ nâng `latest_pre` vào `nang-ban-ke.py`. **Bước tiếp**: đợt 3 KN-0058/0059/0060, đợt 4 XD-0066 + BS1 (hạn 23/12).

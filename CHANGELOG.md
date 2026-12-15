@@ -8,6 +8,14 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.95.1 - 15/12/2026
+
+PATCH (kinh nghiệm LO-0040 từ tsufiles).
+
+- `INSTALL_LOCATIONS.md` v1.4.1: bỏ ví dụ sai `%ProgramData%\TsuMIND\<Sp>\updates` ở 1A.5; mục 1B điểm 5 MỚI - người dùng thường tạo trước
+  được thư mục con của `%ProgramData%` và làm chủ nó, nên không dùng thư mục hãng/sản phẩm cố định ở đó cho tệp chạy với quyền quản trị;
+  cần thì tên ngẫu nhiên + DACL tường minh lúc tạo + thất bại nếu đã có.
+
 ## 13.95.0 - 15/12/2026
 
 MINOR (phiếu XD-0066 + XD-0066-BS1 của tsucwico; HD-0214 của tsuscan theo yêu cầu chủ dự án 15/12/2026; KN-0058, KN-0059 của tsuguard;
