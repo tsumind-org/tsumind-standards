@@ -82,12 +82,20 @@ def bang_duyet(so, nhan):
     if len(adrs) != 1:
         die(f"không tìm thấy ADR-{so} của bộ quy ước cạnh cổng - không xác nhận được {nhan}")
     with open(adrs[0], encoding="utf-8") as f:
-        sec = re.search(r"^## 4\..*?(?=^## )", f.read(), re.S | re.M)
-    return sec.group(0) if sec else ""
+        txt = f.read()
+    # Bỏ khối mã và chú thích HTML trước khi dò: dòng ví dụ trong đó không phải dòng duyệt (rà PR #430).
+    txt = re.sub(r"^(```|~~~).*?^\1[^\n]*$", "", txt, flags=re.S | re.M)
+    txt = re.sub(r"<!--.*?-->", "", txt, flags=re.S)
+    sec = re.findall(r"^## 4\..*?(?=^## )", txt, re.S | re.M)
+    if len(sec) != 1:
+        die(f"ADR-{so} của bộ quy ước phải có đúng một mục 4 - không xác nhận được {nhan}")
+    return sec[0]
 
 def kiem_adr_rieng(adr, so, nhan):
     """"adr" phải là tài liệu RIÊNG của repo (không .standards/, không symlink ra ngoài) có nhắc ADR-<so>."""
     root_real = os.path.realpath(root)
+    if isinstance(adr, str) and "\0" in adr:
+        die('"adr" có ký tự không hợp lệ')
     real = os.path.realpath(os.path.join(root, adr)) if isinstance(adr, str) and adr and not os.path.isabs(adr) else ""
     if not real or os.path.commonpath([real, root_real]) != root_real or not os.path.isfile(real):
         die(f'{nhan} cần "adr" trỏ tệp có thật trong repo (ADR/ARCHITECTURE nhắc ADR-{so})')
@@ -127,6 +135,7 @@ for i, e in enumerate(server_egress):
     srv_hosts += hs
 # App công vụ dùng định danh đơn vị chủ quản (ADR-0035, phiếu XD-0068): product VÀ miền đơn vị do chủ dự án duyệt trong bộ quy ước.
 org_hosts = []
+HANG_0035 = re.compile(r"^\|[^|\n]*\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|", re.M)
 if "org_identity" in m:
     oi = m["org_identity"]
     if not isinstance(oi, dict):
@@ -136,8 +145,7 @@ if "org_identity" in m:
     la = sorted(set(oi) - {"adr", "issuer", "egress"})
     if la:
         die(f'"org_identity" có trường lạ: {", ".join(la)}')
-    mien = {d.lower() for sp, d in re.findall(r"^\|[^|\n]*\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|",
-                                              bang_duyet("0035", "ngoại lệ org_identity"), re.M) if sp == m["product"]}
+    mien = {d.lower() for sp, d in HANG_0035.findall(bang_duyet("0035", "ngoại lệ org_identity")) if sp == m["product"]}
     if not mien:
         die(f'"product" {m["product"]!r} chưa có trong bảng mục 4 ADR-0035 (chủ dự án duyệt) - không được khai "org_identity"')
     kiem_adr_rieng(oi.get("adr"), "0035", '"org_identity"')
@@ -146,6 +154,8 @@ if "org_identity" in m:
         die('"org_identity.egress" phải là danh sách khác rỗng')
     for i, e in enumerate(eg):
         hs = norm_hosts(e.get("hosts")) if isinstance(e, dict) else None
+        if isinstance(e, dict) and set(e) - {"hosts", "purpose"}:
+            die(f'org_identity.egress[{i}] chỉ nhận "hosts" và "purpose"')
         if not hs:
             die(f'org_identity.egress[{i}].hosts phải là danh sách tên miền đủ điều kiện khác rỗng')
         for h in hs:
@@ -182,6 +192,19 @@ for i, e in enumerate(exceptions):
     if hs is None:
         die(f'exceptions[{i}].hosts phải là "user-provided" hoặc danh sách tên miền đủ điều kiện')
     exc_hosts += hs
+# Miền đơn vị (mọi dòng bảng ADR-0035) CHỈ đi qua org_identity: khai ở danh sách khác là lách điều kiện của ngoại lệ. Riêng mở trình
+# duyệt: sản phẩm được duyệt khai tên miền con cụ thể. Bộ quy ước cũ chưa có ADR-0035 ⇒ chưa có miền nào để kiểm.
+if glob.glob(os.path.join(std_dir, "docs", "adr", "0035-*.md")):
+    for sp, d in HANG_0035.findall(bang_duyet("0035", "miền đơn vị")):
+        d = d.lower()
+        for ten, ds in (("update_hosts", update_hosts), ("exceptions", exc_hosts), ("server_egress", srv_hosts),
+                        ("neutral_hosts", host_list("neutral_hosts")), ("allow_open_in_browser", browser_hosts)):
+            for h in ds:
+                if h != d and not h.endswith("." + d):
+                    continue
+                if ten == "allow_open_in_browser" and h != d and org_hosts and sp == m["product"]:
+                    continue
+                die(f'"{ten}" có {h!r}: miền đơn vị {d} chỉ được khai trong "org_identity" của sản phẩm đã duyệt (ADR-0035 mục 3)')
 scan_exclude = m.get("scan_exclude", [])
 if not isinstance(scan_exclude, list) or not all(isinstance(x, str) for x in scan_exclude):
     die('"scan_exclude" phải là danh sách mẫu glob')
@@ -351,6 +374,9 @@ for rel in files():
                 if NEUTRAL_URL.match(ln, mt.start()):
                     continue
                 h = mt.group(1).strip(".")
+                if re.match(r"(?i)(?:http|ws)://", mt.group(0)) and any(h.lower() == a or h.lower().endswith("." + a) for a in org_hosts):
+                    viol.append(f"{rel}:{n}: '{mt.group(0)}' không mã hoá tới máy chủ đơn vị - phải https/wss (ADR-0035 mục 2)")
+                    continue
                 if INTERP_RE.match(ln, mt.end()):
                     # https://sub.${DOMAIN}: phần trước nội suy chỉ là tiền tố, KHÔNG phải máy chủ (LES-20261204-2132-0ef3).
                     # Đạt khi có máy chủ đã khai bắt đầu bằng đúng tiền tố đó; còn lại báo - không nới cổng cho máy chủ động.

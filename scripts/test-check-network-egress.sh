@@ -271,8 +271,28 @@ d=$(oi oi-thieu-iss '{"adr":"docs/adr/0015-ubnd.md","egress":'"$EG"'}'); expect 
 d=$(oi oi-muc-dich "${OI/đăng nhập OIDC + việc được giao/ }"); expect 2 "org_identity: thiếu mục đích" "$d"
 d=$(oi oi-rong '{"adr":"docs/adr/0015-ubnd.md","issuer":"id.xanuicam.vn","egress":[]}'); expect 2 "org_identity: egress rỗng" "$d"
 d=$(oi oi-la "${OI/\{/\{\"domain\":\"x.vn\",}"); expect 2 "org_identity: trường lạ" "$d"
+d=$(oi oi-la2 "${OI/\"purpose\"/\"methods\":[\"GET\"],\"purpose\"}"); expect 2 "org_identity: trường lạ trong egress" "$d"
+d=$(oi oi-nul "${OI/0015-ubnd.md/0015\\u0000.md}"); expect 2 "org_identity: adr có ký tự NUL" "$d"
+d=$(oi oi-http); echo 'fetch("http://id.xanuicam.vn/t")' > "$d/src/b.ts"; expect 1 "org_identity: http:// tới máy chủ đơn vị" "$d"
+d=$(oi oi-ws); echo 'new WebSocket("ws://api.xanuicam.vn/t")' > "$d/src/b.ts"; expect 1 "org_identity: ws:// tới máy chủ đơn vị" "$d"
+d=$(oi oi-bro); sed -i 's/"allow_open_in_browser":\[\]/"allow_open_in_browser":["quantri.xanuicam.vn"]/' "$d/network-egress.json"; expect 0 "sản phẩm đã duyệt mở trang quản trị bằng trình duyệt" "$d"
+d=$(oi oi-bro-tran); sed -i 's/"allow_open_in_browser":\[\]/"allow_open_in_browser":["xanuicam.vn"]/' "$d/network-egress.json"; expect 2 "khai trần miền đơn vị ở allow_open_in_browser" "$d"
+d=$(mk dv-up); sed -i 's/"github.com"/"id.xanuicam.vn"/' "$d/network-egress.json"; expect 2 "sản phẩm khác khai miền đơn vị ở update_hosts" "$d"
+d=$(mk dv-bro); sed -i 's/"gia.tsumind.com"/"quantri.xanuicam.vn"/' "$d/network-egress.json"; expect 2 "sản phẩm khác khai miền đơn vị ở allow_open_in_browser" "$d"
+d=$(mk dv-trung); sed -i 's/"exceptions"/"neutral_hosts":["xanuicam.vn"],"exceptions"/' "$d/network-egress.json"; expect 2 "miền đơn vị ở neutral_hosts" "$d"
 d=$(oi oi-null null); expect 2 "org_identity: null" "$d"
 d=$(oi oi-sdk); printf 'dependencies:\n  firebase_core: ^3.0.0\n' > "$d/pubspec.yaml"; expect 1 "org_identity vẫn cấm SDK mạng bên thứ ba" "$d"
+
+STDG="$T/std"; mkdir -p "$STDG/scripts" "$STDG/docs/adr"; cp "$GATE" "$STDG/scripts/"; GATE_THAT="$GATE"; GATE="$STDG/scripts/check-network-egress.sh"
+DONG='| `x/gia` | `gia` | `donvi.vn` | nay | - |'
+OIG='{"adr":"docs/adr/0015-ubnd.md","issuer":"id.donvi.vn","egress":[{"hosts":["id.donvi.vn","id.xanuicam.vn"],"purpose":"x"}]}'
+OIG="${OIG/,\"id.xanuicam.vn\"/}"
+d=$(oi bg "$OIG" gia); echo 'const a = 1;' > "$d/src/a.rs"
+printf '## 4. Duyệt\n\n%s\n\n## 5. X\n' "$DONG" > "$STDG/docs/adr/0035-x.md"; expect 0 "bảng giả: dòng duyệt thật" "$d"
+printf '## 4. Duyệt\n\n```text\n%s\n```\n\n## 5. X\n' "$DONG" > "$STDG/docs/adr/0035-x.md"; expect 2 "dòng duyệt trong khối mã không tính" "$d"
+printf '## 4. Duyệt\n\n<!--\n%s\n-->\n\n## 5. X\n' "$DONG" > "$STDG/docs/adr/0035-x.md"; expect 2 "dòng duyệt trong chú thích không tính" "$d"
+printf '## 4. Giả\n\n%s\n\n## 4. Duyệt\n\n## 5. X\n' "$DONG" > "$STDG/docs/adr/0035-x.md"; expect 2 "hai mục 4 ⇒ từ chối" "$d"
+GATE="$GATE_THAT"
 
 echo "Kết quả: $PASS đạt, $FAILN hỏng"
 [[ $FAILN == 0 ]]

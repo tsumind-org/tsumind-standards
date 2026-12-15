@@ -55,6 +55,6 @@ ADR bộ quy ước chấp nhận + bảng repo có `tsutmylink`; cổng `check-
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**: chủ dự án xác nhận trực tiếp ở phiên điều phối 15/12/2026. ADR-0035 (bảng duyệt: `tsutmylink`, miền `xanuicam.vn`); cổng `check-network-egress.sh` nhận khối `org_identity` (17 ca test); ADR-0008 mục 2.6, `PRODUCT_POLICY.md` v7.3.0 trỏ ngoại lệ.
+- **Đã làm**: chủ dự án xác nhận trực tiếp ở phiên điều phối 15/12/2026. ADR-0035 (bảng duyệt: `tsutmylink`, miền `xanuicam.vn`); cổng `check-network-egress.sh` nhận khối `org_identity` (30 ca test); ADR-0008 mục 2.6, `PRODUCT_POLICY.md` v7.3.0 trỏ ngoại lệ.
 - **Ngày**: 15/12/2026 (bộ quy ước v13.96.0)
 - **Ghi chú cho phiên gửi**: khác đề xuất: (1) cổng đòi tên miền con CỤ THỂ, khai trần `xanuicam.vn` bị từ chối; (2) thêm `MUST`: can thiệp từ `quantri.`/`dieuhanh.` trên cùng dữ liệu, xoá mềm có kiểm toán, nhắc hạn hai lớp (trước 3 ngày, 1 ngày, đúng hạn, quá hạn mỗi ngày), khoá dữ liệu đơn vị khi hết hạn phiên; (3) pháp lý theo Luật 91/2025 + NĐ 356/2025 - ADR-0015 mục 2.6 đang dẫn NĐ 13/2023, cần sửa. ADR-0015 cần nhắc ADR-0035 để qua cổng; hai mã phiếu `XD-0060`, `HD-0001` ghi trong đó đã cũ (nay là XD-0068, HD-0216).

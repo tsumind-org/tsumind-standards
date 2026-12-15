@@ -15,7 +15,7 @@ MINOR (phiếu XD-0068 của tsutmylink, chủ dự án xác nhận 15/12/2026; 
 - **ADR-0035**: ngoại lệ "app công vụ dùng định danh đơn vị chủ quản" - TsuTmyLINK đăng nhập qua `id.xanuicam.vn` và đồng bộ việc giao với hệ
   thống UBND. Điều kiện `MUST`: OIDC + PKCE qua trình duyệt hệ thống, quyền do máy chủ đơn vị quyết, xoá mềm có kiểm toán, nhắc hạn hai lớp,
   can thiệp được từ trang quản trị/điều hành của đơn vị, không gửi dữ liệu tới TsuMIND. ADR-0008 mục 2.6 + `PRODUCT_POLICY.md` v7.3.0.
-- `check-network-egress.sh`: khối `org_identity` (sản phẩm + miền phải có trong bảng ADR-0035, chỉ nhận tên miền con cụ thể). Test 103 ca.
+- `check-network-egress.sh`: khối `org_identity` (sản phẩm + miền phải có trong bảng ADR-0035, chỉ nhận tên miền con cụ thể; miền đơn vị ở danh sách khác hoặc `http://` đều bị chặn). Test 116 ca.
 - `LANGUAGE_SELECTION.md` v4.6.0 mục 5.5 điểm 1a: rustls có cả `ring` lẫn `aws-lc-rs` ⇒ panic lúc chạy.
 - `PROJECT_STRUCTURE.md` v3.3.0 mục 2.2: ảnh bên thứ ba trong phiên đăng nhập, không nới CSP để chữa ảnh vỡ.
 

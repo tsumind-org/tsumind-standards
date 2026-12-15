@@ -136,7 +136,8 @@ Thư viện xác thực (vd. next-auth) MẶC ĐỊNH chép ảnh hồ sơ của
 thành ảnh vỡ; host có CSP lỏng thì hiện được, nhưng trình duyệt người dùng gọi thẳng bên thứ ba.
 
 - Phiên đăng nhập `MUST NOT` mang URL ảnh của nhà cung cấp danh tính (`picture`, `image`, `avatar_url`). Xoá ở callback `jwt` (mọi lượt, để
-  cookie đã phát tự sạch) VÀ ở callback `session`. Avatar dùng ảnh tự lưu trữ.
+  cookie đã phát được ghi lại sạch ở lượt đi qua route `/api/auth/*` hoặc middleware) VÀ ở callback `session` (chặn ngay cả khi cookie cũ chưa
+  ghi lại, vd. chỉ đọc phiên trong Server Component). Avatar dùng ảnh tự lưu trữ.
 - `MUST NOT` nới `img-src` của cổng xác thực/điều hành (thêm `https:` hay miền GitHub/Google) để chữa ảnh vỡ.
 - `MUST` có test: hàm bỏ ảnh; callback gọi hàm đó TRƯỚC nhánh `return` sớm của lần đăng nhập đầu; `img-src` của host chặt không chứa
   `https:` trần. Mẫu: repo tsumind `apps/frontend-main/lib/sessionAvatar.ts`, `test/sessionAvatar.test.ts`.
