@@ -44,7 +44,7 @@ jobs:
           v="${INPUT_VERSION:-${TAG#v}}"
           python3 -I .standards/scripts/nang-ban-ke.py --channel tu-dong --version "${v:-tu-release}" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Bù latest_pre - pre-release -beta.N mới nhất (HD-0212)
-        if: github.event_name != 'release' && inputs.version == ''
+        if: ${{ !cancelled() && github.event_name != 'release' && inputs.version == '' }}
         env:
           TSU_VERSIONS_TOKEN: ${{ secrets.TSU_VERSIONS_TOKEN }}
           GH_TOKEN: ${{ github.token }}

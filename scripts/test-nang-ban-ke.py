@@ -397,6 +397,8 @@ class T(unittest.TestCase):
         self.assertIsNone(nbk.latest_prerelease(CFG, http_fn=Gia({RELS: (200, [])})))
         with self.assertRaises(nbk.Loi):
             nbk.latest_prerelease(CFG, http_fn=Gia({RELS: (403, {"message": "rate limit"})}))
+        with self.assertRaisesRegex(nbk.Loi, "không phải danh sách"):
+            nbk.latest_prerelease(CFG, http_fn=Gia({RELS: (200, {"message": "x"})}))
 
     def _main(self, argv, g):
         goc, goc_pre = nbk.latest_release, nbk.latest_prerelease
@@ -429,7 +431,8 @@ class T(unittest.TestCase):
         rc, out = self._main(["--channel", "scoop", "--version", PRE_V], g)
         self.assertEqual((rc, g.calls), (1, []))
         # khuôn sai ⇒ lỗi; -rc.N ⇒ bỏ qua mã 0
-        for v, mong in (("26.12.1501-beta.0", 1), ("26.12.1501-beta.01", 1), ("26.12.1501-alpha.1", 1), ("26.12.1501-rc.1", 0)):
+        for v, mong in (("26.12.1501-beta.0", 0), ("26.12.1501-beta.01", 0), ("26.12.1501-beta.1000", 0), ("26.12.1501-alpha.1", 1),
+                        ("26.12.1501-rc.1", 0), ("26.12.1501-beta.1\n", 1)):
             g = Gia({})
             self.assertEqual(self._main(["--channel", "github", "--version", v], g)[0], mong, v)
             self.assertEqual(g.calls, [])
@@ -441,6 +444,33 @@ class T(unittest.TestCase):
         self.assertEqual(json.loads([c for c in g.calls if c[0] == "POST"][0][3]), {"latest_pre": PRE_V, "url": URL_PRE})
         # --pre với bản chính thức ⇒ lỗi
         self.assertEqual(self._main(["--channel", "github", "--version", "26.12.0101", "--pre"], Gia({}))[0], 1)
+        # tu-release --pre, đã có bản chính thức CŨ hơn beta ⇒ nâng latest_pre
+        rel_moi = (200, [{"tag_name": "v" + PRE_V, "draft": False, "prerelease": True}])
+        g = Gia({LATEST: (200, {"tag_name": "v26.12.0101"}), RELS: rel_moi, **ok})
+        rc, out = self._main(["--channel", "github", "--version", "tu-release", "--pre"], g)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(len([c for c in g.calls if c[0] == "POST"]), 1)
+        # tu-release --pre, beta còn sót có gốc <= bản chính thức ⇒ bỏ qua, không POST
+        g = Gia({LATEST: (200, {"tag_name": "v26.12.1701"}), RELS: rel_moi, **ok})
+        rc, out = self._main(["--channel", "github", "--version", "tu-release", "--pre"], g)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("không mới hơn bản chính thức", out)
+        self.assertFalse([c for c in g.calls if c[0] == "POST"])
+        # tu-release --pre, không có pre-release nào ⇒ bỏ qua mã 0
+        g = Gia({LATEST: (200, {"tag_name": "v26.12.0101"}), RELS: (200, []), **ok})
+        rc, out = self._main(["--channel", "github", "--version", "tu-release", "--pre"], g)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("bỏ qua", out)
+        self.assertFalse([c for c in g.calls if c[0] == "POST"])
+        # tu-dong + bản thử mà channels không có github ⇒ lỗi trước khi gọi
+        goc_cfg = nbk.load_config
+        nbk.load_config = lambda raw, env: {**goc_cfg(raw, env), "channels": ["scoop", "winget"]}
+        try:
+            g = Gia({})
+            self.assertEqual(self._main(["--channel", "tu-dong", "--version", PRE_V], g)[0], 1)
+            self.assertEqual(g.calls, [])
+        finally:
+            nbk.load_config = goc_cfg
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

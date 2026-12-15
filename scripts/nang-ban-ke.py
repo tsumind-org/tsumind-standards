@@ -47,7 +47,7 @@ ENDPOINT = "https://tsumind.com/api/versions/raise"
 MANIFEST_URL = "https://tsumind.com/.well-known/tsudev/versions.json"
 VERSION_RE = re.compile(r"[0-9]{2}\.(?:[1-9]|1[0-2])\.[0-3][0-9][0-9]{2}")  # luôn dùng fullmatch (`$` nhận cả "\n" cuối - LO-0030)
 PRE_RE = re.compile(VERSION_RE.pattern + r"-beta\.([1-9][0-9]{0,2})")  # bản thử máy chủ nhận (HD-0212), luôn fullmatch
-RC_RE = re.compile(VERSION_RE.pattern + r"-rc\.[0-9]+")
+RC_RE = re.compile(VERSION_RE.pattern + r"-(?:rc|beta)\.[0-9]+")  # khuôn VERSIONING.md cho phép; ngoài PRE_RE ⇒ máy chủ không nhận, bỏ qua
 PRE_CHANNEL = "github"
 RAISE_CHANNELS = ("github", "winget", "scoop")
 SCOOP_BUCKET = "tsumind-org/scoop-bucket"
@@ -516,15 +516,19 @@ def main(argv):
         tu_chon = version not in (None, "tu-release")  # số bản gõ tay: thiếu Release là lỗi, không phải "bỏ qua"
         chi_thu = "--pre" in argv
         if version == "tu-release":
-            version = None if chi_thu else latest_release(cfg, gh_token)
+            chinh_thuc = latest_release(cfg, gh_token)
+            version = None if chi_thu else chinh_thuc
             if version is None:
                 version = latest_prerelease(cfg, gh_token)
                 if version is None:
                     say("bỏ qua: repo chưa có Release chính thức hay pre-release -beta.N đã xuất bản, không có gì để nâng")
                     return 0
+                if chinh_thuc and cmp_version(version.split("-")[0], chinh_thuc) <= 0:
+                    say(f"bỏ qua: pre-release mới nhất v{version} không mới hơn bản chính thức v{chinh_thuc} - không nâng latest_pre")
+                    return 0
                 say(f"chọn pre-release mới nhất đã xuất bản: v{version} (nâng latest_pre)")
-        if isinstance(version, str) and RC_RE.fullmatch(version):
-            say(f"bỏ qua: {version} là bản -rc.N - máy chủ chỉ nhận latest_pre dạng -beta.N (HD-0212)")
+        if isinstance(version, str) and RC_RE.fullmatch(version) and not PRE_RE.fullmatch(version):
+            say(f"bỏ qua: {version} - máy chủ chỉ nhận latest_pre dạng -beta.N (N 1-999, không số 0 đầu), không có -rc.N (HD-0212)")
             return 0
         pre = bool(PRE_RE.fullmatch(version or ""))
         if not pre and not VERSION_RE.fullmatch(version or ""):
