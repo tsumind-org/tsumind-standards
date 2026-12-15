@@ -3,6 +3,8 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **15/12/2026 - `13.95.2`** (chủ dự án duyệt): mẫu "thư mục chỉ quản trị ghi" của tsufiles vào `INSTALL_LOCATIONS.md` v1.4.2 mục 1B điểm 5 (nâng quyền trước rồi chép, DACL một bước + OWNER RIGHTS, chủ Administrators, kiểm thư mục trống). KN-0061 + phiếu con ở 13 repo Windows (tsudisk, tsuswico ưu tiên cao cùng LO-0038/0039).
+
 > **15/12/2026 - `13.95.1`**: LO-0040 tsufiles đã sửa (PR tsufiles #324, chờ thử thật Windows); bài học `%ProgramData%\<Hãng>` không an toàn vì người dùng tạo trước được ⇒ `INSTALL_LOCATIONS.md` v1.4.1 (1A.5 bỏ ví dụ sai, 1B điểm 5).
 
 > **15/12/2026 - `13.95.0` đợt 3+4 + HD-0214**: XD-0066 + BS1 (runas theo yêu cầu, Tauri cài theo máy chặn TOCTOU, mục 1B), HD-0214 (tự mở lại app sau cập nhật, luật H hạn 01/02/2027), KN-0058/0059/0060 ĐÓNG. Phiếu đã phát: LO-0038 tsudisk, LO-0039 tsuswico, LO-0040 tsufiles (leo thang quyền runas - ưu tiên cao); HD-0214.<repo> ×8; KN-0059.<repo> ×3. Chờ: HD-0212 (tsumind, `latest_pre`). Ruleset tsucwico XONG 07:05 15/12 (chủ dự án chạy): `main` thêm 5 check bắt buộc (strict), `release-tags` 29532414 + `release-tags-admin-only` 29532424; `dat-versions-env.sh --kiem tsumind-org/tsucwico` ĐẠT.
