@@ -8,6 +8,19 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.97.0 - 15/12/2026
+
+MINOR (phiếu HD-0212 của tsumind - máy chủ hỗ trợ `latest_pre` trên production 15/12/2026).
+
+- `nang-ban-ke.py`: nâng `latest_pre` cho bản thử `YY.M.DDNN-beta.N` (N 1-999, không số 0 đầu) CHỈ kênh `github` (kênh khác bị từ chối trước
+  khi gọi máy chủ; `tu-dong` chỉ chạy github), chốt chặn Release đã xuất bản + `prerelease=true`, thân `{"latest_pre", "url"}` không kèm `latest`,
+  bỏ qua khi bản kê đã >= (so phần chính thức rồi `N`). `--version tu-release`: repo chỉ có pre-release ⇒ chọn pre-release `-beta.N` mới nhất
+  đã xuất bản; `--pre` ép chọn bản thử. `-rc.N` bỏ qua mã 0, khuôn beta sai là lỗi. `--kiem-sau` bản thử kiểm `latest_pre`; đọc được kênh chỉ
+  có `latest_pre`. Test 25 ca (http giả, chặn mạng thật).
+- Mẫu `templates/versions-raise/`: `nang-latest` chạy cả cho pre-release; `kenh-phat-hanh.yml` bỏ điều kiện bỏ qua pre-release, thêm bước bù
+  `latest_pre` theo lịch.
+- `APP_INTEGRITY.md` v2.13.0 mục 2.1.4 điểm 2: ghi hợp đồng máy chủ, bỏ "khi máy chủ hỗ trợ".
+
 ## 13.96.1 - 15/12/2026
 
 PATCH (phiếu LO-0041 của lotus-share - bảng `APP_INTEGRITY.md` 2.7.2 v2.12.0 viết sai dòng Android).
