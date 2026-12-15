@@ -8,6 +8,17 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.96.0 - 15/12/2026
+
+MINOR (phiếu XD-0068 của tsutmylink, chủ dự án xác nhận 15/12/2026; KN-0062 của lotus-share; HD-0215 của tsumind).
+
+- **ADR-0035**: ngoại lệ "app công vụ dùng định danh đơn vị chủ quản" - TsuTmyLINK đăng nhập qua `id.xanuicam.vn` và đồng bộ việc giao với hệ
+  thống UBND. Điều kiện `MUST`: OIDC + PKCE qua trình duyệt hệ thống, quyền do máy chủ đơn vị quyết, xoá mềm có kiểm toán, nhắc hạn hai lớp,
+  can thiệp được từ trang quản trị/điều hành của đơn vị, không gửi dữ liệu tới TsuMIND. ADR-0008 mục 2.6 + `PRODUCT_POLICY.md` v7.3.0.
+- `check-network-egress.sh`: khối `org_identity` (sản phẩm + miền phải có trong bảng ADR-0035, chỉ nhận tên miền con cụ thể). Test 103 ca.
+- `LANGUAGE_SELECTION.md` v4.6.0 mục 5.5 điểm 1a: rustls có cả `ring` lẫn `aws-lc-rs` ⇒ panic lúc chạy.
+- `PROJECT_STRUCTURE.md` v3.3.0 mục 2.2: ảnh bên thứ ba trong phiên đăng nhập, không nới CSP để chữa ảnh vỡ.
+
 ## 13.95.2 - 15/12/2026
 
 PATCH (chủ dự án duyệt bổ sung mẫu tsufiles LO-0040).

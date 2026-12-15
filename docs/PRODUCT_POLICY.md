@@ -1,7 +1,10 @@
-# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v7.2.0)
+# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v7.3.0)
 
 > Áp dụng cho MỌI phần mềm / tool / app / trò chơi / website sản phẩm của hệ sinh thái TsuMIND, ở mọi giai đoạn xây
 > dựng và phát triển. Quyết định của chủ dự án ngày **19/11/2026**. Tài liệu này nói **sản phẩm phải như thế nào**;
+> **v7.3.0** (15/12/2026, bộ quy ước v13.96.0, phiếu `XD-0068` từ tsutmylink, chủ dự án xác nhận): ngoại lệ đăng nhập duy nhất - app công vụ
+> dùng định danh đơn vị chủ quản (ADR-0035), hiện chỉ `tsutmylink`.
+>
 > **v7.2.0** (11/12/2026, bộ quy ước v13.85.0, phiếu `XD-0047` từ tsutmylink): mục 3.9 điểm 5 MỚI - ngoại lệ có điều kiện cho liên kết là
 > DỮ LIỆU của người dùng/đơn vị mà mở liên kết là chức năng chính của sản phẩm (danh bạ liên kết, dấu trang, trình đọc RSS): miễn danh sách
 > trắng tên miền + modal, giữ kiểm cú pháp, bắt buộc ADR; mẫu `UNG_HO_VA_MO_NGOAI_APP.md` mục 3.1.
@@ -334,7 +337,7 @@ sản phẩm `MUST` có từ phiên bản đầu, không để "làm sau":
   mã đọc dữ liệu không tin cậy, cảnh báo = lỗi, crypto-agility): [`LANGUAGE_SELECTION.md`](LANGUAGE_SELECTION.md) mục 5.2.
 - Dữ liệu nhạy cảm mã hoá khi lưu (Keystore/Keychain/DPAPI); đồng bộ chỉ trực tiếp giữa thiết bị (`LOCAL_SYNC.md`);
   chỉ TLS; ghim khoá ký cập nhật; chống can thiệp và bắt buộc cập nhật theo [`APP_INTEGRITY.md`](APP_INTEGRITY.md).
-- **Không tài khoản/đăng nhập trong sản phẩm** (ADR-0008); không mua bán, không kiểm quyền lợi (ADR-0030); lối ra ngoài app qua danh sách
+- **Không tài khoản/đăng nhập trong sản phẩm** (ADR-0008; ngoại lệ duy nhất: app công vụ có tên trong ADR-0035); không mua bán, không kiểm quyền lợi (ADR-0030); lối ra ngoài app qua danh sách
   trắng URL ghim trong mã (mục 3.9).
 - Chuỗi cung ứng: phụ thuộc ghim phiên bản + lockfile, Dependabot, cổng audit trong CI, gitleaks, CodeQL, SBOM,
   Sigstore, chứng thực nguồn gốc dựng.

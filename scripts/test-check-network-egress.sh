@@ -246,5 +246,33 @@ d=$(ev ev-cham-cuoi '[{"hosts":["api.resend.com."],"from":"server","purpose":"x"
 d=$(mk tld-cu); sed -i 's/"gia.tsumind.com"/"io"/' "$d/network-egress.json"; expect 2 "allow_open_in_browser cấm tên miền một nhãn" "$d"
 d=$(ev ev-sdk "$SE"); echo '{"dependencies":{"@sentry/nextjs":"8.0.0"}}' > "$d/package.json"; expect 1 "event-web vẫn cấm SDK telemetry" "$d"
 
+# "org_identity" - app công vụ dùng định danh đơn vị (ADR-0035, phiếu XD-0068)
+oi() { # oi <tên> [org_identity JSON] [product] [kind] [nội dung adr]
+  local d; d=$(mk "$1"); echo "${5:-Ngoại lệ theo ADR-0035 của bộ quy ước.}" > "$d/docs/adr/0015-ubnd.md"
+  printf '{"v":1,"product":"%s","kind":"%s","update_hosts":["tsumind.com"],"allow_open_in_browser":[],"org_identity":%s}\n' \
+    "${3:-tsutmylink}" "${4:-app}" "${2:-$OI}" > "$d/network-egress.json"
+  echo 'const u = "https://id.xanuicam.vn/api/oidc/token";' > "$d/src/a.rs"; echo "$d"
+}
+EG='[{"hosts":["id.xanuicam.vn","api.xanuicam.vn"],"purpose":"đăng nhập OIDC + việc được giao"}]'
+OI='{"adr":"docs/adr/0015-ubnd.md","issuer":"id.xanuicam.vn","egress":'"$EG"'}'
+d=$(oi oi-dat); expect 0 "org_identity: sản phẩm + miền con đã duyệt" "$d"
+echo 'fetch("https://quantri.xanuicam.vn/x")' > "$d/src/b.ts"; expect 1 "org_identity: miền con chưa khai vẫn trượt" "$d"
+d=$(oi oi-sp "$OI" gia); expect 2 "org_identity: sản phẩm chưa duyệt" "$d"
+d=$(oi oi-mien "${OI//xanuicam.vn/donvi-khac.vn}"); expect 2 "org_identity: miền chưa duyệt" "$d"
+d=$(oi oi-tran "${OI//api.xanuicam.vn/xanuicam.vn}"); expect 2 "org_identity: khai trần cả miền đơn vị" "$d"
+d=$(oi oi-giong "${OI//api.xanuicam.vn/api.gia-xanuicam.vn}"); expect 2 "org_identity: miền giống đuôi (gia-xanuicam.vn)" "$d"
+d=$(oi oi-hau-to "${OI//api.xanuicam.vn/api.xanuicam.vn.la.io}"); expect 2 "org_identity: miền đã duyệt nằm giữa tên khác" "$d"
+d=$(oi oi-lib "$OI" tsutmylink library); expect 2 "org_identity: kind library" "$d"
+d=$(oi oi-adr "$OI" tsutmylink app "Không nhắc ngoại lệ."); expect 2 "org_identity: adr không nhắc ADR-0035" "$d"
+d=$(oi oi-std "${OI//docs\/adr\/0015-ubnd.md/.standards/docs/adr/0035-x.md}"); mkdir -p "$d/.standards/docs/adr"; echo "ADR-0035" > "$d/.standards/docs/adr/0035-x.md"
+expect 2 "org_identity: adr trỏ bản sao .standards" "$d"
+d=$(oi oi-iss "${OI/\"issuer\":\"id.xanuicam.vn\"/\"issuer\":\"khac.xanuicam.vn\"}"); expect 2 "org_identity: issuer không có trong egress" "$d"
+d=$(oi oi-thieu-iss '{"adr":"docs/adr/0015-ubnd.md","egress":'"$EG"'}'); expect 2 "org_identity: thiếu issuer" "$d"
+d=$(oi oi-muc-dich "${OI/đăng nhập OIDC + việc được giao/ }"); expect 2 "org_identity: thiếu mục đích" "$d"
+d=$(oi oi-rong '{"adr":"docs/adr/0015-ubnd.md","issuer":"id.xanuicam.vn","egress":[]}'); expect 2 "org_identity: egress rỗng" "$d"
+d=$(oi oi-la "${OI/\{/\{\"domain\":\"x.vn\",}"); expect 2 "org_identity: trường lạ" "$d"
+d=$(oi oi-null null); expect 2 "org_identity: null" "$d"
+d=$(oi oi-sdk); printf 'dependencies:\n  firebase_core: ^3.0.0\n' > "$d/pubspec.yaml"; expect 1 "org_identity vẫn cấm SDK mạng bên thứ ba" "$d"
+
 echo "Kết quả: $PASS đạt, $FAILN hỏng"
 [[ $FAILN == 0 ]]

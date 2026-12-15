@@ -3,6 +3,8 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **15/12/2026 - `13.96.0`**: chủ dự án xác nhận ngoại lệ TsuTmyLINK ↔ UBND ⇒ ADR-0035 + cổng `org_identity` (XD-0068 ĐÓNG); KN-0062, HD-0215 ĐÓNG. XD-0067: Environment `versions` lotus-share đã tạo, tsumind đã cấp bí mật, `--kiem` ĐẠT. **Bước tiếp**: HD-0217 (chuẩn hoá mã gói `tsudev` → `tsumind`, CAO), XD-0069 (tên ứng dụng Access), HD-0212 (chờ tsumind lên production rồi thêm `--pre` vào `nang-ban-ke.py`).
+
 > **15/12/2026 - `13.95.2`** (chủ dự án duyệt): mẫu "thư mục chỉ quản trị ghi" của tsufiles vào `INSTALL_LOCATIONS.md` v1.4.2 mục 1B điểm 5 (nâng quyền trước rồi chép, DACL một bước + OWNER RIGHTS, chủ Administrators, kiểm thư mục trống). KN-0061 + phiếu con ở 13 repo Windows (tsudisk, tsuswico ưu tiên cao cùng LO-0038/0039).
 
 > **15/12/2026 - `13.95.1`**: LO-0040 tsufiles đã sửa (PR tsufiles #324, chờ thử thật Windows); bài học `%ProgramData%\<Hãng>` không an toàn vì người dùng tạo trước được ⇒ `INSTALL_LOCATIONS.md` v1.4.1 (1A.5 bỏ ví dụ sai, 1B điểm 5).
