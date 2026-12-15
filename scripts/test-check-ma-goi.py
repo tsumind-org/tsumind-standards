@@ -8,6 +8,7 @@ import os
 import subprocess
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 _p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check-ma-goi.py")
@@ -142,6 +143,66 @@ class T(unittest.TestCase):
         with repo({"README.md": "x\n"}) as d:
             r = subprocess.run(["python3", "-I", _p, "--root", d, "--han", "2027-02-01"], capture_output=True, text=True)
             self.assertEqual(r.returncode, 2)
+
+    def test_tep_dong_goi(self):
+        pk = ('{"name": "tsudev-x", "winget": "tsudev.X", "release": {"legacyTagPrefix": "tsudev-x", "tagRegex": "^tsudev-x-v", '
+              '"version": {"rule": "tag cũ tsudev-x-v1"}}, "linux": {"command": "tsudev-x", "formerNames": ["tsudev-x"]}}')
+        v, _ = vp({"packaging/package.json": pk})
+        self.assertEqual([x.split(": ")[0] for x in v],
+                         ["packaging/package.json:name", "packaging/package.json:winget", "packaging/package.json:linux.command"], v)
+        # package.json của npm (không ở packaging/) không phải tệp khai đóng gói
+        self.assertEqual(vp({"web/package.json": '{"name": "tsudev-web"}'})[0], [])
+        # JSON hỏng ⇒ vẫn bắt theo dòng
+        self.assertEqual(len(vp({"packaging/package.json": '{"name": "tsudev-x",\n'})[0]), 1)
+
+    def test_tauri(self):
+        t = '{"productName": "tsudev-x", "identifier": "com.tsudev.x", "plugins": {"updater": {"endpoints": ["https://tsumind.com/.well-known/tsudev/v.json"]}}}'
+        for rel in ("src-tauri/tauri.conf.json", "app/src-tauri/tauri.windows.conf.json"):
+            self.assertEqual(len(vp({rel: t})[0]), 2, rel)
+        # tên khoá trùng KHOA_CU chỉ được miễn ở package.json
+        self.assertEqual(len(vp({"src-tauri/tauri.conf.json": '{"note": "tsudev-x"}'})[0]), 1)
+
+    def test_mien_theo_chuoi(self):
+        bq = ".standards-ma-goi-bo-qua"
+        files = {"src-tauri/tauri.conf.json": '{"identifier": "com.tsudev.x", "publisher": "TsuDEV"}',
+                 bq: "src-tauri/tauri.conf.json :: com.tsudev.x  # đổi kèm bước chép dữ liệu\n"}
+        v, so = vp(files)
+        self.assertEqual((len(v), so), (1, 1), v)
+        self.assertIn("publisher", v[0])
+        # nhiều chuỗi tsudev trong một dòng: chỉ chuỗi khai được miễn
+        v, _ = vp({"bucket/a.json": '{"url": "https://tsudev.com/tsudev-a-v1.zip"}', bq: "bucket/a.json :: tsudev-a-v1  # thẻ cũ\n"})
+        self.assertEqual(len(v), 1, v)
+        for xau in ("a.json :: tsudev", "a.json :: ", "a.json :: com.khac", " :: tsudev-a", "* :: tsudev-a"):
+            self.assertEqual(len(vp({bq: f"{xau}  # lý do\n"})[0]), 1, xau)
+
+    def test_hang_goi(self):
+        bat = ("const WINGET_CWICO = 'tsudev.cwico'", "  winget: 'tsudev.cwico',", '  "wingetId": "tsudev.X",', "$AptPkg = 'tsudev-files'",
+               "const APT_FILES: string = `tsudev-files`", "linuxPkg: 'tsudev-files'")
+        for d in bat:
+            self.assertEqual(len(vp({"src/a.ts": d + "\n"})[0]), 1, d)
+        bo = ("repo: 'tsudev-cwico'", "pkg: 'tsudev-org/tsucwico'", "caption: 'tsudev-a'", "chapter = 'tsudev-a'", "CHAPTER = 'tsudev-a'",
+              "adapter: 'tsudev-a'", "id: 'tsudev.a'", "winget: 'tsumind.X'")
+        for d in bo:
+            self.assertEqual(vp({"src/a.ts": d + "\n"})[0], [], d)
+
+    def test_han_mien_tru(self):
+        bq = ".standards-ma-goi-bo-qua"
+
+        def tai(ngay):
+            return unittest.mock.patch.dict(os.environ, {"STANDARDS_TEST": "1", "STANDARDS_TODAY": ngay})
+        dong = {"a.ts": "winget: 'tsudev.X' // TMNC-EXCEPTION: kênh mới chưa có, hạn 31/01/2027\n"}
+        tep = {"bucket/a.json": '{"u": "tsudev.com"}', bq: "bucket/a.json  # chờ bản kế, hạn 31/01/2027\n"}
+        with tai("20270131"):
+            self.assertEqual(vp(dong)[0], [])
+            self.assertEqual(vp(tep), ([], 1))
+        with tai("20270201"):
+            self.assertEqual(len(vp(dong)[0]), 1)
+            v, so = vp(tep)
+            self.assertEqual((len(v), so), (2, 0), v)
+            self.assertTrue(any("quá hạn" in x for x in v), v)
+            # không ghi hạn ⇒ miễn không thời hạn; ngày đứng trước nhãn không phải hạn miễn trừ
+            self.assertEqual(vp({"a.ts": "winget: 'tsudev.X' // hạn 01/01/2020 TMNC-EXCEPTION: tên cũ vĩnh viễn\n"})[0], [])
+        self.assertEqual(len(vp({"a.ts": "winget: 'tsudev.X' // TMNC-EXCEPTION: x, hạn 31/02/2099\n"})[0]), 1)
 
     def test_khong_git(self):
         self.assertEqual(len(vp({"app-integrity.json": '{"winget": "tsudev.A"}'}, git=False)[0]), 1)

@@ -8,6 +8,17 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.98.1 - 15/12/2026
+
+PATCH (sửa cổng HD-0217): `check-ma-goi.py` của `v13.98.0` báo ĐẠT nhầm khi mã gói nằm ở tệp khai đóng gói.
+
+- `check-ma-goi.py` quét thêm `packaging/package.json` (theo khoá JSON, trừ khoá giữ tên cũ `formerNames`, `legacyTagPrefix`, `tagRegex` và khoá
+  lời ghi) và cấu hình Tauri `tauri*.conf.json`. Repo con có thể thấy thêm vi phạm: LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027 như cũ.
+- Miễn trừ hẹp hơn: `<glob> :: <chuỗi>  # <lý do>` trong `.standards-ma-goi-bo-qua` chỉ miễn đúng chuỗi đó. `test-check-ma-goi.py` 18 ca.
+- LO-0043 (website chính): miễn trừ ghi `hạn DD/MM/YYYY` (dòng `TMNC-EXCEPTION` hoặc tệp miễn trừ) hết hiệu lực sau ngày đó; bắt mã gói nằm riêng
+  trong hằng/trường (`WINGET_X = 'tsudev.X'`, `pkg: 'tsudev-x'`).
+- `PACKAGING.md` mục 3: ví dụ `package.json` đổi `tsudev-files` thành `tsumind-files`. `docs/PLAN.md` TM13: sửa dòng luyen-go-phim ghi nhầm, phiếu con.
+
 ## 13.98.0 - 15/12/2026
 
 MINOR (phiếu HD-0217 của tsumind - chủ dự án 15/12/2026: chuẩn hoá mọi mã gói/định danh `tsudev` thành `tsumind`, "càng sớm càng tốt").

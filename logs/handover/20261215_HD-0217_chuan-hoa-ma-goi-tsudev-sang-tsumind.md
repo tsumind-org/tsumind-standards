@@ -83,8 +83,8 @@ Rà 39 URL production + mã các trang cần đăng nhập: chữ `tsudev` ngư�
   khuôn `tsumind-<ten>`, mặc định CI kho gói, winget đổi ở bản kế; cổng mới `check-ma-goi.py` + 13 ca test (miễn trừ theo tệp `.standards-ma-goi-bo-qua` có lý do), mục 5m `check-standards.sh` (LƯU Ý
   tới hết 31/01/2027, TRƯỢT từ 01/02/2027 - cùng lộ trình luật F/G/H), chạy thử ~/projects 15/12 (bảng ở Phase TM13). Phase TM13 trong PLAN.
   Phiếu con `HD-0217.<repo>` ở 17 repo: tsucwico, tsuswico, tsutramon, lotus-share, tsucontact, tsufiles, sound-db, linux-packages,
-  scoop-bucket, homebrew-tap, app-la-ban, qulythuchi, tsudisk, tsuguard, tsuscan, tsumind (website chính), wedding-sumy. luyen-go-phim chưa có
-  bản sao trên máy - ghi việc chờ ở TM13.
+  scoop-bucket, homebrew-tap, app-la-ban, qulythuchi, tsudisk, tsuguard, tsuscan, tsumind (website chính), wedding-sumy. Bổ sung `v13.98.1`:
+  luyen-go-phim (bản sao ở `tsugamelabs/tsudev-luyen-go-phim`), cổng quét thêm tệp khai đóng gói.
 - **Mục 3 điểm "đường `tsumind` song song"**: KHÔNG áp. Giữ quyết định XD-0062 (`APP_INTEGRITY.md` 2.1, `NAMING_CONVENTION.md` 21.2):
   `/.well-known/tsudev/` là hợp đồng vĩnh viễn; người dùng không thấy đường này; phục vụ hai đường là hai nơi CI phải ghi và có thể lệch chữ
   ký. Chỉ đảo khi chủ dự án yêu cầu rõ.
