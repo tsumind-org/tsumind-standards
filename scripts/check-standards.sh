@@ -833,11 +833,11 @@ if [[ -d logs/handover || -d docs/adr ]]; then
   fi
 fi
 
-# 5l. Mã gói/định danh cài đặt `tsudev` → `tsumind` (NAMING_CONVENTION.md mục 21.4, HD-0217, chủ dự án 15/12/2026): manifest
+# 5m. Mã gói/định danh cài đặt `tsudev` → `tsumind` (NAMING_CONVENTION.md mục 21.4, HD-0217, chủ dự án 15/12/2026): manifest
 #     winget/Scoop, gói APT/RPM, app-integrity.json, network-egress.json, lệnh cài ở README/website. LƯU Ý tới hết 31/01/2027, TRƯỢT từ
 #     01/02/2027. Logic + test: scripts/check-ma-goi.py, test-check-ma-goi.py. Bộ quy ước cũ chưa có cổng ⇒ LƯU Ý.
 echo
-echo "5l. Mã gói tsudev → tsumind (NAMING_CONVENTION.md mục 21.4)"
+echo "5m. Mã gói tsudev → tsumind (NAMING_CONVENTION.md mục 21.4)"
 MG_GATE="$STD_DIR/scripts/check-ma-goi.py"
 [[ $IS_CENTRAL == 1 ]] && MG_GATE="scripts/check-ma-goi.py"
 if [[ ! -f "$MG_GATE" ]]; then

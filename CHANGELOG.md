@@ -16,7 +16,7 @@ MINOR (phiếu HD-0217 của tsumind - chủ dự án 15/12/2026: chuẩn hoá m
   đích theo kênh (winget `tsumind.<SanPham>`, Scoop/APT/RPM `tsumind-<ten>` hoặc thương hiệu, lệnh cài `tsumind.com`, tên miền
   `<x>.tsumind.com`, repo dưới `tsudev-tsudev` chuyển vào `tsumind-org`) + cách đổi an toàn; rào giữ (khoá ký, tên cũ, `/.well-known/tsudev/`
   theo XD-0062, định danh mật mã có dữ liệu, migration).
-- Cổng mới `check-ma-goi.py` (+ `test-check-ma-goi.py` 13 ca, mục 5l `check-standards.sh`, đồng bộ xuống repo con): `tsudev` trong manifest
+- Cổng mới `check-ma-goi.py` (+ `test-check-ma-goi.py` 13 ca, mục 5m `check-standards.sh`, đồng bộ xuống repo con): `tsudev` trong manifest
   winget/Scoop, gói APT/RPM (trừ dòng chuyển tiếp), `app-integrity.json`, `network-egress.json`, lệnh cài ở README/website ⇒ LƯU Ý tới hết
   31/01/2027, TRƯỢT từ 01/02/2027 (`--han`, có ca kiểm thử ngày). Miễn trừ: `TMNC-EXCEPTION` theo dòng, hoặc tệp `.standards-ma-goi-bo-qua`
   ở gốc repo con (`<glob>  # <lý do>`, thiếu lý do = vi phạm) cho JSON/`control`. Lệnh cài bắt cả `iwr`/`Invoke-WebRequest ... | iex`.

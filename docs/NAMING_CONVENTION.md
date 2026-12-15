@@ -735,7 +735,7 @@ về sau gãy thật. Quyết định này THAY lý do "giữ tên cũ vì đã 
    XD-0062 - HD-0217 đề xuất đường `tsumind` song song nhưng quyết định XD-0062 giữ nguyên: người dùng không thấy đường này, hai đường là hai nơi CI
    phải ghi và có thể lệch chữ ký); định danh mật mã đang có dữ liệu (muối HKDF/scrypt `tsudev-*`, `typ` chữ ký, scope OIDC đã cấp - chỉ đổi kèm
    phương án đọc cả cũ lẫn mới + ADR); migration đã áp dụng.
-4. **Cổng**: `check-standards.sh` mục 5l chạy `.standards/scripts/check-ma-goi.py` - `tsudev` trong manifest winget/Scoop, gói APT/RPM (trừ
+4. **Cổng**: `check-standards.sh` mục 5m chạy `.standards/scripts/check-ma-goi.py` - `tsudev` trong manifest winget/Scoop, gói APT/RPM (trừ
    dòng `Provides`/`Replaces`/`Conflicts`/`Breaks`/`Obsoletes`), `app-integrity.json`, `network-egress.json`, lệnh cài ở README/tài liệu/website
    ⇒ LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027. Ngoại lệ có lý do, hẹp nhất có thể:
    - theo dòng: `TMNC-EXCEPTION: <lý do>` trên cùng dòng (README, mã, YAML);
