@@ -8,6 +8,15 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.96.1 - 15/12/2026
+
+PATCH (phiếu LO-0041 của lotus-share - bảng `APP_INTEGRITY.md` 2.7.2 v2.12.0 viết sai dòng Android).
+
+- `APP_INTEGRITY.md` v2.12.1 mục 2.7.2: `PendingIntent.getActivity` nhận kết quả `PackageInstaller` `MUST` truyền
+  `setPendingIntentCreatorBackgroundActivityStartMode(MODE_BACKGROUND_ACTIVITY_START_ALLOWED)` trên API 34+ (thiếu thì targetSdk >= 35 không hiện màn
+  xác nhận cài). Android 15+ đã đo không tự mở lại được sau cài đè (`BAL_BLOCK`) ⇒ dự phòng `MUST` receiver `MY_PACKAGE_REPLACED` hiện thông báo
+  "Đã cập nhật - chạm để mở lại". `device_check` của Android ghi phiên bản Android + kết quả. Mẫu: lotus-share PR #182. Cổng không đổi.
+
 ## 13.96.0 - 15/12/2026
 
 MINOR (phiếu XD-0068 của tsutmylink, chủ dự án xác nhận 15/12/2026; KN-0062 của lotus-share; HD-0215 của tsumind).

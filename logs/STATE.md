@@ -3,6 +3,8 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **15/12/2026 - `13.96.1` LO-0041** (lotus-share): bảng `APP_INTEGRITY.md` 2.7.2 dòng Android sửa theo đo thật (BAL phía bên tạo API 34+, Android 15+ thông báo chạm để mở). Phiếu con tsutmylink, sound-db; tsuscan có bản sao. **Bước tiếp**: HD-0212 (`--pre`), HD-0217, XD-0069 (BG-0009).
+
 > **15/12/2026 - BÀN GIAO** (chủ dự án yêu cầu, ngữ cảnh dài): phiên sau đọc `logs/handover/20261215_BG-0009_tiep-hd0217-xd0069.md` - làm **LO-0041** (bảng 2.7.2 dòng Android sai trên Android 15+, CAO), **HD-0212** (`--pre`, máy chủ đã lên production), **HD-0217** (chuẩn hoá mã gói `tsudev` → `tsumind`, CAO; giữ quyết định XD-0062 về `/.well-known/tsudev/`) rồi **XD-0069** (đổi tên ứng dụng Access). 👤 [OWNER] XD-0069 cần token Cloudflare **Access: Apps and Policies Edit** (kho chỉ có bó chỉ đọc), hoặc chủ dự án tự đổi tay ở Zero Trust → Access → Applications.
 
 > **15/12/2026 - `13.96.0`**: chủ dự án xác nhận ngoại lệ TsuTmyLINK ↔ UBND ⇒ ADR-0035 + cổng `org_identity` (XD-0068 ĐÓNG); KN-0062, HD-0215 ĐÓNG. XD-0067: Environment `versions` lotus-share đã tạo, tsumind đã cấp bí mật, `--kiem` ĐẠT. **Bước tiếp**: HD-0217 (chuẩn hoá mã gói `tsudev` → `tsumind`, CAO), XD-0069 (tên ứng dụng Access), HD-0212 (chờ tsumind lên production rồi thêm `--pre` vào `nang-ban-ke.py`).
