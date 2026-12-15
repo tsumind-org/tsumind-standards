@@ -515,6 +515,25 @@ Phiếu NB1 mục 3.3. Đo 02/12: 116 tệp / 804 dòng, ~245 dòng sót thật.
 
 Nghiệm thu: số dòng sót = 0 theo script; CI xanh.
 
+## Phase TM13 - Chuẩn hoá mã gói và định danh cài đặt `tsudev` → `tsumind` (HD-0217, `v13.98.0`)
+
+Chủ dự án 15/12/2026 ("càng sớm càng tốt"): bản cài từ tên `tsudev` chưa có người dùng thật ⇒ đổi ngay ở bản phát hành kế của từng repo.
+Chuẩn: `NAMING_CONVENTION.md` mục 21.4; cổng `check-ma-goi.py` (5l) LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027.
+
+- [x] Bộ quy ước: mục 21.4 (bảng theo kênh + cách đổi an toàn + rào giữ), `TSUMIND_MIGRATION.md` 0.5, `PACKAGING.md` khuôn `tsumind-<ten>`
+- [x] Cổng `check-ma-goi.py` + 8 ca test + mục 5l `check-standards.sh`; chạy thử 15/12 trên ~/projects: lotus-share 3, scoop-bucket 6,
+      sound-db 1, tsucontact 36, tsucwico 40, tsumind (website) 9 (5 trong test - cổng bỏ test), tsuswico 12, wedding-sumy 2
+- [x] Phiếu con `HD-0217.<repo>`: tsucwico, tsuswico, tsutramon, lotus-share, tsucontact, tsufiles, sound-db, linux-packages, scoop-bucket,
+      homebrew-tap, app-la-ban, qulythuchi, tsudisk, tsuguard, tsuscan, tsumind (website chính), wedding-sumy
+- [ ] Theo dõi phiếu con tới khi `check-ma-goi.py` đạt ở mọi repo (trước 01/02/2027); `tsumind.com/apps` không còn mã gói `tsudev`
+- [ ] luyen-go-phim (`tsudev-luyen-go-phim`): chưa có bản sao trên máy - phát phiếu khi repo có phiên làm việc
+
+Không thuộc Phase này (giữ, `NAMING_CONVENTION.md` 21.2/21.4 điểm 3): `/.well-known/tsudev/` (XD-0062), khoá ký/updater, định danh mật mã
+có dữ liệu, khoá localStorage `tsudev-theme`/`tsudev.pagesize.*` (hợp đồng `ECOSYSTEM_IDENTITY.md`/`DATA_TABLE.md` - đổi bằng phiếu riêng
+kèm đọc khoá cũ, `TSUMIND_MIGRATION.md` 0.5 dòng Web).
+
+Nghiệm thu: mọi repo trong danh sách `check-ma-goi.py` ĐẠT; phiếu HD-0217 mục 6 đạt.
+
 ## Phase CT1 - Chuẩn bố cục `~/projects/<org>/<kind>-<slug>` + tầng điều hướng agent (ADR-0010, `v12.2.0`) - Opus
 
 Chủ dự án yêu cầu 03/12/2026 (hai bản nháp `TSUMIND-PROJECTS-RESTRUCTURE-SPEC.md`, `TSU-STD-001_*` ở thư mục vỏ); chọn phương án "Lai"

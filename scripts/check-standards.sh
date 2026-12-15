@@ -833,6 +833,34 @@ if [[ -d logs/handover || -d docs/adr ]]; then
   fi
 fi
 
+# 5l. Mã gói/định danh cài đặt `tsudev` → `tsumind` (NAMING_CONVENTION.md mục 21.4, HD-0217, chủ dự án 15/12/2026): manifest
+#     winget/Scoop, gói APT/RPM, app-integrity.json, network-egress.json, lệnh cài ở README/website. LƯU Ý tới hết 31/01/2027, TRƯỢT từ
+#     01/02/2027. Logic + test: scripts/check-ma-goi.py, test-check-ma-goi.py. Bộ quy ước cũ chưa có cổng ⇒ LƯU Ý.
+echo
+echo "5l. Mã gói tsudev → tsumind (NAMING_CONVENTION.md mục 21.4)"
+MG_GATE="$STD_DIR/scripts/check-ma-goi.py"
+[[ $IS_CENTRAL == 1 ]] && MG_GATE="scripts/check-ma-goi.py"
+mg_today="$(date +%Y%m%d)"
+# STANDARDS_TODAY chỉ nhận khi chạy kiểm thử (STANDARDS_TEST=1) - không dùng để né hạn trong workflow.
+if [[ "${STANDARDS_TEST:-}" == 1 && "${STANDARDS_TODAY:-}" =~ ^[0-9]{8}$ ]]; then mg_today="$STANDARDS_TODAY"; fi
+if [[ ! -f "$MG_GATE" ]]; then
+  warn "thiếu $MG_GATE - nâng bộ quy ước lên >= 13.98.0 (./scripts/sync-standards.sh)"
+else
+  mg_out="$(python3 -I "$MG_GATE" --root "$ROOT" 2>&1)"; mg_rc=$?
+  if [[ $mg_rc == 0 ]]; then
+    pass "không còn mã gói tsudev ở manifest, tệp khai, lệnh cài (check-ma-goi.py)"
+  else
+    mg_n="$(printf '%s\n' "$mg_out" | grep -c '^VI PHẠM' || true)"
+    mg_tom="$(printf '%s\n' "$mg_out" | sed -n 's/^VI PHẠM //p' | head -3 | cut -c1-140 | paste -sd ';' -)"
+    [[ -n "$mg_tom" ]] || mg_tom="cổng lỗi: $(printf '%s\n' "$mg_out" | tail -2 | paste -sd ' ' -)"
+    if [[ "$mg_today" -ge 20270201 ]]; then
+      fail "$mg_n dòng còn mã gói tsudev (đổi ở bản phát hành kế, mục 21.4): $mg_tom"
+    else
+      warn "$mg_n dòng còn mã gói tsudev (hạn 01/02/2027, sau đó chặn merge; chạy python3 -I $MG_GATE --root . xem đủ): $mg_tom"
+    fi
+  fi
+fi
+
 # 5c. CODEOWNERS chỉ team org, không tên người (GIT_WORKFLOW.md mục 7, D-19). Mức LƯU Ý.
 #     Kiểm tĩnh luôn chạy; kiểm GitHub (`codeowners/errors`) chạy khi có `gh` + token (CI: GH_TOKEN=github.token),
 #     không có mạng/token thì bỏ qua - không đổi kết quả cổng.
