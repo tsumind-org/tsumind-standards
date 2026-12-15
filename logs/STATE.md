@@ -5,7 +5,7 @@
 
 > **15/12/2026 - `13.97.0` HD-0212 ĐÃ PHÁT HÀNH** (#433, rà opus ĐẠT 2 vòng): `nang-ban-ke.py` nâng `latest_pre` cho bản thử `-beta.N`; phiếu con HD-0212.tsuscan chạy lượt `--pre` đầu tiên, website chính đóng HD-0212 khi tsuscan báo.
 
-> **15/12/2026 - `13.98.0` HD-0217** (PR #434, rà opus độc lập): `NAMING_CONVENTION.md` 21.4 + cổng `check-ma-goi.py` (5m, TRƯỢT từ 01/02/2027) + Phase TM13 + phiếu con 17 repo (trỏ v13.98.0); giữ XD-0062 (`/.well-known/tsudev/`).
+> **15/12/2026 - `13.98.0` HD-0217 ĐÃ PHÁT HÀNH** (#434, rà opus độc lập 4 vòng ĐẠT; BG-0009 ĐÓNG): `NAMING_CONVENTION.md` 21.4 + cổng `check-ma-goi.py` (5m, TRƯỢT từ 01/02/2027) + Phase TM13 + phiếu con 17 repo (trỏ v13.98.0); giữ XD-0062 (`/.well-known/tsudev/`). **Bước tiếp**: theo dõi phiếu con HD-0217 (PLAN TM13) tới khi `check-ma-goi.py` đạt ở mọi repo trước 01/02/2027.
 
 > **15/12/2026 - XD-0069 ĐÓNG**: ứng dụng Access đổi tên "TsuMIND console" qua API (chỉ `name`; AUD/destinations/policy giữ nguyên, hai tên miền vẫn 302 về Access). Token tạm "Access: Apps and Policies Edit" chủ dự án ĐÃ THU HỒI 15/12/2026. LO-0042 ở tsumind sửa `cloudflare-access-console.sh`.
 
