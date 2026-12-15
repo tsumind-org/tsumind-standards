@@ -102,6 +102,21 @@ class T(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout)
             self.assertIn("LƯU Ý 1 tệp được miễn", r.stdout)
 
+    def test_glob_qua_rong(self):
+        bq = ".standards-ma-goi-bo-qua"
+        for g in ("*", "**/*", "*/*", "./**"):
+            v, so = vp({"README.md": "winget install tsudev.cwico\n", bq: f"{g}  # lười\n"})
+            self.assertEqual(so, 0, g)
+            self.assertTrue(any("glob quá rộng" in x for x in v), (g, v))
+            self.assertTrue(any(x.startswith("README.md:1:") for x in v), (g, v))
+
+    def test_khong_canh_bao_bien_dich(self):
+        # cảnh báo = lỗi: docstring/regex không được sinh SyntaxWarning (vd. "\`" không phải chuỗi thoát hợp lệ)
+        r = subprocess.run(["python3", "-I", "-W", "error", "-c",
+                            "import sys; compile(open(sys.argv[1], encoding='utf-8').read(), sys.argv[1], 'exec')", _p],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
     def test_iwr_iex(self):
         v, _ = vp({"README.md": "iwr https://tsudev.com/i.ps1 -useb | iex\nInvoke-WebRequest https://tsudev.com/i.ps1 | iex\n"
                                 "Invoke-RestMethod https://tsumind.com/i.ps1 | iex\n"})

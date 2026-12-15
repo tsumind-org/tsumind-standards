@@ -740,7 +740,7 @@ về sau gãy thật. Quyết định này THAY lý do "giữ tên cũ vì đã 
    ⇒ LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027. Ngoại lệ có lý do, hẹp nhất có thể:
    - theo dòng: `TMNC-EXCEPTION: <lý do>` trên cùng dòng (README, mã, YAML);
    - theo tệp, cho nơi không đặt được chú thích cùng dòng (JSON Scoop/`app-integrity.json`, tệp `control`): tệp `.standards-ma-goi-bo-qua` ở
-     gốc repo con, mỗi dòng `<glob>  # <lý do>` - thiếu lý do là VI PHẠM; cổng in LƯU Ý số tệp được miễn. Ca hợp lệ: URL tới thẻ phát hành cũ
+     gốc repo con, mỗi dòng `<glob>  # <lý do>` - thiếu lý do hoặc glob chỉ gồm ký tự đại diện (`*`, `**/*`) là VI PHẠM; cổng in LƯU Ý số tệp được miễn. Ca hợp lệ: URL tới thẻ phát hành cũ
      `tsudev-<x>-v*` (thẻ không đổi), gói chuyển tiếp `Package: tsudev-<x>`, applicationId Android `com.tsudev.*` đã phát hành
      (`PACKAGING.md`), liên kết tới tài khoản giữ tên.
 

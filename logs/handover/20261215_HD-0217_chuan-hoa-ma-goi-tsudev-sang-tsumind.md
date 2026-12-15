@@ -80,7 +80,7 @@ Rà 39 URL production + mã các trang cần đăng nhập: chữ `tsudev` ngư�
 
 - **Đã làm** (bộ quy ước v13.98.0): `NAMING_CONVENTION.md` v1.10.0 mục 21.4 (`MUST` mã gói/định danh mới dùng `tsumind`, `tsudev` hiện có đổi
   ở bản phát hành kế; bảng đích + cách đổi an toàn theo kênh; rào giữ); `TSUMIND_MIGRATION.md` 1.6 mục 0.5 (thời điểm đổi); `PACKAGING.md`
-  khuôn `tsumind-<ten>`, mặc định CI kho gói, winget đổi ở bản kế; cổng mới `check-ma-goi.py` + 11 ca test (miễn trừ theo tệp `.standards-ma-goi-bo-qua` có lý do), mục 5l `check-standards.sh` (LƯU Ý
+  khuôn `tsumind-<ten>`, mặc định CI kho gói, winget đổi ở bản kế; cổng mới `check-ma-goi.py` + 13 ca test (miễn trừ theo tệp `.standards-ma-goi-bo-qua` có lý do), mục 5l `check-standards.sh` (LƯU Ý
   tới hết 31/01/2027, TRƯỢT từ 01/02/2027 - cùng lộ trình luật F/G/H), chạy thử ~/projects 15/12 (bảng ở Phase TM13). Phase TM13 trong PLAN.
   Phiếu con `HD-0217.<repo>` ở 17 repo: tsucwico, tsuswico, tsutramon, lotus-share, tsucontact, tsufiles, sound-db, linux-packages,
   scoop-bucket, homebrew-tap, app-la-ban, qulythuchi, tsudisk, tsuguard, tsuscan, tsumind (website chính), wedding-sumy. luyen-go-phim chưa có

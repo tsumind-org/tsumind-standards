@@ -521,7 +521,7 @@ Chủ dự án 15/12/2026 ("càng sớm càng tốt"): bản cài từ tên `tsu
 Chuẩn: `NAMING_CONVENTION.md` mục 21.4; cổng `check-ma-goi.py` (5l) LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027.
 
 - [x] Bộ quy ước: mục 21.4 (bảng theo kênh + cách đổi an toàn + rào giữ), `TSUMIND_MIGRATION.md` 0.5, `PACKAGING.md` khuôn `tsumind-<ten>`
-- [x] Cổng `check-ma-goi.py` + 11 ca test (miễn trừ theo tệp `.standards-ma-goi-bo-qua` có lý do, `--han`) + mục 5l `check-standards.sh`; chạy thử 15/12 trên ~/projects: lotus-share 3, scoop-bucket 6,
+- [x] Cổng `check-ma-goi.py` + 13 ca test (miễn trừ theo tệp `.standards-ma-goi-bo-qua` có lý do, `--han`) + mục 5l `check-standards.sh`; chạy thử 15/12 trên ~/projects: lotus-share 3, scoop-bucket 6,
       sound-db 1, tsucontact 36, tsucwico 40, tsumind (website) 6-9 tuỳ bản checkout (phần trong test cổng bỏ), tsuswico 12, wedding-sumy 2
 - [x] Phiếu con `HD-0217.<repo>`: tsucwico, tsuswico, tsutramon, lotus-share, tsucontact, tsufiles, sound-db, linux-packages, scoop-bucket,
       homebrew-tap, app-la-ban, qulythuchi, tsudisk, tsuguard, tsuscan, tsumind (website chính), wedding-sumy

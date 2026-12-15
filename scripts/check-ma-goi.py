@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""check-ma-goi.py - dò mã gói/định danh `tsudev` ở nơi người dùng thấy khi cài (NAMING_CONVENTION.md mục 21.4, phiếu HD-0217 -
+r"""check-ma-goi.py - dò mã gói/định danh `tsudev` ở nơi người dùng thấy khi cài (NAMING_CONVENTION.md mục 21.4, phiếu HD-0217 -
 chủ dự án 15/12/2026: mọi mã gói `tsudev` đổi thành `tsumind`, định danh hiện có đổi ở bản phát hành kế của repo).
 
 Cách dùng:
@@ -21,7 +21,7 @@ Không tính: đường `/.well-known/tsudev/` (hợp đồng vĩnh viễn, APP_
 CHANGELOG*, thư mục logs/, docs/adr/, .standards/, migrations/, node_modules/, .git/ (lịch sử giữ nguyên văn); luật E bỏ tệp test
 (thư mục test/, tests/, __tests__/, tệp *.test.*, *.spec.<đuôi mã> - dữ liệu thử, không phải lệnh người dùng thấy).
 Miễn trừ theo tệp (cho JSON, `control`, nơi không đặt được chú thích cùng dòng): tệp `.standards-ma-goi-bo-qua` ở gốc repo, mỗi dòng
-`<glob>  # <lý do>` (BẮT BUỘC có lý do; thiếu lý do = VI PHẠM), dòng trống/chỉ chú thích bỏ qua. `--bo-qua GLOB` cộng thêm (dùng tay).
+`<glob>  # <lý do>` (BẮT BUỘC có lý do; thiếu lý do hoặc glob chỉ gồm ký tự đại diện như `*`, `**/*` = VI PHẠM), dòng trống/chỉ chú thích bỏ qua. `--bo-qua GLOB` cộng thêm (dùng tay).
 Glob so với đường dẫn tương đối (vd. `bucket/tsucwico.json`); cổng in LƯU Ý số tệp được miễn và từng glob.
 
 --han YYYYMMDD: trước ngày này có vi phạm ⇒ mã 3 (LƯU Ý); từ ngày này ⇒ mã 1 (TRƯỢT). Ngày hôm nay chỉ ghi đè được bằng
@@ -119,7 +119,11 @@ def doc_bo_qua(root: Path) -> tuple[list[str], list[str]]:
     if not f.is_file() or f.is_symlink():
         return [], []
     globs, loi = [], []
-    for i, dong in enumerate(f.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+    try:
+        noi_dung = f.read_text(encoding="utf-8", errors="replace")
+    except OSError as e:
+        return [], [f"{TEP_BO_QUA}: không đọc được ({e.strerror})"]
+    for i, dong in enumerate(noi_dung.splitlines(), 1):
         g, _, ly_do = dong.partition("#")
         g = g.strip()
         if not g:
@@ -127,12 +131,16 @@ def doc_bo_qua(root: Path) -> tuple[list[str], list[str]]:
         if not ly_do.strip():
             loi.append(f"{TEP_BO_QUA}:{i}: miễn trừ thiếu lý do (viết `<glob>  # <lý do>`): {dong.strip()[:160]}")
             continue
+        if not g.strip("*?/.[]"):
+            loi.append(f"{TEP_BO_QUA}:{i}: glob quá rộng (tắt cả cổng) - ghi thư mục/tệp cụ thể: {g[:80]}")
+            continue
         globs.append(g)
     return globs, loi
 
 
-def quet(root: Path, bo_qua: list[str]) -> tuple[list[str], int]:
-    tep_globs, vi_pham = doc_bo_qua(root)
+def quet(root: Path, bo_qua: list[str], tep: tuple[list[str], list[str]] | None = None) -> tuple[list[str], int]:
+    tep_globs, vi_pham = tep if tep is not None else doc_bo_qua(root)
+    vi_pham = list(vi_pham)
     bo_qua = list(bo_qua) + tep_globs
     so_bo = 0
     for rel in sorted(ds_tep(root)):
@@ -187,9 +195,10 @@ def main(argv: list[str]) -> int:
     st = os.environ.get("STANDARDS_TODAY", "")
     if os.environ.get("STANDARDS_TEST") == "1" and re.fullmatch(r"[0-9]{8}", st):
         hom_nay = st
-    vp, so_bo = quet(root, a.bo_qua)
+    tep = doc_bo_qua(root)
+    vp, so_bo = quet(root, a.bo_qua, tep)
     if so_bo:
-        globs = doc_bo_qua(root)[0] + a.bo_qua
+        globs = tep[0] + a.bo_qua
         print(f"LƯU Ý {so_bo} tệp được miễn ({TEP_BO_QUA}/--bo-qua): {', '.join(globs)[:300]}")
     for v in vp:
         print(f"VI PHẠM {v}")
