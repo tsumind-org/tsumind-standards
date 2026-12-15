@@ -89,6 +89,8 @@ def bang_duyet(so, nhan):
     sec = re.findall(r"^## 4\..*?(?=^## )", txt, re.S | re.M)
     if len(sec) != 1:
         die(f"ADR-{so} của bộ quy ước phải có đúng một mục 4 - không xác nhận được {nhan}")
+    if re.search(r"```|~~~|<!--|<pre|^(?: {4}|\t)\s*\|", sec[0], re.M | re.I):  # khối không đóng/lồng: không phân biệt được ví dụ với dòng duyệt
+        die(f"mục 4 ADR-{so} của bộ quy ước còn khối mã/chú thích chưa đóng hoặc bảng thụt lề - không xác nhận được {nhan}")
     return sec[0]
 
 def kiem_adr_rieng(adr, so, nhan):
@@ -194,15 +196,17 @@ for i, e in enumerate(exceptions):
     exc_hosts += hs
 # Miền đơn vị (mọi dòng bảng ADR-0035) CHỈ đi qua org_identity: khai ở danh sách khác là lách điều kiện của ngoại lệ. Riêng mở trình
 # duyệt: sản phẩm được duyệt khai tên miền con cụ thể. Bộ quy ước cũ chưa có ADR-0035 ⇒ chưa có miền nào để kiểm.
+mien_dv = set()
 if glob.glob(os.path.join(std_dir, "docs", "adr", "0035-*.md")):
     for sp, d in HANG_0035.findall(bang_duyet("0035", "miền đơn vị")):
         d = d.lower()
+        mien_dv.add(d)
         for ten, ds in (("update_hosts", update_hosts), ("exceptions", exc_hosts), ("server_egress", srv_hosts),
                         ("neutral_hosts", host_list("neutral_hosts")), ("allow_open_in_browser", browser_hosts)):
             for h in ds:
-                if h != d and not h.endswith("." + d):
+                if h != d and not h.endswith("." + d) and not d.endswith("." + h):  # cả miền cha: host_ok so theo hậu tố
                     continue
-                if ten == "allow_open_in_browser" and h != d and org_hosts and sp == m["product"]:
+                if ten == "allow_open_in_browser" and h.endswith("." + d) and org_hosts and sp == m["product"]:
                     continue
                 die(f'"{ten}" có {h!r}: miền đơn vị {d} chỉ được khai trong "org_identity" của sản phẩm đã duyệt (ADR-0035 mục 3)')
 scan_exclude = m.get("scan_exclude", [])
@@ -269,6 +273,13 @@ TEST_NAME = re.compile(r"(_test\.|\.test\.|\.spec\.|_spec\.|Tests?\.cs$|Test\.kt
 RUST_TEST_ATTR = re.compile(r"^\s*#\[cfg\(test\)\]\s*$")
 RUST_TEST_MOD = re.compile(r"^\s*(pub(\([\w:]+\))?\s+)?mod\s+\w+\s*\{")
 
+KHONG_MA_HOA = re.compile(r"(?i)(?:http|ws)://")
+
+def la_don_vi(h):
+    """Máy chủ thuộc miền đơn vị nào đó trong bảng ADR-0035."""
+    h = h.lower().strip(".")
+    return any(h == d or h.endswith("." + d) for d in mien_dv)
+
 def excluded(rel):
     return any(fnmatch.fnmatch(rel, g) for g in scan_exclude)
 
@@ -288,7 +299,7 @@ def files():
         yield rel
 
 # phần userinfo@ (https://user:tok@host, https://x:${TOKEN}@host) bỏ qua trước khi tách host - RFC 3986 3.2.1
-URL_RE = re.compile(r"\b(?:https?|wss?)://(?:[\w.~%!$&()*+,;=:{}-]*@)?(\[[0-9a-fA-F:]+\]|[A-Za-z0-9._-]+)")
+URL_RE = re.compile(r"(?i)\b(?:https?|wss?)://(?:[\w.~%!$&()*+,;=:{}-]*@)?(\[[0-9a-fA-F:]+\]|[A-Za-z0-9._-]+)")
 INTERP_RE = re.compile(r"\$\{|\{\{?|\$\(|#\{|\$[A-Za-z_]|%[sd]|\{[A-Za-z_]")  # nội suy chuỗi ngay sau phần máy chủ
 SDK_RE = {
     "package.json": re.compile(r'"(firebase|@firebase/[^"]+|@sentry/[^"]+|@amplitude/[^"]+|amplitude-js|mixpanel[^"]*|@supabase/[^"]+|'
@@ -323,7 +334,7 @@ WV2_DEP = {
     ".csproj": re.compile(r'Include="Microsoft\.Web\.WebView2"'),
 }
 CSP_BARE = {"*", "https:", "http:", "wss:", "ws:"}
-CSP_SRC = re.compile(r"^(?:(?:https?|wss?)://)?(\*\.)?[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+(:\d+|:\*)?(/\S*)?$")
+CSP_SRC = re.compile(r"(?i)^(?:(?:https?|wss?)://)?(\*\.)?[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+(:\d+|:\*)?(/\S*)?$")
 
 for rel in files():
     path = os.path.join(root, rel)
@@ -374,7 +385,10 @@ for rel in files():
                 if NEUTRAL_URL.match(ln, mt.start()):
                     continue
                 h = mt.group(1).strip(".")
-                if re.match(r"(?i)(?:http|ws)://", mt.group(0)) and any(h.lower() == a or h.lower().endswith("." + a) for a in org_hosts):
+                # Nội suy ngay sau phần máy chủ: so tiền tố với mọi máy chủ đơn vị đã khai (http://id.${D}).
+                dong_dv = INTERP_RE.match(ln, mt.end()) and mt.group(1).endswith(".") and any(
+                    a.startswith(mt.group(1).lower()) and la_don_vi(a) for a in allowed)
+                if KHONG_MA_HOA.match(mt.group(0)) and (la_don_vi(h) or dong_dv):
                     viol.append(f"{rel}:{n}: '{mt.group(0)}' không mã hoá tới máy chủ đơn vị - phải https/wss (ADR-0035 mục 2)")
                     continue
                 if INTERP_RE.match(ln, mt.end()):
@@ -401,7 +415,10 @@ for rel in files():
                 if t in CSP_BARE:
                     viol.append(f"{rel}:{line}: CSP connect-src có nguồn trần '{t}'")
                     continue
-                h = re.sub(r"^(?:https?|wss?)://", "", t).split("/")[0].split(":")[0].lstrip("*.")
+                h = re.sub(r"(?i)^(?:https?|wss?)://", "", t).split("/")[0].split(":")[0].lstrip("*.")
+                if KHONG_MA_HOA.match(t) and la_don_vi(h):
+                    viol.append(f"{rel}:{line}: CSP connect-src '{t}' không mã hoá tới máy chủ đơn vị - phải https/wss (ADR-0035 mục 2)")
+                    continue
                 if h and not host_ok(h):
                     viol.append(f"{rel}:{line}: CSP connect-src '{t}' ngoài network-egress.json")
 
