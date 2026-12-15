@@ -84,6 +84,50 @@ class T(unittest.TestCase):
         # RPM .spec KHÔNG bị nhầm với tệp test *.spec.ts
         self.assertEqual(len(vp({"a.spec": "Name: tsudev-a\n"})[0]), 1)
 
+    def test_tep_bo_qua(self):
+        bq = ".standards-ma-goi-bo-qua"
+        files = {"bucket/tsucwico.json": '{\n "version": "1",\n "url": "https://github.com/x/releases/download/tsudev-cwico-v1/a.zip"\n}\n',
+                 "debian/control": "Package: tsudev-files\nDepends: tsumind-files\n",
+                 bq: "# thẻ phát hành cũ không đổi được\nbucket/tsucwico.json  # thẻ tsudev-cwico-v* bất biến\n"
+                     "debian/control   # gói chuyển tiếp tsudev-files trỏ sang tsumind-files\n"}
+        self.assertEqual(vp(files), ([], 2))
+        # thiếu lý do ⇒ vi phạm, và glob đó KHÔNG được áp
+        files[bq] = "bucket/tsucwico.json\ndebian/control  # gói chuyển tiếp\n"
+        v, so = vp(files)
+        self.assertEqual(so, 1)
+        self.assertTrue(any(bq + ":1: miễn trừ thiếu lý do" in x for x in v), v)
+        self.assertTrue(any(x.startswith("bucket/tsucwico.json:3:") for x in v), v)
+        with repo({"bucket/a.json": '{"version":"1","url":"https://tsudev.com/a"}', bq: "bucket/*  # URL cũ\n"}) as d:
+            r = subprocess.run(["python3", "-I", _p, "--root", d], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertIn("LƯU Ý 1 tệp được miễn", r.stdout)
+
+    def test_iwr_iex(self):
+        v, _ = vp({"README.md": "iwr https://tsudev.com/i.ps1 -useb | iex\nInvoke-WebRequest https://tsudev.com/i.ps1 | iex\n"
+                                "Invoke-RestMethod https://tsumind.com/i.ps1 | iex\n"})
+        self.assertEqual(len(v), 2, v)
+
+    def test_han(self):
+        """--han: trước hạn ⇒ 3 (LƯU Ý), từ hạn ⇒ 1 (TRƯỢT); STANDARDS_TODAY chỉ nhận khi STANDARDS_TEST=1."""
+        from datetime import date
+
+        def chay(d, env):
+            e = {k: v for k, v in os.environ.items() if not k.startswith("STANDARDS_")}
+            e.update(env)
+            return subprocess.run(["python3", "-I", _p, "--root", d, "--han", "20270201"], capture_output=True, text=True,
+                                  env=e).returncode
+        with repo({"README.md": "winget install tsudev.cwico\n"}) as d:
+            self.assertEqual(chay(d, {"STANDARDS_TEST": "1", "STANDARDS_TODAY": "20270131"}), 3)
+            self.assertEqual(chay(d, {"STANDARDS_TEST": "1", "STANDARDS_TODAY": "20270201"}), 1)
+            # thiếu STANDARDS_TEST=1 ⇒ bỏ ngày giả, dùng ngày thật
+            that = 3 if date.today().strftime("%Y%m%d") < "20270201" else 1
+            self.assertEqual(chay(d, {"STANDARDS_TODAY": "20260101"}), that)
+        with repo({"README.md": "winget install tsumind.TsuCwico\n"}) as d:
+            self.assertEqual(chay(d, {"STANDARDS_TEST": "1", "STANDARDS_TODAY": "20270201"}), 0)
+        with repo({"README.md": "x\n"}) as d:
+            r = subprocess.run(["python3", "-I", _p, "--root", d, "--han", "2027-02-01"], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 2)
+
     def test_khong_git(self):
         self.assertEqual(len(vp({"app-integrity.json": '{"winget": "tsudev.A"}'}, git=False)[0]), 1)
 

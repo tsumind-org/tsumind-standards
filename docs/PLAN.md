@@ -521,12 +521,12 @@ Chủ dự án 15/12/2026 ("càng sớm càng tốt"): bản cài từ tên `tsu
 Chuẩn: `NAMING_CONVENTION.md` mục 21.4; cổng `check-ma-goi.py` (5l) LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027.
 
 - [x] Bộ quy ước: mục 21.4 (bảng theo kênh + cách đổi an toàn + rào giữ), `TSUMIND_MIGRATION.md` 0.5, `PACKAGING.md` khuôn `tsumind-<ten>`
-- [x] Cổng `check-ma-goi.py` + 8 ca test + mục 5l `check-standards.sh`; chạy thử 15/12 trên ~/projects: lotus-share 3, scoop-bucket 6,
-      sound-db 1, tsucontact 36, tsucwico 40, tsumind (website) 9 (5 trong test - cổng bỏ test), tsuswico 12, wedding-sumy 2
+- [x] Cổng `check-ma-goi.py` + 11 ca test (miễn trừ theo tệp `.standards-ma-goi-bo-qua` có lý do, `--han`) + mục 5l `check-standards.sh`; chạy thử 15/12 trên ~/projects: lotus-share 3, scoop-bucket 6,
+      sound-db 1, tsucontact 36, tsucwico 40, tsumind (website) 6-9 tuỳ bản checkout (phần trong test cổng bỏ), tsuswico 12, wedding-sumy 2
 - [x] Phiếu con `HD-0217.<repo>`: tsucwico, tsuswico, tsutramon, lotus-share, tsucontact, tsufiles, sound-db, linux-packages, scoop-bucket,
       homebrew-tap, app-la-ban, qulythuchi, tsudisk, tsuguard, tsuscan, tsumind (website chính), wedding-sumy
 - [ ] Theo dõi phiếu con tới khi `check-ma-goi.py` đạt ở mọi repo (trước 01/02/2027); `tsumind.com/apps` không còn mã gói `tsudev`
-- [ ] luyen-go-phim (`tsudev-luyen-go-phim`): chưa có bản sao trên máy - phát phiếu khi repo có phiên làm việc
+- [x] luyen-go-phim (`tsugamelabs/tsudev-luyen-go-phim`): chạy cổng 15/12/2026 ĐẠT (rc 0) - không cần phiếu con
 
 Không thuộc Phase này (giữ, `NAMING_CONVENTION.md` 21.2/21.4 điểm 3): `/.well-known/tsudev/` (XD-0062), khoá ký/updater, định danh mật mã
 có dữ liệu, khoá localStorage `tsudev-theme`/`tsudev.pagesize.*` (hợp đồng `ECOSYSTEM_IDENTITY.md`/`DATA_TABLE.md` - đổi bằng phiếu riêng
