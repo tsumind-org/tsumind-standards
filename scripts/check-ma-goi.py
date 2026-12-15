@@ -15,24 +15,28 @@ Quét tệp git theo dõi (không có git ⇒ duyệt thư mục). Mỗi dòng k
      dòng có lệnh cài (`winget install|upgrade`, `scoop install|bucket add`, `apt(-get) install`, `dnf|yum|zypper install`,
      `brew install|tap`, `choco install`, `irm|iwr|Invoke-RestMethod|Invoke-WebRequest ... | iex`, `curl|wget ... | sh|bash`) mà chứa
      `tsudev`; hoặc mã gói nằm riêng trong hằng/trường (LO-0043): tên có từ winget/scoop/apt/rpm/dnf/brew/choco/pkg, giá trị là chuỗi
-     `tsudev.<Ten>`/`tsudev-<ten>` (vd. `WINGET_ID = 'tsudev.X'`, `pkg: "tsudev-x"`; có `/` là tên repo, không tính). Xét từng dòng: lệnh nối dòng (`\`, backtick PowerShell) có mã gói ở dòng sau thì không bắt (chấp nhận bỏ sót).
+     `tsudev.<Ten>`/`tsudev-<ten>` (vd. `WINGET_ID = 'tsudev.X'`, `pkg: "tsudev-x"`; có `/` là tên repo, không tính). Xét từng dòng và từng hằng đơn:
+     mảng, biểu thức (`x ? 'tsudev.X' : null`, `winget={'tsudev.X'}`) và lệnh nối dòng (`\`, backtick PowerShell) có mã gói ở dòng sau thì không bắt (chấp nhận bỏ sót).
   F. Tệp khai đóng gói (v13.98.1): `packaging/package.json` và cấu hình Tauri (`tauri.conf.json`, `tauri.<nền tảng>.conf.json`): mọi giá
      trị chuỗi chứa `tsudev`, báo theo đường khoá (vd. `linux.command`). `package.json` TRỪ khoá giữ tên cũ hợp lệ hoặc chỉ là lời ghi:
      `formerNames`, `legacyTagPrefix`, `tagRegex`, `rule`, `note`, `plannedNote`, `licenseNote`. JSON hỏng ⇒ xét từng dòng, không bỏ qua.
-Không quét định danh nội bộ (Cargo.toml, Gradle, pubspec): việc đổi theo TSUMIND_MIGRATION.md mục 0.5, rà bằng `git grep -i tsudev`.
+     Khoá giữ tên cũ chỉ được bỏ khi giá trị là chuỗi/danh sách chuỗi; đối tượng lồng bên trong vẫn xét.
+  G. Tệp đóng gói theo dòng (v13.98.1): Homebrew `Casks/*.rb`, `Formula/*.rb`; MSIX `AppxManifest.xml`, `*.appxmanifest`; `*.desktop`;
+     `packaging/deb|rpm/make_config.yaml`: mọi dòng chứa `tsudev`, trừ dòng chuyển tiếp như luật C.
+Không quét `.iss`/`.nsh` (chủ yếu là mã gỡ bản cũ, buộc giữ tên cũ) và định danh nội bộ (Cargo.toml, Gradle, pubspec): việc đổi theo TSUMIND_MIGRATION.md mục 0.5, rà bằng `git grep -i tsudev`.
 Nhận dạng Scoop rộng có chủ ý: mọi *.json dưới thư mục tên `bucket/` hoặc `scoop/` ở bất kỳ cấp nào. Thư mục bỏ qua (logs/...) cũng
 khớp ở mọi cấp (vd. `src/logs/`).
 Không tính: đường `/.well-known/tsudev/` (hợp đồng vĩnh viễn, APP_INTEGRITY.md 2.1, XD-0062); dòng có `TMNC-EXCEPTION` (kèm lý do);
 CHANGELOG*, thư mục logs/, docs/adr/, .standards/, migrations/, node_modules/, .git/ (lịch sử giữ nguyên văn); luật E bỏ tệp test
 (thư mục test/, tests/, __tests__/, tệp *.test.*, *.spec.<đuôi mã> - dữ liệu thử, không phải lệnh người dùng thấy).
 Miễn trừ theo tệp (cho JSON, `control`, nơi không đặt được chú thích cùng dòng): tệp `.standards-ma-goi-bo-qua` ở gốc repo, mỗi dòng
-`<glob>  # <lý do>` (BẮT BUỘC có lý do; thiếu lý do hoặc glob chỉ gồm ký tự đại diện như `*`, `**/*` = VI PHẠM), dòng trống/chỉ chú thích bỏ qua. `--bo-qua GLOB` cộng thêm (dùng tay).
+`<glob>  # <lý do>` (BẮT BUỘC có lý do; dấu `#` phải có khoảng trắng hai bên; thiếu lý do hoặc glob chỉ gồm ký tự đại diện như `*`, `**/*` = VI PHẠM), dòng trống/chỉ chú thích bỏ qua. `--bo-qua GLOB` cộng thêm (dùng tay).
 Hẹp hơn, NÊN dùng trước: `<glob> :: <chuỗi>  # <lý do>` chỉ miễn đúng chuỗi đó (phân biệt hoa thường, phải chứa `tsudev` và dài hơn chính nó);
 chỗ khác trong tệp vẫn bị bắt.
 Glob so với đường dẫn tương đối (vd. `bucket/tsucwico.json`); cổng in LƯU Ý số tệp được miễn và từng glob.
 
-Hạn miễn trừ (LO-0043): lý do có `hạn DD/MM/YYYY` (sau `TMNC-EXCEPTION` hoặc trong tệp miễn trừ) thì chỉ có hiệu lực tới hết ngày đó; quá hạn
-hoặc ngày sai ⇒ hết miễn. Không ghi hạn ⇒ không thời hạn (chỉ cho định danh vĩnh viễn).
+Hạn miễn trừ (LO-0043): lý do có `hạn DD/MM/YYYY` (sau `TMNC-EXCEPTION` hoặc trong tệp miễn trừ) thì chỉ có hiệu lực tới hết ngày đó; quá hạn,
+ngày sai hoặc hạn viết khác mẫu (`hạn 31-01-2027`, `hạn tới 31/01/2027`) ⇒ hết miễn, không im lặng thành vĩnh viễn. Không ghi hạn ⇒ không thời hạn (chỉ cho định danh vĩnh viễn).
 
 --han YYYYMMDD: trước ngày này có vi phạm ⇒ mã 3 (LƯU Ý); từ ngày này ⇒ mã 1 (TRƯỢT). Ngày hôm nay chỉ ghi đè được bằng
 STANDARDS_TODAY khi STANDARDS_TEST=1 (kiểm thử), không dùng để né hạn.
@@ -60,16 +64,23 @@ LENH_CAI = re.compile(
     r"|\bbrew\s+(install|tap)\b|\bchoco\s+install\b|\b(irm|iwr|Invoke-RestMethod|Invoke-WebRequest)\b.*\|\s*iex\b|\b(curl|wget)\b.*\|\s*(sudo\s+)?(ba)?sh\b",
     re.I,
 )
-TAURI = re.compile(r"^tauri(\.[a-z0-9]+)?\.conf\.json$")
+TAURI = re.compile(r"^tauri(\.[A-Za-z0-9_-]+)?\.conf\.json5?$")
+DONG_GOI = re.compile(
+    r"(^|/)(Casks|Formula)/(.+/)?[^/]+\.rb$|(^|/)AppxManifest\.xml$|\.appxmanifest$|\.desktop$|(^|/)packaging/(deb|rpm)/make_config\.ya?ml$",
+    re.I,
+)
+TACH_LY_DO = re.compile(r"\s+#\s+")
 KHOA_CU = {"formerNames", "legacyTagPrefix", "tagRegex", "rule", "note", "plannedNote", "licenseNote"}
 # Mã gói nằm riêng trong hằng/trường: tên kênh là một từ trọn trong wingetId, WINGET_X, aptPkg (không khớp caption, chapter).
 _KENH = ("winget", "scoop", "apt", "rpm", "dnf", "brew", "choco", "pkg")
 HANG_GOI = re.compile(
-    r"(?:(?<![A-Za-z])(?:%s)(?![a-z])|(?:%s)(?![a-z])|(?<![A-Z])(?:%s)(?![A-Za-z]))[\w$]*[\"']?\s*(?::\s*\w+\s*)?[:=]\s*"
-    r"([\"'`])(?i:tsudev)[.\-][\w.\-]+\1"
+    r"(?:(?<![A-Za-z])(?:%s)(?![a-z])|(?:%s)(?![a-z])|(?<![A-Z])(?:%s)(?![A-Za-z]))[\w$]{0,40}[\"']?\s{0,20}(?::\s{0,20}\w{1,40}\s{0,20})?[:=]\s{0,20}"
+    r"([\"'`])(?i:tsudev)[.\-][\w.\-]{1,100}\1"
     % ("|".join(_KENH), "|".join(k.capitalize() for k in _KENH), "|".join(k.upper() for k in _KENH))
 )
-HAN_MIEN = re.compile(r"\bhạn\s*:?\s*(\d{1,2})/(\d{1,2})/(\d{4})", re.I)
+HAN_MIEN = re.compile(r"\bhạn\s{0,20}:?\s{0,20}(\d{1,2})/(\d{1,2})/(\d{4})(?!\d)", re.I)
+# Có từ hạn đi với thứ giống ngày nhưng không đúng mẫu HAN_MIEN (giới hạn 10/20 không phải hạn ngày).
+HAN_SAI = re.compile(r"(?<!giới )(?<!gioi )\bh[ạa]n\b\D{0,20}(?:\d{1,4}[./\-]\d{1,2}|20\d\d)", re.I)
 DUOI_E = {".md", ".mdx", ".html", ".htm", ".astro", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".vue", ".svelte", ".ps1", ".sh"}
 BO_THU_MUC = ("logs/", "docs/adr/", ".standards/", "migrations/", "node_modules/", ".git/")
 TOI_DA = 2_000_000
@@ -116,6 +127,8 @@ def loai(rel: str, text: str) -> str | None:
         return "D"
     if PurePosixPath(rel).parts[-2:] == ("packaging", "package.json") or TAURI.match(ten):
         return "F"
+    if DONG_GOI.search(rel):
+        return "G"
     if duoi in (".yaml", ".yml") and re.search(r"^\s*PackageIdentifier\s*:", text, re.M):
         return "A"
     if duoi == ".json" and la_scoop(rel, text):
@@ -132,6 +145,7 @@ MO_TA = {
     "B": "manifest Scoop có `tsudev` - đổi tên/URL sang tsumind",
     "C": "gói APT/RPM có `tsudev` - gói mới `tsumind-<ten>` (Provides/Replaces/Conflicts/Obsoletes gói cũ được phép)",
     "D": "tệp khai có `tsudev`",
+    "G": "tệp đóng gói có `tsudev` - đổi theo bảng mục 21.4",
     "F": "tệp khai đóng gói có `tsudev` - đổi theo bảng mục 21.4",
     "E": "lệnh cài/mã gói có `tsudev` - đổi sang mã gói/tên miền tsumind",
 }
@@ -146,8 +160,11 @@ def hom_nay() -> str:
 
 
 def qua_han(ly_do: str) -> bool:
-    """Lý do miễn trừ có `hạn DD/MM/YYYY` đã qua (hoặc ngày không tồn tại) ⇒ True; nhiều hạn ⇒ lấy hạn sớm nhất."""
-    for d, m, y in HAN_MIEN.findall(unicodedata.normalize("NFC", ly_do)):
+    """Lý do miễn trừ có `hạn DD/MM/YYYY` đã qua, ngày không tồn tại hoặc hạn viết sai mẫu ⇒ True; nhiều hạn ⇒ lấy hạn sớm nhất."""
+    ly_do = unicodedata.normalize("NFC", ly_do)
+    if HAN_SAI.search(HAN_MIEN.sub(" ", ly_do)):
+        return True
+    for d, m, y in HAN_MIEN.findall(ly_do):
         try:
             if date(int(y), int(m), int(d)).strftime("%Y%m%d") < hom_nay():
                 return True
@@ -160,7 +177,7 @@ def gia_tri_json(o, duong: str, bo_khoa: set[str]):
     """Sinh (đường khoá, chuỗi) cho mọi khoá và giá trị chuỗi, bỏ nhánh có khoá trong bo_khoa."""
     if isinstance(o, dict):
         for k, v in o.items():
-            if k in bo_khoa:
+            if k in bo_khoa and (isinstance(v, str) or (isinstance(v, list) and all(isinstance(x, str) for x in v))):
                 continue
             con = f"{duong}.{k}" if duong else k
             if TSUDEV.search(k):
@@ -195,15 +212,17 @@ def doc_bo_qua(root: Path) -> tuple[list[str], list[str]]:
     except OSError as e:
         return [], [f"{TEP_BO_QUA}: không đọc được ({e.strerror})"]
     for i, dong in enumerate(noi_dung.splitlines(), 1):
-        g, _, ly_do = dong.partition("#")
-        g = g.strip()
-        if not g:
+        dong = dong.strip()
+        if not dong or dong.startswith("#"):
             continue
+        # tách ở ` # ` đầu tiên: `#` dính chữ là một phần của chuỗi (URL Scoop dạng ...exe#/ten.exe)
+        phan = TACH_LY_DO.split(dong, maxsplit=1)
+        g, ly_do = phan[0], phan[1] if len(phan) > 1 else ""
         if not ly_do.strip():
             loi.append(f"{TEP_BO_QUA}:{i}: miễn trừ thiếu lý do (viết `<glob>  # <lý do>`): {dong.strip()[:160]}")
             continue
         if qua_han(ly_do):
-            loi.append(f"{TEP_BO_QUA}:{i}: miễn trừ đã quá hạn (hoặc ngày sai): {dong.strip()[:160]}")
+            loi.append(f"{TEP_BO_QUA}:{i}: miễn trừ đã quá hạn hoặc hạn sai mẫu (viết `hạn DD/MM/YYYY`): {dong.strip()[:160]}")
             continue
         mau, co_chuoi, chuoi = (x.strip() for x in g.partition("::"))
         if co_chuoi and (not mau or not TSUDEV.search(chuoi) or len(chuoi) <= len("tsudev")):
@@ -256,7 +275,7 @@ def quet(root: Path, bo_qua: list[str], tep: tuple[list[str], list[str]] | None 
                 con = con.replace(c, "")
             if not TSUDEV.search(con):
                 continue
-            if k == "C" and CHUYEN_TIEP.match(dong):
+            if k in ("C", "G") and CHUYEN_TIEP.match(dong):
                 continue
             vi_pham.append(f"{rel}:{i}: {MO_TA[k]}: {dong.strip()[:160]}")
         so_bo += co_mien

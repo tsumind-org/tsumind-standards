@@ -7,6 +7,7 @@ import importlib.util
 import os
 import subprocess
 import tempfile
+import time
 import unittest
 import unittest.mock
 from pathlib import Path
@@ -203,6 +204,37 @@ class T(unittest.TestCase):
             # không ghi hạn ⇒ miễn không thời hạn; ngày đứng trước nhãn không phải hạn miễn trừ
             self.assertEqual(vp({"a.ts": "winget: 'tsudev.X' // hạn 01/01/2020 TMNC-EXCEPTION: tên cũ vĩnh viễn\n"})[0], [])
         self.assertEqual(len(vp({"a.ts": "winget: 'tsudev.X' // TMNC-EXCEPTION: x, hạn 31/02/2099\n"})[0]), 1)
+
+    def test_han_sai_mau(self):
+        for h in ("hạn chót 31/01/2099", "hạn tới 31/01/2099", "hạn 31-01-2099", "hạn 2099-01-31", "hạn 31.01.2099", "hạn 31/01/99",
+                  "hạn **31/01/2099**", "han 31/01/2099", "hạn 2099", "hạn 31/01/20991"):
+            self.assertEqual(len(vp({"a.ts": f"winget: 'tsudev.X' // TMNC-EXCEPTION: x, {h}\n"})[0]), 1, h)
+        for h in ("giới hạn 10/20 ký tự", "vô thời hạn", "định danh vĩnh viễn", "hạn 31/01/2099", "Hạn: 31/01/2099, xem ADR-0031"):
+            self.assertEqual(vp({"a.ts": f"winget: 'tsudev.X' // TMNC-EXCEPTION: {h}\n"})[0], [], h)
+
+    def test_dau_thang_trong_chuoi(self):
+        bq = ".standards-ma-goi-bo-qua"
+        tep = {"bucket/a.json": '{"url": "https://x/tsudev-a.exe#/tsudev-b.exe"}'}
+        v, so = vp({**tep, bq: "bucket/a.json :: tsudev-a.exe#/tsudev-b.exe\n"})
+        self.assertEqual((len(v), so), (2, 0), v)
+        self.assertTrue(any("thiếu lý do" in x for x in v), v)
+        self.assertEqual(vp({**tep, bq: "bucket/a.json :: tsudev-a.exe#/tsudev-b.exe  # thẻ cũ\n"}), ([], 1))
+        # chuỗi không bị cắt ở '#': miễn phần đầu không che phần sau
+        self.assertEqual(len(vp({**tep, bq: "bucket/a.json :: tsudev-a.exe  # thẻ cũ\n"})[0]), 1)
+
+    def test_tep_dong_goi_theo_dong(self):
+        for rel in ("Casks/a.rb", "Formula/b/a.rb", "packaging/msix/AppxManifest.xml", "x/Package.appxmanifest", "linux/a.desktop",
+                    "app/linux/packaging/deb/make_config.yaml"):
+            self.assertEqual(len(vp({rel: "Name: com.tsudev.a\n"})[0]), 1, rel)
+        self.assertEqual(vp({"packaging/rpm/make_config.yaml": "obsoletes: tsudev-a\n", "lib/a.rb": "x = 'tsudev'\n"})[0], [])
+
+    def test_khoa_cu_long_nhau(self):
+        self.assertEqual(len(vp({"packaging/package.json": '{"note": {"winget": "tsudev.X"}, "rule": [{"command": "tsudev-x"}]}'})[0]), 2)
+
+    def test_dong_dai_khong_treo(self):
+        t = time.monotonic()
+        vp({"a.ts": "_pkg" * 100_000 + " tsudev\n"})
+        self.assertLess(time.monotonic() - t, 20)
 
     def test_khong_git(self):
         self.assertEqual(len(vp({"app-integrity.json": '{"winget": "tsudev.A"}'}, git=False)[0]), 1)

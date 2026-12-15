@@ -14,8 +14,10 @@ PATCH (sửa cổng HD-0217): `check-ma-goi.py` của `v13.98.0` báo ĐẠT nh�
 
 - `check-ma-goi.py` quét thêm `packaging/package.json` (theo khoá JSON, trừ khoá giữ tên cũ `formerNames`, `legacyTagPrefix`, `tagRegex` và khoá
   lời ghi) và cấu hình Tauri `tauri*.conf.json`. Repo con có thể thấy thêm vi phạm: LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027 như cũ.
-- Miễn trừ hẹp hơn: `<glob> :: <chuỗi>  # <lý do>` trong `.standards-ma-goi-bo-qua` chỉ miễn đúng chuỗi đó. `test-check-ma-goi.py` 18 ca.
-- LO-0043 (website chính): miễn trừ ghi `hạn DD/MM/YYYY` (dòng `TMNC-EXCEPTION` hoặc tệp miễn trừ) hết hiệu lực sau ngày đó; bắt mã gói nằm riêng
+- Miễn trừ hẹp hơn: `<glob> :: <chuỗi>  # <lý do>` trong `.standards-ma-goi-bo-qua` chỉ miễn đúng chuỗi đó. `test-check-ma-goi.py` 23 ca.
+- Quét thêm Homebrew `Casks/`/`Formula/`, MSIX `AppxManifest.xml`, `*.desktop`, `packaging/deb|rpm/make_config.yaml`.
+- LO-0043 (website chính): miễn trừ ghi `hạn DD/MM/YYYY` (dòng `TMNC-EXCEPTION` hoặc tệp miễn trừ) hết hiệu lực sau ngày đó, hạn viết sai mẫu cũng
+  là vi phạm; bắt mã gói nằm riêng
   trong hằng/trường (`WINGET_X = 'tsudev.X'`, `pkg: 'tsudev-x'`).
 - `PACKAGING.md` mục 3: ví dụ `package.json` đổi `tsudev-files` thành `tsumind-files`. `docs/PLAN.md` TM13: sửa dòng luyen-go-phim ghi nhầm, phiếu con.
 
