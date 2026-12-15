@@ -3,6 +3,8 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **15/12/2026 - XD-0069 ĐÓNG**: ứng dụng Access đổi tên "TsuMIND console" qua API (chỉ `name`; AUD/destinations/policy giữ nguyên, hai tên miền vẫn 302 về Access). 👤 [OWNER] thu hồi token tạm "Access: Apps and Policies Edit" ở Cloudflare. LO-0042 ở tsumind sửa `cloudflare-access-console.sh`.
+
 > **15/12/2026 - `13.96.1` LO-0041** (lotus-share): bảng `APP_INTEGRITY.md` 2.7.2 dòng Android sửa theo đo thật (BAL phía bên tạo API 34+, Android 15+ thông báo chạm để mở). Phiếu con tsutmylink, sound-db; tsuscan có bản sao. **Bước tiếp**: HD-0212 (`--pre`), HD-0217, XD-0069 (BG-0009).
 
 > **15/12/2026 - BÀN GIAO** (chủ dự án yêu cầu, ngữ cảnh dài): phiên sau đọc `logs/handover/20261215_BG-0009_tiep-hd0217-xd0069.md` - làm **LO-0041** (bảng 2.7.2 dòng Android sai trên Android 15+, CAO), **HD-0212** (`--pre`, máy chủ đã lên production), **HD-0217** (chuẩn hoá mã gói `tsudev` → `tsumind`, CAO; giữ quyết định XD-0062 về `/.well-known/tsudev/`) rồi **XD-0069** (đổi tên ứng dụng Access). 👤 [OWNER] XD-0069 cần token Cloudflare **Access: Apps and Policies Edit** (kho chỉ có bó chỉ đọc), hoặc chủ dự án tự đổi tay ở Zero Trust → Access → Applications.
