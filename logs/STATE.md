@@ -3,6 +3,8 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **15/12/2026 - BÀN GIAO** (chủ dự án yêu cầu, ngữ cảnh dài): phiên sau đọc `logs/handover/20261215_BG-0009_tiep-hd0217-xd0069.md` - làm **LO-0041** (bảng 2.7.2 dòng Android sai trên Android 15+, CAO), **HD-0212** (`--pre`, máy chủ đã lên production), **HD-0217** (chuẩn hoá mã gói `tsudev` → `tsumind`, CAO; giữ quyết định XD-0062 về `/.well-known/tsudev/`) rồi **XD-0069** (đổi tên ứng dụng Access). 👤 [OWNER] XD-0069 cần token Cloudflare **Access: Apps and Policies Edit** (kho chỉ có bó chỉ đọc), hoặc chủ dự án tự đổi tay ở Zero Trust → Access → Applications.
+
 > **15/12/2026 - `13.96.0`**: chủ dự án xác nhận ngoại lệ TsuTmyLINK ↔ UBND ⇒ ADR-0035 + cổng `org_identity` (XD-0068 ĐÓNG); KN-0062, HD-0215 ĐÓNG. XD-0067: Environment `versions` lotus-share đã tạo, tsumind đã cấp bí mật, `--kiem` ĐẠT. **Bước tiếp**: HD-0217 (chuẩn hoá mã gói `tsudev` → `tsumind`, CAO), XD-0069 (tên ứng dụng Access), HD-0212 (chờ tsumind lên production rồi thêm `--pre` vào `nang-ban-ke.py`).
 
 > **15/12/2026 - `13.95.2`** (chủ dự án duyệt): mẫu "thư mục chỉ quản trị ghi" của tsufiles vào `INSTALL_LOCATIONS.md` v1.4.2 mục 1B điểm 5 (nâng quyền trước rồi chép, DACL một bước + OWNER RIGHTS, chủ Administrators, kiểm thư mục trống). KN-0061 + phiếu con ở 13 repo Windows (tsudisk, tsuswico ưu tiên cao cùng LO-0038/0039).
