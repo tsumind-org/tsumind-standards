@@ -4,7 +4,7 @@
 - **Loại**: XD (bị chặn - ghi Cloudflare Access là nhóm hạ tầng nhạy, chỉ phiên điều phối dùng)
 - **Từ**: `tsumind-org/tsumind` (phiên website chính) - **Đến**: phiên điều phối (tsumind-standards)
 - **Thời điểm**: 15/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG
 - **Ưu tiên / hạn**: trung bình - chủ dự án báo 15/12/2026, chỉ ảnh hưởng chữ hiển thị
 - **Chủ dự án chốt 15/12/2026**: phiên điều phối làm (phương án 1), không tự đổi tay
 
@@ -51,5 +51,13 @@ thiếu `destinations` ⇒ có nguy cơ gỡ `console.tsumind.com` khỏi ứng 
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: chủ dự án cấp token tạm "Access: Apps and Policies Edit" (qua clipboard, `tsu-nhan-bi-mat`, tệp 600). GET ứng dụng duy nhất
+  (AUD `a7518052...`, `domain` `console.tsudev.com`, destinations `console.tsudev.com` + `console.tsumind.com`, policy `54a79652` "Người
+  điều hành (danh sách email)" allow) ⇒ PUT lại đủ trường, chỉ đổi `name` "TsuDEV console" → "TsuMIND console" ⇒ GET đối chiếu: AUD,
+  domain, destinations, policy KHÔNG đổi. Kiểm ngoài: `console.tsumind.com` và `console.tsudev.com` đều 302 về
+  `purple-cake-8f2a.cloudflareaccess.com` (vẫn được bảo vệ); trang đăng nhập hiện "TsuMIND console". Không chạy
+  `scripts/cloudflare-access-console.sh` của repo tsumind. Tệp token tạm đã `shred -u` trên máy.
+- **Còn lại**: 👤 [OWNER] thu hồi token tạm ở Cloudflare (My Profile/Account → API Tokens) - token không có quyền tự thu hồi. Phiếu
+  `LO-0042` ở repo tsumind: sửa `scripts/cloudflare-access-console.sh` (giữ `destinations`, DOMAIN mặc định `console.tsumind.com`). Tên tổ
+  chức Zero Trust (tuỳ chọn): chưa kiểm - token chỉ có quyền Access Apps.
+- **Ngày**: 15/12/2026
