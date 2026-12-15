@@ -3,6 +3,8 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **15/12/2026 - `13.97.0` HD-0212 ĐÃ PHÁT HÀNH** (#433, rà opus ĐẠT 2 vòng): `nang-ban-ke.py` nâng `latest_pre` cho bản thử `-beta.N`; phiếu con HD-0212.tsuscan chạy lượt `--pre` đầu tiên, website chính đóng HD-0212 khi tsuscan báo. **HD-0217 (v13.98.0) = PR #434 CHƯA GỘP**: chờ opus rà độc lập (hết hạn mức tuần, mở lại 18:00 20/12/2026); phiếu con 17 repo đã đặt (trỏ v13.98.0). **Bước tiếp**: hoàn tất PR #434 theo BG-0009 mục 5.
+
 > **15/12/2026 - XD-0069 ĐÓNG**: ứng dụng Access đổi tên "TsuMIND console" qua API (chỉ `name`; AUD/destinations/policy giữ nguyên, hai tên miền vẫn 302 về Access). 👤 [OWNER] thu hồi token tạm "Access: Apps and Policies Edit" ở Cloudflare. LO-0042 ở tsumind sửa `cloudflare-access-console.sh`.
 
 > **15/12/2026 - `13.96.1` LO-0041** (lotus-share): bảng `APP_INTEGRITY.md` 2.7.2 dòng Android sửa theo đo thật (BAL phía bên tạo API 34+, Android 15+ thông báo chạm để mở). Phiếu con tsutmylink, sound-db; tsuscan có bản sao. **Bước tiếp**: HD-0212 (`--pre`), HD-0217, XD-0069 (BG-0009).
