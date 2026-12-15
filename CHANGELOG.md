@@ -8,6 +8,15 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.95.2 - 15/12/2026
+
+PATCH (chủ dự án duyệt bổ sung mẫu tsufiles LO-0040).
+
+- `INSTALL_LOCATIONS.md` v1.4.2 mục 1B điểm 5: mẫu bắt buộc "thư mục chỉ quản trị ghi" - nâng quyền trước rồi mới chép, chạy bản sao không
+  `runas` lần hai; tên ngẫu nhiên thẳng dưới `%ProgramData%`; tạo kèm DACL trong một bước (SYSTEM + Administrators toàn quyền, Users đọc/chạy,
+  OWNER RIGHTS `S-1-3-4` đọc/chạy, chủ Administrators); kiểm không liên kết + chủ đúng + thư mục trống; tệp chép vào chủ Administrators.
+  Mẫu: tsufiles `AdminOnlyFolder.cs`. Phiếu con KN gửi 13 repo có sản phẩm Windows.
+
 ## 13.95.1 - 15/12/2026
 
 PATCH (kinh nghiệm LO-0040 từ tsufiles).
