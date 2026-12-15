@@ -3,6 +3,8 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **15/12/2026 - `13.98.1` HD-0217** (vá cổng): `check-ma-goi.py` quét thêm `packaging/package.json` + `tauri*.conf.json` (v13.98.0 báo ĐẠT nhầm ở luyen-go-phim), miễn trừ theo chuỗi `<glob> :: <chuỗi>` và có hạn, bắt mã gói trong hằng (LO-0043); thêm phiếu con luyen-go-phim. **Bước tiếp**: theo dõi phiếu con HD-0217 (PLAN TM13).
+
 > **15/12/2026 - `13.97.0` HD-0212 ĐÃ PHÁT HÀNH** (#433, rà opus ĐẠT 2 vòng): `nang-ban-ke.py` nâng `latest_pre` cho bản thử `-beta.N`; phiếu con HD-0212.tsuscan chạy lượt `--pre` đầu tiên, website chính đóng HD-0212 khi tsuscan báo.
 
 > **15/12/2026 - `13.98.0` HD-0217 ĐÃ PHÁT HÀNH** (#434, rà opus độc lập 4 vòng ĐẠT; BG-0009 ĐÓNG): `NAMING_CONVENTION.md` 21.4 + cổng `check-ma-goi.py` (5m, TRƯỢT từ 01/02/2027) + Phase TM13 + phiếu con 17 repo (trỏ v13.98.0); giữ XD-0062 (`/.well-known/tsudev/`). **Bước tiếp**: theo dõi phiếu con HD-0217 (PLAN TM13) tới khi `check-ma-goi.py` đạt ở mọi repo trước 01/02/2027.
