@@ -3,7 +3,7 @@
 - **Mã phiếu**: LO-0041
 - **Từ**: tsumind-org/lotus-share (phiên CN2) - **Đến**: tsumind-org/tsumind-standards (phiên điều phối) + bản sao tsumind-org/tsuscan
 - **Thời điểm**: 19:45 15/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (phía bộ quy ước; tsuscan/tsutmylink/sound-db theo phiếu con)
 - **Ưu tiên / hạn**: cao - mọi sản phẩm Android cập nhật một chạm (HD-0214)
 - **AKB**: lotus-share ISS-20261215-1937-336c, LES-20261215-1743-d8a7
 
@@ -54,5 +54,10 @@ Bảng 2.7.2 sửa; tsuscan rà xong; điền mục 7.
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm** (bộ quy ước v13.96.1, `APP_INTEGRITY.md` v2.12.1): bảng 2.7.2 dòng Android - API 34+ `MUST` cho phép BAL phía bên tạo
+  (`creatorOptions()`); Android <= 14 activity trung chuyển; Android 15+ dự phòng `MUST` thông báo "Đã cập nhật - chạm để mở lại" từ receiver
+  `MY_PACKAGE_REPLACED`; cột giới hạn ghi số đo 15/12/2026 (Android 16, targetSdk 37, `BAL_BLOCK`). Câu "giới hạn nền tảng" ghi Android 15+ là
+  giới hạn đã đo, thông báo một chạm là cách đạt điểm 2. Luật H: KHÔNG đổi cổng; `device_check` Android `MUST` ghi phiên bản Android + kết quả
+  ("tự mở"/"thông báo chạm để mở"), targetSdk >= 35 cần một lượt thử Android 15+. Phiếu con: tsuscan (bản sao đã có),
+  `LO-0041.tsutmylink`, `LO-0041.sound-db`.
+- **Ngày**: 15/12/2026
