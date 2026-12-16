@@ -1,4 +1,4 @@
-# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v7.4.1)
+# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v7.4.2)
 
 > Áp dụng cho MỌI phần mềm / tool / app / trò chơi / website sản phẩm của hệ sinh thái TsuMIND, ở mọi giai đoạn xây
 > dựng và phát triển. Quyết định của chủ dự án ngày **19/11/2026**. Tài liệu này nói **sản phẩm phải như thế nào**;
@@ -145,6 +145,10 @@ của Apple ở lõi. `MUST NOT` chứng chỉ doanh nghiệp, dịch vụ "ký 
    | --- | --- |
    | Website, app desktop tải trực tiếp, winget/Scoop, APK ngoài Play, Microsoft Store | Có: modal "Ủng hộ tính năng mới" ⇒ modal xác nhận ⇒ `https://tsumind.com/ung-ho?app=<slug>` |
    | Google Play, App Store | **Không** (ADR-0030 mục 3.3): bỏ hẳn nút, chữ, QR dẫn tới trang ủng hộ. Muốn bật ⇒ phiên phát hành đối chiếu chính sách thanh toán hiện hành của cửa hàng, ghi ngày + trích điều khoản vào ADR của repo |
+
+   **Ngoại lệ không có nút ở mọi nơi phân phối** (chủ dự án quyết theo từng app, có tên ở đây mới được áp dụng): `tsutmylink` (chủ dự án
+   16/12/2026, ADR-0018 của repo đó, phiếu `XD-0072`). App trong danh sách gỡ hẳn nút, modal, URL và chuỗi ủng hộ, có test hồi quy; modal trước
+   khi ra ngoài app (mục 3.9) vẫn `MUST` giữ. Thêm app ⇒ chủ dự án quyết + ADR của repo + phiếu về bộ quy ước.
 
 ### 3.7. Ủng hộ tính năng mới (v7.0.0 - chủ dự án 10/12/2026, ADR-0030; thay "Pro là gói tự nguyện" v1.3.0)
 
@@ -428,7 +432,7 @@ kiểm phiên bản/tải bản cập nhật; không mua bán trong app (ADR-003
 - [ ] Không thông báo làm phiền (mục 3.8): 0 lời mời đăng nhập/mua/Ủng hộ/đánh giá tự hiện; không xin quyền thông báo lúc mở đầu.
 - [ ] Không bán gì (mục 3, ADR-0030): 0 mã Pro, Play Billing/IAP, mã sản phẩm cửa hàng, `.tsulic`, chủ đề/huy hiệu Pro, huy hiệu
   Ủng hộ, nhắc gia hạn, chuỗi "Pro"; tờ khai cửa hàng "không có mua hàng trong ứng dụng".
-- [ ] Nút "Ủng hộ" chỉ ở Cài đặt/Giới thiệu, modal "Ủng hộ tính năng mới" đúng nguyên văn, không kênh thanh toán trong app; bản
+- [ ] Nút "Ủng hộ" (trừ app trong danh sách ngoại lệ ở mục 3) chỉ ở Cài đặt/Giới thiệu, modal "Ủng hộ tính năng mới" đúng nguyên văn, không kênh thanh toán trong app; bản
   Play/App Store không có nút (mục 3.7); website sản phẩm không tự nhận tiền; không logo BCT trên tên miền chưa được duyệt; không chữ
   "phi lợi nhuận/non-profit".
 - [ ] Mọi lối ra ngoài app qua modal xác nhận + danh sách trắng ghim trong mã, đủ bảng ca test (mục 3.9).

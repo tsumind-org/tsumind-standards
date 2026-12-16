@@ -6,7 +6,7 @@
 > **16/12/2026 - `13.99.2` LO-0044 (tsufiles)**: `EMAIL.md` v1.2.0 công bố `@tsumind.com`; `security@tsumind.com` nhận được thư thật (nhật ký 06/12).
 > 👤 [OWNER]: (1) gửi thư thử từ hộp thư KHÁC tới `contact@`, `privacy@tsumind.com`; (2) xoá bộ lọc Gmail cũ, nhập lại `templates/email/gmail-filters.xml`.
 > HD-0220.tsufiles + HD-0211.tsufiles: phiên tsufiles báo xong phần repo. XD-0074 (tsumind-ui-flutter): thứ tự MAJOR #40 rồi HD-0138, chờ mở phiên.
-> Phiếu MỞ chờ làm: XD-0072 (tsutmylink gỡ nút Ủng hộ).
+> XD-0072 ĐÓNG (`13.99.3`): ngoại lệ đích danh `tsutmylink` không có nút Ủng hộ, `PRODUCT_POLICY.md` mục 3.
 
 > **16/12/2026 - TM14 đo Scoop qua `tsumind.com`**: git theo chuyển hướng 301/302 (giữ hậu tố + query) nhưng `origin` giữ địa chỉ
 > `tsumind.com` ⇒ mọi `scoop update` đi qua website (thêm gốc tin cậy). Chưa đổi lệnh. 👤 [OWNER] chọn giữ URL GitHub hay thêm chuyển hướng.

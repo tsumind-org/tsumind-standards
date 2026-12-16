@@ -8,6 +8,11 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.99.3 - 16/12/2026
+
+PATCH (phiếu XD-0072 của tsutmylink, chủ dự án 16/12/2026): `PRODUCT_POLICY.md` v7.4.2 mục 3 - danh sách ngoại lệ app không có nút "Ủng hộ" ở mọi
+nơi phân phối, hiện chỉ `tsutmylink`. App khác không đổi; modal trước khi ra ngoài app vẫn bắt buộc.
+
 ## 13.99.2 - 16/12/2026
 
 PATCH (phiếu LO-0044 của tsufiles): `EMAIL.md` v1.2.0 - địa chỉ công bố là `@tsumind.com` (mục 3.1, kèm bằng chứng đo từng địa chỉ);

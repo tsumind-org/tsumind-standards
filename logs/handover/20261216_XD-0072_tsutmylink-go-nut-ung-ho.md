@@ -1,23 +1,22 @@
 # PHIẾU TRAO ĐỔI LIÊN DỰ ÁN - tsutmylink gỡ nút "Ủng hộ" (ngoại lệ ADR-0030)
 
 - **Mã phiếu**: XD-0072
-- **Từ**: tsumind-org/tsutmylink → TsuTmyLINK/tsutmylink (phiên `agent-tsutmylink`) - **Đến**: tsumind-org/tsumind-standards
+- **Từ**: TsuTmyLINK/tsutmylink (phiên `agent-tsutmylink`) - **Đến**: tsumind-org/tsumind-standards
 - **Thời điểm**: 16/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (16/12/2026, `v13.99.3`)
 - **Ưu tiên / hạn**: vừa - trước bản phát hành kế của tsutmylink
 - **AKB**: không
 
 ## 1. Bối cảnh
 
-Chủ dự án 16/12/2026 yêu cầu gỡ nút "Ủng hộ" khỏi app Tsu Tmy LINK (công cụ nội bộ cho cán bộ đơn vị hành chính - nút gợi ý góp tiền
-không phù hợp môi trường công vụ). `PRODUCT_POLICY.md` mục 3 (bảng nơi phân phối) ghi bản tải trực tiếp/winget/Scoop/APK ngoài Play
-"Có" nút; ADR-0030 mục 3.2 chỉ quy định chỗ đặt và cách hiện, không có câu `MUST` buộc có nút. Repo đã ghi ngoại lệ ở ADR-0018 của repo.
+Chủ dự án 16/12/2026 yêu cầu gỡ nút "Ủng hộ" khỏi app Tsu Tmy LINK. `PRODUCT_POLICY.md` mục 3 (bảng nơi phân phối) ghi bản tải trực tiếp/winget/Scoop/APK ngoài Play
+"Có" nút; ADR-0030 mục 3 điểm 2 chỉ quy định chỗ đặt và cách hiện, không có câu `MUST` buộc có nút. Repo đã ghi ngoại lệ ở ADR-0018 của repo.
 
 ## 2. Việc / đề xuất cụ thể
 
-- [ ] Ghi nhận ngoại lệ tsutmylink (ADR-0018 của repo), hoặc nới bảng `PRODUCT_POLICY.md` mục 3: cột "Nút Ủng hộ" ở các nơi phân phối
+- [x] Ghi nhận ngoại lệ tsutmylink (ADR-0018 của repo), hoặc nới bảng `PRODUCT_POLICY.md` mục 3: cột "Nút Ủng hộ" ở các nơi phân phối
       không phải cửa hàng thành "MAY có (chủ dự án quyết theo app)", để cổng/rà soát sau này không coi việc thiếu nút là lệch chuẩn.
-- [ ] Nếu có cổng hoặc mẫu kiểm sự có mặt của nút (hiện chưa thấy trong `scripts/`), thêm cơ chế miễn trừ theo repo.
+- [x] Nếu có cổng hoặc mẫu kiểm sự có mặt của nút (hiện chưa thấy trong `scripts/`), thêm cơ chế miễn trừ theo repo.
 
 ## 3. Bằng chứng
 
@@ -44,6 +43,7 @@ không phù hợp môi trường công vụ). `PRODUCT_POLICY.md` mục 3 (bản
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: chọn A - `PRODUCT_POLICY.md` v7.4.2 mục 3 có danh sách ngoại lệ đích danh, hiện chỉ `tsutmylink`; ADR-0030 mục 4 trỏ tới. Không
+  chọn B vì chủ dự án chỉ quyết cho một app. Đã tìm trong `scripts/`: không cổng nào kiểm sự có mặt của nút nên không cần cơ chế miễn trừ.
+- **Ngày**: 16/12/2026
+- **Ghi chú cho phiên gửi**: đồng bộ >= `13.99.3` khi tiện; không chặn bản phát hành kế. Giữ modal mục 3.9 và test hồi quy như ADR-0018.
