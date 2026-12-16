@@ -65,12 +65,13 @@ Ràng buộc `MUST` (không đổi so với trước):
    GitHub, **chỉ** ở trang đồng hành của repo website chính `tsumind-org/tsumind`. Vĩnh viễn, thay miễn trừ tạm của `HD-0225`.
 2. App, website sản phẩm và mọi trang khác vẫn theo ADR-0036. App vẫn `MUST NOT` nhúng kênh thanh toán (`PRODUCT_POLICY.md` 3.7 điểm 2).
 3. Cổng `check-lien-ket-github.py` tự miễn URL này chỉ khi đủ ba điều: repo đang quét là `tsumind-org/tsumind` (`GITHUB_REPOSITORY` trong CI,
-   hoặc `origin` khi chạy máy); tệp hay thư mục tên `ung-ho`/`ungHo`/`dong-hanh`; URL nằm trọn trong dấu nháy hoặc ngoặc. Cổng in LƯU Ý số
+   hoặc `origin` khi chạy máy); tệp hay thư mục tên đúng `ung-ho`/`ungHo`/`dong-hanh`; URL nằm trọn trong cặp nháy cùng loại hoặc cặp
+   ngoặc, không ghép chuỗi sát URL, và phần còn lại của dòng không nhắc tên chủ nào của hệ. Cổng in LƯU Ý số
    dòng được miễn. Nơi khác URL này vẫn là vi phạm. Workflow `MUST NOT` tự đặt `GITHUB_REPOSITORY` để được miễn.
-5. Trang GitHub Sponsors `MUST NOT` có bậc tài trợ kèm quyền lợi (`PRODUCT_POLICY.md` 3.7.4); website sản phẩm `MUST NOT` tự thêm kênh này.
 4. Tên `nguyentrangtinhsu` vốn đã công khai (tác giả commit, ADR-0032). Tài khoản này là người duyệt PR (ADR-0005) nên `MUST` giữ khoá
    2 lớp bằng passkey/khoá phần cứng; thêm liên kết không đổi quyền nào của nó.
 
+5. Trang GitHub Sponsors `MUST NOT` có bậc tài trợ kèm quyền lợi (`PRODUCT_POLICY.md` 3.7.4); website sản phẩm `MUST NOT` tự thêm kênh này.
 ## 3. Phương án đã loại
 
 - **Đổi đường dẫn sang `/dong-hanh`**: gãy nút ở mọi bản app đã cài; thêm chuyển hướng thì có hai địa chỉ phải giữ. Chữ người dùng thấy đã đủ.

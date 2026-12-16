@@ -41,7 +41,8 @@ vĩnh viễn - CHỈ cho đường dẫn tệp cụ thể, không ký tự đạ
 glob, glob chỉ gồm ký tự đại diện, chuỗi không chứa tên chủ = VI PHẠM.
 Ngoại lệ đích danh (ADR-0038 mục 2.3): đúng URL `https://github.com/sponsors/nguyentrangtinhsu` được miễn CHỈ khi repo đang quét là website chính
 `tsumind-org/tsumind` (`GITHUB_REPOSITORY` nếu có, không thì `git remote get-url origin`), tệp/thư mục tên `ung-ho`/`ungHo`/`dong-hanh`,
-và URL nằm trọn trong dấu nháy hoặc ngoặc. Nơi khác vẫn là vi phạm (chặt hơn mức cần: URL trần trong văn xuôi, origin có userinfo/cổng SSH
+URL nằm trọn trong cặp dấu nháy cùng loại hoặc cặp ngoặc, không ghép chuỗi sát URL (`+`, `${`), và phần còn lại của dòng không nhắc tên
+chủ nào của hệ. Nơi khác vẫn là vi phạm (chặt hơn mức cần: URL trần trong văn xuôi, origin có userinfo/cổng SSH
 cũng không được miễn). Workflow `MUST NOT` tự đặt `GITHUB_REPOSITORY` để được miễn.
 Cổng in LƯU Ý số tệp/dòng được miễn (miễn trừ không bao giờ vô hình).
 
@@ -117,9 +118,13 @@ so_dong_hanh = 0
 # Kênh đồng hành GitHub Sponsors (ADR-0038 mục 2.3): đúng URL này, không đường dẫn con, không tham số.
 # Chỉ nhận khi URL nằm trọn trong dấu nháy/ngoặc: ký tự ngay sau phải là dấu đóng. `\`, TAB, `&#47;`, `;` sau URL bị trình duyệt diễn
 # giải thành đường dẫn khác (vd. `...tinhsu\..\..\tsumind-org\x` mở trang repo) nên KHÔNG được miễn (rà độc lập HD-0227, A1).
-URL_DONG_HANH = re.compile(r"(?<=[\"'`(])https://github\.com/sponsors/nguyentrangtinhsu(?=[\"'`)])")
+# Dấu đóng phải CÙNG loại với dấu mở (vòng 2: `"URL'/../x"` lách được khi chỉ đòi "một dấu bất kỳ").
+URL_DONG_HANH = re.compile(r"([\"'`])https://github\.com/sponsors/nguyentrangtinhsu\1|\(https://github\.com/sponsors/nguyentrangtinhsu\)")
+# Ghép chuỗi sát URL (`'URL' + '/..'`, `${'URL'}/..`) thì URL thật do mã quyết, không phải hằng đã kiểm.
+GHEP_TRUOC = re.compile(r"(\+|\$\{)\s*$")
+GHEP_SAU = re.compile(r"^\s*\+")
 # Chỉ ở trang đồng hành: tệp hoặc thư mục tên `ung-ho`/`ungHo`/`dong-hanh` (ADR-0038 mục 2.3).
-TEP_DONG_HANH = re.compile(r"(?i)(^|/)(ung-?ho|dong-?hanh)([./_-][^/]*)?(/|$)")
+TEP_DONG_HANH = re.compile(r"(?i)(^|/)(ung-?ho|dong-?hanh)(\.[^/]*)?(/|$)")
 REPO_DONG_HANH = "tsumind-org/tsumind"
 
 
@@ -339,9 +344,13 @@ def quet(root: Path, chu: list[str], bo_qua: list[str]) -> tuple[list[str], int,
             if bo_chu_thich and CHU_THICH.match(dong):
                 continue
             con = dong
-            if web and URL_DONG_HANH.search(con) and TEP_DONG_HANH.search(rel):
-                con = URL_DONG_HANH.sub(" ", con)
-                so_dong_hanh += 1
+            if web and TEP_DONG_HANH.search(rel) and URL_DONG_HANH.search(con):
+                ds_m = list(URL_DONG_HANH.finditer(con))
+                con_lai = URL_DONG_HANH.sub(" ", con)
+                if not any(GHEP_TRUOC.search(con[: x.start()]) or GHEP_SAU.match(con[x.end():]) for x in ds_m) \
+                        and not m["CHU"].search(con_lai):
+                    con = con_lai
+                    so_dong_hanh += 1
             for c in mien:
                 if c in con:
                     con = con.replace(c, " ")

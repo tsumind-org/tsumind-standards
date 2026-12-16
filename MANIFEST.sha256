@@ -81,7 +81,7 @@ e2872d5cef5704fa2222c1be5a21438c4f624a4d1a423ce8d9fd686d247594aa  docs/adr/0034-
 80ca0005d82bd0f1436174775483590d2817735a3a8bc77e67593e5cb4d789a8  docs/adr/0035-app-cong-vu-dung-dinh-danh-don-vi.md
 97e6fa1e788e2ab8c2f3401463f2de8a6c3640c83582fbd2b592c1a7946e3cf5  docs/adr/0036-khong-dan-lien-ket-github-tren-be-mat-nguoi-dung.md
 1ffceb5b8198e53f129d3953fc129c781e70ed1aa5bc09121cc65696a39df31d  docs/adr/0037-danh-ba-ky-so-va-may-chu-quan-tri-rieng.md
-e177eccb177589f9e37b50e0bebe57ac2681e41598c8b1aea28dc9fe5b283a9a  docs/adr/0038-dong-hanh-thay-ung-ho-va-trang-moi-ca-phe.md
+d6c6303ec445987c0c2b221ce8ead2c906b6fcc8c4fc93f7206676b743e35953  docs/adr/0038-dong-hanh-thay-ung-ho-va-trang-moi-ca-phe.md
 1ae84c4b7ccf4f8a1350c0d28c144c4b6788780e0d6e01ee6fa35d6aba111ddd  docs/certification/openssf-best-practices.json
 b9ab1faab1287876fdb9e0bb141e00152239259f6ac2b399dfc200f712cad550  docs/certification/openssf-best-practices.md
 5376f33d31e172bbd94134043d03aa6f3257c9a5360a83f0561cb639df53547f  docs/templates/ADR.md
@@ -137,7 +137,7 @@ ce4ffa7d1e11d7d6ccbba8ad6ad6cd3e14d2e46f66087f74eec07c2103ebacba  scripts/check-
 78ceb79ac0e33eb6be6543325f377ad14ec3134a725208eee8560135c3dce756  scripts/check-giao-dien-app.py
 4c250dec2ee4334f1bada840a38255250d88f3b45288ee1b1ffbe5b24d971328  scripts/check-install-update.sh
 2261c9071e32f837c375cd9e6784aef9ab8a84012cf0a144092112c9ac12ba36  scripts/check-kien-truc-phu.sh
-416dcba37598f67e9535c36faf24ccffb474ab6e43e0eea23397d964bc670ef7  scripts/check-lien-ket-github.py
+33e7deeec6dca54d0ef2a799429f70efe3da6ac46eff941ca46a68693f5de528  scripts/check-lien-ket-github.py
 29262c969bb2d3e0872a838c83dad754d8d15fb55233dae3af63ac18eded9876  scripts/check-logo-nen.py
 8e12df630368e496e14b1096e8ead2122a94bc9188dc890a237a768593a889e1  scripts/check-ma-goi.py
 a311d01f8eb62bf1c442baf18c146a819a60fa379dcfbeb8aaee3cb3b386ff27  scripts/check-naming.sh
@@ -197,7 +197,7 @@ efd0fe5110d03a6b3bcbc93c984b4c68c55a5e7278cb871e86e647012e446c67  scripts/test-b
 23ed73148930cea9ed4069c1a8b37a0900e6ea34787e9d1cf805550495497cad  scripts/test-check-ignored-source.sh
 a297c98e3e63bc9740db03953d916b53ada7bb7f2d817426070baa5424d70d51  scripts/test-check-install-update.sh
 6e6b9a77f7596e5170d32358d5c020e22513f77d24f79f1cad86b75043c7edb8  scripts/test-check-kien-truc-phu.sh
-af084247c4da8b047e9292bdf5171202146db418b92cd6ec59d7f946c8f550de  scripts/test-check-lien-ket-github.py
+a676916bac8a4868538e8ae5384d2916543b280e76e52c8d5d82e40e8eff4722  scripts/test-check-lien-ket-github.py
 44559d44ed096099313aa2c036acafcee047a6ee53b87fb428aa823a5999173b  scripts/test-check-logo-nen.py
 ec5affccf7b41988b183a178313950ca7dd57b4eaa249305133485c2ca4360ea  scripts/test-check-ma-goi.py
 5d06da110874422ad6d464e8d3ca841837f072719bd692c77368202b013bc941  scripts/test-check-naming.sh
