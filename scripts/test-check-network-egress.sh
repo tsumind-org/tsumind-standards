@@ -14,10 +14,10 @@ mk() { # mk <tên> ; tạo repo giả với tệp khai mặc định
 J
   echo "$d"
 }
-expect() { # expect <mã mong đợi> <mô tả> <thư mục>
-  local want="$1" name="$2" d="$3" got
-  "$GATE" --root "$d" >/dev/null 2>&1; got=$?
-  if [[ "$got" == "$want" ]]; then PASS=$((PASS+1)); echo "  ok   $name"
+expect() { # expect <mã mong đợi> <mô tả> <thư mục> [chuỗi phải có trong thông báo - chứng minh trượt đúng lý do]
+  local want="$1" name="$2" d="$3" ly="${4:-}" got ra
+  ra="$("$GATE" --root "$d" 2>&1)"; got=$?
+  if [[ "$got" == "$want" && "$ra" == *"$ly"* ]]; then PASS=$((PASS+1)); echo "  ok   $name"
   else FAILN=$((FAILN+1)); echo "  HỎNG $name (mong $want, được $got)"; "$GATE" --root "$d" 2>&1 | tail -3; fi
 }
 
@@ -255,6 +255,9 @@ oi() { # oi <tên> [org_identity JSON] [product] [kind] [nội dung adr]
 }
 EG='[{"hosts":["id.xanuicam.vn","api.xanuicam.vn"],"purpose":"đăng nhập OIDC + việc được giao"}]'
 OI='{"adr":"docs/adr/0015-ubnd.md","issuer":"id.xanuicam.vn","egress":'"$EG"'}'
+# Bảng thật của ADR-0035 không còn sản phẩm nào (ADR-0037): các ca dưới chạy với bảng GIẢ.
+GATE_GOC="$GATE"; STDO="$T/std-oi"; mkdir -p "$STDO/scripts" "$STDO/docs/adr"; cp "$GATE" "$STDO/scripts/"; GATE="$STDO/scripts/check-network-egress.sh"
+printf '## 4. Duyệt\n\n| `x/tsutmylink` | `tsutmylink` | `xanuicam.vn` | nay | - |\n\n## 5. X\n' > "$STDO/docs/adr/0035-x.md"
 d=$(oi oi-dat); expect 0 "org_identity: sản phẩm + miền con đã duyệt" "$d"
 echo 'fetch("https://quantri.xanuicam.vn/x")' > "$d/src/b.ts"; expect 1 "org_identity: miền con chưa khai vẫn trượt" "$d"
 d=$(oi oi-sp "$OI" gia); expect 2 "org_identity: sản phẩm chưa duyệt" "$d"
@@ -290,6 +293,72 @@ d=$(mk dv-trung); sed -i 's/"exceptions"/"neutral_hosts":["xanuicam.vn"],"except
 d=$(oi oi-null null); expect 2 "org_identity: null" "$d"
 d=$(oi oi-sdk); printf 'dependencies:\n  firebase_core: ^3.0.0\n' > "$d/pubspec.yaml"; expect 1 "org_identity vẫn cấm SDK mạng bên thứ ba" "$d"
 
+GATE="$GATE_GOC"
+
+# "signed_feed" - dữ liệu dùng chung có chữ ký (ADR-0037, phiếu XD-0075), bảng duyệt THẬT
+SF='{"adr":"docs/adr/0019-danh-ba.md","hosts":["danhba-tmylink.tsumind.com"],"purpose":"tải danh bạ đã ký"}'
+sf() { # sf <tên> [signed_feed JSON] [product] [kind] [nội dung adr]
+  local d; d=$(mk "$1"); echo "${5:-Ngoại lệ theo ADR-0037 của bộ quy ước.}" > "$d/docs/adr/0019-danh-ba.md"; mkdir -p "$d/admin/src"
+  printf '{"v":1,"product":"%s","kind":"%s","update_hosts":["tsumind.com"],"allow_open_in_browser":[],"signed_feed":%s}\n' \
+    "${3:-tsutmylink}" "${4:-app}" "${2:-$SF}" > "$d/network-egress.json"
+  echo 'const u = "https://danhba-tmylink.tsumind.com/v1/danh-ba.json";' > "$d/src/a.rs"; echo "$d"
+}
+d=$(oi oi-that "$OI"); expect 2 "org_identity: tsutmylink hết hiệu lực ở bảng thật (ADR-0037)" "$d"
+d=$(sf sf-dat); expect 0 "signed_feed: sản phẩm + máy chủ phát đã duyệt" "$d"
+echo 'fetch("https://la.example-khac.io/x")' > "$d/src/b.ts"; expect 1 "signed_feed: máy chủ lạ vẫn trượt" "$d"
+d=$(sf sf-sp "$SF" gia); expect 2 "signed_feed: sản phẩm chưa duyệt" "$d"
+d=$(sf sf-lib "$SF" tsutmylink library); expect 2 "signed_feed: kind library" "$d"
+d=$(sf sf-may "${SF/danhba-tmylink/khac-tmylink}"); expect 2 "signed_feed: máy chủ phát chưa duyệt" "$d"
+d=$(sf sf-con "${SF/danhba-tmylink/x.danhba-tmylink}"); expect 2 "signed_feed: miền con của máy chủ phát" "$d"
+d=$(sf sf-cha "${SF/danhba-tmylink.tsumind.com/tsumind.com}"); expect 2 "signed_feed: khai miền cha" "$d"
+d=$(sf sf-qt "${SF/danhba-tmylink/quantri-tmylink}"); expect 2 "signed_feed: khai máy chủ quản trị làm nơi phát" "$d"
+d=$(sf sf-rong "${SF/\"danhba-tmylink.tsumind.com\"/}"); expect 2 "signed_feed: hosts rỗng" "$d"
+d=$(sf sf-md "${SF/tải danh bạ đã ký/ }"); expect 2 "signed_feed: thiếu mục đích" "$d"
+d=$(sf sf-la "${SF/\{/\{\"methods\":[\"POST\"],}"); expect 2 "signed_feed: trường lạ" "$d"
+d=$(sf sf-adr "$SF" tsutmylink app "Không nhắc ngoại lệ."); expect 2 "signed_feed: adr không nhắc ADR-0037" "$d"
+d=$(sf sf-null null); expect 2 "signed_feed: null" "$d"
+d=$(sf sf-http); echo 'fetch("http://danhba-tmylink.tsumind.com/x")' > "$d/src/b.ts"; expect 1 "signed_feed: http:// tới máy chủ phát" "$d"
+d=$(sf sf-sdk); printf 'dependencies:\n  firebase_core: ^3.0.0\n' > "$d/pubspec.yaml"; expect 1 "signed_feed vẫn cấm SDK mạng bên thứ ba" "$d"
+d=$(sf sf-app-qt); echo 'fetch("https://quantri-tmylink.tsumind.com/api/x")' > "$d/src/b.ts"; expect 1 "app gọi máy chủ quản trị (miền cha đã khai)" "$d"
+d=$(sf sf-app-qt2); echo "final u = Uri.https('Quantri-tmylink.tsumind.com', '/api');" > "$d/src/b.dart"; expect 1 "app gọi máy chủ quản trị không qua chuỗi URL" "$d"
+d=$(sf sf-admin); echo 'export const O = "https://quantri-tmylink.tsumind.com";' > "$d/admin/src/b.ts"; expect 0 "mã trong admin/ nhắc máy chủ quản trị" "$d"
+echo 'export const O = "http://quantri-tmylink.tsumind.com";' > "$d/admin/src/b.ts"; expect 1 "admin/ dùng http:// tới máy chủ quản trị" "$d"
+d=$(sf sf-admin-sau); mkdir -p "$d/apps/admin"; echo 'export const O = "https://quantri-tmylink.tsumind.com";' > "$d/apps/admin/b.ts"; expect 1 "admin/ không ở gốc repo không được miễn" "$d"
+d=$(sf sf-csp); printf "/*\n  Content-Security-Policy: connect-src 'self' https://quantri-tmylink.tsumind.com\n" > "$d/src/_headers"; expect 1 "CSP website trỏ máy chủ quản trị" "$d"
+d=$(sf sf-up); sed -i 's/"update_hosts":\["tsumind.com"\]/"update_hosts":["tsumind.com","danhba-tmylink.tsumind.com"]/' "$d/network-egress.json"; expect 2 "máy chủ phát khai ở update_hosts" "$d"
+d=$(mk sf-bro); sed -i 's/"gia.tsumind.com"/"quantri-tmylink.tsumind.com"/' "$d/network-egress.json"; expect 2 "sản phẩm khác khai máy chủ quản trị" "$d"
+d=$(mk sf-ngoai); echo 'fetch("https://danhba-tmylink.tsumind.com/x")' > "$d/src/a.ts"; expect 1 "sản phẩm khác tải từ máy chủ phát" "$d"
+d=$(mk sf-ten); echo 'fetch("https://danhba-tmylink2.tsumind.com/x")' > "$d/src/a.ts"; expect 0 "tên gần giống không bị bắt nhầm" "$d"
+
+# Rà độc lập XD-0075: miền đơn vị đã gỡ vẫn bị cấm (TB1)
+for k in update_hosts allow_open_in_browser neutral_hosts; do
+  d=$(mk "go-$k"); printf '{"v":1,"product":"tsutmylink","update_hosts":["tsumind.com"],"neutral_hosts":[],"allow_open_in_browser":[]}\n' > "$d/network-egress.json"
+  sed -i "s/\"$k\":\[/&\"id.xanuicam.vn\",/; s/,\]/]/" "$d/network-egress.json"; expect 2 "miền UBND đã gỡ khai ở $k" "$d" "miền đơn vị xanuicam.vn"
+done
+# Máy chủ quản trị trong tệp không phải mã (TB2)
+for f in assets/config.json config.yaml .env.production lib/app_vi.arb res/strings.xml site/_redirects site/wrangler.jsonc site/a.css site/b.mdx src/x.g.dart; do
+  d=$(sf sf-tep); mkdir -p "$d/$(dirname "$f")"; echo 'x https://quantri-tmylink.tsumind.com/ y' > "$d/$f"; expect 1 "máy chủ quản trị trong $f" "$d" "nhắc máy chủ quản trị"
+done
+d=$(sf sf-md-ok); echo 'https://quantri-tmylink.tsumind.com' > "$d/README.md"; echo '{"o":"https://quantri-tmylink.tsumind.com"}' > "$d/admin/wrangler.json"; expect 0 "README và admin/ được nhắc máy chủ quản trị" "$d"
+d=$(sf sf-json-http); echo '{"u":"http://danhba-tmylink.tsumind.com/x"}' > "$d/src/c.json"; expect 1 "http:// tới máy chủ phát trong JSON" "$d" "không mã hoá"
+d=$(sf sf-csp-cham); printf "/*\n  Content-Security-Policy: default-src https://quantri-tmylink.tsumind.com.\n" > "$d/src/_headers"; expect 1 "CSP default-src máy chủ quản trị, dấu chấm cuối" "$d" "nhắc máy chủ quản trị"
+d=$(mk csp-cham); printf "/*\n  Content-Security-Policy: connect-src 'self' https://evil_la.io.\n" > "$d/src/_headers"; expect 1 "CSP connect-src máy chủ lạ có gạch dưới + dấu chấm cuối" "$d" "ngoài network-egress.json"
+d=$(sf sf-con-ma); echo 'fetch("https://x.danhba-tmylink.tsumind.com/a")' > "$d/src/b.ts"; expect 1 "miền con của máy chủ phát trong mã" "$d" "miền con"
+d=$(sf sf-uri-http); echo "final u = Uri.http('danhba-tmylink.tsumind.com', '/a');" > "$d/src/b.dart"; expect 1 "Uri.http tới máy chủ phát" "$d" "Uri.http"
+# admin_egress chỉ áp cho admin/ (TB4)
+AE='"admin_egress":[{"hosts":["nhom-gia.cloudflareaccess.com"],"purpose":"khoá kiểm JWT Access"}]'
+SFA="${SF%\}},$AE}"
+d=$(sf ae-dat "$SFA"); echo 'fetch("https://nhom-gia.cloudflareaccess.com/cdn-cgi/access/certs")' > "$d/admin/src/b.ts"; expect 0 "admin_egress: mã admin/ gọi đích đã khai" "$d"
+echo 'fetch("https://nhom-gia.cloudflareaccess.com/x")' > "$d/src/b.ts"; expect 1 "admin_egress không mở cho mã app" "$d" "src/b.ts:1: máy chủ 'nhom-gia"
+d=$(sf ae-http "$SFA"); echo 'fetch("http://nhom-gia.cloudflareaccess.com/x")' > "$d/admin/src/b.ts"; expect 1 "admin_egress: http:// trong mã" "$d" "không mã hoá"
+d=$(sf ae-http-csp "$SFA"); printf "/*\n  Content-Security-Policy: connect-src 'self' http://nhom-gia.cloudflareaccess.com\n" > "$d/admin/_headers"; expect 1 "admin_egress: http:// trong CSP" "$d" "không mã hoá"
+d=$(sf nhay-qt); printf "const a = [\n  'https://quantri-tmylink.tsumind.com',\n];\n" > "$d/src/b.ts"; expect 1 "dòng mở đầu bằng nháy đơn: máy chủ quản trị" "$d" "nhắc máy chủ quản trị"
+d=$(mk nhay-la); printf "final u =\n    'https://evil-la.io/x';\n" > "$d/src/b.dart"; expect 1 "dòng mở đầu bằng nháy đơn: máy chủ lạ" "$d" "evil-la.io"
+d=$(sf ae-chua); echo 'fetch("https://nhom-gia.cloudflareaccess.com/x")' > "$d/admin/src/b.ts"; expect 1 "admin/ gọi đích chưa khai" "$d" "ngoài network-egress.json"
+d=$(sf ae-md "${SFA/khoá kiểm JWT Access/ }"); expect 2 "admin_egress: thiếu mục đích" "$d" "admin_egress[0].purpose"
+d=$(sf ae-dv "${SFA/nhom-gia.cloudflareaccess.com/id.xanuicam.vn}"); expect 2 "admin_egress: miền đơn vị" "$d" "là miền đơn vị"
+d=$(sf ae-la "${SFA/\"purpose\":\"khoá/\"x\":1,\"purpose\":\"khoá}"); expect 2 "admin_egress: trường lạ" "$d" "admin_egress[0]"
+
 STDG="$T/std"; mkdir -p "$STDG/scripts" "$STDG/docs/adr"; cp "$GATE" "$STDG/scripts/"; GATE_THAT="$GATE"; GATE="$STDG/scripts/check-network-egress.sh"
 DONG='| `x/gia` | `gia` | `donvi.vn` | nay | - |'
 OIG='{"adr":"docs/adr/0015-ubnd.md","issuer":"id.donvi.vn","egress":[{"hosts":["id.donvi.vn","id.xanuicam.vn"],"purpose":"x"}]}'
@@ -304,6 +373,8 @@ printf '## 4. Duyệt\n\n<!--\n%s\n\n## 5. X\n' "$DONG" > "$STDG/docs/adr/0035-x
 printf '## 4. Duyệt\n\n    %s\n\n## 5. X\n' "$DONG" > "$STDG/docs/adr/0035-x.md"; expect 2 "bảng thụt lề (khối mã) ⇒ từ chối" "$d"
 printf '## 4. Duyệt\n\n| `x/gia2` | `gia2` | `xa.gov.vn` | nay | - |\n\n## 5. X\n' > "$STDG/docs/adr/0035-x.md"
 d=$(mk dv-cha); sed -i 's/"github.com"/"gov.vn"/' "$d/network-egress.json"; expect 2 "khai miền cha của miền đơn vị" "$d"
+printf '## 4. Duyệt\n\n| A | B | C | D |\n| - | - | - | - |\n| `x/gia` | `gia` | `phat.vidu.vn` | quantri.vidu.vn |\n\n## 5. X\n' > "$STDG/docs/adr/0037-x.md"
+d=$(mk b37); expect 2 "bảng ADR-0037 có dòng sai khuôn ⇒ từ chối" "$d" "sai khuôn"
 GATE="$GATE_THAT"
 
 echo "Kết quả: $PASS đạt, $FAILN hỏng"
