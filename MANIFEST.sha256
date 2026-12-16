@@ -81,7 +81,7 @@ e2872d5cef5704fa2222c1be5a21438c4f624a4d1a423ce8d9fd686d247594aa  docs/adr/0034-
 80ca0005d82bd0f1436174775483590d2817735a3a8bc77e67593e5cb4d789a8  docs/adr/0035-app-cong-vu-dung-dinh-danh-don-vi.md
 97e6fa1e788e2ab8c2f3401463f2de8a6c3640c83582fbd2b592c1a7946e3cf5  docs/adr/0036-khong-dan-lien-ket-github-tren-be-mat-nguoi-dung.md
 1ffceb5b8198e53f129d3953fc129c781e70ed1aa5bc09121cc65696a39df31d  docs/adr/0037-danh-ba-ky-so-va-may-chu-quan-tri-rieng.md
-d6c6303ec445987c0c2b221ce8ead2c906b6fcc8c4fc93f7206676b743e35953  docs/adr/0038-dong-hanh-thay-ung-ho-va-trang-moi-ca-phe.md
+c8548450236642f4b529d02f6d6127ac5f897777deabf5ff80684a67c332d1d9  docs/adr/0038-dong-hanh-thay-ung-ho-va-trang-moi-ca-phe.md
 1ae84c4b7ccf4f8a1350c0d28c144c4b6788780e0d6e01ee6fa35d6aba111ddd  docs/certification/openssf-best-practices.json
 b9ab1faab1287876fdb9e0bb141e00152239259f6ac2b399dfc200f712cad550  docs/certification/openssf-best-practices.md
 5376f33d31e172bbd94134043d03aa6f3257c9a5360a83f0561cb639df53547f  docs/templates/ADR.md

@@ -66,7 +66,9 @@ Ràng buộc `MUST` (không đổi so với trước):
 2. App, website sản phẩm và mọi trang khác vẫn theo ADR-0036. App vẫn `MUST NOT` nhúng kênh thanh toán (`PRODUCT_POLICY.md` 3.7 điểm 2).
 3. Cổng `check-lien-ket-github.py` tự miễn URL này chỉ khi đủ ba điều: repo đang quét là `tsumind-org/tsumind` (`GITHUB_REPOSITORY` trong CI,
    hoặc `origin` khi chạy máy); tệp hay thư mục tên đúng `ung-ho`/`ungHo`/`dong-hanh`; URL nằm trọn trong cặp nháy cùng loại hoặc cặp
-   ngoặc, không ghép chuỗi sát URL, và phần còn lại của dòng không nhắc tên chủ nào của hệ. Cổng in LƯU Ý số
+   ngoặc, không ghép chuỗi sát URL, và phần còn lại của dòng không nhắc tên chủ nào của hệ.
+   Cổng quét theo dòng nên KHÔNG bắt được URL ghép qua dòng kế hay qua biến (`const u = '<URL Sponsors>'` rồi `u + '/../..'`): người
+   rà PR chạm tệp trang đồng hành `MUST` xem mọi chỗ dùng hằng chứa URL này. Cổng in LƯU Ý số
    dòng được miễn. Nơi khác URL này vẫn là vi phạm. Workflow `MUST NOT` tự đặt `GITHUB_REPOSITORY` để được miễn.
 4. Tên `nguyentrangtinhsu` vốn đã công khai (tác giả commit, ADR-0032). Tài khoản này là người duyệt PR (ADR-0005) nên `MUST` giữ khoá
    2 lớp bằng passkey/khoá phần cứng; thêm liên kết không đổi quyền nào của nó.
