@@ -65,6 +65,8 @@ Chọn **C**.
 - (+) Bấm nhầm không còn bị đưa ra trình duyệt; trong giới hạn danh sách trắng, app không bị lợi dụng làm đường chuyển hướng tới URL lạ (với điều kiện host `*.tsumind.com` không có chuyển hướng mở - mẫu mục 3 điểm 8).
 - (-) Không có nguồn thu nào ngoài ủng hộ tự nguyện trên web. Muốn bán lại thì ADR mới + chủ dự án duyệt, làm từ đầu.
 - (-) Người dùng bản Play/App Store không thấy lối ủng hộ trong app (vẫn tự vào được `tsumind.com`).
+- Bổ sung 16/12/2026 (`XD-0072`): chủ dự án quyết `tsutmylink` không có nút Ủng hộ ở mọi nơi phân phối; danh sách ngoại lệ ở
+  `PRODUCT_POLICY.md` mục 3.
 - Pháp lý (`LEGAL_COMPLIANCE.md`): website chính không còn bán gói dịch vụ; nhu cầu giữ/khai sửa hồ sơ thông báo TMĐT với Bộ Công Thương
   và cách ghi nhận khoản ủng hộ là việc chủ dự án quyết (`[OWNER]`), agent không tự kết luận.
 - Phiếu con `HD` cho từng repo sản phẩm có mã Pro/Ủng hộ/mở URL; repo website chính chạy Phase ECO-e.
