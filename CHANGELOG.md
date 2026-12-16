@@ -8,6 +8,17 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.102.0 - 16/12/2026
+
+MINOR (phiếu HD-0227, chủ dự án yêu cầu trực tiếp 16/12/2026; gộp HD-0225).
+
+- **ADR-0038**: chữ **"Đồng hành"** thay "Ủng hộ" trên bề mặt người dùng thấy (đường dẫn `tsumind.com/ung-ho?app=` và tên định danh giữ nguyên);
+  modal app "Mời tác giả ly cà phê"; hợp đồng trang `tsumind.com/ung-ho` (mức chọn nhanh 20.000đ/50.000đ/100.000đ/Tùy tâm, VietQR tự điền số tiền,
+  logo VietQR, "Tải QR về máy", hoạt ảnh tự lưu trữ). `PRODUCT_POLICY.md` v7.6.0 (3.7.8 mới), mẫu `UNG_HO_VA_MO_NGOAI_APP.md` mục 2.
+- Ngoại lệ ADR-0036 cho đúng `https://github.com/sponsors/nguyentrangtinhsu`, chỉ ở website chính: `check-lien-ket-github.py` tự miễn khi repo là
+  `tsumind-org/tsumind`, chỉ ở tệp trang đồng hành, URL nằm trọn trong nháy/ngoặc; 20 ca thử mới.
+- Phiếu con `HD-0227.<repo>` ở 13 repo.
+
 ## 13.101.0 - 16/12/2026
 
 MINOR (phiếu XD-0075 của tsutmylink, chủ dự án duyệt 16/12/2026).

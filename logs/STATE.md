@@ -3,6 +3,10 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **16/12/2026 - `13.102.0` HD-0227 + HD-0225**: chủ dự án yêu cầu ⇒ ADR-0038 ("Đồng hành" thay "Ủng hộ", trang `/ung-ho` thành "Mời tác giả
+> ly cà phê", ngoại lệ GitHub Sponsors chỉ ở website chính). Phiếu con `HD-0227.<repo>` ở 13 repo (website chính ưu tiên CAO, phải hỏi chủ dự án
+> bằng tệp HTML mẫu trước khi làm giao diện). **Bước tiếp**: theo dõi phiếu con.
+
 > **16/12/2026 - `13.101.0` XD-0075 (tsutmylink) ĐÓNG**: chủ dự án duyệt ngoại lệ có Cloudflare Access ⇒ ADR-0037 (danh bạ công khai có chữ ký,
 > trang quản trị riêng `quantri-tmylink`, người dùng app không đăng nhập), gỡ `tsutmylink` khỏi ADR-0035, cổng egress thêm `signed_feed` (183 ca).
 > **Bước tiếp**: phiên tsutmylink đồng bộ và làm tiếp QT0; QT6 (đăng nhập người dùng app) chưa được duyệt. Hàng đợi: theo dõi phiếu con
