@@ -63,8 +63,10 @@
 - [ADR-0032](adr/0032-tac-gia-commit-la-chu-du-an.md) - **tác giả commit là chủ dự án**: máy ghi tác giả noreply `nguyentrangtinhsu`
   (đóng góp dồn về chủ dự án), `tsumind-tsudev` vẫn đẩy/mở PR/gộp; danh mục bắt buộc trước khi xoá một tài khoản GitHub (XD-0048); mục 2.4 khoá ký commit riêng đăng ký trên tài khoản của
   email tác giả (XD-0049, `v13.82.0`).
-- [ADR-0035](adr/0035-app-cong-vu-dung-dinh-danh-don-vi.md) - **ngoại lệ "app công vụ dùng định danh đơn vị"**: TsuTmyLINK đăng nhập qua
-  `id.xanuicam.vn`, đồng bộ việc giao, nhắc hạn hai lớp, quyền do máy chủ UBND quyết; khối `org_identity` của `network-egress.json`, `v13.96.0`
+- [ADR-0035](adr/0035-app-cong-vu-dung-dinh-danh-don-vi.md) - **ngoại lệ "app công vụ dùng định danh đơn vị"**: khối `org_identity` của
+  `network-egress.json`, `v13.96.0`; từ `v13.101.0` không còn sản phẩm nào dùng (TsuTmyLINK chuyển sang ADR-0037)
+- [ADR-0037](adr/0037-danh-ba-ky-so-va-may-chu-quan-tri-rieng.md) - **ngoại lệ "dữ liệu dùng chung phát từ trang quản trị riêng"**: TsuTmyLINK
+  tải danh bạ công khai có chữ ký, người dùng không đăng nhập; trang quản trị riêng sau Cloudflare Access; khối `signed_feed`, `v13.101.0`
 - [ADR-0036](adr/0036-khong-dan-lien-ket-github-tren-be-mat-nguoi-dung.md) - **không dẫn tới repo/Org GitHub của hệ trên bề mặt người dùng
   thấy**; giữ URL lớp máy (updater, winget, Scoop) và lệnh cài sao chép được; cổng `check-lien-ket-github.py`, `v13.99.0`
 - Các ADR khác: [`adr/`](adr/) (0001-0007, 0013-0017).

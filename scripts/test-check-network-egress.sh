@@ -255,6 +255,9 @@ oi() { # oi <tên> [org_identity JSON] [product] [kind] [nội dung adr]
 }
 EG='[{"hosts":["id.xanuicam.vn","api.xanuicam.vn"],"purpose":"đăng nhập OIDC + việc được giao"}]'
 OI='{"adr":"docs/adr/0015-ubnd.md","issuer":"id.xanuicam.vn","egress":'"$EG"'}'
+# Bảng thật của ADR-0035 không còn sản phẩm nào (ADR-0037): các ca dưới chạy với bảng GIẢ.
+GATE_GOC="$GATE"; STDO="$T/std-oi"; mkdir -p "$STDO/scripts" "$STDO/docs/adr"; cp "$GATE" "$STDO/scripts/"; GATE="$STDO/scripts/check-network-egress.sh"
+printf '## 4. Duyệt\n\n| `x/tsutmylink` | `tsutmylink` | `xanuicam.vn` | nay | - |\n\n## 5. X\n' > "$STDO/docs/adr/0035-x.md"
 d=$(oi oi-dat); expect 0 "org_identity: sản phẩm + miền con đã duyệt" "$d"
 echo 'fetch("https://quantri.xanuicam.vn/x")' > "$d/src/b.ts"; expect 1 "org_identity: miền con chưa khai vẫn trượt" "$d"
 d=$(oi oi-sp "$OI" gia); expect 2 "org_identity: sản phẩm chưa duyệt" "$d"
@@ -289,6 +292,43 @@ d=$(mk dv-bro); sed -i 's/"gia.tsumind.com"/"quantri.xanuicam.vn"/' "$d/network-
 d=$(mk dv-trung); sed -i 's/"exceptions"/"neutral_hosts":["xanuicam.vn"],"exceptions"/' "$d/network-egress.json"; expect 2 "miền đơn vị ở neutral_hosts" "$d"
 d=$(oi oi-null null); expect 2 "org_identity: null" "$d"
 d=$(oi oi-sdk); printf 'dependencies:\n  firebase_core: ^3.0.0\n' > "$d/pubspec.yaml"; expect 1 "org_identity vẫn cấm SDK mạng bên thứ ba" "$d"
+
+GATE="$GATE_GOC"
+
+# "signed_feed" - dữ liệu dùng chung có chữ ký (ADR-0037, phiếu XD-0075), bảng duyệt THẬT
+SF='{"adr":"docs/adr/0019-danh-ba.md","hosts":["danhba-tmylink.tsumind.com"],"purpose":"tải danh bạ đã ký"}'
+sf() { # sf <tên> [signed_feed JSON] [product] [kind] [nội dung adr]
+  local d; d=$(mk "$1"); echo "${5:-Ngoại lệ theo ADR-0037 của bộ quy ước.}" > "$d/docs/adr/0019-danh-ba.md"; mkdir -p "$d/admin/src"
+  printf '{"v":1,"product":"%s","kind":"%s","update_hosts":["tsumind.com"],"allow_open_in_browser":[],"signed_feed":%s}\n' \
+    "${3:-tsutmylink}" "${4:-app}" "${2:-$SF}" > "$d/network-egress.json"
+  echo 'const u = "https://danhba-tmylink.tsumind.com/v1/danh-ba.json";' > "$d/src/a.rs"; echo "$d"
+}
+d=$(oi oi-that "$OI"); expect 2 "org_identity: tsutmylink hết hiệu lực ở bảng thật (ADR-0037)" "$d"
+d=$(sf sf-dat); expect 0 "signed_feed: sản phẩm + máy chủ phát đã duyệt" "$d"
+echo 'fetch("https://la.example-khac.io/x")' > "$d/src/b.ts"; expect 1 "signed_feed: máy chủ lạ vẫn trượt" "$d"
+d=$(sf sf-sp "$SF" gia); expect 2 "signed_feed: sản phẩm chưa duyệt" "$d"
+d=$(sf sf-lib "$SF" tsutmylink library); expect 2 "signed_feed: kind library" "$d"
+d=$(sf sf-may "${SF/danhba-tmylink/khac-tmylink}"); expect 2 "signed_feed: máy chủ phát chưa duyệt" "$d"
+d=$(sf sf-con "${SF/danhba-tmylink/x.danhba-tmylink}"); expect 2 "signed_feed: miền con của máy chủ phát" "$d"
+d=$(sf sf-cha "${SF/danhba-tmylink.tsumind.com/tsumind.com}"); expect 2 "signed_feed: khai miền cha" "$d"
+d=$(sf sf-qt "${SF/danhba-tmylink/quantri-tmylink}"); expect 2 "signed_feed: khai máy chủ quản trị làm nơi phát" "$d"
+d=$(sf sf-rong "${SF/\"danhba-tmylink.tsumind.com\"/}"); expect 2 "signed_feed: hosts rỗng" "$d"
+d=$(sf sf-md "${SF/tải danh bạ đã ký/ }"); expect 2 "signed_feed: thiếu mục đích" "$d"
+d=$(sf sf-la "${SF/\{/\{\"methods\":[\"POST\"],}"); expect 2 "signed_feed: trường lạ" "$d"
+d=$(sf sf-adr "$SF" tsutmylink app "Không nhắc ngoại lệ."); expect 2 "signed_feed: adr không nhắc ADR-0037" "$d"
+d=$(sf sf-null null); expect 2 "signed_feed: null" "$d"
+d=$(sf sf-http); echo 'fetch("http://danhba-tmylink.tsumind.com/x")' > "$d/src/b.ts"; expect 1 "signed_feed: http:// tới máy chủ phát" "$d"
+d=$(sf sf-sdk); printf 'dependencies:\n  firebase_core: ^3.0.0\n' > "$d/pubspec.yaml"; expect 1 "signed_feed vẫn cấm SDK mạng bên thứ ba" "$d"
+d=$(sf sf-app-qt); echo 'fetch("https://quantri-tmylink.tsumind.com/api/x")' > "$d/src/b.ts"; expect 1 "app gọi máy chủ quản trị (miền cha đã khai)" "$d"
+d=$(sf sf-app-qt2); echo "final u = Uri.https('Quantri-tmylink.tsumind.com', '/api');" > "$d/src/b.dart"; expect 1 "app gọi máy chủ quản trị không qua chuỗi URL" "$d"
+d=$(sf sf-admin); echo 'export const O = "https://quantri-tmylink.tsumind.com";' > "$d/admin/src/b.ts"; expect 0 "mã trong admin/ nhắc máy chủ quản trị" "$d"
+echo 'export const O = "http://quantri-tmylink.tsumind.com";' > "$d/admin/src/b.ts"; expect 1 "admin/ dùng http:// tới máy chủ quản trị" "$d"
+d=$(sf sf-admin-sau); mkdir -p "$d/apps/admin"; echo 'export const O = "https://quantri-tmylink.tsumind.com";' > "$d/apps/admin/b.ts"; expect 1 "admin/ không ở gốc repo không được miễn" "$d"
+d=$(sf sf-csp); printf "/*\n  Content-Security-Policy: connect-src 'self' https://quantri-tmylink.tsumind.com\n" > "$d/src/_headers"; expect 1 "CSP website trỏ máy chủ quản trị" "$d"
+d=$(sf sf-up); sed -i 's/"update_hosts":\["tsumind.com"\]/"update_hosts":["tsumind.com","danhba-tmylink.tsumind.com"]/' "$d/network-egress.json"; expect 2 "máy chủ phát khai ở update_hosts" "$d"
+d=$(mk sf-bro); sed -i 's/"gia.tsumind.com"/"quantri-tmylink.tsumind.com"/' "$d/network-egress.json"; expect 2 "sản phẩm khác khai máy chủ quản trị" "$d"
+d=$(mk sf-ngoai); echo 'fetch("https://danhba-tmylink.tsumind.com/x")' > "$d/src/a.ts"; expect 1 "sản phẩm khác tải từ máy chủ phát" "$d"
+d=$(mk sf-ten); echo 'fetch("https://danhba-tmylink2.tsumind.com/x")' > "$d/src/a.ts"; expect 0 "tên gần giống không bị bắt nhầm" "$d"
 
 STDG="$T/std"; mkdir -p "$STDG/scripts" "$STDG/docs/adr"; cp "$GATE" "$STDG/scripts/"; GATE_THAT="$GATE"; GATE="$STDG/scripts/check-network-egress.sh"
 DONG='| `x/gia` | `gia` | `donvi.vn` | nay | - |'
