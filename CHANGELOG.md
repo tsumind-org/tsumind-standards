@@ -8,6 +8,11 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.99.1 - 16/12/2026
+
+PATCH (kinh nghiệm website chính khi làm HD-0220.tsudev, tsumind PR #688): `PRODUCT_POLICY.md` v7.4.1 mục 3.10 điểm 7a - URL từ DB/CMS/API/bản
+chụp dữ liệu cổng tĩnh không thấy ⇒ lớp hiển thị `MUST` lọc liên kết GitHub của hệ trước khi dựng liên kết (mẫu `isEcosystemGithubUrl`) + test.
+
 ## 13.99.0 - 16/12/2026
 
 MINOR (phiếu HD-0220 của tsumind - chủ dự án 16/12/2026: gỡ mọi liên kết/nút dẫn tới repo/Org GitHub khỏi sản phẩm, giữ repo Public; chủ dự án

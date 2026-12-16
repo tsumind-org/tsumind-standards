@@ -547,6 +547,7 @@ cài sao chép được. Chuẩn: `PRODUCT_POLICY.md` 3.10; cổng `check-lien-k
 - [x] KN-0063: `APP_INTEGRITY.md` 2.7 + 2.7.2; phiếu con lotus-share, tsuscan
 - [ ] Theo dõi phiếu con tới khi `check-lien-ket-github.py` ĐẠT ở mọi repo (trước 01/03/2027); repo copyleft (qulythuchi, tsuscan, tsusync AGPL;
       tsutramon giấy phép riêng) có trang "Mã nguồn tương ứng" trên miền TsuMIND
+- [x] Website chính ĐẠT cổng (44 ⇒ 0, tsumind PR #688); bài học nội dung động ⇒ `PRODUCT_POLICY.md` 3.10 điểm 7a (`v13.99.1`)
 - [ ] Đo lệnh `scoop bucket add` qua địa chỉ `tsumind.com` (chuyển hướng git) - đạt thì đổi lệnh hiển thị (ADR-0036 mục 2 điểm 3)
 
 Nghiệm thu: mọi repo ĐẠT `check-lien-ket-github.py`; `tsumind.com` không còn liên kết GitHub của hệ ngoài khối lệnh cài.
