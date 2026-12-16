@@ -3,6 +3,9 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **16/12/2026 - BÀN GIAO** (chủ dự án đóng phiên): phiên sau đọc `logs/handover/20261216_BG-0010_tiep-phieu-16-12.md` - hỏi lại chủ dự án
+> lệnh Scoop (GitHub hay chuyển hướng), chờ 👤 thư thử LO-0044, chờ 👤 mở phiên XD-0074, theo dõi phiếu con HD-0220/HD-0217.
+
 > **16/12/2026 - `13.99.2` LO-0044 (tsufiles)**: `EMAIL.md` v1.2.0 công bố `@tsumind.com`; `security@tsumind.com` nhận được thư thật (nhật ký 06/12).
 > 👤 [OWNER]: (1) gửi thư thử từ hộp thư KHÁC tới `contact@`, `privacy@tsumind.com`; (2) xoá bộ lọc Gmail cũ, nhập lại `templates/email/gmail-filters.xml`.
 > HD-0220.tsufiles + HD-0211.tsufiles: phiên tsufiles báo xong phần repo. XD-0074 (tsumind-ui-flutter): thứ tự MAJOR #40 rồi HD-0138, chờ mở phiên.
