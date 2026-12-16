@@ -34,6 +34,6 @@ Lần 1 câu mô tả có "secret deploy riêng", lần 2 có "token riêng". Ph
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**: `noleak-guard.py` bỏ qua văn xuôi của hai tham số khi cả lệnh đúng khuôn một lời gọi đứng riêng; 13 ca thử mới (`v13.103.0`)
+- **Đã làm**: `noleak-guard.py` bỏ qua văn xuôi của hai tham số khi cả lệnh đúng khuôn một lời gọi đứng riêng; 21 ca thử mới (`v13.103.0`)
 - **Ngày**: 17/12/2026
 - **Ghi chú cho phiên gửi**: có hiệu lực trên máy sau khi chủ dự án áp lại bộ hook (dòng `[12.9]`). Dừng và báo thay vì lách hook là đúng.

@@ -117,22 +117,36 @@ def strip_heredocs(c):
 # tien to gan bien; chuoi trong nhay khong co `$`, backtick, `\` (shell khong mo rong gi). Lech khuon => kiem nhu cu.
 CHUOI_TINH = r"""(?:"[^"$`\\\n]*"|'[^'\\\n]*')"""
 LENH_DUYET = re.compile(r"python3(?: -I)? (?P<tep>[\w./~${}-]+)(?: +(?:[\w./#=-]+" + CHUOI_TINH + r"?|" + CHUOI_TINH + r"))*")
-VAN_XUOI = re.compile(r"( --(?:da-ra|ra-doc-lap)(?: +|=))(" + CHUOI_TINH + r")(?= |$)")
+DOI_SO = re.compile(r" +([\w./#=-]+" + CHUOI_TINH + r"?|" + CHUOI_TINH + r")")
 
 
 def bo_van_xuoi_duyet(raw):
     m = LENH_DUYET.fullmatch(raw)
     if not m or not metadata_tool(m.group("tep"), "duyet-pr"):
         return raw
-    hits = [h for v in VAN_XUOI.finditer(raw) for h in find_secrets(v.group(2), generic=True)]
-    if hits:  # noi dung nay dang len GitHub
-        deny("ket luan ra (--da-ra/--ra-doc-lap) chua chuoi giong bi mat (" + ", ".join(h[0] for h in hits) + "). Go bo truoc.")
-    return VAN_XUOI.sub(r"\1VAN_XUOI", raw)
+    hits = find_secrets(raw, generic=True)  # ca lenh, vi ket luan dang len GitHub (ke ca viet khong nhay, ten co viet tat)
+    if hits:
+        deny("lenh duyet PR chua chuoi giong bi mat (" + ", ".join(h[0] for h in hits) + "). Go bo truoc.")
+    # Tach tung doi so nhu shell (khong tim tren chuoi tho: `"a --da-ra " .env " b"` se khop lech nhay)
+    ra, truoc, i = raw[:m.end("tep")], "", m.end("tep")
+    while i < len(raw):
+        d = DOI_SO.match(raw, i)
+        if not d:
+            return raw
+        a, i = d.group(1), d.end()
+        if (truoc in ("--da-ra", "--ra-doc-lap") and a[0] in "'\"") or re.match(r"--(da-ra|ra-doc-lap)=['\"]", a):
+            a = "VAN_XUOI"
+        ra, truoc = ra + " " + a, a
+    return ra
 
 
 def check_bash(cmd):
     raw = bo_van_xuoi_duyet(cmd.strip())
     c = strip_heredocs(raw)
+    # 0) `$(<tep)` / `<tep` trong backtick: bash tu doc tep, khong co ten lenh nao de muc 3-4 nhan ra
+    for m in re.finditer(r"(?:\$\(|`)\s*<\s*(\"[^\"]*\"|'[^']*'|[^\s<>|;&()`]+)\s*[)`]", c):
+        if is_secret_path(m.group(1)):
+            deny(f"`$(<tep)` doc noi dung tep bi mat `{m.group(1)}`. Can dung gia tri: `set -a; . <tep>; set +a` roi dung bien, khong in.")
     # 1) Do toan bo moi truong
     for seg in segments(c):
         w = words(seg)

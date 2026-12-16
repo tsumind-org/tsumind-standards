@@ -24,6 +24,11 @@ cases=[
  ("DENY",B(f"{D} --da-ra 'a' < {S}/proj/.env")),("DENY",B(f"{D} --da-ra 'a' | cat {S}/proj/.env")),
  ("DENY",B(f"python3 {S}/duyet-pr.py --da-ra '{S}/proj/.env'")),("DENY",B(f"python3 x.py --da-ra '{S}/proj/.env'")),
  ("DENY",B(f"{D} --da-ra 'log co CF_API_"+"TOKEN=notreal9notreal8notreal7notreal6'")),
+ ("DENY",B(f"{D} --da-r 'log co CF_API_"+"TOKEN=notreal9notreal8notreal7notreal6'")),
+ ("DENY",B(f"{D} \"a --da-ra \" {S}/proj/.env \" b\"")),("DENY",B(f"{D} --da-ra \"$(<{S}/proj/.env)\"")),
+ # `$(<tep)` o lenh bat ky
+ ("DENY",B(f"echo \"$(<{S}/proj/.env)\"")),("DENY",B(f"X=$( < '{S}/proj/.env' ); true")),("DENY",B(f"echo `<{S}/proj/.env`")),
+ ("ok",B("echo \"$(<VERSION)\"")),("ok",B("V=$(<docs/a.md); wc -l < README.md")),
  ("DENY",B(f"cut -d= -f1 {S}/proj/cf-token")),("DENY",B(f"cat {S}/proj/.env")),("DENY",B("printenv")),("DENY",B("env | sort")),
  ("DENY",B('echo "$CF_API_TOKEN"')),("DENY",B("gh auth token")),("DENY",B("gh auth status -t")),("DENY",B(f"grep TOKEN {S}/proj/.env")),
  ("DENY",B(f"X=$(cat {S}/proj/cf-token) && curl -H \"Authorization: Bearer $X\" x")),("DENY",B(f"source {S}/proj/cf-token")),

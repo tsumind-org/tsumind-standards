@@ -32,5 +32,6 @@ tsutmylink PR #102, `admin/worker/jwks.ts`. Sau khi sửa: `/healthz` bằng Ser
 
 - **Đã làm**: `TESTING_QUALITY.md` v2.8.0 mục 5, `APP_INTEGRITY.md` (bộ quy ước `v13.103.0`)
 - **Ngày**: 17/12/2026
-- **Ghi chú cho phiên gửi**: đã rà mọi repo trên máy: chỉ `tsusync/worker/src/{auth,rp}.ts` còn dùng trong mã Worker (repo ngừng hoạt động, chưa deploy - sửa nếu mở lại);
+- **Ghi chú cho phiên gửi**: từ `compatibility_date` 2026-12-22 (hoặc bật cờ `fetch_redirect_error`) workerd nhận `'error'`; `'manual'` hiện tại của
+  tsutmylink vẫn đúng, không cần đổi. đã rà mọi repo trên máy: chỉ `tsusync/worker/src/{auth,rp}.ts` còn dùng trong mã Worker (repo ngừng hoạt động, chưa deploy - sửa nếu mở lại);
   `tsudev/services/content-service` không có cấu hình Worker nên không áp.
