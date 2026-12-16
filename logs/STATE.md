@@ -5,7 +5,9 @@
 
 > **16/12/2026 - `13.100.0` KN-0064 (tsufiles) ĐÓNG**: `SECURITY_BASELINE.md` v3.30.0 mục 5 - repo fork `MUST` có workflow theo dõi advisory + bản
 > phát hành của dự án gốc; mẫu `templates/advisory-goc/`, test trong CI. Phiếu con HD-0222 `lotus-share` (LocalSend 10 advisory, CAO), HD-0223
-> `tsutramon`. **Bước tiếp**: theo dõi hai phiếu con; xử lý LO-0045 (CodeQL `check-lien-ket-github.py:204`, từ tsutmylink).
+> `tsutramon`. **Bước tiếp**: theo dõi hai phiếu con; LO-0045 ĐÓNG ở `13.100.1` (regex nhận `--!>`, CodeQL quét thêm Python).
+> XD-0075 (tsutmylink) MỞ, chưa xử lý: ngoại lệ ADR-0008 cho máy chủ quản trị + danh bạ tải qua mạng, gỡ tsutmylink khỏi ADR-0035 - nới đường
+> dữ liệu ra mạng ⇒ cần ADR + chủ dự án duyệt (6.5), làm ở phiên riêng.
 
 > **16/12/2026 chiều - tiếp BG-0010**: đo lại HD-0220 (ĐẠT: tsumind, tsufiles, lotus-share ở nhánh; còn 11 repo) và HD-0217 (còn 6 repo:
 > tsucwico 45, tsucontact 38, tsuswico 13, sound-db 5, tsutramon 1, qulythuchi 1). LO-0044 vẫn chờ 👤 thư thử (đợt `error` 07:09Z là dấu vết

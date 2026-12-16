@@ -8,6 +8,12 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.100.1 - 16/12/2026
+
+PATCH (phiếu LO-0045 của tsutmylink): `check-lien-ket-github.py` cắt đuôi chú thích HTML nhận cả `--!>` (CodeQL "Bad HTML filtering regexp"
+mức high làm đỏ PR đồng bộ của repo con bật CodeQL Python), thêm ca test. CodeQL của bộ quy ước quét thêm `python` để bắt lỗi loại này trước khi
+gắn thẻ.
+
 ## 13.100.0 - 16/12/2026
 
 MINOR (phiếu KN-0064 của tsufiles): `SECURITY_BASELINE.md` v3.30.0 mục 5 - repo fork/hard fork (kể cả đã thôi gộp mã gốc, tự vá) `MUST` có
