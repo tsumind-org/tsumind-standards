@@ -25,7 +25,7 @@ tsutmylink).
   `abandon()`; 2.7.2 thêm hai ca thử thật; HD-0220 - `url` bản kê là lớp máy, app không hiện/mở URL GitHub.
 - Cổng mới `check-lien-ket-github.py` (+ `test-check-lien-ket-github.py` 17 ca, mục 5n `check-standards.sh`, đồng bộ xuống repo con): LƯU Ý tới
   hết 28/02/2027, TRƯỢT từ 01/03/2027. Bắt URL ghép từ hằng và hằng tên chủ (LO-0043); miễn trừ `GHLINK-MAY` (lớp máy) /
-  `GHLINK-EXCEPTION ... hạn DD/MM/YYYY` (bắt buộc hạn) / tệp `.standards-lien-ket-github-bo-qua`. Đo 16/12: tsutramon 42, tsumind (website chính) 41, tsufiles 31, lotus-share 26, tsuguard 26, tsucwico 25, tsutmylink 15, tsucontact 9, tsudisk 8, tsuscan 7, sound-db 6, tsuswico 5, qulythuchi 4, linux-packages 3 (đo lại sau rà độc lập); 0: app-la-ban, wedding-sumy, scoop-bucket, homebrew-tap, tsulink, tsusync, tsugamelabs/*.
+  `GHLINK-EXCEPTION ... hạn DD/MM/YYYY` (bắt buộc hạn) / tệp `.standards-lien-ket-github-bo-qua`. Đo 16/12: tsutramon 42, tsumind (website chính) 44, tsufiles 31, lotus-share 26, tsuguard 26, tsucwico 25, tsutmylink 15, tsucontact 9, tsudisk 8, tsuscan 7, sound-db 6, tsuswico 5, qulythuchi 4, linux-packages 3 (đo lại sau rà độc lập); 0: app-la-ban, wedding-sumy, scoop-bucket, homebrew-tap, tsulink, tsusync, tsugamelabs/*.
 - Rà độc lập (opus) vòng 1: sửa `ECOSYSTEM_IDENTITY.md` v4.5.0 (bỏ quy định "nút dẫn ra `github.com` dùng biểu tượng GitHub"),
   ADR-0030 ghi "sửa một phần bởi ADR-0036", `PACKAGING.md` Obtainium chỉ ở README; cổng bắt thêm `orgs/`/`sponsors/`/gist, liên kết
   markdown, `window.open`/`launchUrl*`, URL repo trên dòng lệnh cài, tệp dữ liệu website, bộ cài `.iss`/`.nsi`/`.rc`, `website/docs/`; chặn

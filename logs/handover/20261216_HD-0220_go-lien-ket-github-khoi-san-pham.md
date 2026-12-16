@@ -71,7 +71,7 @@ Quy định đổi chiều một quy định đang có thì phiếu phải chỉ
   - Cổng `check-lien-ket-github.py` + 17 ca test, mục 5n (LƯU Ý tới hết 28/02/2027, TRƯỢT từ 01/03/2027). Tránh hai lỗ hổng LO-0043: bắt URL ghép
     (`github.com/${x}`, `'github.com/' + x`) và hằng tên chủ; `GHLINK-EXCEPTION` và tệp miễn trừ tạm BẮT BUỘC có hạn; chỉ `GHLINK-MAY`/`máy:` (lớp
     máy) được vĩnh viễn và phải nêu URL dùng vào việc gì.
-  - Phiếu con `HD-0220.<repo>` (đo 16/12): (đo lại sau rà độc lập) tsutramon 42, tsumind (website chính) 41, tsufiles 31, lotus-share 26, tsuguard 26, tsucwico 25, tsutmylink 15, tsucontact 9, tsudisk 8, tsuscan 7, sound-db 6, tsuswico 5, qulythuchi 4, linux-packages 3. Repo copyleft (qulythuchi, tsuscan AGPL; tsutramon
+  - Phiếu con `HD-0220.<repo>` (đo 16/12): (đo lại sau rà độc lập) tsutramon 42, tsumind (website chính) 44, tsufiles 31, lotus-share 26, tsuguard 26, tsucwico 25, tsutmylink 15, tsucontact 9, tsudisk 8, tsuscan 7, sound-db 6, tsuswico 5, qulythuchi 4, linux-packages 3. Repo copyleft (qulythuchi, tsuscan AGPL; tsutramon
     giấy phép riêng) có mục trang "Mã nguồn tương ứng".
 - **Mục 3 bảng "điểm phải xử lý"**: làm đúng đề xuất của phiếu; dòng `scoop bucket add` theo chủ dự án GIỮ, chỉ đổi khi đã đo được đường qua
   `tsumind.com` (mục mở ở Phase TM14).

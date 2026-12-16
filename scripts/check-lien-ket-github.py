@@ -11,7 +11,7 @@ Quét tệp git theo dõi (không có git ⇒ duyệt thư mục). Tệp đượ
     *.axaml *.swift *.rs *.cpp *.h *.hpp *.rc; bộ cài: *.iss *.nsi *.nsh *.wxs (`AppSupportURL` hiện trong "Apps & features");
   - chuỗi app: *.arb, *.resx, `res/values*/strings.xml`, *.json dưới thư mục `l10n/ i18n/ locales/ locale/ lang/ messages/`;
   - nội dung website/cửa hàng: *.md *.txt dưới thư mục `content/ pages/ src/ public/ site/ web/ website/ store/ fastlane/ metadata/ data/`;
-    dữ liệu *.json *.yaml *.yml *.toml dưới `content/ data/ site/ website/ store/ fastlane/ metadata/` (không dưới `assets/`, `.well-known/`;
+    dữ liệu *.json *.yaml *.yml *.toml dưới `content/ data/ site/ website/ store/ fastlane/ metadata/ public/` (không dưới `assets/`, `.well-known/`;
     không `appsettings*.json`, `version(s)*.json`); mọi `security.txt`.
 Không xét: `docs/`, `logs/`, `packaging/` ở GỐC repo (`website/docs/` vẫn xét); `.github/`, `.standards/`, `migrations/`, `node_modules/`,
 `.well-known/tsudev/` ở mọi cấp; tệp dữ liệu dưới `.well-known/` (máy đọc, trừ `security.txt`); README/CONTRIBUTING/SECURITY/AGENTS/CLAUDE
@@ -30,7 +30,7 @@ Không tính (tự động):
   - trên dòng KHÔNG có liên kết bấm được (`href`, `<a`, `<Link`, `<https://`, liên kết markdown `](` trong *.md/*.mdx/*.txt, `window.open`, `open(`,
     `launchUrl*`, `openUrl*`, `Launcher.*`, `Process.Start`, `ShellExecute*`, `shell.open`, `startActivity`): URL git/tên bucket/tap
     (`[github.com/]<chủ>/scoop-bucket`, `<chủ>/homebrew-tap`), và URL TẢI TỆP (`raw.githubusercontent.com`, `/releases/[latest/]download/`,
-    đuôi `.ps1`/`.sh`) nằm trong đoạn `irm|iwr|curl|wget ... | iex|sh` (PRODUCT_POLICY 3.10 điểm 3, chủ dự án 16/12/2026). URL khác vẫn xét.
+    đuôi `.ps1`/`.sh` ngoài `github.com`) nằm trong đoạn `irm|iwr|curl|wget ... | iex|sh` (PRODUCT_POLICY 3.10 điểm 3, chủ dự án 16/12/2026). URL khác vẫn xét.
     Nút chép lệnh (`onClick={() => copy('...')}`) không phải liên kết.
 Miễn trừ theo dòng (đặt trên chính dòng hoặc dòng ngay trước):
   - `GHLINK-MAY: <URL dùng vào việc gì>` - lớp máy (updater, tải tệp, API build), vĩnh viễn; thiếu lý do (< 8 ký tự) = VI PHẠM; dòng có liên
@@ -74,7 +74,7 @@ MD_LINK = re.compile(r"\]\(")
 DOAN_TAI = re.compile(r"\b(?:irm|iwr|Invoke-RestMethod|Invoke-WebRequest|curl|wget)\b[^|\n]{0,300}\|\s*(?:sudo\s+)?(?:iex|(?:ba)?sh)\b", re.I)
 URL_TAI = re.compile(
     r"https?://raw\.githubusercontent\.com/[^\s'\"|]{1,400}|https?://(?:www\.)?github\.com/[^\s'\"|]{1,300}?/releases/(?:latest/)?download/[^\s'\"|]{1,300}"
-    r"|https?://[^\s'\"|]{1,400}?\.(?:ps1|sh)(?=[\s'\"|]|$)",
+    r"|https?://(?!(?:www\.)?github\.com/)[^\s'\"|]{1,400}?\.(?:ps1|sh)(?=[\s'\"|]|$)",
     re.I,
 )
 # 11: chuỗi gốc GitHub đứng riêng (dùng để ghép với hằng khác)
@@ -91,7 +91,7 @@ NGOAI_LE = re.compile(r"GHLINK-EXCEPTION\s*:\s*(.*)")
 DUOI_MA = {".html", ".htm", ".astro", ".tsx", ".jsx", ".ts", ".js", ".mjs", ".cjs", ".vue", ".svelte", ".mdx", ".dart", ".kt", ".java",
            ".cs", ".xaml", ".axaml", ".swift", ".rs", ".arb", ".resx", ".iss", ".nsi", ".nsh", ".wxs", ".rc", ".cpp", ".h", ".hpp"}
 DUOI_DU_LIEU = {".json", ".yaml", ".yml", ".toml"}
-TM_DU_LIEU = {"content", "data", "site", "website", "store", "metadata", "fastlane"}
+TM_DU_LIEU = {"content", "data", "site", "website", "store", "metadata", "fastlane", "public"}
 # Tệp khai lớp máy không bao giờ là bề mặt người dùng thấy.
 TEN_MAY = re.compile(r"^(package(-lock)?\.json|tsconfig[\w.-]*\.json|app-integrity\.json|network-egress\.json|tauri[\w.-]*\.conf\.json5?"
                      r"|appsettings[\w.-]*\.json|versions?[\w.-]*\.json|pubspec\.ya?ml|Cargo\.toml|wrangler\.toml|netlify\.toml|vercel\.json|renovate\.json|\.?eslintrc[\w.]*)$", re.I)

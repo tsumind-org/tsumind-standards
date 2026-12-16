@@ -189,6 +189,8 @@ class T(unittest.TestCase):
         # F1: cờ có giá trị trước URL
         self.assertEqual(vp({"src/a.astro": "curl -fsSL -o cai.sh https://raw.githubusercontent.com/tsumind-org/a/main/cai.sh | sh\n"}), [])
         # E: cấu hình app/bản kê dưới src/ hay public/ không xét; dữ liệu website vẫn xét
+        self.assertEqual(len(vp({"public/apps.json": '{"u": "https://github.com/tsumind-org/a"}\n'})), 1)
+        self.assertEqual(len(vp({"src/a.astro": "curl https://github.com/tsumind-org/x/blob/main/cai.sh | sh\n"})), 1)
         for rel in ("app/src/main/assets/cfg.json", "src/App/appsettings.json", "public/versions.json", "packages/auth/src/x.json"):
             self.assertEqual(vp({rel: '{"u": "https://github.com/tsumind-org/a"}\n'}), [], rel)
         self.assertEqual(len(vp({"website/data/apps.json": '{"u": "https://github.com/tsumind-org/a"}\n'})), 1)
