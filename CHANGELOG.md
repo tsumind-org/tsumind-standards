@@ -8,6 +8,12 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.99.2 - 16/12/2026
+
+PATCH (phiếu LO-0044 của tsufiles): `EMAIL.md` v1.2.0 - địa chỉ công bố là `@tsumind.com` (mục 3.1, kèm bằng chứng đo từng địa chỉ);
+`security.txt`, hồ sơ cửa hàng, `Reply-To` theo đó; `@tsudev.com` chỉ còn nhận thư cũ và gửi qua Resend tới TM10. Bộ lọc Gmail mẫu phủ thêm
+`@tsumind.com` (trước đó thư báo lỗ hổng có thể vào Spam). Gỡ một kênh báo lỗ hổng thì phải đo kênh còn lại trước.
+
 ## 13.99.1 - 16/12/2026
 
 PATCH (kinh nghiệm website chính khi làm HD-0220.tsudev, tsumind PR #688): `PRODUCT_POLICY.md` v7.4.1 mục 3.10 điểm 7a - URL từ DB/CMS/API/bản
