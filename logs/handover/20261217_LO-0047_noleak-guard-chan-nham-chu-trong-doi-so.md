@@ -3,7 +3,7 @@
 - **Mã phiếu**: LO-0047
 - **Từ**: tsutmylink (phiên `agent-tsutmylink`) - **Đến**: tsumind-standards
 - **Thời điểm**: 02:15 17/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (17/12/2026)
 - **Ưu tiên / hạn**: vừa
 - **AKB**: không
 
@@ -13,7 +13,7 @@ Gộp PR làn C bằng `duyet-pr.py --da-ra "..." --ra-doc-lap "..." --gop`. L�
 
 ## 2. Việc / đề xuất cụ thể
 
-- [ ] Hook không coi từ nằm TRONG chuỗi đối số `--da-ra`/`--ra-doc-lap` (văn xuôi có dấu cách) là tên tệp bí mật; thêm ca test.
+- [x] Hook không coi từ nằm TRONG chuỗi đối số `--da-ra`/`--ra-doc-lap` (văn xuôi có dấu cách) là tên tệp bí mật; thêm ca test.
 
 ## 3. Bằng chứng
 
@@ -34,6 +34,6 @@ Lần 1 câu mô tả có "secret deploy riêng", lần 2 có "token riêng". Ph
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: `noleak-guard.py` bỏ qua văn xuôi của hai tham số khi cả lệnh đúng khuôn một lời gọi đứng riêng; 13 ca thử mới (`v13.103.0`)
+- **Ngày**: 17/12/2026
+- **Ghi chú cho phiên gửi**: có hiệu lực trên máy sau khi chủ dự án áp lại bộ hook (dòng `[12.9]`). Dừng và báo thay vì lách hook là đúng.

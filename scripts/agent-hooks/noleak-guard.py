@@ -85,11 +85,11 @@ def python_script(w):
 HOME_DOI = re.compile(r"\bHOME\s*\+?=|\b(export|declare|typeset|local|readonly|read|unset|mapfile|readarray|printf\s+-v)\b[^;&|\n]*\bHOME\b")
 
 
-def metadata_tool(script):
-    """Chi mien tru cong cu sieu du lieu o thu muc hook da biet (ra opus #358): tep tu tao ten `so-han.py` o noi khac KHONG duoc mien.
-    Duong dan chua `$BIEN` chua mo rong (tru $HOME) => khong biet tep that => khong mien."""
+def metadata_tool(script, ten=r"noleak-inspect|so-han"):
+    """Chi mien tru cong cu sieu du lieu (hoac `ten`) o thu muc hook da biet (ra opus #358): tep tu tao ten `so-han.py` o noi khac
+    KHONG duoc mien. Duong dan chua `$BIEN` chua mo rong (tru $HOME) => khong biet tep that => khong mien."""
     p = script.replace("${HOME}", "$HOME").replace("$HOME", HOME)
-    if "$" in p or not re.search(r"(^|/)(noleak-inspect|so-han)\.py$", p):
+    if "$" in p or not re.search(r"(^|/)(" + ten + r")\.py$", p):
         return False
     if not (p.startswith("/") or p.startswith("~/")):
         return False  # duong dan tuong doi: hook khong biet thu muc sau `cd` trong lenh (ra opus #358 vong 3)
@@ -112,8 +112,26 @@ def strip_heredocs(c):
     return HEREDOC.sub(rep, c)
 
 
+# LO-0047: ket luan ra cua `duyet-pr.py` la van xuoi, hay nhac chu "secret"/"token"; `segments` cat o `;|()` ca trong nhay nen tung
+# chu bi coi la ten tep. Chi bo qua khi CA lenh khop dung khuon MOT loi goi dung rieng: khong noi lenh, khong chuyen huong, khong
+# tien to gan bien; chuoi trong nhay khong co `$`, backtick, `\` (shell khong mo rong gi). Lech khuon => kiem nhu cu.
+CHUOI_TINH = r"""(?:"[^"$`\\\n]*"|'[^'\\\n]*')"""
+LENH_DUYET = re.compile(r"python3(?: -I)? (?P<tep>[\w./~${}-]+)(?: +(?:[\w./#=-]+" + CHUOI_TINH + r"?|" + CHUOI_TINH + r"))*")
+VAN_XUOI = re.compile(r"( --(?:da-ra|ra-doc-lap)(?: +|=))(" + CHUOI_TINH + r")(?= |$)")
+
+
+def bo_van_xuoi_duyet(raw):
+    m = LENH_DUYET.fullmatch(raw)
+    if not m or not metadata_tool(m.group("tep"), "duyet-pr"):
+        return raw
+    hits = [h for v in VAN_XUOI.finditer(raw) for h in find_secrets(v.group(2), generic=True)]
+    if hits:  # noi dung nay dang len GitHub
+        deny("ket luan ra (--da-ra/--ra-doc-lap) chua chuoi giong bi mat (" + ", ".join(h[0] for h in hits) + "). Go bo truoc.")
+    return VAN_XUOI.sub(r"\1VAN_XUOI", raw)
+
+
 def check_bash(cmd):
-    raw = cmd.strip()
+    raw = bo_van_xuoi_duyet(cmd.strip())
     c = strip_heredocs(raw)
     # 1) Do toan bo moi truong
     for seg in segments(c):
