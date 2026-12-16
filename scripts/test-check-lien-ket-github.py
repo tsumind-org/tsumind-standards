@@ -221,6 +221,56 @@ class T(unittest.TestCase):
         vp({"src/a.ts": "github.com/" + "a" * 200_000 + " org = 'x" * 1000 + "\n"})
         self.assertLess(time.monotonic() - t, 20)
 
+    def test_dong_hanh_sponsors(self):
+        dong = "<a href='https://github.com/sponsors/nguyentrangtinhsu'>GitHub Sponsors</a>\n"
+        cases = [
+            ("https://github.com/tsumind-org/tsumind.git", dong, 0),
+            ("git@github.com:tsumind-org/tsumind.git", dong, 0),
+            ("https://github.com/tsumind-org/tsumind-standards.git", dong, 1),
+            ("https://github.com/tsumind-org/tsufiles", dong, 1),
+            ("https://github.com/tsumind-org/tsumind.git", dong.replace("hsu'>", "hsu/x'>"), 1),
+            ("https://github.com/tsumind-org/tsumind.git", dong.replace("hsu'>", "hsu?o=1'>"), 1),
+            ("https://github.com/tsumind-org/tsumind.git", dong.replace("hsu'", "hsu' data-x='https://github.com/tsumind-org'"), 1),
+            ("https://github.com/tsumind-org/tsumind.git", dong.replace("nguyentrangtinhsu", "tsumind-org"), 1),
+        ] + [  # A1: ký tự sau URL mà trình duyệt diễn giải thành đường dẫn khác
+            ("https://github.com/tsumind-org/tsumind.git", dong.replace("hsu'", "hsu" + duoi + "'"), 1)
+            for duoi in ("\\..\\..\\tsumind-org\\tsumind", "&#47;..&#47;..&#47;tsumind-org&#47;tsumind", "\t/../../tsumind-org/tsumind",
+                         "\\/..\\/..\\/tsumind-org\\/tsumind", ";x")
+        ] + [  # vòng 2: dấu đóng khác loại, ghép chuỗi
+            ("https://github.com/tsumind-org/tsumind.git", x, 1) for x in (
+                "<a href=\"https://github.com/sponsors/nguyentrangtinhsu'/../../tsumind-org/tsumind\">x</a>\n",
+                "<a href=\"https://github.com/sponsors/nguyentrangtinhsu)/../../tsumind-org/tsumind\">x</a>\n",
+                "window.open('https://github.com/sponsors/nguyentrangtinhsu' + '/../../tsumind-org/tsumind')\n",
+                "window.open(`${'https://github.com/sponsors/nguyentrangtinhsu'}/../../tsumind-org/tsumind`)\n",
+                "window.open('https://github.com/sponsors/nguyentrangtinhsu' + duong)\n",
+            )
+        ] + [  # không báo nhầm
+            ("https://github.com/tsumind-org/tsumind.git", x, 0) for x in (
+                "[GitHub Sponsors](https://github.com/sponsors/nguyentrangtinhsu)\n",
+                "<a href={\"https://github.com/sponsors/nguyentrangtinhsu\"}>x</a>\n",
+                "  { ten: 'GitHub Sponsors', url: 'https://github.com/sponsors/nguyentrangtinhsu', icon: 'github' },\n",
+            )
+        ]
+        for origin, text, n in cases:
+            with repo({"apps/web/pages/ung-ho.tsx": text}) as d:
+                subprocess.run(["git", "-C", d, "remote", "add", "origin", origin], check=True)
+                with unittest.mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": ""}):
+                    self.assertEqual(len(clk.quet(Path(d), CHU, [])[0]), n, (origin, text))
+        for rel, n in (("apps/web/components/Footer.astro", 1), ("apps/web/lib/ungHo.ts", 0), ("apps/web/pages/dong-hanh/index.tsx", 0),
+                       ("apps/web/lib/ungHoPhu.ts", 1), ("apps/web/pages/khong-ung-ho.tsx", 1),
+                       ("apps/web/src/ung-ho-footer/Footer.astro", 1), ("apps/web/data/ung-ho.json", 0)):  # A2: chỉ trang đồng hành
+            with repo({rel: dong}) as d:
+                subprocess.run(["git", "-C", d, "remote", "add", "origin", "https://github.com/tsumind-org/tsumind.git"], check=True)
+                with unittest.mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": ""}):
+                    self.assertEqual(len(clk.quet(Path(d), CHU, [])[0]), n, rel)
+        with repo({"apps/web/pages/ung-ho.tsx": dong}) as d:  # CI: GITHUB_REPOSITORY thắng origin
+            subprocess.run(["git", "-C", d, "remote", "add", "origin", "https://github.com/tsumind-org/tsumind.git"], check=True)
+            with unittest.mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": "tsumind-org/tsufiles"}):
+                self.assertEqual(len(clk.quet(Path(d), CHU, [])[0]), 1)
+            with unittest.mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": "tsumind-org/tsumind"}):
+                self.assertEqual(len(clk.quet(Path(d), CHU, [])[0]), 0)
+                self.assertEqual(clk.so_dong_hanh, 1)
+
     def test_khong_git(self):
         self.assertEqual(len(vp({"src/a.tsx": "<a href='https://github.com/tsumind-org'>x</a>\n"}, git=False)), 1)
 
