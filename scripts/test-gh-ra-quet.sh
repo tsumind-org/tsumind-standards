@@ -306,6 +306,13 @@ jq -n '[range(6000)|{number:.,created_at:"2026-01-01T00:00:00Z",rule:{id:"x",sec
 out=$(trap '' XFSZ; ulimit -f 512; run --cong); rc=$?
 if [[ "$rc" == 1 ]] && grep -q "Không ghi được tệp tạm" <<<"$out"; then PASS=$((PASS + 1)); echo "ĐẠT  hết chỗ giữa chừng ⇒ thoát 1"
 else FAILN=$((FAILN + 1)); echo "TRƯỢT hết chỗ giữa chừng (thoát $rc)"; printf '%s\n' "$out" | tail -8; fi
+lam_sach
+# app-integrity.json không ghi được ⇒ phải dừng, không bỏ qua kiểm HD-0211 trong im lặng (rà độc lập #454).
+{ printf '{"product":"sp","channels":["github"],"version_raise":{"environment":"versions"},"dem":"'; head -c 700000 /dev/zero | tr '\0' x; printf '"}'; } | base64 -w0 > "$T/ai.b64"
+jq -n --rawfile c "$T/ai.b64" '{content:$c}' > "$T/fx/ai.json"
+out=$(trap '' XFSZ; ulimit -f 512; run --cong); rc=$?
+if [[ "$rc" == 1 ]] && grep -q "Không ghi được tệp tạm" <<<"$out"; then PASS=$((PASS + 1)); echo "ĐẠT  hết chỗ khi ghi app-integrity.json ⇒ thoát 1"
+else FAILN=$((FAILN + 1)); echo "TRƯỢT hết chỗ khi ghi app-integrity.json (thoát $rc)"; printf '%s\n' "$out" | tail -8; fi
 rm -rf "$T/repo/logs"; lam_sach
 
 echo "---- $PASS đạt, $FAILN trượt"

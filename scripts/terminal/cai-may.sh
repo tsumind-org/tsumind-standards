@@ -26,9 +26,9 @@ esac
 muc=()
 for f in "$repo"/scripts/agent-hooks/*.py; do
   case "$(basename "$f")" in test-*) continue ;; esac
-  muc+=("$f|$HOOKS/$(basename "$f")|755")
+  muc+=("$f|$HOOKS/$(basename "$f")|700")
 done
-muc+=("$repo/scripts/kiem-tai-khoan-may.sh|$HOOKS/kiem-tai-khoan-may.sh|755")
+muc+=("$repo/scripts/kiem-tai-khoan-may.sh|$HOOKS/kiem-tai-khoan-may.sh|700")
 for t in da nang can-xem ccx cc-ls; do muc+=("$repo/scripts/terminal/$t|$BIN/$t|755"); done
 muc+=("$repo/scripts/terminal/tmux.conf|$TMUXD/tmux.conf|644")
 

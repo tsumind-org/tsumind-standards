@@ -178,7 +178,8 @@ else CS_CAO_CU="-"; fi
 # (bản cũ không bao giờ bị khoá). Chỉ repo có app-integrity.json khai version_raise (không "na") và kênh github.
 BK_LECH=""
 if ai=$(gh api "repos/$R/contents/app-integrity.json?ref=$BR" --jq .content 2>/dev/null) \
-   && printf '%s' "$ai" | base64 -d > "$TMP/ai.json" 2>/dev/null; then
+   && ai=$(printf '%s' "$ai" | base64 -d 2>/dev/null); then
+  luu ai.json "$ai"
   SP=$(jq -r 'select((.version_raise|type)=="object" and (.version_raise.na==null) and ((.channels//[])|index("github")))
                | .product // empty' "$TMP/ai.json" 2>/dev/null || true)
   if [ -n "$SP" ] && rl=$(gh api "repos/$R/releases/latest" --jq '.tag_name + "\t" + .published_at' 2>/dev/null); then

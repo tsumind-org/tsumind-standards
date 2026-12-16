@@ -158,7 +158,7 @@ def bang_tai_khoan(cwd):
         pass
     sc = tim_script(cwd)
     if not sc:
-        return 2, {}, "", ("không tìm thấy kiem-tai-khoan-may.sh (cài: install -m 755 scripts/kiem-tai-khoan-may.sh "
+        return 2, {}, "", ("không tìm thấy kiem-tai-khoan-may.sh (cài: install -m 700 scripts/kiem-tai-khoan-may.sh "
                            "~/.claude/hooks/ - scripts/agent-hooks/README.md)")
     try:
         env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN")}

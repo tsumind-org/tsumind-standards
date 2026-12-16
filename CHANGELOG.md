@@ -14,10 +14,10 @@ PATCH (phát hiện khi rà quét định kỳ 17/12/2026).
 
 - `gh-ra-quet.sh`: không ghi được tệp tạm (đĩa hoặc tmpfs `/tmp` đầy) thì DỪNG, thoát 1, không ghi nhật ký. Trước đây script chạy tiếp với số liệu
   trống: báo vi phạm giả, có thể báo "0 cảnh báo" giả, và ghi dòng sai vào `logs/RA_QUET.md` làm hook thôi nhắc. Chạy lại với `TMPDIR` trên ổ còn
-  chỗ. Nhật ký thay nguyên tử. Thêm 2 ca thử giả lập hết chỗ.
+  chỗ. Nhật ký thay nguyên tử. Thêm 3 ca thử giả lập hết chỗ.
 - `github/codeql-action` 4.39.5 lên **4.39.7** (vá GHSA-r4rr-x8p7-qv2x, mức cao: token registry/repo ngoài truyền vào `init` có thể lộ qua bước sau,
   debug artifact, Actions cache). Repo con có workflow CodeQL riêng `SHOULD` nâng lên >= 4.39.7.
-- Công cụ áp quyền cài tệp hook với quyền `700` thay `755` (CodeQL `py/overly-permissive-file`); README của hook đổi theo.
+- Công cụ áp quyền và `cai-may.sh` cài tệp hook với quyền `700` thay `755` (CodeQL `py/overly-permissive-file`); README của hook đổi theo.
 
 ## 13.102.0 - 16/12/2026
 

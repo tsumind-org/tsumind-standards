@@ -15,7 +15,7 @@ case "$out" in *"THIẾU  $t/hooks/statusline.py"*) ok "báo THIẾU statusline.
 ok "--kiem không ghi gì" "$(find "$t" -type f | wc -l)" 0
 
 bash cai-may.sh >/dev/null 2>&1; ok "cài máy trống thoát 0" $? 0
-ok "statusline.py đã cài, 755" "$(stat -c %a "$t/hooks/statusline.py")" 755
+ok "statusline.py đã cài, 700" "$(stat -c %a "$t/hooks/statusline.py")" 700
 ok "tmux.conf đã cài, 644" "$(stat -c %a "$t/tmux/tmux.conf")" 644
 bash cai-may.sh --kiem >/dev/null 2>&1; ok "sau khi cài: --kiem thoát 0" $? 0
 if [ -e "$t/hooks/test-statusline.py" ]; then c=có; else c=không; fi; ok "không cài tệp test-*" "$c" không
