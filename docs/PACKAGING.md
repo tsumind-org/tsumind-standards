@@ -15,7 +15,7 @@
 | Debian, Ubuntu, Mint | **Kho APT** ký GPG tại `https://pkg.tsumind.com/apt` | `sudo apt install tsumind-<ten>` hoặc tên thương hiệu (sau bước thêm kho, mục 5) | `SHOULD` cho app Linux |
 | Fedora, RHEL, openSUSE | **Kho RPM** ký GPG tại `https://pkg.tsumind.com/rpm` | `sudo dnf install tsumind-<ten>` | `MAY` |
 | macOS (và Linux) | **Homebrew** tap `tsumind-org/homebrew-tap` | `brew install tsumind-org/tap/<ten>` | `SHOULD` cho app macOS |
-| Android | **GitHub Releases** + kho F-Droid riêng `https://pkg.tsumind.com/fdroid` (CHƯA triển khai - không đưa lên website) | Obtainium / thêm kho vào F-Droid | `MAY` (Play Store vẫn là kênh chính nếu có) |
+| Android | **GitHub Releases** + kho F-Droid riêng `https://pkg.tsumind.com/fdroid` (CHƯA triển khai - không đưa lên website) | Obtainium / thêm kho vào F-Droid (Obtainium cần URL repo GitHub ⇒ chỉ ghi trong README repo, KHÔNG đưa lên website - ADR-0036) | `MAY` (Play Store vẫn là kênh chính nếu có) |
 | Mọi nơi | **Lệnh cài một dòng** (mục 6) | `irm https://tsumind.com/install.ps1 \| iex` · `curl -fsSL https://tsumind.com/install.sh \| sh` | `MAY` |
 
 ### 1.1. Tên kho Scoop cục bộ (v1.4.0, phiếu HD5)

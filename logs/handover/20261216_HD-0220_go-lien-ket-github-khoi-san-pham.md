@@ -68,11 +68,10 @@ Quy định đổi chiều một quy định đang có thì phiếu phải chỉ
   - ADR-0036; `PRODUCT_POLICY.md` v7.4.0 mục 3.10 MỚI + sửa 3.7.7 (nhãn OPEN không liên kết, test đổi chiều) + 3.9 (bỏ `github.com` khỏi danh
     sách trắng, bỏ ví dụ nút "Mã nguồn"); mẫu `UNG_HO_VA_MO_NGOAI_APP.md`; `PACKAGING.md` v1.7.0 mục 4/5.1/8; `APP_INTEGRITY.md` v2.14.0 mục 0/2.1
     (`url` bản kê là lớp máy); `DISTRIBUTION_TRUST.md` v1.9.0 mục 2 (`gh attestation verify` chỉ ở README/hồ sơ).
-  - Cổng `check-lien-ket-github.py` + 13 ca test, mục 5n (LƯU Ý tới hết 28/02/2027, TRƯỢT từ 01/03/2027). Tránh hai lỗ hổng LO-0043: bắt URL ghép
+  - Cổng `check-lien-ket-github.py` + 16 ca test, mục 5n (LƯU Ý tới hết 28/02/2027, TRƯỢT từ 01/03/2027). Tránh hai lỗ hổng LO-0043: bắt URL ghép
     (`github.com/${x}`, `'github.com/' + x`) và hằng tên chủ; `GHLINK-EXCEPTION` và tệp miễn trừ tạm BẮT BUỘC có hạn; chỉ `GHLINK-MAY`/`máy:` (lớp
     máy) được vĩnh viễn và phải nêu URL dùng vào việc gì.
-  - Phiếu con `HD-0220.<repo>` (đo 16/12): tsumind/website 39, tsucwico 25, tsuguard 25, tsufiles 24, lotus-share 16, tsutramon 11, tsucontact 9,
-    tsutmylink 9, tsudisk 8, tsuscan 7, sound-db 6, tsuswico 5, qulythuchi 4, linux-packages 3. Repo copyleft (qulythuchi, tsuscan AGPL; tsutramon
+  - Phiếu con `HD-0220.<repo>` (đo 16/12): (đo lại sau rà độc lập) tsumind (website chính) 459 (391 ở bản chụp `eco-contributors.json`), tsutramon 42, tsufiles 31, tsucwico 27, lotus-share 26, tsuguard 26, tsutmylink 15, tsucontact 9, tsudisk 8, tsuscan 7, sound-db 6, tsuswico 5, qulythuchi 4, linux-packages 3. Repo copyleft (qulythuchi, tsuscan AGPL; tsutramon
     giấy phép riêng) có mục trang "Mã nguồn tương ứng".
 - **Mục 3 bảng "điểm phải xử lý"**: làm đúng đề xuất của phiếu; dòng `scoop bucket add` theo chủ dự án GIỮ, chỉ đổi khi đã đo được đường qua
   `tsumind.com` (mục mở ở Phase TM14).

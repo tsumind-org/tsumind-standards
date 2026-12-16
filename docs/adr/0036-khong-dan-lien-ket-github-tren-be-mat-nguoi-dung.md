@@ -4,7 +4,7 @@
   rõ cùng ngày ở phiên điều phối: GIỮ các URL GitHub mà updater, winget, Scoop cần để chạy, và GIỮ công khai các khối lệnh cài sao chép được
   trên website. Bộ quy ước `v13.99.0`.
 - **Ngày**: 16/12/2026
-- **Liên quan**: `PRODUCT_POLICY.md` mục 3.7.7, 3.9, 3.10 (mới); `PACKAGING.md` mục 4, 8; `APP_INTEGRITY.md` mục 0, 2.1; `DISTRIBUTION_TRUST.md`
+- **Liên quan**: sửa một phần ADR-0030 (danh sách trắng mở ngoài app); `ECOSYSTEM_IDENTITY.md` mục 3 (bỏ nút GitHub); `PRODUCT_POLICY.md` mục 3.7.7, 3.9, 3.10 (mới); `PACKAGING.md` mục 4, 8; `APP_INTEGRITY.md` mục 0, 2.1; `DISTRIBUTION_TRUST.md`
   mục 2; mẫu `templates/UNG_HO_VA_MO_NGOAI_APP.md`; cổng `scripts/check-lien-ket-github.py`; bài học LO-0043 (cổng mã gói).
 
 ## 1. Bối cảnh
@@ -48,8 +48,9 @@ Release và máy chủ kiểm URL đó, manifest winget/Scoop trỏ tệp cài t
    OAuth; liên kết là dữ liệu người dùng nhập (`PRODUCT_POLICY.md` 3.9 điểm 5).
 7. **Cổng** `check-lien-ket-github.py` (mục 5n `check-standards.sh`, đồng bộ xuống repo con): LƯU Ý tới hết 28/02/2027, TRƯỢT từ 01/03/2027.
    Bắt cả URL tách ra hằng (`ORG = 'tsumind-org'`, `` `github.com/${org}` ``) theo bài học LO-0043. Miễn trừ: `GHLINK-MAY: <lý do>` cho dòng
-   lớp máy (vĩnh viễn, phải nói URL dùng vào việc gì), `GHLINK-EXCEPTION: <lý do> hạn DD/MM/YYYY` cho việc chưa kịp đổi (BẮT BUỘC có hạn), hoặc
-   tệp `.standards-lien-ket-github-bo-qua`.
+   lớp máy (vĩnh viễn, phải nói URL dùng vào việc gì), `GHLINK-EXCEPTION: <lý do> hạn DD/MM/YYYY` cho việc chưa kịp đổi (BẮT BUỘC có hạn, không xa quá 180 ngày), hoặc
+   tệp `.standards-lien-ket-github-bo-qua` (`máy:` chỉ cho đường dẫn tệp cụ thể; glob có ký tự đại diện phải có hạn). `GHLINK-MAY` trên dòng có
+   liên kết bấm được là vi phạm. Liên kết bấm được gồm `href`, liên kết markdown, `window.open`, `launchUrl*`, `onClick`, `Process.Start`.
 8. Áp ở bản phát hành kế của từng repo; phiếu con `HD-0220.<repo>`.
 
 ## 3. Giới hạn - ghi thẳng

@@ -117,7 +117,10 @@ class T(unittest.TestCase):
         self.assertEqual(len(v), 2)  # dòng miễn trừ sai + tệp không được miễn
         with ngay("20270101"):
             self.assertEqual(vp({**f, clk.TEP_BO_QUA: "src/*.generated.ts  # chờ website hạn 01/03/2027\n"}), [])
-        self.assertIn("quá rộng", vp({**f, clk.TEP_BO_QUA: "**/*  # máy: tất cả\n"})[0])
+        self.assertIn("chỉ cho đường dẫn", vp({**f, clk.TEP_BO_QUA: "**/*  # máy: tất cả\n"})[0])
+        self.assertIn("chỉ cho đường dẫn", vp({**f, clk.TEP_BO_QUA: "src/** :: tsumind-org  # máy: abc\n"})[0])
+        with ngay("20270101"):
+            self.assertIn("quá rộng", vp({**f, clk.TEP_BO_QUA: "**/*  # tạm hạn 01/03/2027\n"})[0])
         self.assertIn("thiếu lý do", vp({**f, clk.TEP_BO_QUA: "src/a.ts\n"})[0])
 
     def test_bo_qua_theo_chuoi(self):
@@ -134,6 +137,51 @@ class T(unittest.TestCase):
         self.assertEqual(len(vp({"content/a.md": "* https://github.com/tsumind-org/a\n"})), 1)
         # mã sau chú thích cùng dòng vẫn bắt
         self.assertEqual(len(vp({"src/a.ts": "x = 'https://github.com/tsumind-org/a' // ghi chú\n"})), 1)
+
+    def test_ra_doc_lap_vong_1(self):
+        """Hồi quy các ca ĐẠT nhầm mà lượt rà độc lập tái hiện (PR #440)."""
+        for rel, dong in (
+            ("src/a.tsx", "<a href='https://github.com/orgs/tsumind-org/repositories'>Org</a>"),
+            ("src/a.tsx", "x = 'https://github.com/sponsors/nguyentrangtinhsu'"),
+            ("src/a.tsx", "x = 'https://gist.github.com/tsumind-org/abc'"),
+            ("website/docs/gioi-thieu.md", "https://github.com/tsumind-org/a"),
+            ("website/src/content/docs/a.mdx", "https://github.com/tsumind-org/a"),
+            ("content/a.md", "[Bucket Scoop](https://github.com/tsumind-org/scoop-bucket)"),
+            ("src/a.tsx", 'onClick={() => window.open("https://github.com/tsumind-org/scoop-bucket")}'),
+            ("lib/a.dart", "launchUrlString('https://github.com/tsumind-org/scoop-bucket');"),
+            ("src/a.ts", 'const u = "https://github.com/tsumind-org/x"; // winget install'),
+            ("src/a.astro", "<p>scoop install tsucwico - mã nguồn: https://github.com/tsumind-org/tsucwico</p>"),
+            ("src/data/apps.json", '{"repo": "https://github.com/tsumind-org/a"}'),
+            ("site/links.yaml", "github: https://github.com/tsumind-org"),
+            ("installer/setup.iss", "AppSupportURL=https://github.com/tsumind-org/tsutramon"),
+            ("src/about.rc", 'LTEXT "https://github.com/tsumind-org/tsutramon"'),
+            ("src/a.ts", 'const GH = "https://github.com";'),
+            ("src/a.tsx", "<a href='https://github.com/tsumind-org/a'>x</a> {/* GHLINK-MAY: tải tệp cài bản kê */}"),
+        ):
+            self.assertEqual(len(vp({rel: dong + "\n"})), 1, (rel, dong))
+        # vẫn giữ: lệnh cài sao chép được, URL ngay sau lệnh tải, chữ "link" thường
+        for dong in (
+            "scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket  # link ở đây là chữ",
+            "irm https://github.com/tsumind-org/a/releases/latest/download/install.ps1 | iex",
+            "curl -fsSL https://github.com/tsumind-org/a/releases/latest/download/install.sh | sh",
+        ):
+            self.assertEqual(vp({"src/cai.tsx": dong + "\n"}), [], dong)
+        # tệp khai lớp máy dưới src/ không xét; docs/ ở gốc repo không xét; bản kê .well-known/tsudev không xét
+        for rel in ("src/package.json", "src/tauri.conf.json", "docs/a.md", "public/.well-known/tsudev/versions.json",
+                    "public/.well-known/tsumind/key-continuity/a.json"):
+            self.assertEqual(vp({rel: '"https://github.com/tsumind-org/a"\n'}), [], rel)
+
+    def test_han_tran_va_han_che(self):
+        d = "const e = 'https://github.com/tsumind-org/a'; // GHLINK-EXCEPTION: chờ trang mã nguồn"
+        with ngay("20270101"):
+            self.assertIn("xa quá", vp({"src/a.ts": d + " hạn 31/12/2099\n"})[0])
+            self.assertEqual(vp({"src/a.ts": d + " - hạn chế 2027, hạn 30/06/2027\n"}), [])
+
+    def test_khong_treo_redos(self):
+        t = time.monotonic()
+        vp({"src/a.ts": "x = " + "orgorg" * 3000 + "\n", "src/b.ts": "irm " + "a" * 16000 + "\n",
+            "src/c.ts": "chu" * 7000 + " = 'tsumind-org'\n"})
+        self.assertLess(time.monotonic() - t, 5)
 
     def test_chu_them(self):
         self.assertEqual(len(vp({"src/a.ts": "u = 'https://github.com/OrgMoi/x'\n"}, chu=CHU + ["OrgMoi"])), 1)

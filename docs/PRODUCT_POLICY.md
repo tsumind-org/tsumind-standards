@@ -283,8 +283,9 @@ GitHub. Đây KHÔNG là biện pháp bảo mật (ADR-0036 mục 3): mọi rào
    đăng nhập GitHub OAuth; liên kết là dữ liệu người dùng (3.9 điểm 5).
 7. `MUST NOT` viết câu chữ khiến người dùng hiểu sai (vd. "mã nguồn riêng tư" khi repo Public).
 8. Cổng: `.standards/scripts/check-lien-ket-github.py` (mục 5n `check-standards.sh`) - LƯU Ý tới hết 28/02/2027, TRƯỢT từ 01/03/2027. Miễn trừ
-   theo dòng: `GHLINK-MAY: <URL dùng vào việc gì>` (lớp máy, vĩnh viễn), `GHLINK-EXCEPTION: <lý do> hạn DD/MM/YYYY` (BẮT BUỘC hạn); theo tệp:
-   `.standards-lien-ket-github-bo-qua` ở gốc repo (`<glob>[ :: <chuỗi>]  # máy: <lý do>` hoặc `# <lý do> hạn DD/MM/YYYY`). Áp ở bản phát hành kế
+   theo dòng: `GHLINK-MAY: <URL dùng vào việc gì>` (lớp máy, vĩnh viễn), `GHLINK-EXCEPTION: <lý do> hạn DD/MM/YYYY` (BẮT BUỘC hạn, <= 180 ngày); theo tệp:
+   `.standards-lien-ket-github-bo-qua` ở gốc repo (`<tệp cụ thể>[ :: <chuỗi>]  # máy: <lý do>` hoặc `<glob>  # <lý do> hạn DD/MM/YYYY`).
+   Dòng có liên kết bấm được không nhận `GHLINK-MAY`. Áp ở bản phát hành kế
    của từng repo (phiếu con `HD-0220.<repo>`).
 
 ## 4. (Bỏ từ v7.0.0) Huy hiệu Pro / Ủng hộ

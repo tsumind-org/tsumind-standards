@@ -23,9 +23,13 @@ tsutmylink).
   bấm được, trường hiển thị manifest trỏ website), `DISTRIBUTION_TRUST.md` v1.9.0 mục 2.
 - `APP_INTEGRITY.md` v2.14.0: KN-0063 - Android chỉ `commit` phiên `PackageInstaller` khi activity RESUMED, phiên kẹt 60 giây ở trước mặt ⇒
   `abandon()`; 2.7.2 thêm hai ca thử thật; HD-0220 - `url` bản kê là lớp máy, app không hiện/mở URL GitHub.
-- Cổng mới `check-lien-ket-github.py` (+ `test-check-lien-ket-github.py` 13 ca, mục 5n `check-standards.sh`, đồng bộ xuống repo con): LƯU Ý tới
+- Cổng mới `check-lien-ket-github.py` (+ `test-check-lien-ket-github.py` 16 ca, mục 5n `check-standards.sh`, đồng bộ xuống repo con): LƯU Ý tới
   hết 28/02/2027, TRƯỢT từ 01/03/2027. Bắt URL ghép từ hằng và hằng tên chủ (LO-0043); miễn trừ `GHLINK-MAY` (lớp máy) /
-  `GHLINK-EXCEPTION ... hạn DD/MM/YYYY` (bắt buộc hạn) / tệp `.standards-lien-ket-github-bo-qua`. Đo 16/12: tsumind (website chính) 39, tsucwico 25, tsuguard 25, tsufiles 24, lotus-share 16, tsutramon 11, tsucontact 9, tsutmylink 9, tsudisk 8, tsuscan 7, sound-db 6, tsuswico 5, qulythuchi 4, linux-packages 3; 0: app-la-ban, wedding-sumy, scoop-bucket, homebrew-tap, tsulink, tsusync, tsugamelabs/*.
+  `GHLINK-EXCEPTION ... hạn DD/MM/YYYY` (bắt buộc hạn) / tệp `.standards-lien-ket-github-bo-qua`. Đo 16/12: tsumind (website chính) 459 (391 ở bản chụp `eco-contributors.json`), tsutramon 42, tsufiles 31, tsucwico 27, lotus-share 26, tsuguard 26, tsutmylink 15, tsucontact 9, tsudisk 8, tsuscan 7, sound-db 6, tsuswico 5, qulythuchi 4, linux-packages 3 (đo lại sau rà độc lập); 0: app-la-ban, wedding-sumy, scoop-bucket, homebrew-tap, tsulink, tsusync, tsugamelabs/*.
+- Rà độc lập (opus) vòng 1: sửa `ECOSYSTEM_IDENTITY.md` v4.5.0 (bỏ quy định "nút dẫn ra `github.com` dùng biểu tượng GitHub"),
+  ADR-0030 ghi "sửa một phần bởi ADR-0036", `PACKAGING.md` Obtainium chỉ ở README; cổng bắt thêm `orgs/`/`sponsors/`/gist, liên kết
+  markdown, `window.open`/`launchUrl*`, URL repo trên dòng lệnh cài, tệp dữ liệu website, bộ cài `.iss`/`.nsi`/`.rc`, `website/docs/`; chặn
+  ReDoS; `máy:` chỉ cho tệp cụ thể, hạn miễn trừ <= 180 ngày; `APP_INTEGRITY.md` 2.7 thêm dò `mySessions` khi khởi động + try/catch `abandon()`.
 - `docs/PLAN.md` Phase TM14; phiếu con `HD-0220.<repo>` và `KN-0063.<repo>`.
 
 ## 13.98.1 - 15/12/2026
