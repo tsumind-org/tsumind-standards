@@ -3,6 +3,9 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **16/12/2026 tối - BÀN GIAO** (chủ dự án đóng phiên, ngữ cảnh dài): phiên sau đọc `logs/handover/20261216_BG-0011_ban-giao-hd-0227-xd-0075.md` -
+> nhắn phiên website chính (HD-0227.tsudev) và tsutmylink (HD-0226), theo dõi 12 phiếu con HD-0227. `v13.101.0` + `v13.102.0` đã phát hành.
+
 > **16/12/2026 - `13.102.0` HD-0227 + HD-0225**: chủ dự án yêu cầu ⇒ ADR-0038 ("Đồng hành" thay "Ủng hộ", trang `/ung-ho` thành "Mời tác giả
 > ly cà phê", ngoại lệ GitHub Sponsors chỉ ở website chính). Phiếu con `HD-0227.<repo>` ở 13 repo (website chính ưu tiên CAO, phải hỏi chủ dự án
 > bằng tệp HTML mẫu trước khi làm giao diện). **Bước tiếp**: theo dõi phiếu con.
