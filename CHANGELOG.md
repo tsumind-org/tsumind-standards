@@ -8,6 +8,13 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.100.0 - 16/12/2026
+
+MINOR (phiếu KN-0064 của tsufiles): `SECURITY_BASELINE.md` v3.30.0 mục 5 - repo fork/hard fork (kể cả đã thôi gộp mã gốc, tự vá) `MUST` có
+workflow theo lịch >= 1 lần/tuần đọc advisory đã công bố + bản phát hành mới nhất của dự án gốc, so với `docs/upstream-advisories.json`, có mục
+mới thì mở issue `bao-mat-goc` (chỉ đọc + `issues: write`). Mẫu mới `templates/advisory-goc/` (workflow, `kiem-advisory-goc.py`, danh sách mẫu)
++ kiểm thử `scripts/test-kiem-advisory-goc.py` trong CI. Phiếu con cho `lotus-share` (LocalSend) và `tsutramon` (TrafficMonitor); `tsufiles` đã áp.
+
 ## 13.99.3 - 16/12/2026
 
 PATCH (phiếu XD-0072 của tsutmylink, chủ dự án 16/12/2026): `PRODUCT_POLICY.md` v7.4.2 mục 3 - danh sách ngoại lệ app không có nút "Ủng hộ" ở mọi
