@@ -98,7 +98,7 @@ with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as nd:
     qg = os.path.join(hk, "quyen-guard.py")
     ca("--ghi cài tệp hook (KN-0028): có quyen-guard + kiem-tai-khoan-may.sh, quyền 755, không chép test",
        os.path.isfile(qg) and os.path.isfile(os.path.join(hk, "kiem-tai-khoan-may.sh"))
-       and os.stat(qg).st_mode & 0o777 == 0o755 and not any(f.startswith("test-") for f in os.listdir(hk)))
+       and os.stat(qg).st_mode & 0o777 == 0o700 and not any(f.startswith("test-") for f in os.listdir(hk)))
     ca("--ghi cài tệp TRƯỚC rồi mới đăng ký quyen-guard.py", any("quyen-guard.py" in h.get("command", "")
        for e in sau.get("hooks", {}).get("PreToolUse", []) for h in e.get("hooks", [])))
     r = chay(p, "--kiem")

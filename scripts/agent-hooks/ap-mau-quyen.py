@@ -24,7 +24,7 @@ Làm gì:
   2. Gỡ quy tắc `allow` RỘNG đã được mẫu thay thế (danh sách BO bên dưới); gỡ khỏi `ask` các quy tắc trong BO_ASK (ADR-0026).
   3. Gỡ khỏi `allow` mọi quy tắc trùng y hệt một quy tắc `deny`/`ask` của mẫu (tránh mâu thuẫn).
   0. (KN-0028) Cài/cập nhật tệp hook: `scripts/agent-hooks/*.py` (trừ test) + `scripts/kiem-tai-khoan-may.sh` của bản `main` tải sạch
-     (mục NGUỒN) -> ~/.claude/hooks/ khi thiếu hoặc khác byte; in sha256 + số dòng diff từng tệp; mkstemp rồi thay nguyên tử, 755.
+     (mục NGUỒN) -> ~/.claude/hooks/ khi thiếu hoặc khác byte; in sha256 + số dòng diff từng tệp; mkstemp rồi thay nguyên tử, 700.
      `--kiem` báo bản cài cũ hơn `origin/main` cục bộ (chỉ nhắc).
   4. Đăng ký hook `quyen-guard.py` CHỈ KHI tệp đã cài ở ~/.claude/hooks/ (đăng ký trước khi cài ⇒ mọi lệnh lỗi - bẫy 03/12/2026).
   4c. (HD-0114, 13.74.0) Gộp `env` của mẫu CHỈ với khoá trong ENV_CHO_PHEP (hẹn giờ lệnh Bash) và giá trị là chuỗi số nguyên dương;
@@ -245,7 +245,7 @@ def mo_ta_hook(ten, nd, d, nhan):
 
 def cai_hook(lech):
     """Cài TRƯỚC khi đăng ký hook (README). Thư mục đích phải tin được; tệp tạm mkstemp (O_EXCL, không theo symlink) rồi thay
-    nguyên tử, quyền 755; lỗi giữa chừng thì xoá tệp tạm."""
+    nguyên tử, quyền 700; lỗi giữa chừng thì xoá tệp tạm."""
     os.makedirs(THU_MUC_HOOK, mode=0o700, exist_ok=True)
     if os.path.islink(THU_MUC_HOOK) or not tin_duoc(THU_MUC_HOOK):
         raise OSError("%s là symlink hoặc người khác ghi được - không cài" % THU_MUC_HOOK)
@@ -254,7 +254,7 @@ def cai_hook(lech):
         try:
             with os.fdopen(fd, "wb") as f:
                 f.write(nd)
-            os.chmod(tam, 0o755)
+            os.chmod(tam, 0o700)
             os.replace(tam, d)
         except BaseException:
             if os.path.exists(tam):

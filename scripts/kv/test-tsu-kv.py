@@ -26,7 +26,7 @@ if a[-2:] == ["project", "list"]: print(json.dumps(fx["projects"]))
 elif a[-2:] == ["secret", "list"]: print(json.dumps(fx["secrets"]))
 else: sys.exit(5)
 """)
-os.chmod(FAKE, 0o755)
+os.chmod(FAKE, 0o700)
 ENV = dict(os.environ, TSU_KV_HOME=H, TSU_KV_BWS=FAKE); ENV.pop("TSU_KV_TAI_KHOAN", None)
 def run(*a, cwd=None):
     r = subprocess.run(["python3", KV, *a], env=ENV, capture_output=True, text=True, cwd=cwd)

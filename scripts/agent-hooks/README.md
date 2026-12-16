@@ -31,8 +31,8 @@ python3 scripts/agent-hooks/test-duyet-moi-truong.py  # ADR-0022
 python3 scripts/agent-hooks/test-statusline.py        # LO-0028
 # Máy mới / cập nhật: bash scripts/terminal/cai-may.sh --kiem (rồi không đối số, hoặc --de) thay cho hai lệnh install dưới
 install -d ~/.claude/hooks
-install -m 755 scripts/agent-hooks/*.py ~/.claude/hooks/
-install -m 755 scripts/kiem-tai-khoan-may.sh ~/.claude/hooks/   # ghi-github-guard.py gọi bản này
+install -m 700 scripts/agent-hooks/*.py ~/.claude/hooks/
+install -m 700 scripts/kiem-tai-khoan-may.sh ~/.claude/hooks/   # ghi-github-guard.py gọi bản này
 ```
 
 Thêm vào `~/.claude/settings.json` (gộp với khoá đã có, không ghi đè):
