@@ -3,6 +3,10 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **16/12/2026 - `13.100.0` KN-0064 (tsufiles) ĐÓNG**: `SECURITY_BASELINE.md` v3.30.0 mục 5 - repo fork `MUST` có workflow theo dõi advisory + bản
+> phát hành của dự án gốc; mẫu `templates/advisory-goc/`, test trong CI. Phiếu con HD-0222 `lotus-share` (LocalSend 10 advisory, CAO), HD-0223
+> `tsutramon`. **Bước tiếp**: theo dõi hai phiếu con; xử lý LO-0045 (CodeQL `check-lien-ket-github.py:204`, từ tsutmylink).
+
 > **16/12/2026 chiều - tiếp BG-0010**: đo lại HD-0220 (ĐẠT: tsumind, tsufiles, lotus-share ở nhánh; còn 11 repo) và HD-0217 (còn 6 repo:
 > tsucwico 45, tsucontact 38, tsuswico 13, sound-db 5, tsutramon 1, qulythuchi 1). LO-0044 vẫn chờ 👤 thư thử (đợt `error` 07:09Z là dấu vết
 > lượt dò MX). XD-0074 chưa ai nhận - 👤 mở phiên `tsudev-ui-flutter`. Scoop: chủ dự án ủy quyền ⇒ GIỮ URL GitHub (PLAN TM14, ADR-0036).
