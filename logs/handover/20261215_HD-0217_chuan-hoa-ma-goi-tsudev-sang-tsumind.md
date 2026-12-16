@@ -85,6 +85,8 @@ Rà 39 URL production + mã các trang cần đăng nhập: chữ `tsudev` ngư�
   Phiếu con `HD-0217.<repo>` ở 17 repo: tsucwico, tsuswico, tsutramon, lotus-share, tsucontact, tsufiles, sound-db, linux-packages,
   scoop-bucket, homebrew-tap, app-la-ban, qulythuchi, tsudisk, tsuguard, tsuscan, tsumind (website chính), wedding-sumy. Bổ sung `v13.98.1`:
   luyen-go-phim (bản sao ở `tsugamelabs/tsudev-luyen-go-phim`), cổng quét thêm tệp khai đóng gói.
+- **Đo lại 16/12/2026 (BG-0010, cây làm việc hiện tại)**: ĐẠT - lotus-share, tsuguard, tsutmylink, tsudisk, tsuscan, linux-packages, tsufiles,
+  tsumind. Còn: tsucwico 45, tsucontact 38, tsuswico 13, sound-db 5, tsutramon 1, qulythuchi 1. Hạn TRƯỢT 01/02/2027.
 - **Mục 3 điểm "đường `tsumind` song song"**: KHÔNG áp. Giữ quyết định XD-0062 (`APP_INTEGRITY.md` 2.1, `NAMING_CONVENTION.md` 21.2):
   `/.well-known/tsudev/` là hợp đồng vĩnh viễn; người dùng không thấy đường này; phục vụ hai đường là hai nơi CI phải ghi và có thể lệch chữ
   ký. Chỉ đảo khi chủ dự án yêu cầu rõ.

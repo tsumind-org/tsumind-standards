@@ -46,4 +46,7 @@ Không áp dụng (phiếu LO).
   550). Nhật ký chuyển tiếp 30 ngày: `security@` có thư `delivered` 06/12/2026.
 - **Còn lại**: `contact@`, `privacy@` chưa có thư nào trong 30 ngày nên chưa có bằng chứng tới nơi - 👤 chủ dự án gửi một thư thử từ hộp thư khác
   và nhập lại bộ lọc Gmail (mục 6.1). Phiếu giữ MỞ tới khi có kết quả.
+- **Đo lại 16/12/2026 chiều (BG-0010)**: nhật ký 7 ngày chỉ có một đợt 07:09Z 16/12, mỗi địa chỉ `contact@`, `privacy@`, `hello@`, `support@`,
+  `security@` 3 dòng `error` "Address does not exist", `from` trống. Đó là dấu vết lượt dò MX (RCPT không kèm DATA) của phiên trước, KHÔNG phải
+  thư thật hỏng - đừng đọc nhầm. Luật 9 địa chỉ đều bật, đích Gmail `verified`. Vẫn chưa có `delivered` cho `contact@`/`privacy@` - chờ 👤 thư thử.
 - **Ngày**: 16/12/2026

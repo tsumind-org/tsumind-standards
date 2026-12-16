@@ -3,6 +3,10 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **16/12/2026 chiều - tiếp BG-0010**: đo lại HD-0220 (ĐẠT: tsumind, tsufiles, lotus-share ở nhánh; còn 11 repo) và HD-0217 (còn 6 repo:
+> tsucwico 45, tsucontact 38, tsuswico 13, sound-db 5, tsutramon 1, qulythuchi 1). LO-0044 vẫn chờ 👤 thư thử (đợt `error` 07:09Z là dấu vết
+> lượt dò MX). XD-0074 chưa ai nhận - 👤 mở phiên `tsudev-ui-flutter`. Scoop: chủ dự án ủy quyền ⇒ GIỮ URL GitHub (PLAN TM14, ADR-0036).
+
 > **16/12/2026 - BÀN GIAO** (chủ dự án đóng phiên): phiên sau đọc `logs/handover/20261216_BG-0010_tiep-phieu-16-12.md` - hỏi lại chủ dự án
 > lệnh Scoop (GitHub hay chuyển hướng), chờ 👤 thư thử LO-0044, chờ 👤 mở phiên XD-0074, theo dõi phiếu con HD-0220/HD-0217.
 

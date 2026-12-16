@@ -73,6 +73,9 @@ Quy định đổi chiều một quy định đang có thì phiếu phải chỉ
     máy) được vĩnh viễn và phải nêu URL dùng vào việc gì.
   - Phiếu con `HD-0220.<repo>` (đo 16/12): (đo lại sau rà độc lập) tsutramon 42, tsumind (website chính) 44, tsufiles 31, lotus-share 26, tsuguard 26, tsucwico 25, tsutmylink 15, tsucontact 9, tsudisk 8, tsuscan 7, sound-db 6, tsuswico 5, qulythuchi 4, linux-packages 3. Repo copyleft (qulythuchi, tsuscan AGPL; tsutramon
     giấy phép riêng) có mục trang "Mã nguồn tương ứng".
+  - Đo lại 16/12/2026 chiều (BG-0010, cây làm việc hiện tại của từng repo, có repo đang ở nhánh tính năng): ĐẠT - tsumind, tsufiles,
+    lotus-share (nhánh `feat/hd0101-modal-ngoai-app`, chưa lên `main`). Còn: tsutramon 42, tsuguard 26, tsucwico 25, tsutmylink 15,
+    tsucontact 9, tsudisk 8, tsuscan 7, sound-db 6, tsuswico 5, qulythuchi 4, linux-packages 3. Hạn TRƯỢT 01/03/2027.
 - **Mục 3 bảng "điểm phải xử lý"**: làm đúng đề xuất của phiếu; dòng `scoop bucket add` theo chủ dự án GIỮ, chỉ đổi khi đã đo được đường qua
   `tsumind.com` (mục mở ở Phase TM14).
 - **Ngày**: 16/12/2026
