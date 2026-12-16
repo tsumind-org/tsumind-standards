@@ -13,7 +13,22 @@ def run(tool,ti,ev="PreToolUse",resp=None):
     o=subprocess.run(["python3",G],input=json.dumps(d),capture_output=True,text=True).stdout
     return "DENY" if '"deny"' in o else ("WARN" if "additionalContext" in o else "ok")
 B=lambda c:run("Bash",{"command":c})
+D=f"python3 {HERE}/duyet-pr.py --repo o/r --pr 3"
 cases=[
+ # LO-0047: van xuoi trong --da-ra/--ra-doc-lap cua duyet-pr.py khong phai ten tep; moi lech khuon van bi chan
+ ("ok",B(f"{D} --da-ra \"them secret deploy rieng; token rieng (khong dung chung)\" --ra-doc-lap \"ra opus: a | secret | token; .env khong doi\" --gop")),
+ ("ok",B(f"python3 -I {HERE}/duyet-pr.py --repo o/r --pr 3 --da-ra='doi; secret ; token' --gop")),
+ ("DENY",B(f"{D} --da-ra \"x\" {S}/proj/.env")),("DENY",B(f"{D} --da-ra 'a' --la '{S}/proj/.env'")),
+ ("DENY",B(f"{D} --da-ra \"x; secret\"; cat {S}/proj/.env")),("DENY",B(f"{D} --da-ra 'a'\ncat {S}/proj/.env")),
+ ("DENY",B(f"{D} --da-ra \"$(cat {S}/proj/.env)\" --gop")),("DENY",B(f"{D} --da-ra \"`cat {S}/proj/.env`\" --gop")),
+ ("DENY",B(f"{D} --da-ra 'a' < {S}/proj/.env")),("DENY",B(f"{D} --da-ra 'a' | cat {S}/proj/.env")),
+ ("DENY",B(f"python3 {S}/duyet-pr.py --da-ra '{S}/proj/.env'")),("DENY",B(f"python3 x.py --da-ra '{S}/proj/.env'")),
+ ("DENY",B(f"{D} --da-ra 'log co CF_API_"+"TOKEN=notreal9notreal8notreal7notreal6'")),
+ ("DENY",B(f"{D} --da-r 'log co CF_API_"+"TOKEN=notreal9notreal8notreal7notreal6'")),
+ ("DENY",B(f"{D} \"a --da-ra \" {S}/proj/.env \" b\"")),("DENY",B(f"{D} --da-ra \"$(<{S}/proj/.env)\"")),
+ # `$(<tep)` o lenh bat ky
+ ("DENY",B(f"echo \"$(<{S}/proj/.env)\"")),("DENY",B(f"X=$( < '{S}/proj/.env' ); true")),("DENY",B(f"echo `<{S}/proj/.env`")),
+ ("ok",B("echo \"$(<VERSION)\"")),("ok",B("V=$(<docs/a.md); wc -l < README.md")),
  ("DENY",B(f"cut -d= -f1 {S}/proj/cf-token")),("DENY",B(f"cat {S}/proj/.env")),("DENY",B("printenv")),("DENY",B("env | sort")),
  ("DENY",B('echo "$CF_API_TOKEN"')),("DENY",B("gh auth token")),("DENY",B("gh auth status -t")),("DENY",B(f"grep TOKEN {S}/proj/.env")),
  ("DENY",B(f"X=$(cat {S}/proj/cf-token) && curl -H \"Authorization: Bearer $X\" x")),("DENY",B(f"source {S}/proj/cf-token")),

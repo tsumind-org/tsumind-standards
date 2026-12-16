@@ -3,9 +3,14 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **17/12/2026 - `13.103.0` LO-0047 + KN-0065 (tsutmylink) ĐÓNG**: hook không chặn nhầm văn xuôi của `duyet-pr.py`; chuẩn kiểm thử Workers.
+> Còn nợ (rà độc lập #454, T-1): `gh-ra-quet.sh` tính `npm audit`/`cargo audit`/`gh run list` hỏng là 0 ⇒ PR riêng, làm TRƯỚC Phase kế;
+> (rà #455, P-1) `noleak-guard.py` còn sót vài cách viết hiếm của phép đọc tệp trong `$( )` và trong heredoc không nháy ⇒ gộp cùng PR đó.
+> 👤 tmpfs `/tmp` gần đầy (4,4 GB) vì tệp tạm của nhiều phiên.
+
 > **17/12/2026 - `13.102.1` rà quét định kỳ**: 0 vi phạm ngưỡng. Lượt đầu hỏng vì tmpfs `/tmp` đầy ⇒ vá `gh-ra-quet.sh` dừng khi không ghi được tệp
-> tạm. 18 cảnh báo CodeQL Python mới (từ khi #449 bật quét Python): 2 sửa mã (quyền 700), 16 báo nhầm (14 ở tệp test dùng dữ liệu giả, 2 ở
-> `noleak-guard.py` chỉ in tên loại/đường dẫn, không in giá trị) đóng kèm lý do sau khi gộp. codeql-action 4.39.7 thay PR Dependabot #419.
+> tạm. 19 cảnh báo CodeQL Python mới (từ khi #449 bật quét Python): 2 sửa mã (quyền 700), 17 báo nhầm (15 ở tệp test dùng dữ liệu giả, 2 ở
+> `noleak-guard.py` chỉ in tên loại/đường dẫn, không in giá trị) ĐÃ đóng kèm lý do. codeql-action 4.39.7 thay PR #419 (đã đóng).
 > **Bước tiếp**: 👤 áp lại bộ hook máy khi dòng `[12.9]` nhắc; Phase kế làm được không cần chủ dự án: DV1, CL4, CL5 mục 1.
 
 > **16/12/2026 khuya - BG-0011 ĐÓNG**: đo lại - HD-0227 chưa repo nào bắt đầu (đã nhắn phiên tsufiles; website chính và tsutmylink đang đóng);

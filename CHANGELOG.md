@@ -8,6 +8,17 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.103.0 - 17/12/2026
+
+MINOR (phiếu KN-0065 và LO-0047 từ tsutmylink).
+
+- **KN-0065**: `TESTING_QUALITY.md` v2.8.0 mục 5 - mã chạy trên Cloudflare Workers `MUST` có một lượt kiểm trên workerd hoặc gọi thật trên staging
+  qua đường xác thực trước khi lên production; `fetch` với `redirect: 'error'` chỉ dùng khi `compatibility_date` từ 2026-12-22 hoặc bật cờ
+  `fetch_redirect_error` (trước đó workerd ném lỗi), nếu không thì `'manual'` và coi 3xx là lỗi.
+- **LO-0047**: `noleak-guard.py` không còn coi chữ "secret"/"token" trong kết luận rà của `duyet-pr.py` là tên tệp. Chỉ áp khi cả lệnh đúng khuôn một
+  lời gọi đứng riêng tới bản ở thư mục hook; lệnh lệch khuôn vẫn kiểm như cũ. Thêm: chặn khi lệnh duyệt chứa chuỗi giống bí mật,
+  và chặn dạng `$(<tệp)` thông dụng trên tệp bí mật (trước đây lọt). 21 ca thử mới.
+
 ## 13.102.1 - 17/12/2026
 
 PATCH (phát hiện khi rà quét định kỳ 17/12/2026).
