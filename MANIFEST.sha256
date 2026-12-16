@@ -73,7 +73,7 @@ aaf4f7cc31e0b022029e3169d81fee137d25c5e03fc1adddae8e5b6338de10d1  docs/adr/0022-
 865847c467435b59e19eb90d732d9fa334f05cff5f30e10e84090488245c7a64  docs/adr/0027-bo-check-ruleset-cua-nen-tang-da-dung.md
 d46f2998b7928246f4300a0259a72dba2b54407ee9adb4beec8782cca1ef5761  docs/adr/0028-web-su-kien-rieng-tu-wedding-sumy.md
 319ce5d8b0c06c4be0d074bb305b483017651cc5eef913f6600f0424ccb70f96  docs/adr/0029-doi-ten-tai-nguyen-nen-tang.md
-f996a4f0596b47654868bd3cc01f17bd64d5bd4455a8a231b76948a74894f2fa  docs/adr/0030-go-pro-chi-ung-ho-mo-ngoai-app-qua-modal.md
+9457fa800001ab0e3ca736bc5db8b254e76ea4cf35b6a6cd51d713cfc25b59c0  docs/adr/0030-go-pro-chi-ung-ho-mo-ngoai-app-qua-modal.md
 732e539d89bbed800c94d117af53664f032b19e26e6f30cc1bdc6a4c9f5bcde5  docs/adr/0031-token-goc-agent-tu-quan-ly-token-va-tai-nguyen.md
 d8997a732884708af365427d217ed2fcaf8b3523e75fca14d4d5e06c7a761d2c  docs/adr/0032-tac-gia-commit-la-chu-du-an.md
 240d4bd52372dcab2fc76e33b5aae806907d092c7d4fc3800bd28eb04d047a73  docs/adr/0033-mau-duoc-trung-chuan-app-chung.md
@@ -92,7 +92,7 @@ c5c81cc9709b3043884d279dc8fdc97f689d30eb228a19d85c40aa54a841f8fa  docs/templates
 3cbb1bba33181c5720c67f175581f7644f4c88111599c921571ad48c52451979  docs/templates/SECURITY_REVIEW.md
 fbcddd06e9a87f6a9215369db41d1c96ba4896d130cebb94b75257f467f01b0e  docs/templates/TM7_PHIEU_REPO.md
 ee437a6df5471d0b2a7d21c86d3d08ac5ea9eb3ce61a8d106f6a035c71c3b86e  docs/templates/TRUST_TICKET.md
-6c2a868aac2963d1f6cccc4abb32d338900b7f5cf2f44df89f3e2d3e1085fffc  docs/templates/UNG_HO_VA_MO_NGOAI_APP.md
+cfa5438598f0c9308332430065c8e6a35bffd40e99dc1eb294d0d1890fd28bb7  docs/templates/UNG_HO_VA_MO_NGOAI_APP.md
 4058fbe20833d4df2c4a7d15da4b6b9b4a122e55fc4b65d9893d2b7920c4df10  docs/templates/XOAY_KHOA.md
 233318b5f74c30acd0841ad15beb8eba636e7f5337b98a6f09f3a183fa864064  scripts/agent-hooks/README.md
 9b3528fb90bf8c6ded0968f106156753f48d1ae1027d63e2e971710c857b490d  scripts/agent-hooks/ap-mau-quyen.py

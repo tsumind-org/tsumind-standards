@@ -11,6 +11,7 @@
   ở màn khởi động, luồng làm việc chính, thông báo (`PRODUCT_POLICY.md` 3.8).
 - Bản phân phối qua **Google Play / App Store**: KHÔNG có nút này (ADR-0030 mục 3.3). Dựng theo kênh: cờ dựng `TSU_KENH=play|appstore`
   ⇒ bỏ hẳn nút và chuỗi, không chỉ ẩn bằng giao diện.
+- App trong danh sách ngoại lệ ở `PRODUCT_POLICY.md` mục 3: KHÔNG có nút ở mọi kênh, bỏ qua mục 2; modal mở ra ngoài app vẫn bắt buộc.
 
 ## 2. Modal "Ủng hộ tính năng mới" (nguyên văn)
 

@@ -46,7 +46,7 @@ Chọn **C**.
    10/12/2026 không thấy điều khoản miễn trừ rõ cho ủng hộ nhà phát triển. Không đáng đổi rủi ro bị gỡ app lấy một nút chưa ai dùng. Bản
    Play/App Store muốn hiện nút ⇒ phiên phát hành đọc lại chính sách hiện hành, ghi ngày đối chiếu + trích điều khoản vào ADR của repo,
    rồi mới bật. Microsoft Store (app không phải trò chơi được dùng liên kết thanh toán ngoài), website, `.exe`/winget/Scoop, APK ngoài
-   Play ⇒ hiện nút.
+   Play ⇒ hiện nút (trừ app trong danh sách ngoại lệ ở `PRODUCT_POLICY.md` mục 3).
 4. **Mọi lối ra ngoài app qua modal xác nhận** (`PRODUCT_POLICY.md` mục 3.9): tiêu đề nói đích, một câu mô tả việc sẽ xảy ra, tên miền đích,
    nút chính "Mở <đích>" + nút "Huỷ"; focus mặc định ở "Huỷ"; Esc/nút quay lại = Huỷ; không "Đừng hỏi lại" cho liên kết ủng hộ. Chỉ mở URL
    khớp danh sách trắng ghim trong mã (`https` tới `tsumind.com`, `*.tsumind.com`, `github.com/tsumind-org/...`, trang cửa hàng của chính
