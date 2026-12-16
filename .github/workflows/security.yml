@@ -63,7 +63,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [javascript-typescript, actions]
+        language: [javascript-typescript, actions, python]  # python: script đồng bộ xuống repo con chịu CodeQL của repo con (LO-0045)
     steps:
       - name: Lấy mã nguồn
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

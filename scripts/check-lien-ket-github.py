@@ -201,7 +201,7 @@ def xet_dau(dong: str) -> tuple[bool, str]:
     if m and HREF.search(dong[: m.start()]):
         return False, "`GHLINK-MAY:` trên dòng có liên kết bấm được - lớp máy không có liên kết người dùng bấm"
     if m:
-        ly_do = re.sub(r"(-->|\*/|\}|#>)\s*$", "", m.group(1)).strip()
+        ly_do = re.sub(r"(--!?>|\*/|\}|#>)\s*$", "", m.group(1)).strip()  # `--!>` cũng đóng chú thích HTML (LO-0045)
         return (True, "") if len(ly_do) >= 8 else (False, "`GHLINK-MAY:` thiếu lý do (URL dùng vào việc gì)")
     m = NGOAI_LE.search(dong)
     if m:

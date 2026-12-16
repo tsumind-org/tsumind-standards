@@ -97,6 +97,10 @@ class T(unittest.TestCase):
         v = vp({"lib/u.dart": "const e = 'https://github.com/tsumind-org/a'; // GHLINK-MAY:\n"})
         self.assertEqual(len(v), 1)
         self.assertIn("thiếu lý do", v[0])
+        # `--!>` đóng chú thích HTML: không được tính vào độ dài lý do (LO-0045)
+        v = vp({"lib/u.dart": "const e = 'https://github.com/tsumind-org/a'; <!-- GHLINK-MAY: abc --!>\n"})
+        self.assertEqual(len(v), 1)
+        self.assertIn("thiếu lý do", v[0])
         # dấu cách hai dòng không có tác dụng
         self.assertEqual(len(vp({"lib/u.dart": "// GHLINK-MAY: endpoint updater\n\nconst e = 'https://github.com/tsumind-org/a';\n"})), 1)
 
