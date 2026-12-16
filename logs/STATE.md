@@ -3,6 +3,9 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **16/12/2026 - TM14 đo Scoop qua `tsumind.com`**: git theo chuyển hướng 301/302 (giữ hậu tố + query) nhưng `origin` giữ địa chỉ
+> `tsumind.com` ⇒ mọi `scoop update` đi qua website (thêm gốc tin cậy). Chưa đổi lệnh. 👤 [OWNER] chọn giữ URL GitHub hay thêm chuyển hướng.
+
 > **16/12/2026 - `13.99.0` HD-0220 + KN-0063 ĐÃ PHÁT HÀNH** (#440, rà opus độc lập 3 vòng ĐẠT, thẻ + Release `v13.99.0`): ADR-0036 không dẫn tới GitHub của hệ trên bề mặt người dùng
 > thấy (giữ URL lớp máy + lệnh cài sao chép được, theo chủ dự án 16/12), `PRODUCT_POLICY.md` 3.10, cổng `check-lien-ket-github.py` (5n, TRƯỢT từ
 > 01/03/2027); `APP_INTEGRITY.md` 2.7 Android chỉ `commit` khi RESUMED. Phiếu con đã đặt. **Bước tiếp**: Phase TM14 - theo dõi phiếu con.
