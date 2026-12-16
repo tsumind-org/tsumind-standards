@@ -17,7 +17,7 @@ MINOR (phiếu KN-0065 và LO-0047 từ tsutmylink).
   `fetch_redirect_error` (trước đó workerd ném lỗi), nếu không thì `'manual'` và coi 3xx là lỗi.
 - **LO-0047**: `noleak-guard.py` không còn coi chữ "secret"/"token" trong kết luận rà của `duyet-pr.py` là tên tệp. Chỉ áp khi cả lệnh đúng khuôn một
   lời gọi đứng riêng tới bản ở thư mục hook; lệnh lệch khuôn vẫn kiểm như cũ. Thêm: chặn khi lệnh duyệt chứa chuỗi giống bí mật,
-  và chặn `$(<tệp)` trên tệp bí mật ở mọi lệnh (trước đây lọt). 21 ca thử mới.
+  và chặn dạng `$(<tệp)` thông dụng trên tệp bí mật (trước đây lọt). 21 ca thử mới.
 
 ## 13.102.1 - 17/12/2026
 
