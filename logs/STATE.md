@@ -3,6 +3,11 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **17/12/2026 - `13.102.1` rà quét định kỳ**: 0 vi phạm ngưỡng. Lượt đầu hỏng vì tmpfs `/tmp` đầy ⇒ vá `gh-ra-quet.sh` dừng khi không ghi được tệp
+> tạm. 18 cảnh báo CodeQL Python mới (từ khi #449 bật quét Python): 2 sửa mã (quyền 700), 16 báo nhầm (14 ở tệp test dùng dữ liệu giả, 2 ở
+> `noleak-guard.py` chỉ in tên loại/đường dẫn, không in giá trị) đóng kèm lý do sau khi gộp. codeql-action 4.39.7 thay PR Dependabot #419.
+> **Bước tiếp**: 👤 áp lại bộ hook máy khi dòng `[12.9]` nhắc; Phase kế làm được không cần chủ dự án: DV1, CL4, CL5 mục 1.
+
 > **16/12/2026 khuya - BG-0011 ĐÓNG**: đo lại - HD-0227 chưa repo nào bắt đầu (đã nhắn phiên tsufiles; website chính và tsutmylink đang đóng);
 > HD-0217 còn 6 repo; HD-0220 còn 9 repo (chi tiết: BG-0011 mục 5). **Bước tiếp**: 👤 mở phiên `~/projects/tsudev` (HD-0227.tsudev, CAO) và
 > `~/projects/tsutmylink` (HD-0226); theo dõi phiếu con HD-0227/HD-0220/HD-0217/HD-0222/HD-0223.

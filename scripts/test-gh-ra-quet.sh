@@ -295,5 +295,25 @@ ai_fx "$AI_GH"; echo "{\"tag_name\":\"tsudev-x-v26.11.10.2\",\"published_at\":\"
 expect 0 "HD-0211: thẻ khuôn cũ ⇒ bỏ qua" "" "cổng cập nhật không hoạt động" -- --cong
 lam_sach
 
+# ---- 17/12/2026: hết chỗ ghi tệp tạm ⇒ dừng, không ra số liệu giả, không đụng nhật ký (giả lập bằng ulimit -f 0: mọi lệnh ghi tệp lỗi) ----
+mkdir -p "$T/repo/logs"; printf '| 00:00 01/12/2026 | 0 | `cu` |\n' > "$T/repo/logs/RA_QUET.md"
+out=$(trap '' XFSZ; ulimit -f 0; run --sau --cong --ghi-nhat-ky); rc=$?
+if [[ "$rc" == 1 ]] && grep -q "Không ghi được tệp tạm" <<<"$out" && ! grep -qE "VI PHẠM|Không vi phạm|Đã ghi" <<<"$out" \
+   && [[ "$(cat "$T/repo/logs/RA_QUET.md")" == '| 00:00 01/12/2026 | 0 | `cu` |' ]]; then PASS=$((PASS + 1)); echo "ĐẠT  hết chỗ từ đầu ⇒ thoát 1, nhật ký nguyên vẹn"
+else FAILN=$((FAILN + 1)); echo "TRƯỢT hết chỗ từ đầu (thoát $rc)"; printf '%s\n' "$out" | tail -8; fi
+# Phản hồi API lớn hơn phần còn trống (ulimit 512 KB, vượt lần ghi thử 256 KB) ⇒ bị cắt, phải dừng chứ không thành "-" (không vi phạm).
+jq -n '[range(6000)|{number:.,created_at:"2026-01-01T00:00:00Z",rule:{id:"x",security_severity_level:"high"},tool:{name:"CodeQL"},most_recent_instance:{location:{path:"x",start_line:1}}}]' > "$T/fx/cs.json"
+out=$(trap '' XFSZ; ulimit -f 512; run --cong); rc=$?
+if [[ "$rc" == 1 ]] && grep -q "Không ghi được tệp tạm" <<<"$out"; then PASS=$((PASS + 1)); echo "ĐẠT  hết chỗ giữa chừng ⇒ thoát 1"
+else FAILN=$((FAILN + 1)); echo "TRƯỢT hết chỗ giữa chừng (thoát $rc)"; printf '%s\n' "$out" | tail -8; fi
+lam_sach
+# app-integrity.json không ghi được ⇒ phải dừng, không bỏ qua kiểm HD-0211 trong im lặng (rà độc lập #454).
+{ printf '{"product":"sp","channels":["github"],"version_raise":{"environment":"versions"},"dem":"'; head -c 700000 /dev/zero | tr '\0' x; printf '"}'; } | base64 -w0 > "$T/ai.b64"
+jq -n --rawfile c "$T/ai.b64" '{content:$c}' > "$T/fx/ai.json"
+out=$(trap '' XFSZ; ulimit -f 512; run --cong); rc=$?
+if [[ "$rc" == 1 ]] && grep -q "Không ghi được tệp tạm" <<<"$out"; then PASS=$((PASS + 1)); echo "ĐẠT  hết chỗ khi ghi app-integrity.json ⇒ thoát 1"
+else FAILN=$((FAILN + 1)); echo "TRƯỢT hết chỗ khi ghi app-integrity.json (thoát $rc)"; printf '%s\n' "$out" | tail -8; fi
+rm -rf "$T/repo/logs"; lam_sach
+
 echo "---- $PASS đạt, $FAILN trượt"
 [[ "$FAILN" == 0 ]]

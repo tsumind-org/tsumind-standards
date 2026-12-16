@@ -15,7 +15,8 @@
 #                    mới nhất. Hook đầu phiên nhắc `[RQ-dinh-ky]` khi dòng mới nhất quá 3 ngày (SECURITY_BASELINE 4.5.1, HD-0061).
 #
 # Không sửa gì, không in giá trị bí mật (secret scanning, gitleaks, tsuguard: CHỈ ĐẾM - báo cáo ghi vào thư mục tạm rồi xoá).
-# Một bước lỗi KHÔNG làm dừng cả script. Mã thoát: 0 xong, 1 lỗi dùng/thiếu công cụ, 4 vi phạm ngưỡng (chỉ với --cong).
+# Một bước lỗi KHÔNG làm dừng cả script, TRỪ khi không ghi được tệp tạm (đĩa/tmpfs đầy): dừng thoát 1, không ghi nhật ký - số liệu
+# thiếu dễ thành "0 cảnh báo" giả. Đặt TMPDIR sang ổ còn chỗ rồi chạy lại. Mã thoát: 0 xong, 1 lỗi dùng/thiếu công cụ, 4 vi phạm ngưỡng (chỉ với --cong).
 set -u -o pipefail
 
 GITLEAKS_VERSION_GHIM='8.30.1'
@@ -32,7 +33,7 @@ while [ $# -gt 0 ]; do
     --cong) CONG=1 ;;
     --ghi-nhat-ky) GHI=1 ;;
     --thu-muc) THU_MUC="${2:-}"; shift ;;
-    -h|--help) sed -n '2,21p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,19p' "$0"; exit 0 ;;
     -*) echo "Tuỳ chọn lạ: $1"; exit 1 ;;
     *) R="$1" ;;
   esac
@@ -56,7 +57,17 @@ BR=$(gh api "repos/$R" --jq .default_branch 2>/dev/null) || {
   exit 1
 }
 
-TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
+het_dia() {
+  echo "Không ghi được tệp tạm (${TMPDIR:-/tmp} đầy?) - DỪNG, kết quả không đáng tin, không ghi nhật ký." >&2
+  echo "Chạy lại với thư mục tạm trên ổ còn chỗ: TMPDIR=<thư mục> $0 ..." >&2
+  exit 1
+}
+TMP="$(mktemp -d)" || het_dia
+trap 'rm -rf "$TMP"' EXIT
+luu() { printf '%s' "$2" > "$TMP/$1" || het_dia; }  # $1=tên tệp $2=nội dung. KHÔNG gọi trong $( ) - exit chỉ thoát tiến trình con.
+# Công cụ ngoài tự ghi báo cáo (gitleaks, tsuguard) hết chỗ thì không báo rõ: ghi thử 256 KB để biết đĩa còn chỗ.
+thu_dia() { head -c 262144 /dev/zero > "$TMP/thu" 2>/dev/null || het_dia; rm -f "$TMP/thu"; }
+thu_dia
 BAY_GIO="$(date -u +%s)"
 VI_PHAM=()
 
@@ -64,11 +75,11 @@ VI_PHAM=()
 lay() { # $1=nhãn  $2=đường dẫn API
   local out
   if out=$(gh api "$2" 2>&1); then
-    printf '%s' "$out" > "$TMP/$1.json"; return 0
+    luu "$1.json" "$out"; return 0
   fi
   case "$out" in
-    *"HTTP 403"*|*"HTTP 404"*) echo "tắt/không quyền" > "$TMP/$1.err" ;;
-    *) printf 'lỗi: %s' "$(printf '%s' "$out" | head -1)" > "$TMP/$1.err" ;;
+    *"HTTP 403"*|*"HTTP 404"*) luu "$1.err" "tắt/không quyền"$'\n' ;;
+    *) luu "$1.err" "lỗi: ${out%%$'\n'*}" ;;
   esac
   return 1
 }
@@ -88,12 +99,12 @@ ngay_ra_sau() {
 TUOI='(($now|tonumber) - (sub("\\.[0-9]+Z$";"Z")|fromdateiso8601)) / 86400 | floor'
 
 # ---------- Thu thập (từ xa) ----------
-gh run list -R "$R" --branch "$BR" --limit 50 --json workflowName,conclusion,databaseId,status > "$TMP/run.json" 2>/dev/null \
-  || echo '[]' > "$TMP/run.json"
+out=$(gh run list -R "$R" --branch "$BR" --limit 50 --json workflowName,conclusion,databaseId,status 2>/dev/null) || out='[]'
+luu run.json "$out"
 # Mọi nhánh/sự kiện: `startup_failure` (trigger bị chặn, vd. pull_request_target theo chính sách mặc định của GitHub) không để lại log và
 # thường không chạy trên nhánh mặc định - KN-0056 (im lặng 10 ngày ở tsufiles).
-gh run list -R "$R" --limit 100 --json workflowName,conclusion,databaseId,status > "$TMP/run_all.json" 2>/dev/null \
-  || echo '[]' > "$TMP/run_all.json"
+out=$(gh run list -R "$R" --limit 100 --json workflowName,conclusion,databaseId,status 2>/dev/null) || out='[]'
+luu run_all.json "$out"
 lay cs "repos/$R/code-scanning/alerts?state=open&per_page=100"
 lay db "repos/$R/dependabot/alerts?state=open&per_page=100"
 lay ss "repos/$R/secret-scanning/alerts?state=open&per_page=100"
@@ -110,7 +121,8 @@ if [ "$SAU" = 0 ]; then
     case "$rq" in *"HTTP 404"*) RQ_NGAY="chua" ;; *) RQ_NGAY="-" ;; esac
   fi
 fi
-gh pr list -R "$R" --state open --limit 100 --json number,title,author,createdAt > "$TMP/pr.json" 2>/dev/null || echo '[]' > "$TMP/pr.json"
+out=$(gh pr list -R "$R" --state open --limit 100 --json number,title,author,createdAt 2>/dev/null) || out='[]'
+luu pr.json "$out"
 
 DO=$(jq '[group_by(.workflowName)[]|map(select(.status=="completed"))|.[0]|select(.!=null)|select(.conclusion=="failure" or .conclusion=="startup_failure")]|length' "$TMP/run.json")
 # Workflow mà lượt hoàn tất gần nhất (mọi nhánh) là startup_failure, chưa tính ở trên ⇒ cộng vào số đỏ.
@@ -166,7 +178,8 @@ else CS_CAO_CU="-"; fi
 # (bản cũ không bao giờ bị khoá). Chỉ repo có app-integrity.json khai version_raise (không "na") và kênh github.
 BK_LECH=""
 if ai=$(gh api "repos/$R/contents/app-integrity.json?ref=$BR" --jq .content 2>/dev/null) \
-   && printf '%s' "$ai" | base64 -d > "$TMP/ai.json" 2>/dev/null; then
+   && ai=$(printf '%s' "$ai" | base64 -d 2>/dev/null); then
+  luu ai.json "$ai"
   SP=$(jq -r 'select((.version_raise|type)=="object" and (.version_raise.na==null) and ((.channels//[])|index("github")))
                | .product // empty' "$TMP/ai.json" 2>/dev/null || true)
   if [ -n "$SP" ] && rl=$(gh api "repos/$R/releases/latest" --jq '.tag_name + "\t" + .published_at' 2>/dev/null); then
@@ -213,7 +226,7 @@ quet_sau() {
     [ -n "$f" ] || continue
     command -v npm >/dev/null || { echo "npm: có $f nhưng máy thiếu npm - bỏ qua"; break; }
     d="$(dirname "$f")"; rel="${d#"$THU_MUC"}"; rel="${rel#/}"; rel="${rel:-.}"
-    (cd "$d" && npm audit --json 2>/dev/null) > "$TMP/npm.json"
+    luu npm.json "$(cd "$d" && npm audit --json 2>/dev/null)"
     n=$(jq '.metadata.vulnerabilities.total // 0' "$TMP/npm.json" 2>/dev/null); so_nguyen n
     # cao/nghiêm trọng CÓ bản vá (fixAvailable khác false) ⇒ vi phạm; không có bản vá ⇒ ghi lý do vào THREAT_MODEL.md (4.5 điểm 3).
     m=$(jq '[.vulnerabilities // {} | .[] | select(.severity=="high" or .severity=="critical") | select(.fixAvailable != false)] | length' \
@@ -280,6 +293,7 @@ quet_sau() {
   NHANH_GOP=$(git -C "$THU_MUC" for-each-ref --format='%(refname:short)' --merged "refs/remotes/origin/$BR" refs/remotes/origin 2>/dev/null \
     | grep -vxE "origin(/HEAD|/$BR)?" | wc -l)
   echo "nhánh xa đã gộp vào $BR chưa xoá: $NHANH_GOP (chỉ báo; xoá bằng 'git push origin --delete <nhánh>')"
+  thu_dia  # đĩa đầy giữa chừng ⇒ báo cáo gitleaks/tsuguard có thể bị cắt
   [ "$AUDIT_CAO" -gt 0 ] && VI_PHAM+=("audit phụ thuộc: $AUDIT_CAO lỗ hổng cao/nghiêm trọng có bản vá hoặc cargo audit (HD-0061)")
   case "$GL" in -|0) ;; sai-sha) VI_PHAM+=("gitleaks sai sha256 ghim") ;; *) VI_PHAM+=("gitleaks: $GL phát hiện trong lịch sử (HARD STOP 4(c))") ;; esac
   case "$TG" in -|0) ;; *) VI_PHAM+=("tsuguard: $TG phát hiện trong lịch sử (HARD STOP 4(c))") ;; esac
@@ -333,7 +347,8 @@ if [ "$GHI" = 1 ] && [ ! -d "$THU_MUC/.git" ]; then
 elif [ "$GHI" = 1 ]; then
   NK="$THU_MUC/logs/RA_QUET.md"; mkdir -p "$THU_MUC/logs"
   dong="| $(date +'%H:%M %d/%m/%Y') | ${#VI_PHAM[@]} | \`$R wf=$DO cs=$CS db=$DB ss=$SS prbot=$PR_BOT($PR_BOT_CU) audit=$AUDIT($AUDIT_CAO) gitleaks=$GL tsuguard=$TG phieu_cu=$PHIEU_CU nhanh_gop=$NHANH_GOP\` |"
-  {
+  # Dựng trong biến rồi mới ghi: ghi thẳng `{ ...; true; } > tệp` nuốt lỗi hết chỗ và đè nhật ký bằng tệp bị cắt.
+  nk="$({
     echo "# RA_QUET.md - Nhật ký rà sâu repo (HD-0061)"
     echo
     echo "> Do \`.standards/scripts/gh-ra-quet.sh --sau --cong --ghi-nhat-ky\` ghi - KHÔNG sửa tay. Mới nhất ở trên, giữ 30 dòng."
@@ -345,7 +360,11 @@ elif [ "$GHI" = 1 ]; then
     echo "$dong"
     [ -f "$NK" ] && grep -E '^\| [0-9]{2}:[0-9]{2} [0-9]{2}/[0-9]{2}/[0-9]{4} \|' "$NK" | head -29
     true
-  } > "$TMP/ra_quet.md" && mv "$TMP/ra_quet.md" "$NK" && echo "Đã ghi nhật ký: ${NK#"$THU_MUC"/}" >&2
+  })"
+  luu ra_quet.md "$nk"$'\n'
+  # Tạm cạnh đích để `mv` là đổi tên nguyên tử (khác ổ thì `mv` là chép, hết chỗ giữa chừng làm hỏng nhật ký).
+  cp "$TMP/ra_quet.md" "$NK.tam" && mv "$NK.tam" "$NK" || { rm -f "$NK.tam"; echo "Không ghi được $NK" >&2; exit 1; }
+  echo "Đã ghi nhật ký: ${NK#"$THU_MUC"/}" >&2
 fi
 
 [ "$CONG" = 1 ] && [ "${#VI_PHAM[@]}" -gt 0 ] && exit 4
