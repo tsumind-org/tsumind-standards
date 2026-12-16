@@ -22,13 +22,13 @@ import sys
 
 MA_GHSA = re.compile(r"^GHSA(-[23456789cfghjmpqrvwx]{4}){3}$")
 TEN_REPO = re.compile(r"^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$")
-THE_BAN = re.compile(r"^[A-Za-z0-9._+-]{0,100}$")
+THE_BAN = re.compile(r"^[A-Za-z0-9._+@/-]{0,100}$")  # có `/`, `@` (release/1.2, pkg@1.2.3)
 
 
 def loc(s: object, dai: int) -> str:
-    """Một dòng, bỏ ký tự Markdown dễ gây hiểu lầm và @mention (GIT_WORKFLOW.md mục 4.8 điểm 4)."""
+    """Một dòng, bỏ ký tự Markdown dễ gây hiểu lầm, @mention và liên kết chéo `#123` (GIT_WORKFLOW.md mục 4.8 điểm 4)."""
     t = " ".join(str(s).split())[:dai]
-    for a, b in (("`", "'"), ("|", "/"), ("@", "(a)"), ("<", "("), (">", ")"), ("[", "("), ("]", ")")):
+    for a, b in (("`", "'"), ("|", "/"), ("@", "(a)"), ("<", "("), (">", ")"), ("[", "("), ("]", ")"), ("#", "số ")):
         t = t.replace(a, b)
     return t
 
@@ -82,7 +82,7 @@ def main(argv: list[str] | None = None) -> int:
                     f"{loc(x.get('summary', ''), 160)} - {url}")
     ban_cu = str(ds.get("ban_goc_da_ra", ""))
     if ds.get("theo_ban", True) and ban_moi and ban_moi != ban_cu:
-        dong.append(f"- Bản gốc mới `{ban_moi}` (đã rà tới `{loc(ban_cu, 100)}`): đọc CHANGELOG + commit có tính bảo mật "
+        dong.append(f"- Bản gốc mới `{loc(ban_moi, 100)}` (đã rà tới `{loc(ban_cu, 100)}`): đọc CHANGELOG + commit có tính bảo mật "
                     "(fix/security/harden/limit/sanitize) chạm phần mã repo còn giữ.")
     if not dong:
         print("Không có advisory hay bản gốc mới.")

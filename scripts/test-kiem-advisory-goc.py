@@ -46,7 +46,7 @@ DS = {"goc": "chu-goc/repo-goc", "ban_goc_da_ra": "v2.0.0",
 ds = ghi("ds.json", DS)
 cu = {"ghsa_id": "GHSA-x2fp-2ch7-5fvx", "severity": "high", "summary": "cũ", "published_at": "2026-11-16"}
 moi = {"ghsa_id": "GHSA-vq2m-qq38-mxx3", "severity": "medium", "published_at": "2026-11-17",
-       "summary": "Lỗi `x` | @ai-do [link](http://x) <b>"}
+       "summary": "Lỗi `x` | @ai-do [link](http://x) <b> #12"}
 
 ma, out = chay("--goc", "--danh-sach", ds)
 ca("--goc in owner/repo", ma == 0 and out.strip() == "chu-goc/repo-goc", out)
@@ -56,7 +56,7 @@ ca("không có gì mới -> 0", ma == 0, out)
 
 ma, out = chay(ghi("a1.json", [cu, moi]), "v2.0.0", "--danh-sach", ds)
 ca("advisory mới -> 3", ma == 3 and "GHSA-vq2m-qq38-mxx3" in out, out)
-ca("lọc @mention + Markdown", "@" not in out and "`x`" not in out and "|" not in out and "](" not in out and "<b>" not in out, out)
+ca("lọc @mention + Markdown", "@" not in out and "`x`" not in out and "|" not in out and "](" not in out and "<b>" not in out and "#12" not in out, out)
 ca("URL dựng từ goc, không lấy từ API", "https://github.com/chu-goc/repo-goc/security/advisories/GHSA-vq2m-qq38-mxx3" in out, out)
 
 ma, out = chay(ghi("a2.json", [cu]), "v2.1.0", "--danh-sach", ds)
@@ -76,6 +76,9 @@ ca("mã GHSA sai khuôn -> 2", ma == 2, out)
 
 ma, out = chay(ghi("a7.json", [cu]), "v2.0.0\n- giả", "--danh-sach", ds)
 ca("thẻ bản chứa xuống dòng -> 2", ma == 2, out)
+
+ma, out = chay(ghi("a8.json", [cu]), "pkg@2.1.0", "--danh-sach", ds)
+ca("thẻ có @ nhận được, in đã lọc", ma == 3 and "pkg(a)2.1.0" in out, out)
 
 ma, out = chay("--goc", "--danh-sach", ghi("ds-sai.json", {**DS, "goc": "khong co gach cheo"}))
 ca("goc sai khuôn -> 2", ma == 2, out)

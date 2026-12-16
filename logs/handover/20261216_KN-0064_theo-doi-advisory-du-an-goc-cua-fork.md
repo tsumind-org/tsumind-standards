@@ -51,4 +51,4 @@ Không áp dụng (phiếu KN).
   (LocalSend, 10 advisory, 6 công bố 11-14/12) và HD-0223 `tsutramon` (TrafficMonitor, 0 advisory). `tsulink` chỉ dùng lại thiết kế giao thức,
   không phải fork mã - không áp.
 - **Ngày**: 16/12/2026
-- **Ghi chú cho phiên gửi**: tsufiles không bắt buộc đổi sang mẫu chung; khi tiện có thể thêm `"goc"` vào danh sách để dùng chung script.
+- **Ghi chú cho phiên gửi**: rà độc lập bắt lỗi thiếu `pipefail` trong workflow #352 (job xanh với danh sách rỗng giả khi `gh api` lỗi) - đã sửa ở mẫu, gửi phiếu LO-0046 cho tsufiles. tsufiles không bắt buộc đổi sang mẫu chung; khi tiện có thể thêm `"goc"` vào danh sách để dùng chung script.

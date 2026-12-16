@@ -11,6 +11,10 @@ on:
 
 permissions: {}
 
+defaults:
+  run:
+    shell: bash              # MUST: chỉ khai rõ mới có `-eo pipefail`; mặc định `bash -e` nuốt lỗi bên trái ống dẫn
+
 concurrency:
   group: advisory-goc
   cancel-in-progress: false
@@ -33,8 +37,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           goc=$(python3 -I tools/kiem-advisory-goc.py --goc)
-          gh api --paginate "/repos/$goc/security-advisories?state=published&per_page=100" --jq '.[]' \
-            | python3 -I -c 'import json,sys; print(json.dumps([json.loads(l) for l in sys.stdin if l.strip()]))' > "$RUNNER_TEMP/adv.json"
+          # Ghi ra tệp trước rồi mới gộp: `gh api` lỗi (mạng, 404, rate limit, đứt giữa phân trang) ⇒ job đỏ, không ra `[]` giả.
+          gh api --paginate "/repos/$goc/security-advisories?state=published&per_page=100" --jq '.[]' > "$RUNNER_TEMP/adv.jsonl"
+          python3 -I -c 'import json,sys; print(json.dumps([json.loads(l) for l in open(sys.argv[1], encoding="utf-8") if l.strip()]))' \
+            "$RUNNER_TEMP/adv.jsonl" > "$RUNNER_TEMP/adv.json"
           theo_ban=$(python3 -I -c 'import json; print(str(json.load(open("docs/upstream-advisories.json", encoding="utf-8")).get("theo_ban", True)).lower())')
           ban=""
           if [ "$theo_ban" = "true" ]; then

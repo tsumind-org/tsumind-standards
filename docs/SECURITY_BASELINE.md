@@ -290,7 +290,7 @@ Phần lớn mã chạy trong sản phẩm là mã của người khác. Đối 
   workflow theo lịch (>= 1 lần/tuần + `workflow_dispatch`) đọc advisory đã công bố (`/repos/<gốc>/security-advisories?state=published`)
   và bản phát hành mới nhất của gốc, so với danh sách đã xử lý `docs/upstream-advisories.json` trong repo; có mục mới thì mở/cập nhật issue
   nhãn `bao-mat-goc`. Job chỉ `contents: read` + `issues: write`, không ghi repo (`GIT_WORKFLOW.md` mục 4.8); lỗi mạng/API ⇒ job đỏ, không
-  mở issue nhầm. Mẫu: [`templates/advisory-goc/`](../templates/advisory-goc/README.md). "Theo dõi thủ công" không có lịch chạy = không
+  mở issue nhầm và không ra danh sách rỗng giả (khai `shell: bash` để có `pipefail`, ghi `gh api` ra tệp trước khi đọc). Mẫu: [`templates/advisory-goc/`](../templates/advisory-goc/README.md). "Theo dõi thủ công" không có lịch chạy = không
   theo dõi: TsuFiles đã phát hành cả tháng còn 3 lỗi gốc đã công bố (một mức cao).
   - Issue mở ⇒ chép bản vá/tự vá/xác nhận không ảnh hưởng (ghi lý do), thêm mã vào danh sách trong chính PR đó. Advisory mức cao trở lên chạm
     mã còn giữ = lỗ hổng của chính repo (vá + phát hành theo `SECURITY.md` của repo).
