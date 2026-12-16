@@ -8,6 +8,33 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.99.0 - 16/12/2026
+
+MINOR (phiếu HD-0220 của tsumind - chủ dự án 16/12/2026: gỡ mọi liên kết/nút dẫn tới repo/Org GitHub khỏi sản phẩm, giữ repo Public; chủ dự án
+làm rõ cùng ngày: GIỮ URL GitHub mà updater/winget/Scoop cần và GIỮ công khai khối lệnh cài sao chép được trên website. Kèm phiếu KN-0063 của
+tsutmylink).
+
+- [ADR-0036](docs/adr/0036-khong-dan-lien-ket-github-tren-be-mat-nguoi-dung.md): bề mặt người dùng thấy `MUST NOT` dẫn tới GitHub của hệ; lớp máy
+  giữ; lệnh cài sao chép được giữ (chữ trong khối mã, không `href`); giấy phép copyleft ⇒ trang "Mã nguồn tương ứng" trên miền TsuMIND; ghi thẳng
+  giới hạn (chỉ giảm mức dễ thấy, không phải biện pháp bảo mật).
+- `PRODUCT_POLICY.md` v7.4.0: mục 3.10 MỚI; 3.7.7 nhãn OPEN không còn liên kết repo (test đổi chiều); 3.9 bỏ `github.com` khỏi danh sách trắng
+  mở ngoài app (mẫu `UNG_HO_VA_MO_NGOAI_APP.md` theo, ca test chuyển sang "Trượt").
+- `PACKAGING.md` v1.7.0 (mục 4 `gh attestation verify` chỉ ở README/hồ sơ, 5.1 địa chỉ danh mục là lớp máy, 8 lệnh có URL GitHub giữ nhưng không
+  bấm được, trường hiển thị manifest trỏ website), `DISTRIBUTION_TRUST.md` v1.9.0 mục 2.
+- `APP_INTEGRITY.md` v2.14.0: KN-0063 - Android chỉ `commit` phiên `PackageInstaller` khi activity RESUMED, phiên kẹt 60 giây ở trước mặt ⇒
+  `abandon()`; 2.7.2 thêm hai ca thử thật; HD-0220 - `url` bản kê là lớp máy, app không hiện/mở URL GitHub.
+- Cổng mới `check-lien-ket-github.py` (+ `test-check-lien-ket-github.py` 17 ca, mục 5n `check-standards.sh`, đồng bộ xuống repo con): LƯU Ý tới
+  hết 28/02/2027, TRƯỢT từ 01/03/2027. Bắt URL ghép từ hằng và hằng tên chủ (LO-0043); miễn trừ `GHLINK-MAY` (lớp máy) /
+  `GHLINK-EXCEPTION ... hạn DD/MM/YYYY` (bắt buộc hạn) / tệp `.standards-lien-ket-github-bo-qua`. Đo 16/12: tsutramon 42, tsumind (website chính) 44, tsufiles 31, lotus-share 26, tsuguard 26, tsucwico 25, tsutmylink 15, tsucontact 9, tsudisk 8, tsuscan 7, sound-db 6, tsuswico 5, qulythuchi 4, linux-packages 3 (đo lại sau rà độc lập); 0: app-la-ban, wedding-sumy, scoop-bucket, homebrew-tap, tsulink, tsusync, tsugamelabs/*.
+- Rà độc lập (opus) vòng 1: sửa `ECOSYSTEM_IDENTITY.md` v4.5.0 (bỏ quy định "nút dẫn ra `github.com` dùng biểu tượng GitHub"),
+  ADR-0030 ghi "sửa một phần bởi ADR-0036", `PACKAGING.md` Obtainium chỉ ở README; cổng bắt thêm `orgs/`/`sponsors/`/gist, liên kết
+  markdown, `window.open`/`launchUrl*`, URL repo trên dòng lệnh cài, tệp dữ liệu website, bộ cài `.iss`/`.nsi`/`.rc`, `website/docs/`; chặn
+  ReDoS; `máy:` chỉ cho tệp cụ thể, hạn miễn trừ <= 180 ngày; `APP_INTEGRITY.md` 2.7 thêm dò `mySessions` khi khởi động + try/catch `abandon()`.
+- Rà độc lập vòng 2: nút chép lệnh (`onClick`) không còn bị coi là liên kết; dấu `GHLINK-MAY` ở dòng trước không cứu dòng có liên kết; dòng
+  dài vẫn xét URL trực tiếp; trong lệnh cài chỉ bỏ URL tải tệp (raw/`releases/download`/`.ps1`/`.sh`), trang repo vẫn bị bắt; tệp dữ liệu chỉ xét
+  dưới thư mục nội dung website (không cấu hình app/bản kê dưới `src/`, `public/`).
+- `docs/PLAN.md` Phase TM14; phiếu con `HD-0220.<repo>` và `KN-0063.<repo>`.
+
 ## 13.98.1 - 15/12/2026
 
 PATCH (sửa cổng HD-0217): `check-ma-goi.py` của `v13.98.0` báo ĐẠT nhầm khi mã gói nằm ở tệp khai đóng gói.
@@ -2748,7 +2775,7 @@ Bản MINOR (chỉ thêm, không phá vỡ): xử lý hai phiếu đề xuất �
   `form_post` liên trang (không có cookie `SameSite=Lax`), tên chỉ gửi lần đầu, `client_secret` ES256 hạn 6 tháng,
   `auth/revoke` khi xoá tài khoản, thông báo máy chủ tới máy chủ, đăng ký tên miền gửi thư cho email ẩn. Mục 3.1 phạm vi
   `name email`; mục 5 email `@privaterelay.appleid.com` coi là đã xác minh nhưng không gộp tự động; mục 15 thêm
-  `GET /auth/providers`, callback POST và điểm nhận thông báo của Apple; mục 16 ca kiểm thử 16; mục 17 checklist.
+  `GET /auth/providers`, callback POST và điểm nhận thông báo của Apple; mục 17 ca kiểm thử 16; mục 17 checklist.
 - `docs/PACKAGING.md` v1.1.0: mục 2.1 (mới) tên gói theo **thương hiệu riêng** được duyệt (`tsuswico`, `tsucontact`,
   `lotus-share`...) - ghi đích danh `tenRieng`, không trùng gói bản phân phối/dự án gốc. Mục 2.2 (mới) **đổi tên gói đã
   công bố**: APT gói chuyển tiếp rỗng `oldlibs`, RPM `Provides` + `Obsoletes`, Homebrew giữ cask cũ `deprecate!` +

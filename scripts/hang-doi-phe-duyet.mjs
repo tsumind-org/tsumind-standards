@@ -22,6 +22,7 @@ const { phanTich, chuanHoaCauHinh } = await import(
 );
 
 const CHECK_NAME = 'Bảo vệ bản quyền';
+// GHLINK-MAY: tên team GitHub dùng để lọc người duyệt, không hiện cho người dùng (ADR-0036).
 const TEAM_DUYET = new Set(['tsumind-org/maintainers', 'tsumind-org/chu-so-huu']); // chu-so-huu: tên chuyển tiếp (TEN1)
 const NGUOI_DUYET_MAC_DINH = new Set(['nguyentrangtinhsu']);
 
