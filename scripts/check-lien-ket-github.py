@@ -10,13 +10,14 @@ Quét tệp git theo dõi (không có git ⇒ duyệt thư mục). Tệp đượ
   - mã giao diện/web/app: *.html *.htm *.astro *.tsx *.jsx *.ts *.js *.mjs *.cjs *.vue *.svelte *.mdx *.dart *.kt *.java *.cs *.xaml
     *.axaml *.swift *.rs *.cpp *.h *.hpp *.rc; bộ cài: *.iss *.nsi *.nsh *.wxs (`AppSupportURL` hiện trong "Apps & features");
   - chuỗi app: *.arb, *.resx, `res/values*/strings.xml`, *.json dưới thư mục `l10n/ i18n/ locales/ locale/ lang/ messages/`;
-  - nội dung/dữ liệu website/cửa hàng: *.md *.txt *.json *.yaml *.yml *.toml dưới thư mục `content/ pages/ src/ public/ site/ web/ website/
-    store/ fastlane/ metadata/ data/` (ở bất kỳ cấp nào); mọi `security.txt`.
+  - nội dung website/cửa hàng: *.md *.txt dưới thư mục `content/ pages/ src/ public/ site/ web/ website/ store/ fastlane/ metadata/ data/`;
+    dữ liệu *.json *.yaml *.yml *.toml dưới `content/ data/ site/ website/ store/ fastlane/ metadata/` (không dưới `assets/`, `.well-known/`;
+    không `appsettings*.json`, `version(s)*.json`); mọi `security.txt`.
 Không xét: `docs/`, `logs/`, `packaging/` ở GỐC repo (`website/docs/` vẫn xét); `.github/`, `.standards/`, `migrations/`, `node_modules/`,
 `.well-known/tsudev/` ở mọi cấp; tệp dữ liệu dưới `.well-known/` (máy đọc, trừ `security.txt`); README/CONTRIBUTING/SECURITY/AGENTS/CLAUDE
 (*.md, *.txt) và CHANGELOG* ở mọi cấp; tệp test; tệp khai lớp máy (`package.json`, `tsconfig*.json`, `tauri*.conf.json`, `app-integrity.json`,
 `network-egress.json`, `pubspec.yaml`, `Cargo.toml`, `wrangler.toml`...); *.ps1, *.sh, *.py - đó là lớp máy (ADR-0036 mục 2 điểm 2).
-Dòng dài hơn 20.000 ký tự (mã đã nén/base64) không xét, cổng in LƯU Ý số dòng.
+Dòng dài hơn 20.000 ký tự (mã đã nén/base64) chỉ xét mẫu A, B (tuyến tính), cổng in LƯU Ý số dòng.
 
 Mỗi dòng khớp là một VI PHẠM (`<chủ>` = mọi org/tài khoản của hệ, mặc định DS_CHU dưới đây, `--chu` thêm):
   A. URL `github.com/[orgs/|sponsors/|users/]<chủ>`, `gist.github.com/<chủ>`, `raw.githubusercontent.com/<chủ>`, `codeload.github.com/<chủ>`,
@@ -26,13 +27,14 @@ Mỗi dòng khớp là một VI PHẠM (`<chủ>` = mọi org/tài khoản của
      (`ORG = 'tsumind-org'`, `owner: "TsuGameLabs"` - tên có org/owner/chu/account).
 Không tính (tự động):
   - dòng chỉ là chú thích trong mã (`//`, `/*`, `* `, `*/`) - không áp cho *.md, *.txt, *.mdx, *.html, *.arb, *.resx;
-  - trên dòng KHÔNG có liên kết bấm được (`href`, `<a`, `<Link`, liên kết markdown `](`, `<https://`, `onClick`, `window.open`, `open(`,
+  - trên dòng KHÔNG có liên kết bấm được (`href`, `<a`, `<Link`, `<https://`, liên kết markdown `](` trong *.md/*.mdx/*.txt, `window.open`, `open(`,
     `launchUrl*`, `openUrl*`, `Launcher.*`, `Process.Start`, `ShellExecute*`, `shell.open`, `startActivity`): URL git/tên bucket/tap
-    (`[github.com/]<chủ>/scoop-bucket`, `<chủ>/homebrew-tap`), và - nếu dòng là lệnh cài (`scoop bucket add`, `winget install`, `irm ... | iex`,
-    `curl ... | sh`...) - URL ngay sau lệnh tải (PRODUCT_POLICY 3.10 điểm 3, chủ dự án 16/12/2026). URL khác trên cùng dòng vẫn xét.
+    (`[github.com/]<chủ>/scoop-bucket`, `<chủ>/homebrew-tap`), và URL TẢI TỆP (`raw.githubusercontent.com`, `/releases/[latest/]download/`,
+    đuôi `.ps1`/`.sh`) nằm trong đoạn `irm|iwr|curl|wget ... | iex|sh` (PRODUCT_POLICY 3.10 điểm 3, chủ dự án 16/12/2026). URL khác vẫn xét.
+    Nút chép lệnh (`onClick={() => copy('...')}`) không phải liên kết.
 Miễn trừ theo dòng (đặt trên chính dòng hoặc dòng ngay trước):
   - `GHLINK-MAY: <URL dùng vào việc gì>` - lớp máy (updater, tải tệp, API build), vĩnh viễn; thiếu lý do (< 8 ký tự) = VI PHẠM; dòng có liên
-    kết bấm được = VI PHẠM (lớp máy không có liên kết người dùng bấm).
+    kết bấm được = VI PHẠM (lớp máy không có liên kết người dùng bấm), kể cả khi dấu đặt ở dòng trước.
   - `GHLINK-EXCEPTION: <lý do> hạn DD/MM/YYYY` - chưa kịp đổi; BẮT BUỘC có hạn, không xa quá 180 ngày; thiếu hạn, quá hạn, hạn sai mẫu = VI PHẠM.
 Miễn trừ theo tệp: `.standards-lien-ket-github-bo-qua` ở gốc repo, mỗi dòng `<glob>[ :: <chuỗi>]  # <lý do>`; lý do bắt đầu `máy:` (lớp máy,
 vĩnh viễn - CHỈ cho đường dẫn tệp cụ thể, không ký tự đại diện) hoặc có `hạn DD/MM/YYYY` (tạm, <= 180 ngày). Thiếu cả hai, quá hạn, `máy:` với
@@ -63,11 +65,18 @@ LENH_CAI = re.compile(
     re.I,
 )
 HREF = re.compile(
-    r"(?i:\bhref\b|<a\s|\]\(|<https?://|\bonclick\b|\bopen_url\b|\bshell\.open\b|\bShellExecute\w*|\bProcess\.Start\b|\bLaunchUriAsync\b)"
+    r"(?i:\bhref\b|<a\s|<https?://|\bopen_url\b|\bshell\.open\b|\bShellExecute\w*|\bProcess\.Start\b|\bLaunchUriAsync\b)"
     r"|<Link\b|\bwindow\.open\b|(?<![\w.])open\(|\blaunchUrl\w*|\bopenUrl\w*|\bLauncher\.\w+|\bstartActivity\b|\bIntent\.ACTION_VIEW\b"
 )
 # URL đi ngay sau lệnh tải trong một lệnh cài (`irm <url> | iex`, `curl -fsSL <url> | sh`): chỉ bỏ đúng URL đó.
-URL_SAU_LENH = re.compile(r"\b(?:irm|iwr|Invoke-RestMethod|Invoke-WebRequest|curl|wget)\b(?:\s{1,5}-{1,2}[\w-]{1,30}){0,8}\s{1,5}['\"]?(\S{1,500})", re.I)
+MD_LINK = re.compile(r"\]\(")
+# Đoạn lệnh cài dạng `tải <url> | chạy`; trong đoạn đó chỉ bỏ URL TẢI TỆP (raw, releases/download, đuôi .ps1/.sh) - trang repo vẫn bị bắt.
+DOAN_TAI = re.compile(r"\b(?:irm|iwr|Invoke-RestMethod|Invoke-WebRequest|curl|wget)\b[^|\n]{0,300}\|\s*(?:sudo\s+)?(?:iex|(?:ba)?sh)\b", re.I)
+URL_TAI = re.compile(
+    r"https?://raw\.githubusercontent\.com/[^\s'\"|]{1,400}|https?://(?:www\.)?github\.com/[^\s'\"|]{1,300}?/releases/(?:latest/)?download/[^\s'\"|]{1,300}"
+    r"|https?://[^\s'\"|]{1,400}?\.(?:ps1|sh)(?=[\s'\"|]|$)",
+    re.I,
+)
 # 11: chuỗi gốc GitHub đứng riêng (dùng để ghép với hằng khác)
 GOC_GH = re.compile(r"[\"'`]https?://(?:www\.)?github\.com/?[\"'`]", re.I)
 TOI_DA_DONG = 20_000
@@ -82,9 +91,10 @@ NGOAI_LE = re.compile(r"GHLINK-EXCEPTION\s*:\s*(.*)")
 DUOI_MA = {".html", ".htm", ".astro", ".tsx", ".jsx", ".ts", ".js", ".mjs", ".cjs", ".vue", ".svelte", ".mdx", ".dart", ".kt", ".java",
            ".cs", ".xaml", ".axaml", ".swift", ".rs", ".arb", ".resx", ".iss", ".nsi", ".nsh", ".wxs", ".rc", ".cpp", ".h", ".hpp"}
 DUOI_DU_LIEU = {".json", ".yaml", ".yml", ".toml"}
+TM_DU_LIEU = {"content", "data", "site", "website", "store", "metadata", "fastlane"}
 # Tệp khai lớp máy không bao giờ là bề mặt người dùng thấy.
 TEN_MAY = re.compile(r"^(package(-lock)?\.json|tsconfig[\w.-]*\.json|app-integrity\.json|network-egress\.json|tauri[\w.-]*\.conf\.json5?"
-                     r"|pubspec\.ya?ml|Cargo\.toml|wrangler\.toml|netlify\.toml|vercel\.json|renovate\.json|\.?eslintrc[\w.]*)$", re.I)
+                     r"|appsettings[\w.-]*\.json|versions?[\w.-]*\.json|pubspec\.ya?ml|Cargo\.toml|wrangler\.toml|netlify\.toml|vercel\.json|renovate\.json|\.?eslintrc[\w.]*)$", re.I)
 TM_CHUOI = {"l10n", "i18n", "locales", "locale", "lang", "messages"}
 TM_NOI_DUNG = {"content", "pages", "src", "public", "site", "web", "website", "store", "fastlane", "metadata", "data"}
 # Thư mục bỏ ở MỌI cấp; thư mục chỉ bỏ ở GỐC repo (`website/docs/` của Starlight/Docusaurus là trang người dùng xem).
@@ -147,7 +157,7 @@ def duoc_xet(rel: str) -> bool:
         return True
     if duoi == ".json" and any(x in TM_CHUOI for x in cha):
         return True
-    if duoi in DUOI_DU_LIEU and any(x in TM_NOI_DUNG for x in cha) and ".well-known" not in cha:
+    if duoi in DUOI_DU_LIEU and any(x in TM_DU_LIEU for x in cha) and ".well-known" not in cha and "assets" not in cha:
         return True
     if ten == "strings.xml" and cha and cha[-1].startswith("values"):
         return True
@@ -245,14 +255,20 @@ MO_TA = {
 }
 
 
-def vi_pham_dong(dong: str, m: dict[str, re.Pattern]) -> str | None:
+def co_lien_ket(dong: str, la_md: bool) -> bool:
+    return bool(HREF.search(dong) or (la_md and MD_LINK.search(dong)))
+
+
+def vi_pham_dong(dong: str, m: dict[str, re.Pattern], la_md: bool = False) -> str | None:
     """Loại vi phạm của một dòng (sau khi bỏ phần được phép), None nếu sạch."""
     con = dong
-    if not HREF.search(dong):
+    if len(dong) > TOI_DA_DONG:
+        # dòng rất dài: chỉ mẫu A, B (tuyến tính) - không để dòng dài thành chỗ giấu liên kết
+        return next((k for k in ("A", "B") if m[k].search(dong)), None)
+    if not co_lien_ket(dong, la_md):
         # Lệnh cài sao chép được (chủ dự án 16/12/2026): chỉ bỏ URL bucket/tap và URL ngay sau lệnh tải; URL khác trên dòng vẫn xét.
         con = m["BUCKET"].sub(" ", con)
-        if LENH_CAI.search(con):
-            con = URL_SAU_LENH.sub(" ", con)
+        con = DOAN_TAI.sub(lambda x: URL_TAI.sub(" ", x.group(0)), con)
     for k in ("A", "B"):
         if m[k].search(con):
             return k
@@ -288,10 +304,10 @@ def quet(root: Path, chu: list[str], bo_qua: list[str]) -> tuple[list[str], int,
         mien = [c for g, c in theo_chuoi if fnmatch.fnmatch(rel, g)]
         dong_ds = text.splitlines()
         bo_chu_thich = PurePosixPath(rel).suffix.lower() in DUOI_CHU_THICH
+        la_md = PurePosixPath(rel).suffix.lower() in (".md", ".mdx", ".txt")
         for i, dong in enumerate(dong_ds, 1):
             if len(dong) > TOI_DA_DONG:
                 so_dai += 1
-                continue
             if bo_chu_thich and CHU_THICH.match(dong):
                 continue
             con = dong
@@ -299,12 +315,14 @@ def quet(root: Path, chu: list[str], bo_qua: list[str]) -> tuple[list[str], int,
                 if c in con:
                     con = con.replace(c, " ")
                     so_dong += 1
-            k = vi_pham_dong(con, m)
+            k = vi_pham_dong(con, m, la_md)
             if k is None:
                 continue
             duoc, loi = xet_dau(dong)
             if not duoc and not loi and i > 1:
                 duoc, loi = xet_dau(dong_ds[i - 2])
+                if duoc and co_lien_ket(dong, la_md):
+                    duoc, loi = False, "`GHLINK-MAY:` ở dòng trước không miễn được dòng có liên kết bấm được"
             if duoc:
                 so_dong += 1
                 continue
@@ -334,7 +352,7 @@ def main(argv: list[str]) -> int:
         return 2
     vp, so_tep, so_dong = quet(root, list(DS_CHU) + a.chu, a.bo_qua)
     if so_dai:
-        print(f"LƯU Ý {so_dai} dòng dài hơn {TOI_DA_DONG} ký tự không xét (mã đã nén/base64) - tệp nguồn của nó vẫn được xét")
+        print(f"LƯU Ý {so_dai} dòng dài hơn {TOI_DA_DONG} ký tự chỉ xét URL trực tiếp (mẫu A, B), không xét URL ghép")
     if so_tep or so_dong:
         print(f"LƯU Ý miễn trừ: {so_tep} tệp ({TEP_BO_QUA}/--bo-qua), {so_dong} dòng (GHLINK-MAY/GHLINK-EXCEPTION/`:: chuỗi`)")
     for v in vp:

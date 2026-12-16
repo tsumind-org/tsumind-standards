@@ -872,7 +872,7 @@ if [[ ! -f "$LK_GATE" ]]; then
   warn "thiếu $LK_GATE - nâng bộ quy ước lên >= 13.99.0 (./scripts/sync-standards.sh)"
 else
   lk_out="$(python3 -I "$LK_GATE" --root "$ROOT" --han 20270301 2>&1)"; lk_rc=$?
-  lk_mien="$(printf '%s\n' "$lk_out" | sed -n 's/^LƯU Ý //p' | head -1 | cut -c1-200)"
+  lk_mien="$(printf '%s\n' "$lk_out" | sed -n 's/^LƯU Ý //p' | paste -sd ';' - | cut -c1-300)"
   [[ -n "$lk_mien" ]] && warn "liên kết GitHub: $lk_mien"
   if [[ $lk_rc == 0 ]]; then
     pass "không còn liên kết GitHub của hệ trên bề mặt người dùng thấy (check-lien-ket-github.py)"

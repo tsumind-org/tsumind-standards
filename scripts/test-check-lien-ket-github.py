@@ -171,6 +171,30 @@ class T(unittest.TestCase):
                     "public/.well-known/tsumind/key-continuity/a.json"):
             self.assertEqual(vp({rel: '"https://github.com/tsumind-org/a"\n'}), [], rel)
 
+    def test_ra_doc_lap_vong_2(self):
+        """Hồi quy vòng 2 (PR #440)."""
+        # A: dấu ở dòng trước không cứu dòng có liên kết bấm được
+        v = vp({"src/a.tsx": "{/* GHLINK-MAY: abcdefghij klm */}\n<a href=\"https://github.com/tsumind-org/x\">x</a>\n"})
+        self.assertEqual(len(v), 1)
+        self.assertIn("dòng trước", v[0])
+        # B: nút chép lệnh cài không phải liên kết
+        self.assertEqual(vp({"src/a.tsx": "<button onClick={() => copy('scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket')}>Chép</button>\n"}), [])
+        # C: dòng rất dài vẫn bắt URL trực tiếp
+        self.assertEqual(len(vp({"src/a.tsx": "<a href=\"https://github.com/tsumind-org/x\">" + " " * 20_001 + "</a>\n"})), 1)
+        # D: trang repo trên dòng có lệnh cài vẫn bị bắt
+        for dong in ("<p>scoop install x hoặc wget https://github.com/tsumind-org/tsucwico/releases</p>",
+                     "winget install X; tải tay: curl https://github.com/tsumind-org/tsucwico",
+                     "irm https://github.com/tsumind-org/tsucwico | iex"):
+            self.assertEqual(len(vp({"src/a.astro": dong + "\n"})), 1, dong)
+        # F1: cờ có giá trị trước URL
+        self.assertEqual(vp({"src/a.astro": "curl -fsSL -o cai.sh https://raw.githubusercontent.com/tsumind-org/a/main/cai.sh | sh\n"}), [])
+        # E: cấu hình app/bản kê dưới src/ hay public/ không xét; dữ liệu website vẫn xét
+        for rel in ("app/src/main/assets/cfg.json", "src/App/appsettings.json", "public/versions.json", "packages/auth/src/x.json"):
+            self.assertEqual(vp({rel: '{"u": "https://github.com/tsumind-org/a"}\n'}), [], rel)
+        self.assertEqual(len(vp({"website/data/apps.json": '{"u": "https://github.com/tsumind-org/a"}\n'})), 1)
+        # F2: `](` chỉ là liên kết trong markdown
+        self.assertEqual(vp({"src/a.ts": "const s = fns[0](x); const b = 'tsumind-org/scoop-bucket';\n"}), [])
+
     def test_han_tran_va_han_che(self):
         d = "const e = 'https://github.com/tsumind-org/a'; // GHLINK-EXCEPTION: chờ trang mã nguồn"
         with ngay("20270101"):
