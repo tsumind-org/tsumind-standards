@@ -8,6 +8,26 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.99.0 - 16/12/2026
+
+MINOR (phiếu HD-0220 của tsumind - chủ dự án 16/12/2026: gỡ mọi liên kết/nút dẫn tới repo/Org GitHub khỏi sản phẩm, giữ repo Public; chủ dự án
+làm rõ cùng ngày: GIỮ URL GitHub mà updater/winget/Scoop cần và GIỮ công khai khối lệnh cài sao chép được trên website. Kèm phiếu KN-0063 của
+tsutmylink).
+
+- [ADR-0036](docs/adr/0036-khong-dan-lien-ket-github-tren-be-mat-nguoi-dung.md): bề mặt người dùng thấy `MUST NOT` dẫn tới GitHub của hệ; lớp máy
+  giữ; lệnh cài sao chép được giữ (chữ trong khối mã, không `href`); giấy phép copyleft ⇒ trang "Mã nguồn tương ứng" trên miền TsuMIND; ghi thẳng
+  giới hạn (chỉ giảm mức dễ thấy, không phải biện pháp bảo mật).
+- `PRODUCT_POLICY.md` v7.4.0: mục 3.10 MỚI; 3.7.7 nhãn OPEN không còn liên kết repo (test đổi chiều); 3.9 bỏ `github.com` khỏi danh sách trắng
+  mở ngoài app (mẫu `UNG_HO_VA_MO_NGOAI_APP.md` theo, ca test chuyển sang "Trượt").
+- `PACKAGING.md` v1.7.0 (mục 4 `gh attestation verify` chỉ ở README/hồ sơ, 5.1 địa chỉ danh mục là lớp máy, 8 lệnh có URL GitHub giữ nhưng không
+  bấm được, trường hiển thị manifest trỏ website), `DISTRIBUTION_TRUST.md` v1.9.0 mục 2.
+- `APP_INTEGRITY.md` v2.14.0: KN-0063 - Android chỉ `commit` phiên `PackageInstaller` khi activity RESUMED, phiên kẹt 60 giây ở trước mặt ⇒
+  `abandon()`; 2.7.2 thêm hai ca thử thật; HD-0220 - `url` bản kê là lớp máy, app không hiện/mở URL GitHub.
+- Cổng mới `check-lien-ket-github.py` (+ `test-check-lien-ket-github.py` 13 ca, mục 5n `check-standards.sh`, đồng bộ xuống repo con): LƯU Ý tới
+  hết 28/02/2027, TRƯỢT từ 01/03/2027. Bắt URL ghép từ hằng và hằng tên chủ (LO-0043); miễn trừ `GHLINK-MAY` (lớp máy) /
+  `GHLINK-EXCEPTION ... hạn DD/MM/YYYY` (bắt buộc hạn) / tệp `.standards-lien-ket-github-bo-qua`. Đo 16/12: tsumind (website chính) 39, tsucwico 25, tsuguard 25, tsufiles 24, lotus-share 16, tsutramon 11, tsucontact 9, tsutmylink 9, tsudisk 8, tsuscan 7, sound-db 6, tsuswico 5, qulythuchi 4, linux-packages 3; 0: app-la-ban, wedding-sumy, scoop-bucket, homebrew-tap, tsulink, tsusync, tsugamelabs/*.
+- `docs/PLAN.md` Phase TM14; phiếu con `HD-0220.<repo>` và `KN-0063.<repo>`.
+
 ## 13.98.1 - 15/12/2026
 
 PATCH (sửa cổng HD-0217): `check-ma-goi.py` của `v13.98.0` báo ĐẠT nhầm khi mã gói nằm ở tệp khai đóng gói.

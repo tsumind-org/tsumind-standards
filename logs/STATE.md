@@ -3,6 +3,10 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **16/12/2026 - `13.99.0` HD-0220 + KN-0063** (PR chờ CI + rà opus làn C): ADR-0036 không dẫn tới GitHub của hệ trên bề mặt người dùng
+> thấy (giữ URL lớp máy + lệnh cài sao chép được, theo chủ dự án 16/12), `PRODUCT_POLICY.md` 3.10, cổng `check-lien-ket-github.py` (5n, TRƯỢT từ
+> 01/03/2027); `APP_INTEGRITY.md` 2.7 Android chỉ `commit` khi RESUMED. Phiếu con đã đặt. **Bước tiếp**: Phase TM14 - theo dõi phiếu con.
+
 > **15/12/2026 - `13.98.1` HD-0217** (vá cổng): `check-ma-goi.py` quét thêm `packaging/package.json` + `tauri*.conf.json` (v13.98.0 báo ĐẠT nhầm ở luyen-go-phim), miễn trừ theo chuỗi `<glob> :: <chuỗi>` và có hạn, bắt mã gói trong hằng (LO-0043); thêm phiếu con luyen-go-phim. **Bước tiếp**: theo dõi phiếu con HD-0217 (PLAN TM13).
 
 > **15/12/2026 - `13.97.0` HD-0212 ĐÃ PHÁT HÀNH** (#433, rà opus ĐẠT 2 vòng): `nang-ban-ke.py` nâng `latest_pre` cho bản thử `-beta.N`; phiếu con HD-0212.tsuscan chạy lượt `--pre` đầu tiên, website chính đóng HD-0212 khi tsuscan báo.
