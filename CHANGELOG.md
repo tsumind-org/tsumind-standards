@@ -15,7 +15,7 @@ MINOR (phiếu XD-0075 của tsutmylink, chủ dự án duyệt 16/12/2026).
 - **ADR-0037**: ngoại lệ đích danh `tsutmylink` - app tải (`GET`) danh bạ công khai có chữ ký Ed25519, người dùng app không đăng nhập, không gửi
   dữ liệu; trang quản trị riêng sau Cloudflare Access với đủ bảy lớp khoá. Sửa `CONTROL_PLANE.md` v2.1.0 và `AUTH_AND_ACCOUNT.md` mục 2.1 cho khớp.
 - **ADR-0035**: gỡ `tsutmylink` (tách khỏi UBND); khuôn `org_identity` giữ lại, hiện không sản phẩm nào dùng. `PRODUCT_POLICY.md` v7.5.0.
-- `check-network-egress.sh`: khối `signed_feed`; bắt mã app hay website nhắc máy chủ quản trị, kể cả khi đã khai miền cha `tsumind.com`. Test 153 ca.
+- `check-network-egress.sh`: khối `signed_feed`; bắt mã app hay website nhắc máy chủ quản trị, kể cả khi đã khai miền cha `tsumind.com`. Dòng mã mở đầu bằng nháy đơn không còn bị bỏ qua như chú thích (repo con có thể lộ URL cũ chưa khai). Test 183 ca; miền UBND đã gỡ vẫn bị cấm khai; `admin_egress` chỉ áp cho `admin/`.
 
 ## 13.100.1 - 16/12/2026
 

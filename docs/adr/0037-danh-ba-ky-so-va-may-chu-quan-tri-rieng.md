@@ -35,8 +35,12 @@ Ngoại lệ ADR-0035 gắn với định danh UBND và ghi rõ không tạo ti�
   `User-Agent` chung `TsuMIND/<sản phẩm>`. Được dùng `ETag`/`If-None-Match` khi `ETag` chỉ suy từ nội dung bản phát, giống nhau cho mọi máy.
 - App không biết, không gọi, không liên kết tới trang hay API quản trị.
 - Kiểm chữ ký **Ed25519** trên toàn bộ byte nhận được, bằng khoá công khai ghim trong app, TRƯỚC khi phân tích nội dung; giới hạn kích
-  thước tải. Trong phần được ký có tên sản phẩm, loại dữ liệu, phiên bản định dạng và số phát hành. Sai bất kỳ điểm nào, hoặc số phát hành
-  nhỏ hơn bản đang giữ ⇒ bỏ, giữ bản tốt cuối. Không có mạng ⇒ app vẫn dùng đủ bằng bản đang giữ hoặc bản đi kèm bộ cài.
+  thước tải. Trong phần được ký có tên sản phẩm, loại dữ liệu, phiên bản định dạng và số phát hành. Sai bất kỳ điểm nào ⇒ bỏ, giữ bản tốt cuối. Không có mạng ⇒ app vẫn dùng đủ bằng bản đang giữ hoặc bản đi kèm bộ cài.
+- **Chống bản cũ và lộ khoá**: số phát hành so theo TỪNG khoá; nhỏ hơn bản đang giữ, hoặc bằng mà khác nội dung ⇒ bỏ. Đã nhận một bản hợp lệ
+  ký bằng khoá dự phòng ⇒ từ chối vĩnh viễn khoá cũ, kể cả sau khi mở lại app. Nhờ vậy kẻ giữ khoá cũ không chặn được bản sạch bằng cách phát
+  số rất lớn. Khôi phục phiên bản là phát hành lại nội dung cũ với số MỚI.
+- **Giám sát (E5)**: mục trong danh bạ đã ký được coi là đích người dùng tự nạp theo ADR-0008 mục 2.3 điểm 2 CHỈ khi chính người dùng bật giám
+  sát cho mục đó trên máy. URL của mục đổi ⇒ cờ giám sát tắt lại. Mọi điều kiện khác của E5 giữ nguyên.
 - Bản phát **chỉ là dữ liệu hiển thị**. Nó `MUST NOT` đổi cấu hình, bật tính năng, bật giám sát, khai dải IP riêng hay chứa mã/HTML chạy được
   (ADR-0008 mục 2.2 vẫn cấm cấu hình từ xa).
 - Mở liên kết trong danh bạ theo `PRODUCT_POLICY.md` mục 3.9 điểm 5: người dùng tự bấm, app tự kiểm đủ cú pháp dù bản phát đã ký, thẻ hiện
@@ -47,8 +51,8 @@ Ngoại lệ ADR-0035 gắn với định danh UBND và ghi rõ không tạo ti�
 
 - Tệp tĩnh, công khai, tách khỏi API quản trị về tên miền: API hỏng hay bị chặn thì bản phát vẫn tải được, và máy chủ phát không có đường
   ghi nào. Không bật phân tích lưu lượng, không lưu nhật ký gắn địa chỉ IP với lượt tải.
-- Máy chủ từ chối phát hành mục có `http://`, `userinfo`, IP riêng/loopback, tên miền nội bộ, hoặc token/mật khẩu trong tham số. Không dữ
-  liệu cá nhân.
+- Máy chủ từ chối phát hành mục không qua bộ kiểm cú pháp của app (`PRODUCT_POLICY.md` mục 3.9 điểm 5(b): chỉ `https`, không `userinfo`, `\`,
+  `xn--`, dấu chấm cuối...), IP riêng/loopback, tên miền nội bộ, hoặc token/mật khẩu trong tham số. Không dữ liệu cá nhân.
 - **Khoá ký danh bạ là khoá riêng**, không dùng chung với khoá updater, khoá bản kê hay khoá ký gói. Nó nằm trên máy chủ nên coi là khoá
   trực tuyến: chỉ ký được danh bạ. App ghim hai khoá công khai (đang dùng + dự phòng); khoá riêng dự phòng không nằm trên máy chủ. Có runbook
   xoay và đã diễn tập trước khi ra mắt.
@@ -60,15 +64,15 @@ Là ngoại lệ của `CONTROL_PLANE.md` mục 1, mục 2 điểm 6 và mục 5
 
 | Lớp | Yêu cầu |
 | --- | --- |
-| L1 | **Cloudflare Access** phủ cả tên miền, kể cả `/api`; danh sách email cụ thể; phiên ≤ 24 giờ. Tắt `workers.dev` và URL xem trước (hai đường này vòng qua Access) |
-| L2 | Worker kiểm JWT của Access (`aud`, `iss`, chữ ký, hạn) ở mọi request; thiếu, sai hoặc không tải được khoá ⇒ từ chối |
-| L3 | Tài khoản quản trị riêng của sản phẩm, do cấp trên tạo, không tự đăng ký. MFA bắt buộc (passkey ưu tiên, TOTP dự phòng). Mật khẩu chỉ lưu dạng Argon2id theo `SECURITY_BASELINE.md`, không ai xem lại được. Email Access và tài khoản đăng nhập `MUST` là cùng một người |
+| L1 | **Cloudflare Access** phủ cả tên miền, kể cả `/api`; danh sách email cụ thể; phiên ≤ 24 giờ. Tắt hoặc chặn mọi đường vòng qua Access: `workers.dev`, `*.pages.dev`, URL xem trước. Giám sát dùng Service Token riêng, chỉ `GET /healthz` |
+| L2 | Worker kiểm JWT của Access (`aud`, `iss`, chữ ký, hạn) ở mọi request, kể cả tệp tĩnh (Worker chạy trước tệp tĩnh); thiếu, sai hoặc không tải được khoá ⇒ từ chối |
+| L3 | Tài khoản quản trị riêng của sản phẩm, do cấp trên tạo, không tự đăng ký. MFA bắt buộc (passkey ưu tiên, TOTP dự phòng). Mật khẩu băm theo `SECURITY_BASELINE.md` mục 6.1 (ưu tiên Argon2id), không ai xem lại được; đo không đạt trên hạ tầng miễn phí ⇒ bỏ mật khẩu, chỉ dùng passkey, không hạ tham số băm. Email Access và tài khoản đăng nhập `MUST` là cùng một người |
 | L4 | Quyền kiểm ở máy chủ cho từng thao tác, đọc từ CSDL, mặc định từ chối; test `403` cho từng cặp vai trò × hành động |
 | L5 | Tách khỏi phần còn lại của hệ: không dùng chung CSDL, khoá, token, phiên với `console.`, `id.`, UBND hay sản phẩm khác |
 | L6 | Xác thực lại ≤ 5 phút cho phát hành, đổi vai trò, xoá tài khoản, xoay khoá. Có từ hai quản trị viên trở lên thì `SHOULD` bắt người phát hành khác người soạn |
 | L7 | Nhật ký kiểm toán chỉ-thêm có chuỗi băm, không chứa mật khẩu, mã MFA, token |
 
-Thêm: `noindex`, CSP không tài nguyên bên thứ ba, giới hạn tần suất, sao lưu CSDL có mã hoá và đã diễn tập khôi phục. Website công khai, app
+Thêm: runbook cửa khẩn cấp theo `CONTROL_PLANE.md` mục 3 (chỉ chủ dự án, không tài khoản cửa sau trong mã), `noindex`, CSP không tài nguyên bên thứ ba, giới hạn tần suất, sao lưu CSDL có mã hoá và đã diễn tập khôi phục. Website công khai, app
 và tài liệu người dùng `MUST NOT` dẫn tới trang quản trị. Mã trang quản trị và API nằm trong thư mục `admin/` ở gốc repo, dựng và triển khai
 riêng, không vào bộ cài hay website. Trang đăng nhập trong `admin/` khai ở `.central-login-allow` kèm lý do `ADR-0037`.
 
@@ -87,18 +91,23 @@ và email, có thời hạn giữ và cách xoá.
 "signed_feed": {
   "adr": "docs/adr/<ADR của repo nhắc ADR-0037>.md",
   "hosts": ["<máy chủ phát ở mục 4>"],
-  "purpose": "<mục đích>"
+  "purpose": "<mục đích>",
+  "admin_egress": [{ "hosts": ["<nhóm>.cloudflareaccess.com"], "purpose": "khoá kiểm JWT của Access" }]
 }
 ```
 
+`admin_egress` (tuỳ chọn) là đích mà **máy chủ quản trị** gọi ra. Nó chỉ có hiệu lực với mã trong `admin/`, không bao giờ mở cho app hay website.
+Chỉ khai đích phục vụ xác thực và bảo mật (khoá của Access, đối chiếu mật khẩu lộ); đích khác cần sửa ADR này.
+
 Cổng `check-network-egress.sh` đọc bảng mục 4 từ bộ quy ước, không từ repo:
 
-- **Thoát 2**: `product` không có ở mục 4; `hosts` có tên khác đúng máy chủ phát đã duyệt; thiếu mục đích; trường lạ; `adr` không phải tài liệu
+- **Thoát 2**: `product` không có ở mục 4; `hosts` có tên khác đúng máy chủ phát đã duyệt; thiếu mục đích; trường lạ; `admin_egress` có miền đơn vị hay hai máy chủ ở mục 4; `adr` không phải tài liệu
   riêng của repo có nhắc ADR-0037; `kind` khác `app`; máy chủ phát hay máy chủ quản trị khai ở danh sách khác (mọi sản phẩm).
-- **Thoát 1**: mã nhắc máy chủ quản trị ngoài `admin/`; mã nhắc máy chủ phát mà chưa khai `signed_feed`; `http://`, `ws://` tới hai máy chủ
+- **Thoát 1**: mã, tệp cấu hình, tài nguyên, tệp chuyển hướng (trừ `.md`, test, `docs/`) nhắc máy chủ quản trị ngoài `admin/`; mã nhắc máy chủ phát mà chưa khai `signed_feed`; `http://`, `ws://` tới hai máy chủ
   này. Áp cả khi repo đã khai miền cha `tsumind.com`.
 
-Cổng là kiểm tĩnh: không chứng minh được chữ ký, chống bản cũ, Access hay quyền ở máy chủ. Những điểm đó do test của repo và bản rà độc lập
+Cổng là kiểm tĩnh, không bắt được: tên máy chủ ghép chuỗi hay mã hoá `%`, app nhập hằng từ `admin/`, tệp trong `scan_exclude`, CSP khai
+`*.tsumind.com`, phương thức khác `GET`, liên kết trong `.md` (kể cả nội dung website), `admin_egress` khai đích không phục vụ xác thực. Người rà PR `MUST` xem các điểm này. Cổng cũng không chứng minh được chữ ký, chống bản cũ, Access hay quyền ở máy chủ. Những điểm đó do test của repo và bản rà độc lập
 (mục 2.4) bảo đảm.
 
 ## 4. Sản phẩm được duyệt
@@ -124,4 +133,5 @@ hai máy chủ trước khi ra mắt, vẫn dưới `tsumind.com`, thì sửa b�
 - (-) Có thêm một máy chủ, một CSDL, một khoá trực tuyến phải vận hành. **Chiếm được quyền phát hành là đổi được liên kết trên mọi máy**:
   rủi ro này được giảm bằng L1-L7 và khôi phục phiên bản, không mất hẳn.
 - Nhà cung cấp hạ tầng (Cloudflare) vẫn thấy địa chỉ IP của lượt tải, như với E1 và E2.
+- Đây là ngoại lệ đích danh, không thêm đường vào danh sách đóng E1-E5, nên bộ quy ước tăng MINOR như ADR-0035.
 - Sản phẩm khác vẫn bị ADR-0008 và `CONTROL_PLANE.md` cấm. Ngoại lệ này không tạo tiền lệ.

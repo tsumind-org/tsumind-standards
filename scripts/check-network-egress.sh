@@ -198,9 +198,13 @@ for i, e in enumerate(exceptions):
     exc_hosts += hs
 # Miền đơn vị (mọi dòng bảng ADR-0035) CHỈ đi qua org_identity: khai ở danh sách khác là lách điều kiện của ngoại lệ. Riêng mở trình
 # duyệt: sản phẩm được duyệt khai tên miền con cụ thể. Bộ quy ước cũ chưa có ADR-0035 ⇒ chưa có miền nào để kiểm.
+# Miền đơn vị từng được duyệt rồi gỡ (ADR-0035 mục 4): không còn trong bảng nhưng vẫn cấm khai ở mọi danh sách, mọi sản phẩm.
+MIEN_DV_DA_GO = ("xanuicam.vn",)
 mien_dv = set()
 if glob.glob(os.path.join(std_dir, "docs", "adr", "0035-*.md")):
-    for sp, d in HANG_0035.findall(bang_duyet("0035", "miền đơn vị")):
+    hang_dv = HANG_0035.findall(bang_duyet("0035", "miền đơn vị"))
+    hang_dv += [("", d) for d in MIEN_DV_DA_GO if d not in {x.lower() for _, x in hang_dv}]
+    for sp, d in hang_dv:
         d = d.lower()
         mien_dv.add(d)
         for ten, ds in (("update_hosts", update_hosts), ("exceptions", exc_hosts), ("server_egress", srv_hosts),
@@ -214,9 +218,14 @@ if glob.glob(os.path.join(std_dir, "docs", "adr", "0035-*.md")):
 # Dữ liệu dùng chung có chữ ký (ADR-0037, phiếu XD-0075): app chỉ tải từ máy chủ phát; máy chủ quản trị chỉ được nhắc trong admin/.
 HANG_0037 = re.compile(r"^\|[^|\n]*\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|", re.M)
 feed_hosts = []
+admin_hosts = []  # đích của máy chủ quản trị, CHỈ áp cho mã trong admin/
 may_phat, may_qt = {}, {}  # máy chủ -> product, mọi dòng bảng
 if "signed_feed" in m or glob.glob(os.path.join(std_dir, "docs", "adr", "0037-*.md")):
-    for sp, phat, qt in HANG_0037.findall(bang_duyet("0037", "ngoại lệ signed_feed")):
+    muc4 = bang_duyet("0037", "ngoại lệ signed_feed")
+    for dong in re.findall(r"^[ \t]*\|.*$", muc4, re.M)[2:]:  # bỏ dòng tiêu đề + dòng kẻ
+        if not HANG_0037.match(dong):
+            die("mục 4 ADR-0037 của bộ quy ước có dòng bảng sai khuôn - không xác nhận được ngoại lệ signed_feed")
+    for sp, phat, qt in HANG_0037.findall(muc4):
         may_phat[phat.lower()] = sp
         may_qt[qt.lower()] = sp
 
@@ -230,7 +239,7 @@ if "signed_feed" in m:
         die('"signed_feed" phải là đối tượng')
     if kind != "app":
         die('"signed_feed" chỉ hợp lệ với "kind": "app" (ADR-0037)')
-    la = sorted(set(sf) - {"adr", "hosts", "purpose"})
+    la = sorted(set(sf) - {"adr", "hosts", "purpose", "admin_egress"})
     if la:
         die(f'"signed_feed" có trường lạ: {", ".join(la)}')
     duyet_phat = {h for h, sp in may_phat.items() if sp == m["product"]}
@@ -245,6 +254,21 @@ if "signed_feed" in m:
             die(f'"signed_feed.hosts": {h!r} không phải máy chủ phát đã duyệt ({", ".join(sorted(duyet_phat))}, ADR-0037 mục 4)')
     if not isinstance(sf.get("purpose"), str) or not sf["purpose"].strip():
         die('"signed_feed.purpose" phải ghi mục đích')
+    ae = sf.get("admin_egress", [])
+    if not isinstance(ae, list):
+        die('"signed_feed.admin_egress" phải là danh sách')
+    for i, e in enumerate(ae):
+        if not isinstance(e, dict) or set(e) - {"hosts", "purpose"}:
+            die(f'signed_feed.admin_egress[{i}] phải là đối tượng chỉ có "hosts" và "purpose"')
+        hs = norm_hosts(e.get("hosts"))
+        if not hs:
+            die(f'signed_feed.admin_egress[{i}].hosts phải là danh sách tên miền đủ điều kiện khác rỗng')
+        if not isinstance(e.get("purpose"), str) or not e["purpose"].strip():
+            die(f'signed_feed.admin_egress[{i}].purpose phải ghi mục đích')
+        for h in hs:
+            if thuoc(h, mien_dv) or thuoc(h, may_phat) or thuoc(h, may_qt):
+                die(f'signed_feed.admin_egress[{i}]: {h!r} là miền đơn vị hoặc máy chủ phát/quản trị, không khai ở đây (ADR-0037 mục 3)')
+        admin_hosts += hs
 for ten, ds in (("update_hosts", update_hosts), ("exceptions", exc_hosts), ("server_egress", srv_hosts), ("org_identity", org_hosts),
                 ("neutral_hosts", host_list("neutral_hosts")), ("allow_open_in_browser", browser_hosts)):
     for h in ds:
@@ -257,6 +281,8 @@ def re_ten(ds):
         return None
     return re.compile(r"(?i)(?<![\w-])(?:" + "|".join(re.escape(d) for d in sorted(ds)) + r")(?![\w-]|\.\w)")
 RE_PHAT, RE_QT = re_ten(may_phat), re_ten(may_qt)
+RE_PHAT_CON = re.compile(r"(?i)[\w-]\.(?:" + "|".join(re.escape(d) for d in sorted(may_phat)) + r")(?![\w-]|\.\w)") if may_phat else None
+DART_HTTP = re.compile(r"\bUri\.http\s*\(")
 
 def loi_0037(rel, s):
     """Vi phạm ADR-0037 mục 3 trong đoạn mã s, hoặc None."""
@@ -264,6 +290,10 @@ def loi_0037(rel, s):
         return "nhắc máy chủ quản trị ngoài admin/ của sản phẩm đã khai signed_feed (ADR-0037 mục 3)"
     if RE_PHAT and any(x.group(0).lower() not in feed_hosts for x in RE_PHAT.finditer(s)):
         return "nhắc máy chủ phát dữ liệu mà chưa khai signed_feed (ADR-0037 mục 3)"
+    if RE_PHAT_CON and RE_PHAT_CON.search(s):
+        return "nhắc miền con của máy chủ phát dữ liệu - chỉ đúng máy chủ đã duyệt (ADR-0037 mục 4)"
+    if DART_HTTP.search(s) and (RE_PHAT and RE_PHAT.search(s) or RE_QT and RE_QT.search(s)):
+        return "Uri.http không mã hoá tới máy chủ phát/quản trị - phải https (ADR-0037 mục 3)"
     return None
 
 scan_exclude = m.get("scan_exclude", [])
@@ -324,7 +354,7 @@ SKIP_DIRS = {".git", "node_modules", "vendor", "build", "dist", "target", ".dart
 CODE_EXT = {".dart", ".kt", ".kts", ".java", ".swift", ".m", ".rs", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".vue",
             ".svelte", ".astro", ".cs", ".xaml", ".py", ".go", ".c", ".cc", ".cpp", ".h", ".hpp", ".html", ".htm"}
 GENERATED = re.compile(r"(\.g\.dart|\.freezed\.dart|\.pb\.\w+|frb_generated[^/]*|\.generated\.\w+|\.min\.js)$")
-COMMENT_LINE = re.compile(r"^\s*(//|#|\*|/\*|<!--|--|;|')")
+COMMENT_LINE = re.compile(r"^\s*(//|#|\*|/\*|<!--|--|;)")  # không có dấu nháy đơn: đó là chuỗi Dart/JS xuống dòng, không phải chú thích
 XMLNS_BEFORE = re.compile(r"(xmlns(:[\w.-]+)?|[Nn]amespace\w*|_NS|NS_\w*)\s*[=:(,]\s*[\"'@]?$")
 TEST_NAME = re.compile(r"(_test\.|\.test\.|\.spec\.|_spec\.|Tests?\.cs$|Test\.kt$|Test\.java$|^tests\.rs$)")
 RUST_TEST_ATTR = re.compile(r"^\s*#\[cfg\(test\)\]\s*$")
@@ -390,7 +420,7 @@ WV2_DEP = {
     ".csproj": re.compile(r'Include="Microsoft\.Web\.WebView2"'),
 }
 CSP_BARE = {"*", "https:", "http:", "wss:", "ws:"}
-CSP_SRC = re.compile(r"(?i)^(?:(?:https?|wss?)://)?(\*\.)?[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+(:\d+|:\*)?(/\S*)?$")
+CSP_SRC = re.compile(r"(?i)^(?:(?:https?|wss?)://)?(\*\.)?[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)+\.?(:\d+|:\*)?(/\S*)?$")
 
 for rel in files():
     path = os.path.join(root, rel)
@@ -448,7 +478,7 @@ for rel in files():
                 # Nội suy ngay sau phần máy chủ: so tiền tố với mọi máy chủ đơn vị đã khai (http://id.${D}).
                 dong_dv = INTERP_RE.match(ln, mt.end()) and mt.group(1).endswith(".") and any(
                     a.startswith(mt.group(1).lower()) and la_don_vi(a) for a in allowed)
-                if KHONG_MA_HOA.match(mt.group(0)) and (la_don_vi(h) or dong_dv):
+                if KHONG_MA_HOA.match(mt.group(0)) and (la_don_vi(h) or dong_dv or rel.startswith("admin/") and thuoc(h, admin_hosts)):
                     viol.append(f"{rel}:{n}: '{mt.group(0)}' không mã hoá tới máy chủ duyệt riêng - phải https/wss (ADR-0035 mục 2, ADR-0037 mục 3)")
                     continue
                 if INTERP_RE.match(ln, mt.end()):
@@ -460,10 +490,19 @@ for rel in files():
                     viol.append(f"{rel}:{n}: máy chủ động '{mt.group(1)}{ln[mt.end():mt.end() + 12]}...' không xác minh được - "
                                 "viết hằng chuỗi đầy đủ của miền đã khai trong network-egress.json")
                     continue
-                if rel.startswith("admin/") and thuoc(h, may_qt):  # loi_0037 đã kiểm: sản phẩm khai signed_feed
+                if rel.startswith("admin/") and (thuoc(h, may_qt) or thuoc(h, admin_hosts)):  # loi_0037 đã kiểm: sản phẩm khai signed_feed
                     continue
                 if not host_ok(h):
                     viol.append(f"{rel}:{n}: máy chủ '{h}' ngoài network-egress.json (E1-E5)")
+
+    elif ext not in (".md", ".sigstore") and not TEST_NAME.search(base) and rel != os.path.relpath(mpath, root):
+        for n, ln in enumerate(text.splitlines(), 1):  # .arb, .json, .yaml, .xml, _redirects, _headers, .env... và mã sinh tự động
+            loi = loi_0037(rel, ln)
+            if not loi and any(KHONG_MA_HOA.match(x.group(0)) and (thuoc(x.group(1), may_phat) or thuoc(x.group(1), may_qt))
+                               for x in URL_RE.finditer(ln)):
+                loi = "không mã hoá tới máy chủ phát/quản trị - phải https (ADR-0037 mục 3)"
+            if loi:
+                viol.append(f"{rel}:{n}: {loi}")
 
     if "connect-src" in text and (ext in {".html", ".htm", ".astro", ".ts", ".js", ".mjs", ".toml", ".json"} or base == "_headers"):
         for mt in re.finditer(r"connect-src([^;\"'\n]*(?:'[^']*'[^;\"'\n]*)*)", text):
@@ -478,14 +517,10 @@ for rel in files():
                     viol.append(f"{rel}:{line}: CSP connect-src có nguồn trần '{t}'")
                     continue
                 h = re.sub(r"(?i)^(?:https?|wss?)://", "", t).split("/")[0].split(":")[0].lstrip("*.")
-                if KHONG_MA_HOA.match(t) and la_don_vi(h):
+                if KHONG_MA_HOA.match(t) and (la_don_vi(h) or rel.startswith("admin/") and thuoc(h, admin_hosts)):
                     viol.append(f"{rel}:{line}: CSP connect-src '{t}' không mã hoá tới máy chủ duyệt riêng - phải https/wss (ADR-0035 mục 2, ADR-0037 mục 3)")
                     continue
-                loi = loi_0037(rel, t) if ext not in CODE_EXT else None  # tệp mã đã quét theo dòng ở trên
-                if loi:
-                    viol.append(f"{rel}:{line}: CSP connect-src '{t}' {loi}")
-                    continue
-                if rel.startswith("admin/") and thuoc(h, may_qt):
+                if thuoc(h, may_qt) or rel.startswith("admin/") and thuoc(h, admin_hosts):  # máy chủ quản trị: loi_0037 đã báo theo dòng
                     continue
                 if h and not host_ok(h):
                     viol.append(f"{rel}:{line}: CSP connect-src '{t}' ngoài network-egress.json")
@@ -521,6 +556,6 @@ if org_hosts:
     print("LƯU Ý: org_identity - cổng tĩnh không kiểm được PKCE, nơi cất token, quyền ở máy chủ: cần test của repo + rà độc lập (ADR-0035 mục 2).")
 if feed_hosts:
     extra += f"; dữ liệu có chữ ký ADR-0037: {', '.join(sorted(set(feed_hosts)))}"
-    print("LƯU Ý: signed_feed - cổng tĩnh không kiểm được chữ ký, chống bản cũ, Access, quyền ở máy chủ: cần test của repo + rà độc lập (ADR-0037 mục 2.4).")
+    print("LƯU Ý: signed_feed - cổng tĩnh không kiểm được app chỉ GET, không gửi định danh, chữ ký, chống bản cũ, Access, quyền ở máy chủ: cần test của repo + rà độc lập (ADR-0037 mục 2.4).")
 print(f"check-network-egress: ĐẠT - {m['product']} ({kind}) chỉ dùng đường mạng đã khai{extra}.")
 PY

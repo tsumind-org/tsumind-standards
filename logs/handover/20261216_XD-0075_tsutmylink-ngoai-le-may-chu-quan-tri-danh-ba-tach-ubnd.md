@@ -39,7 +39,10 @@ Chủ dự án duyệt trực tiếp 16/12/2026 ở phiên bộ quy ước: **we
 2. Tách máy chủ phát khỏi API quản trị về tên miền; muốn tên khác `danhba-tmylink` thì báo lại để sửa bảng (bản PATCH).
 3. Ghim hai khoá công khai (đang dùng + dự phòng); nhật ký kiểm toán có chuỗi băm; xác thực lại trong 5 phút cho thao tác nhạy.
 4. ADR của repo phải nhắc ADR-0037; trang đăng nhập trong `admin/` khai ở `.central-login-allow` kèm lý do.
-5. QT6 (bắt người dùng app đăng nhập) KHÔNG nằm trong ngoại lệ này: cần chủ dự án duyệt và sửa ADR-0037. Loại tài khoản "người dùng app" ở
+5. Số phát hành so theo từng khoá; nhận bản ký bằng khoá dự phòng thì bỏ hẳn khoá cũ; khôi phục = phát hành lại với số mới (ADR-0037 mục 2.1).
+6. Máy chủ từ chối phát hành mục app không mở được (`http://`, `xn--`, `userinfo`...); URL đổi thì cờ giám sát tắt lại.
+7. Argon2id không đạt hạn CPU miễn phí ⇒ chỉ dùng passkey, không hạ tham số băm. Đích của Worker quản trị khai ở `signed_feed.admin_egress`.
+8. QT6 (bắt người dùng app đăng nhập) KHÔNG nằm trong ngoại lệ này: cần chủ dự án duyệt và sửa ADR-0037. Loại tài khoản "người dùng app" ở
    ADR-0019 mục 2.5 và Phase QT2 cũng chờ theo.
 
 ## 4. Bài học rút ra

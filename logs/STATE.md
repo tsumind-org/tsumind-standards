@@ -4,7 +4,7 @@
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
 > **16/12/2026 - `13.101.0` XD-0075 (tsutmylink) ĐÓNG**: chủ dự án duyệt ngoại lệ có Cloudflare Access ⇒ ADR-0037 (danh bạ công khai có chữ ký,
-> trang quản trị riêng `quantri-tmylink`, người dùng app không đăng nhập), gỡ `tsutmylink` khỏi ADR-0035, cổng egress thêm `signed_feed` (153 ca).
+> trang quản trị riêng `quantri-tmylink`, người dùng app không đăng nhập), gỡ `tsutmylink` khỏi ADR-0035, cổng egress thêm `signed_feed` (183 ca).
 > **Bước tiếp**: phiên tsutmylink đồng bộ và làm tiếp QT0; QT6 (đăng nhập người dùng app) chưa được duyệt. Hàng đợi: theo dõi phiếu con
 > HD-0222/HD-0223, HD-0220 (TM14), HD-0217 (TM13, hạn 01/02/2027).
 

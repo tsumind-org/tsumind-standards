@@ -78,6 +78,7 @@ Cổng là kiểm tĩnh: không chứng minh được PKCE, nơi cất token hay
 
 Hiện không có sản phẩm nào. Dòng của `tsutmylink` (duyệt 15/12/2026) đã gỡ ngày 16/12/2026 theo
 [ADR-0037](0037-danh-ba-ky-so-va-may-chu-quan-tri-rieng.md): chủ dự án tách app khỏi UBND trước khi có dòng mã nào nối với đơn vị.
+Miền đã gỡ (`xanuicam.vn`) nằm trong hằng `MIEN_DV_DA_GO` của cổng: vẫn cấm khai ở mọi danh sách, mọi sản phẩm.
 
 Mục này chỉ có đúng một bảng. Cổng không biết repo đang chạy là repo nào, nên người rà PR thêm `org_identity` `MUST` đối chiếu cột 1.
 
