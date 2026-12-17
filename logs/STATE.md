@@ -3,6 +3,9 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **17/12/2026 - DP-0005.tsudev XONG** (nơi công bố tuyên bố liên tục khoá): 3 tuyên bố (tsumind, linux-packages, tsufiles) đã lên, đã đối chiếu
+> 200 + `application/json` ở cả hai tên miền. Còn 11 sản phẩm chưa gửi phiếu `WEB` liên tục khoá; hạn soạn DP-0005 là 18/12/2026.
+
 > **17/12/2026 - `13.103.1` trả nợ rà #454 (T-1) + #455 (P-1)**: `gh-ra-quet.sh` nguồn hỏng ⇒ "chưa kết luận" (không còn 0 giả), .NET truyền rõ
 > solution; `noleak-guard.py` bắt `$(<tệp 2>/dev/null)`, thay thế lệnh trong heredoc không nháy, lệnh sau từ khoá shell, `~/.config/tsumind/`.
 > Test 84/84 + 150/150; rà opus độc lập ĐẠT, đã sửa 2 mục "nên sửa" (ReDoS, `--thu-muc` tương đối). Chạy thật: bộ quy ước 0 vi phạm; tsufiles có 1 phát hiện tsuguard MỚI ở tệp test ⇒ phiếu LO gửi tsufiles.

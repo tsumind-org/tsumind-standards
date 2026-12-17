@@ -32,7 +32,7 @@ là mọi repo ký lại). Website chỉ lưu trữ + kiểm trong CI + tóm t�
 | linux-packages | DP-0005.linux-packages (khoá GPG kho; ký tuyên bố không phải phát hành Linux - ADR-0009 không chặn) | MỞ |
 | qulythuchi | DP-0005.qulythuchi | MỞ |
 | app-la-ban | DP-0005.app-la-ban | MỞ |
-| tsudev (website chính) | DP-0005.tsudev (nơi công bố + khoá `tsu-versions`) | MỞ |
+| tsudev (website chính) | DP-0005.tsudev (nơi công bố + khoá `tsu-versions`) | XONG 17/12/2026 phần nơi công bố (khung `/.well-known/tsumind/key-continuity/` + cổng CI; PR tsumind #708 chốt Phase còn mở) |
 
 ## 2. Việc cần làm (phiên điều phối)
 
@@ -49,4 +49,7 @@ là mọi repo ký lại). Website chỉ lưu trữ + kiểm trong CI + tóm t�
 
 ## 5. Kết quả
 
--
+- 17/12/2026: phiên website chính báo DP-0005.tsudev xong trước hạn. Phiên điều phối đối chiếu: `tsumind.json`, `linux-packages.json`,
+  `tsufiles.json` dưới `/.well-known/tsumind/key-continuity/` trả 200 `application/json` trên cả `tsumind.com` lẫn `tsudev.com`.
+  Bảng ở mục 1 mới chỉ cập nhật dòng website chính; dòng tsufiles, linux-packages giữ MỞ tới khi phiên repo đó điền "Kết quả" phiếu con.
+  Còn 11 sản phẩm chưa gửi phiếu `WEB` liên tục khoá (website chính nhận từng phiếu khi tới).
