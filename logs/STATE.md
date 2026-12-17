@@ -7,6 +7,9 @@
 > runner tự host. 11 phiếu `LO-0051`..`LO-0061` đã đặt ở repo nhận; 👤 `LO-0051` lotus-share, `LO-0052` tsucwico: chủ dự án tự nhập lại khoá ký vào
 > Environment `release` (không xoay khoá; xoá bản cấp repo SAU khi ký thử đạt). **Bước tiếp**: CL5 mục 1 (bổ sung ADR-0034: cloud scheduled tasks +
 > Auto-fix PR); ứng viên gắn cloud: `tsuguard`, `app-lich`.
+> **Còn dở**: PR báo cáo `tsumind-infra` #27 CHƯA gộp vì Actions của repo Private trong `tsumind-org` bị GitHub chặn do thanh toán/hạn mức chi (từ khoảng
+> 11/12; sao lưu DNS tuần 14/12 cũng không chạy). 👤 xem trang Billing của org; thông rồi thì chạy lại CI #27, gộp, và chạy lại `lech-dns.yml`.
+> 👤 `LO-0054` tsufiles: chọn nơi đặt lại `WINGET_TOKEN` (đề xuất Environment `packages`, chỉ thẻ `v*`).
 
 > **17/12/2026 (đêm) - Phase DV1 XONG** (`13.107.0`, HD-0017): hook `dau-vet-ai-guard.py` + cổng `check-dau-vet-ai.sh` (mục 5o; tệp công khai LƯU Ý
 > tới hết 15/01/2027) + `AGENT_PROTOCOL.md` 6.1 cưỡng chế 3 lớp. 31 phiếu con `HD-0017.<repo>` đã đặt. 👤 áp hook vào máy (dòng `!` từ
