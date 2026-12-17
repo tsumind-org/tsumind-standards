@@ -6,6 +6,8 @@
 > **17/12/2026 (trưa) - DP-0006 bước soạn XONG trước hạn 18/12**: đối chiếu thực tế còn 4 repo (không phải 8). Làm thay qua worktree: tsuswico #126,
 > tsucwico #185, tsutramon #158, tsucontact #64 (mã winget `tsumind.*`, `winget validate` đạt). KHÔNG đụng `microsoft/winget-pkgs`.
 > `/tmp`: dọn 80% ⇒ 30% (trống 3,1 GB), giữ thư mục của phiên đang sống.
+> **17/12/2026 (chiều) - HD-0236 XONG** (`v13.104.0`): ADR-0038 mục 2.2 - nội dung chuyển khoản có mã đối soát 6 ký tự, tải QR
+> dạng JPG, ô "Tùy tâm" tự cập nhật + thanh kéo (theo tsumind#713).
 > **17/12/2026 (chiều) - BG-0016 XONG**: rà độc lập opus lần 2 ĐẠT cả 5 PR; đã gộp tsucontact #65 (filelock 4.6.1), #64; tsuswico #126; tsutramon
 > #158; tsucwico #185. Đóng Dependabot tsucontact #62 (mất `colorama` win32). Đã dọn worktree `~/.cache/dp0006-wt/`. Tiếp: HD-0236 (ADR-0038 mục 2.2).
 > **Bước tiếp**: (1) 👤 G8 cho tsutramon (nộp `tsumind.TsuTramon`, đóng #477193). (2) tsucontact chờ `contact.tsumind.com` (HD-0217, TM7b-B9); tsuswico,

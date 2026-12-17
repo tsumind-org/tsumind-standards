@@ -1,6 +1,6 @@
 17b97c158b3d004006e717f524cc9776666b07f34ca86e8b89df6fc0be0de810  AGENTS.md
 5eed145d410e3f6db10ed969358fc731fac1b210d3991d938c746128271d0b0f  SECURITY.md
-728b56c284ef7f22caa1f5e402f389c5f149ae9e49ebf06e507c94f03ac5edf3  VERSION
+f46aaaaf02fe228776245ee03c9bf1a5c9aa5cb3f48a40ad93b2befac8fb8134  VERSION
 fd8de045e3c07cab4fa9fdbe265e621a2e531b2987301717fdc4a174ee38de8a  docs/00-INDEX.md
 b326fa485f54996d2e9247f324869b7d8040c6f54dde4773c046eb5bbf22c19d  docs/ACCESSIBILITY.md
 370e3c58d9a22fb82890081dc8456f3790ddab4ccab3c89fe1300e9ad4ceec86  docs/AGENT_PROTOCOL.md
@@ -81,7 +81,7 @@ e2872d5cef5704fa2222c1be5a21438c4f624a4d1a423ce8d9fd686d247594aa  docs/adr/0034-
 80ca0005d82bd0f1436174775483590d2817735a3a8bc77e67593e5cb4d789a8  docs/adr/0035-app-cong-vu-dung-dinh-danh-don-vi.md
 97e6fa1e788e2ab8c2f3401463f2de8a6c3640c83582fbd2b592c1a7946e3cf5  docs/adr/0036-khong-dan-lien-ket-github-tren-be-mat-nguoi-dung.md
 1ffceb5b8198e53f129d3953fc129c781e70ed1aa5bc09121cc65696a39df31d  docs/adr/0037-danh-ba-ky-so-va-may-chu-quan-tri-rieng.md
-c8548450236642f4b529d02f6d6127ac5f897777deabf5ff80684a67c332d1d9  docs/adr/0038-dong-hanh-thay-ung-ho-va-trang-moi-ca-phe.md
+3afa90bc0fa3ed2ac520a5609e754c3cb97f73b35e9e92de197d235a571e8bea  docs/adr/0038-dong-hanh-thay-ung-ho-va-trang-moi-ca-phe.md
 1ae84c4b7ccf4f8a1350c0d28c144c4b6788780e0d6e01ee6fa35d6aba111ddd  docs/certification/openssf-best-practices.json
 b9ab1faab1287876fdb9e0bb141e00152239259f6ac2b399dfc200f712cad550  docs/certification/openssf-best-practices.md
 5376f33d31e172bbd94134043d03aa6f3257c9a5360a83f0561cb639df53547f  docs/templates/ADR.md

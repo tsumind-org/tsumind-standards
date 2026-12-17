@@ -8,6 +8,17 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.104.0 - 17/12/2026
+
+MINOR (phiếu `HD-0236`, chủ dự án yêu cầu trực tiếp 17/12/2026 cho `tsumind.com/ung-ho`, mã ở `tsumind-org/tsumind#713`).
+
+- ADR-0038 mục 2.2 ràng buộc 2: nội dung chuyển khoản thành `DONG HANH <TÊN> <MÃ ĐỐI SOÁT>` - mã 6 ký tự (5 ngẫu nhiên + 1 ký tự kiểm,
+  bảng 32 ký tự bỏ 0/O/1/I, trọng số lẻ mod 32), máy chủ cấp, không lưu, không ghi nhật ký kèm IP/thiết bị, không gắn người dùng; tên dài
+  ⇒ `DH <TÊN>`, mã luôn nguyên vẹn, tổng ≤ 25 ký tự ASCII.
+- Nút "Tải QR về máy" tải ảnh JPG vẽ lại từ payload đã qua bước kiểm (thay tệp ảnh ghim SHA-256; SVG không mở được ở nhiều thư viện ảnh
+  điện thoại), kèm dòng chữ ngân hàng/số tài khoản/chủ tài khoản để đối chiếu.
+- Ô "Tùy tâm" cập nhật mã khi gõ (bỏ nút), đuôi cố định `.000đ`, thanh kéo khớp hai chiều, vị trí 0 = chưa chọn (giữ ràng buộc 1).
+
 ## 13.103.2 - 17/12/2026
 
 PATCH (rà độc lập DP-0005.tsucwico).
