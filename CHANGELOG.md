@@ -8,6 +8,11 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.107.1 - 17/12/2026
+
+PATCH (phiếu `LO-0062` từ tsutmylink): `duyet-pr.py` in lý do GitHub trả về (status, message, errors) khi từ chối Approve hoặc gộp, thay vì
+nuốt mất; che chuỗi giống bí mật, cắt 300 ký tự. Mã thoát và rào chắn không đổi. Test thêm 7 ca. Máy cần áp lại bộ hook để dùng bản mới.
+
 ## 13.107.0 - 17/12/2026
 
 MINOR (Phase DV1, phiếu `HD-0017` mục 2.2-2.4: cưỡng chế "không dấu vết AI" bằng kỹ thuật, chủ dự án yêu cầu 04/12/2026).

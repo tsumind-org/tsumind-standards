@@ -29,7 +29,7 @@ def diff_cua(tep: dict) -> str:
     return "\n".join(out) + "\n"
 
 
-def ca(ten, mong, *, may=0, pr_may=0, pr=None, runs=None, statuses=None, tep=None, ghim=None, da_ra="", reviews_rc=0, ra_doc_lap="", gop=False, merge_rc=0, so_sanh="identical",
+def ca(ten, mong, *, may=0, pr_may=0, pr=None, runs=None, statuses=None, tep=None, ghim=None, da_ra="", reviews_rc=0, reviews_out="{}", merge_out=None, ra_doc_lap="", gop=False, merge_rc=0, so_sanh="identical",
        cfg_bq=None, sau_chay_lai="success", rerun_rc=0, tep_api=None, cfg_loi=False, sha_doi=False, cong_trung=False, commits=None,
        kiem=None, than_co=None, approve_roi_truot=False, diff_rc=0, rules=None):
     pr = pr or {"state": "open", "draft": False, "user": {"login": "tsumind-tsudev"}, "mergeable_state": "clean",
@@ -95,9 +95,9 @@ def ca(ten, mong, *, may=0, pr_may=0, pr=None, runs=None, statuses=None, tep=Non
             da_chay_lai.append(1)
             return rerun_rc, ""
         if cmd[:4] == ["gh", "api", "-X", "POST"]:
-            return reviews_rc, "{}"
+            return reviews_rc, reviews_out
         if cmd[:4] == ["gh", "api", "-X", "PUT"]:
-            return merge_rc, json.dumps({"sha": "b" * 40})
+            return merge_rc, merge_out if merge_out is not None else json.dumps({"sha": "b" * 40})
         if cmd[:2] == ["gh", "api"] and "/compare/" in cmd[-1]:
             return 0, json.dumps({"status": so_sanh})
         if cmd[:4] == ["gh", "api", "-X", "DELETE"]:
@@ -389,6 +389,22 @@ CAC_CA += [
     ca_chu_ky("gộp gặp blocked không do chữ ký ⇒ trượt, nêu không do chữ ký", 1, ("`blocked`", "không do chữ ký"), gop=True, approve_roi_truot=True,
               pr={"state": "open", "draft": False, "user": {"login": "tsumind-tsudev"}, "mergeable_state": "blocked",
                   "head": {"sha": SHA}, "base": {"ref": "main", "repo": {"default_branch": "main"}}}),
+]
+
+CAC_CA += [
+    ca_chu_ky("Approve bị từ chối ⇒ in lý do GitHub (LO-0062)", 2, ("GitHub từ chối lượt Approve", "422", "Review cannot be requested"),
+              reviews_rc=1, reviews_out=json.dumps({"message": "Unprocessable Entity", "status": "422",
+                                                    "errors": ["Review cannot be requested from pull request author."]})),
+    ca_chu_ky("lý do có chuỗi giống token ⇒ che (LO-0062)", 2, ("<che>",), ("ghp_",),
+              reviews_rc=1, reviews_out=json.dumps({"message": "Bad credentials ghp_" + "A" * 36, "status": "401"})),
+    ca_chu_ky("Approve lỗi không có nội dung ⇒ nói rõ", 2, ("không trả nội dung",), reviews_rc=1, reviews_out=""),
+    ca_chu_ky("errors không phải danh sách ⇒ không văng (LO-0062)", 2, ("chỉ một lỗi",), reviews_rc=1,
+              reviews_out=json.dumps({"message": "x", "errors": "chỉ một lỗi"})),
+    ca_chu_ky("errors kiểu số ⇒ không văng (LO-0062)", 2, ("GitHub từ chối lượt Approve",), reviews_rc=1,
+              reviews_out=json.dumps({"message": "x", "errors": 3})),
+    ca_chu_ky("thân không phải JSON ⇒ in thô đã che (LO-0062)", 2, ("Bad Gateway",), reviews_rc=1, reviews_out="502 Bad Gateway"),
+    ca_chu_ky("gộp bị từ chối ⇒ in lý do GitHub (LO-0062)", 1, ("từ chối gộp", "Required status check"), gop=True, merge_rc=1,
+              merge_out=json.dumps({"message": "Required status check \"build\" is expected.", "status": "405"})),
 ]
 
 dat = sum(1 for c in CAC_CA if c[1])
