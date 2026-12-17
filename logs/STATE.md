@@ -3,6 +3,10 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **17/12/2026 (chiều) - DP-0005 bước ký**: tsucwico ĐÃ KÝ (#183 workflow, #184 `.sig`) ⇒ WEB-0045 chờ phiên website công bố. tsutramon sync
+> 13.88.0 (#156, kèm chừa lề logo) + ký ở lần phát hành kế (#157, chủ dự án chọn, không nới Environment `release`) ⇒ sau phát hành: PR `.sig` +
+> phiếu WEB. `13.103.2` (#460): mẫu `ky-tuyen-bo-tauri.yml` tự kiểm phải thoát 0. Còn mở DP-0005: tsucwico (chờ WEB-0045), tsutramon (chờ phát hành).
+
 > **17/12/2026 - DP-0005 bước soạn XONG trước hạn 18/12** (đối chiếu Q4): thực tế 9 repo còn mở (không phải 11). Phiên điều phối làm thay qua worktree
 > (không phiên repo nào chạy): tsucwico #182, tsutramon #155 soạn tuyên bố + chốt SHA-256; lotus-share #202, tsuswico #125, tsudisk #137, sound-db #112,
 > qulythuchi #147 "không áp dụng"; tsucontact, app-la-ban điền tại chỗ (phiếu chưa theo dõi bởi git). 👤 còn: ký tsucwico + tsutramon (tsutramon sync
