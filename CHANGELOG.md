@@ -8,6 +8,19 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.107.0 - 17/12/2026
+
+MINOR (Phase DV1, phiếu `HD-0017` mục 2.2-2.4: cưỡng chế "không dấu vết AI" bằng kỹ thuật, chủ dự án yêu cầu 04/12/2026).
+
+- Hook mới `scripts/agent-hooks/dau-vet-ai-guard.py` (PreToolUse `Bash|Write|Edit|MultiEdit`) + `test-dau-vet-ai-guard.py` (40 ca): chặn dấu vết
+  AI trong commit, `gh pr|issue|release`, nội dung ghi vào tệp công khai. `ap-mau-quyen.py` đăng ký hook này khi tệp đã cài (`HOOK_DANG_KY`).
+- Cổng mới `scripts/check-dau-vet-ai.sh` + `.py` (đồng bộ xuống repo con) + `test-check-dau-vet-ai.py` (11 ca); `check-standards.sh` mục 5o:
+  commit mới và mô tả PR trượt ngay; tệp công khai đã có là LƯU Ý tới hết 15/01/2027, trượt từ 16/01/2027. Lịch sử `main` không kiểm.
+- `AGENT_PROTOCOL.md` 6.1 (v2.41.0): cưỡng chế 3 lớp, cờ miễn theo dòng, cách sửa nội dung cũ. `docs/SYNC.md` 5.1: mẫu CI thêm
+  `fetch-depth: 0`, `pull-requests: read`, `GH_TOKEN` chỉ đọc.
+- Repo con: đồng bộ bản này, sửa CI theo `SYNC.md` 5.1, chạy `.standards/scripts/check-dau-vet-ai.sh --root . --toan-bo` một lần và sửa nội dung
+  công khai còn sót trước 16/01/2027.
+
 ## 13.106.0 - 17/12/2026
 
 MINOR (chủ dự án chốt trực tiếp 17/12/2026: trang quản trị TsuTmyLINK chỉ giữ một tài khoản quản trị).

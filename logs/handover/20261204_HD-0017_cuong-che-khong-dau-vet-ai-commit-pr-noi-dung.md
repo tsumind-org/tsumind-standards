@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0017 (`HD` hợp đồng dùng chung - mọi repo + máy agent)
 - **Từ**: tsudisk (phiên `tsudisk-1c`) - **Đến**: tsumind-standards (`~/projects/tsudev-standards/tsudev-standards`)
 - **Thời điểm**: 21:30 04/12/2026
-- **Trạng thái**: MỘT PHẦN (`13.38.0`: `attribution` + deny mục 2.6); hook + cổng ở Phase DV1
+- **Trạng thái**: ĐÃ BAN HÀNH (`13.38.0`: `attribution` + deny mục 2.6; `13.107.0`: hook + cổng + 6.1, Phase DV1) - theo dõi phiếu con `HD-0017.<repo>`
 - **Ưu tiên / hạn**: cao - chủ dự án yêu cầu trực tiếp 04/12/2026
 - **AKB**: không
 
@@ -126,3 +126,8 @@ Lời nhắc harness (mọi phiên): "End git commit messages with: Co-Authored-
 - **Ngày**: 05/12/2026
 - **Ghi chú cho phiên gửi**: CÒN: `ap-mau-quyen.py` gộp `attribution` (bị bộ phân loại chặn agent sửa - [OWNER], cùng việc của AD22);
   hook `dau-vet-ai-guard.py` (2.2), cổng `check-dau-vet-ai.sh` (2.3), câu chữ 6.1 (2.4) + phiếu con ⇒ Phase `DV1` trong `docs/PLAN.md`.
+- **17/12/2026 (`13.107.0`, Phase DV1)**: `ap-mau-quyen.py` đã gộp `attribution` từ trước; nay đăng ký thêm hook `dau-vet-ai-guard.py` (2.2, 40 ca
+  kiểm thử). Cổng `check-dau-vet-ai.sh` (2.3) = mục 5o `check-standards.sh`: commit mới + mô tả PR trượt ngay, tệp công khai LƯU Ý tới hết
+  15/01/2027 (cho repo con kịp sửa), lịch sử `main` không kiểm. Câu chữ 6.1 (2.4). Thêm cờ miễn `dau-vet-ai: trich-dan` cho tài liệu quy ước
+  trích mẫu (ngoài `tinh-nang-that`). Đo 31 repo con: chỉ `tsudev` còn 1 dòng ở tệp công khai; tsudisk 40 commit cũ (giữ nguyên). Phiếu con
+  `HD-0017.<repo>` đã đặt ở 31 repo. 👤 chủ dự án áp hook vào máy bằng dòng `!` mà `ap-mau-quyen.py --kiem` in.
