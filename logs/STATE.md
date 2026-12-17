@@ -3,6 +3,10 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **17/12/2026 (đêm) - Phase DV1 XONG** (`13.107.0`, HD-0017): hook `dau-vet-ai-guard.py` + cổng `check-dau-vet-ai.sh` (mục 5o; tệp công khai LƯU Ý
+> tới hết 15/01/2027) + `AGENT_PROTOCOL.md` 6.1 cưỡng chế 3 lớp. 31 phiếu con `HD-0017.<repo>` đã đặt. 👤 áp hook vào máy (dòng `!` từ
+> `ap-mau-quyen.py --kiem`). **Bước tiếp**: CL4 (kiểm kê chỉ đọc), CL5 mục 1.
+
 > **17/12/2026 (đêm) - XK3 ĐÓNG**: tsudisk `v26.12.1701` đã phát hành (đã đối chiếu `gh`), chỉ ghim khoá bản kê `2026b` ⇒ D1/D2/D3 xong, phiếu `XK3` chuyển `ĐÓNG`, hết nhắc đầu phiên. Còn 👤: thử thật Windows của tsudisk; keystore `sound-db` không hạn ([12.6]) nên tạo lại. **Bước tiếp**: Phase làm được không cần chủ dự án: DV1, CL4, CL5 mục 1.
 
 > **17/12/2026 (tối) - bàn giao sang tsudisk** (`v13.106.0`): chủ dự án chốt TsuTmyLINK chỉ một tài khoản quản trị ⇒ ADR-0037 mục 2.3.1 thêm đoạn "Một

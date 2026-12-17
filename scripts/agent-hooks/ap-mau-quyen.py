@@ -26,7 +26,8 @@ Làm gì:
   0. (KN-0028) Cài/cập nhật tệp hook: `scripts/agent-hooks/*.py` (trừ test) + `scripts/kiem-tai-khoan-may.sh` của bản `main` tải sạch
      (mục NGUỒN) -> ~/.claude/hooks/ khi thiếu hoặc khác byte; in sha256 + số dòng diff từng tệp; mkstemp rồi thay nguyên tử, 700.
      `--kiem` báo bản cài cũ hơn `origin/main` cục bộ (chỉ nhắc).
-  4. Đăng ký hook `quyen-guard.py` CHỈ KHI tệp đã cài ở ~/.claude/hooks/ (đăng ký trước khi cài ⇒ mọi lệnh lỗi - bẫy 03/12/2026).
+  4. Đăng ký hook `quyen-guard.py`, `dau-vet-ai-guard.py` (HOOK_DANG_KY) CHỈ KHI tệp đã cài ở ~/.claude/hooks/ (đăng ký trước khi
+     cài ⇒ mọi lệnh lỗi - bẫy 03/12/2026).
   4c. (HD-0114, 13.74.0) Gộp `env` của mẫu CHỈ với khoá trong ENV_CHO_PHEP (hẹn giờ lệnh Bash) và giá trị là chuỗi số nguyên dương;
       khoá khác trong mẫu ⇒ TỪ CHỐI (mẫu không được đặt biến môi trường tuỳ ý cho mọi phiên); biến `env` khác của máy giữ nguyên.
       Giá trị máy tự đặt khác mẫu cho đúng khoá đó bị đưa về giá trị mẫu (in dòng `+ env.*`; mẫu là nguồn sự thật).
@@ -126,7 +127,9 @@ def bo_automode(r):
     return r in BO_AUTOMODE or any(r.startswith(t) for t in BO_AUTOMODE_TIEN_TO)
 CAU_HINH = os.path.expanduser(os.environ.get("CLAUDE_SETTINGS", "~/.claude/settings.json"))
 THU_MUC_HOOK = os.path.expanduser("~/.claude/hooks")
-HOOK = os.path.join(THU_MUC_HOOK, "quyen-guard.py")
+# Hook PreToolUse đăng ký CHỈ KHI tệp đã cài (bẫy 03/12/2026). dau-vet-ai-guard.py: AGENT_PROTOCOL.md 6.1 lớp 2 (HD-0017, Phase DV1).
+HOOK_DANG_KY = [("quyen-guard.py", "Bash|Write|Edit|MultiEdit|NotebookEdit"),
+                ("dau-vet-ai-guard.py", "Bash|Write|Edit|MultiEdit")]
 
 
 NHANH_HOOK = "origin/main"  # chỉ dùng cho xem trước/`--kiem` (NHẮC); `--ghi` không đọc ref cục bộ (BG-0006)
@@ -428,14 +431,16 @@ def main():
             ev[k] = v
             doi.append("+ env.%s = %s" % (k, json.dumps(v)))
     pre = d.setdefault("hooks", {}).setdefault("PreToolUse", [])
-    da_dk = any("quyen-guard.py" in h.get("command", "") for e in pre for h in e.get("hooks", []))
-    if not da_dk:
-        if os.path.exists(HOOK):
-            pre.append({"matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit",
-                        "hooks": [{"type": "command", "command": "python3 ~/.claude/hooks/quyen-guard.py", "timeout": 10}]})
-            doi.append("+ hook   quyen-guard.py (PreToolUse)")
+    for ten_hook, matcher in HOOK_DANG_KY:
+        da_dk = any(ten_hook in h.get("command", "") for e in pre for h in e.get("hooks", []))
+        if da_dk:
+            continue
+        if os.path.exists(os.path.join(THU_MUC_HOOK, ten_hook)):
+            pre.append({"matcher": matcher,
+                        "hooks": [{"type": "command", "command": "python3 ~/.claude/hooks/%s" % ten_hook, "timeout": 10}]})
+            doi.append("+ hook   %s (PreToolUse)" % ten_hook)
         else:
-            doi.append("! hook   quyen-guard.py CHƯA cài ở ~/.claude/hooks/ - cài tệp trước (README), rồi chạy lại")
+            doi.append("! hook   %s CHƯA cài ở ~/.claude/hooks/ - cài tệp trước (README), rồi chạy lại" % ten_hook)
     loi = kq.kiem_perm(perm)
     for ma, k, r in loi:
         if ma == "MO-HO":

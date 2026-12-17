@@ -12,11 +12,12 @@ Bản gốc của các hook cài trên máy phát triển tại `~/.claude/hooks
 | `lich-do.py` | Giám sát bot/workflow theo lịch hỏng âm thầm (KN-0032, CHỈ ĐỌC GitHub): `--org <org> --ghi` báo `LICH_DO` (workflow `schedule` đỏ >= 2 lượt liên tiếp trên nhánh mặc định) và `KHOA_MAT` (workflow dùng `ssh-key: ${{ secrets.X }}` mà repo không còn deploy key), ghi bộ đệm `~/.local/share/tsumind/lich-do.tsv` (600). `phase-context.py` đọc bộ đệm (không mạng) để nhắc dòng `[12.10]` ở đầu phiên của đúng repo | `SECURITY_BASELINE.md` 12.10 |
 | `ghi-github-guard.py` | Hook `PreToolUse` (Bash): chặn tất định thao tác ghi GitHub (`git push`, `gh pr/issue/release/repo ...` ghi, `gh api` khác GET, `gh auth switch`) khi tài khoản sai - `kiem-tai-khoan-may.sh` không đạt (đệm 300 giây khi đạt, `~/.cache/tsumind/ghi-github-guard.json`, chỉ nhãn + vai trò), `--user` nhãn `cam`/lạ, nhãn `nguoi-duyet` ngoài `gh pr review --approve`. Không tìm thấy script ⇒ chặn (fail-closed) | `AGENT_PROTOCOL.md` 6.3, ADR-0004/0005 |
 | `quyen-guard.py` | Hook `PreToolUse` (Bash, Write, Edit, MultiEdit, NotebookEdit): agent KHÔNG tự sửa quyền - chặn ghi cấu hình quyền/hook của Claude Code (tệp settings người dùng + dự án, thư mục hooks, `.claude.json`, managed settings), `claude config`/`mcp add`, `claude` lồng nới quyền; chặn nhóm DỪNG máy nhận diện được (`--admin`, ghi ruleset/bảo vệ nhánh, xoá/đổi tên/đổi visibility repo, tạo/fork vào org/tên cũ); nhóm D trả lệnh đứng riêng khi `duyet-pr.py`/`duyet-moi-truong.py` bị ghép (KN-0028). Mẫu quyền hẹp: `templates/claude-permissions.json` | `SECURITY_BASELINE.md` 12.9, ADR-0014 |
+| `dau-vet-ai-guard.py` | Hook `PreToolUse` (Bash, Write, Edit, MultiEdit): chặn dấu vết AI (trailer đồng tác giả AI, dòng "Generated with ...", biểu tượng robot, "viết/tạo bởi AI"...) trong `git commit`/`merge`/`tag`, `gh pr|issue|release` tạo/sửa/bình luận (kể cả tệp `-F`/`--body-file`) và trong nội dung mới ghi vào tệp công khai (README, CHANGELOG, PRIVACY, `docs/**` trừ `docs/adr/**`, `website/**`, `store/**`, `packaging/**`). Không chặn `AGENTS*`, `CLAUDE*`, `logs/`, `.claude/`, `.standards/`. Miễn theo dòng: `dau-vet-ai: tinh-nang-that` / `trich-dan`. Mẫu giống hệt cổng `scripts/check-dau-vet-ai.py` (test kiểm lệch). `ap-mau-quyen.py` đăng ký khi tệp đã cài | `AGENT_PROTOCOL.md` 6.1, HD-0017 |
 | `ap-mau-quyen.py` | Công cụ cho CHỦ DỰ ÁN (agent bị `quyen-guard.py` chặn; `--ghi` tải `main` sạch, không đọc repo cục bộ - BG-0006): gộp mẫu `templates/claude-permissions.json` vào cấu hình máy - thêm `allow`/`ask`/`deny` thiếu, gỡ `allow` rộng đã thay thế, gộp `autoMode.allow` + `attribution` (từ `13.41.0`); chạy bản trong repo (bản sao ở thư mục hook tự dò về repo - LO-0016); mặc định chỉ xem trước, `--ghi` sao lưu + kiểm JSON; đăng ký hook chỉ khi tệp hook đã cài | `SECURITY_BASELINE.md` 12.9 |
 | `duyet-pr.py` | Công cụ cho AGENT tự Approve và gộp PR của máy qua rào chắn tất định (ADR-0015, ADR-0020): PR của máy, check xanh (trừ check ghim duyệt khai ở nhánh mặc định), làn B bắt `--da-ra`, làn C bắt thêm `--ra-doc-lap`, PR ngoài máy thoát 4, nhánh bắt buộc ký mà commit chưa Verified ⇒ trượt trước Approve kèm lý do (XD-0049), `--gop` gộp ghim head SHA. Nhật ký `~/.local/share/tsumind/duyet-pr.log`. Bản gốc duy nhất ở đây; bản cài là bản sao, ngoài tầm ghi của agent | ADR-0015, ADR-0020 |
 | `duyet-moi-truong.py` | Công cụ cho AGENT tự duyệt lượt chạy chờ Environment (deploy và khoá ký) qua rào chắn tất định (ADR-0022, XD-0003): actor trên máy (khác ⇒ thoát 4), sự kiện `push`/`schedule`/`workflow_dispatch`/`release` trên nhánh mặc định, `head_sha` thuộc PR đã gộp có Approve, workflow không đổi, `--input-da-chot` khi có input, Environment ký bắt `--ra-doc-lap`. Nhật ký `~/.local/share/tsumind/duyet-moi-truong.log` | ADR-0022 |
 | `statusline.py` | Status line hai dòng: (1) mô hình, effort, repo@nhánh, `ctx %` theo `autoCompactWindow` (vàng 70%, đỏ 90%); (2) số tài khoản, hạn mức CÒN LẠI 5 giờ + tuần, giờ reset (từ `rate_limits` Claude Code đưa vào; không in email). Ghi cache `~/.cache/tsudev/cc-usage/<profile>.json` (600, chỉ % và giờ reset). `--tmux`: hạn mức mọi profile cho `status-right` (LO-0028) | `AGENT_PROTOCOL.md` 4.3, 4.4 |
-| `test-noleak-guard.py`, `test-so-han.py`, `test-lich-do.py`, `test-ghi-github-guard.py`, `test-quyen-guard.py`, `test-duyet-pr.py`, `test-duyet-moi-truong.py`, `test-statusline.py` | Kiểm thử bằng dữ liệu giả | - |
+| `test-noleak-guard.py`, `test-so-han.py`, `test-lich-do.py`, `test-ghi-github-guard.py`, `test-quyen-guard.py`, `test-duyet-pr.py`, `test-duyet-moi-truong.py`, `test-statusline.py`, `test-dau-vet-ai-guard.py` | Kiểm thử bằng dữ liệu giả | - |
 
 ## Cài đặt
 
@@ -55,7 +56,9 @@ Thêm vào `~/.claude/settings.json` (gộp với khoá đã có, không ghi đ�
       { "matcher": "Bash",
       "hooks": [{ "type": "command", "command": "python3 ~/.claude/hooks/ghi-github-guard.py", "timeout": 30 }] },
       { "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit",
-      "hooks": [{ "type": "command", "command": "python3 ~/.claude/hooks/quyen-guard.py", "timeout": 10 }] }],
+      "hooks": [{ "type": "command", "command": "python3 ~/.claude/hooks/quyen-guard.py", "timeout": 10 }] },
+      { "matcher": "Bash|Write|Edit|MultiEdit",
+      "hooks": [{ "type": "command", "command": "python3 ~/.claude/hooks/dau-vet-ai-guard.py", "timeout": 10 }] }],
     "PostToolUse": [{ "matcher": "*",
       "hooks": [{ "type": "command", "command": "python3 ~/.claude/hooks/noleak-guard.py", "timeout": 10 }] }]
   }
@@ -65,6 +68,8 @@ Thêm vào `~/.claude/settings.json` (gộp với khoá đã có, không ghi đ�
 Kiểm chứng sau khi cài: mở phiên mới, nhờ agent chạy `printenv` - phải bị từ chối với lý do `[Zero Secret Exposure]`.
 Kiểm chứng `ghi-github-guard.py`: nhờ agent chạy `GH_TOKEN=$(gh auth token --user <nhãn vai trò cam>) gh pr merge 0` - phải bị từ chối
 với lý do `[Tài khoản ghi GitHub]` (không có PR số 0 nên kể cả lọt cũng không ghi gì).
+Kiểm chứng `dau-vet-ai-guard.py`: nhờ agent chạy `git commit --allow-empty --dry-run -m "x AI-generated"` - phải bị từ chối với lý do
+`[Không dấu vết AI]`.
 
 Quyền: chủ dự án chạy đúng dòng `!` mà `ap-mau-quyen.py --kiem` in: `! /usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi`, hoặc LẦN ĐẦU
 (bản cài chưa có `tai_nguon_sach`) `! /usr/bin/curl -q -fsSL --proto =https --tlsv1.2 https://raw.githubusercontent.com/tsumind-org/tsumind-standards/main/scripts/agent-hooks/ap-mau-quyen.py | /usr/bin/python3 -I - --ghi`.

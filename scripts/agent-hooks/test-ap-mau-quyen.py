@@ -42,7 +42,8 @@ def tao_nguon(thu_muc, dau=b""):
         nd = show_main(p)
         if nd is not None:
             open(os.path.join(thu_muc, p), "wb").write(nd)
-    for p in ("scripts/agent-hooks/ap-mau-quyen.py", "templates/claude-permissions.json", "scripts/kiem-quyen-claude.py"):
+    for p in ("scripts/agent-hooks/ap-mau-quyen.py", "scripts/agent-hooks/dau-vet-ai-guard.py", "templates/claude-permissions.json",
+              "scripts/kiem-quyen-claude.py"):
         shutil.copy(os.path.join(GOC_REPO, p), os.path.join(thu_muc, p))
     with open(os.path.join(thu_muc, "scripts", "agent-hooks", "quyen-guard.py"), "ab") as f:
         f.write(dau)
@@ -101,6 +102,10 @@ with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as nd:
        and os.stat(qg).st_mode & 0o777 == 0o700 and not any(f.startswith("test-") for f in os.listdir(hk)))
     ca("--ghi cài tệp TRƯỚC rồi mới đăng ký quyen-guard.py", any("quyen-guard.py" in h.get("command", "")
        for e in sau.get("hooks", {}).get("PreToolUse", []) for h in e.get("hooks", [])))
+    dk = [(e.get("matcher"), h.get("command", "")) for e in sau.get("hooks", {}).get("PreToolUse", []) for h in e.get("hooks", [])]
+    ca("--ghi đăng ký dau-vet-ai-guard.py (DV1, HD-0017 mục 2.2) đúng matcher, một lần",
+       [m for m, c in dk if "dau-vet-ai-guard.py" in c] == ["Bash|Write|Edit|MultiEdit"]
+       and os.path.isfile(os.path.join(hk, "dau-vet-ai-guard.py")))
     r = chay(p, "--kiem")
     # Nguồn giả mang `ap-mau-quyen.py` của cây làm việc; trước khi gộp nó khác `origin/main` ⇒ chỉ được lệch đúng tệp đó.
     ap_khac = show_main("scripts/agent-hooks/ap-mau-quyen.py") != open(TOOL, "rb").read()
