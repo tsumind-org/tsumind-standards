@@ -1024,7 +1024,7 @@ Nghiệm thu: test hook đạt, cổng kiểm đạt, lượt quét thật bắt
 
 Nghiệm thu: test hook + cổng có ca đạt và ca chặn; `check-standards.sh` gọi cổng mới và đạt trên repo này.
 
-Kết quả 17/12/2026 (`13.107.0`): hook 34/34 ca, cổng 10/10 ca (đạt + chặn) + ca kiểm lệch mẫu hook/cổng; `check-standards.sh` mục 5o đạt trên
+Kết quả 17/12/2026 (`13.107.0`): hook 40/40 ca, cổng 11/11 ca (đạt + chặn) + ca kiểm lệch mẫu hook/cổng; `check-standards.sh` mục 5o đạt trên
 repo này (1 dòng trích dẫn ở `STORE_SUBMISSION.md` gắn cờ `trich-dan`). Đo 31 repo con: chỉ `tsudev` còn 1 dòng ở tệp công khai. Phiếu con
 `HD-0017.<repo>` đã đặt ở 31 repo. 👤 áp hook vào máy: chạy dòng `!` mà `ap-mau-quyen.py --kiem` in.
 

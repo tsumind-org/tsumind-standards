@@ -89,6 +89,13 @@ shutil.rmtree(d)
 d = tao_repo(dict(SACH, **{"packaging/winget/a.yaml": "ReleaseNotes: tạo bởi AI\n", "store/vi/a.txt": "\U0001F916\n"}))
 rc, out = chay(d)
 ca("packaging/ + store/ vi phạm ⇒ 1, đủ 2 tệp", rc == 1 and "packaging/winget/a.yaml" in out and "store/vi/a.txt" in out, out)
+tam_path = tempfile.mkdtemp()
+os.symlink(shutil.which("git"), os.path.join(tam_path, "git"))  # PATH chỉ có git, KHÔNG có gh
+r = subprocess.run(["/usr/bin/env", "PATH=" + tam_path, sys.executable, "-I", CONG, "--root", d, "--base", "main", "--pr", "1"],
+                   capture_output=True, text=True, timeout=60)
+ca("thiếu gh khi --pr ⇒ LƯU Ý, không chết (rà độc lập PR #469)",
+   "LƯU Ý không đọc được mô tả PR #1" in r.stdout and "Traceback" not in r.stderr, r.stdout + r.stderr)
+shutil.rmtree(tam_path)
 rc, out = chay(d, "--base", "khong-co-nhanh")
 ca("không thấy nhánh gốc ⇒ LƯU Ý bỏ qua commit, vẫn kiểm tệp", "LƯU Ý không thấy khong-co-nhanh" in out and rc == 1, out)
 shutil.rmtree(d)

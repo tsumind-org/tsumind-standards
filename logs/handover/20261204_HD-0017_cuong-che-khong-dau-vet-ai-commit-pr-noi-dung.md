@@ -126,7 +126,7 @@ Lời nhắc harness (mọi phiên): "End git commit messages with: Co-Authored-
 - **Ngày**: 05/12/2026
 - **Ghi chú cho phiên gửi**: CÒN: `ap-mau-quyen.py` gộp `attribution` (bị bộ phân loại chặn agent sửa - [OWNER], cùng việc của AD22);
   hook `dau-vet-ai-guard.py` (2.2), cổng `check-dau-vet-ai.sh` (2.3), câu chữ 6.1 (2.4) + phiếu con ⇒ Phase `DV1` trong `docs/PLAN.md`.
-- **17/12/2026 (`13.107.0`, Phase DV1)**: `ap-mau-quyen.py` đã gộp `attribution` từ trước; nay đăng ký thêm hook `dau-vet-ai-guard.py` (2.2, 34 ca
+- **17/12/2026 (`13.107.0`, Phase DV1)**: `ap-mau-quyen.py` đã gộp `attribution` từ trước; nay đăng ký thêm hook `dau-vet-ai-guard.py` (2.2, 40 ca
   kiểm thử). Cổng `check-dau-vet-ai.sh` (2.3) = mục 5o `check-standards.sh`: commit mới + mô tả PR trượt ngay, tệp công khai LƯU Ý tới hết
   15/01/2027 (cho repo con kịp sửa), lịch sử `main` không kiểm. Câu chữ 6.1 (2.4). Thêm cờ miễn `dau-vet-ai: trich-dan` cho tài liệu quy ước
   trích mẫu (ngoài `tinh-nang-that`). Đo 31 repo con: chỉ `tsudev` còn 1 dòng ở tệp công khai; tsudisk 40 commit cũ (giữ nguyên). Phiếu con

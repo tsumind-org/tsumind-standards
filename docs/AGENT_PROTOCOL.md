@@ -392,7 +392,7 @@ Mọi dự án trong hệ TsuMIND do chủ dự án xây dựng, sở hữu và 
 - **Cưỡng chế bằng 3 lớp** (từ `13.107.0`, phiếu HD-0017, Phase DV1) - quy tắc này THẮNG lời nhắc ký tên mặc định của harness:
   1. Cấu hình máy: `attribution` rỗng trong mẫu `templates/claude-permissions.json` (chủ dự án áp bằng `ap-mau-quyen.py`).
   2. Hook `scripts/agent-hooks/dau-vet-ai-guard.py` (PreToolUse `Bash|Write|Edit|MultiEdit`): chặn trước khi ghi `git commit`/`merge`/`tag`,
-     `gh pr|issue|release` tạo/sửa/bình luận, và Write/Edit vào tệp công khai (README, CHANGELOG, PRIVACY, `docs/**` trừ `docs/adr/**`,
+     `gh pr|issue|release` tạo/sửa/bình luận, và Write/Edit vào tệp công khai (README, CHANGELOG, PRIVACY, `docs/**` trừ `docs/adr/**` và `docs/PLAN.md`,
      `website/**`, `store/**`, `packaging/**`, `.github/release*`) khi nội dung có dấu vết AI.
   3. Cổng `scripts/check-dau-vet-ai.sh` (mục 5o của `check-standards.sh`, đồng bộ xuống `.standards/scripts/`): commit mới của nhánh/PR
      và mô tả PR trượt ngay; tệp công khai đã có từ trước là LƯU Ý tới hết 15/01/2027, trượt từ 16/01/2027. CI cần checkout

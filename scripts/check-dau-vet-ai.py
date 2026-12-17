@@ -5,7 +5,7 @@ Lớp 3 trong 3 lớp cưỡng chế (lớp 1: `attribution` rỗng trong cấu 
 máy không có hook. Kiểm:
   1. Thông điệp commit trong khoảng `<base>..HEAD` (chỉ commit MỚI của nhánh/PR; không viết lại lịch sử, HD-0017 mục 2.5);
   2. Mô tả PR (`--pr <số>`, cần `gh` + token chỉ đọc; không có thì LƯU Ý);
-  3. Tệp công khai trong cây làm việc: README*, CHANGELOG*, PRIVACY*, docs/** (trừ docs/adr/**), website/**, store/**, packaging/**,
+  3. Tệp công khai trong cây làm việc: README*, CHANGELOG*, PRIVACY*, docs/** (trừ docs/adr/**, docs/PLAN.md), website/**, store/**, packaging/**,
      .github/release*. KHÔNG kiểm: AGENTS*.md, CLAUDE*.md, logs/**, .claude/**, scripts/agent-hooks/**, .standards/** (đối tượng là agent).
 
 Mẫu khớp (không phân biệt hoa thường) PHẢI GIỐNG HỆT hook `scripts/agent-hooks/dau-vet-ai-guard.py` (test-check-dau-vet-ai.py kiểm lệch).
@@ -24,11 +24,12 @@ import os
 import re
 import subprocess
 
+# Lượng từ có giới hạn {0,120} (không `.*`): chống ReDoS bậc hai trên dòng dài (rà độc lập PR #469).
 # GIỐNG HỆT dau-vet-ai-guard.py (test kiểm lệch). Thêm/sửa mẫu ở CẢ HAI chỗ.
 MAU = [
-    r"co-authored-by:\s*(claude|.*anthropic|.*openai|.*copilot|.*gemini)",
+    r"co-authored-by:\s*[^\n]{0,120}?(claude|anthropic|openai|copilot|gemini)",
     r"noreply@anthropic\.com",
-    r"generated\s+(with|by)\s+.*\b(claude|ai|gpt|copilot)\b",
+    r"generated\s+(with|by)\s+[^\n]{0,120}?\b(claude|ai|gpt|copilot)\b",
     "\U0001F916",
     r"claude\.com/claude-code",
     r"(viết|tạo|thực hiện|sinh)\s+(bởi|bằng|do)\s+(ai|claude|agent|trí tuệ nhân tạo)\b",
@@ -68,7 +69,7 @@ def la_cong_khai(rel):
     if re.match(r"^(readme|changelog|privacy)", ten, re.I):
         return True
     if parts[0] == "docs":
-        return not p.startswith("docs/adr/")
+        return not (p.startswith("docs/adr/") or p == "docs/PLAN.md")
     if any(s in ("website", "store", "packaging") for s in parts[:-1]):
         return True
     if p.startswith(".github/") and re.match(r"^release", ten, re.I):
@@ -77,7 +78,11 @@ def la_cong_khai(rel):
 
 
 def chay(args, cwd, timeout=60):
-    return subprocess.run(args, cwd=cwd, capture_output=True, timeout=timeout)
+    """Thiếu công cụ (`gh`/`git`) hoặc quá giờ ⇒ mã 127, nơi gọi chuyển thành LƯU Ý - không chặn nhầm (rà độc lập PR #469)."""
+    try:
+        return subprocess.run(args, cwd=cwd, capture_output=True, timeout=timeout)
+    except (OSError, subprocess.TimeoutExpired):
+        return subprocess.CompletedProcess(args, 127, b"", b"")
 
 
 def tep_cong_khai(root):

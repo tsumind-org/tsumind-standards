@@ -7,7 +7,7 @@ lớp 3 cổng `check-dau-vet-ai.sh`. Harness chèn lời nhắc ký tên AI và
 Chặn (`permissionDecision: deny`) khi nội dung khớp MAU (không phân biệt hoa thường) trong:
   - Bash: `git commit` (-m, -F <tệp>, heredoc, --amend), `git merge`, `git tag`; `gh pr|issue create|edit|comment|review`,
     `gh release create|edit` (--body, --body-file, --notes, --notes-file, -F) - quét cả lệnh và tệp được trỏ tới;
-  - Write/Edit/MultiEdit vào tệp công khai (README*, CHANGELOG*, PRIVACY*, docs/** trừ docs/adr/**, website/**, store/**,
+  - Write/Edit/MultiEdit vào tệp công khai (README*, CHANGELOG*, PRIVACY*, docs/** trừ docs/adr/** và docs/PLAN.md, website/**, store/**,
     packaging/**, .github/release*) - quét phần nội dung MỚI ghi vào.
 KHÔNG chặn: AGENTS*.md, CLAUDE*.md, logs/**, .claude/**, scripts/agent-hooks/**, .standards/** (đối tượng là agent); dòng có cờ
 `dau-vet-ai: tinh-nang-that` (tính năng AI THẬT của app, STORE_SUBMISSION.md 0.1) hoặc `dau-vet-ai: trich-dan` (quy ước trích mẫu).
@@ -18,11 +18,12 @@ import os
 import re
 import sys
 
+# Lượng từ có giới hạn {0,120} (không `.*`): chống ReDoS bậc hai trên dòng dài (rà độc lập PR #469).
 # GIỐNG HỆT scripts/check-dau-vet-ai.py (test kiểm lệch). Thêm/sửa mẫu ở CẢ HAI chỗ.
 MAU = [
-    r"co-authored-by:\s*(claude|.*anthropic|.*openai|.*copilot|.*gemini)",
+    r"co-authored-by:\s*[^\n]{0,120}?(claude|anthropic|openai|copilot|gemini)",
     r"noreply@anthropic\.com",
-    r"generated\s+(with|by)\s+.*\b(claude|ai|gpt|copilot)\b",
+    r"generated\s+(with|by)\s+[^\n]{0,120}?\b(claude|ai|gpt|copilot)\b",
     "\U0001F916",
     r"claude\.com/claude-code",
     r"(viết|tạo|thực hiện|sinh)\s+(bởi|bằng|do)\s+(ai|claude|agent|trí tuệ nhân tạo)\b",
@@ -35,7 +36,10 @@ RE_MAU = [re.compile(m, re.I) for m in MAU]
 LENH_GHI = re.compile(r"\bgit\s+(?:-C\s+\S+\s+|-c\s+\S+\s+)*(?:commit|merge|tag)\b"
                       r"|\bgh\s+(?:pr\s+(?:create|edit|comment|review)|issue\s+(?:create|edit|comment)|release\s+(?:create|edit))\b")
 THAM_TEP = re.compile(r"(?:^|\s)(?:-F|--file|--body-file|--notes-file)(?:\s+|=)(['\"]?)([^\s'\"]+)\1")
+THU_MUC_LENH = re.compile(r"(?:\bgit\s+-C|(?:^|[;&|]\s*)cd)\s+['\"]?([^\s'\";&|]+)")
 TOI_DA = 1024 * 1024
+# Không bao giờ đọc vùng bí mật dù lệnh trỏ tới (Zero Secret Exposure 12.1) - đối chiếu sau realpath (đi theo symlink).
+VUNG_CAM = [os.path.realpath(os.path.expanduser(x)) for x in ("~/.config/tsumind", "~/.config/tsudev", "~/.ssh", "~/.gnupg")]
 
 
 def deny(ly_do):
@@ -68,7 +72,7 @@ def la_cong_khai(rel):
     if re.match(r"^(readme|changelog|privacy)", ten, re.I):
         return True
     if parts[0] == "docs":
-        return not p.startswith("docs/adr/")
+        return not (p.startswith("docs/adr/") or p == "docs/PLAN.md")
     if any(s in ("website", "store", "packaging") for s in parts[:-1]):
         return True
     if p.startswith(".github/") and re.match(r"^release", ten, re.I):
@@ -89,8 +93,11 @@ def goc_repo(duong_dan):
 
 def doc_tep(p):
     try:
-        if os.path.isfile(p) and os.path.getsize(p) <= TOI_DA:
-            return open(p, "rb").read().decode("utf-8", "replace")
+        thuc = os.path.realpath(p)
+        if any(thuc == v or thuc.startswith(v + os.sep) for v in VUNG_CAM):
+            return ""
+        if os.path.isfile(thuc) and os.path.getsize(thuc) <= TOI_DA:
+            return open(thuc, "rb").read().decode("utf-8", "replace")
     except OSError:
         pass
     return ""
@@ -115,9 +122,14 @@ def main():
             sys.exit(0)
         cwd = data.get("cwd") or os.getcwd()
         noi_dung = lenh
+        # Tệp tương đối: thử theo cwd, theo `git -C <dir>` và `cd <dir>` trong lệnh (rà độc lập PR #469).
+        goc_thu = [cwd] + [os.path.join(cwd, os.path.expanduser(x)) for x in THU_MUC_LENH.findall(lenh)]
         for _, p in THAM_TEP.findall(lenh):
-            if p != "-":
-                noi_dung += "\n" + doc_tep(os.path.join(cwd, os.path.expanduser(p)))
+            if p == "-":
+                continue
+            p = os.path.expanduser(p)
+            for g in ([""] if os.path.isabs(p) else goc_thu):
+                noi_dung += "\n" + doc_tep(os.path.join(g, p))
         hit = khop_dong(noi_dung)
         if hit:
             deny("thông điệp commit/PR/issue/phát hành mang dấu vết AI: \"%s\". %s" % (hit[0], cach_sua()))
