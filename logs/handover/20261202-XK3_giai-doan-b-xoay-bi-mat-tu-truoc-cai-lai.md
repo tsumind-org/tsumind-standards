@@ -1,6 +1,6 @@
 # PHIẾU - XK3: giai đoạn B (xoay bí mật) CHƯA làm - bí mật có từ thời máy nhiễm vẫn còn nguyên trên WSL
 
-- **Mã phiếu**: 20261202-XK3 - **Từ/Đến**: phiên điều phối → chủ dự án + phiên repo sở hữu - **Trạng thái**: ĐANG XOAY - **Mức**: CAO
+- **Mã phiếu**: 20261202-XK3 - **Từ/Đến**: phiên điều phối → chủ dự án + phiên repo sở hữu - **Trạng thái**: ĐÓNG (17/12/2026) - **Mức**: CAO
 - **Căn cứ**: `SECURITY_BASELINE.md` 12.3, runbook sự cố tsuguard (`docs/INCIDENT-RUNBOOK.md` giai đoạn B), phiếu tsuguard `TG1`
 
 ## 1. Hiện trạng (đo 02/12/2026, CHỈ ngày sửa tệp + sổ hạn - không xem giá trị)
@@ -111,7 +111,7 @@ Kiểm kê lại 04/12 (chỉ ngày tệp + tên khoá qua `noleak-inspect.py`, 
 - [x] **C4. Phiếu con còn mở** - ✅ 08/12/2026: `XK-0001` ĐÓNG (đã đối chiếu trạng thái tệp phiếu), `XD-0007` ĐÓNG phía bộ quy ước (chờ tsumind ký + công bố khuôn v2, thuộc nhóm D).
       Lịch sử: - `XK-0001` ở `~/projects/tsudev/logs/handover/20261204_XK-0001_xoay-cloudflare-render.md` (nhóm A đã xoay 05/12;
       kiểm nhóm B/C trong phiếu đó) + `XD-0007` (tuyên bố liên tục khoá, hàng đợi bộ quy ước). Kiểm trạng thái, không sửa repo khác.
-- [ ] **Nhóm D** (khoá ký) - KHÔNG thuộc agent; chỉ hỏi chủ dự án đã có kế hoạch chuyển khoá từng repo chưa và ghi lại.
+- [x] **Nhóm D** (khoá ký) - KHÔNG thuộc agent; chỉ hỏi chủ dự án đã có kế hoạch chuyển khoá từng repo chưa và ghi lại.
   - Phương án đề xuất 10/12/2026 (chờ chủ dự án chốt; agent không xoay khoá ký):
     - D1 khoá bản kê `tsu-versions-2026`: đã chọn XOAY (05/12), theo HD-0029. tsutmylink + tsudisk đã ghim khoá mới, chờ phát hành; tsucwico + tsuguard
       chưa làm. Đủ 4 app phát hành thì chuyển ký và gỡ khoá cũ.
@@ -130,4 +130,5 @@ Kiểm kê lại 04/12 (chỉ ngày tệp + tên khoá qua `noleak-inspect.py`, 
   - 17/12/2026 (**đính chính D1**, đo trên mã và production): máy chủ ĐÃ chuyển ký sang `2026b` từ 11/12 (HD-0197), khoá riêng cũ đã huỷ. **tsucwico không phải
     điều kiện**: bản đã phát hành không ghim khoá bản kê nào, `main` chỉ ghim `2026b`; bản nháp `v26.11.1901` cũ hơn INT1, không được công bố (`LO-0050`).
     tsutmylink `v26.12.1201` đã gỡ khoá cũ. **Còn DUY NHẤT tsudisk**: `v26.12.1101` và `main` vẫn tin khoá cũ ⇒ bàn giao `BG-0019` ở tsudisk (HD-0201).
-- [ ] **Đóng XK3** khi HD-0029 (D1), `XK-0007` (D2), `XD-0050` mục 3.3 (D3) xong - C1-C4 xong + 4 phiếu con ĐÓNG + nhóm D có kế hoạch chủ dự án chốt: đổi "Trạng thái" đầu phiếu thành `ĐÓNG`, ghi STATE.
+- [x] **Đóng XK3** khi HD-0029 (D1), `XK-0007` (D2), `XD-0050` mục 3.3 (D3) xong - C1-C4 xong + 4 phiếu con ĐÓNG + nhóm D có kế hoạch chủ dự án chốt: đổi "Trạng thái" đầu phiếu thành `ĐÓNG`, ghi STATE.
+  - 17/12/2026 (**ĐÓNG XK3**): tsudisk `v26.12.1701` đã phát hành (Release Latest, không nháp, 12:13 UTC; PR #138 gỡ khoá, #139 phát hành, #140 đóng phiếu), chỉ ghim `tsu-versions-2026b` ⇒ D1 xong; D2 (11/12) và D3 (14/12) đã xong trước. Không còn nhóm nào mở.
