@@ -8,6 +8,14 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.106.0 - 17/12/2026
+
+MINOR (chủ dự án chốt trực tiếp 17/12/2026: trang quản trị TsuTmyLINK chỉ giữ một tài khoản quản trị).
+
+- ADR-0037 mục 2.3.1: điều kiện "≥ 2 email quản trị độc lập" thành mặc định; chủ dự án được chọn một quản trị viên duy nhất kèm điều kiện (MFA độc
+  lập của Access đang bật, policy chỉ còn đúng email đó, cửa khẩn cấp không phụ thuộc hộp thư, luật hai người tắt và ghi kiểm toán là tự duyệt).
+- Phiếu `XK3` đính chính điều kiện đóng: chỉ còn chờ tsudisk phát hành bản gỡ khoá bản kê cũ (`BG-0019`), không chờ tsucwico.
+
 ## 13.105.0 - 17/12/2026
 
 MINOR (phiếu `XD-0077` từ tsutmylink, chủ dự án duyệt trực tiếp 17/12/2026 phương án "B + 3 điều kiện").

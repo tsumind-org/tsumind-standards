@@ -3,6 +3,12 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **17/12/2026 (tối) - bàn giao sang tsudisk** (`v13.106.0`): chủ dự án chốt TsuTmyLINK chỉ một tài khoản quản trị ⇒ ADR-0037 mục 2.3.1 thêm đoạn "Một
+> quản trị viên duy nhất". Đính chính `XK3`: không chờ tsucwico, chỉ còn tsudisk gỡ khoá bản kê cũ + phát hành (`BG-0019`, HD-0201 ở tsudisk). Cảnh báo
+> `LO-0050` ở tsucwico: không công bố nháp `v26.11.1901` (kém `main` 74 commit, chưa có phần kiểm bản kê). **Bước tiếp**: mở phiên ở `~/projects/tsudisk`
+> gõ "tiếp BG-0019"; tsudisk báo phiên bản đã phát hành ⇒ đóng `XK3`. tsutmylink tự làm tiếp `BG-0018` (PR #114).
+
+
 > **17/12/2026 (trưa) - DP-0006 bước soạn XONG trước hạn 18/12**: đối chiếu thực tế còn 4 repo (không phải 8). Làm thay qua worktree: tsuswico #126,
 > tsucwico #185, tsutramon #158, tsucontact #64 (mã winget `tsumind.*`, `winget validate` đạt). KHÔNG đụng `microsoft/winget-pkgs`.
 > `/tmp`: dọn 80% ⇒ 30% (trống 3,1 GB), giữ thư mục của phiên đang sống.
