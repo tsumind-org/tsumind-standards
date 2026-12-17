@@ -3,6 +3,8 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **17/12/2026 (đêm) - XK3 ĐÓNG**: tsudisk `v26.12.1701` đã phát hành (đã đối chiếu `gh`), chỉ ghim khoá bản kê `2026b` ⇒ D1/D2/D3 xong, phiếu `XK3` chuyển `ĐÓNG`, hết nhắc đầu phiên. Còn 👤: thử thật Windows của tsudisk; keystore `sound-db` không hạn ([12.6]) nên tạo lại. **Bước tiếp**: Phase làm được không cần chủ dự án: DV1, CL4, CL5 mục 1.
+
 > **17/12/2026 (tối) - bàn giao sang tsudisk** (`v13.106.0`): chủ dự án chốt TsuTmyLINK chỉ một tài khoản quản trị ⇒ ADR-0037 mục 2.3.1 thêm đoạn "Một
 > quản trị viên duy nhất". Đính chính `XK3`: không chờ tsucwico, chỉ còn tsudisk gỡ khoá bản kê cũ + phát hành (`BG-0019`, HD-0201 ở tsudisk). Cảnh báo
 > `LO-0050` ở tsucwico: không công bố nháp `v26.11.1901` (kém `main` 74 commit, chưa có phần kiểm bản kê). **Bước tiếp**: mở phiên ở `~/projects/tsudisk`
