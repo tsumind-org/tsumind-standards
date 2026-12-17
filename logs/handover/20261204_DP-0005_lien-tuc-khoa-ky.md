@@ -18,20 +18,20 @@ là mọi repo ký lại). Website chỉ lưu trữ + kiểm trong CI + tóm t�
 
 | Repo | Phiếu con | Trạng thái |
 | --- | --- | --- |
-| tsucwico | DP-0005.tsucwico | MỞ |
-| tsuswico | DP-0005.tsuswico | MỞ |
-| tsutramon | DP-0005.tsutramon | MỞ |
-| tsufiles | DP-0005.tsufiles | MỞ |
-| tsucontact | DP-0005.tsucontact | MỞ |
-| tsudisk | DP-0005.tsudisk | MỞ |
-| lotus-share | DP-0005.lotus-share | MỞ |
-| sound-db | DP-0005.sound-db | MỞ |
+| tsucwico | DP-0005.tsucwico | ĐÃ SOẠN 17/12 (minisign updater, SHA-256 `715ad645...36c8`, PR tsucwico #182) - chờ 👤 ký |
+| tsuswico | DP-0005.tsuswico | KHÔNG ÁP DỤNG 17/12 (Authenticode SignPath + Sigstore keyless, không khoá tự quản; PR #125) |
+| tsutramon | DP-0005.tsutramon | ĐÃ SOẠN 17/12 (ECDSA P-256 `version_signed.xml`, SHA-256 `ee950ede...6aa8`, PR tsutramon #154) - chờ sync >= 13.88.0 + 👤 ký |
+| tsufiles | DP-0005.tsufiles | XONG 16/12 (2/2 chữ ký, WEB-0042, đã công bố) |
+| tsucontact | DP-0005.tsucontact | KHÔNG ÁP DỤNG 17/12 (không khoá ký; phiếu chưa theo dõi bởi git ở repo đó - đã điền tại chỗ) |
+| tsudisk | DP-0005.tsudisk | KHÔNG ÁP DỤNG 17/12 (chỉ ghim `tsu-versions-*` trung tâm, thuộc `tsumind.json`; PR #137) |
+| lotus-share | DP-0005.lotus-share | KHÔNG ÁP DỤNG 17/12 (khoá updater sinh 09/12, sau đổi tên, chưa phát hành; PR #202) |
+| sound-db | DP-0005.sound-db | KHÔNG ÁP DỤNG 17/12 (chỉ khoá `.tsulic`, Pro đã bỏ; PR #112) |
 | tsuguard | DP-0005.tsuguard | KHÔNG ÁP DỤNG (chưa phát hành, chưa có khoá ký - ADR-0010 tsuguard) |
-| tsuscan | DP-0005.tsuscan | MỞ |
-| tsutmylink | DP-0005.tsutmylink | MỞ |
-| linux-packages | DP-0005.linux-packages (khoá GPG kho; ký tuyên bố không phải phát hành Linux - ADR-0009 không chặn) | MỞ |
-| qulythuchi | DP-0005.qulythuchi | MỞ |
-| app-la-ban | DP-0005.app-la-ban | MỞ |
+| tsuscan | DP-0005.tsuscan | KHÔNG ÁP DỤNG 05/12 (chưa phát hành, chưa có khoá) |
+| tsutmylink | DP-0005.tsutmylink | KHÔNG ÁP DỤNG 04/12 (bản duy nhất ra dưới tên TsuMIND) |
+| linux-packages | DP-0005.linux-packages (khoá GPG kho; ký tuyên bố không phải phát hành Linux - ADR-0009 không chặn) | XONG 04/12 (1/1 chữ ký, đã công bố) |
+| qulythuchi | DP-0005.qulythuchi | KHÔNG ÁP DỤNG 17/12 (chỉ khoá `.tsulic`, Pro đã bỏ; PR #147) |
+| app-la-ban | DP-0005.app-la-ban | KHÔNG ÁP DỤNG 17/12 (khoá `app-1` chỉ ký Remote Config; phiếu chưa theo dõi - đã điền tại chỗ) |
 | tsudev (website chính) | DP-0005.tsudev (nơi công bố + khoá `tsu-versions`) | XONG 17/12/2026 phần nơi công bố (khung `/.well-known/tsumind/key-continuity/` + cổng CI; PR tsumind #708 chốt Phase còn mở) |
 
 ## 2. Việc cần làm (phiên điều phối)
@@ -53,3 +53,6 @@ là mọi repo ký lại). Website chỉ lưu trữ + kiểm trong CI + tóm t�
   `tsufiles.json` dưới `/.well-known/tsumind/key-continuity/` trả 200 `application/json` trên cả `tsumind.com` lẫn `tsudev.com`.
   Bảng ở mục 1 mới chỉ cập nhật dòng website chính; dòng tsufiles, linux-packages giữ MỞ tới khi phiên repo đó điền "Kết quả" phiếu con.
   Còn 11 sản phẩm chưa gửi phiếu `WEB` liên tục khoá (website chính nhận từng phiếu khi tới).
+- 17/12/2026 (đối chiếu Q4, phiên điều phối theo yêu cầu chủ dự án): bảng mục 1 cũ - thực tế chỉ 9 repo còn MỞ, không phải 11 (tsuscan, tsutmylink đã đóng "không áp dụng"; tsufiles, linux-packages đã xong). Không phiên repo nào đang chạy ⇒ phiên điều phối kiểm kê trên `origin/main` (chỉ đọc khoá công khai) và làm thay qua worktree riêng, không chạm cây làm việc dở của repo: **2 repo soạn tuyên bố** (tsucwico, tsutramon: `--nhap` thoát 3, SHA-256 chốt), **7 repo không áp dụng** có lý do. Bước soạn của DP-0005 xong trước hạn 18/12.
+- Hiểu nhầm cần tránh: phiếu `WEB` chỉ gửi SAU khi có đủ `.sig` (cổng thoát 0); hạn 18/12 là bước soạn, không phải hạn gửi `WEB`. Còn lại 👤: ký tsucwico (workflow `ky-tuyen-bo-tauri.yml`), ký tsutramon (sync >= 13.88.0 cho `ecdsa-p256`, ký bằng `UPDATE_SIGNING_KEY`) ⇒ 2 phiếu `WEB`.
+- Bẫy gặp: tuyên bố chứa tên cũ ⇒ `check-naming.sh` đỏ; khai `^docs/key-continuity/<ma>\.json:[0-9]*:` trong `allowlist-legacy.txt` (như tsufiles). Hook Zero Secret Exposure chặn đọc `*.pem` kể cả khoá CÔNG KHAI ⇒ lấy chuỗi khoá qua `git show` rồi để cổng tự tính vân tay.

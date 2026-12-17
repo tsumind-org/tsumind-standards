@@ -3,6 +3,11 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **17/12/2026 - DP-0005 bước soạn XONG trước hạn 18/12** (đối chiếu Q4): thực tế 9 repo còn mở (không phải 11). Phiên điều phối làm thay qua worktree
+> (không phiên repo nào chạy): tsucwico #182, tsutramon #154 soạn tuyên bố + chốt SHA-256; lotus-share #202, tsuswico #125, tsudisk #137, sound-db #112,
+> qulythuchi #147 "không áp dụng"; tsucontact, app-la-ban điền tại chỗ (phiếu chưa theo dõi bởi git). 👤 còn: ký tsucwico + tsutramon (tsutramon sync
+> >= 13.88.0 trước) ⇒ 2 phiếu `WEB`. `/tmp` (tmpfs) đầy 100% do thư mục phiên khác - worktree đặt ở `~/.cache/dp0005-wt`.
+
 > **17/12/2026 - DP-0005.tsudev XONG** (nơi công bố tuyên bố liên tục khoá): 3 tuyên bố (tsumind, linux-packages, tsufiles) đã lên, đã đối chiếu
 > 200 + `application/json` ở cả hai tên miền. Còn 11 sản phẩm chưa gửi phiếu `WEB` liên tục khoá; hạn soạn DP-0005 là 18/12/2026.
 
