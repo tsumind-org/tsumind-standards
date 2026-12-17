@@ -1090,10 +1090,12 @@ commit chưa đẩy ở 9 repo; Actions trả 0 đồng ở các org đo đượ
 
 ## Phase CL5 - Nền cloud
 
-- [ ] Bổ sung ADR-0034: quy định cloud scheduled tasks và Auto-fix PR (HD-0172 mục 6, CL1 còn thiếu) - làm trước khi bật hai tính năng này
+- [x] Bổ sung ADR-0034: quy định cloud scheduled tasks và Auto-fix PR (HD-0172 mục 6, CL1 còn thiếu) - XONG 17/12/2026 `13.108.0`: ADR-0034
+      mục 3.6-3.7, `AGENT_PROTOCOL.md` 7.3 điểm 8-9
 - [ ] `templates/cloud/` (setup script, cấu hình repo, luật); `[OWNER]` cài GitHub App 2-3 repo đủ điều kiện + tạo môi trường
 - [ ] Phiên thử: đo tác giả commit/PR; đo quyền của App (contents, pull_requests, workflows, actions, administration) và thử các thao
-      tác phải bị từ chối: gộp, tạo thẻ qua REST, tạo Release, `workflow_dispatch`, sửa ruleset
+      tác phải bị từ chối: gộp, tạo thẻ qua REST, tạo Release, `workflow_dispatch`, sửa ruleset; đo thêm: scheduled task (tác giả commit, có đẩy
+      ngoài `claude/*` khi prompt không cấm không, ruleset chặn), Auto-fix (khi chỉ sửa CI có để bình luận/nhãn "Claude Code" không - ADR-0034 3.7 điểm 3)
 
 Nghiệm thu: PR thử tiếng Việt, tác giả đúng ADR-0032, không `Co-Authored-By`, duyệt được qua `duyet-pr.py`; bảng kết quả từng thao tác.
 
