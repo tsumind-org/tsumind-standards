@@ -66,4 +66,5 @@ Hai điểm trong đó lệch CHỮ của ADR-0038 mục 2.2, dù không làm y�
   phiên (ADR-0008) - phiên website kiểm `pages/api/ung-ho/vietqr.ts` khớp. Mục "repo sản phẩm có trang riêng": không áp dụng, mọi sản phẩm
   dẫn về `tsumind.com/ung-ho` (ADR-0030).
 - **Ngày**: 17/12/2026
-- **Ghi chú cho phiên gửi**: #713 gộp được khi PR bộ quy ước này đã gộp; đồng bộ `.standards/` lên `v13.104.0` ở PR kế.
+- **Ghi chú cho phiên gửi**: #713 đã gộp trước; ADR nay khớp mã (rà độc lập opus PR #464: ĐẠT CÓ GHI CHÚ, #713 đáp ứng ràng buộc ngẫu nhiên mật mã + không
+  ghi nhật ký). Đề nghị: thêm test đối chiếu ảnh mã tĩnh `kenh.anhQr` với payload tĩnh dùng để vẽ JPG; đồng bộ `.standards/` lên `v13.104.0` ở PR kế.
