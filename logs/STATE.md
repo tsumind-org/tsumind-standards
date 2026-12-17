@@ -3,6 +3,12 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **18/12/2026 - CL5 mục 2 XONG** (`13.109.0`, chủ dự án ủy quyền tự chọn phương án CL5 và áp cho repo ứng viên): `kiem-dieu-kien-cloud.py`
+> + `templates/cloud/`. `tsuguard`, `app-lich` đạt mọi mục trừ F2 + A1; `app-lich` Environment `production` siết về đúng `main` (API). PR
+> `cloud/cl5-gan-cloud` ở hai repo chờ 👤 chép `.claude/settings.json` (máy chặn agent ghi đường dẫn này). Quan sát: App Render của org có
+> `workflows:write`, `actions:write`, `environments:write` (cài cho repo chọn lọc) - rộng hơn cần cho deploy. **Bước tiếp**: 👤 chép cấu hình +
+> cài Claude GitHub App + môi trường `tsumind-cloud` ⇒ agent chạy lại kiểm, gộp PR, phiên thử CL5 mục 3.
+
 > **17/12/2026 (khuya) - CL5 mục 1 XONG** (`13.108.0`): ADR-0034 mục 3.6 (cloud scheduled tasks) + 3.7 (Auto-fix PR), `AGENT_PROTOCOL.md` 7.3
 > điểm 8-9; HD-0172 mục 6 hết việc trừ runner tự host (CL4 kết luận chưa lập). **Bước tiếp**: CL5 mục 2 `templates/cloud/` (setup script,
 > cấu hình Claude đã commit của repo, luật, mẫu prompt task); 👤 cài Claude GitHub App cho 2-3 repo đủ ADR-0034 mục 3.2 (ứng viên `tsuguard`, `app-lich`).

@@ -68,6 +68,9 @@ Sao lưu: đề xuất ban đầu thêm một kho restic trên máy chính - lo�
      ruleset không phân biệt được hai bên. Repo chưa có đường này ⇒ **chưa gắn**;
    - tắt "Allow GitHub Actions to create and approve pull requests".
 3. Repo có `AGENTS.md`/`CLAUDE.md` nêu lệnh cài, build, test và `.claude/settings.json` theo điểm 3.1.6.
+
+Kiểm tự động (`13.109.0`): `scripts/kiem-dieu-kien-cloud.py <owner>/<repo>` đọc API, mã thoát 1 khi có mục trượt; mục không đo được bằng
+API (OIDC phía nhà cung cấp, preview) in CẦN XEM. Mẫu setup script, cấu hình repo, prompt task, bảng đo phiên thử: `templates/cloud/`.
 4. Repo dùng runner tự host không bao giờ gắn cloud.
 
 ### 3.3. Gộp PR của cloud
