@@ -23,7 +23,7 @@ SECRET_BASENAME = re.compile(
 
 SECRET_DIR_PARTS = (
     "/.ssh/", "/.config/gh/", "/.aws/", "/.config/.wrangler/", "/.wrangler/config/", "/.docker/config",
-    "/.kube/", "/.gnupg/", "/.config/tsudev/", "/secrets-local/", "/.config/gcloud/", "/.azure/", "/.android/", "/.secrets/",
+    "/.kube/", "/.gnupg/", "/.config/tsudev/", "/.config/tsumind/", "/secrets-local/", "/.config/gcloud/", "/.azure/", "/.android/", "/.secrets/",
 )
 DIR_SAFE = re.compile(r"(\.pub|known_hosts(\.old)?|/\.ssh/config|authorized_keys)$")
 

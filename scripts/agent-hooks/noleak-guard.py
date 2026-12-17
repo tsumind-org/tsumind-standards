@@ -34,22 +34,27 @@ def deny(reason, event="PreToolUse"):
 
 
 def segments(cmd):
-    """Tach lenh thanh cac doan don (|, ;, &&, ||, xuong dong, $(...), `...`)."""
+    """Tach lenh thanh cac doan don (|, ;, &&, ||, xuong dong, $(...), `...`, <(...), >(...), `${ ...; }` cua bash 5.3)."""
     parts = [cmd]
     parts += re.findall(r"\$\(([^()]*)\)", cmd)
     parts += re.findall(r"`([^`]*)`", cmd)
     out = []
     for p in parts:
-        out += [s for s in re.split(r"\|\||&&|[|;\n]|\$\(|\)|`", p) if s.strip()]
+        out += [s for s in re.split(r"\|\||&&|\$\{(?=[\s|])|[|;\n]|\$\(|[<>]\(|\)|`", p) if s.strip()]
     return out
 
 
+# Tu khoa shell dung truoc lenh that: `( cat x )`, `{ cat x; }`, `if cat x`, `do cat x`, `! cat x`
+TU_KHOA = {"{", "!", "if", "then", "else", "elif", "do", "while", "until"}
+
+
 def words(seg):
+    seg = re.sub(r"^[\s(]+", "", seg)  # `(cat x)`
     try:
         w = shlex.split(seg, posix=True)
     except ValueError:
         w = seg.split()
-    while w and (re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", w[0]) or w[0] in ("sudo", "command", "builtin", "exec",
+    while w and (re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", w[0]) or w[0] in TU_KHOA or w[0] in ("sudo", "command", "builtin", "exec",
                                                                          "nohup", "time", "xargs", "env")):
         if w[0] == "env" and len(w) == 1:
             break
@@ -98,17 +103,45 @@ def metadata_tool(script, ten=r"noleak-inspect|so-han"):
     return d in (os.path.realpath(os.path.join(HOME, ".claude", "hooks")), os.path.realpath(os.path.dirname(os.path.abspath(__file__))))
 
 
-HEREDOC = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1[^\n]*\n(.*?)\n\s*\2\s*(?=\n|$)", re.S)
+HEREDOC = re.compile(r"<<-?[ \t]*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1([^\n]*)\n((?:.*?\n)??)[ \t]*\2[ \t]*(?=\n|$)", re.S)
+
+
+def thay_the_lenh(s):
+    """Cac phep thay the lenh `$(...)`, `...`, `${ ...; }` trong than heredoc KHONG nhay: bash chay chung, phan con lai chi la van ban."""
+    ra, i = [], 0
+    while i < len(s):
+        if s[i] == "\\":
+            i += 2
+            continue
+        mo = next((k for k in ("$(", "${ ", "${|", "`") if s.startswith(k, i)), None)
+        if not mo:
+            i += 1
+            continue
+        vao, dong = {"$(": ("(", ")"), "`": ("", "`")}.get(mo, ("{", "}"))
+        sau, j = 1, i + len(mo)
+        while j < len(s) and sau:
+            if s[j] == "\\":
+                j += 1
+            elif s[j] == dong:
+                sau -= 1
+            elif s[j] == vao:
+                sau += 1
+            j += 1
+        ra.append(s[i:j])
+        i = j
+    return ra
 
 
 def strip_heredocs(c):
-    """Bo than heredoc (du lieu/van ban/ma cho python...) - tru khi heredoc dua vao shell de thuc thi."""
+    """Bo than heredoc (du lieu/van ban/ma cho python...) - tru khi heredoc dua vao shell de thuc thi. Giu phan con lai cua dong mo
+    (`<<EOF; cat x`, `<<EOF > tep`) va, khi nhan khong nhay, cac phep thay the lenh trong than."""
     def rep(m):
         line_start = c.rfind("\n", 0, m.start()) + 1
         head = c[line_start:m.start()]
         if re.search(r"(^|[\s|;&(])(ba|z|da|k)?sh(\s+-\w+)*\s*$", head):
             return m.group(0)
-        return "<<HEREDOC\n"
+        chay = [] if m.group(1) else thay_the_lenh(m.group(4))
+        return "\n".join(["<<HEREDOC" + m.group(3)] + chay) + "\n"
     return HEREDOC.sub(rep, c)
 
 
@@ -140,13 +173,19 @@ def bo_van_xuoi_duyet(raw):
     return ra
 
 
+# `$(<tep)`: bash tu doc tep, khong co ten lenh nao de muc 3-4 nhan ra. Nhan ca khi kem so fd, chuyen huong khac, `;`.
+TU = r"""(?:"[^"]*"|'[^']*'|\\.|[^\s<>|;&()`"'\\])+"""
+DOC_THAY_THE = re.compile(r"(?:\$\(|`|\$\{(?=[\s|])\|?)\s*((?:\d*(?:<>|>>|>\||[<>]&?)\s*" + TU + r"\s*)+);?\s*[)`}]")
+DOC_VAO = re.compile(r"<>?\s*(" + TU + ")")
+
+
 def check_bash(cmd):
     raw = bo_van_xuoi_duyet(cmd.strip())
     c = strip_heredocs(raw)
-    # 0) `$(<tep)` / `<tep` trong backtick: bash tu doc tep, khong co ten lenh nao de muc 3-4 nhan ra
-    for m in re.finditer(r"(?:\$\(|`)\s*<\s*(\"[^\"]*\"|'[^']*'|[^\s<>|;&()`]+)\s*[)`]", c):
-        if is_secret_path(m.group(1)):
-            deny(f"`$(<tep)` doc noi dung tep bi mat `{m.group(1)}`. Can dung gia tri: `set -a; . <tep>; set +a` roi dung bien, khong in.")
+    # 0) `$(<tep)`, `<tep` trong backtick
+    for t in (re.sub(r"[\"'\\]", "", x) for m in DOC_THAY_THE.finditer(c) for x in DOC_VAO.findall(m.group(1))):
+        if is_secret_path(t):
+            deny(f"`$(<tep)` doc noi dung tep bi mat `{t}`. Can dung gia tri: `set -a; . <tep>; set +a` roi dung bien, khong in.")
     # 1) Do toan bo moi truong
     for seg in segments(c):
         w = words(seg)
@@ -229,7 +268,7 @@ def check_bash(cmd):
                 r = inspect_file(full)
                 deny(STOP_MSG.format(path=t0, lines=",".join(map(str, r.get("raw_line_numbers", [])))))
             continue  # nap bien vao moi truong khong in gia tri
-        if head in READERS or head.startswith("python") or head in ("node", "ruby", "perl", "php", "deno", "bun"):
+        if head in READERS or head == "done" or head.startswith("python") or head in ("node", "ruby", "perl", "php", "deno", "bun"):
             script = python_script(w) if head.startswith("python") else ""
             if head.startswith("python") and metadata_tool(script) and not re.search(r"\bPYTHON(INSPECT|STARTUP)\b", raw) \
                     and not HOME_DOI.search(raw):
