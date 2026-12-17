@@ -203,6 +203,26 @@ d[f"{R}/environments?per_page=100"] = {"environments": [{"name": "production", "
                                                           "deployment_branch_policy": None}]}
 ca("App có actions:write + deploy không người duyệt", d, "A1", kdk.TRUOT)
 
+# Lớp ký tự trong mẫu (rà độc lập vòng 2): exclude `release/[0-9]*` phải loại `release/1`
+for mau, ref, mong in [("refs/heads/release/[0-9]*", "refs/heads/release/1", True),
+                       ("refs/heads/release/[0-9]*", "refs/heads/release/a", False),
+                       ("refs/heads/release/[!0-9]*", "refs/heads/release/a", True),
+                       ("refs/heads/release/[!0-9]*", "refs/heads/release/1", False),
+                       ("refs/heads/a[", "refs/heads/a[", True)]:
+    thuc = kdk._ref_khop(mau, ref, "main")
+    if thuc != mong:
+        LOI += 1
+        print(f"TRƯỢT  mẫu {mau} với {ref}: mong {mong}, được {thuc}")
+    else:
+        print(f"ĐẠT    mẫu {mau} với {ref}")
+rs4 = copy.deepcopy(RULESET_MAIN)
+rs4.update(id=4, name="rel", conditions={"ref_name": {"include": ["refs/heads/release/**"],
+                                                       "exclude": ["refs/heads/release/[0-9]*"]}})
+d = voi(f"{R}/branches?per_page=100", [{"name": "main"}, {"name": "release/1"}])
+d[f"{R}/rulesets?includes_parents=true&per_page=100"] = [{"id": 1}, {"id": 4}]
+d[f"{R}/rulesets/4"] = rs4
+ca("nhánh bị exclude bằng lớp ký tự ⇒ không được bảo vệ", d, "R2", kdk.TRUOT)
+
 # 404 ngoài đường cho phép là lỗi, không phải "không có"
 if kdk.CHO_404.search("repos/o/r/actions/secrets") or not kdk.CHO_404.search("repos/o/r/pages") \
         or not kdk.CHO_404.search("repos/o/r/contents/AGENTS.md"):

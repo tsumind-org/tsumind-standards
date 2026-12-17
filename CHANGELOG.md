@@ -8,6 +8,11 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.109.1 - 18/12/2026
+
+PATCH (rà độc lập PR #475 vòng 2, mục nên sửa): `kiem-dieu-kien-cloud.py` hiểu lớp ký tự `[0-9]`, `[!a]` trong mẫu ref của ruleset; trước đây
+coi là ký tự thường nên nhánh bị exclude bằng lớp ký tự vẫn được tính là có bảo vệ (ĐẠT sai). Thêm 6 ca test.
+
 ## 13.109.0 - 18/12/2026
 
 MINOR (Phase CL5 mục 2, ADR-0034): bộ công cụ gắn repo vào Claude Code cloud.

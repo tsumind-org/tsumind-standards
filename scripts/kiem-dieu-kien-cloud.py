@@ -80,6 +80,16 @@ def _mau_regex(mau: str) -> re.Pattern:
         elif mau[i] == "?":
             out.append("[^/]")
             i += 1
+        elif mau[i] == "[" and "]" in mau[i + 2:]:
+            # Lớp ký tự kiểu `[0-9]`, `[!a]`/`[^a]` (phủ định); `]` ngay sau `[` là ký tự thường.
+            j = mau.index("]", i + 2)
+            trong = mau[i + 1:j]
+            phu_dinh = trong[:1] in ("!", "^")
+            if phu_dinh:
+                trong = trong[1:]
+            noi = "".join("\\" + c if c in "\\]^" else c for c in trong)
+            out.append(f"[{'^/' if phu_dinh else ''}{noi}]")
+            i = j + 1
         else:
             out.append(re.escape(mau[i]))
             i += 1

@@ -3,6 +3,10 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **18/12/2026 - `13.109.1`**: PR #475 rà độc lập opus 2 vòng (vòng 1 CHƯA ĐẠT - đã sửa, ADR-0034 3.2 siết thêm: `contents: write` thay được
+> tệp Release ⇒ repo có updater chưa gắn trừ khi bật immutable releases); vòng 2 ĐẠT. Bản vá lớp ký tự mẫu ref. Còn mở: mục U1 tự đọc trạng thái
+> immutable releases bằng API (hiện kiểm tay). PR nháp chờ 👤: app-lich #33, tsuguard #79 (thêm cấu hình Claude của repo).
+
 > **18/12/2026 - CL5 mục 2 XONG** (`13.109.0`, chủ dự án ủy quyền tự chọn phương án CL5 và áp cho repo ứng viên): `kiem-dieu-kien-cloud.py`
 > + `templates/cloud/`. `tsuguard`, `app-lich` đạt mọi mục trừ F2 + A1; `app-lich` Environment `production` siết về đúng `main` (API). PR
 > `cloud/cl5-gan-cloud` ở hai repo chờ 👤 chép `.claude/settings.json` (máy chặn agent ghi đường dẫn này). Quan sát: App Render của org có
