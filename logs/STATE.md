@@ -6,6 +6,10 @@
 > **17/12/2026 (trưa) - DP-0006 bước soạn XONG trước hạn 18/12**: đối chiếu thực tế còn 4 repo (không phải 8). Làm thay qua worktree: tsuswico #126,
 > tsucwico #185, tsutramon #158, tsucontact #64 (mã winget `tsumind.*`, `winget validate` đạt). KHÔNG đụng `microsoft/winget-pkgs`.
 > `/tmp`: dọn 80% ⇒ 30% (trống 3,1 GB), giữ thư mục của phiên đang sống.
+> **17/12/2026 (chiều) - XD-0077 (tsutmylink) ĐÓNG** (`v13.105.0`): chủ dự án duyệt "B + 3 điều kiện" ⇒ ADR-0037 mục 2.3.1 phương án
+> thay thế L3-A/L6-A (Access là lớp xác thực duy nhất, cấm One-time PIN, MFA độc lập của Access nếu có, ứng dụng Access thứ hai ≤ 15 phút cho
+> đường nhạy kiểm `aud` + `iat`). **Bước tiếp**: tsutmylink đồng bộ `v13.105.0` rồi làm Phase QT2b theo ADR-0020 của repo đó.
+
 > **17/12/2026 (chiều) - HD-0236 XONG** (`v13.104.0`): ADR-0038 mục 2.2 - nội dung chuyển khoản có mã đối soát 6 ký tự, tải QR
 > dạng JPG, ô "Tùy tâm" tự cập nhật + thanh kéo (theo tsumind#713).
 > **17/12/2026 (chiều) - BG-0016 XONG**: rà độc lập opus lần 2 ĐẠT cả 5 PR; đã gộp tsucontact #65 (filelock 4.6.1), #64; tsuswico #126; tsutramon
