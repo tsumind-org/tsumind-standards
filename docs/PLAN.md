@@ -1080,9 +1080,13 @@ Nghiệm thu: khôi phục đạt cả hai, `restic check` đạt, chi phí 0.
 
 ## Phase CL4 - Kiểm kê chỉ đọc
 
-- [ ] `~/projects` + GitHub: chưa đẩy/stash, công khai/riêng, ruleset, secret cấp repo (chỉ tên), phút Actions, nhóm A/B/C, số đo "trước"
+- [x] `~/projects` + GitHub: chưa đẩy/stash, công khai/riêng, ruleset, secret cấp repo (chỉ tên), phút Actions, nhóm A/B/C, số đo "trước"
 
 Nghiệm thu: 100% repo có dòng trong bảng, không in giá trị bí mật.
+
+Kết quả 17/12/2026: 62 mục máy + 40 repo thấy được (báo cáo ở repo Private `tsumind-infra`, `inventory/cl4-kiem-ke-20261217.md`); 20 nhánh có
+commit chưa đẩy ở 9 repo; Actions trả 0 đồng ở các org đo được ⇒ không lập runner tự host. Ứng viên CL5: `tsuguard`, `app-lich`. Phát hiện:
+`LO-0051`..`LO-0061`. Chưa đo được: phút Actions của tài khoản `tsumind-tsudev` và `xanuicam`; repo của tài khoản ngoài phạm vi chỉ có dòng phía máy.
 
 ## Phase CL5 - Nền cloud
 
