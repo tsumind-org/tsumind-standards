@@ -50,8 +50,8 @@ GOC = {
     f"{R}/actions/permissions/workflow": {"can_approve_pull_request_reviews": False,
                                           "default_workflow_permissions": "read"},
     f"{R}/releases?per_page=100": [],
-    f"{R}/tags?per_page=1": [],
-    f"{R}/actions/runners?per_page=1": {"total_count": 0},
+    f"{R}/tags?per_page=100": [],
+    f"{R}/actions/runners?per_page=100": {"total_count": 0},
     f"{R}/contents/AGENTS.md?ref=main": b64("# AGENTS"),
     f"{R}/contents/.claude/settings.json?ref=main": b64(SETTINGS_DUNG),
     "orgs/o/installations?per_page=100": {"installations": [{
@@ -86,9 +86,9 @@ def voi(khoa: str, gia_tri) -> dict:
     return d
 
 
-# 1. Repo mẫu đạt đủ
+# 1. Repo mẫu đạt đủ (A2 luôn CẦN XEM: chính sách OIDC phía nhà cung cấp không đọc được bằng API GitHub)
 kq = chay(GOC)
-if any(k.muc != kdk.DAT for k in kq.values()):
+if any(k.muc != kdk.DAT for m, k in kq.items() if m != "A2") or kq["A2"].muc != kdk.CAN_XEM:
     LOI += 1
     print("TRƯỢT  repo mẫu phải đạt mọi mục:", [(k.ma, k.muc, k.chi_tiet) for k in kq.values() if k.muc != kdk.DAT])
 else:
@@ -127,7 +127,8 @@ d = voi(f"{R}/environments?per_page=100", {"environments": [{"name": "production
     "protected_branches": False, "custom_branch_policies": True}}]})
 d[f"{R}/environments/production/deployment-branch-policies?per_page=100"] = {
     "branch_policies": [{"name": "main", "type": "branch"}, {"name": "v*", "type": "tag"}]}
-ca("Environment chỉ main + thẻ", d, "E1", kdk.DAT)
+ca("Environment chỉ main + thẻ ⇒ cần xem", d, "E1", kdk.CAN_XEM)
+ca("Environment nhận thẻ, repo chưa có thẻ, không ruleset thẻ", d, "T1", kdk.TRUOT)
 d[f"{R}/environments/production/deployment-branch-policies?per_page=100"] = {
     "branch_policies": [{"name": "claude/*", "type": "branch"}]}
 ca("Environment cho claude/*", d, "E1", kdk.TRUOT)
@@ -143,8 +144,11 @@ d[f"{R}/rulesets/2"] = {"id": 2, "name": "the", "target": "tag", "enforcement": 
                         "conditions": {"ref_name": {"include": ["~ALL"], "exclude": []}},
                         "rules": [{"type": "creation"}, {"type": "deletion"}, {"type": "update"}]}
 ca("ruleset thẻ chỉ App vượt", d, "T1", kdk.DAT)
+ca("repo có updater ⇒ U1 trượt (contents:write thay được tệp Release)", d, "U1", kdk.TRUOT)
+d[f"{R}/rulesets/2"] = dict(d[f"{R}/rulesets/2"], conditions={"ref_name": {"include": ["refs/tags/v*"], "exclude": []}})
+ca("ruleset thẻ chỉ phủ v* ⇒ trượt", d, "T1", kdk.TRUOT)
 
-ca("runner tự host", voi(f"{R}/actions/runners?per_page=1", {"total_count": 1}), "N1", kdk.TRUOT)
+ca("runner tự host", voi(f"{R}/actions/runners?per_page=100", {"total_count": 1}), "N1", kdk.TRUOT)
 
 ca("thiếu AGENTS/CLAUDE", voi(f"{R}/contents/AGENTS.md?ref=main", None), "F1", kdk.TRUOT)
 ca("thiếu cấu hình Claude", voi(f"{R}/contents/.claude/settings.json?ref=main", None), "F2", kdk.TRUOT)
@@ -163,15 +167,55 @@ d[f"{R}/environments?per_page=100"] = {"environments": [{"name": "production", "
                                                                                        "custom_branch_policies": False}}]}
 ca("App có workflows + deploy không người duyệt", d, "A1", kdk.TRUOT)
 
-ca("OIDC thường", voi(f"{R}/contents/.github/workflows/ci.yml?ref=main",
-                      b64("on: push\npermissions:\n  id-token: write\n")), "A2", kdk.CAN_XEM)
-kq = chay(voi(f"{R}/contents/.github/workflows/ci.yml?ref=main",
-              b64("on: push\npermissions:\n  id-token: write\njobs:\n  a:\n    steps:\n      - uses: ossf/scorecard-action@x\n")))
-if "A2" in kq:
+kq = chay(voi(f"{R}/contents/.github/workflows/ci.yml?ref=main", b64("on: push\npermissions:\n  id-token: write\n")))
+if "ci.yml" not in " ".join(kq["A2"].chi_tiet):
     LOI += 1
-    print("TRƯỢT  scorecard không được báo OIDC")
+    print("TRƯỢT  A2 phải nêu tệp xin OIDC")
 else:
-    print("ĐẠT    scorecard không báo OIDC")
+    print("ĐẠT    A2 nêu tệp xin OIDC")
+
+# Bản rà độc lập PR #475: các dạng khai `on:` khác
+for ten, yml in [("một dòng", "on: pull_request_target\n"),
+                 ("danh sách", "on:\n  - push\n  - workflow_run\n"),
+                 ("ánh xạ dòng", "on: {pull_request_target: {types: [opened]}}\n"),
+                 ("mảng", "on: [push, pull_request_target]\n")]:
+    ca(f"pull_request_target dạng {ten}", voi(f"{R}/contents/.github/workflows/ci.yml?ref=main", b64(yml)), "W1", kdk.CAN_XEM)
+ca("pull_request_target chỉ trong chú thích", voi(f"{R}/contents/.github/workflows/ci.yml?ref=main",
+                                                  b64("on: push  # không dùng pull_request_target\n")), "W1", kdk.DAT)
+
+# Cú pháp mẫu của GitHub: `*` không qua `/`
+rs2 = copy.deepcopy(RULESET_MAIN)
+rs2.update(id=3, name="rel", conditions={"ref_name": {"include": ["refs/heads/release/*"], "exclude": []}})
+d = voi(f"{R}/branches?per_page=100", [{"name": "main"}, {"name": "release/a/b"}])
+d[f"{R}/rulesets?includes_parents=true&per_page=100"] = [{"id": 1}, {"id": 3}]
+d[f"{R}/rulesets/3"] = rs2
+ca("release/* không phủ release/a/b", d, "R2", kdk.TRUOT)
+d[f"{R}/branches?per_page=100"] = [{"name": "main"}, {"name": "release/a"}]
+ca("release/* phủ release/a", d, "R2", kdk.DAT)
+rs3 = copy.deepcopy(rs2)
+del rs3["bypass_actors"]
+d[f"{R}/rulesets/3"] = rs3
+ca("nhánh phát hành: không đọc được bypass_actors", d, "R2", kdk.TRUOT)
+
+d = voi("orgs/o/installations?per_page=100", {"installations": [{
+    "app_slug": "claude", "repository_selection": "selected", "permissions": {"actions": "write"}}]})
+d[f"{R}/environments?per_page=100"] = {"environments": [{"name": "production", "protection_rules": [],
+                                                          "deployment_branch_policy": None}]}
+ca("App có actions:write + deploy không người duyệt", d, "A1", kdk.TRUOT)
+
+# 404 ngoài đường cho phép là lỗi, không phải "không có"
+if kdk.CHO_404.search("repos/o/r/actions/secrets") or not kdk.CHO_404.search("repos/o/r/pages") \
+        or not kdk.CHO_404.search("repos/o/r/contents/AGENTS.md"):
+    LOI += 1
+    print("TRƯỢT  CHO_404 sai phạm vi")
+else:
+    print("ĐẠT    404 chỉ được bỏ qua ở pages/contents/protection")
+
+if not kdk.ket_luan([kdk.KetQua("x", "x", kdk.CAN_XEM)]).startswith("CẦN XEM TAY"):
+    LOI += 1
+    print("TRƯỢT  kết luận phải nói CẦN XEM TAY khi còn mục cần xem")
+else:
+    print("ĐẠT    kết luận CẦN XEM TAY")
 
 print(f"\n{'LỖI' if LOI else 'ĐẠT'}: {LOI} ca trượt")
 sys.exit(1 if LOI else 0)

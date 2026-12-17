@@ -1,20 +1,18 @@
 #!/usr/bin/env python3
 """Kiểm một repo có đủ điều kiện gắn phiên Claude Code cloud không (ADR-0034 mục 3.2).
 
-Chỉ đọc: gọi `gh api` (REST) bằng GH_TOKEN của môi trường, không ghi gì lên GitHub, không in giá trị bí mật
-(chỉ đếm và in tên secret khi cần chỉ chỗ).
+Chỉ đọc: gọi `gh api` (REST, GET) bằng GH_TOKEN của môi trường, không ghi gì lên GitHub, không in giá trị bí mật
+(chỉ in tên secret khi cần chỉ chỗ).
 
 Dùng:
     GH_TOKEN=$(gh auth token --user tsumind-tsudev) python3 scripts/kiem-dieu-kien-cloud.py <owner>/<repo> [--json]
 
-Mã thoát: 0 mọi mục ĐẠT (có thể còn CẦN XEM - phải kiểm tay trước khi cài App), 1 có mục TRƯỢT, 2 lỗi gọi API.
-Mục không đo được bằng API (quyền `workflows` của Claude GitHub App, chính sách tin cậy OIDC ở nhà cung cấp, bản xem
-trước Pages/Vercel/Render) luôn in CẦN XEM.
+Mã thoát: 0 không mục nào TRƯỢT (mục CẦN XEM vẫn phải đọc tay trước khi cài App), 1 có mục TRƯỢT, 2 lỗi gọi API.
+Mục không đo trọn được bằng API (chính sách tin cậy OIDC ở nhà cung cấp, bản xem trước Pages/Vercel/Render) in CẦN XEM.
 """
 from __future__ import annotations
 
 import base64
-import fnmatch
 import json
 import re
 import subprocess
@@ -24,23 +22,41 @@ from typing import Callable, Optional
 
 DAT, TRUOT, CAN_XEM = "ĐẠT", "TRƯỢT", "CẦN XEM"
 
+# Chỉ các đường này được trả None khi 404 (không có trang, không có tệp, không có branch protection cổ điển). Mọi 404
+# khác (secret, Environment, quyền Actions, runner...) thường là token thiếu quyền ⇒ lỗi, không được hiểu là "không có".
+CHO_404 = re.compile(r"/(pages|protection)$|/contents/")
+
 
 class LoiApi(Exception):
     pass
 
 
 def lay_gh(duong_dan: str):
-    """Gọi `gh api` (GET). Trả JSON, hoặc None khi 404."""
-    kq = subprocess.run(
-        ["gh", "api", "-H", "Accept: application/vnd.github+json", duong_dan],
-        capture_output=True,
-        text=True,
-    )
+    """Gọi `gh api` (GET). Đường có `per_page=` thì lấy mọi trang. Trả JSON; None chỉ khi 404 ở đường cho phép."""
+    phan_trang = "per_page=" in duong_dan
+    lenh = ["gh", "api", "-H", "Accept: application/vnd.github+json", duong_dan]
+    if phan_trang:
+        lenh[2:2] = ["--paginate", "--slurp"]
+    kq = subprocess.run(lenh, capture_output=True, text=True)
     if kq.returncode != 0:
-        if "HTTP 404" in kq.stderr or "Not Found" in kq.stderr:
+        if ("HTTP 404" in kq.stderr or "Not Found" in kq.stderr) and CHO_404.search(duong_dan.split("?")[0]):
             return None
         raise LoiApi(f"{duong_dan}: {kq.stderr.strip()[:200]}")
-    return json.loads(kq.stdout) if kq.stdout.strip() else None
+    if not kq.stdout.strip():
+        return None
+    d = json.loads(kq.stdout)
+    if not phan_trang:
+        return d
+    if all(isinstance(t, list) for t in d):
+        return [x for t in d for x in t]
+    gop: dict = {}
+    for t in d:
+        for k, v in t.items():
+            if isinstance(v, list):
+                gop.setdefault(k, []).extend(v)
+            else:
+                gop.setdefault(k, v)
+    return gop
 
 
 @dataclass
@@ -51,12 +67,31 @@ class KetQua:
     chi_tiet: list[str] = field(default_factory=list)
 
 
+def _mau_regex(mau: str) -> re.Pattern:
+    """Cú pháp fnmatch của GitHub ruleset: `*` không qua `/`, `**` qua mọi thứ, `?` một ký tự khác `/`."""
+    out, i = [], 0
+    while i < len(mau):
+        if mau.startswith("**", i):
+            out.append(".*")
+            i += 2
+        elif mau[i] == "*":
+            out.append("[^/]*")
+            i += 1
+        elif mau[i] == "?":
+            out.append("[^/]")
+            i += 1
+        else:
+            out.append(re.escape(mau[i]))
+            i += 1
+    return re.compile("".join(out) + r"\Z")
+
+
 def _ref_khop(mau: str, ref: str, mac_dinh: str) -> bool:
     if mau == "~ALL":
         return True
     if mau == "~DEFAULT_BRANCH":
         return ref == f"refs/heads/{mac_dinh}"
-    return fnmatch.fnmatchcase(ref, mau)
+    return bool(_mau_regex(mau).match(ref))
 
 
 def _ruleset_ap(rs: dict, ref: str, mac_dinh: str) -> bool:
@@ -70,13 +105,42 @@ def _luat(rs: dict) -> dict:
     return {r.get("type"): (r.get("parameters") or {}) for r in rs.get("rules") or []}
 
 
+def _loi_ruleset_nhanh(rs: dict) -> list[str]:
+    """Lỗi của MỘT ruleset nhánh so với ADR-0011 mục 2.1 (trừ check bắt buộc, xét riêng)."""
+    loi = []
+    luat = _luat(rs)
+    if not {"deletion", "non_fast_forward"} <= luat.keys() or "pull_request" not in luat:
+        loi.append("thiếu `deletion`/`non_fast_forward`/`pull_request`")
+    else:
+        pr = luat["pull_request"]
+        if int(pr.get("required_approving_review_count", 0)) < 1:
+            loi.append("`required_approving_review_count` < 1")
+        for k in ("dismiss_stale_reviews_on_push", "require_last_push_approval", "required_review_thread_resolution"):
+            if not pr.get(k):
+                loi.append(f"`{k}` chưa bật")
+    return loi
+
+
+def _loi_bypass(rs: dict) -> Optional[str]:
+    if "bypass_actors" not in rs:
+        return f"ruleset `{rs.get('name')}`: không đọc được `bypass_actors` (token thiếu quyền quản trị)"
+    if rs["bypass_actors"]:
+        return f"ruleset `{rs.get('name')}` có `bypass_actors` ({len(rs['bypass_actors'])})"
+    return None
+
+
+def _bo_chu_thich(yaml: str) -> str:
+    return "\n".join(re.sub(r"(^|\s)#.*$", "", dong) for dong in yaml.splitlines())
+
+
 class Kiem:
     def __init__(self, repo: str, lay: Callable[[str], object] = lay_gh):
         self.repo = repo
         self.lay = lay
         self.kq: list[KetQua] = []
         self.env_khong_duyet: list[str] = []
-        self.co_updater = False
+        self.env_cho_the: list[str] = []
+        self.tai_san_updater: list[str] = []
         self._rulesets: Optional[list[dict]] = None
 
     # ---- tiện ích ----
@@ -86,12 +150,12 @@ class Kiem:
     def rulesets(self) -> list[dict]:
         if self._rulesets is None:
             ds = self.lay(f"repos/{self.repo}/rulesets?includes_parents=true&per_page=100") or []
-            chi_tiet = []
-            for r in ds:
-                ct = self.lay(f"repos/{self.repo}/rulesets/{r['id']}") or r
-                chi_tiet.append(ct)
-            self._rulesets = chi_tiet
+            self._rulesets = [self.lay(f"repos/{self.repo}/rulesets/{r['id']}") or r for r in ds]
         return self._rulesets
+
+    def rulesets_ap(self, ref: str, md: str, dich: str = "branch") -> list[dict]:
+        return [r for r in self.rulesets() if r.get("target", "branch") == dich
+                and r.get("enforcement") == "active" and _ruleset_ap(r, ref, md)]
 
     def tep(self, duong_dan: str, ref: str) -> Optional[str]:
         d = self.lay(f"repos/{self.repo}/contents/{duong_dan}?ref={ref}")
@@ -109,7 +173,7 @@ class Kiem:
         self.k_ruleset_mac_dinh(md)
         self.k_nhanh_phat_hanh(md)
         self.k_secret()
-        wf = self.k_workflow(md)
+        oidc = self.k_workflow(md)
         self.k_environment(md)
         self.k_quyen_actions()
         self.k_the(md)
@@ -117,9 +181,10 @@ class Kiem:
         self.k_tep_repo(md)
         self.k_ban_xem_truoc(md)
         self.k_app(info)
-        if wf.get("oidc"):
-            self.them("A2", "Chính sách tin cậy OIDC ghim `environment:production`/`ref:refs/heads/main`", CAN_XEM,
-                      "workflow xin `id-token: write`: " + ", ".join(wf["oidc"]))
+        # Phiên cloud tự thêm `id-token: write` vào workflow được ⇒ luôn phải đọc chính sách tin cậy phía nhà cung cấp.
+        self.them("A2", "Chính sách tin cậy OIDC ở nhà cung cấp ghim `environment:production`/`ref:refs/heads/main`", CAN_XEM,
+                  ("workflow đang xin `id-token: write`: " + ", ".join(oidc)) if oidc
+                  else "chưa workflow nào xin OIDC; mọi nhà cung cấp tin GitHub OIDC của repo vẫn phải ghim nhánh/Environment")
         return self.kq
 
     def k_hien_thi(self, info):
@@ -129,202 +194,178 @@ class Kiem:
             self.them("R0", "Hiển thị repo", DAT, info.get("visibility", ""))
 
     def k_ruleset_mac_dinh(self, md):
-        ref = f"refs/heads/{md}"
-        ung = [r for r in self.rulesets() if r.get("target", "branch") == "branch"
-               and r.get("enforcement") == "active" and _ruleset_ap(r, ref, md)]
+        ten = f"Ruleset nhánh mặc định `{md}` (ADR-0011 2.1)"
+        ung = self.rulesets_ap(f"refs/heads/{md}", md)
         if not ung:
-            self.them("R1", f"Ruleset nhánh mặc định `{md}` (ADR-0011 2.1)", TRUOT, "không có ruleset active áp nhánh này")
+            self.them("R1", ten, TRUOT, "không có ruleset active áp nhánh này")
             return
         loi: list[str] = []
-        co_check = False
-        tot = None
-        for r in ung:
-            luat = _luat(r)
-            if "required_status_checks" in luat:
-                co_check = True
-            pr = luat.get("pull_request")
-            if {"deletion", "non_fast_forward"} <= luat.keys() and pr is not None:
-                tot = r
-        if tot is None:
-            loi.append("thiếu `deletion`/`non_fast_forward`/`pull_request` trong cùng một ruleset")
-        else:
-            pr = _luat(tot)["pull_request"]
-            if int(pr.get("required_approving_review_count", 0)) < 1:
-                loi.append("`required_approving_review_count` < 1")
-            for k in ("dismiss_stale_reviews_on_push", "require_last_push_approval", "required_review_thread_resolution"):
-                if not pr.get(k):
-                    loi.append(f"`{k}` chưa bật")
-        if not co_check:
+        if not any(not _loi_ruleset_nhanh(r) for r in ung):
+            loi.extend(_loi_ruleset_nhanh(ung[0]))
+        if not any("required_status_checks" in _luat(r) for r in ung):
             bp = self.lay(f"repos/{self.repo}/branches/{md}/protection")
             if not (bp and bp.get("required_status_checks")):
                 loi.append("không có check bắt buộc (ruleset hay branch protection)")
-        for r in ung:
-            if "bypass_actors" not in r:
-                loi.append(f"ruleset `{r.get('name')}`: không đọc được `bypass_actors` (token thiếu quyền quản trị)")
-            elif r["bypass_actors"]:
-                loi.append(f"ruleset `{r.get('name')}` có `bypass_actors` ({len(r['bypass_actors'])})")
-        self.them("R1", f"Ruleset nhánh mặc định `{md}` (ADR-0011 2.1)", TRUOT if loi else DAT,
-                  *(loi or [", ".join(r.get("name", "?") for r in ung)]))
+        loi.extend(x for x in (_loi_bypass(r) for r in ung) if x)
+        self.them("R1", ten, TRUOT if loi else DAT, *(loi or [", ".join(r.get("name", "?") for r in ung)]))
 
     def k_nhanh_phat_hanh(self, md):
+        ten = "Nhánh phát hành/deploy có ruleset như nhánh mặc định"
         nhanh: set[str] = set()
         pages = self.lay(f"repos/{self.repo}/pages")
         if isinstance(pages, dict) and pages.get("build_type") == "legacy":
             b = (pages.get("source") or {}).get("branch")
             if b and b != md:
                 nhanh.add(b)
-        ds = self.lay(f"repos/{self.repo}/branches?per_page=100") or []
-        for b in ds:
+        for b in self.lay(f"repos/{self.repo}/branches?per_page=100") or []:
             if b["name"] == "gh-pages" or b["name"].startswith("release/"):
                 nhanh.add(b["name"])
         if not nhanh:
-            self.them("R2", "Nhánh phát hành/deploy có ruleset như nhánh mặc định", DAT, "không có nhánh phát hành riêng")
+            self.them("R2", ten, DAT, "không có nhánh phát hành riêng")
             return
-        thieu = []
+        loi = []
         for n in sorted(nhanh):
-            ref = f"refs/heads/{n}"
-            ok = [r for r in self.rulesets() if r.get("enforcement") == "active" and r.get("target", "branch") == "branch"
-                  and _ruleset_ap(r, ref, md) and not r.get("bypass_actors")
-                  and {"deletion", "non_fast_forward", "pull_request"} <= _luat(r).keys()]
-            if not ok:
-                thieu.append(n)
-        self.them("R2", "Nhánh phát hành/deploy có ruleset như nhánh mặc định", TRUOT if thieu else DAT,
-                  ("chưa bảo vệ: " + ", ".join(thieu)) if thieu else ", ".join(sorted(nhanh)))
+            ung = self.rulesets_ap(f"refs/heads/{n}", md)
+            if not ung or not any(not _loi_ruleset_nhanh(r) for r in ung):
+                loi.append(f"`{n}`: không có ruleset đủ ADR-0011 2.1")
+            loi.extend(f"`{n}`: {x}" for x in (_loi_bypass(r) for r in ung) if x)
+        self.them("R2", ten, TRUOT if loi else DAT, *(loi or [", ".join(sorted(nhanh))]))
 
     def k_secret(self):
         rp = self.lay(f"repos/{self.repo}/actions/secrets?per_page=100") or {}
         org = self.lay(f"repos/{self.repo}/actions/organization-secrets?per_page=100") or {}
         ten_rp = [s["name"] for s in rp.get("secrets", [])]
         ten_org = [s["name"] for s in org.get("secrets", [])]
-        if ten_rp:
-            self.them("S1", "Không secret Actions cấp repo (secret ghi chỉ trong Environment `main`)", TRUOT,
-                      "secret cấp repo: " + ", ".join(ten_rp))
-        else:
-            self.them("S1", "Không secret Actions cấp repo (secret ghi chỉ trong Environment `main`)", DAT)
+        ten = "Không secret Actions cấp repo (secret ghi chỉ trong Environment `main`)"
+        self.them("S1", ten, TRUOT if ten_rp else DAT, ("secret cấp repo: " + ", ".join(ten_rp)) if ten_rp else "")
         if ten_org:
             self.them("S2", "Secret cấp org mà repo đọc được chỉ là quyền đọc", CAN_XEM, ", ".join(ten_org))
         else:
             self.them("S2", "Không secret cấp org vào repo", DAT)
 
-    def k_workflow(self, md) -> dict:
+    def k_workflow(self, md) -> list[str]:
         ds = self.lay(f"repos/{self.repo}/contents/.github/workflows?ref={md}") or []
         nguy, oidc = [], []
         for t in ds if isinstance(ds, list) else []:
             if not t.get("name", "").endswith((".yml", ".yaml")):
                 continue
-            nd = self.tep(t["path"], md) or ""
-            if re.search(r"^\s*(pull_request_target|workflow_run)\s*:", nd, re.M) or re.search(
-                    r"on:\s*\[[^\]]*(pull_request_target|workflow_run)", nd):
+            nd = _bo_chu_thich(self.tep(t["path"], md) or "")
+            if re.search(r"\b(pull_request_target|workflow_run)\b", nd):
                 nguy.append(t["name"])
-            if re.search(r"id-token\s*:\s*write", nd) and "ossf/scorecard-action" not in nd:
-                # scorecard-action chỉ dùng OIDC để nộp kết quả cho OpenSSF, không nhà cung cấp nào tin token đó để ghi.
-                oidc.append(t["name"])
+            if re.search(r"id-token\s*:\s*write", nd):
+                oidc.append(t["name"] + (" (có scorecard)" if "ossf/scorecard-action" in nd else ""))
         self.them("W1", "Không workflow `pull_request_target`/`workflow_run` dùng quyền ghi trên mã PR",
                   CAN_XEM if nguy else DAT, ("đọc tay: " + ", ".join(nguy)) if nguy else "")
-        return {"oidc": oidc}
+        return oidc
 
     def k_environment(self, md):
+        ten = "Environment có secret/OIDC chỉ cho nhánh `main`"
         d = self.lay(f"repos/{self.repo}/environments?per_page=100") or {}
         envs = d.get("environments", []) if isinstance(d, dict) else []
         if not envs:
-            self.them("E1", "Environment có secret/OIDC chỉ cho nhánh `main`", DAT, "không có Environment")
+            self.them("E1", ten, DAT, "không có Environment")
             return
         loi, xem = [], []
         for e in envs:
-            ten = e["name"]
+            te = e["name"]
             if not any(r.get("type") == "required_reviewers" and r.get("reviewers")
                        for r in e.get("protection_rules") or []):
-                self.env_khong_duyet.append(ten)
+                self.env_khong_duyet.append(te)
             pol = e.get("deployment_branch_policy")
             if pol is None:
-                loi.append(f"`{ten}`: mọi nhánh triển khai được")
+                loi.append(f"`{te}`: mọi nhánh triển khai được")
                 continue
             if pol.get("custom_branch_policies"):
-                bp = self.lay(f"repos/{self.repo}/environments/{ten}/deployment-branch-policies?per_page=100") or {}
-                ngoai = [p["name"] for p in bp.get("branch_policies", [])
-                         if not (p.get("type", "branch") == "branch" and p["name"] == md)
-                         and p.get("type") != "tag"]
-                if ngoai:
-                    loi.append(f"`{ten}`: cho nhánh {', '.join(ngoai)}")
+                bp = self.lay(f"repos/{self.repo}/environments/{te}/deployment-branch-policies?per_page=100") or {}
+                for p in bp.get("branch_policies", []):
+                    if p.get("type") == "tag":
+                        self.env_cho_the.append(f"`{te}` ← thẻ `{p['name']}`")
+                    elif p["name"] != md:
+                        loi.append(f"`{te}`: cho nhánh `{p['name']}`")
             elif pol.get("protected_branches"):
-                xem.append(f"`{ten}`: 'protected branches' - đúng chỉ khi mọi nhánh được bảo vệ là nhánh phát hành")
+                xem.append(f"`{te}`: 'protected branches' - nên siết về đúng `{md}` (một ruleset mới có thể mở thêm nhánh)")
+        if self.env_cho_the:
+            xem.append("Environment nhận thẻ (phải có ruleset thẻ, mục T1): " + ", ".join(self.env_cho_the))
         muc = TRUOT if loi else (CAN_XEM if xem else DAT)
-        self.them("E1", "Environment có secret/OIDC chỉ cho nhánh `main`", muc,
-                  *(loi + xem or [", ".join(e["name"] for e in envs)]))
+        self.them("E1", ten, muc, *(loi + xem or [", ".join(e["name"] for e in envs)]))
 
     def k_quyen_actions(self):
         p = self.lay(f"repos/{self.repo}/actions/permissions/workflow") or {}
-        if p.get("can_approve_pull_request_reviews"):
-            self.them("P1", "Tắt 'Allow GitHub Actions to create and approve pull requests'", TRUOT)
-        else:
-            self.them("P1", "Tắt 'Allow GitHub Actions to create and approve pull requests'", DAT)
-        if p.get("default_workflow_permissions") != "read":
-            self.them("P2", "`GITHUB_TOKEN` mặc định chỉ đọc", CAN_XEM,
-                      f"đang `{p.get('default_workflow_permissions')}` - nên `read`")
-        else:
-            self.them("P2", "`GITHUB_TOKEN` mặc định chỉ đọc", DAT)
+        self.them("P1", "Tắt 'Allow GitHub Actions to create and approve pull requests'",
+                  TRUOT if p.get("can_approve_pull_request_reviews") else DAT)
+        doc = p.get("default_workflow_permissions") == "read"
+        self.them("P2", "`GITHUB_TOKEN` mặc định chỉ đọc", DAT if doc else CAN_XEM,
+                  "" if doc else f"đang `{p.get('default_workflow_permissions')}` - nên `read`")
 
     def k_the(self, md):
+        ten = "Phát hành: ruleset thẻ phủ `refs/tags/*`, chỉ App phát hành vượt"
         rel = self.lay(f"repos/{self.repo}/releases?per_page=100") or []
-        the = self.lay(f"repos/{self.repo}/tags?per_page=1") or []
-        if not rel and not the:
-            self.them("T1", "Phát hành: ruleset thẻ, chỉ App phát hành vượt", DAT, "repo không có thẻ/Release")
+        the = self.lay(f"repos/{self.repo}/tags?per_page=100") or []
+        self.tai_san_updater = sorted({a["name"] for x in rel for a in x.get("assets", [])
+                                       if re.search(r"(latest\.json|\.sig$|version.*\.(xml|json|info)$)", a["name"])})
+        if not rel and not the and not self.env_cho_the:
+            self.them("T1", ten, DAT, "repo không có thẻ/Release, không Environment nhận thẻ")
             return
         ok, loi = False, []
         for r in self.rulesets():
             if r.get("target") != "tag" or r.get("enforcement") != "active":
                 continue
-            if not _ruleset_ap(r, "refs/tags/v1.0.0", md):
+            dk = (r.get("conditions") or {}).get("ref_name") or {}
+            if not (set(dk.get("include") or []) & {"~ALL", "refs/tags/*", "refs/tags/**"}) or dk.get("exclude"):
+                loi.append(f"`{r.get('name')}` không phủ mọi thẻ (cần `~ALL`/`refs/tags/*`, không exclude)")
                 continue
-            luat = _luat(r).keys()
-            vuot = r.get("bypass_actors") or []
-            if not {"creation", "deletion", "update"} <= luat:
+            vuot = r.get("bypass_actors")
+            if not {"creation", "deletion", "update"} <= _luat(r).keys():
                 loi.append(f"`{r.get('name')}` thiếu creation/deletion/update")
+            elif vuot is None:
+                loi.append(f"`{r.get('name')}`: không đọc được `bypass_actors`")
             elif len(vuot) != 1 or vuot[0].get("actor_type") != "Integration":
                 loi.append(f"`{r.get('name')}`: bên vượt phải đúng một GitHub App phát hành")
             else:
                 ok = True
-        tai_san = sorted({a["name"] for x in rel for a in x.get("assets", [])
-                          if re.search(r"(latest\.json|\.sig$|version.*\.(xml|json)$)", a["name"])})
-        self.co_updater = bool(tai_san)
-        ghi = [f"tệp kiểu updater trong Release: {', '.join(tai_san[:5])}"] if tai_san else []
-        self.them("T1", "Phát hành: ruleset thẻ, chỉ App phát hành vượt", DAT if ok else TRUOT,
-                  *((loi or ["không có ruleset thẻ (`refs/tags/*`)"]) if not ok else []), *ghi)
+        self.them("T1", ten, DAT if ok else TRUOT,
+                  *([] if ok else (loi or ["không có ruleset thẻ (`refs/tags/*`)"])),
+                  f"{len(rel)} Release, {len(the)} thẻ")
+        # ADR-0034 3.2 điểm 2 (bổ sung 18/12/2026): App cloud luôn có `contents: write` (để đẩy) ⇒ xoá/tải lên tệp của Release
+        # đã có qua REST được, ruleset thẻ không chặn. Repo có updater ⇒ chưa gắn, trừ khi bật immutable releases (kiểm tay).
+        if self.tai_san_updater:
+            self.them("U1", "Repo không có updater đọc tệp Release (hoặc đã bật immutable releases)", TRUOT,
+                      "tệp kiểu updater: " + ", ".join(self.tai_san_updater[:5]),
+                      "App cloud có `contents: write` ⇒ thay được tệp Release; bật immutable releases rồi xác nhận tay")
 
     def k_runner(self):
-        d = self.lay(f"repos/{self.repo}/actions/runners?per_page=1") or {}
-        n = d.get("total_count", 0)
+        d = self.lay(f"repos/{self.repo}/actions/runners?per_page=100") or {}
+        n = d.get("total_count", len(d.get("runners", [])))
         self.them("N1", "Không runner tự host", TRUOT if n else DAT, f"{n} runner" if n else "")
 
     def k_tep_repo(self, md):
         co_hd = any(self.tep(t, md) is not None for t in ("AGENTS.md", "CLAUDE.md"))
         self.them("F1", "Có `AGENTS.md`/`CLAUDE.md` nêu lệnh cài, build, test", DAT if co_hd else TRUOT,
                   "" if co_hd else "thiếu cả hai")
+        ten = "Cấu hình Claude đã commit tắt chữ ký AI (ADR-0034 3.1.6)"
         nd = self.tep(".claude/settings.json", md)
         if nd is None:
-            self.them("F2", "Cấu hình Claude đã commit tắt chữ ký AI (ADR-0034 3.1.6)", TRUOT,
-                      "thiếu `.claude/settings.json` - mẫu `templates/cloud/claude-settings.json`")
+            self.them("F2", ten, TRUOT, "thiếu `.claude/settings.json` - mẫu `templates/cloud/claude-settings.json`")
             return
         try:
             att = json.loads(nd).get("attribution") or {}
-        except json.JSONDecodeError:
-            self.them("F2", "Cấu hình Claude đã commit tắt chữ ký AI (ADR-0034 3.1.6)", TRUOT, "JSON hỏng")
+        except (json.JSONDecodeError, AttributeError):
+            self.them("F2", ten, TRUOT, "JSON hỏng")
             return
         dung = att.get("commit") == "" and att.get("pr") == "" and att.get("sessionUrl") is False
-        self.them("F2", "Cấu hình Claude đã commit tắt chữ ký AI (ADR-0034 3.1.6)", DAT if dung else TRUOT,
+        self.them("F2", ten, DAT if dung else TRUOT,
                   "" if dung else "`attribution` phải là {commit: \"\", pr: \"\", sessionUrl: false}")
 
     def k_ban_xem_truoc(self, md):
+        ten = "Bản xem trước từ nhánh `claude/*` không nhận biến bí mật"
         co = [t for t in ("vercel.json", "render.yaml", "wrangler.toml", "wrangler.jsonc", "netlify.toml")
               if self.tep(t, md) is not None]
-        if co:
-            self.them("V1", "Bản xem trước từ nhánh `claude/*` không nhận biến bí mật", CAN_XEM,
-                      "có " + ", ".join(co) + " - kiểm cấu hình preview trên nền tảng")
-        else:
-            self.them("V1", "Bản xem trước từ nhánh `claude/*` không nhận biến bí mật", DAT, "không thấy cấu hình nền tảng preview")
+        self.them("V1", ten, CAN_XEM if co else DAT,
+                  ("có " + ", ".join(co) + " - kiểm cấu hình preview trên nền tảng") if co
+                  else "không thấy cấu hình nền tảng preview")
 
     def k_app(self, info):
-        ten = "Claude GitHub App: chọn từng repo, không quyền `workflows` khi repo có updater/deploy không người duyệt"
+        ten = "Claude GitHub App: chọn từng repo, không `workflows`/`actions` khi có deploy không người duyệt"
         owner = info["owner"]["login"]
         if info["owner"].get("type") != "Organization":
             self.them("A1", ten, CAN_XEM, "repo cá nhân - xem quyền App ở Settings > Applications")
@@ -340,17 +381,26 @@ class Kiem:
             return
         i = app[0]
         quyen = i.get("permissions") or {}
-        loi, ghi = [], [", ".join(f"{k}:{v}" for k, v in sorted(quyen.items()))]
+        loi = []
         if i.get("repository_selection") != "selected":
             loi.append("App cài cho MỌI repo - phải chọn từng repo (ADR-0034 3.1 điểm 4)")
-        if "workflows" in quyen:
-            if self.co_updater:
-                loi.append("App có `workflows` và repo có tệp updater trong Release ⇒ chưa gắn")
-            if self.env_khong_duyet:
-                loi.append("App có `workflows` và Environment không bắt buộc người duyệt: " + ", ".join(self.env_khong_duyet))
+        # `workflows` sửa được workflow; `actions: write` gọi được `workflow_dispatch` trên `main` - cả hai đều tới Environment.
+        nang = [q for q in ("workflows", "actions") if quyen.get(q) == "write" or (q == "workflows" and q in quyen)]
+        if nang and self.env_khong_duyet:
+            loi.append(f"App có {'/'.join(nang)} và Environment không bắt buộc người duyệt: " + ", ".join(self.env_khong_duyet))
         if "administration" in quyen:
             loi.append("App có `administration` - sửa được ruleset/cấu hình repo")
-        self.them("A1", ten, TRUOT if loi else DAT, *(loi + ghi))
+        self.them("A1", ten, TRUOT if loi else DAT, *loi, ", ".join(f"{k}:{v}" for k, v in sorted(quyen.items())))
+
+
+def ket_luan(kq: list[KetQua]) -> str:
+    t = sum(k.muc == TRUOT for k in kq)
+    x = sum(k.muc == CAN_XEM for k in kq)
+    if t:
+        return f"CHƯA GẮN - {t} trượt, {x} cần xem tay."
+    if x:
+        return f"CẦN XEM TAY {x} mục trước khi gắn - 0 trượt."
+    return "ĐỦ ĐIỀU KIỆN - 0 trượt, 0 cần xem tay."
 
 
 def in_bang(repo: str, kq: list[KetQua]) -> None:
@@ -359,9 +409,7 @@ def in_bang(repo: str, kq: list[KetQua]) -> None:
         print(f"  {k.muc:8} {k.ma}  {k.ten}")
         for c in k.chi_tiet:
             print(f"             - {c}")
-    t = sum(k.muc == TRUOT for k in kq)
-    x = sum(k.muc == CAN_XEM for k in kq)
-    print(f"KẾT LUẬN: {'CHƯA GẮN' if t else 'ĐỦ ĐIỀU KIỆN TỰ ĐỘNG'} - {t} trượt, {x} cần xem tay.")
+    print("KẾT LUẬN: " + ket_luan(kq))
 
 
 def main(argv: list[str]) -> int:

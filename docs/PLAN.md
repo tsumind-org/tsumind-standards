@@ -1093,7 +1093,7 @@ commit chưa đẩy ở 9 repo; Actions trả 0 đồng ở các org đo đượ
 - [x] Bổ sung ADR-0034: quy định cloud scheduled tasks và Auto-fix PR (HD-0172 mục 6, CL1 còn thiếu) - XONG 17/12/2026 `13.108.0`: ADR-0034
       mục 3.6-3.7, `AGENT_PROTOCOL.md` 7.3 điểm 8-9
 - [x] `templates/cloud/` (setup script, cấu hình repo, luật, mẫu prompt task, bảng đo) + `scripts/kiem-dieu-kien-cloud.py` (kiểm ADR-0034
-      3.2 bằng API, 25 ca test) - XONG 18/12/2026 `13.109.0`. Kết quả 18/12: `tsuguard`, `app-lich` đạt mọi mục trừ F2 (cấu hình Claude của
+      3.2 bằng API, 38 ca test, rà độc lập opus 2 vòng) - XONG 18/12/2026 `13.109.0`. Kết quả 18/12: `tsuguard`, `app-lich` đạt mọi mục trừ F2 (cấu hình Claude của
       repo) và A1 (App chưa cài); `app-lich` Environment `production` đã siết về đúng `main`
 - [ ] `[OWNER]` chép `.claude/settings.json` vào hai repo (máy chặn agent ghi đường dẫn này) ⇒ agent gộp PR `cloud/cl5-gan-cloud` ở hai repo
 - [ ] `[OWNER]` cài Claude GitHub App (chỉ `tsuguard`, `app-lich`, đăng nhập `tsumind-tsudev`) + tạo môi trường `tsumind-cloud`

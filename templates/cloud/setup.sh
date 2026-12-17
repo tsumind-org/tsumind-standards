@@ -14,7 +14,6 @@ set -euo pipefail
 git config --global user.name "Tsu MIND"
 git config --global user.email "75172546+nguyentrangtinhsu@users.noreply.github.com"
 git config --global init.defaultBranch main
-git config --global push.default current
 
 mkdir -p "$HOME/.claude"
 chmod 700 "$HOME/.claude"
@@ -70,12 +69,12 @@ cat > "$HOME/.claude/settings.json" <<'CAUHINH'
       "Bash(gh run rerun:*)",
       "Bash(gh secret:*)",
       "Bash(gh variable:*)",
-      "Bash(gh ruleset:*)",
       "Bash(gh repo create:*)",
       "Bash(gh repo delete:*)",
       "Bash(gh repo rename:*)",
       "Bash(gh repo edit:*)",
       "Bash(gh repo archive:*)",
+      "Bash(gh api graphql*)",
       "Bash(gh api */merge*)",
       "Bash(gh api */reviews*)",
       "Bash(gh api */git/refs*)",
@@ -97,6 +96,10 @@ cat > "$HOME/.claude/settings.json" <<'CAUHINH'
       "Bash(git push --delete*)",
       "Bash(git push * --delete*)",
       "Bash(git push * refs/tags/*)",
+      "Bash(git push origin v*)",
+      "Bash(git push * :*)",
+      "Bash(git push)",
+      "Bash(git push origin)",
       "Bash(git push * main)",
       "Bash(git push * main *)",
       "Bash(git push *:main*)",

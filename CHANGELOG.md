@@ -15,10 +15,12 @@ MINOR (Phase CL5 mục 2, ADR-0034): bộ công cụ gắn repo vào Claude Code
 - `scripts/kiem-dieu-kien-cloud.py` (đồng bộ xuống repo con): kiểm ADR-0034 mục 3.2 bằng `gh api` chỉ đọc - ruleset nhánh mặc định đủ
   ADR-0011 2.1 và không `bypass_actors`, nhánh phát hành, secret cấp repo/org, workflow `pull_request_target`/`workflow_run`, Environment chỉ
   `main`, quyền Actions, ruleset thẻ, runner tự host, tệp hướng dẫn, cấu hình Claude tắt chữ ký AI, preview, quyền thật của Claude GitHub App.
-  `test-kiem-dieu-kien-cloud.py` 25 ca dữ liệu giả.
+  `test-kiem-dieu-kien-cloud.py` 38 ca dữ liệu giả (mẫu ref theo cú pháp GitHub: `*` không qua `/`).
 - `templates/cloud/`: `setup.sh` (danh tính git ADR-0032, luật phiên cloud, chặn mềm thao tác cấm; `test-setup-cloud.sh`), `claude-settings.json`
   (mẫu cấu hình Claude của repo), `prompt-task.md` (mẫu task định kỳ + dòng sổ), `README.md` (quy trình 7 bước + bảng đo phiên thử).
 - CI chạy hai bộ test mới.
+- ADR-0034 mục 3.2 điểm 2 siết thêm (rà độc lập PR #475): App cloud luôn có `contents: write` ⇒ repo có updater đọc tệp Release chưa gắn
+  trừ khi bật immutable releases; `actions: write` xử như `workflows`; Environment nhận thẻ ⇒ bắt buộc ruleset thẻ phủ `refs/tags/*`.
 
 ## 13.108.0 - 17/12/2026
 

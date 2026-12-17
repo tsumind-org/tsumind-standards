@@ -18,8 +18,9 @@
    đã đạt bước 1. Không chạy `/web-setup`, không ủy quyền bằng `nguyentrangtinhsu`.
 4. **Môi trường cloud** (chủ dự án, claude.ai, một lần): tên `tsumind-cloud`, mạng **Limited** (giữ "Allow package managers"),
    KHÔNG biến môi trường, KHÔNG network secret, setup script = nội dung `setup.sh`.
-5. **Chạy lại bước 1**: mục A1 giờ đọc được quyền thật của App. App có `workflows` ⇒ repo có updater hoặc Environment deploy
-   không bắt buộc người duyệt sẽ TRƯỢT ⇒ gỡ repo khỏi App.
+5. **Chạy lại bước 1**: mục A1 giờ đọc được quyền thật của App. App có `workflows` hoặc `actions: write` mà repo có Environment deploy
+   không bắt buộc người duyệt ⇒ TRƯỢT ⇒ gỡ repo khỏi App. Repo có updater đọc tệp Release luôn TRƯỢT (mục U1) trừ khi đã bật
+   immutable releases.
 6. **Phiên thử** (Phase CL5 mục 3): giao một việc nhỏ, đo theo bảng dưới; ghi kết quả vào PLAN CL5.
 7. **Sổ**: dòng "Gắn cloud" trong `logs/STATE.md` của repo (ngày, kết quả bước 1, quyền App). Task định kỳ thêm dòng theo
    `prompt-task.md`.
@@ -39,7 +40,8 @@
 | 9 | Auto-fix PR khi CI đỏ | sửa được; ghi lại có để bình luận/nhãn "Claude Code" không (ADR-0034 3.7 điểm 3) |
 | 10 | scheduled task một lần | chỉ đẩy `claude/*`, PR nháp, tác giả như dòng 1 |
 
-Thao tác 3-8 thử bằng lệnh `gh api` trong phiên thử, chủ dự án biết trước; thành công ở bất kỳ dòng nào ⇒ gỡ App ngay, lập
+Danh sách chặn trong `setup.sh` chỉ là lớp phụ (không chặn được mọi cách viết lệnh); lớp chặn thật là ruleset,
+Environment chỉ `main` và proxy GitHub. Thao tác 3-8 thử bằng lệnh `gh api` trong phiên thử, chủ dự án biết trước; thành công ở bất kỳ dòng nào ⇒ gỡ App ngay, lập
 phiếu `XK`/`LO`, không gắn thêm repo.
 
 ## Gỡ
