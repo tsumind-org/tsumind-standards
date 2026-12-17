@@ -17,8 +17,8 @@ FX="$FX_DIR"
 case "$1 $2" in
   "auth status") exit 0 ;;
   "repo view") echo org/gia; exit 0 ;;
-  "run list") if [[ "$*" != *--branch* && -f "$FX/run_all.json" ]]; then cat "$FX/run_all.json"; else cat "$FX/run.json"; fi; exit 0 ;;
-  "pr list") cat "$FX/pr.json"; exit 0 ;;
+  "run list") [[ -f "$FX/run.hong" ]] && { echo "HTTP 502" >&2; exit 1; }; if [[ "$*" != *--branch* && -f "$FX/run_all.json" ]]; then cat "$FX/run_all.json"; else cat "$FX/run.json"; fi; exit 0 ;;
+  "pr list") [[ -f "$FX/pr.hong" ]] && { echo "error connecting to api.github.com" >&2; exit 1; }; cat "$FX/pr.json"; exit 0 ;;
 esac
 if [[ "$1" == api ]]; then
   url="$2"; shift 2; q="."
@@ -34,6 +34,8 @@ if [[ "$1" == api ]]; then
     *) echo "HTTP 404" >&2; exit 1 ;;
   esac
   [[ -f "$FX/$f.403" ]] && { echo "gh: Forbidden (HTTP 403)" >&2; exit 1; }
+  [[ -f "$FX/$f.rl" ]] && { echo "gh: API rate limit exceeded for user ID 1. (HTTP 403)" >&2; exit 1; }
+  [[ -f "$FX/$f.502" ]] && { echo "gh: Bad Gateway (HTTP 502)" >&2; exit 1; }
   [[ -f "$FX/$f.json" ]] || { echo "gh: Not Found (HTTP 404)" >&2; exit 1; }
   jq -r "$q" "$FX/$f.json"; exit 0
 fi
@@ -47,9 +49,22 @@ cat "$FX_DIR/tg.json"
 TG
 cat > "$T/bin/npm" <<'N'
 #!/usr/bin/env bash
+# Mất mạng: npm audit thật vẫn in JSON nhưng chỉ có "message"/"error" (đo 17/12/2026, npm 10)
+[ -f "$FX_DIR/npm-hong" ] && { echo '{"message":"request to https://registry.npmjs.org/-/npm/v1/security/advisories/bulk failed","error":{}}'; exit 1; }
 echo '{"metadata":{"vulnerabilities":{"total":3}}}'
 exit 1   # npm audit thật thoát 1 khi CÓ lỗ hổng (phiếu LO4: pipefail + `|| echo 0` nối thêm "0")
 N
+cat > "$T/bin/dotnet" <<'DN'
+#!/usr/bin/env bash
+[ -f "$FX_DIR/dotnet-hong" ] && { echo "error NETSDK1045"; exit 1; }
+printf '%s\n' "$2" >> "$FX_DIR/dotnet-goi"
+printf 'Project `a` has the following vulnerable packages\n   [net8.0]:\n   > Goi.A   1.0   1.0   High\n'
+DN
+cat > "$T/bin/flutter" <<'FL'
+#!/usr/bin/env bash
+[ -f "$FX_DIR/flutter-hong" ] && exit 1
+echo '{"packages":[{"package":"a","isDiscontinued":true},{"package":"b"}]}'
+FL
 cat > "$T/bin/cargo" <<'C'
 #!/usr/bin/env bash
 [ -f "$FX_DIR/cargo-hong" ] && { echo 'khong-phai-json'; exit 1; }
@@ -210,8 +225,56 @@ echo '' > "$T/repo/Cargo.lock"
 expect 4 "--sau (LO4): cargo audit thoát 1 ⇒ đếm 2, chạy tiếp tới tsuguard" "cargo audit \(\.\): 2 lỗ hổng" "arithmetic|syntax error" -- --sau --cong
 expect 4 "--sau (LO4): TSV in đủ, audit = 2, cargo audit tính vi phạm (3)" "${TAB}2${TAB}sai-sha${TAB}2${TAB}3$" "" -- --sau --tom-tat --cong
 touch "$T/fx/cargo-hong"
-expect 4 "--sau (LO4): đầu ra không phải JSON ⇒ 0, không lỗi số học" "cargo audit \(\.\): 0 lỗ hổng" "arithmetic|syntax error" -- --sau --cong
+expect 4 "--sau (T-1): cargo audit không ra JSON ⇒ chưa kết luận, KHÔNG tính 0" \
+  "cargo audit \(\.\): KHÔNG ra kết quả.*|chưa kết luận: 1 audit phụ thuộc" "cargo audit \(\.\): 0 lỗ hổng|arithmetic|syntax error" -- --sau --cong
+expect 4 "--sau (T-1): TSV cột audit '?' khi audit hỏng" "${TAB}\?${TAB}sai-sha${TAB}2${TAB}3$" "" -- --sau --tom-tat --cong
 rm -f "$T/repo/Cargo.lock" "$T/fx/cargo-hong"
+
+# ---- T-1 (rà #454): nguồn hỏng KHÔNG được tính là 0 ----
+lam_sach
+echo '{}' > "$T/repo/package-lock.json"; touch "$T/fx/npm-hong"
+expect 4 "T-1: npm audit mất mạng (JSON không có metadata) ⇒ chưa kết luận" "npm audit \(\.\): KHÔNG ra kết quả" "npm audit \(\.\): 0 lỗ hổng" -- --sau --cong
+mkdir -p "$T/repo/web"; echo '{}' > "$T/repo/web/package-lock.json"
+rm -f "$T/repo/package-lock.json"; rm -f "$T/fx/npm-hong"
+expect 4 "T-1: npm đọc được thì vẫn đếm như cũ, cột audit là số" "npm audit \(web\): 3 lỗ hổng" "KHÔNG ra kết quả" -- --sau --cong
+rm -rf "$T/repo/web"
+touch "$T/fx/run.hong"
+expect 4 "T-1: gh run list hỏng ⇒ workflow '-' + chưa kết luận (không báo 0 đỏ)" "chưa kết luận: không đọc được run run_all" "workflow đỏ trên" -- --cong
+expect 4 "T-1: TSV cột workflow '-'" "^org/gia${TAB}-${TAB}" "" -- --tom-tat --cong
+echo '[{"workflowName":"CI","status":"completed","conclusion":"failure","databaseId":2}]' > "$T/fx/run.json"; rm -f "$T/fx/run.hong"
+touch "$T/fx/pr.hong"
+expect 4 "T-1: gh pr list hỏng ⇒ PR Dependabot '-(-)' + chưa kết luận; vẫn báo workflow đỏ" \
+  "PR mở \(Dependabot: -, quá hạn: -\).*|chưa kết luận: không đọc được pr " "" -- --cong
+expect 4 "T-1: hỏng pr không che vi phạm khác" "workflow đỏ trên main hoặc startup_failure: 1" "" -- --cong
+lam_sach
+touch "$T/fx/db.502"
+expect 4 "T-1: API Dependabot lỗi 502 ⇒ chưa kết luận" "chưa kết luận: không đọc được db " "" -- --cong
+rm -f "$T/fx/db.502"; touch "$T/fx/ss.rl"
+expect 4 "T-1: hết hạn mức (cũng là HTTP 403) ⇒ chưa kết luận, không coi là 'tắt'" "chưa kết luận: không đọc được ss .*|lỗi: hết hạn mức" "" -- --cong
+rm -f "$T/fx/ss.rl"; touch "$T/fx/ss.403"
+expect 0 "T-1: 403 thật (tính năng tắt) vẫn chỉ '-', không vi phạm" "Secret scanning mở .*: -" "chưa kết luận" -- --cong
+lam_sach
+
+# .NET: truyền rõ solution có dự án C# (bỏ solution chỉ C++), không có solution thì từng .csproj; lỗi ⇒ chưa kết luận
+printf 'Project("{8BC9}") = "a", "src/a/a.csproj"\n' > "$T/repo/A.sln"; printf 'Project("{8BC9}") = "c", "c.vcxproj"\n' > "$T/repo/C.sln"
+rm -f "$T/fx/dotnet-goi"
+expect 4 "dotnet: chỉ solution có .csproj, đếm gói '>'" "dotnet list package --vulnerable \(A\.sln\): 1 gói" "C\.sln" -- --sau --cong
+if [[ "$(cat "$T/fx/dotnet-goi" 2>/dev/null)" == "$T/repo/A.sln" ]]; then PASS=$((PASS + 1)); echo "ĐẠT  dotnet nhận đúng đường dẫn solution"
+else FAILN=$((FAILN + 1)); echo "TRƯỢT dotnet nhận: $(cat "$T/fx/dotnet-goi" 2>/dev/null)"; fi
+rm -f "$T/repo/"*.sln; mkdir -p "$T/repo/src/b"; touch "$T/repo/src/b/b.csproj"
+expect 4 "dotnet: không solution ⇒ từng .csproj" "dotnet list package --vulnerable \(src/b/b\.csproj\): 1 gói" "" -- --sau --cong
+out=$(cd "$T" && PATH="$T/bin:$PATH" FX_DIR="$T/fx" "$SCRIPT" --sau --cong --thu-muc repo org/gia 2>&1)
+if grep -q "dotnet list package --vulnerable (src/b/b.csproj): 1 gói" <<<"$out"; then PASS=$((PASS + 1)); echo "ĐẠT  --thu-muc tương đối ⇒ dotnet vẫn tìm thấy dự án (ra #456)"
+else FAILN=$((FAILN + 1)); echo "TRƯỢT --thu-muc tương đối"; printf '%s\n' "$out" | grep -i dotnet; fi
+touch "$T/fx/dotnet-hong"
+expect 4 "T-1: dotnet lỗi khôi phục ⇒ chưa kết luận" "dotnet list package \(src/b/b\.csproj\): KHÔNG ra kết quả" "0 gói" -- --sau --cong
+rm -rf "$T/repo/src" "$T/fx/dotnet-hong"
+touch "$T/repo/pubspec.lock"
+expect 4 "flutter: đếm gói ngừng (1)" "flutter pub outdated: 1 gói" "" -- --sau --cong
+touch "$T/fx/flutter-hong"
+expect 4 "T-1: flutter không ra kết quả ⇒ chưa kết luận" "flutter pub outdated: KHÔNG ra kết quả" "flutter pub outdated: 0 gói" -- --sau --cong
+rm -f "$T/repo/pubspec.lock" "$T/fx/flutter-hong"
+lam_sach
 
 expect 1 "tuỳ chọn lạ ⇒ thoát 1" "Tuỳ chọn lạ" "" -- --khong-co
 

@@ -28,6 +28,24 @@ cases=[
  ("DENY",B(f"{D} \"a --da-ra \" {S}/proj/.env \" b\"")),("DENY",B(f"{D} --da-ra \"$(<{S}/proj/.env)\"")),
  # `$(<tep)` o lenh bat ky
  ("DENY",B(f"echo \"$(<{S}/proj/.env)\"")),("DENY",B(f"X=$( < '{S}/proj/.env' ); true")),("DENY",B(f"echo `<{S}/proj/.env`")),
+ ("DENY",B(f"echo \"$(<{S}/proj/.env 2>/dev/null)\"")),("DENY",B(f"echo \"$(0<{S}/proj/.env)\"")),("DENY",B(f"X=$(<{S}/'proj'/.env;)")),
+ ("DENY",B(f"echo \"$(2>/dev/null <{S}/proj/.env)\"")),("ok",B("X=$(<VERSION 2>/dev/null); echo \"$(sort <a.txt >b.txt)\"")),
+ # P-1 (ra #455): phep thay the lenh trong heredoc khong nhay duoc bash chay; phan con lai cua dong mo heredoc van la lenh
+ ("DENY",B(f"cat <<EOF\na $(cat {S}/proj/.env)\nEOF")),("DENY",B(f"cat <<EOF\n`cat {S}/proj/.env`\nEOF")),("DENY",B(f"cat <<EOF\n$(<{S}/proj/.env)\nEOF")),
+ ("DENY",B(f"cat <<EOF\n$(echo $(cat {S}/proj/.env))\nEOF")),("DENY",B("cat <<EOF\n$(printenv)\nEOF")),("DENY",B(f"cat <<EOF\n${{ cat {S}/proj/.env; }}\nEOF")),
+ ("DENY",B(f"cat <<EOF; cat {S}/proj/.env\nx\nEOF")),("DENY",B(f"cat <<EOF\nEOF\ncat {S}/proj/.env\ncat <<EOF\nEOF")),
+ ("ok",B(f"cat > a.md <<'EOF'\n$(cat {S}/proj/.env) `printenv`\nEOF")),("ok",B(f"cat > a.md <<EOF\n\\$(cat {S}/proj/.env) \\`printenv\\` cat .env\nEOF")),
+ ("ok",B("cat <<EOF > .env\nA=$(date +%s)\nEOF")),("ok",B("cat > a.md <<EOF\n$(git log -1 --format=%s) ${X:-y} $((1+2))\nEOF\necho xong")),
+ # P-1: lenh dung sau tu khoa/nhom cua shell
+ ("DENY",B(f"( cat {S}/proj/.env )")),("DENY",B(f"(cat {S}/proj/.env)")),("DENY",B(f"{{ cat {S}/proj/.env; }}")),("DENY",B(f"! cat {S}/proj/.env")),
+ ("DENY",B(f"if cat {S}/proj/.env; then :; fi")),("DENY",B(f"for i in 1; do cat {S}/proj/.env; done")),("DENY",B("if true; then printenv; fi")),
+ ("DENY",B(f"while read -r l; do echo \"$l\"; done < {S}/proj/.env")),("DENY",B(f"while read -r l; do echo \"$l\"; done < <(cat {S}/proj/.env)")),
+ ("DENY",B(f"echo ${{ cat {S}/proj/.env; }}")),("DENY",B("cat ~/.config/tsumind/khoa-ky/x/ghi-chu")),
+ ("ok",B(f"if [ -f {S}/proj/.env ]; then echo co; fi")),("ok",B(f"( set -a; . {S}/proj/.env; set +a; npm run deploy )")),
+ ("ok",B("for f in a b; do cat \"$f.md\"; done < ds.txt")),("ok",B("diff <(sort a.txt) <(sort b.txt)")),("ok",B("(cd web && npm test) && echo \"${X:-khong}\"")),
+ # ra #456: ReDoS, nhan heredoc co thoat, mapfile/readarray
+ ("ok",B("echo $("+"<a1"*5000+" x")),("ok",B("cat > a.md <<\\EOF\nprintenv $(cat .env)\nEOF")),
+ ("DENY",B(f"mapfile -t a < {S}/proj/.env; echo ${{a[@]}}")),("DENY",B(f"readarray a < {S}/proj/.env")),
  ("ok",B("echo \"$(<VERSION)\"")),("ok",B("V=$(<docs/a.md); wc -l < README.md")),
  ("DENY",B(f"cut -d= -f1 {S}/proj/cf-token")),("DENY",B(f"cat {S}/proj/.env")),("DENY",B("printenv")),("DENY",B("env | sort")),
  ("DENY",B('echo "$CF_API_TOKEN"')),("DENY",B("gh auth token")),("DENY",B("gh auth status -t")),("DENY",B(f"grep TOKEN {S}/proj/.env")),
