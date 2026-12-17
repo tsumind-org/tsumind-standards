@@ -3,9 +3,12 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
-> **17/12/2026 (chiều) - DP-0005 bước ký**: tsucwico ĐÃ KÝ (#183 workflow, #184 `.sig`) ⇒ WEB-0045 chờ phiên website công bố. tsutramon sync
+> **17/12/2026 (chiều) - DP-0005 bước ký**: tsucwico ĐÃ KÝ (#183 workflow, #184 `.sig`) ⇒ WEB-0045 đã công bố, đã đo production. tsutramon sync
 > 13.88.0 (#156, kèm chừa lề logo) + ký ở lần phát hành kế (#157, chủ dự án chọn, không nới Environment `release`) ⇒ sau phát hành: PR `.sig` +
-> phiếu WEB. `13.103.2` (#460): mẫu `ky-tuyen-bo-tauri.yml` tự kiểm phải thoát 0. Còn mở DP-0005: tsucwico (chờ WEB-0045), tsutramon (chờ phát hành).
+> phiếu WEB. `13.103.2` (#460): mẫu `ky-tuyen-bo-tauri.yml` tự kiểm phải thoát 0. Còn mở DP-0005: tsutramon (chờ phát hành).
+> **Bước tiếp**: (1) `DP-0006` HẠN SOẠN 18/12 - bảng còn 8 dòng MỞ, đối chiếu phiếu con trên `origin/main` từng repo TRƯỚC (bảng DP-0005 từng cũ),
+> rồi soạn phần còn thiếu; KHÔNG sửa/đóng/nộp PR ở `microsoft/winget-pkgs` khi 👤 chưa duyệt G8. (2) 👤 phiếu `XK3` còn mở. (3) Sau đó DV1, CL4,
+> CL5 mục 1.
 
 > **17/12/2026 - DP-0005 bước soạn XONG trước hạn 18/12** (đối chiếu Q4): thực tế 9 repo còn mở (không phải 11). Phiên điều phối làm thay qua worktree
 > (không phiên repo nào chạy): tsucwico #182, tsutramon #155 soạn tuyên bố + chốt SHA-256; lotus-share #202, tsuswico #125, tsudisk #137, sound-db #112,

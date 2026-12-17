@@ -18,7 +18,7 @@ là mọi repo ký lại). Website chỉ lưu trữ + kiểm trong CI + tóm t�
 
 | Repo | Phiếu con | Trạng thái |
 | --- | --- | --- |
-| tsucwico | DP-0005.tsucwico | ĐÃ KÝ 17/12 (workflow #183 lượt 49969845560, `.sig` PR #184; cổng thoát 0 + `minisign -V` đạt) - chờ website công bố (WEB-0045) |
+| tsucwico | DP-0005.tsucwico | ĐÃ KÝ 17/12 (workflow #183 lượt 49969845560, `.sig` PR #184; cổng thoát 0 + `minisign -V` đạt) - XONG, đã công bố (WEB-0045, website #711) |
 | tsuswico | DP-0005.tsuswico | KHÔNG ÁP DỤNG 17/12 (Authenticode SignPath + Sigstore keyless, không khoá tự quản; PR #125) |
 | tsutramon | DP-0005.tsutramon | ĐÃ SOẠN (PR #155), sync 13.88.0 (#156); chủ dự án chọn ký ở lần phát hành kế - bước ký trong `release.yml` (#157), chữ ký đính kèm Release ⇒ PR `.sig` + phiếu WEB |
 | tsufiles | DP-0005.tsufiles | XONG 16/12 (2/2 chữ ký, WEB-0042, đã công bố) |
@@ -57,3 +57,4 @@ là mọi repo ký lại). Website chỉ lưu trữ + kiểm trong CI + tóm t�
 - Hiểu nhầm cần tránh: phiếu `WEB` chỉ gửi SAU khi có đủ `.sig` (cổng thoát 0); hạn 18/12 là bước soạn, không phải hạn gửi `WEB`. Còn lại 👤: ký tsucwico (workflow `ky-tuyen-bo-tauri.yml`), ký tsutramon (sync >= 13.88.0 cho `ecdsa-p256`, ký bằng `UPDATE_SIGNING_KEY`) ⇒ 2 phiếu `WEB`.
 - Bẫy gặp: tuyên bố chứa tên cũ ⇒ `check-naming.sh` đỏ; khai `^docs/key-continuity/<ma>\.json:[0-9]*:` trong `allowlist-legacy.txt` (như tsufiles). Hook Zero Secret Exposure chặn đọc `*.pem` kể cả khoá CÔNG KHAI ⇒ lấy chuỗi khoá qua `git show` rồi để cổng tự tính vân tay.
 - 17/12/2026 (chiều): tsucwico ĐÃ KÝ (workflow chạy trên `main` từ secret updater cấp repo; không Environment vì secret vốn cấp repo) ⇒ WEB-0045 gửi `tsumind-org/tsumind` + nhắn phiên website. tsutramon: Environment `release` chỉ cho thẻ `v*`/`V*` mà thẻ `v*` kích hoạt phát hành ⇒ chủ dự án chọn ký trong job `publish` lần phát hành kế (không nới Environment). Sync tsutramon kéo theo chừa lề 4 logo (BRAND_ASSETS 15.2). Rà độc lập phát hiện mẫu `ky-tuyen-bo-tauri.yml` tự kiểm bằng `--nhap` (lọt tệp thiếu chữ ký) ⇒ sửa ở `13.103.2` (#460, thẻ `v13.103.2`).
+- 17/12/2026: WEB-0045 lên production; phiên điều phối đo lại `tsucwico.json` + `.sig` trên `tsumind.com` đều 200, SHA-256 khớp phiếu. DP-0005 chỉ còn tsutramon (chờ phát hành).
