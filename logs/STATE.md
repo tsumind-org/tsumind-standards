@@ -8,7 +8,8 @@
 > `/tmp`: dọn 80% ⇒ 30% (trống 3,1 GB), giữ thư mục của phiên đang sống.
 > **17/12/2026 (chiều) - XD-0077 (tsutmylink) ĐÓNG** (`v13.105.0`): chủ dự án duyệt "B + 3 điều kiện" ⇒ ADR-0037 mục 2.3.1 phương án
 > thay thế L3-A/L6-A (Access là lớp xác thực duy nhất, cấm One-time PIN, MFA độc lập của Access nếu có, ứng dụng Access thứ hai ≤ 15 phút cho
-> đường nhạy kiểm `aud` + `iat`). **Bước tiếp**: tsutmylink đồng bộ `v13.105.0` rồi làm Phase QT2b theo ADR-0020 của repo đó.
+> đường nhạy kiểm `aud` + `iat`). Nhãn `v13.104.0` (bù, sót sau #464) + `v13.105.0` đã đẩy (AKB LES-20261217-1445-a736: repo KHÔNG tự gắn
+> nhãn - gộp PR nâng VERSION thì gắn ngay). **Bước tiếp**: tsutmylink (phiên `qt2b-access-only-auth`) đã đồng bộ được, đang làm QT2b ở nhánh `qt2b/access-only`.
 
 > **17/12/2026 (chiều) - HD-0236 XONG** (`v13.104.0`): ADR-0038 mục 2.2 - nội dung chuyển khoản có mã đối soát 6 ký tự, tải QR
 > dạng JPG, ô "Tùy tâm" tự cập nhật + thanh kéo (theo tsumind#713).
