@@ -8,6 +8,15 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.105.0 - 17/12/2026
+
+MINOR (phiếu `XD-0077` từ tsutmylink, chủ dự án duyệt trực tiếp 17/12/2026 phương án "B + 3 điều kiện").
+
+- ADR-0037 mục 2.3.1 mới: phương án thay thế **L3-A/L6-A** - Cloudflare Access là lớp xác thực duy nhất của trang quản trị, bỏ passkey/TOTP riêng
+  của sản phẩm. Điều kiện: cấm One-time PIN, IdP bật MFA bắt buộc, MFA độc lập của Access `MUST` bật nếu có, ứng dụng Access thứ hai phiên
+  ≤ 15 phút cho đường nhạy (Worker kiểm `aud` + `iat`), giữ lý do + băm hành động + luật hai người, CSRF bằng header tuỳ chỉnh + `Origin`.
+  Hạ cấp có chủ đích: repo chọn phải có ADR riêng + `THREAT_MODEL.md` cập nhật trước khi đổi mã. Đang dùng: `tsutmylink` (ADR-0020).
+
 ## 13.104.0 - 17/12/2026
 
 MINOR (phiếu `HD-0236`, chủ dự án yêu cầu trực tiếp 17/12/2026 cho `tsumind.com/ung-ho`, mã ở `tsumind-org/tsumind#713`).
