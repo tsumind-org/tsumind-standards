@@ -3,6 +3,11 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **17/12/2026 (đêm) - Phase CL4 XONG** (chỉ đọc): báo cáo ở `tsumind-infra` `inventory/cl4-kiem-ke-20261217.md` (Private, vì repo này Public). Không lập
+> runner tự host. 11 phiếu `LO-0051`..`LO-0061` đã đặt ở repo nhận; 👤 `LO-0051` lotus-share, `LO-0052` tsucwico: chủ dự án tự nhập lại khoá ký vào
+> Environment `release` (không xoay khoá; xoá bản cấp repo SAU khi ký thử đạt). **Bước tiếp**: CL5 mục 1 (bổ sung ADR-0034: cloud scheduled tasks +
+> Auto-fix PR); ứng viên gắn cloud: `tsuguard`, `app-lich`.
+
 > **17/12/2026 (đêm) - Phase DV1 XONG** (`13.107.0`, HD-0017): hook `dau-vet-ai-guard.py` + cổng `check-dau-vet-ai.sh` (mục 5o; tệp công khai LƯU Ý
 > tới hết 15/01/2027) + `AGENT_PROTOCOL.md` 6.1 cưỡng chế 3 lớp. 31 phiếu con `HD-0017.<repo>` đã đặt. 👤 áp hook vào máy (dòng `!` từ
 > `ap-mau-quyen.py --kiem`). **Bước tiếp**: CL4 (kiểm kê chỉ đọc), CL5 mục 1.
