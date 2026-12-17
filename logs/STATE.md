@@ -3,6 +3,13 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **17/12/2026 (trưa) - DP-0006 bước soạn XONG trước hạn 18/12**: đối chiếu thực tế còn 4 repo (không phải 8). Làm thay qua worktree: tsuswico #126,
+> tsucwico #185, tsutramon #158, tsucontact #64 (mã winget `tsumind.*`, `winget validate` đạt). KHÔNG đụng `microsoft/winget-pkgs`.
+> `/tmp`: dọn 80% ⇒ 30% (trống 3,1 GB), giữ thư mục của phiên đang sống.
+> **BÀN GIAO**: phiên sau đọc `logs/handover/20261217_BG-0016_tiep-dp-0006-gop-pr.md` (rà lần 2 + gộp #65, #64, #126, #158, #185).
+> **Bước tiếp**: (1) 👤 G8 cho tsutramon (nộp `tsumind.TsuTramon`, đóng #477193). (2) tsucontact chờ `contact.tsumind.com` (HD-0217, TM7b-B9); tsuswico,
+> tsucwico nộp ở bản phát hành kế. (3) 👤 phiếu `XK3` còn mở. (4) Phase kế làm được không cần chủ dự án: DV1, CL4, CL5 mục 1.
+
 > **17/12/2026 (chiều) - DP-0005 bước ký**: tsucwico ĐÃ KÝ (#183 workflow, #184 `.sig`) ⇒ WEB-0045 đã công bố, đã đo production. tsutramon sync
 > 13.88.0 (#156, kèm chừa lề logo) + ký ở lần phát hành kế (#157, chủ dự án chọn, không nới Environment `release`) ⇒ sau phát hành: PR `.sig` +
 > phiếu WEB. `13.103.2` (#460): mẫu `ky-tuyen-bo-tauri.yml` tự kiểm phải thoát 0. Còn mở DP-0005: tsutramon (chờ phát hành).
