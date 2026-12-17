@@ -4,12 +4,14 @@
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
 > **17/12/2026 (đêm) - Phase CL4 XONG** (chỉ đọc): báo cáo ở `tsumind-infra` `inventory/cl4-kiem-ke-20261217.md` (Private, vì repo này Public). Không lập
-> runner tự host. 11 phiếu `LO-0051`..`LO-0061` đã đặt ở repo nhận; 👤 `LO-0051` lotus-share, `LO-0052` tsucwico: chủ dự án tự nhập lại khoá ký vào
-> Environment `release` (không xoay khoá; xoá bản cấp repo SAU khi ký thử đạt). **Bước tiếp**: CL5 mục 1 (bổ sung ADR-0034: cloud scheduled tasks +
+> runner tự host. 11 phiếu `LO-0051`..`LO-0061` đã đặt ở repo nhận. **Bước tiếp**: CL5 mục 1 (bổ sung ADR-0034: cloud scheduled tasks +
 > Auto-fix PR); ứng viên gắn cloud: `tsuguard`, `app-lich`.
-> **Còn dở**: PR báo cáo `tsumind-infra` #27 CHƯA gộp vì Actions của repo Private trong `tsumind-org` bị GitHub chặn do thanh toán/hạn mức chi (từ khoảng
-> 11/12; sao lưu DNS tuần 14/12 cũng không chạy). 👤 xem trang Billing của org; thông rồi thì chạy lại CI #27, gộp, và chạy lại `lech-dns.yml`.
-> 👤 `LO-0054` tsufiles: chọn nơi đặt lại `WINGET_TOKEN` (đề xuất Environment `packages`, chỉ thẻ `v*`).
+> **Sau CL4 (chủ dự án ủy quyền 17/12)**: `LO-0051` (lotus-share #204, #205) + `LO-0052` (tsucwico #186, #187) HOÀN THÀNH - khoá ký chỉ còn ở Environment
+> `ky-android`/`ky-updater` (main + `v*`, admin không vượt), không xoay khoá, build thử ký đạt rồi mới xoá bản cấp repo; thẻ cũ chạy lại sẽ thiếu
+> khoá. `LO-0054` tsufiles xong (phiên tsufiles). `LO-0062` (tsutmylink): `13.107.1` `duyet-pr.py` in lý do GitHub; #121 bên đó đã tự gộp.
+> **Còn dở**: PR `tsumind-infra` #27 chưa gộp - Actions repo Private của `tsumind-org` hết 2.000 phút miễn phí tháng 12 (tsuguard còn Private đầu
+> tháng), ngân sách 0 USD chặn; tự thông đầu tháng 1 ⇒ chạy lại CI #27, gộp, chạy `lech-dns.yml`. Bản DNS bù 17/12: `~/sao-luu/dns/` (`age`).
+> Góp ý chưa làm (tsucwico): ghim `@tauri-apps/cli` ở bước ký `SHA256SUMS.txt`, sửa `docs/SIGNING.md` mục Authenticode.
 
 > **17/12/2026 (đêm) - Phase DV1 XONG** (`13.107.0`, HD-0017): hook `dau-vet-ai-guard.py` + cổng `check-dau-vet-ai.sh` (mục 5o; tệp công khai LƯU Ý
 > tới hết 15/01/2027) + `AGENT_PROTOCOL.md` 6.1 cưỡng chế 3 lớp. 31 phiếu con `HD-0017.<repo>` đã đặt. 👤 áp hook vào máy (dòng `!` từ
