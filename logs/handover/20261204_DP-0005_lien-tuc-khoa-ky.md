@@ -20,7 +20,7 @@ là mọi repo ký lại). Website chỉ lưu trữ + kiểm trong CI + tóm t�
 | --- | --- | --- |
 | tsucwico | DP-0005.tsucwico | ĐÃ SOẠN 17/12 (minisign updater, SHA-256 `715ad645...36c8`, PR tsucwico #182) - chờ 👤 ký |
 | tsuswico | DP-0005.tsuswico | KHÔNG ÁP DỤNG 17/12 (Authenticode SignPath + Sigstore keyless, không khoá tự quản; PR #125) |
-| tsutramon | DP-0005.tsutramon | ĐÃ SOẠN 17/12 (ECDSA P-256 `version_signed.xml`, SHA-256 `ee950ede...6aa8`, PR tsutramon #154) - chờ sync >= 13.88.0 + 👤 ký |
+| tsutramon | DP-0005.tsutramon | ĐÃ SOẠN 17/12 (ECDSA P-256 `version_signed.xml`, SHA-256 `ee950ede...6aa8`, PR tsutramon #155) - chờ sync >= 13.88.0 + 👤 ký |
 | tsufiles | DP-0005.tsufiles | XONG 16/12 (2/2 chữ ký, WEB-0042, đã công bố) |
 | tsucontact | DP-0005.tsucontact | KHÔNG ÁP DỤNG 17/12 (không khoá ký; phiếu chưa theo dõi bởi git ở repo đó - đã điền tại chỗ) |
 | tsudisk | DP-0005.tsudisk | KHÔNG ÁP DỤNG 17/12 (chỉ ghim `tsu-versions-*` trung tâm, thuộc `tsumind.json`; PR #137) |
