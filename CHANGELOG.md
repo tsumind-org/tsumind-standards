@@ -8,6 +8,14 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.103.2 - 17/12/2026
+
+PATCH (rà độc lập DP-0005.tsucwico).
+
+- `templates/lien-tuc-khoa/ky-tuyen-bo-tauri.yml`: bước tự kiểm sau khi ký bỏ `--nhap`, phải thoát 0 - trước đây
+  `--nhap ... || [[ $? -eq 3 ]]` cho lọt tệp còn thiếu chữ ký. Bước kiểm trước khi ký chỉ nhận đúng mã 3 (bản nháp hợp lệ chưa ký).
+  Repo đã chép mẫu cũ (tsucwico đã sửa trong PR #183) nên đối chiếu lại.
+
 ## 13.103.1 - 17/12/2026
 
 PATCH (nợ rà độc lập #454 T-1 và #455 P-1).
