@@ -263,6 +263,9 @@ if [[ "$(cat "$T/fx/dotnet-goi" 2>/dev/null)" == "$T/repo/A.sln" ]]; then PASS=$
 else FAILN=$((FAILN + 1)); echo "TRƯỢT dotnet nhận: $(cat "$T/fx/dotnet-goi" 2>/dev/null)"; fi
 rm -f "$T/repo/"*.sln; mkdir -p "$T/repo/src/b"; touch "$T/repo/src/b/b.csproj"
 expect 4 "dotnet: không solution ⇒ từng .csproj" "dotnet list package --vulnerable \(src/b/b\.csproj\): 1 gói" "" -- --sau --cong
+out=$(cd "$T" && PATH="$T/bin:$PATH" FX_DIR="$T/fx" "$SCRIPT" --sau --cong --thu-muc repo org/gia 2>&1)
+if grep -q "dotnet list package --vulnerable (src/b/b.csproj): 1 gói" <<<"$out"; then PASS=$((PASS + 1)); echo "ĐẠT  --thu-muc tương đối ⇒ dotnet vẫn tìm thấy dự án (ra #456)"
+else FAILN=$((FAILN + 1)); echo "TRƯỢT --thu-muc tương đối"; printf '%s\n' "$out" | grep -i dotnet; fi
 touch "$T/fx/dotnet-hong"
 expect 4 "T-1: dotnet lỗi khôi phục ⇒ chưa kết luận" "dotnet list package \(src/b/b\.csproj\): KHÔNG ra kết quả" "0 gói" -- --sau --cong
 rm -rf "$T/repo/src" "$T/fx/dotnet-hong"

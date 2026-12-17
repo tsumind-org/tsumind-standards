@@ -14,12 +14,12 @@ PATCH (nợ rà độc lập #454 T-1 và #455 P-1).
 
 - `gh-ra-quet.sh`: nguồn hỏng KHÔNG còn tính là 0. `gh run list`/`gh pr list` lỗi, API lỗi mạng hoặc hết hạn mức (GitHub trả 403 cho cả ca
   này), `npm audit` mất mạng (JSON không có `metadata`), `cargo audit`/`flutter pub outdated` không ra JSON, `dotnet list package` lỗi ⇒ in
-  `-` (cột audit `<số>?`) và thêm vi phạm "chưa kết luận" (`--cong` thoát 4, nhật ký ghi số vi phạm thật). 403/404 thật (tính năng tắt,
-  không quyền) vẫn chỉ in `-`. Máy thiếu công cụ chỉ đánh dấu `?`, không vi phạm. .NET truyền rõ solution có dự án C# (hoặc từng `.csproj`):
-  trước đây gốc có nhiều solution là `dotnet` thoát 1 mà vẫn báo "0 gói". 16 ca thử mới (83/83).
+  `-` (cột audit `<số>?`) và thêm vi phạm "chưa kết luận" (`--cong` thoát 4, nhật ký ghi số vi phạm thật); `--thu-muc` chuẩn hoá thành đường dẫn tuyệt đối. 403/404 thật (tính năng tắt,
+  không quyền) vẫn chỉ in `-`. Máy thiếu công cụ chỉ đánh dấu `?`, không vi phạm. .NET truyền rõ solution có dự án C#/F#/VB (hoặc từng `.csproj`):
+  trước đây gốc có nhiều solution là `dotnet` thoát 1 mà vẫn báo "0 gói". 17 ca thử mới (84/84).
 - `noleak-guard.py` bắt thêm phép đọc tệp bí mật: `$(<tệp 2>/dev/null)`, `$(0<tệp)`, `$(<tệp;)`; thay thế lệnh trong thân heredoc KHÔNG
   nháy (bash chạy chúng) và phần sau nhãn trên dòng mở heredoc (`<<EOF; cat tệp`); lệnh đứng sau `(`, `{`, `!`, `if`, `then`, `do`, `while`,
-  `done < tệp`, `<(...)`, `${ ...; }` (bash 5.3); thư mục `~/.config/tsumind/`. 33 ca thử mới (146/146). Phát lại 8.810 lệnh Bash thật trong
+  `done < tệp`, `<(...)`, `${ ...; }` (bash 5.3), `mapfile`/`readarray`, nhãn `<<\EOF`; thư mục `~/.config/tsumind/`; regex chiếm hữu chống ReDoS (rà độc lập #456). 37 ca thử mới (150/150). Phát lại 8.810 lệnh Bash thật trong
   lịch sử phiên của repo: chặn thêm 3 lệnh - hai `printf "$BIẾN_BÍ_MẬT" | curl -H @-` trong vòng `for` và một lời gọi `noleak-inspect.py` qua
   biến `$I` trong `<(...)` - cùng luật hook đã áp khi các lệnh đó đứng ngoài vòng/nhóm (nay nhất quán); bỏ chặn nhầm 1 lệnh `diff <(curl URL.gpg)`.
 

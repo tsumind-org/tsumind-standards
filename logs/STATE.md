@@ -5,7 +5,7 @@
 
 > **17/12/2026 - `13.103.1` trả nợ rà #454 (T-1) + #455 (P-1)**: `gh-ra-quet.sh` nguồn hỏng ⇒ "chưa kết luận" (không còn 0 giả), .NET truyền rõ
 > solution; `noleak-guard.py` bắt `$(<tệp 2>/dev/null)`, thay thế lệnh trong heredoc không nháy, lệnh sau từ khoá shell, `~/.config/tsumind/`.
-> Test 83/83 + 146/146. Chạy thật: bộ quy ước 0 vi phạm; tsufiles có 1 phát hiện tsuguard MỚI ở tệp test ⇒ phiếu LO gửi tsufiles.
+> Test 84/84 + 150/150; rà opus độc lập ĐẠT, đã sửa 2 mục "nên sửa" (ReDoS, `--thu-muc` tương đối). Chạy thật: bộ quy ước 0 vi phạm; tsufiles có 1 phát hiện tsuguard MỚI ở tệp test ⇒ phiếu LO gửi tsufiles.
 > **Bước tiếp**: 👤 áp lại bộ hook máy (dòng `[12.9]`); Phase kế làm được không cần chủ dự án: DV1, CL4, CL5 mục 1.
 
 > **17/12/2026 - `13.103.0` LO-0047 + KN-0065 (tsutmylink) ĐÓNG**: hook không chặn nhầm văn xuôi của `duyet-pr.py`; chuẩn kiểm thử Workers.

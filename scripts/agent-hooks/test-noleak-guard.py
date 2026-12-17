@@ -43,6 +43,9 @@ cases=[
  ("DENY",B(f"echo ${{ cat {S}/proj/.env; }}")),("DENY",B("cat ~/.config/tsumind/khoa-ky/x/ghi-chu")),
  ("ok",B(f"if [ -f {S}/proj/.env ]; then echo co; fi")),("ok",B(f"( set -a; . {S}/proj/.env; set +a; npm run deploy )")),
  ("ok",B("for f in a b; do cat \"$f.md\"; done < ds.txt")),("ok",B("diff <(sort a.txt) <(sort b.txt)")),("ok",B("(cd web && npm test) && echo \"${X:-khong}\"")),
+ # ra #456: ReDoS, nhan heredoc co thoat, mapfile/readarray
+ ("ok",B("echo $("+"<a1"*5000+" x")),("ok",B("cat > a.md <<\\EOF\nprintenv $(cat .env)\nEOF")),
+ ("DENY",B(f"mapfile -t a < {S}/proj/.env; echo ${{a[@]}}")),("DENY",B(f"readarray a < {S}/proj/.env")),
  ("ok",B("echo \"$(<VERSION)\"")),("ok",B("V=$(<docs/a.md); wc -l < README.md")),
  ("DENY",B(f"cut -d= -f1 {S}/proj/cf-token")),("DENY",B(f"cat {S}/proj/.env")),("DENY",B("printenv")),("DENY",B("env | sort")),
  ("DENY",B('echo "$CF_API_TOKEN"')),("DENY",B("gh auth token")),("DENY",B("gh auth status -t")),("DENY",B(f"grep TOKEN {S}/proj/.env")),

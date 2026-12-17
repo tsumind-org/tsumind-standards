@@ -103,7 +103,7 @@ def metadata_tool(script, ten=r"noleak-inspect|so-han"):
     return d in (os.path.realpath(os.path.join(HOME, ".claude", "hooks")), os.path.realpath(os.path.dirname(os.path.abspath(__file__))))
 
 
-HEREDOC = re.compile(r"<<-?[ \t]*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1([^\n]*)\n((?:.*?\n)??)[ \t]*\2[ \t]*(?=\n|$)", re.S)
+HEREDOC = re.compile(r"<<-?[ \t]*(['\"]?|\\)([A-Za-z_][A-Za-z0-9_]*)(?:\1(?<!\\))?([^\n]*)\n((?:.*?\n)??)[ \t]*\2[ \t]*(?=\n|$)", re.S)
 
 
 def thay_the_lenh(s):
@@ -174,7 +174,7 @@ def bo_van_xuoi_duyet(raw):
 
 
 # `$(<tep)`: bash tu doc tep, khong co ten lenh nao de muc 3-4 nhan ra. Nhan ca khi kem so fd, chuyen huong khac, `;`.
-TU = r"""(?:"[^"]*"|'[^']*'|\\.|[^\s<>|;&()`"'\\])+"""
+TU = r"""(?:"[^"]*"|'[^']*'|\\.|[^\s<>|;&()`"'\\])++"""  # chiem huu: tranh ReDoS khi tu ket thuc bang chu so sat `<` (ra #456)
 DOC_THAY_THE = re.compile(r"(?:\$\(|`|\$\{(?=[\s|])\|?)\s*((?:\d*(?:<>|>>|>\||[<>]&?)\s*" + TU + r"\s*)+);?\s*[)`}]")
 DOC_VAO = re.compile(r"<>?\s*(" + TU + ")")
 
@@ -268,7 +268,7 @@ def check_bash(cmd):
                 r = inspect_file(full)
                 deny(STOP_MSG.format(path=t0, lines=",".join(map(str, r.get("raw_line_numbers", [])))))
             continue  # nap bien vao moi truong khong in gia tri
-        if head in READERS or head == "done" or head.startswith("python") or head in ("node", "ruby", "perl", "php", "deno", "bun"):
+        if head in READERS or head in ("done", "mapfile", "readarray") or head.startswith("python") or head in ("node", "ruby", "perl", "php", "deno", "bun"):
             script = python_script(w) if head.startswith("python") else ""
             if head.startswith("python") and metadata_tool(script) and not re.search(r"\bPYTHON(INSPECT|STARTUP)\b", raw) \
                     and not HOME_DOI.search(raw):

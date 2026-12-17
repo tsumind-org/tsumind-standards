@@ -42,6 +42,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 
+THU_MUC="$(cd "$THU_MUC" 2>/dev/null && pwd)" || { echo "--thu-muc không tồn tại"; exit 1; }  # tuyệt đối: lệnh sau `cd` dùng đường dẫn này
 [ "$GHI" = 1 ] && [ "$SAU" = 0 ] && { echo "--ghi-nhat-ky chỉ dùng cùng --sau (nhật ký ghi lần rà SÂU)"; exit 1; }
 command -v gh >/dev/null || { echo "Thiếu 'gh' (https://cli.github.com)"; exit 1; }
 command -v jq >/dev/null || { echo "Thiếu 'jq'"; exit 1; }
@@ -255,9 +256,9 @@ quet_sau() {
     la_so "$n" || { bao_hong "cargo audit ($rel)"; continue; }
     echo "cargo audit ($rel): $n lỗ hổng"; tong=$((tong + n)); AUDIT_CAO=$((AUDIT_CAO + n)); co=1
   done < <(tim_khoa Cargo.lock)
-  # .NET: solution ở gốc có dự án C# (bỏ solution chỉ C++); không có thì từng .csproj. Luôn truyền đường dẫn: thiếu nó dotnet thoát 1 khi
+  # .NET: solution ở gốc có dự án C#/F#/VB (bỏ solution chỉ C++); không có thì từng .csproj. Luôn truyền đường dẫn: thiếu nó dotnet thoát 1 khi
   # gốc không có hoặc có nhiều solution.
-  mapfile -t net < <(grep -lF .csproj "$THU_MUC"/*.sln "$THU_MUC"/*.slnx 2>/dev/null)
+  mapfile -t net < <(grep -lE '\.(cs|fs|vb)proj' "$THU_MUC"/*.sln "$THU_MUC"/*.slnx 2>/dev/null)
   [ "${#net[@]}" -gt 0 ] || mapfile -t net < <(tim_khoa '*.csproj')
   if [ "${#net[@]}" -gt 0 ] && ! command -v dotnet >/dev/null; then
     echo "dotnet: có dự án .NET nhưng máy thiếu dotnet - bỏ qua"; thieu=1
