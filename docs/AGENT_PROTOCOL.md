@@ -1,8 +1,11 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.41.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.42.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
+>
+> **v2.42.0** (17/12/2026, bộ quy ước v13.108.0, Phase CL5, HD-0172 mục 6): mục 7.3 thêm điểm 8 (cloud scheduled tasks) và 9 (Auto-fix PR)
+> theo ADR-0034 mục 3.6-3.7.
 >
 > **v2.40.0** (11/12/2026, bộ quy ước v13.86.0, LO-0028): mục 4.4 đúng tên lệnh `ccx` (`cc` là trình biên dịch C); status line hiện hạn mức
 > còn lại 5 giờ/tuần + giờ reset; tmux hiện hạn mức mọi tài khoản; `scripts/terminal/cai-may.sh` cài/kiểm máy mới.
@@ -768,3 +771,9 @@ Phiên Claude Code cloud không có hook, `~/.claude/CLAUDE.md`, AKB, phiếu li
    duyệt + gộp qua `duyet-pr.py`.
 7. `gh pr`/`gh issue` (GraphQL) bị proxy chặn: dùng `gh api` REST chỉ để đọc, mở/sửa PR, bình luận. `MUST NOT` gọi REST để gộp,
    duyệt/bỏ duyệt, tạo ref/thẻ/Release, `workflow_dispatch` hay chạy lại workflow, sửa biến/secret/Environment.
+8. **Cloud scheduled tasks** (ADR-0034 mục 3.6): chỉ kích hoạt bằng lịch (`MUST NOT` API, sự kiện GitHub), gỡ mọi connector, mỗi task tối
+   đa một lần/ngày, tối đa 3 task bật trên toàn hệ, prompt ghi rõ nhánh `claude/*` + PR nháp; không giao phát hành, workflow, cổng kiểm, bảo mật.
+   Mỗi task một dòng sổ trong `logs/STATE.md` của repo; không có dòng sổ ⇒ tắt.
+9. **Auto-fix PR** (ADR-0034 mục 3.7): chỉ cho PR của tài khoản vai trò `agent` từ nhánh `claude/*`/nhánh máy, để sửa CI đỏ; `MUST NOT` bật cho
+   PR ngoài máy, Dependabot, nhánh phát hành, và không dùng để trả lời review. PR có bình luận của tài khoản ngoài máy ⇒ tắt trước rồi phiên
+   laptop đọc. Gộp vẫn qua `duyet-pr.py` sau lần đẩy cuối.

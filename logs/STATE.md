@@ -3,6 +3,10 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **17/12/2026 (khuya) - CL5 mục 1 XONG** (`13.108.0`): ADR-0034 mục 3.6 (cloud scheduled tasks) + 3.7 (Auto-fix PR), `AGENT_PROTOCOL.md` 7.3
+> điểm 8-9; HD-0172 mục 6 hết việc trừ runner tự host (CL4 kết luận chưa lập). **Bước tiếp**: CL5 mục 2 `templates/cloud/` (setup script,
+> cấu hình Claude đã commit của repo, luật, mẫu prompt task); 👤 cài Claude GitHub App cho 2-3 repo đủ ADR-0034 mục 3.2 (ứng viên `tsuguard`, `app-lich`).
+
 > **17/12/2026 (đêm) - Phase CL4 XONG** (chỉ đọc): báo cáo ở `tsumind-infra` `inventory/cl4-kiem-ke-20261217.md` (Private, vì repo này Public). Không lập
 > runner tự host. 11 phiếu `LO-0051`..`LO-0061` đã đặt ở repo nhận. **Bước tiếp**: CL5 mục 1 (bổ sung ADR-0034: cloud scheduled tasks +
 > Auto-fix PR); ứng viên gắn cloud: `tsuguard`, `app-lich`.

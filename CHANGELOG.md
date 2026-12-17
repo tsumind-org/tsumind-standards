@@ -8,6 +8,13 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.108.0 - 17/12/2026
+
+MINOR (Phase CL5 mục 1, phiếu `HD-0172` mục 6): ADR-0034 thêm mục 3.6 (cloud scheduled tasks: chỉ kích hoạt bằng lịch, gỡ mọi connector, tối đa
+một lần/ngày, tối đa 3 task bật toàn hệ, prompt ghim nhánh `claude/*` + PR nháp, sổ task trong `logs/STATE.md`) và mục 3.7 (Auto-fix PR: chỉ PR của
+máy để sửa CI đỏ, không PR ngoài máy/Dependabot/nhánh phát hành, không trả lời review vì nhãn "Claude Code" trái mục 6.1, tắt khi có bình luận người
+ngoài). `AGENT_PROTOCOL.md` v2.42.0 mục 7.3 điểm 8-9. Chưa bật tính năng nào: phiên thử CL5 đo trước khi gắn repo thật.
+
 ## 13.107.1 - 17/12/2026
 
 PATCH (phiếu `LO-0062` từ tsutmylink): `duyet-pr.py` in lý do GitHub trả về (status, message, errors) khi từ chối Approve hoặc gộp, thay vì
