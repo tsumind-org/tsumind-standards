@@ -18,9 +18,9 @@ là mọi repo ký lại). Website chỉ lưu trữ + kiểm trong CI + tóm t�
 
 | Repo | Phiếu con | Trạng thái |
 | --- | --- | --- |
-| tsucwico | DP-0005.tsucwico | ĐÃ SOẠN 17/12 (minisign updater, SHA-256 `715ad645...36c8`, PR tsucwico #182) - chờ 👤 ký |
+| tsucwico | DP-0005.tsucwico | ĐÃ KÝ 17/12 (workflow #183 lượt 49969845560, `.sig` PR #184; cổng thoát 0 + `minisign -V` đạt) - chờ website công bố (WEB-0045) |
 | tsuswico | DP-0005.tsuswico | KHÔNG ÁP DỤNG 17/12 (Authenticode SignPath + Sigstore keyless, không khoá tự quản; PR #125) |
-| tsutramon | DP-0005.tsutramon | ĐÃ SOẠN 17/12 (ECDSA P-256 `version_signed.xml`, SHA-256 `ee950ede...6aa8`, PR tsutramon #155) - chờ sync >= 13.88.0 + 👤 ký |
+| tsutramon | DP-0005.tsutramon | ĐÃ SOẠN (PR #155), sync 13.88.0 (#156); chủ dự án chọn ký ở lần phát hành kế - bước ký trong `release.yml` (#157), chữ ký đính kèm Release ⇒ PR `.sig` + phiếu WEB |
 | tsufiles | DP-0005.tsufiles | XONG 16/12 (2/2 chữ ký, WEB-0042, đã công bố) |
 | tsucontact | DP-0005.tsucontact | KHÔNG ÁP DỤNG 17/12 (không khoá ký; phiếu chưa theo dõi bởi git ở repo đó - đã điền tại chỗ) |
 | tsudisk | DP-0005.tsudisk | KHÔNG ÁP DỤNG 17/12 (chỉ ghim `tsu-versions-*` trung tâm, thuộc `tsumind.json`; PR #137) |
@@ -56,3 +56,4 @@ là mọi repo ký lại). Website chỉ lưu trữ + kiểm trong CI + tóm t�
 - 17/12/2026 (đối chiếu Q4, phiên điều phối theo yêu cầu chủ dự án): bảng mục 1 cũ - thực tế chỉ 9 repo còn MỞ, không phải 11 (tsuscan, tsutmylink đã đóng "không áp dụng"; tsufiles, linux-packages đã xong). Không phiên repo nào đang chạy ⇒ phiên điều phối kiểm kê trên `origin/main` (chỉ đọc khoá công khai) và làm thay qua worktree riêng, không chạm cây làm việc dở của repo: **2 repo soạn tuyên bố** (tsucwico, tsutramon: `--nhap` thoát 3, SHA-256 chốt), **7 repo không áp dụng** có lý do. Bước soạn của DP-0005 xong trước hạn 18/12.
 - Hiểu nhầm cần tránh: phiếu `WEB` chỉ gửi SAU khi có đủ `.sig` (cổng thoát 0); hạn 18/12 là bước soạn, không phải hạn gửi `WEB`. Còn lại 👤: ký tsucwico (workflow `ky-tuyen-bo-tauri.yml`), ký tsutramon (sync >= 13.88.0 cho `ecdsa-p256`, ký bằng `UPDATE_SIGNING_KEY`) ⇒ 2 phiếu `WEB`.
 - Bẫy gặp: tuyên bố chứa tên cũ ⇒ `check-naming.sh` đỏ; khai `^docs/key-continuity/<ma>\.json:[0-9]*:` trong `allowlist-legacy.txt` (như tsufiles). Hook Zero Secret Exposure chặn đọc `*.pem` kể cả khoá CÔNG KHAI ⇒ lấy chuỗi khoá qua `git show` rồi để cổng tự tính vân tay.
+- 17/12/2026 (chiều): tsucwico ĐÃ KÝ (workflow chạy trên `main` từ secret updater cấp repo; không Environment vì secret vốn cấp repo) ⇒ WEB-0045 gửi `tsumind-org/tsumind` + nhắn phiên website. tsutramon: Environment `release` chỉ cho thẻ `v*`/`V*` mà thẻ `v*` kích hoạt phát hành ⇒ chủ dự án chọn ký trong job `publish` lần phát hành kế (không nới Environment). Sync tsutramon kéo theo chừa lề 4 logo (BRAND_ASSETS 15.2). Rà độc lập phát hiện mẫu `ky-tuyen-bo-tauri.yml` tự kiểm bằng `--nhap` (lọt tệp thiếu chữ ký) ⇒ sửa ở `13.103.2` (#460, thẻ `v13.103.2`).
