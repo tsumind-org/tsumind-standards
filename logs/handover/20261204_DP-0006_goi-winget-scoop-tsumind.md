@@ -19,10 +19,10 @@
 | lotus-share | `tsumind.LotusShare` 26.11.1901 = winget-pkgs#507314, kiểm định đạt, chờ moderator; #478033 đã đóng | XONG |
 | tsufiles | `tsumind.TsuFiles` 26.12.1601 = winget-pkgs#507801, kiểm định đạt, chờ moderator; #477194 đã đóng | ĐÃ NỘP |
 | scoop-bucket | Đủ `tsufiles`, `tsutramon`; manifest tên cũ đã xoá; tên org cũ chỉ còn trong NOTICE | XONG |
-| tsutramon | Manifest `tsumind.TsuTramon` 26.12.0101 đã soạn (tsutramon#158). #477193 mã cũ còn mở | **Sẵn sàng nộp**, chờ 👤 G8 |
-| tsucontact | Manifest `tsumind.TsuContact` 26.11.2201 đã soạn (tsucontact#64). #486443 mã cũ còn mở | Chờ `contact.tsumind.com` chạy, rồi 👤 G8 |
-| tsuswico | Mẫu `tsumind.TsuSwico` đã soạn (tsuswico#126). Mã cũ đã duyệt, giữ nguyên | Chờ bản phát hành kế, rồi 👤 G8 |
-| tsucwico | Bộ sinh `tsumind.TsuCwico` đã soạn (tsucwico#185). Mã cũ đã duyệt, giữ nguyên | Chờ bản phát hành kế, rồi 👤 G8 |
+| tsutramon | Manifest `tsumind.TsuTramon` 26.12.0101 đã soạn (tsutramon#158, đã gộp 17/12). #477193 mã cũ còn mở | **Sẵn sàng nộp**, chờ 👤 G8 |
+| tsucontact | Manifest `tsumind.TsuContact` 26.11.2201 đã soạn (tsucontact#64, đã gộp 17/12). #486443 mã cũ còn mở | Chờ `contact.tsumind.com` chạy, rồi 👤 G8 |
+| tsuswico | Mẫu `tsumind.TsuSwico` đã soạn (tsuswico#126, đã gộp 17/12). Mã cũ đã duyệt, giữ nguyên | Chờ bản phát hành kế, rồi 👤 G8 |
+| tsucwico | Bộ sinh `tsumind.TsuCwico` đã soạn (tsucwico#185, đã gộp 17/12). Mã cũ đã duyệt, giữ nguyên | Chờ bản phát hành kế, rồi 👤 G8 |
 
 Cả 4 bộ soạn mới đã qua `winget validate` trên Windows; chưa bộ nào được cài thử bằng `winget install --manifest`.
 
