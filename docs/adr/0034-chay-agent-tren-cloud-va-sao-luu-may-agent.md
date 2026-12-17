@@ -66,9 +66,18 @@ Sao lưu: đề xuất ban đầu thêm một kho restic trên máy chính - lo�
      `environment: production` tạo, bằng token của một GitHub App phát hành riêng; ruleset thẻ (`refs/tags/*`) chặn tạo, xoá, sửa và
      App đó là bên bỏ qua duy nhất (không cho vai trò quản trị hay `github-actions`). Máy agent và App cloud dùng chung tài khoản nên
      ruleset không phân biệt được hai bên. Repo chưa có đường này ⇒ **chưa gắn**;
-   - tắt "Allow GitHub Actions to create and approve pull requests".
+   - tắt "Allow GitHub Actions to create and approve pull requests";
+   - (bổ sung 18/12/2026, rà độc lập PR #475) App cloud luôn có `contents: write` (để đẩy nhánh) ⇒ xoá và tải lên tệp của Release
+     đã có qua REST được, ruleset thẻ không chặn việc này. Repo có updater hay bản kê đọc tệp Release ⇒ **chưa gắn**, trừ khi đã bật
+     immutable releases (xác nhận tay). `actions: write` gọi được `workflow_dispatch` trên `main` mà không cần `workflows` ⇒ xử như
+     `workflows` ở điểm trên;
+   - Environment nhận thẻ (`deployment-branch-policies` kiểu `tag`) ⇒ bắt buộc ruleset thẻ phủ `refs/tags/*` như điểm trên, kể cả
+     khi repo chưa có thẻ nào.
 3. Repo có `AGENTS.md`/`CLAUDE.md` nêu lệnh cài, build, test và `.claude/settings.json` theo điểm 3.1.6.
 4. Repo dùng runner tự host không bao giờ gắn cloud.
+
+Kiểm tự động (`13.109.0`): `scripts/kiem-dieu-kien-cloud.py <owner>/<repo>` đọc API, mã thoát 1 khi có mục trượt; mục không đo được bằng
+API (OIDC phía nhà cung cấp, preview) in CẦN XEM. Mẫu setup script, cấu hình repo, prompt task, bảng đo phiên thử: `templates/cloud/`.
 
 ### 3.3. Gộp PR của cloud
 

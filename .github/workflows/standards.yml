@@ -81,6 +81,11 @@ jobs:
       - name: Danh sách tài khoản máy phân loại đúng (ADR-0004)
         run: ./scripts/test-kiem-tai-khoan-may.sh
 
+      - name: Kiểm điều kiện gắn cloud + setup script cloud (ADR-0034)
+        run: |
+          python3 -I scripts/test-kiem-dieu-kien-cloud.py
+          ./scripts/test-setup-cloud.sh
+
       - name: Phân làn tệp nhạy cảm theo nội dung diff (ADR-0013)
         run: ./scripts/test-kiem-lan-a.sh
 
