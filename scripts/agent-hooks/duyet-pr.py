@@ -99,6 +99,25 @@ def chay(cmd: list[str], token_user: str | None = None, nhap: str | None = None)
     return r.returncode, r.stdout
 
 
+_GIONG_BI_MAT = re.compile(r"(gh[pousr]_|github_pat_)[A-Za-z0-9_]+|[A-Za-z0-9+/_=-]{32,}")
+
+
+def loi_github(out: str) -> str:
+    """Lý do GitHub trả về khi gọi API thất bại (LO-0062): status, message, errors; che chuỗi giống bí mật, cắt 300 ký tự."""
+    try:
+        j = json.loads(out or "")
+    except ValueError:
+        j = None
+    if not isinstance(j, dict):
+        tho = (out or "").strip()
+        return " - GitHub: " + (_GIONG_BI_MAT.sub("<che>", tho)[:300] if tho else "không trả nội dung")
+    phan = [str(j[k]) for k in ("status", "message") if j.get(k)]
+    loi = j.get("errors")
+    for e in (loi if isinstance(loi, list) else [loi] if loi else []):
+        phan.append(str(e.get("message") or e.get("code") or e) if isinstance(e, dict) else str(e))
+    return " - GitHub: " + (_GIONG_BI_MAT.sub("<che>", "; ".join(phan))[:300] if phan else "không có lý do")
+
+
 def gh_json(path: str, user: str = TAI_KHOAN_AGENT):
     ma, out = chay(["gh", "api", "-H", "Accept: application/vnd.github+json", path], token_user=user)
     if ma != 0:
@@ -491,10 +510,10 @@ def duyet(repo: str, pr: int, da_ra: str, thu: bool, ra_doc_lap: str = "", gop: 
         return sha, noi_dung, ban_quyen
     if (gh_json(f"repos/{repo}/pulls/{pr}").get("head") or {}).get("sha") != sha:
         raise TruotRaoChan("head SHA đổi trong lúc kiểm (có commit/force-push mới) - chạy lại công cụ")
-    ma, _ = chay(["gh", "api", "-X", "POST", f"repos/{repo}/pulls/{pr}/reviews", "-f", "event=APPROVE", "-f", f"commit_id={sha}",
-                  "-f", f"body={noi_dung}"], token_user=NGUOI_DUYET)
+    ma, out = chay(["gh", "api", "-X", "POST", f"repos/{repo}/pulls/{pr}/reviews", "-f", "event=APPROVE", "-f", f"commit_id={sha}",
+                    "-f", f"body={noi_dung}"], token_user=NGUOI_DUYET)
     if ma != 0:
-        raise TruotRaoChan("GitHub từ chối lượt Approve (quyền người duyệt / PR đổi)", 2)
+        raise TruotRaoChan("GitHub từ chối lượt Approve" + loi_github(out), 2)
     return sha, noi_dung, ban_quyen
 
 
@@ -523,7 +542,7 @@ def gop(repo: str, pr: int, sha: str) -> str:
     ma, out = chay(["gh", "api", "-X", "PUT", f"repos/{repo}/pulls/{pr}/merge", "-f", f"sha={sha}", "-f", f"merge_method={cach}"],
                    token_user=TAI_KHOAN_AGENT)
     if ma != 0:
-        raise TruotRaoChan("đã Approve nhưng GitHub từ chối gộp (nhánh cũ so với main, thiếu check bắt buộc, head đổi) - "
+        raise TruotRaoChan("đã Approve nhưng GitHub từ chối gộp" + loi_github(out) + " - nhánh cũ so với main ⇒ "
                            "gh pr update-branch rồi chạy lại; KHÔNG --admin")
     try:
         sha_gop = (json.loads(out or "{}") or {}).get("sha") or ""
