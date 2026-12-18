@@ -29,7 +29,9 @@
 
 ## 3. Kết quả xử lý
 
-- (chưa)
+- 19/12/2026 (BG-0024 việc 6): 4 ứng viên Cao thành Phase `UB1` (điều phối nhiều máy), `UB2` (bảng lưu ý ngắn), `UB3` (SBOM + OSV),
+  `UB4` (kiểm deploy theo hành vi) trong `docs/PLAN.md`, mỗi Phase thử trên 1 repo trước. Ứng viên Trung bình/Thấp chưa lập Phase - xét lại khi
+  xong UB1-UB4. Phiếu giữ MỞ tới khi UB1-UB4 xong.
 
 ## Bài học rút ra
 

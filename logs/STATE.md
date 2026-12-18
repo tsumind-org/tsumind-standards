@@ -3,6 +3,11 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **19/12/2026 (sau 01:00) - BG-0024 việc 2, 3, 5, 6**: phiếu `HD-0241` (ADR-0041 + `distributionSha256Sum`, 21 phiếu con, thí điểm `tsuscan`/`tsulink`),
+> nhánh cứu bộ quy ước đã xoá, `XD-0084` (tsumind), `XD-0085` (tsumind-nuicam3d), Phase `UB1`-`UB4` (KN-0067). `app-la-ban` chờ 👤 chạy lệnh chuyển vào
+> `tsumind-org` (agent bị chặn cứng), phiếu `XD-0086` ở repo đó. **Bước tiếp**: sau chuyển - bật lại/đối chiếu bảo mật app-la-ban + sửa 3 tệp bộ quy ước
+> trỏ chủ cũ; rồi việc 4 (HD-0238 2.B). Dọn build: ~0 GB (không có gì đủ tiêu chí).
+
 > **19/12/2026 - `13.114.0` 4 PHIẾU TSULICH** (BG-0024 việc 1): lớp `tsulich` (chủ dự án chọn lại đỏ thắm H 6 vì M1 trùng nút Xoá), phông thân bài toàn hệ
 > Be Vietnam Pro (chủ dự án chốt), dòng gitignore `!**/gradle/...`, cổng 5q ghim action + wrapper Gradle (LƯU Ý tới 16/01/2027), tsuguard thiếu chỉ LƯU Ý
 > khi chưa có Release. Phiếu đi: `HD-0240` (app-lich), `LO-0063` (website chính). PR #485, thẻ `v13.114.0`. Mục 2b máy chính XONG (6 worktree gỡ, 4 nhánh `cuu/20261219-*`), LM nhận `PC-052`.
