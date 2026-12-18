@@ -1,0 +1,44 @@
+# PHIẾU BG-0024 - Bàn giao: ADR-0041 xong, TsuLich về máy chính, dọn dự án cũ trên LM, việc tiếp
+
+- **Mã phiếu**: BG-0024
+- **Từ**: phiên điều phối bộ quy ước (18/12/2026) - **Đến**: phiên sau của bộ quy ước
+- **Thời điểm**: 00:10 19/12/2026
+- **Trạng thái**: MỞ
+
+## 1. Đã xong trong phiên 18/12
+
+- Khung bảo trì 18/12: thu nhỏ VHDX 260,8 ⇒ 130,9 GB, ổ C trống 36,8 ⇒ 168,3 GB (`logs/SO_NEN_VHDX.md`, PR #481). Sao lưu LM ĐẠT lại 21:47.
+- Bộ canh phiếu LM: `~/.local/bin/canh-phieu-lm` (`--da-doc` ghi biên nhận `DA_DOC_PC.md` quyền 644) + timer `tsumind-canh-phieu-lm.timer` 5 phút.
+- **ADR-0041 `v13.113.0`** (PR #482, rà độc lập opus ĐỒNG Ý): `docs/toolchains.json` (Flutter 3.50.3, Rust 1.100.1, Node 26.15.0, JDK 21),
+  cổng `scripts/check-toolchain.py` mục 5p, hạn chót repo **17/01/2027**.
+- TsuLich: clone `~/projects/app-lich` (đỉnh `4a55b93`), Flutter 3.50.2 cài `~/.local/opt/flutter`, Node 26.15.0 (nvm); 134 test Rust + 107 test
+  Flutter xanh, APK release 19,2/21,6/23,0 MB như trên LM. Môi trường máy chính: `JAVA_HOME=~/tools/jdk-21`, `ANDROID_HOME=~/tools/android-sdk`,
+  `PATH=~/.local/opt/flutter/bin:$PATH`. LM dừng làm TsuLich (LM-071). 5 phiếu `WEB` của TsuLich đã thả vào `~/projects/tsudev/logs/handover/`
+  (chưa commit, chờ phiên website chính); 4 phiếu gửi bộ quy ước (`HD-TZ3MC`, `XD-TZ9FD`, `XD-U6WQK`, `XD-TR8NK`) gộp trong PR này.
+- UBND: phiếu khuyến nghị `KN-0066` ở `~/projects/ubnd/logs/handover/` (Node 18 hết hỗ trợ trong 2 workflow); chiều ngược `KN-0067` (10 cơ chế UBND).
+- LM kiểm kê dự án cũ (PC-051 ⇒ LM-073): 30 repo đều 0 commit chưa đẩy; 12 gói lưu trữ 1,3 GB ở `~/luu-tru-du-an-cu/20261218/` trên LM;
+  3 nhánh cứu `lm/cuu-20261218` (tsumind, tsumind-nuicam3d, tsumind-standards).
+
+## 2. Việc tiếp (theo thứ tự)
+
+1. Xử lý 4 phiếu TsuLich vừa gộp (`HD-TZ3MC` lớp bản sắc tsulich, `XD-TZ9FD`, `XD-U6WQK`, `XD-TR8NK`); điền "Kết quả".
+2. Phiếu `HD` ADR-0041 cho các repo lệch (đo bằng `check-toolchain.py` trên `~/projects/*`): Flutter 3.47.x (tsuscan, tsutmylink, tsulink, app-la-ban,
+   lotus-share), Rust 1.97.1/`stable`, Node trôi; nâng theo đợt, thử trước trên 1-2 repo.
+3. Nhánh cứu `lm/cuu-20261218`: tsumind-standards đã lấy 4 tệp (xoá nhánh sau khi PR gộp); tsumind và tsumind-nuicam3d ⇒ phiếu cho phiên chủ repo.
+4. HD-0238 mục 2.B (script `~/tsumind-lien-may`): `restic unlock` trước lượt, tầng nóng 2 giờ, check đọc toàn bộ hằng tháng, đường hầm SSH bền
+   (đứt 20:37 18/12), và lời nhắc diễn tập quý 4 (chủ dự án quyết tiếp/tạm dừng - LM-068 điểm 4).
+5. Bản sao trùng trên máy chính: `app-la-ban-a9`, `app-la-ban-mh1`, `tsuscan-thu-1402`, `tsuscan-thu-apk`, `tsutramon-wt-tm9`, `ubnd-app-tong`,
+   `.wt-b11` ⇒ phiếu cho phiên chủ repo (không tự xoá).
+6. Ứng viên Cao của `KN-0067` (điều phối nhiều máy, `brief`, SBOM+OSV, kiểm deploy theo hành vi) thành Phase trong `docs/PLAN.md`.
+
+## 3. Chờ chủ dự án (👤)
+
+- Chạy `~/luu-tru-du-an-cu/xoa-ban-lam-viec-20261218.sh` trên LM (giải phóng ~26 GB rác + bản làm việc), quyết loại K (LM-073 mục 3-4).
+- **Bí mật trên LM** (LM-073 mục 3, chỉ biết tên): `~/quansu-bi-mat/quansu-phat-hanh.jks` (khoá phát hành) và một tệp mật khẩu kho khoá dạng
+  văn bản; gói lưu trữ có `.env`, `.dev.vars` của monorepo cũ, `keystore.properties` của quansu. Chủ dự án xác nhận đã có bản ở kho bí mật/máy
+  chính, rồi quyết giữ (mã hoá `age`) hay xoá.
+- TsuLich: chọn keystore tự sinh hay Play App Signing (khoá ký phát hành chưa tồn tại).
+
+## 4. Kết quả xử lý
+
+- (chưa)

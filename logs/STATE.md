@@ -18,7 +18,8 @@
 > build của tsucwico, lotus-share, tsuscan, tsuscan-thu-apk, tsuguard, tsulink, sound-db, qulythuchi (lần build kế dựng lại từ đầu), `node_modules` 9
 > repo ngủ > 14 ngày, 2 worktree đã gộp; tệp ký hiệu/APK phát hành + bản vá clone thử cất ở `~/sao-luu/don-dep-20261218/`. **Xong 22:53 18/12**: thu nhỏ
 > VHDX 260,8 ⇒ 130,9 GB, ổ C trống 36,8 ⇒ 168,3 GB (sổ `logs/SO_NEN_VHDX.md`); 2 `swap.vhdx` mồ côi đã tự mất trước khi xoá. Sao lưu LM ĐẠT lại 21:47
-> (khoá restic mồ côi từ 07/12 đã gỡ). Bộ canh phiếu LM `canh-phieu-lm` + timer 5 phút (LM-066). **Còn**: sửa script `~/tsumind-lien-may` theo HD-0238 mục 2.B
+> (khoá restic mồ côi từ 07/12 đã gỡ). Bộ canh phiếu LM `canh-phieu-lm` + timer 5 phút (LM-066). **ADR-0041 `13.113.0`**: mức chuẩn công cụ (`docs/toolchains.json`, cổng 5p,
+> hạn repo 17/01/2027). TsuLich chạy đủ trên máy chính (`~/projects/app-lich`). LM kiểm kê dự án cũ, chờ chủ dự án chạy script xoá. Việc tiếp: `BG-0024`. **Còn**: sửa script `~/tsumind-lien-may` theo HD-0238 mục 2.B
 > + tăng độ bền đường hầm SSH (đứt 20:37 18/12); diễn tập khôi phục WSL quý 4 đến hạn.
 
 > **18/12/2026 - `13.109.2`**: U1 tự đọc immutable releases (cờ repo + từng Release). PR app-lich #33 đỏ vì repo ghim `ref=main` (mỗi lần phát
