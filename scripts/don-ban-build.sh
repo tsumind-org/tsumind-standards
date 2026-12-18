@@ -27,8 +27,8 @@ do_o() {
   echo "== Ổ đĩa (chỉ đọc)"
   df -h / 2>/dev/null | tail -1 | awk '{printf "Ổ WSL (Linux): dùng %s / %s, trống %s\n",$3,$2,$4}'
   if [ -d /mnt/c ]; then
-    local tong dung trong pct
-    read -r tong dung trong < <(df -k /mnt/c | awk 'NR==2{print $2, $3, $4}')
+    local tong trong pct
+    read -r tong trong < <(df -k /mnt/c | awk 'NR==2{print $2, $4}')
     pct=$(awk -v t="$tong" -v f="$trong" 'BEGIN{printf "%.1f", 100*f/t}')
     printf 'Ổ C: trống %s GB / %s GB (%s%%)\n' "$(dep_gb "$trong")" "$(dep_gb "$tong")" "$pct"
     if awk -v p="$pct" 'BEGIN{exit !(p<15)}'; then
