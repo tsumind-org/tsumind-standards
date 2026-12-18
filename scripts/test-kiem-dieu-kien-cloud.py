@@ -145,6 +145,18 @@ d[f"{R}/rulesets/2"] = {"id": 2, "name": "the", "target": "tag", "enforcement": 
                         "rules": [{"type": "creation"}, {"type": "deletion"}, {"type": "update"}]}
 ca("ruleset thẻ chỉ App vượt", d, "T1", kdk.DAT)
 ca("repo có updater ⇒ U1 trượt (contents:write thay được tệp Release)", d, "U1", kdk.TRUOT)
+kd = copy.deepcopy(d)
+kd[f"{R}/immutable-releases"] = {"enabled": True, "enforced_by_owner": False}
+ca("immutable bật nhưng Release cũ còn sửa được ⇒ U1 trượt", kd, "U1", kdk.TRUOT)
+kd[f"{R}/releases?per_page=100"] = [{"tag_name": "v2", "immutable": True, "assets": [{"name": "latest.json"}]},
+                                    {"tag_name": "v1", "immutable": False, "assets": [{"name": "app.exe.sig"}]}]
+ca("một Release updater cũ chưa khoá ⇒ U1 trượt", kd, "U1", kdk.TRUOT)
+kd[f"{R}/releases?per_page=100"][1] = {"tag_name": "v1", "immutable": False, "assets": [{"name": "app.exe"}]}
+ca("Release cũ chưa khoá, chưa có tệp updater ⇒ U1 vẫn trượt", kd, "U1", kdk.TRUOT)
+kd[f"{R}/releases?per_page=100"][1]["immutable"] = True
+ca("mọi Release đã khoá ⇒ U1 cần xem tay", kd, "U1", kdk.CAN_XEM)
+kd[f"{R}/immutable-releases"] = {"enabled": False, "enforced_by_owner": False}
+ca("Release đã khoá nhưng cờ tắt lại ⇒ U1 trượt", kd, "U1", kdk.TRUOT)
 d[f"{R}/rulesets/2"] = dict(d[f"{R}/rulesets/2"], conditions={"ref_name": {"include": ["refs/tags/v*"], "exclude": []}})
 ca("ruleset thẻ chỉ phủ v* ⇒ trượt", d, "T1", kdk.TRUOT)
 
@@ -225,11 +237,12 @@ ca("nhánh bị exclude bằng lớp ký tự ⇒ không được bảo vệ", d
 
 # 404 ngoài đường cho phép là lỗi, không phải "không có"
 if kdk.CHO_404.search("repos/o/r/actions/secrets") or not kdk.CHO_404.search("repos/o/r/pages") \
-        or not kdk.CHO_404.search("repos/o/r/contents/AGENTS.md"):
+        or not kdk.CHO_404.search("repos/o/r/contents/AGENTS.md") \
+        or not kdk.CHO_404.search("repos/o/r/immutable-releases"):
     LOI += 1
     print("TRƯỢT  CHO_404 sai phạm vi")
 else:
-    print("ĐẠT    404 chỉ được bỏ qua ở pages/contents/protection")
+    print("ĐẠT    404 chỉ được bỏ qua ở pages/contents/protection/immutable-releases")
 
 if not kdk.ket_luan([kdk.KetQua("x", "x", kdk.CAN_XEM)]).startswith("CẦN XEM TAY"):
     LOI += 1

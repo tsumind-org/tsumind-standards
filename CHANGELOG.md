@@ -8,6 +8,12 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.109.2 - 18/12/2026
+
+PATCH (Phase CL5, ADR-0034 3.2): mục U1 của `kiem-dieu-kien-cloud.py` tự đọc immutable releases thay vì luôn TRƯỢT và chờ xác nhận tay. Cờ của
+repo chỉ khoá Release tạo sau khi bật ⇒ xét cả trường `immutable` của mọi Release; đủ cả hai thì CẦN XEM (App vẫn xoá/tạo được
+Release), thiếu thì TRƯỢT. Thêm 5 ca test.
+
 ## 13.109.1 - 18/12/2026
 
 PATCH (rà độc lập PR #475 vòng 2, mục nên sửa): `kiem-dieu-kien-cloud.py` hiểu lớp ký tự `[0-9]`, `[!a]` trong mẫu ref của ruleset; trước đây

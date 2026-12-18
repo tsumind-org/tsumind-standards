@@ -69,7 +69,8 @@ Sao lưu: đề xuất ban đầu thêm một kho restic trên máy chính - lo�
    - tắt "Allow GitHub Actions to create and approve pull requests";
    - (bổ sung 18/12/2026, rà độc lập PR #475) App cloud luôn có `contents: write` (để đẩy nhánh) ⇒ xoá và tải lên tệp của Release
      đã có qua REST được, ruleset thẻ không chặn việc này. Repo có updater hay bản kê đọc tệp Release ⇒ **chưa gắn**, trừ khi đã bật
-     immutable releases (xác nhận tay). `actions: write` gọi được `workflow_dispatch` trên `main` mà không cần `workflows` ⇒ xử như
+     immutable releases VÀ mọi Release đã khoá (cờ chỉ khoá Release tạo sau khi bật; mục U1 của script đọc cả hai), rồi xem
+     tay: updater kiểm chữ ký và chặn hạ phiên bản, vì App vẫn xoá được Release hay tạo Release mới. `actions: write` gọi được `workflow_dispatch` trên `main` mà không cần `workflows` ⇒ xử như
      `workflows` ở điểm trên;
    - Environment nhận thẻ (`deployment-branch-policies` kiểu `tag`) ⇒ bắt buộc ruleset thẻ phủ `refs/tags/*` như điểm trên, kể cả
      khi repo chưa có thẻ nào.

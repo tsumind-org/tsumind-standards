@@ -19,8 +19,8 @@
 4. **Môi trường cloud** (chủ dự án, claude.ai, một lần): tên `tsumind-cloud`, mạng **Limited** (giữ "Allow package managers"),
    KHÔNG biến môi trường, KHÔNG network secret, setup script = nội dung `setup.sh`.
 5. **Chạy lại bước 1**: mục A1 giờ đọc được quyền thật của App. App có `workflows` hoặc `actions: write` mà repo có Environment deploy
-   không bắt buộc người duyệt ⇒ TRƯỢT ⇒ gỡ repo khỏi App. Repo có updater đọc tệp Release luôn TRƯỢT (mục U1) trừ khi đã bật
-   immutable releases.
+   không bắt buộc người duyệt ⇒ TRƯỢT ⇒ gỡ repo khỏi App. Repo có updater đọc tệp Release TRƯỢT mục U1 cho tới khi bật
+   immutable releases và mọi Release đã khoá; khi đó vẫn là CẦN XEM (chữ ký, chặn hạ phiên bản).
 6. **Phiên thử** (Phase CL5 mục 3): giao một việc nhỏ, đo theo bảng dưới; ghi kết quả vào PLAN CL5.
 7. **Sổ**: dòng "Gắn cloud" trong `logs/STATE.md` của repo (ngày, kết quả bước 1, quyền App). Task định kỳ thêm dòng theo
    `prompt-task.md`.
