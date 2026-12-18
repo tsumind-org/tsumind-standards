@@ -209,7 +209,8 @@ Giữ bản build đang dùng cho nhánh hiện tại: xoá đi chỉ tốn th�
 
 1. `/tmp` của Ubuntu 26.04 là ổ RAM (nửa RAM của WSL, 4,4 GB trên máy này). Đầy thì mọi phiên mất output và lệnh hỏng (18/12/2026). Máy đặt
    `CLAUDE_CODE_TMPDIR=~/.cache/claude-tmp` và `TMPDIR=~/.cache/tmp-phien` trong `~/.bashrc`; thư mục `0700`, tự xoá tệp không dùng quá 10 ngày
-   bằng `~/.config/user-tmpfiles.d/tam-phien.conf` và `systemd-tmpfiles-clean.timer` của người dùng.
+   bằng `~/.config/user-tmpfiles.d/tam-phien.conf` và `systemd-tmpfiles-clean.timer` của người dùng. Chỉ có tác dụng với terminal/phiên mở SAU khi
+   đặt; dịch vụ systemd và cron không đọc `~/.bashrc` nên tự đặt `TMPDIR` nếu ghi nhiều.
 2. `MUST NOT` viết cứng `/tmp` cho venv, `target`, bản phát hành hay tệp trên 100 MB; dùng `$TMPDIR` và xoá ngay khi xong.
 3. `%TEMP%\<GUID>\swap.vhdx` trên Windows là tệp swap của WSL, có thể đang dùng. Tệp mồ côi (ngày ghi trước lần WSL khởi động gần nhất) là
    việc 👤.
