@@ -152,7 +152,9 @@ kd[f"{R}/releases?per_page=100"] = [{"tag_name": "v2", "immutable": True, "asset
                                     {"tag_name": "v1", "immutable": False, "assets": [{"name": "app.exe.sig"}]}]
 ca("một Release updater cũ chưa khoá ⇒ U1 trượt", kd, "U1", kdk.TRUOT)
 kd[f"{R}/releases?per_page=100"][1] = {"tag_name": "v1", "immutable": False, "assets": [{"name": "app.exe"}]}
-ca("mọi Release có tệp updater đã khoá ⇒ U1 cần xem tay", kd, "U1", kdk.CAN_XEM)
+ca("Release cũ chưa khoá, chưa có tệp updater ⇒ U1 vẫn trượt", kd, "U1", kdk.TRUOT)
+kd[f"{R}/releases?per_page=100"][1]["immutable"] = True
+ca("mọi Release đã khoá ⇒ U1 cần xem tay", kd, "U1", kdk.CAN_XEM)
 kd[f"{R}/immutable-releases"] = {"enabled": False, "enforced_by_owner": False}
 ca("Release đã khoá nhưng cờ tắt lại ⇒ U1 trượt", kd, "U1", kdk.TRUOT)
 d[f"{R}/rulesets/2"] = dict(d[f"{R}/rulesets/2"], conditions={"ref_name": {"include": ["refs/tags/v*"], "exclude": []}})
@@ -235,11 +237,12 @@ ca("nhánh bị exclude bằng lớp ký tự ⇒ không được bảo vệ", d
 
 # 404 ngoài đường cho phép là lỗi, không phải "không có"
 if kdk.CHO_404.search("repos/o/r/actions/secrets") or not kdk.CHO_404.search("repos/o/r/pages") \
-        or not kdk.CHO_404.search("repos/o/r/contents/AGENTS.md"):
+        or not kdk.CHO_404.search("repos/o/r/contents/AGENTS.md") \
+        or not kdk.CHO_404.search("repos/o/r/immutable-releases"):
     LOI += 1
     print("TRƯỢT  CHO_404 sai phạm vi")
 else:
-    print("ĐẠT    404 chỉ được bỏ qua ở pages/contents/protection")
+    print("ĐẠT    404 chỉ được bỏ qua ở pages/contents/protection/immutable-releases")
 
 if not kdk.ket_luan([kdk.KetQua("x", "x", kdk.CAN_XEM)]).startswith("CẦN XEM TAY"):
     LOI += 1

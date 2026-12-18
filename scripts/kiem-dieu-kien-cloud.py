@@ -22,8 +22,9 @@ from typing import Callable, Optional
 
 DAT, TRUOT, CAN_XEM = "ĐẠT", "TRƯỢT", "CẦN XEM"
 
-# Chỉ các đường này được trả None khi 404 (không có trang, không có tệp, không có branch protection cổ điển,
-# chưa bật immutable releases ⇒ vẫn TRƯỢT). Mọi 404 khác (secret, Environment, quyền Actions, runner...) thường là token thiếu quyền ⇒ lỗi, không được hiểu là "không có".
+# Chỉ các đường này được trả None khi 404: không có trang, không có tệp, không có branch protection cổ điển, chưa bật
+# immutable releases (U1 vẫn TRƯỢT). Mọi 404 khác (secret, Environment, quyền Actions, runner...) thường là token thiếu
+# quyền ⇒ lỗi, không được hiểu là "không có".
 CHO_404 = re.compile(r"/(pages|protection|immutable-releases)$|/contents/")
 
 # Tệp trong Release mà trình cập nhật của app đã cài đọc.
@@ -342,22 +343,23 @@ class Kiem:
         # ADR-0034 3.2 điểm 2 (bổ sung 18/12/2026): App cloud luôn có `contents: write` (để đẩy) ⇒ xoá/tải lên tệp của Release
         # đã có qua REST được, ruleset thẻ không chặn. Repo có updater ⇒ chưa gắn, trừ khi bật immutable releases.
         if rel_updater:
-            self.k_immutable(rel_updater)
+            self.k_immutable(rel)
 
-    def k_immutable(self, rel_updater):
+    def k_immutable(self, rel):
         ten = "Tệp updater trong Release không thay được (immutable releases)"
         tep = "tệp kiểu updater: " + ", ".join(self.tai_san_updater[:5])
         bat = (self.lay(f"repos/{self.repo}/immutable-releases") or {}).get("enabled") is True
-        # Bật cờ chỉ khoá Release tạo SAU đó; Release cũ còn sửa được thì App thay tệp rồi đặt lại làm `latest` được.
-        ho = [x.get("tag_name", "?") for x in rel_updater if x.get("immutable") is not True]
+        # Bật cờ chỉ khoá Release tạo SAU đó; Release cũ chưa khoá, kể cả chưa có tệp
+        # updater, thì App tải `latest.json` lên rồi đặt lại làm `latest` được ⇒ xét MỌI Release, cả bản nháp.
+        ho = [x.get("tag_name", "?") for x in rel if x.get("immutable") is not True]
         loi = [] if bat else ["immutable releases chưa bật - App cloud có `contents: write` ⇒ thay được tệp Release"]
         if ho:
-            loi.append(f"{len(ho)} Release có tệp updater còn sửa được: " + ", ".join(ho[:5]))
+            loi.append(f"{len(ho)} Release còn sửa được: " + ", ".join(ho[:5]))
         if loi:
             self.them("U1", ten, TRUOT, tep, *loi)
         else:
-            self.them("U1", ten, CAN_XEM, tep, "mọi Release có tệp updater đã khoá; còn phải xem tay: App vẫn xoá được Release (`latest` lùi "
-                      "về bản cũ) và tạo được Release mới trên thẻ chưa có Release - updater phải kiểm chữ ký và chặn hạ phiên bản")
+            self.them("U1", ten, CAN_XEM, tep, "mọi Release đã khoá; còn phải xem tay: App vẫn xoá được Release (`latest` lùi "
+                      "về bản cũ) và tạo được Release mới trên thẻ chưa có Release, hay thay tệp của bản nháp trước khi công bố - updater phải kiểm chữ ký và chặn hạ phiên bản")
 
     def k_runner(self):
         d = self.lay(f"repos/{self.repo}/actions/runners?per_page=100") or {}
