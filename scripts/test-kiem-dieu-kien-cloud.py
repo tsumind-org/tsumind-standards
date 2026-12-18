@@ -145,6 +145,16 @@ d[f"{R}/rulesets/2"] = {"id": 2, "name": "the", "target": "tag", "enforcement": 
                         "rules": [{"type": "creation"}, {"type": "deletion"}, {"type": "update"}]}
 ca("ruleset thẻ chỉ App vượt", d, "T1", kdk.DAT)
 ca("repo có updater ⇒ U1 trượt (contents:write thay được tệp Release)", d, "U1", kdk.TRUOT)
+kd = copy.deepcopy(d)
+kd[f"{R}/immutable-releases"] = {"enabled": True, "enforced_by_owner": False}
+ca("immutable bật nhưng Release cũ còn sửa được ⇒ U1 trượt", kd, "U1", kdk.TRUOT)
+kd[f"{R}/releases?per_page=100"] = [{"tag_name": "v2", "immutable": True, "assets": [{"name": "latest.json"}]},
+                                    {"tag_name": "v1", "immutable": False, "assets": [{"name": "app.exe.sig"}]}]
+ca("một Release updater cũ chưa khoá ⇒ U1 trượt", kd, "U1", kdk.TRUOT)
+kd[f"{R}/releases?per_page=100"][1] = {"tag_name": "v1", "immutable": False, "assets": [{"name": "app.exe"}]}
+ca("mọi Release có tệp updater đã khoá ⇒ U1 cần xem tay", kd, "U1", kdk.CAN_XEM)
+kd[f"{R}/immutable-releases"] = {"enabled": False, "enforced_by_owner": False}
+ca("Release đã khoá nhưng cờ tắt lại ⇒ U1 trượt", kd, "U1", kdk.TRUOT)
 d[f"{R}/rulesets/2"] = dict(d[f"{R}/rulesets/2"], conditions={"ref_name": {"include": ["refs/tags/v*"], "exclude": []}})
 ca("ruleset thẻ chỉ phủ v* ⇒ trượt", d, "T1", kdk.TRUOT)
 

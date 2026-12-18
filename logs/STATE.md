@@ -3,6 +3,9 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **18/12/2026 - `13.109.2`**: U1 tự đọc immutable releases (cờ repo + từng Release). PR app-lich #33 đỏ vì repo ghim `ref=main` (mỗi lần phát
+> hành bộ quy ước là lệch) ⇒ đồng bộ, ghim nhãn `v13.109.1` trong chính PR; job Flutter đỏ do tải NDK hỏng. Vẫn chờ 👤 ba việc CL5 (PLAN).
+
 > **18/12/2026 - `13.109.1`**: PR #475 rà độc lập opus 2 vòng (vòng 1 CHƯA ĐẠT - đã sửa, ADR-0034 3.2 siết thêm: `contents: write` thay được
 > tệp Release ⇒ repo có updater chưa gắn trừ khi bật immutable releases); vòng 2 ĐẠT. Bản vá lớp ký tự mẫu ref. Còn mở: mục U1 tự đọc trạng thái
 > immutable releases bằng API (hiện kiểm tay). PR nháp chờ 👤: app-lich #33, tsuguard #79 (thêm cấu hình Claude của repo).
