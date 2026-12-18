@@ -4,7 +4,7 @@
    Cách dùng: nạp SAU tokens.css, đặt <html data-product="<id>" data-theme="light|dark">
    ============================================================ */
 
-/* La bàn - tsudev-tsudev/app-la-ban | bố cục do-luong | bo góc tron | hoạ tiết vong-dong-tam | font mã Chivo Mono */
+/* La bàn - tsumind-org/app-la-ban | bố cục do-luong | bo góc tron | hoạ tiết vong-dong-tam | font mã Chivo Mono */
 :root[data-product="compass"] {
   --text-link: #943F03;
   --primary: #AE4C05;

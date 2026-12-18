@@ -3,6 +3,10 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **19/12/2026 - `13.114.1` APP-LA-BAN VÀO ORG**: chủ dự án chạy lệnh chuyển; `tsumind-org/app-la-ban` giữ secret scanning + push protection, CodeQL default
+> setup, 17 Release; URL cũ 301. **Ruleset `bao-ve-main` mất `bypass_actors`** (vai trò admin, chế độ `pull_request`) - hook chặn agent ghi ruleset ⇒ 👤 [OWNER]
+> khôi phục. 3 tệp bộ quy ước trỏ repo mới; remote máy chính đã đổi. Việc còn lại của repo: phiếu `XD-0086`.
+
 > **19/12/2026 (sau 01:00) - BG-0024 việc 2, 3, 5, 6**: phiếu `HD-0241` (ADR-0041 + `distributionSha256Sum`, 21 phiếu con, thí điểm `tsuscan`/`tsulink`),
 > nhánh cứu bộ quy ước đã xoá, `XD-0084` (tsumind), `XD-0085` (tsumind-nuicam3d), Phase `UB1`-`UB4` (KN-0067). `app-la-ban` chờ 👤 chạy lệnh chuyển vào
 > `tsumind-org` (agent bị chặn cứng), phiếu `XD-0086` ở repo đó. **Bước tiếp**: sau chuyển - bật lại/đối chiếu bảo mật app-la-ban + sửa 3 tệp bộ quy ước

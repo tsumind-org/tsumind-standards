@@ -8,6 +8,13 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.114.1 - 19/12/2026
+
+PATCH: `app-la-ban` đã chuyển từ tài khoản `tsumind-tsudev` vào `tsumind-org` (chủ dự án chạy lệnh chuyển, BG-0024).
+
+- `tokens/products/compass.json` (sinh lại `tokens/products.css`), `scripts/apple/apple-apps.tsv`, `docs/APPLE_CICD.md`: repo
+  `tsumind-org/app-la-ban`. URL cũ `github.com/tsumind-tsudev/app-la-ban` chuyển hướng 301; `MUST NOT` tạo lại repo trùng tên dưới tài khoản cũ.
+
 ## 13.114.0 - 19/12/2026
 
 MINOR: xử lý 4 phiếu TsuLich gửi bộ quy ước (HD-TZ3MC, XD-TZ9FD, XD-U6WQK, XD-TR8NK).
