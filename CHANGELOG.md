@@ -8,6 +8,22 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.114.0 - 19/12/2026
+
+MINOR: xử lý 4 phiếu TsuLich gửi bộ quy ước (HD-TZ3MC, XD-TZ9FD, XD-U6WQK, XD-TR8NK).
+
+- Lớp bản sắc `tsulich` (`tokens/products/tsulich.json`, `trinh-dien` / `vong-dong-tam`): đỏ Tết M1 (H 28) cách nút Xoá 1-5° ⇒ chủ dự án chọn
+  lại 19/12 qua tệp mẫu: đỏ thắm, đo lại chế độ Tối thì H 6 mới đạt khoảng cách 15° với danger. `DESIGN_SYSTEM.md` v5.3.0 danh bạ, `NN1_TRACKER`.
+- Phông thân bài toàn hệ: **Be Vietnam Pro** thay Inter (chủ dự án chốt 19/12; hệ chưa từng tự lưu trữ Inter, website chính chạy Be Vietnam Pro).
+  `design-tokens.json`, `tokens.css`, `DESIGN_SYSTEM.md` mục 4, `BRAND_GUIDELINES.md` v1.4.0.
+- Dòng chuẩn `.gitignore` đổi thành `!**/gradle/wrapper/gradle-wrapper.jar` (với tới wrapper của monorepo); cổng mục 2 nhận dạng cũ ở mức LƯU Ý.
+- Cổng 5q chuỗi cung ứng CI: `scripts/check-action-pins.py` (action ghim SHA 40 ký tự - TRƯỢT; `--mang` kiểm SHA có thật, kể cả thẻ chú giải),
+  `scripts/check-gradle-wrapper.py` (`distributionSha256Sum` - LƯU Ý tới hết 16/01/2027 rồi TRƯỢT; `--mang` đối chiếu jar chính thức) +
+  `scripts/test-chuoi-cung-ung-ci.sh` (CI). `SECURITY_BASELINE.md` v3.31.0 mục 5.
+- `gh-ra-quet.sh`: thiếu `tsuguard` chỉ là vi phạm khi `tsumind-org/tsuguard` đã có Release; trước đó in LƯU Ý (hết vi phạm thường trực).
+
+---
+
 ## 13.113.0 - 18/12/2026
 
 MINOR (chủ dự án 18/12/2026): mức chuẩn công cụ chung của hệ, nâng định kỳ, mức tối thiểu bảo mật.

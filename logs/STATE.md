@@ -3,6 +3,10 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **19/12/2026 - `13.114.0` 4 PHIẾU TSULICH** (BG-0024 việc 1): lớp `tsulich` (chủ dự án chọn lại đỏ thắm H 6 vì M1 trùng nút Xoá), phông thân bài toàn hệ
+> Be Vietnam Pro (chủ dự án chốt), dòng gitignore `!**/gradle/...`, cổng 5q ghim action + wrapper Gradle (LƯU Ý tới 16/01/2027), tsuguard thiếu chỉ LƯU Ý
+> khi chưa có Release. Phiếu đi: `HD-0240` (app-lich), `LO-0063` (website chính). **Bước tiếp**: BG-0024 việc 2-6 + mục 2b (dọn rác máy chính, phiếu PC cho LM).
+
 > **18/12/2026 - `13.112.0` SAO LƯU LM: MỘT CHIỀU, PHÂN TẦNG, NHẮC KHI VẮNG** (HD-0238, ADR-0040): `trang-thai-sao-luu.sh` + test, giao thức 7.4. Nguyên nhân khung bảo trì
 > trượt 18/12 là khoá restic mồ côi từ 07/12 (đã `unlock`; kiểm lại `check --read-data` chạy riêng). **Sau khung** (agent làm, ngoài repo, `~/tsumind-lien-may`): tự `unlock` trước mỗi lượt,
 > tầng nóng 2 giờ + thẻ `nong`, `check` đọc toàn bộ hằng tháng, ghi `nong-cuoi`; phiếu PC cho LM đặt `--max-size` và giữ `keep-hourly 48`. **Việc 👤**: một dòng hook đầu phiên chạy

@@ -47,3 +47,4 @@ Không phát: `linux-packages`, `scoop-bucket`, `homebrew-tap`, `tsudev-org-dotg
 | thanh trượt trước/sau trên ảnh | `tsuscan` | khác kiểu tsuguard - không trùng |
 | bảng thao tác (bảng tải về tương tác) | `tsufiles` | khác hai kiểu trên - không trùng |
 | ảnh chụp app lớn tràn phải (trinh-dien) | `lotus-share` | khác ba kiểu trên; khối "Ba bước" trùng thứ tự với tsufiles nhưng hero khác ⇒ đạt 5.1 điểm 3 |
+| trình diễn + hoạ tiết vòng đồng tâm, trang chủ mẫu C (`trinh-dien` / `vong-dong-tam`) | `app-lich` (TsuLich, `lich.tsumind.com`) | cặp bố cục + hoạ tiết chưa sản phẩm nào dùng (La bàn: `do-luong` + `vong-dong-tam`; lotus/cwico/tramon `trinh-dien` khác hoạ tiết); lớp `tsulich` ở `tokens/products/` từ 19/12/2026 (HD-TZ3MC) |

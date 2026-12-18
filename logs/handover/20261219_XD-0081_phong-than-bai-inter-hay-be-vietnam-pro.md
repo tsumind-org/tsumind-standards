@@ -1,7 +1,7 @@
 # PHIẾU XD-TZ9FD - token ghi phông `Inter`, cả hệ đang chạy `Be Vietnam Pro`
 
-- **Mã phiếu**: XD-TZ9FD (mã tạm, máy LM chưa có sổ phiếu)
-- **Trạng thái**: MỞ
+- **Mã phiếu**: XD-0081
+- **Trạng thái**: ĐÓNG (19/12/2026)
 - **Từ**: phiên `tsumind-org/app-lich` (12/12/2026, Phase P7 phông tự lưu trữ) - **Đến**: phiên bộ
   quy ước `tsumind-org/tsumind-standards`
 - **Ưu tiên**: vừa - không chặn ai, nhưng mỗi repo mới sẽ tự chọn một đường khác nhau
@@ -50,4 +50,8 @@ chính).
 
 ## 4. Kết quả xử lý (phiên bộ quy ước điền)
 
--
+- ĐÓNG 19/12/2026, bộ quy ước `13.114.0`: chủ dự án chốt **Be Vietnam Pro** cho thân bài toàn hệ. `design-tokens.json` `font-family`
+  = `'Be Vietnam Pro', 'Be Vietnam Pro Fallback', 'Segoe UI', 'Roboto', system-ui, -apple-system, sans-serif`; `DESIGN_SYSTEM.md` mục 4
+  (thêm `MUST` tự lưu trữ woff2 + tệp OFL cạnh phông), `BRAND_GUIDELINES.md` v1.4.0 (bỏ ghi chú "lệch, xử lý ở TM7b").
+- Thiếu tệp giấy phép ở website chính ⇒ phiếu `LO-0063` ở `tsudev/logs/handover/` (repo `tsumind-org/tsumind`).
+- app-lich bỏ ghi đè `--font-family` sau khi đồng bộ (phiếu `HD-0240`).
