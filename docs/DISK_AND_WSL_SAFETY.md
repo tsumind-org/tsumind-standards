@@ -1,4 +1,4 @@
-# AN TOÀN Ổ ĐĨA, VHDX VÀ WSL - mọi sản phẩm và agent TsuMIND (v1.5.0)
+# AN TOÀN Ổ ĐĨA, VHDX VÀ WSL - mọi sản phẩm và agent TsuMIND (v1.6.0)
 
 > Bài học từ sự cố 27-28/11/2026 (phiếu `logs/handover/20261128-WR1_*`): `ext4.vhdx` của WSL bị hỏng sau một script thu nhỏ
 > VHDX chạy dở trên ổ `C:` còn 7% trống; 346 tệp giữ nguyên kích thước nhưng toàn byte 0, kể cả object git cũ hàng tháng.
@@ -7,7 +7,7 @@
 
 | Mục | Nội dung |
 | --- | --- |
-| **Phiên bản** | 1.5.0 (10/12/2026, bộ quy ước v13.80.0, ADR-0034: mục 7 sao lưu); 1.4.0 (06/12/2026, bộ quy ước v13.51.0, ADR-0025: thu nhỏ VHDX tại chỗ khi có bản xuất đã kiểm chứng ở máy khác) |
+| **Phiên bản** | 1.6.0 (18/12/2026, bộ quy ước v13.110.0: mục 6.5 thư mục tạm của phiên); 1.5.0 (10/12/2026, bộ quy ước v13.80.0, ADR-0034: mục 7 sao lưu); 1.4.0 (06/12/2026, bộ quy ước v13.51.0, ADR-0025: thu nhỏ VHDX tại chỗ khi có bản xuất đã kiểm chứng ở máy khác) |
 | **Áp dụng** | Mã mới và bản phát hành kế tiếp của sản phẩm có thao tác ghi lên ổ đĩa/phân vùng/VHDX; mọi phiên agent; mục 5, 6 cho mọi lập trình viên, agent và máy WSL |
 | **Liên quan** | `SECURITY_BASELINE.md` mục 12.2 (bí mật lúc lưu trữ), `AGENT_PROTOCOL.md` mục 6, `TESTING_QUALITY.md` |
 
@@ -205,6 +205,16 @@ Giữ bản build đang dùng cho nhánh hiện tại: xoá đi chỉ tốn th�
 2. Ổ nào còn trống dưới 15% ⇒ báo chủ dự án kèm số đo và các thư mục nặng nhất, không bắt đầu build lớn mới.
 3. Dọn trong WSL giúp VHDX không phình thêm nhưng **không trả dung lượng về ổ C**. Thu nhỏ VHDX là việc 👤 theo D1-D2.
 
+### 6.5. Thư mục tạm của phiên (MUST, từ v1.6.0)
+
+1. `/tmp` của Ubuntu 26.04 là ổ RAM (nửa RAM của WSL, 4,4 GB trên máy này). Đầy thì mọi phiên mất output và lệnh hỏng (18/12/2026). Máy đặt
+   `CLAUDE_CODE_TMPDIR=~/.cache/claude-tmp` và `TMPDIR=~/.cache/tmp-phien` trong `~/.bashrc`; thư mục `0700`, tự xoá tệp không dùng quá 10 ngày
+   bằng `~/.config/user-tmpfiles.d/tam-phien.conf` và `systemd-tmpfiles-clean.timer` của người dùng. Chỉ có tác dụng với terminal/phiên mở SAU khi
+   đặt; dịch vụ systemd và cron không đọc `~/.bashrc` nên tự đặt `TMPDIR` nếu ghi nhiều.
+2. `MUST NOT` viết cứng `/tmp` cho venv, `target`, bản phát hành hay tệp trên 100 MB; dùng `$TMPDIR` và xoá ngay khi xong.
+3. `%TEMP%\<GUID>\swap.vhdx` trên Windows là tệp swap của WSL, có thể đang dùng. Tệp mồ côi (ngày ghi trước lần WSL khởi động gần nhất) là
+   việc 👤.
+
 ## 7. Sao lưu máy agent (MUST, từ v1.5.0)
 
 1. Chuẩn: `SECURITY_BASELINE.md` mục 12.12, ADR-0034 mục 3.5 (3-2-1).
@@ -215,6 +225,7 @@ Giữ bản build đang dùng cho nhánh hiện tại: xoá đi chỉ tốn th�
 
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
+| 1.6.0 | 18/12/2026 | Mục 6.5 thư mục tạm của phiên đặt trên ổ đĩa, không dùng `/tmp` RAM |
 | 1.5.0 | 10/12/2026 | Mục 7 sao lưu máy agent 3-2-1 (ADR-0034, HD-0172) |
 | 1.4.0 | 06/12/2026 | D2.3 thêm ngoại lệ ADR-0025 (thu nhỏ tại chỗ khi có bản xuất đã kiểm chứng ở máy khác); mục 3 bẫy `wsl --export` dừng distro đang chạy |
 | 1.3.0 | 04/12/2026 | Mục 5.2 điểm 4-6: thanh tmux tối giản, báo "cần xem" (`can-xem`), bảo mật cấu hình tmux, `da` chống trùng repo |

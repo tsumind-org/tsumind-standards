@@ -1,5 +1,7 @@
 # Mẫu gắn repo vào Claude Code cloud (ADR-0034, Phase CL5)
 
+> **TẠM DỪNG từ 18/12/2026** (ADR-0034 mục 3.8): không cài App, không gắn repo mới cho tới khi chủ dự án mở lại.
+
 | Tệp | Dùng ở đâu |
 | --- | --- |
 | [`setup.sh`](setup.sh) | dán vào ô "Setup script" của môi trường cloud `tsumind-cloud` trên claude.ai (một lần, dùng chung) |

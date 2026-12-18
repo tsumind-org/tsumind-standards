@@ -416,8 +416,12 @@ class Kiem:
         nang = [q for q in ("workflows", "actions") if quyen.get(q) == "write" or (q == "workflows" and q in quyen)]
         if nang and self.env_khong_duyet:
             loi.append(f"App có {'/'.join(nang)} và Environment không bắt buộc người duyệt: " + ", ".join(self.env_khong_duyet))
-        if "administration" in quyen:
-            loi.append("App có `administration` - sửa được ruleset/cấu hình repo")
+        if quyen.get("administration") == "write":
+            loi.append("App có `administration:write` - sửa được ruleset/cấu hình repo")
+        if quyen.get("repository_creation") == "write":
+            loi.append("App có `repository_creation:write` - tạo được repo trùng tên cũ, gãy chuyển hướng (ADR-0034 3.8)")
+        if quyen.get("repository_hooks") == "write":
+            loi.append("App có `repository_hooks:write` - thêm được webhook gửi dữ liệu repo ra ngoài")
         self.them("A1", ten, TRUOT if loi else DAT, *loi, ", ".join(f"{k}:{v}" for k, v in sorted(quyen.items())))
 
 

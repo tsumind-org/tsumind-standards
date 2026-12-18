@@ -177,6 +177,12 @@ d = voi("orgs/o/installations?per_page=100", {"installations": [{
 d[f"{R}/environments?per_page=100"] = {"environments": [{"name": "production", "protection_rules": [],
                                                           "deployment_branch_policy": {"protected_branches": True,
                                                                                        "custom_branch_policies": False}}]}
+for ten, quyen, mong in [("administration chỉ đọc", {"administration": "read"}, kdk.DAT),
+                         ("administration ghi", {"administration": "write"}, kdk.TRUOT),
+                         ("tạo được repo", {"repository_creation": "write"}, kdk.TRUOT),
+                         ("thêm được webhook", {"repository_hooks": "write"}, kdk.TRUOT)]:
+    ca(f"App: {ten}", voi("orgs/o/installations?per_page=100", {"installations": [{
+        "app_slug": "claude", "repository_selection": "selected", "permissions": quyen}]}), "A1", mong)
 ca("App có workflows + deploy không người duyệt", d, "A1", kdk.TRUOT)
 
 kq = chay(voi(f"{R}/contents/.github/workflows/ci.yml?ref=main", b64("on: push\npermissions:\n  id-token: write\n")))
