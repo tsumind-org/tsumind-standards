@@ -20,7 +20,7 @@ import re
 import subprocess
 import sys
 
-USES = re.compile(r'^\s*(?:-\s+)?uses:\s*["\']?([^\s"\'#]+)')
+USES = re.compile(r'^\s*(?:-\s+)?["\']?uses["\']?:\s*["\']?([^\s"\'#]+)')
 SHA = re.compile(r'@[0-9a-f]{40}$')
 
 
@@ -37,14 +37,19 @@ def main() -> int:
     ap.add_argument('--root', default='.')
     ap.add_argument('--mang', action='store_true')
     a = ap.parse_args()
-    thu_muc = os.path.join(a.root, '.github', 'workflows')
     loi = 0
     da_kiem = 0
-    if os.path.isdir(thu_muc):
-        for ten in sorted(os.listdir(thu_muc)):
-            if not ten.endswith(('.yml', '.yaml')):
-                continue
-            tep = os.path.join(thu_muc, ten)
+    # Workflow + action composite (.github/actions/**/action.y*ml, action.y*ml ở gốc).
+    ds = []
+    wf = os.path.join(a.root, '.github', 'workflows')
+    if os.path.isdir(wf):
+        ds += [os.path.join(wf, t) for t in sorted(os.listdir(wf)) if t.endswith(('.yml', '.yaml'))]
+    for goc, _, tens in os.walk(os.path.join(a.root, '.github', 'actions')):
+        ds += [os.path.join(goc, t) for t in sorted(tens) if t in ('action.yml', 'action.yaml')]
+    ds += [os.path.join(a.root, t) for t in ('action.yml', 'action.yaml') if os.path.isfile(os.path.join(a.root, t))]
+    if True:
+        for tep in ds:
+            ten = os.path.relpath(tep, a.root)
             with open(tep, encoding='utf-8', errors='replace') as f:
                 for so, dong in enumerate(f, 1):
                     m = USES.match(dong)
@@ -54,9 +59,10 @@ def main() -> int:
                     if ref.startswith(('./', 'docker://')):
                         continue
                     da_kiem += 1
-                    vi_tri = f'.github/workflows/{ten}:{so}'
+                    vi_tri = f'{ten}:{so}'
                     if not SHA.search(ref):
-                        print(f"TRUOT {vi_tri}: '{ref}' không ghim bằng SHA 40 ký tự")
+                        ly_do = ' (SHA phải viết thường)' if re.search(r'@[0-9a-fA-F]{40}$', ref) else ''
+                        print(f"TRUOT {vi_tri}: '{ref}' không ghim bằng SHA 40 ký tự{ly_do}")
                         loi += 1
                         continue
                     if a.mang:

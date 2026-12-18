@@ -20,6 +20,9 @@ printf '  b:\n    uses: o/r/.github/workflows/x.yml@main\n' > "$r/.github/workfl
 sed -i '$d' "$r/.github/workflows/ci.yml"
 mong "workflow dùng lại ghim nhánh => trượt" 1 python3 "$goc/scripts/check-action-pins.py" --root "$r"
 rm "$r/.github/workflows/goi.yml"
+mkdir -p "$r/.github/actions/x"; printf 'runs:\n  using: composite\n  steps:\n    - uses: actions/z@v1\n' > "$r/.github/actions/x/action.yml"
+mong "action composite ghim nhãn => trượt" 1 python3 "$goc/scripts/check-action-pins.py" --root "$r"
+rm -r "$r/.github/actions"
 
 p="$r/apps/a/android/gradle/wrapper/gradle-wrapper.properties"
 printf 'distributionUrl=https\\://services.gradle.org/distributions/gradle-9.5.0-all.zip\n' > "$p"

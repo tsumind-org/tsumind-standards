@@ -962,7 +962,7 @@ else
   cq_out="$(python3 "$CQ_PIN" --root "$ROOT" 2>&1)" && cq_rc=0 || cq_rc=$?
   while IFS= read -r cq_l; do [[ "$cq_l" == "TRUOT "* ]] && fail "action: ${cq_l#TRUOT }"; done <<< "$cq_out"
   [[ $cq_rc -eq 0 ]] && pass "mọi action ghim SHA 40 ký tự (${cq_out##*DA KIEM })"
-  [[ $cq_rc -gt 1 ]] && fail "cổng ghim action lỗi: $(printf '%s' "$cq_out" | tail -1)"
+  if [[ $cq_rc -ne 0 ]] && { [[ $cq_rc -ne 1 ]] || ! grep -q '^TRUOT ' <<< "$cq_out"; }; then fail "cổng ghim action lỗi: $(printf '%s' "$cq_out" | tail -2 | tr '\n' ' ')"; fi
   gw_out="$(python3 "$CQ_GW" --root "$ROOT" 2>&1)" && gw_rc=0 || gw_rc=$?
   gw_han=20270117
   while IFS= read -r gw_l; do
@@ -971,7 +971,7 @@ else
     else warn "wrapper Gradle (TRƯỢT từ 17/01/2027): ${gw_l#TRUOT }"; fi
   done <<< "$gw_out"
   [[ $gw_rc -eq 0 ]] && pass "wrapper Gradle ghim checksum (hoặc repo không có wrapper)"
-  [[ $gw_rc -gt 1 ]] && fail "cổng wrapper Gradle lỗi: $(printf '%s' "$gw_out" | tail -1)"
+  if [[ $gw_rc -ne 0 ]] && { [[ $gw_rc -ne 1 ]] || ! grep -q '^TRUOT ' <<< "$gw_out"; }; then fail "cổng wrapper Gradle lỗi: $(printf '%s' "$gw_out" | tail -2 | tr '\n' ' ')"; fi
 fi
 
 # 5c. CODEOWNERS chỉ team org, không tên người (GIT_WORKFLOW.md mục 7, D-19). Mức LƯU Ý.

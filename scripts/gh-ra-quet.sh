@@ -331,10 +331,12 @@ quet_sau() {
     # (XD-TR8NK 15/12/2026: tsuguard chưa phát hành ⇒ mọi repo đều "vi phạm" không ai xử được, che vi phạm thật).
     [ "$GL" = - ] && VI_PHAM+=("rà sâu chưa đủ công cụ (gitleaks=-) - rà lại khi tải được binary ghim")
     if [ "$TG" = - ]; then
-      if gh release view -R tsumind-org/tsuguard >/dev/null 2>&1; then
-        VI_PHAM+=("rà sâu chưa đủ công cụ (tsuguard=-) - cài binary ghim từ Release tsumind-org/tsuguard rồi rà lại")
-      else
+      # Chỉ miễn khi GitHub trả lời chắc chắn "không có Release" (404); lỗi mạng/token/quyền vẫn tính vi phạm (không mở cổng khi lỗi).
+      tg_rel="$(gh release view -R tsumind-org/tsuguard 2>&1 >/dev/null)" && tg_rc=0 || tg_rc=$?
+      if [ "$tg_rc" -ne 0 ] && printf '%s' "$tg_rel" | grep -qi 'release not found'; then
         echo "LƯU Ý: tsuguard chưa có bản phát hành - lượt này chỉ gitleaks rà lịch sử (không tính vi phạm, XD-TR8NK)"
+      else
+        VI_PHAM+=("rà sâu chưa đủ công cụ (tsuguard=-) - cài binary ghim từ Release tsumind-org/tsuguard rồi rà lại")
       fi
     fi
   fi
