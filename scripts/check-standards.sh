@@ -75,6 +75,11 @@ else
   while IFS= read -r line; do
     [[ -z "$line" || "$line" == \#* ]] && continue
     if ! grep -qxF -- "$line" .gitignore; then
+      # Dạng neo gốc cũ (trước 13.114.0, XD-U6WQK) không với tới wrapper của monorepo (apps/<app>/android/) - LƯU Ý, chưa TRƯỢT.
+      if [[ "$line" == '!**/gradle/wrapper/gradle-wrapper.jar' ]] && grep -qxF -- '!gradle/wrapper/gradle-wrapper.jar' .gitignore; then
+        warn ".gitignore còn dạng cũ '!gradle/wrapper/gradle-wrapper.jar' - đổi thành '$line' (khớp cả wrapper trong apps/<app>/android/)"
+        continue
+      fi
       fail ".gitignore thiếu dòng chuẩn: $line"
       missing=$((missing + 1))
       [[ $missing -ge 10 ]] && { echo "  ... (còn nữa, dừng liệt kê)" >&2; break; }
@@ -940,6 +945,33 @@ else
   done <<< "$tc_out"
   if [[ $tc_rc -eq 0 ]]; then pass "công cụ ghim theo mức chuẩn hoặc còn trong hạn"
   elif [[ $tc_rc -ne 1 ]] || ! grep -q '^TRUOT ' <<< "$tc_out"; then fail "cổng mức chuẩn công cụ lỗi: $(printf '%s' "$tc_out" | tail -2 | tr '\n' ' ')"; fi
+fi
+
+# 5q. Chuỗi cung ứng CI (SECURITY_BASELINE.md mục 5, phiếu XD-U6WQK): action ghim SHA 40 ký tự (TRƯỢT ngay - vốn là MUST);
+#     wrapper Gradle git theo dõi có distributionSha256Sum (LƯU Ý tới hết 16/01/2027, từ 17/01/2027 TRƯỢT). Kiểm SHA có thật
+#     và jar chính thức cần mạng: chạy tay `check-action-pins.py --mang`, `check-gradle-wrapper.py --mang`.
+echo
+echo "5q. Chuỗi cung ứng CI - ghim action, wrapper Gradle (SECURITY_BASELINE.md mục 5)"
+CQ_PIN="$STD_DIR/scripts/check-action-pins.py"
+CQ_GW="$STD_DIR/scripts/check-gradle-wrapper.py"
+if [[ ! -f "$CQ_PIN" || ! -f "$CQ_GW" ]]; then
+  warn "thiếu cổng chuỗi cung ứng CI - nâng bộ quy ước lên >= 13.114.0 (./scripts/sync-standards.sh)"
+elif ! command -v python3 >/dev/null 2>&1; then
+  warn "không có python3 - bỏ qua cổng chuỗi cung ứng CI"
+else
+  cq_out="$(python3 "$CQ_PIN" --root "$ROOT" 2>&1)" && cq_rc=0 || cq_rc=$?
+  while IFS= read -r cq_l; do [[ "$cq_l" == "TRUOT "* ]] && fail "action: ${cq_l#TRUOT }"; done <<< "$cq_out"
+  [[ $cq_rc -eq 0 ]] && pass "mọi action ghim SHA 40 ký tự (${cq_out##*DA KIEM })"
+  [[ $cq_rc -gt 1 ]] && fail "cổng ghim action lỗi: $(printf '%s' "$cq_out" | tail -1)"
+  gw_out="$(python3 "$CQ_GW" --root "$ROOT" 2>&1)" && gw_rc=0 || gw_rc=$?
+  gw_han=20270117
+  while IFS= read -r gw_l; do
+    [[ "$gw_l" == "TRUOT "* ]] || continue
+    if [[ "$(date +%Y%m%d)" -ge $gw_han ]]; then fail "wrapper Gradle: ${gw_l#TRUOT }"
+    else warn "wrapper Gradle (TRƯỢT từ 17/01/2027): ${gw_l#TRUOT }"; fi
+  done <<< "$gw_out"
+  [[ $gw_rc -eq 0 ]] && pass "wrapper Gradle ghim checksum (hoặc repo không có wrapper)"
+  [[ $gw_rc -gt 1 ]] && fail "cổng wrapper Gradle lỗi: $(printf '%s' "$gw_out" | tail -1)"
 fi
 
 # 5c. CODEOWNERS chỉ team org, không tên người (GIT_WORKFLOW.md mục 7, D-19). Mức LƯU Ý.

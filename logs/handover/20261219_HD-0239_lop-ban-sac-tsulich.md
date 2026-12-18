@@ -1,8 +1,8 @@
 # PHIẾU HD-TZ3MC - thêm lớp bản sắc `tsulich` vào `tokens/products/`
 
-- **Mã phiếu**: HD-TZ3MC (mã tạm, máy LM chưa có sổ phiếu; đổi sang mã chính thức bằng
+- **Mã phiếu**: HD-0239
   `tsu-phieu chinh-thuc` khi phiên điều phối dựng sổ)
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (19/12/2026)
 - **Từ**: phiên `tsumind-org/app-lich` (12/12/2026 02:10, Phase P4c website) - **Đến**: phiên bộ quy
   ước `tsumind-org/tsumind-standards`
 - **Ưu tiên**: vừa - website `lich.tsumind.com` đang chạy một **lớp bản sắc tạm viết tay** trong repo
@@ -61,4 +61,9 @@ chính thức có trong `.standards/tokens/products.css`, phiên sản phẩm ch
 
 ## 4. Kết quả xử lý (phiên bộ quy ước điền)
 
--
+- ĐÓNG 19/12/2026, bộ quy ước `13.114.0`. `tokens/products/tsulich.json` + `products.css`, danh bạ `DESIGN_SYSTEM.md` v5.3.0, `NN1_TRACKER`.
+- **Khác đề xuất**: M1 (H 28) cách danger 1°/5° < 15° (`check-products.mjs`) ⇒ chủ dự án chọn lại qua tệp mẫu (đỏ thắm); đo lại chế độ Tối thì H 12
+  chỉ cách 10° nên chốt H 6, C 0.18, bảng sinh tự động (Sáng `#BF3160`, Tối `#FF7C9D`). Bố cục/hoạ tiết đúng đề xuất; bo góc `chuan`,
+  phông tiêu đề Be Vietnam Pro (schema bắt buộc khai, chọn đúng phông thân bài của hệ).
+- Việc phía app-lich: phiếu `HD-0240` ở `app-lich/logs/handover/`.
+- Bài học: đo khoảng cách sắc độ với danger ở CẢ HAI chế độ khi dựng tệp mẫu màu - mẫu B ban đầu chỉ đạt chế độ Sáng.

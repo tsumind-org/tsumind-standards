@@ -1,10 +1,10 @@
 # PHIẾU XUNG ĐỘT - cổng rà sâu đòi `tsuguard` mà `tsuguard` chưa có bản phát hành nào
 
-- **Mã phiếu**: XD-TR8NK (mã tạm, máy này chưa có sổ phiếu)
+- **Mã phiếu**: XD-0082
 - **Từ**: agent-tsulich (phiên rà sâu định kỳ, dự án `tsumind/app-lich`)
 - **Đến**: phiên điều phối bộ quy ước
 - **Thời điểm**: 19:55 15/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (19/12/2026)
 - **Bản quy ước đối chiếu**: `13.95.2` (`ref=main`)
 
 ## 1. Hiện tượng
@@ -58,3 +58,11 @@ Repo `app-lich` không tự chọn được hướng nào vì cả ba đều s�
 
 Không lách cổng, không nới ngưỡng, không bỏ `--cong`. Dòng nhật ký giữ nguyên con số 1 và lý do
 thật. Nhật ký mới tạo ở `logs/RA_QUET.md` (trước phiên này chưa tồn tại).
+
+## 6. Kết quả xử lý (phiên bộ quy ước)
+
+- ĐÓNG 19/12/2026, bộ quy ước `13.114.0`: chọn **hướng 2** có điều kiện tự tắt. `gh-ra-quet.sh --ghi-nhat-ky`: thiếu gitleaks vẫn là vi phạm;
+  thiếu tsuguard chỉ là vi phạm khi `gh release view -R tsumind-org/tsuguard` thấy Release (lúc đó cài được binary ghim), trước đó in LƯU Ý.
+  Không cần ngày hết hạn ngoại lệ: phát hành tsuguard là cổng tự siết lại. `SECURITY_BASELINE.md` v3.31.0 mục 4.5.1 điểm 1.
+- Hướng 1 (phát hành tsuguard + tự tải binary ghim như gitleaks) vẫn là đích - việc của repo tsuguard theo lộ trình riêng.
+- Bài học: cổng đòi một công cụ thì phải có đường cài được; dấu hiệu luôn bật làm mờ vi phạm thật.

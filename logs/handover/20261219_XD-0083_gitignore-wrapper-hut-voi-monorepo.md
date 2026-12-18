@@ -1,7 +1,7 @@
 # PHIẾU XD-U6WQK - dòng chuẩn `.gitignore` cho wrapper Gradle hụt với hình trạng B
 
-- **Mã phiếu**: XD-U6WQK (mã tạm, máy LM chưa có sổ phiếu)
-- **Trạng thái**: MỞ
+- **Mã phiếu**: XD-0083 (mã tạm cũ XD-U6WQK)
+- **Trạng thái**: ĐÓNG (19/12/2026)
 - **Từ**: phiên `tsumind-org/app-lich` (13/12/2026, lượt CI đầu tiên) - **Đến**: phiên bộ quy ước
   `tsumind-org/tsumind-standards`
 - **Ưu tiên**: thấp - đã có cách đi vòng, nhưng mọi repo hình trạng B sẽ gặp lại
@@ -83,4 +83,11 @@ trả 422 - phải hỏi thêm `repos/.../git/tags/<sha>`, nếu không cổng b
 
 ## 6. Kết quả xử lý (phiên bộ quy ước điền)
 
--
+- ĐÓNG 19/12/2026, bộ quy ước `13.114.0`:
+  - Mục 3: dòng chuẩn đổi thành `!**/gradle/wrapper/gradle-wrapper.jar` (`templates/gitignore/base.gitignore`); cổng mục 2 nhận dạng neo gốc cũ ở
+    mức LƯU Ý (tương thích ngược), repo đổi dần.
+  - Mục 4: `SECURITY_BASELINE.md` v3.31.0 mục 5 + cổng 5q `scripts/check-gradle-wrapper.py`: `distributionSha256Sum` bắt buộc (LƯU Ý tới hết
+    16/01/2027 rồi TRƯỢT - đo 19/12: 8 repo Android còn thiếu); `--mang` đối chiếu jar với `gradle-<ver>-wrapper.jar.sha256`. Không ghim checksum
+    cứng trong bộ quy ước (mỗi repo một phiên bản Gradle).
+  - Mục 5: `scripts/check-action-pins.py` (TRƯỢT ngay - vốn là `MUST`; đo 19/12: chỉ 2 repo ngoài hệ lệch), `--mang` hỏi `commits/` rồi `git/tags/`.
+  - Kiểm thử `scripts/test-chuoi-cung-ung-ci.sh` (6 ca) trong CI.
