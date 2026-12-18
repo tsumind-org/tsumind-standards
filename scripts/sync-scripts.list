@@ -6,6 +6,8 @@ check-naming.sh
 kiem-tai-khoan-may.sh
 check-network-egress.sh
 check-toolchain.py
+check-action-pins.py
+check-gradle-wrapper.py
 ci-cho.sh
 gh-ra-quet.sh
 check-kien-truc-phu.sh
