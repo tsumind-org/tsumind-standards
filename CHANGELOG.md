@@ -8,6 +8,16 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.110.0 - 18/12/2026
+
+MINOR (chủ dự án 18/12/2026): tạm dừng Claude Cloud và chuyển thư mục tạm của phiên khỏi `/tmp` RAM.
+
+- ADR-0034 mục 3.8: quyền đo thật của Claude GitHub App rộng hơn giả định (`workflows`, `actions`, `repository_creation`, `repository_hooks` ghi) ⇒
+  dừng phiên cloud, scheduled task, Auto-fix; điều kiện mở lại. `AGENT_PROTOCOL.md` v2.43.0 mục 7.3, PLAN CL5-CL6 đóng.
+- `kiem-dieu-kien-cloud.py` A1: `administration` chỉ đọc không còn bị báo nhầm là TRƯỢT; thêm chặn `repository_creation` và `repository_hooks` ghi.
+  4 ca test.
+- `DISK_AND_WSL_SAFETY.md` v1.6.0 mục 6.5: `TMPDIR`/`CLAUDE_CODE_TMPDIR` trên ổ đĩa, tự dọn 10 ngày.
+
 ## 13.109.2 - 18/12/2026
 
 PATCH (Phase CL5, ADR-0034 3.2): mục U1 của `kiem-dieu-kien-cloud.py` tự đọc immutable releases thay vì luôn TRƯỢT và chờ xác nhận tay. Cờ của

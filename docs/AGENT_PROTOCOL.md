@@ -1,8 +1,10 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.42.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.43.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
+>
+> **v2.43.0** (18/12/2026, bộ quy ước v13.110.0, ADR-0034 mục 3.8): mục 7.3 TẠM DỪNG - không cài Claude GitHub App, không mở phiên cloud.
 >
 > **v2.42.0** (17/12/2026, bộ quy ước v13.108.0, Phase CL5, HD-0172 mục 6): mục 7.3 thêm điểm 8 (cloud scheduled tasks) và 9 (Auto-fix PR)
 > theo ADR-0034 mục 3.6-3.7.
@@ -755,7 +757,10 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
    `tsu-phieu don --xoa` + commit: phiếu đóng hẳn, commit cuối > 30 ngày, không được phiếu chưa đóng/STATE/PLAN đang mở nhắc tới ⇒ xoá
    khỏi cây, ghi `logs/handover/DA-DON.tsv` (mã, đường dẫn, SHA ⇒ `git show <sha>:<đường dẫn>`). Không xoá lịch sử git.
 
-### 7.3. Phiên agent trên cloud (MUST - ADR-0034, 10/12/2026)
+### 7.3. Phiên agent trên cloud (TẠM DỪNG từ 18/12/2026 - ADR-0034 mục 3.8)
+
+**Đang dừng**: `MUST NOT` cài Claude GitHub App, mở phiên cloud, scheduled task hay Auto-fix cho tới khi chủ dự án mở lại. Các điểm dưới
+chỉ áp dụng khi mở lại.
 
 Phiên Claude Code cloud không có hook, `~/.claude/CLAUDE.md`, AKB, phiếu liên repo hay bí mật của máy agent.
 

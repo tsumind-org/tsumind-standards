@@ -3,6 +3,12 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **18/12/2026 - `13.110.0` DỪNG CLAUDE CLOUD + dọn máy** (chủ dự án): App đã gỡ (API xác nhận), CL5-CL6 đóng, ADR-0034 mục 3.8. Dòng sổ "Gắn
+> cloud" ở `tsuguard`/`app-lich` đã lỗi thời, phiên kế của hai repo sửa. Thư mục tạm của phiên chuyển sang `~/.cache`. Linux 243 ⇒ 131 GB: xoá bản
+> build của tsucwico, lotus-share, tsuscan, tsuscan-thu-apk, tsuguard, tsulink, sound-db, qulythuchi (lần build kế dựng lại từ đầu), `node_modules` 9
+> repo ngủ > 14 ngày, 2 worktree đã gộp; tệp ký hiệu/APK phát hành + bản vá clone thử cất ở `~/sao-luu/don-dep-20261218/`. **Chờ 👤**: khung bảo trì
+> thu nhỏ VHDX (260,8 GB; cần laptop LM bật, ADR-0025), xoá 2 `swap.vhdx` mồ côi trong `%TEMP%` (9,8 GB).
+
 > **18/12/2026 - `13.109.2`**: U1 tự đọc immutable releases (cờ repo + từng Release). PR app-lich #33 đỏ vì repo ghim `ref=main` (mỗi lần phát
 > hành bộ quy ước là lệch) ⇒ đồng bộ, ghim nhãn `v13.109.1` trong chính PR; job Flutter đỏ do tải NDK hỏng. Vẫn chờ 👤 ba việc CL5 (PLAN).
 
