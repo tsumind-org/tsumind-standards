@@ -8,6 +8,14 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.112.0 - 18/12/2026
+
+MINOR (chủ dự án 18/12/2026, phiếu HD-0238): chuẩn hoá sao lưu sang laptop LM và nhắc chủ dự án khi LM vắng.
+
+- ADR-0040: sao lưu một chiều bất biến (cấm đồng bộ hai chiều), ba tầng nóng/ấm/lạnh, tự gỡ khoá cũ, kiểm xoay vòng, diễn tập khôi phục, hạn mức kho.
+- `scripts/trang-thai-sao-luu.sh` (chỉ đọc, `--ngan`, mã thoát 0/1/2) + `scripts/test-trang-thai-sao-luu.sh`.
+- `AGENT_PROTOCOL.md` v2.45.0 mục 7.4 (nhắc đầu phiên); `DISK_AND_WSL_SAFETY.md` v1.8.0 mục 7 điểm 4-8; `AGENTS.md` mục 2.
+
 ## 13.111.0 - 18/12/2026
 
 MINOR (chủ dự án 18/12/2026, phiếu HD-0237, XD-0080): dọn bản build thành điều kiện đóng Phase, có công cụ và sổ nén VHDX.

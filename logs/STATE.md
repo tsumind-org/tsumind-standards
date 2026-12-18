@@ -3,6 +3,11 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **18/12/2026 - `13.112.0` SAO LƯU LM: MỘT CHIỀU, PHÂN TẦNG, NHẮC KHI VẮNG** (HD-0238, ADR-0040): `trang-thai-sao-luu.sh` + test, giao thức 7.4. Nguyên nhân khung bảo trì
+> trượt 18/12 là khoá restic mồ côi từ 07/12 (đã `unlock`; kiểm lại `check --read-data` chạy riêng). **Sau khung** (agent làm, ngoài repo, `~/tsumind-lien-may`): tự `unlock` trước mỗi lượt,
+> tầng nóng 2 giờ + thẻ `nong`, `check` đọc toàn bộ hằng tháng, ghi `nong-cuoi`; phiếu PC cho LM đặt `--max-size` và giữ `keep-hourly 48`. **Việc 👤**: một dòng hook đầu phiên chạy
+> `scripts/trang-thai-sao-luu.sh --ngan`.
+
 > **18/12/2026 - `13.111.0` DỌN BUILD LÀ ĐIỀU KIỆN ĐÓNG PHASE** (HD-0237, XD-0080 từ tsudisk): `don-ban-build.sh` + test, `AGENT_PROTOCOL` 4.2 điểm 2b,
 > `DISK_AND_WSL_SAFETY` 6.6-6.7, sổ `logs/SO_NEN_VHDX.md`, ADR-0039 đề xuất. Quét `~/projects`: đã đẩy 9 nhánh chưa có trên remote (không ép); còn 2 nhánh
 > phân kỳ (`app-la-ban` phase/a8b, `tsudev-nuicam3d` sec4-sua-cron) và 1 bị hook điều phối chặn (`ubnd` feat/thuy-van-theo-tai-khoan). **Việc 👤 còn lại**: nối hook
