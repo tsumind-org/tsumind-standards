@@ -31,6 +31,27 @@
    `.wt-b11` ⇒ phiếu cho phiên chủ repo (không tự xoá).
 6. Ứng viên Cao của `KN-0067` (điều phối nhiều máy, `brief`, SBOM+OSV, kiểm deploy theo hành vi) thành Phase trong `docs/PLAN.md`.
 
+## 2b. Ủy quyền mới của chủ dự án (00:20 19/12/2026) - dọn rác trên máy chính VÀ laptop LM
+
+Nguyên văn ý: "loại bỏ/xoá vĩnh viễn các tệp/thư mục rác không cần thiết/lỗi thời như `app-la-ban-a9` và các tệp log lỗi/không còn sử dụng
+trên máy tính này và cả laptop LM". Ủy quyền này thay cho việc 5 mục 2 ("phiếu cho phiên chủ repo, không tự xoá") với ĐIỀU KIỆN dưới đây.
+
+Quy trình bắt buộc cho MỖI thư mục/tệp trước khi xoá (xoá là không đảo ngược):
+1. Kiểm kê chỉ đọc, ghi bảng vào mục 4 phiếu này: đường dẫn, remote, nhánh, `git worktree list` của repo chính, commit chưa có trên remote
+   (`git log --branches --not --remotes`), tệp chưa commit, stash, dung lượng, tệp bí mật (chỉ TÊN).
+2. Chỉ xoá khi: là bản sao/worktree trùng của repo có bản chính trên máy, 0 commit chưa đẩy, 0 tệp chưa commit, 0 stash, KHÔNG có phiên agent
+   nào đang làm ở đó (`ListAgents`, tiến trình có cwd trong thư mục, mtime < 120 phút ⇒ không xoá).
+   Còn việc dở ⇒ đẩy nhánh `cuu/<ngay>` (không `main`, không ép) trước. Worktree ⇒ `git worktree remove` từ repo chính, không `rm -rf`.
+3. Ứng viên trên máy chính: `app-la-ban-a9`, `app-la-ban-mh1`, `tsuscan-thu-1402`, `tsuscan-thu-apk`, `tsutramon-wt-tm9`, `ubnd-app-tong`
+   (repo UBND: chỉ đọc kiểm kê, xoá khi đủ điều kiện điểm 2 và không phải bản chính `ubnd-app`), `.wt-b11`.
+4. Tệp log lỗi/cũ: chỉ nhật ký tự sinh, cũ hơn 30 ngày, không thuộc git, không phải nhật ký kiểm toán đang dùng. GIỮ: `logs/` có trong git,
+   `~/tsumind-lien-may/nhat-ky-*.log`, `quyet-dinh.log`, `trang-thai-hang-ngay/`, nhật ký khung bảo trì, AKB, `logs/handover`. Không đụng
+   `%TEMP%`, VHDX, `~/.config/tsumind`, kho restic. Bộ nhớ đệm phiên `~/.cache/claude-tmp/` cũ hơn 7 ngày xoá được (giữ thư mục của phiên đang chạy).
+5. Laptop LM: KHÔNG tự xoá từ máy chính (quy tắc một chiều). Gửi phiếu PC giao agent LM dọn log/rác theo cùng tiêu chí; bản làm việc dự án
+   cũ vẫn theo script `~/luu-tru-du-an-cu/xoa-ban-lam-viec-20261218.sh` (chủ dự án chạy, LM-073). Bí mật trên LM (mục 3) KHÔNG xoá khi chủ dự
+   án chưa quyết.
+6. Sau khi xoá: `df` trước/sau, ghi STATE dòng `Dọn build: ~X GB`, điền mục 4.
+
 ## 3. Chờ chủ dự án (👤)
 
 - Chạy `~/luu-tru-du-an-cu/xoa-ban-lam-viec-20261218.sh` trên LM (giải phóng ~26 GB rác + bản làm việc), quyết loại K (LM-073 mục 3-4).
