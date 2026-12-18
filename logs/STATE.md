@@ -3,6 +3,11 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **18/12/2026 - `13.111.0` DỌN BUILD LÀ ĐIỀU KIỆN ĐÓNG PHASE** (HD-0237, XD-0080 từ tsudisk): `don-ban-build.sh` + test, `AGENT_PROTOCOL` 4.2 điểm 2b,
+> `DISK_AND_WSL_SAFETY` 6.6-6.7, sổ `logs/SO_NEN_VHDX.md`, ADR-0039 đề xuất. Quét `~/projects`: đã đẩy 9 nhánh chưa có trên remote (không ép); còn 2 nhánh
+> phân kỳ (`app-la-ban` phase/a8b, `tsudev-nuicam3d` sec4-sua-cron) và 1 bị hook điều phối chặn (`ubnd` feat/thuy-van-theo-tai-khoan). **Việc 👤 còn lại**: nối hook
+> đo `df` đầu phiên (agent không sửa thư mục hook của máy), thêm một câu vào quy tắc chung của máy (phiếu HD-0237), khung bảo trì nén VHDX.
+
 > **18/12/2026 - `13.110.0` DỪNG CLAUDE CLOUD + dọn máy** (chủ dự án): App đã gỡ (API xác nhận), CL5-CL6 đóng, ADR-0034 mục 3.8. Dòng sổ "Gắn
 > cloud" ở `tsuguard`/`app-lich` đã lỗi thời, phiên kế của hai repo sửa. Thư mục tạm của phiên chuyển sang `~/.cache`. Linux 243 ⇒ 131 GB: xoá bản
 > build của tsucwico, lotus-share, tsuscan, tsuscan-thu-apk, tsuguard, tsulink, sound-db, qulythuchi (lần build kế dựng lại từ đầu), `node_modules` 9
