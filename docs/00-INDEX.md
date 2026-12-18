@@ -71,6 +71,7 @@
   tải danh bạ công khai có chữ ký, người dùng không đăng nhập; trang quản trị riêng sau Cloudflare Access; khối `signed_feed`, `v13.101.0`
 - [ADR-0038](adr/0038-dong-hanh-thay-ung-ho-va-trang-moi-ca-phe.md) - **chữ "Đồng hành" thay "Ủng hộ"** trên bề mặt người dùng thấy (đường dẫn `/ung-ho` giữ nguyên);
   trang `tsumind.com/ung-ho` thành "Mời tác giả ly cà phê" (mức chọn nhanh, VietQR tự điền số tiền); ngoại lệ GitHub Sponsors, `v13.102.0`
+- [ADR-0039](adr/0039-sparse-vhd-chi-xet-lai-khi-co-ban-sao-day-du.md) - **sparse VHD vẫn cấm**, chỉ xét lại khi có bản sao đầy đủ đã kiểm chứng; nén VHDX theo chu kỳ (đề xuất).
 - Các ADR khác: [`adr/`](adr/) (0001-0007, 0013-0017).
 
 ## Đọc theo vai trò

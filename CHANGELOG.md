@@ -8,6 +8,15 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.111.0 - 18/12/2026
+
+MINOR (chủ dự án 18/12/2026, phiếu HD-0237, XD-0080): dọn bản build thành điều kiện đóng Phase, có công cụ và sổ nén VHDX.
+
+- `scripts/don-ban-build.sh` (`--kiem` chỉ đọc, `--do-o` đo ổ, `--ap-dung --yes` có rào chắn) + `scripts/test-don-ban-build.sh` (7 nhóm ca).
+- `AGENT_PROTOCOL.md` v2.44.0 mục 4.2 điểm 2b: điều kiện đóng Phase + dòng STATE `Dọn build`; `AGENTS.md` mục 2 cùng nội dung.
+- `DISK_AND_WSL_SAFETY.md` v1.7.0: mục 6.6 chu kỳ nén (ổ C dưới 15% hoặc mỗi quý), 6.7 sổ nén; `logs/SO_NEN_VHDX.md`.
+- ADR-0039 (đề xuất): sparse VHD vẫn cấm, điều kiện xét lại.
+
 ## 13.110.0 - 18/12/2026
 
 MINOR (chủ dự án 18/12/2026): tạm dừng Claude Cloud và chuyển thư mục tạm của phiên khỏi `/tmp` RAM.
