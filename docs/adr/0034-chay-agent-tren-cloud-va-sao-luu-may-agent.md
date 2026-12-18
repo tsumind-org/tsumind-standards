@@ -172,7 +172,7 @@ không thu hẹp được quyền.
 3. Chủ dự án đã gỡ App và thu hồi ủy quyền (API xác nhận App không còn trong org). Chưa chạy phiên cloud hay scheduled task nào.
 4. `MUST NOT` cài lại App, mở phiên cloud, scheduled task hay Auto-fix cho tới khi chủ dự án mở lại. Điều kiện xem lại: App cho thu hẹp quyền
    (ít nhất bỏ `repository_creation`, `repository_hooks`, `workflows`), hoặc có việc định kỳ bắt buộc chạy khi máy tắt. Trước khi mở lại:
-   bổ sung ba quyền này vào 3.2, và sửa mục A1 của `kiem-dieu-kien-cloud.py` - quyền ghi ngoài danh sách cho phép ⇒ TRƯỢT (hiện bỏ lọt
+   bổ sung ba quyền này và `administration: write` vào 3.2, và sửa mục A1 của `kiem-dieu-kien-cloud.py` - quyền ghi ngoài danh sách cho phép ⇒ TRƯỢT (hiện bỏ lọt
    `secrets`, `environments`, `members`, `checks`/`statuses`...), thiếu dữ liệu quyền ⇒ CẦN XEM - rồi chạy lại 3.2 từ đầu.
 5. Giữ `templates/cloud/` và `scripts/kiem-dieu-kien-cloud.py` để dùng khi mở lại; cấu hình Claude đã commit ở `tsuguard`, `app-lich` vẫn có ích
    cho phiên trên máy. Không thêm người duyệt bắt buộc cho `production` của `app-lich` (chỉ cần khi gắn cloud).
