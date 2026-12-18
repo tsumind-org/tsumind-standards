@@ -81,3 +81,15 @@ Quy trình bắt buộc cho MỖI thư mục/tệp trước khi xoá (xoá là k
   `~/.cache/claude-tmp` 1,9 MB, không thư mục > 7 ngày. `df`: 859 335 ⇒ 860 043 MB (~0,7 GB). LM: phiếu `PC-052` đã gửi (agent LM tự dọn).
 - Còn mở: việc 2-6 mục 2 (ưu tiên kế: việc 2 phiếu HD ADR-0041 + đính kèm `distributionSha256Sum` thiếu ở 8 repo Android); `ubnd-app-tong` chờ phiên UBND;
   `app-la-ban` vẫn dưới `tsumind-tsudev` và có 8 cảnh báo Dependabot (3 cao) trên nhánh mặc định.
+- Phiên 19/12/2026 (01:00-):
+  - Việc 2: đo `check-toolchain.py` trên `~/projects/*` (31 repo có LƯU Ý). Phiếu gốc `HD-0241` + 21 phiếu con `HD-0241.<repo>` (chưa commit ở repo nhận);
+    10 wrapper Gradle thiếu `distributionSha256Sum` kèm tổng kiểm chính thức. Đợt 1 thí điểm: `tsuscan`, `tsulink`.
+  - Việc 3: nhánh `lm/cuu-20261218` của bộ quy ước đã xoá (4 phiếu đã gộp dưới HD-0239, XD-0081..0083). `XD-0084` (tsumind: 5 phiếu WEB đã thả,
+    xoá nhánh sau khi commit), `XD-0085` (`TsuGameLabs/tsumind-nuicam3d`: 8 tài liệu `docs/` chờ chủ repo quyết).
+  - Việc 5: không còn bản trùng; `~/projects/tsudev-lotus` là liên kết tượng trưng tới `lotus-share` (giữ). `ubnd-cong-*.log` 2 ngày tuổi (giữ).
+  - Việc 6: Phase `UB1`-`UB4` trong `docs/PLAN.md`; KN-0067 mục 3 đã ghi.
+  - `app-la-ban`: chụp trạng thái trước chuyển (Public, ruleset `bao-ve-main` có bypass vai trò admin, CodeQL default bật, secret scanning + push
+    protection bật, 17 Release, không Environment/secret/webhook/Pages). Lệnh chuyển repo bị chặn cứng với agent ⇒ 👤 chủ dự án chạy. Phiếu
+    `XD-0086` ở app-la-ban (việc sau chuyển: remote, URL phát hành, bộ quy ước đang ghim `5.0.0`, 8 cảnh báo Dependabot, PR dở, tên miền).
+  - Còn mở: việc 4 (script `~/tsumind-lien-may` theo HD-0238 2.B + quyết diễn tập quý 4); sau khi chuyển app-la-ban: bật lại/đối chiếu bảo mật,
+    sửa `tokens/products/compass.json`, `scripts/apple/apple-apps.tsv`, `docs/APPLE_CICD.md` sang `tsumind-org/app-la-ban`.
