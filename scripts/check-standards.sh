@@ -920,6 +920,28 @@ else
   fi
 fi
 
+# 5p. Mức chuẩn công cụ (ADR-0041): Flutter/Rust/Node/JDK ghim đúng bản chuẩn hoặc bản liền trước; lệch hoặc ghim trôi
+#     thì LƯU Ý tới hạn (ngày nâng + han_ngay), quá hạn thì TRƯỢT; dưới mức tối thiểu bảo mật TRƯỢT ngay.
+echo
+echo "5p. Mức chuẩn công cụ - docs/toolchains.json (ADR-0041)"
+TC_GATE="$STD_DIR/scripts/check-toolchain.py"
+TC_JSON="$STD_DIR/docs/toolchains.json"
+if [[ ! -f "$TC_GATE" || ! -f "$TC_JSON" ]]; then
+  warn "thiếu cổng mức chuẩn công cụ - nâng bộ quy ước lên >= 13.113.0 (./scripts/sync-standards.sh)"
+elif ! command -v python3 >/dev/null 2>&1; then
+  warn "không có python3 - bỏ qua cổng mức chuẩn công cụ"
+else
+  tc_out="$(python3 "$TC_GATE" --root "$ROOT" --chuan "$TC_JSON" 2>&1)"; tc_rc=$?
+  while IFS= read -r tc_l; do
+    case "$tc_l" in
+      "LUU Y "*) warn "công cụ: ${tc_l#LUU Y }" ;;
+      "TRUOT "*) fail "công cụ (ADR-0041): ${tc_l#TRUOT }" ;;
+    esac
+  done <<< "$tc_out"
+  if [[ $tc_rc -eq 0 ]]; then pass "công cụ ghim theo mức chuẩn hoặc còn trong hạn"
+  elif [[ $tc_rc -ne 1 ]]; then fail "cổng mức chuẩn công cụ lỗi: $(printf '%s' "$tc_out" | tail -2 | tr '\n' ' ')"; fi
+fi
+
 # 5c. CODEOWNERS chỉ team org, không tên người (GIT_WORKFLOW.md mục 7, D-19). Mức LƯU Ý.
 #     Kiểm tĩnh luôn chạy; kiểm GitHub (`codeowners/errors`) chạy khi có `gh` + token (CI: GH_TOKEN=github.token),
 #     không có mạng/token thì bỏ qua - không đổi kết quả cổng.
