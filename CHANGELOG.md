@@ -8,6 +8,18 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.113.0 - 18/12/2026
+
+MINOR (chủ dự án 18/12/2026): mức chuẩn công cụ chung của hệ, nâng định kỳ, mức tối thiểu bảo mật.
+
+- ADR-0041: ghim chính xác, cửa sổ N/N-1, hạn 30 ngày, mức tối thiểu bảo mật đỏ ngay, bản thường chờ 7 ngày, bản lớn đi Phase riêng;
+  UBND chỉ nhận phiếu khuyến nghị, cơ chế tốt trao đổi hai chiều.
+- `docs/toolchains.json` (Flutter 3.50.3, Rust 1.100.1, Node 26.15.0, JDK 21; hạn chót 17/01/2027).
+- `scripts/check-toolchain.py` (cổng mục 5p của `check-standards.sh`) + `scripts/test-check-toolchain.sh` (15 ca, chạy trong CI); cổng đọc cả `node-version`, `toolchain:` trong workflow, lỗi đầu vào ra mã 2.
+- `LANGUAGE_SELECTION.md` v4.7.0 mục 7.1; `AGENTS.md` bảng tra.
+
+---
+
 ## 13.112.0 - 18/12/2026
 
 MINOR (chủ dự án 18/12/2026, phiếu HD-0238): chuẩn hoá sao lưu sang laptop LM và nhắc chủ dự án khi LM vắng.

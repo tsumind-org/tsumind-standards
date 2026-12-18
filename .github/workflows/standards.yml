@@ -55,6 +55,9 @@ jobs:
       - name: Cổng cài theo người dùng + cập nhật một chạm (KN-0049)
         run: ./scripts/test-check-install-update.sh
 
+      - name: Cổng mức chuẩn công cụ (ADR-0041)
+        run: bash ./scripts/test-check-toolchain.sh
+
       - name: Mẫu theo dõi advisory dự án gốc cho repo fork (SECURITY_BASELINE 5, KN-0064)
         run: python3 -I scripts/test-kiem-advisory-goc.py
 
