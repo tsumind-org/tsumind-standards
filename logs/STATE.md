@@ -5,7 +5,8 @@
 
 > **19/12/2026 - `13.114.0` 4 PHIẾU TSULICH** (BG-0024 việc 1): lớp `tsulich` (chủ dự án chọn lại đỏ thắm H 6 vì M1 trùng nút Xoá), phông thân bài toàn hệ
 > Be Vietnam Pro (chủ dự án chốt), dòng gitignore `!**/gradle/...`, cổng 5q ghim action + wrapper Gradle (LƯU Ý tới 16/01/2027), tsuguard thiếu chỉ LƯU Ý
-> khi chưa có Release. Phiếu đi: `HD-0240` (app-lich), `LO-0063` (website chính). **Bước tiếp**: BG-0024 việc 2-6 + mục 2b (dọn rác máy chính, phiếu PC cho LM).
+> khi chưa có Release. Phiếu đi: `HD-0240` (app-lich), `LO-0063` (website chính). PR #485, thẻ `v13.114.0`. Mục 2b máy chính XONG (6 worktree gỡ, 4 nhánh `cuu/20261219-*`), LM nhận `PC-052`.
+> Dọn build: ~0,7 GB. **Bước tiếp**: BG-0024 việc 2-6 (kế: phiếu HD ADR-0041 kèm `distributionSha256Sum` cho 8 repo Android).
 
 > **18/12/2026 - `13.112.0` SAO LƯU LM: MỘT CHIỀU, PHÂN TẦNG, NHẮC KHI VẮNG** (HD-0238, ADR-0040): `trang-thai-sao-luu.sh` + test, giao thức 7.4. Nguyên nhân khung bảo trì
 > trượt 18/12 là khoá restic mồ côi từ 07/12 (đã `unlock`; kiểm lại `check --read-data` chạy riêng). **Sau khung** (agent làm, ngoài repo, `~/tsumind-lien-may`): tự `unlock` trước mỗi lượt,

@@ -63,3 +63,21 @@ Quy trình bắt buộc cho MỖI thư mục/tệp trước khi xoá (xoá là k
 ## 4. Kết quả xử lý
 
 - Việc 1 XONG 19/12/2026 (`13.114.0`): 4 phiếu đổi mã chính thức HD-0239, XD-0081, XD-0082, XD-0083 và ĐÓNG; phiếu đi HD-0240 (app-lich), LO-0063 (website chính).
+- Việc 1: PR #485 gộp, thẻ `v13.114.0`. Rà độc lập opus ĐỒNG Ý; 3 điểm nên sửa đã sửa trong PR (tsuguard chỉ miễn khi 404, cổng 5q báo khi script crash,
+  quét action composite). CI lần đầu đỏ đúng: thiếu 2 script trong `sync-scripts.list` - đã thêm.
+- Mục 2b (máy chính) XONG 19/12/2026 00:20:
+
+| Thư mục | Loại | Chưa đẩy (HEAD) | Chưa commit | Xử lý |
+| --- | --- | --- | --- | --- |
+| `.wt-b11/tsumind-codeowners` | worktree tsudev, `fix/codeowners-tsumind-org` | 0 | 0 | `git worktree remove`, xoá `.wt-b11` |
+| `app-la-ban-mh1` | worktree app-la-ban, `sec/mh1-ma-hoa-khoa-cuc-bo` | 0 | 0 | `git worktree remove` |
+| `app-la-ban-a9` | worktree, `phase/a9b-sua` | 0 | 3 (xoá tệp l10n sinh) | nhánh `cuu/20261219-a9b-sua` đã đẩy ⇒ gỡ |
+| `tsuscan-thu-1402` | worktree, HEAD rời | 0 | 2 | nhánh `cuu/20261219-thu-1402` đã đẩy ⇒ gỡ |
+| `tsuscan-thu-apk` | worktree, HEAD rời | 0 | 10 | nhánh `cuu/20261219-thu-apk` đã đẩy ⇒ gỡ |
+| `tsutramon-wt-tm9` | worktree, `chore/tm9-doi-ten-phan-con-lai` | 0 | 43 (đa số `.standards/`) | nhánh `cuu/20261219-tm9` đã đẩy ⇒ gỡ |
+| `ubnd-app-tong` | bản clone riêng `xanuicam/ubnd-app` | 0 | 10 phiếu chưa commit | **GIỮ** - repo UBND, không đủ điều kiện điểm 2 |
+
+  Không có tệp bí mật trong các thư mục đã gỡ (chỉ `.env.example`). Log tự sinh > 30 ngày: không có (chỉ nhật ký Playwright 9-16 ngày - giữ).
+  `~/.cache/claude-tmp` 1,9 MB, không thư mục > 7 ngày. `df`: 859 335 ⇒ 860 043 MB (~0,7 GB). LM: phiếu `PC-052` đã gửi (agent LM tự dọn).
+- Còn mở: việc 2-6 mục 2 (ưu tiên kế: việc 2 phiếu HD ADR-0041 + đính kèm `distributionSha256Sum` thiếu ở 8 repo Android); `ubnd-app-tong` chờ phiên UBND;
+  `app-la-ban` vẫn dưới `tsumind-tsudev` và có 8 cảnh báo Dependabot (3 cao) trên nhánh mặc định.
