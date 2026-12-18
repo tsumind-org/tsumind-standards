@@ -58,10 +58,13 @@ def doc_ghim(root: Path) -> list[tuple[str, str, str]]:
                 if dong.lstrip().startswith("#"):
                     continue
                 for cc, khoa in (("flutter", "flutter-version"), ("flutter", "FLUTTER_VERSION"), ("jdk", "java-version"),
-                                 ("jdk", "JAVA_VERSION")):
-                    m = re.search(rf"\b{khoa}\s*[:=]\s*['\"]?([^'\"\s#]+)", dong)
-                    if m and "${{" not in m.group(1):
-                        ra.append((cc, m.group(1), f"{p.relative_to(root)}:{so_dong}"))
+                                 ("jdk", "JAVA_VERSION"), ("node", "node-version"), ("node", "NODE_VERSION"),
+                                 ("rust", "toolchain")):
+                    # `khoa: giá trị` hoặc `KHOA=giá trị`; KHÔNG khớp `==` (biểu thức if), `$(`/`$VAR`/`${{` (giá trị động)
+                    m = re.search(rf"(?<![\w.-]){khoa}\s*(?::|=(?!=))\s*['\"]?([A-Za-z0-9][^'\"\s#]*)", dong)
+                    if m:
+                        ra.append((cc, m.group(1).removeprefix("v") if cc == "node" else m.group(1),
+                                   f"{p.relative_to(root)}:{so_dong}"))
     return ra
 
 
@@ -121,7 +124,8 @@ def main() -> int:
         min_bm = mc.get("toi_thieu_bao_mat")
         han_chot = dt.date.fromisoformat(mc["nang_ngay"]) + dt.timedelta(days=han)
         nhan = f"{cc} {v} ({noi})"
-        if min_bm and not troi(cc, v) and so(v) < so(min_bm):
+        do_dai = 1 if cc == "jdk" else None
+        if min_bm and not troi(cc, v) and so(v)[:do_dai] < so(min_bm)[:do_dai]:
             print(f"TRUOT {nhan} dưới mức tối thiểu bảo mật {min_bm} - nâng ngay, không có hạn chờ")
             truot = True
             continue
@@ -143,4 +147,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception as e:  # noqa: BLE001 - mọi lỗi đầu vào bất ngờ phải lộ ra thành "cổng lỗi", không trôi im lặng
+        print(f"LOI {type(e).__name__}: {e}")
+        sys.exit(2)

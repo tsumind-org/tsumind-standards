@@ -40,5 +40,12 @@ ca "JDK so theo bản lớn, bỏ dòng chú thích" 0 "DAT jdk 17.0.9" 2027-05-
 moi; echo 'khong-phai-json' > "$T/r/.tsu/toolchain-ngoai-le.json"; echo 26.15.0 > "$T/r/.nvmrc"
 ca "tệp ngoại lệ hỏng = TRƯỢT" 1 "không phải mảng JSON" 2026-12-20
 
+moi; printf '      - if: env.FLUTTER_VERSION == "3.47.0"\n        run: FLUTTER_VERSION=$(cat .v)\n' > "$T/r/.github/workflows/a.yml"
+ca "không bắt nhầm == và \$( (góp ý rà độc lập b)" 0 "không ghim" 2027-05-01
+moi; printf '      - uses: actions/setup-node@x\n        with:\n          node-version: 18.20.0\n      - uses: dtolnay/rust-toolchain@x\n        with:\n          toolchain: 1.99.1\n' > "$T/r/.github/workflows/a.yml"
+ca "đọc node-version và toolchain trong workflow" 1 "TRUOT node 18.20.0" 2027-05-01
+moi; printf '[{"cong_cu":"rust","ban":"1.96.0","ly_do":"x","het_han":"31/12/2027"}]' > "$T/r/.tsu/toolchain-ngoai-le.json"; printf '[toolchain]\nchannel = "1.96.0"\n' > "$T/r/rust-toolchain.toml"
+ca "lỗi đầu vào bất ngờ ra mã 2 (góp ý a)" 2 "LOI ValueError" 2026-12-20
+
 echo "Kết quả: $dat đạt, $truot trượt"
 [[ $truot -eq 0 ]]

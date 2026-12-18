@@ -939,7 +939,7 @@ else
     esac
   done <<< "$tc_out"
   if [[ $tc_rc -eq 0 ]]; then pass "công cụ ghim theo mức chuẩn hoặc còn trong hạn"
-  elif [[ $tc_rc -ne 1 ]]; then fail "cổng mức chuẩn công cụ lỗi: $(printf '%s' "$tc_out" | tail -2 | tr '\n' ' ')"; fi
+  elif [[ $tc_rc -ne 1 ]] || ! grep -q '^TRUOT ' <<< "$tc_out"; then fail "cổng mức chuẩn công cụ lỗi: $(printf '%s' "$tc_out" | tail -2 | tr '\n' ' ')"; fi
 fi
 
 # 5c. CODEOWNERS chỉ team org, không tên người (GIT_WORKFLOW.md mục 7, D-19). Mức LƯU Ý.
