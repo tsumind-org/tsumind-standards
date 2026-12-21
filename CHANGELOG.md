@@ -15,6 +15,13 @@ MINOR: ADR-0042 **an toàn dữ liệu toàn máy** sau sự cố SSD máy chín
 - Giám sát SMART hằng ngày + ngưỡng (mòn 70%/90%, lỗi tăng 1 là khẩn); việc chưa đẩy <= 30 phút (`wip/*`); tối đa 2 phiên cục bộ, ngân sách TBW; RPO 30 phút/2 giờ,
   RTO <= 4 giờ, ảnh hệ thống hằng tuần; sổ kiểm kê dữ liệu toàn máy; trượt sao lưu 26 giờ thì hạn chế việc nặng; sổ tay dựng lại máy; BitLocker và thải bỏ ổ.
 - `docs/00-INDEX.md` thêm ADR-0042. Sửa `SECURITY_BASELINE.md`/`AGENT_PROTOCOL.md` theo ADR ở PR sau khi chủ dự án duyệt.
+## 13.114.2 - 22/12/2026
+
+PATCH: `scripts/terminal/nang` thêm `-p MemorySwapMax=0` cạnh `MemoryMax` (phiếu LM-079).
+
+- Máy có swap (WSL mặc định có): cgroup v2 đẩy phần vượt `MemoryMax` sang swap thay vì OOM-kill ⇒ build tràn RAM vẫn chạy, chậm và ghi swap
+  xuống SSD (đúng loại tải ghi LM-078 muốn giảm). `test-nang.sh` ca 8 trượt (mã 0) trên máy chính cài lại; sau sửa **9/9 ĐẠT** trên máy có 3 GB swap.
+- Bản đã cài trên các máy: chạy lại `scripts/terminal/cai-may.sh --de` sau khi gộp (README `scripts/terminal`: không sửa tay bản cài).
 
 ## 13.114.1 - 19/12/2026
 
