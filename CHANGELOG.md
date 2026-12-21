@@ -8,6 +8,14 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.115.0 - 22/12/2026
+
+MINOR: ADR-0042 **an toàn dữ liệu toàn máy** sau sự cố SSD máy chính (phiếu LM-078). Trạng thái ĐỀ XUẤT - các mục MUST mới chờ chủ dự án duyệt.
+
+- Giám sát SMART hằng ngày + ngưỡng (mòn 70%/90%, lỗi tăng 1 là khẩn); việc chưa đẩy <= 30 phút (`wip/*`); tối đa 2 phiên cục bộ, ngân sách TBW; RPO 30 phút/2 giờ,
+  RTO <= 4 giờ, ảnh hệ thống hằng tuần; sổ kiểm kê dữ liệu toàn máy; trượt sao lưu 26 giờ thì hạn chế việc nặng; sổ tay dựng lại máy; BitLocker và thải bỏ ổ.
+- `docs/00-INDEX.md` thêm ADR-0042. Sửa `SECURITY_BASELINE.md`/`AGENT_PROTOCOL.md` theo ADR ở PR sau khi chủ dự án duyệt.
+
 ## 13.114.1 - 19/12/2026
 
 PATCH: `app-la-ban` đã chuyển từ tài khoản `tsumind-tsudev` vào `tsumind-org` (chủ dự án chạy lệnh chuyển, BG-0024).
