@@ -3,6 +3,9 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **22/12/2026 - `13.114.2` NANG CHẶN SWAP**: `nang` thêm `MemorySwapMax=0` (LM-079, test-nang 9/9 trên máy có swap). Các máy cài lại bộ
+> `scripts/terminal` bằng `cai-may.sh --de`. LM-078 (ADR an toàn dữ liệu toàn máy) xử lý ở PR riêng.
+>
 > **19/12/2026 - `13.114.1` APP-LA-BAN VÀO ORG**: chủ dự án chạy lệnh chuyển; `tsumind-org/app-la-ban` giữ secret scanning + push protection, CodeQL default
 > setup, 17 Release; URL cũ 301. **Ruleset `bao-ve-main` mất `bypass_actors`** (vai trò admin, chế độ `pull_request`) - hook chặn agent ghi ruleset ⇒ 👤 [OWNER]
 > khôi phục. 3 tệp bộ quy ước trỏ repo mới; remote máy chính đã đổi. Việc còn lại của repo: phiếu `XD-0086`.

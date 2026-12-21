@@ -22,8 +22,9 @@ export NANG_GIU=1
 don_vi="nang-$$.scope"
 trap 'systemctl --user stop "$don_vi" 2>/dev/null' INT TERM HUP
 # 9>&-: tiến trình nền của build (Gradle, dotnet) không được giữ khoá.
+# MemorySwapMax=0 (LM-079): có swap thì cgroup v2 đẩy phần vượt MemoryMax sang swap thay vì giết - build tràn RAM ghi swap xuống SSD.
 systemd-run --user --scope --quiet --collect --unit="$don_vi" \
-  -p CPUWeight=30 -p MemoryMax="$ram" -- "$@" <&0 9>&- &
+  -p CPUWeight=30 -p MemoryMax="$ram" -p MemorySwapMax=0 -- "$@" <&0 9>&- &
 pid=$!
 wait "$pid"; ma=$?
 while kill -0 "$pid" 2>/dev/null; do wait "$pid"; ma=$?; done
