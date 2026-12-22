@@ -10,11 +10,12 @@ Mới nhất trên cùng.
 
 ## 13.115.0 - 22/12/2026
 
-MINOR: ADR-0042 **an toàn dữ liệu toàn máy** sau sự cố SSD máy chính (phiếu LM-078). Trạng thái ĐỀ XUẤT - các mục MUST mới chờ chủ dự án duyệt.
+MINOR: ADR-0042 **an toàn dữ liệu toàn máy** sau sự cố SSD máy chính (phiếu LM-078), CHẤP THUẬN (chủ dự án ủy quyền 22/12/2026).
 
-- Giám sát SMART hằng ngày + ngưỡng (mòn 70%/90%, lỗi tăng 1 là khẩn); việc chưa đẩy <= 30 phút (`wip/*`); tối đa 2 phiên cục bộ, ngân sách TBW; RPO 30 phút/2 giờ,
-  RTO <= 4 giờ, ảnh hệ thống hằng tuần; sổ kiểm kê dữ liệu toàn máy; trượt sao lưu 26 giờ thì hạn chế việc nặng; sổ tay dựng lại máy; BitLocker và thải bỏ ổ.
-- `docs/00-INDEX.md` thêm ADR-0042. Sửa `SECURITY_BASELINE.md`/`AGENT_PROTOCOL.md` theo ADR ở PR sau khi chủ dự án duyệt.
+- ADR-0042: SMART hằng ngày + ngưỡng (mòn 70%/90%, lỗi tăng 1 là khẩn); việc chưa đẩy <= 30 phút (`wip/*`); tối đa 2 phiên cục bộ + ngân sách TBW; RPO 30 phút/2 giờ,
+  RTO <= 4 giờ, ảnh hệ thống hằng tuần; sổ kiểm kê dữ liệu toàn máy; trượt sao lưu 26 giờ ⇒ hạn chế việc nặng; sổ tay dựng lại máy; BitLocker, thải bỏ ổ. Mục 2.4 (phần cứng) NÊN.
+- `SECURITY_BASELINE.md` v3.32.0 mục 12.13; `AGENT_PROTOCOL.md` v2.46.0 mục 7.4 điểm 5-8; `DISK_AND_WSL_SAFETY.md` v1.9.0 mục 7 điểm 9-11; `docs/00-INDEX.md`.
+
 ## 13.114.2 - 22/12/2026
 
 PATCH: `scripts/terminal/nang` thêm `-p MemorySwapMax=0` cạnh `MemoryMax` (phiếu LM-079).

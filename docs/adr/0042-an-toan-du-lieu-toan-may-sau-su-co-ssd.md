@@ -1,6 +1,6 @@
 # ADR-0042: An toàn dữ liệu toàn máy sau sự cố SSD máy chính - giám sát ổ, nhịp đẩy 30 phút, giới hạn tải ghi, khôi phục nguyên máy
 
-- **Trạng thái**: ĐỀ XUẤT - chờ chủ dự án duyệt nâng mục 2.1-2.3 và 2.5-2.9 thành MUST (LM-078 câu 3). Mục 2.4 là NÊN, chủ dự án quyết.
+- **Trạng thái**: CHẤP THUẬN (chủ dự án ủy quyền tự chọn phương án, 22/12/2026): mục 2.1-2.3 và 2.5-2.10 là MUST; mục 2.4 (phần cứng) là NÊN, việc mua ổ thuộc gói việc chủ dự án (LM-082 mục 4).
 - **Nguồn**: phiếu LM-078 (laptop LM, 22/12/2026), LM-082, PC-053..056; số đo chỉ đọc của ổ hỏng 21-22/12/2026
 - **Liên quan**: ADR-0034 mục 3.5 (3-2-1), ADR-0040 (sao lưu LM), `docs/DISK_AND_WSL_SAFETY.md`, `SECURITY_BASELINE.md` mục 2 và 9
 
@@ -54,8 +54,9 @@
 
 - Tốt: phát hiện ổ hỏng dần trước khi mất dữ liệu; mất tối đa 30 phút mã nguồn thay vì cả ngày; dựng lại máy có trình tự và mục tiêu đo được.
 - Giá: thêm nhiều commit `wip`; giới hạn 2 phiên làm chậm việc song song; cần ổ USB và (NÊN) ổ mới.
-- Việc kéo theo sau khi chủ dự án duyệt: `SECURITY_BASELINE.md` (sức khoẻ ổ, BitLocker, thải bỏ ổ), `AGENT_PROTOCOL.md` mục 7.4 (nhịp đẩy 30 phút, hạn chế khi trượt
-  26 giờ, tối đa 2 phiên), `DISK_AND_WSL_SAFETY.md` (ngân sách TBW), mẫu sổ kiểm kê, script kiểm SMART dùng chung - mỗi phần một PR, tăng phiên bản theo `VERSIONING.md`.
+- Đã áp cùng bản `13.115.0`: `SECURITY_BASELINE.md` mục 12.13, `AGENT_PROTOCOL.md` mục 7.4 điểm 5-8, `DISK_AND_WSL_SAFETY.md` mục 7 điểm 9-11.
+- Việc còn trong hàng đợi (STATE): `SECURITY_BASELINE.md` đã áp - còn lại: mẫu sổ kiểm kê (2.6), script kiểm SMART dùng chung Windows/Linux (2.1), mẫu sổ tay dựng lại máy (2.8), cổng `trang-thai-sao-luu`
+  hạn chế việc nặng (2.7) - mỗi phần một PR.
 
 ## 5. Phương án đã loại
 

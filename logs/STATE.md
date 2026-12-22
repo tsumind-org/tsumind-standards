@@ -3,8 +3,8 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
-> **22/12/2026 - `13.115.0` ADR-0042 ĐỀ XUẤT**: an toàn dữ liệu toàn máy sau sự cố SSD (LM-078). 👤 [OWNER] duyệt nâng mục 2.1-2.3, 2.5-2.9 thành MUST; sau đó
-> PR áp vào `SECURITY_BASELINE.md`, `AGENT_PROTOCOL.md` 7.4, `DISK_AND_WSL_SAFETY.md`.
+> **22/12/2026 - `13.115.0` ADR-0042 CHẤP THUẬN**: an toàn dữ liệu toàn máy sau sự cố SSD (LM-078); áp vào SECURITY_BASELINE 12.13, AGENT_PROTOCOL 7.4
+> điểm 5-8, DISK_AND_WSL_SAFETY mục 7. Hàng đợi: mẫu sổ kiểm kê (2.6), script SMART dùng chung (2.1), mẫu sổ tay dựng lại máy (2.8), cổng hạn chế việc nặng (2.7).
 >
 > **22/12/2026 - `13.114.2` NANG CHẶN SWAP**: `nang` thêm `MemorySwapMax=0` (LM-079, test-nang 9/9 trên máy có swap). Các máy cài lại bộ
 > `scripts/terminal` bằng `cai-may.sh --de`. LM-078 (ADR an toàn dữ liệu toàn máy) xử lý ở PR riêng.
