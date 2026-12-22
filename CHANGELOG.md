@@ -8,6 +8,17 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.117.1 - 22/12/2026
+
+PATCH: `quyen-guard.py` chạy đúng trên Python 3.12 (Ubuntu 24.04).
+
+- Hook gọi `glob.translate`, hàm chỉ có từ Python 3.13. Máy chạy 3.12 ném `AttributeError` nên mọi lệnh có ký tự glob ngoài nháy (`*`, `?`, `[`, `{`)
+  bị chặn nhầm với lời báo "hook không phân tích được lệnh". Thiếu hàm thì nay dùng `dich_glob_du_phong` cùng nghĩa; Python 3.13 trở lên giữ nguyên
+  đường cũ. Luật chặn không đổi.
+- Kiểm chứng: so ngẫu nhiên với mã gốc CPython 3.13 trên 9,5 triệu cặp mẫu/đường dẫn, 0 lệch; `test-quyen-guard.py` trên 3.12 từ 201/207 lên đạt hết.
+- `test-phase-context.py` tách khỏi cấu hình git toàn máy: máy bật ký commit toàn cục từng trượt 10/38 ca dù hook đúng.
+- Máy đã cài hook: chủ dự án cài lại `quyen-guard.py` từ bộ quy ước sau khi gộp.
+
 ## 13.117.0 - 22/12/2026
 
 MINOR: phần thực hành phía LM của đợt cứu và dựng lại máy chính (phiếu LM-097) vào sổ tay.

@@ -7,6 +7,7 @@ import os
 import subprocess
 import tempfile
 
+os.environ["GIT_CONFIG_GLOBAL"] = os.devnull  # máy bật ký commit toàn cục không được lọt vào repo giả
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("phase_context", os.path.join(HERE, "phase-context.py"))
 m = importlib.util.module_from_spec(spec)
