@@ -6,6 +6,11 @@ phiên bản của app và của website. Cả ba khuôn được giải thích 
 
 Mới nhất trên cùng.
 
+## 13.118.0 - 23/12/2026
+MINOR: `MACHINE_REBUILD.md` v1.2.0 - bài học LM-098. Kho gương trượt phải kêu (ghi nhật ký + thông báo + phiếu hộp thư khi `gh` hỏng, canh 26 giờ),
+  lịch gương bằng timer systemd `Persistent=true` thay cron, kiểm token `gh` định kỳ; mục 17 mới: máy LM là máy chủ sao lưu không được tự ngủ
+  (cấu hình `xfce4-power-manager`, bẫy đọc nhầm schema `gsettings`).
+
 ---
 
 ## 13.117.1 - 22/12/2026
