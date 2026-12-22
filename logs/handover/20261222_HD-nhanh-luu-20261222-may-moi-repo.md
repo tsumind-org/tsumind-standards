@@ -74,6 +74,17 @@ Phần lớn là phiếu `logs/handover/`. Loại ra (vẫn ở máy, chưa lên
 
 ## Kết quả
 
+- 22/12/2026 (sau, chủ dự án uỷ quyền xử lý hết) - phiên `qlld`:
+  - `tsusync`: KHÔNG bỏ archived (repo ngừng 25/11/2026; 16 tệp là bản sao phiếu toàn hệ + `pubspec.lock` tự sinh) ⇒ thêm vào `.git/info/exclude` ở máy.
+  - `tsumind`: tài liệu nguồn (hồ sơ pháp lý, sổ tay nhận diện, tech spec, quy ước đặt tên, logo gốc) ⇒ repo RIÊNG TƯ `tsumind-org/tsumind-infra`
+    PR #28 `docs/nguon-chu-du-an/`; ở máy `.git/info/exclude`; xoá `.playwright-mcp/` (ảnh thử tạo lại được).
+  - `sumy-wedding`: 6 tệp media ở gốc giữ ngoài git (repo chưa từng theo dõi media cá nhân) ⇒ `.git/info/exclude`; 2 tệp `.md` đã ở nhánh `luu`.
+  - `ubnd-ttpvhcc-qr`: `logs/handover` (bản sao phiếu toàn hệ) đã nối vào nhánh `luu`.
+  - 6 phiếu XK ở repo công khai ⇒ bản sao trong `tsumind-org/tsumind-infra` nhánh `bao-mat/ban-sao-phieu-xk` (`bao-mat/phieu-xk-ban-sao/<repo>/`).
+  - `b4djl1h-cmdb`: phiếu `20261222_XD-repo-nam-o-tai-khoan-giu-ten.md` ở repo đó (repo nằm ở tài khoản giữ tên; PR #91 vá cao không Approve được - 404).
+  - ⚠ GitHub Actions của org `tsumind-org` bị khoá vì thanh toán/hạn mức chi tiêu ("recent account payments have failed or your spending
+    limit needs to be increased") ⇒ CI repo riêng tư (vd. `tsumind-infra` #28) không chạy; 👤 Billing & plans.
+
 ## Bài học rút ra
 
 Chụp thay đổi mà không đụng cây làm việc: `GIT_INDEX_FILE=<tạm> git read-tree HEAD; git add -f <tệp>; git write-tree; git commit-tree
