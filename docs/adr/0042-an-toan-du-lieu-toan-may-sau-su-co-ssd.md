@@ -36,7 +36,7 @@
    tầng nào là lỗi chặn. Agent rà hằng tuần; cập nhật khi thêm dự án. Tệp chỉ ghi đường dẫn và siêu dữ liệu, không giá trị bí mật.
 7. **Sao lưu trượt ⇒ hạn chế việc nặng (H5).** Không có snapshot nào trong **26 giờ** (`trang-thai-sao-luu --ngan` mã khác 0): agent không khởi động việc ghi nặng mới
    (build lớn, cài lại phụ thuộc, thêm phiên song song) cho tới khi có lượt ĐẠT. ADR-0040 nâng từ "nhắc" thành "nhắc + hạn chế".
-8. **Sổ tay dựng lại máy chính (H6).** Thứ tự: Windows (UEFI + GPT) → BitLocker → khoá từ kho ngoài máy → `gh auth` → kênh LM + khôi phục restic → clone từ GitHub
+8. **Sổ tay dựng lại máy chính (H6)** - bản chi tiết: [`docs/MACHINE_REBUILD.md`](../MACHINE_REBUILD.md). Thứ tự: Windows (UEFI + GPT) → BitLocker → khoá từ kho ngoài máy → `gh auth` → kênh LM + khôi phục restic → clone từ GitHub
    và đối chiếu kho gương → khôi phục `.env`/khoá ký → kiểm hook, quyền, sao lưu chạy lại. Phải nằm **ngoài máy chính** (chủ dự án xác nhận từng dòng): mật khẩu kho
    restic, khoá khôi phục BitLocker, mã khôi phục 2FA (GitHub, Cloudflare, Google), khoá ký Android/Windows (bản `.age`, ADR-0034 3.5 lớp 3).
 9. **Dữ liệu lúc nghỉ.** Bật BitLocker cho ổ máy chính, khoá khôi phục ở tài khoản Microsoft **và** giấy hoặc kho bí mật. Khoá restic và khoá ký `MUST NOT` chỉ có
