@@ -3,6 +3,9 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **22/12/2026 - `13.116.0` SỔ TAY DỰNG LẠI MÁY**: `docs/MACHINE_REBUILD.md` v1.0.0 (ADR-0042 2.8 xong, KN-0069). Hàng đợi ADR-0042 còn: mẫu sổ kiểm kê,
+> script SMART dùng chung, cổng hạn chế việc nặng.
+>
 > **22/12/2026 - `13.115.0` ADR-0042 CHẤP THUẬN**: an toàn dữ liệu toàn máy sau sự cố SSD (LM-078); áp vào SECURITY_BASELINE 12.13, AGENT_PROTOCOL 7.4
 > điểm 5-8, DISK_AND_WSL_SAFETY mục 7. Hàng đợi: mẫu sổ kiểm kê (2.6), script SMART dùng chung (2.1), mẫu sổ tay dựng lại máy (2.8), cổng hạn chế việc nặng (2.7).
 >

@@ -8,6 +8,14 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.116.0 - 22/12/2026
+
+MINOR: `docs/MACHINE_REBUILD.md` v1.0.0 - sổ tay dựng lại máy chính sau mất ổ (ADR-0042 mục 2.8), rút từ lần dựng lại thật 22/12/2026 (phiếu KN-0069).
+
+- 13 bước có tiêu chí "Xong khi" và phân vai agent/chủ dự án; kênh phiếu LM; khôi phục restic (phân biệt hai mật khẩu); đối chiếu GitHub với kho gương;
+  cứu nhánh bằng kiểm PR đã gộp + `cuu/<ngay>-*`; phần ngoài git; sao lưu chạy lại; gỡ đường vào cứu hộ qua một lần UAC; bẫy của môi trường agent.
+- `docs/00-INDEX.md`, `AGENTS.md` (bảng bản đồ), ADR-0042 mục 2.8 trỏ tới sổ tay. Phiếu `KN-0069`.
+
 ## 13.115.0 - 22/12/2026
 
 MINOR: ADR-0042 **an toàn dữ liệu toàn máy** sau sự cố SSD máy chính (phiếu LM-078), CHẤP THUẬN (chủ dự án ủy quyền 22/12/2026).
