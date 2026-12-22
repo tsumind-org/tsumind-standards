@@ -3,6 +3,9 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **22/12/2026 - `13.117.0` SỔ TAY v1.1.0**: thêm phần thực hành phía LM (LM-097): PXE, chẩn đoán ổ, cài Windows, điều khiển tạm, WSL, tranh số phiếu,
+> kho gương. Việc chờ thiết kế: cơ chế đánh thức agent máy chính khi có phiếu LM (mục 15.2).
+>
 > **22/12/2026 - `13.116.0` SỔ TAY DỰNG LẠI MÁY**: `docs/MACHINE_REBUILD.md` v1.0.0 (ADR-0042 2.8 xong, KN-0069). Hàng đợi ADR-0042 còn: mẫu sổ kiểm kê,
 > script SMART dùng chung, cổng hạn chế việc nặng.
 >

@@ -8,6 +8,15 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.117.0 - 22/12/2026
+
+MINOR: phần thực hành phía LM của đợt cứu và dựng lại máy chính (phiếu LM-097) vào sổ tay.
+
+- `docs/MACHINE_REBUILD.md` v1.1.0: bước 0 + mục 10-16 - cứu hộ PXE từ LM (bẫy iPXE `initrd --name`, `PXE-E51`, `sudo -A`), chẩn đoán ổ chỉ đọc, bẫy
+  `autounattend.xml` chọn nhầm USB, điều khiển Windows tạm (hồ sơ mạng Public, `-EncodedCommand`), thứ tự dựng WSL, tranh số phiếu + thông báo không đánh thức
+  agent, kho gương phủ đủ chủ và repo `.github`; bẫy hook `jq [...]`.
+- `SECURITY_BASELINE.md` v3.33.0 mục 12.9 điểm 5: ranh giới agent/chủ dự án khi dựng lại máy.
+
 ## 13.116.0 - 22/12/2026
 
 MINOR: `docs/MACHINE_REBUILD.md` v1.0.0 - sổ tay dựng lại máy chính sau mất ổ (ADR-0042 mục 2.8), rút từ lần dựng lại thật 22/12/2026 (phiếu KN-0069).

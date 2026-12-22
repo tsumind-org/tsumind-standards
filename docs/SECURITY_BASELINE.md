@@ -1,4 +1,4 @@
-# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.32.0)
+# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.33.0)
 
 > **Bất khả xâm phạm.** File này là chuẩn tối thiểu, không phải danh sách gợi ý.
 >
@@ -812,6 +812,8 @@ mạng ngoài danh sách ⇒ dừng, báo chủ dự án (thay đổi làm yếu
    thấy nội dung script chạy từ tệp: điểm 1 vẫn là quy tắc bắt buộc.
 4. **Chế độ quyền**: `defaultMode` không phải `bypassPermissions`; agent không đổi chế độ. Thay đổi quyền máy ghi một dòng STATE của phiên
    điều phối (ai, khi nào, quy tắc nào) để hậu kiểm.
+5. **Khi dựng lại máy** (v3.33.0, LM-097, `MACHINE_REBUILD.md`): gộp `settings.json`, `ap-mau-quyen.py --ghi`, `cai-may.sh` (ghi thư mục hook), bật dịch vụ
+   truy cập từ xa (`sshd`), trích mật khẩu Wi-Fi là việc chủ dự án chạy; agent chỉ soạn script và chạy `--kiem`. Bộ kiểm tự động chặn thì `MUST NOT` tìm đường vòng.
 
 ### 12.10. Bot và workflow theo lịch hỏng âm thầm - giám sát + gỡ khoá có đối chiếu (MUST - KN-0032, 08/12/2026, v3.21.0)
 

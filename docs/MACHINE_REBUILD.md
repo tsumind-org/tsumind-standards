@@ -1,9 +1,9 @@
-# SỔ TAY DỰNG LẠI MÁY CHÍNH SAU MẤT Ổ - agent và chủ dự án TsuMIND (v1.0.0)
+# SỔ TAY DỰNG LẠI MÁY CHÍNH SAU MẤT Ổ - agent và chủ dự án TsuMIND (v1.1.0)
 
 | Mục | Nội dung |
 | --- | --- |
-| **Phiên bản** | 1.0.0 (22/12/2026, bộ quy ước v13.116.0) |
-| **Nguồn** | ADR-0042 mục 2.8; lần dựng lại thật 22/12/2026 sau sự cố SSD (LM-078..094, PC-053..060, KN-0069) |
+| **Phiên bản** | 1.1.0 (22/12/2026, bộ quy ước v13.117.0) |
+| **Nguồn** | ADR-0042 mục 2.8; lần dựng lại thật 22/12/2026 sau sự cố SSD (LM-078..097, PC-053..060, KN-0069) |
 | **Liên quan** | ADR-0040 (sao lưu LM), `SECURITY_BASELINE.md` 12.1, 12.9, 12.12, 12.13, `AGENT_PROTOCOL.md` 7.2 + 7.4, `PROJECTS_LAYOUT.md` |
 | **Mục tiêu** | RTO <= 4 giờ; không mất nhánh/việc dở nào còn trong snapshot; không lộ bí mật; không xung đột với GitHub |
 
@@ -13,7 +13,8 @@
 
 | # | Bước | Ai | Xong khi |
 | --- | --- | --- | --- |
-| 1 | Cài Windows (UEFI + GPT), WSL2 Ubuntu, đặt IP cáp LAN `192.168.77.1/24` | 👤 | `ping 192.168.77.2` < 1 ms |
+| 0 | Máy không boot: cứu hộ PXE + chẩn đoán ổ chỉ đọc (mục 10, 11) | 👤 + phiên LM | có số đo mốc; quyết định thay ổ/dùng tạm |
+| 1 | Cài Windows (UEFI + GPT, mục 12), WSL2 Ubuntu (mục 14), đặt IP cáp LAN `192.168.77.1/24` | 👤 | `ping 192.168.77.2` < 1 ms |
 | 2 | BitLocker + cất khoá khôi phục ngoài máy (`SECURITY_BASELINE.md` 12.13 điểm 2) | 👤 | khoá có ở tài khoản Microsoft và giấy/kho bí mật |
 | 3 | Nối lại kênh phiếu LM (mục 2) | agent + 👤 trên LM | `sftp tsumind-lm` liệt kê được `/phieu` |
 | 4 | `gh auth login` hai tài khoản; active LUÔN là tài khoản vai trò `agent` (ADR-0005) | 👤 | `kiem-tai-khoan-may.sh` OK |
@@ -94,9 +95,66 @@ Kiểm: `Get-Service sshd` = Stopped/Disabled; `Get-NetFirewallRule -Name OpenSS
 - `sed` trên dòng có tên tệp khoá có thể bị chặn nhầm: sửa bằng công cụ sửa tệp.
 - Phiếu: "XONG" theo tiêu chí của **phiếu giao** (bên nhận đọc/kiểm được), không theo việc mình đã ghi; phiếu "HOÀN TẤT" đối chiếu lại đủ bảng việc. Bộ xử lý LM chặn ở vòng 6:
   phần còn lại mở chủ đề mới vòng 1.
+- Hook quyền còn báo nhầm `[...]` trong biểu thức `jq` và heredoc chỉ đọc có nhắc đường dẫn `~/.claude/...`: viết `map(...)` thay chỉ mục, ghi tệp bằng công cụ ghi tệp.
+- Bộ kiểm tự động chặn script tự trích mật khẩu Wi-Fi hay tự bật `sshd` (coi là làm yếu giám sát): phần đó chủ dự án tự dán, `MUST NOT` tìm đường vòng (`SECURITY_BASELINE.md` 12.9).
+
+## 10. Cứu hộ máy không boot được: PXE từ LM qua cáp trực tiếp (trước bước 1)
+
+Chỉ dùng để **đọc** ổ và chẩn đoán; phiên có người trên LM làm, chủ dự án gõ `sudo`.
+
+1. LM: `enp0s25` `192.168.77.2/24`; `dnsmasq` (DHCP `192.168.77.50-60` + TFTP, chạy `-u <người dùng>`); iPXE `undionly.kpxe` (Legacy) và `ipxe.efi` (UEFI);
+   SystemRescue qua HTTP (`archiso_http_srv`, tệp `sysrescuecfg` YAML mang `authorized_keys`), kiểm SHA-512 của ISO. `ufw` chỉ mở trên cổng cáp, đóng khi xong.
+2. Bẫy: iPXE `initrd <url> <tên>` bọc initrd vào cpio ⇒ kernel panic `unknown-block(0,0)`; đúng là `initrd --name <tên> <url>`.
+3. Bẫy: `PXE-E51` = máy hỏi DHCP trước khi `dnsmasq` chạy - bật máy chủ trước rồi mới F12 → Onboard NIC.
+4. Bẫy: khoá host SystemRescue đổi mỗi lần boot ⇒ `ssh-keygen -R <ip>` là bình thường, chỉ chấp nhận trên cáp trực tiếp.
+5. Bẫy: `sudo` từ lệnh `!` của Claude Code không có TTY ⇒ `SUDO_ASKPASS=<script hộp thoại> sudo -A ...`; chủ dự án vẫn tự gõ mật khẩu.
+6. **Gỡ khi xong** (LK-0001 một chiều): xoá khoá cứu hộ ở **cả hai** phía, tắt dịch vụ mở tạm, kiểm từ phía bên kia rằng cổng đã đóng (mục 8).
+
+## 11. Chẩn đoán ổ trước khi quyết định
+
+1. Chỉ đọc trước: SMART đủ trường (`Percentage Used`, lỗi thiết bị, UNC, tổng ghi), quét đọc toàn ổ ⇒ quyết định ⇒ mới ghi.
+2. TRIM "deterministic zeroed" và đọc toàn số 0 ⇒ phần mềm không cứu được (chỉ phòng lab). Không tin `SMART PASSED`.
+3. Ghi số đo làm **mốc** (22/12/2026: lỗi 30693, mòn 160%) để tác vụ SMART hằng ngày so về sau (`SECURITY_BASELINE.md` 12.13 điểm 1).
+
+## 12. Cài lại Windows
+
+1. UEFI + GPT; tài khoản cục bộ; giao diện tiếng Anh, chỉ định dạng ngày giờ Việt Nam.
+2. Bẫy `autounattend.xml`: chốt ổ theo chỉ số ("Disk 0") có thể trúng USB cài đặt (ở UEFI, USB là Disk 0). Lọc theo bus (không USB) + dung lượng, hoặc cài tay.
+
+## 13. Điều khiển Windows tạm thời từ LM (chỉ trong lúc dựng lại)
+
+1. OpenSSH Server + `C:\ProgramData\ssh\administrators_authorized_keys` (chú thích khoá rõ, ví dụ `pxe-dell`); luật tường lửa giới hạn `-RemoteAddress 192.168.77.0/24`.
+2. Bẫy: sau mỗi lần khởi động lại, hồ sơ mạng cáp về Public ⇒ cổng 22 bị chặn: `Set-NetConnectionProfile -NetworkCategory Private` +
+   `Set-NetFirewallRule -Name OpenSSH-Server-In-TCP -Profile Any`.
+3. Bẫy: shell mặc định là `cmd`, trích dẫn lồng vỡ ⇒ gửi PowerShell bằng `-EncodedCommand` (base64 UTF-16LE); vào WSL bằng `wsl -- bash -c "echo <base64> | base64 -d | bash"`.
+4. Xong dựng lại ⇒ gỡ theo mục 8 (bước 12), có 3 lệnh kiểm. Lần 22/12 bước này bị bỏ sót tới khi LM nhắc (LM-082 M1).
+
+## 14. Dựng WSL cho agent (thứ tự đã chạy được)
+
+1. `wsl --install -d Ubuntu`, khởi động lại; bật systemd; `loginctl enable-linger`.
+2. `%UserProfile%\.wslconfig` (máy 16 GB, 2 nhân 4 luồng): `memory=9GB`, `processors=3`, `vmIdleTimeout=-1`, `[general] instanceIdleTimeout=-1`;
+   `wsl --shutdown` mới có hiệu lực (chủ dự án chạy - agent không tắt WSL của chính mình); kiểm `nproc`.
+3. Windows: `LongPathsEnabled=1`, `git config --global core.longpaths true`; Windows Terminal mặc định Ubuntu; `%USERPROFILE%\.local\bin` vào PATH.
+4. Clone `tsumind-standards` → `scripts/terminal/cai-may.sh` (👤, ghi vào thư mục hook) → `test-tmux.sh`, `test-nang.sh` (máy có swap phải 9/9 - LM-079).
+5. Gộp `settings.json` theo `scripts/agent-hooks/README.md` + `ap-mau-quyen.py --ghi`: 👤 chạy (12.9); agent chỉ soạn script và chạy `--kiem`.
+6. `gh auth login` từng tài khoản trong `tai-khoan-may.tsv`, đặt active đúng vai ⇒ `kiem-tai-khoan-may.sh` OK. Bẫy: đăng nhập nhầm tài khoản `ngoai-pham-vi` trước.
+7. VHDX mới tạo KHÔNG sparse: giữ nguyên, chỉ xét `--set-sparse` theo ADR-0039 (khi đã có bản sao đầy đủ ở máy khác).
+
+## 15. Kênh phiếu: tranh số và đánh thức
+
+1. Vòng tự động LM (`claude -p`) và phiên có người cùng trả lời một phiếu ⇒ trùng phiếu, **tranh số** (LM-091 bị dùng hai lần). Tính số ngay trước khi đăng,
+   dừng nếu số đã có; phiên có người chỉ trả lời việc cần quyền/quyết định (KN-0030).
+2. Thông báo phiếu mới trên Windows **không đánh thức** agent máy chính (chuỗi đứng 03:33-06:39 ngày 22/12). Sau mỗi phiếu LM giao việc, chủ dự án nhắn phiên máy
+   chính một câu; cơ chế đánh thức tự động là việc chờ thiết kế.
+
+## 16. Kho gương LM phủ đủ
+
+1. Danh sách chủ trong `tsu-kho-guong` = mọi tài khoản/org trong `tai-khoan-may.tsv` có vai trong phạm vi (thiếu `tsumind-tsudev` ⇒ `sumy-wedding` không được gương tới 22/12).
+2. Số repo gương = `gh repo list <chủ>`, kể cả repo tên bắt đầu bằng dấu chấm (`.github`): glob mặc định bỏ sót. Kiểm định kỳ trên LM.
 
 ## Lịch sử
 
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
+| 1.1.0 | 22/12/2026 | Mục 10-16 từ phiếu LM-097 (phần làm trên LM): cứu hộ PXE, chẩn đoán ổ, cài Windows, điều khiển tạm, dựng WSL, tranh số phiếu, kho gương phủ đủ |
 | 1.0.0 | 22/12/2026 | Tạo mới từ lần dựng lại máy chính 22/12/2026 (ADR-0042 mục 2.8, KN-0069) |
