@@ -6,10 +6,11 @@
 #
 # Mã thoát: 0 = ĐẠT gần đây, hoặc máy không thuộc diện sao lưu sang LM | 1 = CẦN XEM (quá 26 giờ) | 2 = KHẨN (quá 72 giờ, hoặc chưa từng đạt).
 # Đọc: <thư mục trạng thái>/dat-cuoi (epoch lần ĐẠT gần nhất), so-truot (số lượt trượt liên tiếp), nong-cuoi (tầng nóng, nếu có).
-# Máy không nối với LM: chủ dự án ghi lý do vào <thư mục trạng thái>/khong-ap-dung. Dấu này bị BỎ QUA khi máy từng có lượt ĐẠT hoặc trượt,
-# để không ai tắt được cảnh báo của máy đang sao lưu thật; tệp rỗng cũng không có hiệu lực.
+# Máy không nối với LM: chủ dự án ghi MỘT dòng `<tên máy>: <lý do, từ 15 ký tự>` vào <thư mục trạng thái>/khong-ap-dung. Dấu bị BỎ QUA khi máy có
+# bất kỳ dấu vết sao lưu nào (tệp dat-cuoi, nong-cuoi, snapshot-moi-nhat, kể cả rỗng hay hỏng; hoặc so-truot > 0), hoặc khi tên máy không khớp
+# (thư mục này được khôi phục sang máy khác, MACHINE_REBUILD.md mục 6). Nhờ vậy dấu không tắt được cảnh báo của máy đang sao lưu thật.
 # Địa chỉ LM: TSU_SAOLUU_LM_IP, không có thì lấy HostName của `Host tsumind-lm` trong ~/.ssh/config. Repo công khai nên không ghi cứng địa chỉ.
-# Biến thử nghiệm: TSU_SAOLUU_DIR, TSU_SAOLUU_BAY (epoch "bây giờ"), TSU_SAOLUU_LM_IP, TSU_SAOLUU_KHONG_PING=1.
+# Biến thử nghiệm: TSU_SAOLUU_DIR, TSU_SAOLUU_BAY (epoch "bây giờ"), TSU_SAOLUU_LM_IP, TSU_SAOLUU_KHONG_PING=1, TSU_SAOLUU_MAY (tên máy).
 set -u
 DIR="${TSU_SAOLUU_DIR:-$HOME/tsumind-lien-may/trang-thai-hang-ngay}"
 LM_IP="${TSU_SAOLUU_LM_IP:-}"
@@ -29,9 +30,13 @@ dat=$(doc_so "$DIR/dat-cuoi"); truot=$(doc_so "$DIR/so-truot"); nong=$(doc_so "$
 
 DAU="$DIR/khong-ap-dung"; ghi_dau=""
 if [ -f "$DAU" ]; then
-  ly_do=$(head -n 1 -- "$DAU" | tr -d '[:cntrl:]' | cut -c1-160)
-  if [ "$dat" -gt 0 ] || [ "$truot" -gt 0 ]; then ghi_dau="bỏ qua dấu khong-ap-dung vì máy này từng sao lưu sang LM"
-  elif [ -z "${ly_do// /}" ]; then ghi_dau="dấu khong-ap-dung chưa ghi lý do nên không có hiệu lực"
+  dong=$(head -n 1 -- "$DAU" 2>/dev/null | tr -d '[:cntrl:]' | cut -c1-200)
+  may="${TSU_SAOLUU_MAY:-$(hostname 2>/dev/null)}"; ten="${dong%%:*}"; ly_do="${dong#*:}"; ly_do="${ly_do# }"
+  chu=$(tr -cd '[:alnum:]' <<<"$ly_do")
+  if [ -e "$DIR/dat-cuoi" ] || [ -e "$DIR/nong-cuoi" ] || [ -e "$DIR/snapshot-moi-nhat" ] || [ "$truot" -gt 0 ]; then
+    ghi_dau="bỏ qua dấu khong-ap-dung vì máy này từng sao lưu sang LM"
+  elif [ "$ten" = "$dong" ] || [ -z "$may" ] || [ "${ten,,}" != "${may,,}" ]; then ghi_dau="dấu khong-ap-dung không ghi đúng tên máy này nên không có hiệu lực"
+  elif [ "${#ly_do}" -lt 15 ] || [ "${#chu}" -lt 8 ]; then ghi_dau="dấu khong-ap-dung chưa ghi rõ lý do nên không có hiệu lực"
   else
     echo "Sao lưu LM: KHÔNG ÁP DỤNG cho máy này - $ly_do. Máy không có bản dự phòng qua LM: đẩy nhánh lên GitHub thường xuyên."
     exit 0

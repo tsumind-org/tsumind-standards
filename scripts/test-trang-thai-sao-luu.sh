@@ -49,18 +49,24 @@ echo 'khong-phai-so; echo ROLEAK' > "$TMP/dat-cuoi"
 out=$(chay); echo "$out" | grep -q ROLEAK && bad "thực thi nội dung tệp" || ok "chỉ lấy chữ số, không thực thi"
 
 echo "[7b] máy không thuộc diện sao lưu LM"
-rm -f "$TMP/dat-cuoi" "$TMP/so-truot" "$TMP/nong-cuoi"
-echo 'LM chỉ nối laptop DELL' > "$TMP/khong-ap-dung"
-out=$(chay --ngan); rc=$?
-{ [ $rc -eq 0 ] && echo "$out" | grep -q 'KHÔNG ÁP DỤNG.*laptop DELL' && [ "$(wc -l <<<"$out")" -eq 1 ]; } && ok "có lý do ⇒ mã 0, một dòng" || bad "có lý do ⇒ mã 0 (được $rc: $out)"
+export TSU_SAOLUU_MAY=may-gia
+sach() { rm -f "$TMP"/dat-cuoi "$TMP"/so-truot "$TMP"/nong-cuoi "$TMP"/snapshot-moi-nhat; echo 'MAY-GIA: LM chỉ nối laptop DELL' > "$TMP/khong-ap-dung"; }
+khan() { # khan <mẫu> <tên ca>: dấu phải mất hiệu lực, mã vẫn 2
+  out=$(chay); rc=$?
+  { [ $rc -eq 2 ] && echo "$out" | grep -q "$1"; } && ok "$2 ⇒ vẫn KHẨN" || bad "$2 ⇒ vẫn KHẨN (được $rc: $out)"
+}
+sach; out=$(chay --ngan); rc=$?
+{ [ $rc -eq 0 ] && echo "$out" | grep -q 'KHÔNG ÁP DỤNG.*laptop DELL' && [ "$(wc -l <<<"$out")" -eq 1 ]; } && ok "đúng tên máy, có lý do ⇒ mã 0, một dòng" || bad "đúng tên máy, có lý do ⇒ mã 0 (được $rc: $out)"
 echo "$out" | grep -q 'ĐẠT' && bad "không được nói là ĐẠT" || ok "không nói là ĐẠT"
-echo '  ' > "$TMP/khong-ap-dung"; out=$(chay); rc=$?
-{ [ $rc -eq 2 ] && echo "$out" | grep -q 'chưa ghi lý do'; } && ok "không lý do ⇒ vẫn KHẨN" || bad "không lý do ⇒ vẫn KHẨN (được $rc)"
-echo 'muốn tắt cảnh báo' > "$TMP/khong-ap-dung"
-echo $((BAY - 100*3600)) > "$TMP/dat-cuoi"; out=$(chay); rc=$?
-{ [ $rc -eq 2 ] && echo "$out" | grep -q 'từng sao lưu'; } && ok "từng ĐẠT ⇒ bỏ qua dấu, vẫn KHẨN" || bad "từng ĐẠT ⇒ bỏ qua dấu (được $rc)"
-rm -f "$TMP/dat-cuoi"; echo 3 > "$TMP/so-truot"; chay >/dev/null; rc=$?
-[ $rc -eq 2 ] && ok "từng trượt ⇒ bỏ qua dấu" || bad "từng trượt ⇒ bỏ qua dấu (được $rc)"
+sach; echo $((BAY - 100*3600)) > "$TMP/dat-cuoi"; khan 'từng sao lưu' "từng ĐẠT"
+sach; : > "$TMP/dat-cuoi"; khan 'từng sao lưu' "tệp mốc rỗng (mất điện lúc ghi)"
+sach; echo $((BAY - 200*3600)) > "$TMP/nong-cuoi"; khan 'từng sao lưu' "chỉ có tầng nóng"
+sach; echo abc123 > "$TMP/snapshot-moi-nhat"; khan 'từng sao lưu' "có mã snapshot"
+sach; echo 3 > "$TMP/so-truot"; khan 'từng sao lưu' "từng trượt"
+sach; echo 'may-khac: LM chỉ nối laptop DELL' > "$TMP/khong-ap-dung"; khan 'tên máy' "dấu của máy khác"
+sach; echo 'LM chỉ nối laptop DELL, không nối máy này' > "$TMP/khong-ap-dung"; khan 'tên máy' "không ghi tên máy"
+sach; echo 'may-gia:                   .' > "$TMP/khong-ap-dung"; khan 'chưa ghi rõ lý do' "lý do chỉ có khoảng trắng"
+sach; : > "$TMP/khong-ap-dung"; khan 'tên máy' "dấu rỗng"
 rm -f "$TMP/khong-ap-dung" "$TMP/so-truot"
 
 echo "[8] địa chỉ LM lấy từ ssh config, không ghi cứng (ssh và ping giả)"
