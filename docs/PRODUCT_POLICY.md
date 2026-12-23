@@ -218,7 +218,7 @@ họ, sản phẩm không tự chen vào để xin gì.
    của người dùng. "Có gì mới" chỉ ở ghi chú phát hành và mục Giới thiệu.
 3. Thông báo hệ điều hành chỉ cho việc **người dùng đã tự bật** và gắn với dữ liệu của chính họ (vd. nhắc lịch họ tự đặt,
    tiến độ truyền tệp họ vừa bấm gửi); `MUST NOT` xin quyền thông báo ngay lần mở đầu - chỉ xin khi người dùng bật tính
-   năng cần nó.
+   năng cần nó. Trên Android 13+, bấm "Cập nhật" cũng là lúc được xin (`APP_INTEGRITY.md` mục 2.7.2).
 4. **Ngoại lệ có chủ đích** (giữ vì an toàn/pháp lý, không phải tiếp thị): modal khoá cập nhật bắt buộc và cảnh báo bản
    không chính thức ([`APP_INTEGRITY.md`](APP_INTEGRITY.md)); thông báo tài khoản `suspended` khi người dùng mở mục Tài
    khoản. (Nhắc gia hạn Pro bỏ từ v7.0.0.)
