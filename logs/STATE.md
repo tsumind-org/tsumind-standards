@@ -3,6 +3,9 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **23/12/2026 - `13.119.1` LƯỢC THÔNG TIN NỘI BỘ**: sổ tay dựng lại máy và `trang-thai-sao-luu.sh` không còn địa chỉ mạng, độ dài mật khẩu (đề nghị của
+> tsumind). Máy agent cần khai `Host tsumind-lm` trong `~/.ssh/config` thì script mới đo được LM. Lịch sử git và thẻ cũ giữ nguyên. Dọn build: 0.
+>
 > **23/12/2026 - RÀ ĐỊNH KỲ + PR #493, #495**: rà sâu còn 1 vi phạm: Scorecard *Vulnerabilities* do Pillow GHSA-rr9w-vmjp-9cg9, chưa có bản vá, đường mã lỗi
 > không dùng (`THREAT_MODEL.md` mục 3 điểm 3). #493: phiếu trùng mã đổi thành `LO-0065` (đã đóng), `HD-0243`; phiếu XK-0009 chỉ giữ ở `tsumind-infra` (repo này
 > công khai). #495 đổi số thành `13.119.0`. **Bước tiếp**: nâng Pillow khi có bản > 13.0.0; phiếu mới chờ xử lý: `XD-0088`, `HD-0243`, `KN-0071`, `KN-0070`, `KN-0068`.

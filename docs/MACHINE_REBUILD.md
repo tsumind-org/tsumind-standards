@@ -1,11 +1,14 @@
-# SỔ TAY DỰNG LẠI MÁY CHÍNH SAU MẤT Ổ - agent và chủ dự án TsuMIND (v1.2.0)
+# SỔ TAY DỰNG LẠI MÁY CHÍNH SAU MẤT Ổ - agent và chủ dự án TsuMIND (v1.2.1)
 
 | Mục | Nội dung |
 | --- | --- |
-| **Phiên bản** | 1.2.0 (23/12/2026, bộ quy ước v13.119.0) |
+| **Phiên bản** | 1.2.1 (23/12/2026, bộ quy ước v13.119.1) |
 | **Nguồn** | ADR-0042 mục 2.8; lần dựng lại thật 22/12/2026 sau sự cố SSD (LM-078..098, PC-053..060, KN-0069) |
 | **Liên quan** | ADR-0040 (sao lưu LM), `SECURITY_BASELINE.md` 12.1, 12.9, 12.12, 12.13, `AGENT_PROTOCOL.md` 7.2 + 7.4, `PROJECTS_LAYOUT.md` |
 | **Mục tiêu** | RTO <= 4 giờ; không mất nhánh/việc dở nào còn trong snapshot; không lộ bí mật; không xung đột với GitHub |
+
+**Repo này công khai**: sổ tay chỉ ghi chỗ giữ chỗ `<IP-may-chinh>`, `<IP-may-sao-luu>`, `<mang-cap>`, `<cong-cap>`. Giá trị thật (địa chỉ, độ dài mật khẩu, số đo ổ)
+giữ ở nơi riêng tư: `~/.ssh/config`, kho bí mật, sổ kiểm kê máy. `MUST NOT` điền giá trị thật vào tệp này.
 
 Đọc hết một lượt trước khi làm. Mỗi bước có dòng **Xong khi**; chưa đạt thì không sang bước kế. Bước gắn 👤 do chủ dự án làm (agent soạn sẵn lệnh, không làm thay).
 
@@ -14,7 +17,7 @@
 | # | Bước | Ai | Xong khi |
 | --- | --- | --- | --- |
 | 0 | Máy không boot: cứu hộ PXE + chẩn đoán ổ chỉ đọc (mục 10, 11) | 👤 + phiên LM | có số đo mốc; quyết định thay ổ/dùng tạm |
-| 1 | Cài Windows (UEFI + GPT, mục 12), WSL2 Ubuntu (mục 14), đặt IP cáp LAN `192.168.77.1/24` | 👤 | `ping 192.168.77.2` < 1 ms |
+| 1 | Cài Windows (UEFI + GPT, mục 12), WSL2 Ubuntu (mục 14), đặt IP cáp LAN `<IP-may-chinh>` | 👤 | `ping <IP-may-sao-luu>` < 1 ms |
 | 2 | BitLocker + cất khoá khôi phục ngoài máy (`SECURITY_BASELINE.md` 12.13 điểm 2) | 👤 | khoá có ở tài khoản Microsoft và giấy/kho bí mật |
 | 3 | Nối lại kênh phiếu LM (mục 2) | agent + 👤 trên LM | `sftp tsumind-lm` liệt kê được `/phieu` |
 | 4 | `gh auth login` hai tài khoản; active LUÔN là tài khoản vai trò `agent` (ADR-0005) | 👤 | `kiem-tai-khoan-may.sh` OK |
@@ -33,8 +36,8 @@ Trong lúc vẫn chạy trên ổ cũ/tạm: tối đa 2 phiên agent, không bu
 ## 2. Kênh phiếu LM (LK-0001)
 
 1. Agent tạo khoá mới `ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_lm`, đưa **vân tay** (không đưa khoá riêng) cho chủ dự án.
-2. 👤 Trên LM: chạy script cấp khoá bằng `sudo` (thêm `from=192.168.77.1`, chỉ SFTP chroot `/phieu`); sau khi kênh mới chạy thì chạy lại với `--go-cu` gỡ khoá cũ.
-3. `~/.ssh/config`: `Host tsumind-lm`, `HostKeyAlias`, `IdentitiesOnly yes`, `UserKnownHostsFile ~/.ssh/known_hosts_lm`, `StrictHostKeyChecking yes`.
+2. 👤 Trên LM: chạy script cấp khoá bằng `sudo` (thêm `from=<IP-may-chinh>`, chỉ SFTP chroot `/phieu`); sau khi kênh mới chạy thì chạy lại với `--go-cu` gỡ khoá cũ.
+3. `~/.ssh/config`: `Host tsumind-lm`, `HostName <IP-may-sao-luu>` (script `trang-thai-sao-luu.sh` lấy địa chỉ LM từ đây), `HostKeyAlias`, `IdentitiesOnly yes`, `UserKnownHostsFile ~/.ssh/known_hosts_lm`, `StrictHostKeyChecking yes`.
    Vân tay khoá host LM phải được LM xác nhận qua phiếu trước khi ghim.
 4. Đăng phiếu nguyên tử: `put .<ten>.tmp` → `chmod 644 .<ten>.tmp` → `rename`. **`sftp put` giữ quyền tệp nguồn**: tệp 600 cục bộ lên kênh vẫn 600 và lượt tự động
    LM không đọc được. Tệp trạng thái (`SAOLUU_PC.md`) cũng vậy.
@@ -43,8 +46,8 @@ Trong lúc vẫn chạy trên ổ cũ/tạm: tối đa 2 phiên agent, không bu
 ## 3. Khôi phục snapshot
 
 1. Restic: tải bản phát hành, đối chiếu `SHA256SUMS` trước khi chạy. Thiếu `bunzip2` thì giải nén bằng module `bz2` của Python.
-2. Hai mật khẩu khác nhau, **đừng nhầm**: mật khẩu kho restic (`RESTIC_PASSWORD`, 40 ký tự) và mật khẩu htpasswd của rest-server (`REST_PASSWORD`, 17 ký tự).
-   Script nhập tay phải nêu tên mục + độ dài mong đợi và báo riêng: `401` = sai htpasswd; "wrong password or no key found" = sai mật khẩu kho; hai giá trị trùng nhau = dán nhầm.
+2. Hai mật khẩu khác nhau, **đừng nhầm**: mật khẩu kho restic (`RESTIC_PASSWORD`) và mật khẩu htpasswd của rest-server (`REST_PASSWORD`).
+   Script nhập tay phải nêu tên mục + độ dài mong đợi (lấy từ kho bí mật, không ghi vào tài liệu) và báo riêng: `401` = sai htpasswd; "wrong password or no key found" = sai mật khẩu kho; hai giá trị trùng nhau = dán nhầm.
 3. Đo trước: `restic stats --mode restore-size <id>`; đặt trần (ví dụ 40 GB). Khôi phục vào `~/khoi-phuc/<id>`, loại `node_modules`, `target`, `build`, `.dart_tool`,
    `.gradle`, `.cache`, `.venv`, `__pycache__`.
 4. Thư mục khôi phục có thể chứa thư mục chỉ-đọc: xoá bằng `chmod -R u+w` rồi `rm -r`.
@@ -102,7 +105,7 @@ Kiểm: `Get-Service sshd` = Stopped/Disabled; `Get-NetFirewallRule -Name OpenSS
 
 Chỉ dùng để **đọc** ổ và chẩn đoán; phiên có người trên LM làm, chủ dự án gõ `sudo`.
 
-1. LM: `enp0s25` `192.168.77.2/24`; `dnsmasq` (DHCP `192.168.77.50-60` + TFTP, chạy `-u <người dùng>`); iPXE `undionly.kpxe` (Legacy) và `ipxe.efi` (UEFI);
+1. LM: `<cong-cap>` đặt `<IP-may-sao-luu>`; `dnsmasq` (DHCP một dải nhỏ trong `<mang-cap>` + TFTP, chạy `-u <người dùng>`); iPXE `undionly.kpxe` (Legacy) và `ipxe.efi` (UEFI);
    SystemRescue qua HTTP (`archiso_http_srv`, tệp `sysrescuecfg` YAML mang `authorized_keys`), kiểm SHA-512 của ISO. `ufw` chỉ mở trên cổng cáp, đóng khi xong.
 2. Bẫy: iPXE `initrd <url> <tên>` bọc initrd vào cpio ⇒ kernel panic `unknown-block(0,0)`; đúng là `initrd --name <tên> <url>`.
 3. Bẫy: `PXE-E51` = máy hỏi DHCP trước khi `dnsmasq` chạy - bật máy chủ trước rồi mới F12 → Onboard NIC.
@@ -114,7 +117,7 @@ Chỉ dùng để **đọc** ổ và chẩn đoán; phiên có người trên LM
 
 1. Chỉ đọc trước: SMART đủ trường (`Percentage Used`, lỗi thiết bị, UNC, tổng ghi), quét đọc toàn ổ ⇒ quyết định ⇒ mới ghi.
 2. TRIM "deterministic zeroed" và đọc toàn số 0 ⇒ phần mềm không cứu được (chỉ phòng lab). Không tin `SMART PASSED`.
-3. Ghi số đo làm **mốc** (22/12/2026: lỗi 30693, mòn 160%) để tác vụ SMART hằng ngày so về sau (`SECURITY_BASELINE.md` 12.13 điểm 1).
+3. Ghi số đo làm **mốc** trong sổ kiểm kê máy (riêng tư) để tác vụ SMART hằng ngày so về sau (`SECURITY_BASELINE.md` 12.13 điểm 1).
 
 ## 12. Cài lại Windows
 
@@ -123,7 +126,7 @@ Chỉ dùng để **đọc** ổ và chẩn đoán; phiên có người trên LM
 
 ## 13. Điều khiển Windows tạm thời từ LM (chỉ trong lúc dựng lại)
 
-1. OpenSSH Server + `C:\ProgramData\ssh\administrators_authorized_keys` (chú thích khoá rõ, ví dụ `pxe-dell`); luật tường lửa giới hạn `-RemoteAddress 192.168.77.0/24`.
+1. OpenSSH Server + `C:\ProgramData\ssh\administrators_authorized_keys` (chú thích khoá rõ, ví dụ `pxe-dell`); luật tường lửa giới hạn `-RemoteAddress <mang-cap>`.
 2. Bẫy: sau mỗi lần khởi động lại, hồ sơ mạng cáp về Public ⇒ cổng 22 bị chặn: `Set-NetConnectionProfile -NetworkCategory Private` +
    `Set-NetFirewallRule -Name OpenSSH-Server-In-TCP -Profile Any`.
 3. Bẫy: shell mặc định là `cmd`, trích dẫn lồng vỡ ⇒ gửi PowerShell bằng `-EncodedCommand` (base64 UTF-16LE); vào WSL bằng `wsl -- bash -c "echo <base64> | base64 -d | bash"`.
@@ -191,6 +194,7 @@ Chỉ dùng để **đọc** ổ và chẩn đoán; phiên có người trên LM
 
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
+| 1.2.1 | 23/12/2026 | Thay địa chỉ mạng, độ dài mật khẩu, số đo ổ bằng chỗ giữ chỗ vì repo công khai (đề nghị của tsumind) |
 | 1.2.0 | 23/12/2026 | Mục 16 điểm 3-6 (gương trượt phải kêu, timer `Persistent=true`, token `gh`, repo đổi chủ) và mục 17 (LM không được tự ngủ) từ LM-098 |
 | 1.1.0 | 22/12/2026 | Mục 10-16 từ phiếu LM-097 (phần làm trên LM): cứu hộ PXE, chẩn đoán ổ, cài Windows, điều khiển tạm, dựng WSL, tranh số phiếu, kho gương phủ đủ |
 | 1.0.0 | 22/12/2026 | Tạo mới từ lần dựng lại máy chính 22/12/2026 (ADR-0042 mục 2.8, KN-0069) |

@@ -48,4 +48,17 @@ echo "[7] tệp rác không làm hỏng script và không rò nội dung lạ"
 echo 'khong-phai-so; echo ROLEAK' > "$TMP/dat-cuoi"
 out=$(chay); echo "$out" | grep -q ROLEAK && bad "thực thi nội dung tệp" || ok "chỉ lấy chữ số, không thực thi"
 
+echo "[8] địa chỉ LM lấy từ ssh config, không ghi cứng (ssh và ping giả)"
+mkdir "$TMP/bin"
+printf '#!/bin/sh\necho "user x"; echo "hostname $GIA_HOST"\n' > "$TMP/bin/ssh"
+printf '#!/bin/sh\necho "$@" > "%s/ping-goi"\n' "$TMP" > "$TMP/bin/ping"
+chmod +x "$TMP/bin/ssh" "$TMP/bin/ping"
+chay_gia() { env -u TSU_SAOLUU_LM_IP TSU_SAOLUU_KHONG_PING=0 PATH="$TMP/bin:$PATH" "$@" bash "$SCRIPT" --ngan 2>&1; }
+out=$(chay_gia GIA_HOST=may-gia.invalid)
+{ echo "$out" | grep -q 'LM thấy' && grep -q 'may-gia.invalid' "$TMP/ping-goi"; } && ok "ping HostName trong ssh config" || bad "ping HostName trong ssh config"
+rm -f "$TMP/ping-goi"; out=$(chay_gia GIA_HOST=tsumind-lm)
+{ echo "$out" | grep -q 'chưa khai địa chỉ' && [ ! -e "$TMP/ping-goi" ]; } && ok "chưa khai alias ⇒ nói rõ, không ping" || bad "chưa khai alias ⇒ nói rõ, không ping"
+chay_gia GIA_HOST=may-gia.invalid TSU_SAOLUU_LM_IP=bien.invalid >/dev/null
+grep -q 'bien.invalid' "$TMP/ping-goi" && ok "biến môi trường thắng ssh config" || bad "biến môi trường thắng ssh config"
+
 [ "$FAIL" -eq 0 ] && { echo "KẾT QUẢ: đạt."; exit 0; } || { echo "KẾT QUẢ: $FAIL ca trượt."; exit 1; }

@@ -15,7 +15,7 @@ cứu 15 nhánh `cuu/20261222-*`, sao lưu đầu `2ee60718`, gỡ đường và
 ## 2. Bài học rút ra
 
 1. Đối chiếu nhánh bằng PR đã gộp: 590/597 nhánh "mất" thực ra đã gộp - chỉ cứu phần còn lại, tránh rác `cuu/*`.
-2. Hai mật khẩu sao lưu (kho 40 ký tự, htpasswd 17 ký tự) dễ dán nhầm: script nhập phải nêu tên + độ dài và phân biệt mã lỗi `401` với "wrong password".
+2. Hai mật khẩu sao lưu (kho và htpasswd) dễ dán nhầm: script nhập phải nêu tên + độ dài và phân biệt mã lỗi `401` với "wrong password".
 3. `sftp put` giữ quyền tệp nguồn ⇒ tệp 600 lên kênh không đọc được: luôn `chmod 644` trên đích cho tệp không bí mật.
 4. Tệp mốc của script trạng thái (`snapshot-moi-nhat`) phải ghi lại theo snapshot mới, nếu không timer báo trượt nhầm.
 5. Việc cần admin Windows từ WSL: một script + một lần UAC + tệp kết quả; không gọi UAC lặp.
