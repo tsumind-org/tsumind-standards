@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Kiểm thử thu-muc-tam.py trong HOME tạm (không chạm máy thật, không gọi systemd)."""
+import os
+import pathlib
+import subprocess
+import sys
+import tempfile
+
+SCRIPT = pathlib.Path(__file__).resolve().parent / "thu-muc-tam.py"
+DAT = HONG = 0
+
+
+def xem(ten, dk, them=""):
+    global DAT, HONG
+    DAT, HONG = DAT + bool(dk), HONG + (not dk)
+    print("  %s   %s%s" % ("ĐẠT  " if dk else "TRƯỢT", ten, "" if dk else " | " + them[-300:]))
+
+
+def main():
+    # Không dùng /tmp: máy có /tmp là ổ RAM thì ca "đã cấu hình" sẽ trượt đúng theo thiết kế
+    with tempfile.TemporaryDirectory(dir=pathlib.Path(__file__).resolve().parent) as g:
+        nha, tam = pathlib.Path(g, "nha"), pathlib.Path(g, "tam")
+        nha.mkdir()
+        rc = nha / ".bashrc"
+        rc.write_text("alias x=y")  # không có xuống dòng cuối
+        env = dict(os.environ, HOME=str(nha), TMT_GOC_TAM=str(tam), TMT_KHONG_SYSTEMD="1")
+
+        def chay(*a):
+            r = subprocess.run([sys.executable, "-I", str(SCRIPT), *a], capture_output=True, text=True, env=env)
+            return r.returncode, r.stdout + r.stderr
+
+        ma, ra = chay("--kiem")
+        xem("máy chưa cấu hình: mã 1, nêu thứ thiếu", ma == 1 and "TMPDIR" in ra and "tam-phien.conf" in ra, ra)
+        xem("--kiem không tạo gì", not (nha / ".cache").exists() and rc.read_text() == "alias x=y")
+        ma, ra = chay("--cai")
+        xem("--cai xong thì đạt", ma == 0, ra)
+        mot = rc.read_text()
+        xem("giữ nội dung .bashrc, dòng mới tách riêng", mot.startswith("alias x=y\n") and mot.count("export ") == 2, mot)
+        chay("--cai")
+        xem("chạy lại không nhân đôi", rc.read_text() == mot)
+        os.chmod(nha / ".cache/tmp-phien", 0o755)
+        ma, ra = chay("--kiem")
+        xem("quyền rộng hơn 0700: báo", ma == 1 and "0700" in ra, ra)
+        cf = nha / ".config/user-tmpfiles.d/tam-phien.conf"
+        cf.write_text("# riêng\n")
+        ma, ra = chay("--cai")
+        xem("tệp cấu hình đã sửa tay: giữ nguyên, có báo", cf.read_text() == "# riêng\n" and "GIỮ" in ra, ra)
+        a, b = tam / ("claude-%d/s/aaa" % os.getuid()), tam / ("claude-%d/s/bbb" % os.getuid())
+        for d in (a, b):
+            d.mkdir(parents=True)
+            with open(d / "nang", "wb") as f:
+                f.write(b"x" * (110 * 1024 * 1024))
+        cu = os.stat(b / "nang").st_mtime - 3 * 3600
+        os.utime(b / "nang", (cu, cu))
+        os.utime(b, (cu, cu))
+        with open(a / "nang", "rb"):
+            ma, ra = chay("--liet-ke")
+        dong = {k: next((x for x in ra.splitlines() if x.endswith(k)), "") for k in ("aaa", "bbb")}
+        xem("liệt kê đúng phiên đang dùng và không dùng", "ĐANG DÙNG" in dong["aaa"] and "không thấy tiến trình" in dong["bbb"], ra)
+        os.utime(b)
+        ma, ra = chay("--liet-ke")
+        xem("không giữ tệp nhưng vừa ghi: báo VỪA GHI", all("VỪA GHI" in x for x in ra.splitlines() if x.endswith("bbb")) and "bbb" in ra, ra)
+        xem("liệt kê không xoá gì", (a / "nang").exists() and (b / "nang").exists())
+        xem("cờ lạ: mã 2", chay("--xoa")[0] == 2)
+    print("Kết quả: %d đạt, %d hỏng" % (DAT, HONG))
+    return 1 if HONG else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

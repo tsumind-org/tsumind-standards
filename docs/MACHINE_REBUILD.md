@@ -214,6 +214,7 @@ không kiểm được (5, 7) đạt dòng Xong khi riêng.
    `commit.gpgsign true`, `gpg.ssh.allowedSignersFile` nằm trong `~/.gitconfig`; repo `MUST NOT` đặt `user.*` riêng. **Xong khi** commit thử có `git log --format=%G?` = `G`.
 7. **Bước cần sudo**: agent gom vào một script kèm tệp nhật ký không chứa bí mật, đưa 👤 lệnh với **đường dẫn tuyệt đối** để chạy ở tab Ubuntu riêng. Mã đăng ký
    runner lấy bằng `gh api` rồi đưa thẳng qua ống dẫn, không in ra. **Xong khi** agent đọc được nhật ký và mã thoát 0.
+8. **Thư mục tạm của phiên** (KN-0073): `python3 -I scripts/thu-muc-tam.py --cai`, rồi mở terminal mới. **Xong khi** `--kiem` thoát 0 và không ghi "phiên này mở trước khi đặt".
 
 ## 19. Máy Windows thứ ba ở nơi làm việc
 
@@ -235,6 +236,7 @@ không kiểm được (5, 7) đạt dòng Xong khi riêng.
 
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
+| 1.4.1 | 24/12/2026 | Mục 18 điểm 8 thư mục tạm của phiên (KN-0073) |
 | 1.4.0 | 23/12/2026 | Mục 15 điểm 3, mục 19 máy Windows thứ ba và cấu hình git chung (ADR-0048, LM-099, LM-100) |
 | 1.3.0 | 23/12/2026 | Mục 18 toolchain và cấu hình máy, script `kiem-may.sh` (KN-0071 từ ubnd) |
 | 1.2.1 | 23/12/2026 | Thay địa chỉ mạng, độ dài mật khẩu, số đo ổ bằng chỗ giữ chỗ vì repo công khai (đề nghị của tsumind) |

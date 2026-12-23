@@ -1,4 +1,4 @@
-# AN TOÀN Ổ ĐĨA, VHDX VÀ WSL - mọi sản phẩm và agent TsuMIND (v1.11.0)
+# AN TOÀN Ổ ĐĨA, VHDX VÀ WSL - mọi sản phẩm và agent TsuMIND (v1.12.0)
 
 > Bài học từ sự cố 27-28/11/2026 (phiếu `logs/handover/20261128-WR1_*`): `ext4.vhdx` của WSL bị hỏng sau một script thu nhỏ
 > VHDX chạy dở trên ổ `C:` còn 7% trống; 346 tệp giữ nguyên kích thước nhưng toàn byte 0, kể cả object git cũ hàng tháng.
@@ -7,7 +7,7 @@
 
 | Mục | Nội dung |
 | --- | --- |
-| **Phiên bản** | 1.9.1 (23/12/2026, bộ quy ước v13.118.0, LO-0064: mục 6.6 rào chắn mới của `don-ban-build.sh`). 1.9.0 (22/12/2026, bộ quy ước v13.115.0, ADR-0042: mục 7 điểm 9-11 sức khoẻ ổ, ngân sách ghi, ảnh hệ thống) |
+| **Phiên bản** | 1.12.0 (24/12/2026, bộ quy ước v13.137.0, KN-0073 từ ubnd: mục 6.4 thêm dọn scratchpad và dịch vụ thử, mục 6.5 đo thay vì đoán, công cụ `thu-muc-tam.py`). 1.9.1 (23/12/2026, bộ quy ước v13.118.0, LO-0064: mục 6.6 rào chắn mới của `don-ban-build.sh`). 1.9.0 (22/12/2026, bộ quy ước v13.115.0, ADR-0042: mục 7 điểm 9-11 sức khoẻ ổ, ngân sách ghi, ảnh hệ thống) |
 | **Áp dụng** | Mã mới và bản phát hành kế tiếp của sản phẩm có thao tác ghi lên ổ đĩa/phân vùng/VHDX; mọi phiên agent; mục 5, 6 cho mọi lập trình viên, agent và máy WSL |
 | **Liên quan** | `SECURITY_BASELINE.md` mục 12.2 (bí mật lúc lưu trữ), `AGENT_PROTOCOL.md` mục 6, `TESTING_QUALITY.md` |
 
@@ -207,15 +207,19 @@ Giữ bản build đang dùng cho nhánh hiện tại: xoá đi chỉ tốn th�
 
 1. Chạy `git worktree list`, `git status --short` và `./scripts/don-ban-build.sh --kiem` (và `--do-o` để đo ổ); dọn phần của mình theo 6.1. Đây là
    điều kiện đóng Phase (`AGENT_PROTOCOL.md` mục 4.2 điểm 2b): STATE phải có dòng `Dọn build: ~<X> GB`.
+   Phiên cũng `MUST` xoá phần lớn trong scratchpad **của mình** (venv, bản sao repo để rà, `node_modules`, bản build, cụm cơ sở dữ liệu thử) và tắt dịch vụ thử
+   đã mở; cộng dung lượng vào dòng STATE đó. `--kiem` in luôn cấu hình và dung lượng thư mục tạm. Thư mục của phiên khác: xem nội dung và hỏi trước khi xoá.
 2. Ổ nào còn trống dưới 15% ⇒ báo chủ dự án kèm số đo và các thư mục nặng nhất, không bắt đầu build lớn mới.
 3. Dọn trong WSL giúp VHDX không phình thêm nhưng **không trả dung lượng về ổ C**. Thu nhỏ VHDX là việc 👤 theo D1-D2.
 
 ### 6.5. Thư mục tạm của phiên (MUST, từ v1.6.0)
 
-1. `/tmp` của Ubuntu 26.04 là ổ RAM (nửa RAM của WSL, 4,4 GB trên máy này). Đầy thì mọi phiên mất output và lệnh hỏng (18/12/2026). Máy đặt
+1. `/tmp` có thể là ổ RAM (mặc định của Ubuntu 26.04, nửa RAM của WSL) hoặc nằm trên ổ đĩa, tuỳ máy: đo bằng `findmnt -T /tmp`. Ổ RAM đầy thì mọi phiên mất output và lệnh hỏng (18/12/2026). Máy đặt
    `CLAUDE_CODE_TMPDIR=~/.cache/claude-tmp` và `TMPDIR=~/.cache/tmp-phien` trong `~/.bashrc`; thư mục `0700`, tự xoá tệp không dùng quá 10 ngày
    bằng `~/.config/user-tmpfiles.d/tam-phien.conf` và `systemd-tmpfiles-clean.timer` của người dùng. Chỉ có tác dụng với terminal/phiên mở SAU khi
    đặt; dịch vụ systemd và cron không đọc `~/.bashrc` nên tự đặt `TMPDIR` nếu ghi nhiều.
+   Máy mới: chạy một lần `python3 -I scripts/thu-muc-tam.py --cai` (chạy lại không nhân đôi). `--kiem` báo thứ còn thiếu, `--liet-ke` in dung lượng từng
+   phiên; công cụ không xoá gì.
 2. `MUST NOT` viết cứng `/tmp` cho venv, `target`, bản phát hành hay tệp trên 100 MB; dùng `$TMPDIR` và xoá ngay khi xong.
 3. `%TEMP%\<GUID>\swap.vhdx` trên Windows là tệp swap của WSL, có thể đang dùng. Tệp mồ côi (ngày ghi trước lần WSL khởi động gần nhất) là
    việc 👤.

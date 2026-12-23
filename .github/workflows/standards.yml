@@ -98,6 +98,9 @@ jobs:
       - name: Kiểm deploy website theo nội dung (TESTING_QUALITY 6.2, UB4)
         run: python3 -I scripts/test-kiem-deploy.py
 
+      - name: Thư mục tạm của phiên (DISK_AND_WSL_SAFETY 6.5, KN-0073)
+        run: python3 -I scripts/test-thu-muc-tam.py
+
       - name: Kiểm kê ~/projects chỉ đọc, không lộ thông tin đăng nhập (ADR-0049)
         run: ./scripts/test-projects-inventory.sh
 

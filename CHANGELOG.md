@@ -8,6 +8,12 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.137.0 - 24/12/2026
+
+- `scripts/thu-muc-tam.py` và test (phiếu KN-0073 từ ubnd): kiểm máy đã cấu hình thư mục tạm chưa, cài một lần cho máy mới, liệt kê dung lượng theo phiên. Không xoá gì. `don-ban-build.sh --kiem` gọi luôn.
+- `DISK_AND_WSL_SAFETY.md` v1.12.0: đóng Phase `MUST` xoá phần lớn trong scratchpad của mình và tắt dịch vụ thử; `/tmp` là ổ RAM hay ổ đĩa thì phải đo. `MACHINE_REBUILD.md` mục 18 thêm bước cài.
+- Đóng phiếu XD-0090.
+
 ## 13.136.0 - 24/12/2026
 
 - `scripts/kiem-deploy.py` và test (KN-0067, Phase UB4): sau khi deploy website tĩnh, so mọi tệp đang chạy với bản vừa dựng, kèm dấu `version.json`. Bản cũ còn phục vụ với mã 200 thì báo đỏ. Đồng bộ xuống repo con.
