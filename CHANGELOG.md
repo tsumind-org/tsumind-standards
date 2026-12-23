@@ -8,6 +8,15 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.121.0 - 23/12/2026
+
+MINOR: chuẩn danh tính chủ sở hữu (ADR-0043, phiếu HD-0243, chủ dự án chốt).
+
+- Tên tác giả commit `TsuMIND` (thay `Tsu MIND`), đặt toàn cục; repo không đặt `user.*` riêng. Email và khoá ký giữ theo ADR-0032.
+- Dòng bản quyền của `LICENSE`, `NOTICE` và bản cài: `Copyright (c) <năm> Nguyễn Trang Tình Sử (TsuMIND)`. `Publisher` giữ `TsuMIND`; repo fork giữ dòng gốc.
+- `LICENSE` của repo này đổi theo, bỏ liên kết `tsudev.com`. Loại giấy phép (MIT) không đổi.
+- `info@tsumind.com` sẽ là email liên hệ chính, chỉ công bố sau khi nhận được thư.
+
 ## 13.120.0 - 23/12/2026
 
 MINOR: ba phiếu kinh nghiệm KN-0068, KN-0070, KN-0071.

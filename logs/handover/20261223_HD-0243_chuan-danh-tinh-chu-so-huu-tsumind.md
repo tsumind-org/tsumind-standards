@@ -6,7 +6,7 @@
 - **Mã phiếu**: HD-0243
 - **Từ**: ubnd (`xanuicam/ubnd`, phiên khôi phục sau cài lại máy 22/12) - **Đến**: tsumind-standards (rồi phiếu con `HD` tới mọi repo)
 - **Thời điểm**: 18:30 22/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐANG LÀM (quy ước xong ở `v13.121.0`; chờ phiếu con của từng repo và XD-0089)
 - **Ưu tiên / hạn**: vừa
 - **AKB**: không
 
@@ -57,6 +57,7 @@ ADR/tài liệu đã sửa và phát hành bản bộ quy ước mới; phiếu 
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: ADR-0043; sửa ADR-0032 mục 2.1, `ECOSYSTEM_IDENTITY.md`, `EMAIL.md`, `AGENT_PROTOCOL.md`, mẫu `templates/cloud/`, `LICENSE` repo này. Hook
+  `phase-context.py` chỉ so email nên không phải sửa. Cổng kiểm (việc 4) chưa làm: thêm sau khi các repo sửa xong để khỏi báo nhầm repo fork.
+- **Ngày**: 23/12/2026
+- **Ghi chú cho phiên gửi**: repo UBND nhận khuyến nghị, không bị ép; ADR-0043 mục 3 nêu việc 👤 nên xác nhận quyền với đơn vị trước khi đổi dòng bản quyền.

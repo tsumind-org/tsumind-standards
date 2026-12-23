@@ -9,6 +9,7 @@
   - ADR-0004, ADR-0005: thêm dẫn chiếu, không đổi vai trò.
   - Bổ sung 11/12/2026 (bộ quy ước v13.82.0, phiếu XD-0049 của tsutramon): mục 2.4 khoá ký commit; `duyet-pr.py` rào 4b (commit chưa
     Verified ở nhánh bắt buộc ký ⇒ trượt trước Approve, in lý do); hook `phase-context.py` dòng `[ADR-0032 2.4]`; sửa tiêu chí kiểm sau gộp.
+- **Sửa bởi**: [ADR-0043](0043-danh-tinh-chu-so-huu-va-dong-ban-quyen.md) (23/12/2026) - `user.name` là `TsuMIND`, viết liền.
 - **Không thay**:
   - Vai trò tài khoản (ADR-0004/0005): `tsumind-tsudev` = `agent` (đẩy nhánh, mở PR, gộp); `nguyentrangtinhsu` = `nguoi-duyet` (Approve,
     không bao giờ active); `tsudev-tsudev` = `cam` (giữ tên).
@@ -37,7 +38,7 @@ và GitHub không cho tự duyệt PR mình mở ⇒ mất người duyệt đ�
 
 ### 2.1. Tác giả commit của máy là chủ dự án
 
-- MỌI repo trên máy dùng `git config user.name "Tsu MIND"` và
+- MỌI repo trên máy dùng `git config user.name "TsuMIND"` và
   `git config user.email 75172546+nguyentrangtinhsu@users.noreply.github.com` (noreply của `nguyentrangtinhsu`; đối chiếu ID bằng
   `gh api users/nguyentrangtinhsu --jq .id`). Cấu hình toàn cục `~/.gitconfig` đặt cùng giá trị cho repo mới.
 - Tài khoản đẩy, mở PR, gộp vẫn là `tsumind-tsudev` (vai trò `agent`). Người Approve vẫn là `nguyentrangtinhsu` qua `duyet-pr.py`:
