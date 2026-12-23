@@ -1,6 +1,9 @@
 # PHIẾU TRAO ĐỔI LIÊN DỰ ÁN - Chuẩn danh tính chủ sở hữu toàn hệ: tên commit TsuMIND, bản quyền có tên pháp lý, email liên hệ info@tsumind.com
 
-- **Mã phiếu**: HD-0242
+> **Mã mới (ADR-0017)**: HD-0243 - thay mã trùng `HD-0242` (sổ đã cấp HD-0242 cho phiếu kênh GitHub của TsuLich); phiếu XD-0089 ở
+> `tsumind-infra` nhắc HD-0242 là nói phiếu này.
+
+- **Mã phiếu**: HD-0243
 - **Từ**: ubnd (`xanuicam/ubnd`, phiên khôi phục sau cài lại máy 22/12) - **Đến**: tsumind-standards (rồi phiếu con `HD` tới mọi repo)
 - **Thời điểm**: 18:30 22/12/2026
 - **Trạng thái**: MỞ
