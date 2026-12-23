@@ -17,7 +17,7 @@ MINOR: chuẩn danh tính chủ sở hữu (ADR-0043, phiếu HD-0243, chủ d�
 - `LICENSE` của repo này đổi theo, bỏ liên kết `tsudev.com`. Loại giấy phép (MIT) không đổi.
 - `info@tsumind.com` sẽ là email liên hệ chính, chỉ công bố sau khi nhận được thư.
 
-## 13.120.0 - 23/12/2026
+**Cùng bản này:**
 
 MINOR: ba phiếu kinh nghiệm KN-0068, KN-0070, KN-0071.
 

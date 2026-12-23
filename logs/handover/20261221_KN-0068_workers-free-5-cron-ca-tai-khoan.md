@@ -3,7 +3,7 @@
 - **Mã phiếu**: KN-0068
 - **Từ**: tsutmylink (phiên `agent-tsutmylink`) - **Đến**: tsumind-standards
 - **Thời điểm**: 14:10 21/12/2026
-- **Trạng thái**: ĐÓNG (23/12/2026, `v13.120.0`)
+- **Trạng thái**: ĐÓNG (23/12/2026, `v13.121.0`)
 - **Ưu tiên / hạn**: vừa
 - **AKB**: LES-20261221-1352-c062
 

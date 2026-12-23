@@ -31,9 +31,8 @@ Rà 43 repo ngày 22/12/2026: hơn 20 biến thể tên tác giả trong lịch 
 
 ## 3. Repo của UBND
 
-Chủ dự án cho biết các repo `xanuicam/*`, `dieuhanhcongviecxanuicam/*` cũng do mình xây dựng một mình và muốn dùng cùng dòng bản quyền. Hệ UBND tự quản quy tắc
-(ADR-0041 mục 2 điểm 9) nên bộ quy ước chỉ gửi khuyến nghị, không ép bằng cổng kiểm. Trước khi thay `Copyright (c) UBND xã Núi Cấm`, 👤 chủ dự án `SHOULD` xác nhận
-bằng văn bản với đơn vị: phần mềm làm theo nhiệm vụ được giao hoặc bằng kinh phí của đơn vị thì quyền tài sản có thể thuộc đơn vị.
+Chủ dự án chốt: các repo `xanuicam/*`, `dieuhanhcongviecxanuicam/*` do một mình chủ dự án xây dựng, dùng cùng dòng bản quyền. Hệ UBND tự quản quy tắc (ADR-0041 mục 2
+điểm 9), nên phiên của từng repo áp dụng theo phiếu; cổng kiểm của bộ quy ước không ép.
 
 ## 4. Hệ quả
 

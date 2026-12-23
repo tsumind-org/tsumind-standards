@@ -60,4 +60,4 @@ ADR/tài liệu đã sửa và phát hành bản bộ quy ước mới; phiếu 
 - **Đã làm**: ADR-0043; sửa ADR-0032 mục 2.1, `ECOSYSTEM_IDENTITY.md`, `EMAIL.md`, `AGENT_PROTOCOL.md`, mẫu `templates/cloud/`, `LICENSE` repo này. Hook
   `phase-context.py` chỉ so email nên không phải sửa. Cổng kiểm (việc 4) chưa làm: thêm sau khi các repo sửa xong để khỏi báo nhầm repo fork.
 - **Ngày**: 23/12/2026
-- **Ghi chú cho phiên gửi**: repo UBND nhận khuyến nghị, không bị ép; ADR-0043 mục 3 nêu việc 👤 nên xác nhận quyền với đơn vị trước khi đổi dòng bản quyền.
+- **Ghi chú cho phiên gửi**: repo UBND áp dụng qua phiếu của từng repo (ADR-0043 mục 3).

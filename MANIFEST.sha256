@@ -27,7 +27,7 @@ b4291cc20751505a9d0d979846e6ecb5c072851e8805f31c80af9006f5c2f52d  docs/KNOWLEDGE
 43c3bd39f651d13dd277e1ddd2daadd447ee9e0cd4853d87062237f9861705ba  docs/LANGUAGE_SELECTION.md
 7c494adfdf169401edfedd907ae3daa0211d46a73a483d0cc1f65110d3e99c7a  docs/LEGAL_COMPLIANCE.md
 8091d17645d9d218b8ef83fb0db004158a98160d8cd5605af1b36894beec7400  docs/LOCAL_SYNC.md
-bb2bffc368ed05f93a24083312d1a1307b71eea8ea8eb50914438ee5be21b791  docs/MACHINE_REBUILD.md
+f6c3ea9cc87348f3c339d06b2c4ee413e400d23b4e56d0503caa0c49acbdb829  docs/MACHINE_REBUILD.md
 67e0c72d704a5df9594ab105d1286e93a91fad06c5ee2cd1021db2534f7bb1a3  docs/NAMING_CONVENTION.md
 9417809c16467b44c79c7f2f784d41514e3a8b47c5c060a79b8696752c0eab67  docs/ONBOARDING.md
 5ed5c2b1a600ecb6d05375f4e8e0bd27ec61e80c9e0c6bf01141bbe61c47204f  docs/PACKAGING.md
@@ -38,7 +38,7 @@ bb2bffc368ed05f93a24083312d1a1307b71eea8ea8eb50914438ee5be21b791  docs/MACHINE_R
 e2cf91dc9b64b6221353c5d7d0a9e4ea75c67516ed7a43cbba546b8cc403d0e3  docs/PROJECT_STRUCTURE.md
 f22191c787ab29943616d897a2d6e8e218ef86f1a2261a0986955268a49a38ad  docs/RICH_TEXT_EDITOR.md
 d4ed31613c1304c393e3ab8ea5dbbe3bcf1d2a424fdf4f70007c1a6de99c241d  docs/SEARCH_AND_FILTER.md
-75f22c885e7142e5e2f764521090c3e6c6b9a2a279708205d4b8e7f2129257a0  docs/SECURITY_BASELINE.md
+6b37be50a63b8fc2736940f2826062d90e8f92d8f80e776f34b9fc4cb39bf001  docs/SECURITY_BASELINE.md
 79f6c6c5331c5f434c1990279ac0f573048a569f77dc454a6034441faed47288  docs/STORE_SUBMISSION.md
 d5a4031c367d7076d2f90262c43cf0829e7d1f4b68c8e5add43472b3cc2ae990  docs/SYNC.md
 be729d7d8929da340312a59be169f1fdd2efc66f73e37858b317aa3cc9b32a9e  docs/TESTING_QUALITY.md
@@ -76,7 +76,7 @@ d46f2998b7928246f4300a0259a72dba2b54407ee9adb4beec8782cca1ef5761  docs/adr/0028-
 319ce5d8b0c06c4be0d074bb305b483017651cc5eef913f6600f0424ccb70f96  docs/adr/0029-doi-ten-tai-nguyen-nen-tang.md
 a5fbc29734e92d52c74681705207e17f44edb0bdcf629a21513ed6bc3df90d24  docs/adr/0030-go-pro-chi-ung-ho-mo-ngoai-app-qua-modal.md
 732e539d89bbed800c94d117af53664f032b19e26e6f30cc1bdc6a4c9f5bcde5  docs/adr/0031-token-goc-agent-tu-quan-ly-token-va-tai-nguyen.md
-4a91516fbc312b5806df7a8d5e967a36743fc67f4f5e1e3b8fbb2d8c7085b643  docs/adr/0032-tac-gia-commit-la-chu-du-an.md
+52b9720cec2ba41783961c37827c16de95a5206addd95c74a4dfaf71be0012aa  docs/adr/0032-tac-gia-commit-la-chu-du-an.md
 240d4bd52372dcab2fc76e33b5aae806907d092c7d4fc3800bd28eb04d047a73  docs/adr/0033-mau-duoc-trung-chuan-app-chung.md
 df25c243f104fb11abc427d202babc35932cb49a7be38262fd76fc7786f21519  docs/adr/0034-chay-agent-tren-cloud-va-sao-luu-may-agent.md
 80ca0005d82bd0f1436174775483590d2817735a3a8bc77e67593e5cb4d789a8  docs/adr/0035-app-cong-vu-dung-dinh-danh-don-vi.md
@@ -87,7 +87,7 @@ df25c243f104fb11abc427d202babc35932cb49a7be38262fd76fc7786f21519  docs/adr/0034-
 a9bd146045a44d8d17bc6122c8e57e9bfa1b7135fda8c797e7e4449a4f778ce6  docs/adr/0040-sao-luu-lm-mot-chieu-phan-tang-va-nhac-bat-lm.md
 b4e7ca1b76d26ffdd524a35b26933bb879a43d236fc30babfe04f863c1aaca42  docs/adr/0041-muc-chuan-cong-cu-chung-va-nang-dinh-ky.md
 1141658764146d8cee4ec26ca206a23e3d4a281a0407fb514c5369db037eb5e4  docs/adr/0042-an-toan-du-lieu-toan-may-sau-su-co-ssd.md
-629bbcc6fd4ce0271eb54a3b9d2e3f37fb5f7389555df943b4c216b9615beca2  docs/adr/0043-danh-tinh-chu-so-huu-va-dong-ban-quyen.md
+2e7fa9e046008158ce08534ffb701740dc7876a9826e63cade7f8265961a3ad8  docs/adr/0043-danh-tinh-chu-so-huu-va-dong-ban-quyen.md
 1ae84c4b7ccf4f8a1350c0d28c144c4b6788780e0d6e01ee6fa35d6aba111ddd  docs/certification/openssf-best-practices.json
 b9ab1faab1287876fdb9e0bb141e00152239259f6ac2b399dfc200f712cad550  docs/certification/openssf-best-practices.md
 5376f33d31e172bbd94134043d03aa6f3257c9a5360a83f0561cb639df53547f  docs/templates/ADR.md
@@ -171,7 +171,7 @@ bfe23537ced29f14fe88929d04ae13b83477ccd4b3d34e11189517a406101c2f  scripts/gen-pr
 642323c69a8d266240deabb7af5fa597394629fda5cda1541da6cc91dcd6ccaa  scripts/kiem-dieu-kien-cloud.py
 f895477c1d11290fcae80d4163ec408530b2d7f6051cc05175b704cc4529f113  scripts/kiem-lan-a.py
 00444763456719bae068d24d1758a8828a8a9dec1f6823fc08dabf796efb38ce  scripts/kiem-lien-tuc-khoa.py
-3f3be84b60ac9a6d34eaed11981ff6d985e0a60b76f3ff84662c4a07bac862f3  scripts/kiem-may.sh
+cdbb414591660cb359e4fb5cfd53df2aad110130e7c799cbd8c6a3fb505beadf  scripts/kiem-may.sh
 401b6dab61a3786351a58a1d1b803b7351e8ec6e4b24aa9d446ff4174ac38208  scripts/kiem-quyen-claude.py
 3f8e4c3da86e4400168426f50b159b02affa4f4eea8b7f5e10b10ce512328cfc  scripts/kiem-tai-khoan-may.sh
 cd16ed0236e9ee09708b8874201a12cb1306c9c73bad28eafc29c2f020616cf9  scripts/kv/README.md

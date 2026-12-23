@@ -301,7 +301,7 @@ Phần lớn mã chạy trong sản phẩm là mã của người khác. Đối 
 
     ```sh
     out="$(cargo tree -i <crate> --locked --depth 0 --target all)"
-    [ "$(printf '%s\n' "$out" | wc -l)" -eq 1 ] && printf '%s\n' "$out" | grep -q '/<thư mục bản vá>)$'
+    [ "$(printf '%s\n' "$out" | wc -l)" -eq 1 ] && printf '%s\n' "$out" | grep -q '/<thư mục bản vá>)$' || exit 1
     ```
 
   - Bản vá mang thuộc tính bảo mật (mã hoá kho) thì ứng dụng `MUST` kiểm lúc chạy và từ chối mở khi không đạt (ví dụ `PRAGMA cipher` khác thuật toán đã chọn).

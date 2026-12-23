@@ -104,7 +104,7 @@ email COMMITTER** (không phải tài khoản đẩy). Trên máy author và com
 **Kiểm sau gộp (sửa tiêu chí ghi ở STATE 13.76.0)**: gộp squash ⇒ commit trên nhánh mặc định có tác giả là người gộp (agent `tsumind-tsudev`,
 cũng là tác giả PR),
 committer `web-flow` (GitHub ký, Verified) và dòng `Co-authored-by: Tsu MIND <75172546+nguyentrangtinhsu@users.noreply.github.com>` do
-GitHub sinh. Đó là kết quả ĐÚNG của mục 2.1, đóng góp tính cho `nguyentrangtinhsu` qua dòng đồng tác giả; KHÔNG kỳ vọng `author.login` =
+GitHub sinh (từ ADR-0043 tên trong dòng này là `TsuMIND`). Đó là kết quả ĐÚNG của mục 2.1, đóng góp tính cho `nguyentrangtinhsu` qua dòng đồng tác giả; KHÔNG kỳ vọng `author.login` =
 `nguyentrangtinhsu` ở gộp squash. Gộp merge/rebase thì `author.login` = `nguyentrangtinhsu`. Đo 11/12/2026 trên `main` (#387-#390): đạt.
 
 ## 3. Hệ quả

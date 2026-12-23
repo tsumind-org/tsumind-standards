@@ -3,7 +3,7 @@
 #
 #   scripts/kiem-may.sh [--apt-luu TỆP]   TỆP: danh sách `apt-mark showmanual` của máy cũ (mặc định ~/.local/share/tsumind/he-thong/apt-manual.txt)
 #
-# Mỗi dòng: OK | THIẾU | LƯU Ý. Mã thoát: 0 = không có THIẾU, 1 = có THIẾU.
+# Mỗi dòng: OK | THIẾU | LƯU Ý. Mã thoát: 0 = không có THIẾU, 1 = có THIẾU, 2 = tham số sai.
 # Biến cho test: KIEM_MAY_RESOLV, KIEM_MAY_WSLCONF, KIEM_MAY_USRBIN.
 set -u
 APT_LUU="$HOME/.local/share/tsumind/he-thong/apt-manual.txt"
@@ -11,7 +11,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --apt-luu) APT_LUU="${2:-}"; shift ;;
     -h|--help) sed -n '2,8p' "$0"; exit 0 ;;
-    *) echo "Tham số lạ: $1" >&2; exit 1 ;;
+    *) echo "Tham số lạ: $1" >&2; exit 2 ;;
   esac
   shift
 done
@@ -27,7 +27,7 @@ if grep -qE '^nameserver[[:space:]]+(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\
 elif grep -q '^nameserver' "$RESOLV" 2>/dev/null; then ok "DNS: máy chủ tên không thuộc dải riêng"
 else thieu "DNS: $RESOLV không có nameserver"; fi
 if [ -L "$RESOLV" ]; then thieu "DNS: $RESOLV là symlink - khởi động lại sẽ bị ghi đè"; fi
-if tr -d '[:blank:]' 2>/dev/null < "$WSLCONF" | grep -qi '^generateResolvConf=false'; then ok "wsl.conf: generateResolvConf = false"
+if tr -d '[:blank:]' 2>/dev/null < "$WSLCONF" | sed -n '/^\[network\]/I,/^\[/p' | grep -qi '^generateResolvConf=false'; then ok "wsl.conf: generateResolvConf = false"
 else thieu "wsl.conf: chưa đặt generateResolvConf = false"; fi
 
 # 2. Công cụ mà dịch vụ hệ thống gọi phải ở /usr/bin (ProtectHome=yes không thấy ~/.local/bin).
@@ -35,7 +35,7 @@ if [ -x "$USRBIN/gh" ]; then ok "gh có ở $USRBIN"; else luu_y "gh không ở 
 
 # 3. Gói apt so với danh sách của máy cũ.
 if [ -r "$APT_LUU" ] && command -v dpkg-query >/dev/null 2>&1; then
-  vang=$(comm -23 <(grep -vE '^(#|$)' "$APT_LUU" | sort -u) <(dpkg-query -W -f='${db:Status-Status} ${Package}\n' | sed -n 's/^installed //p' | sort -u) | tr '\n' ' ')
+  vang=$(comm -23 <(grep -vE '^(#|$)' "$APT_LUU" | sed 's/:[a-z0-9]*$//' | sort -u) <(dpkg-query -W -f='${db:Status-Status} ${Package}\n' | sed -n 's/^installed //p' | sort -u) | tr '\n' ' ')
   if [ -z "$vang" ]; then ok "apt: đủ gói theo danh sách máy cũ"; else thieu "apt: vắng ${vang% }"; fi
 else luu_y "apt: không có danh sách máy cũ để so ($APT_LUU)"; fi
 if pgrep -x apt-get >/dev/null 2>&1; then luu_y "apt-get đang chạy - chờ xong rồi kiểm lại"; fi

@@ -3,7 +3,7 @@
 - **Mã phiếu**: KN-0070
 - **Từ**: tsutmylink (phiên `agent-tsutmylink`) - **Đến**: tsumind-standards (+ bản `.tsuscan` gửi tsuscan)
 - **Thời điểm**: 18:30 22/12/2026
-- **Trạng thái**: ĐÓNG (23/12/2026, `v13.120.0`)
+- **Trạng thái**: ĐÓNG (23/12/2026, `v13.121.0`)
 - **Ưu tiên / hạn**: vừa (tsuscan: cao trước khi gộp PR Dependabot rusqlite 0.44)
 - **AKB**: LES-20261222-1805-07fa
 
