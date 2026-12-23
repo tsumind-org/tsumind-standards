@@ -3,6 +3,9 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **23/12/2026 - `13.122.0` XD-0088 XONG**: ADR-0044, khối `org_workspace` + `push_wake` trong cổng egress. **Bước tiếp**: tsutmylink đồng bộ và khai tệp; 👤 nơi lưu dữ liệu,
+> hợp đồng xử lý dữ liệu, hồ sơ đánh giá tác động trước khi dùng dữ liệu thật (ADR-0044 mục 2.3). Dọn build: 0.
+>
 > **23/12/2026 - `13.121.0` DANH TÍNH + BA PHIẾU KN**: ADR-0043 (tên commit `TsuMIND`, dòng bản quyền có tên pháp lý), `kiem-may.sh`, 5 cron Workers, cổng
 > `[patch]` cargo. **Bước tiếp**: phiếu con HD-0243 cho từng repo; thêm `info@` vào `EMAIL.md` 3.1 khi XD-0089 xong; cổng kiểm tên cũ sau khi các repo sửa. Dọn build: 0.
 >

@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0088
 - **Từ**: `TsuTmyLINK/tsutmylink` (phiên `agent-tsutmylink`) - **Đến**: `tsumind-org/tsumind-standards`
 - **Thời điểm**: 21/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (23/12/2026, `v13.122.0`)
 - **Ưu tiên / hạn**: cao - chặn bản phát hành app có đăng nhập (Phase TT8 của tsutmylink); TT0-TT6 chạy staging với dữ liệu giả trong lúc chờ
 - **AKB**: `DEC` ghi ở `~/agent-kb/tsutmylink/decisions/` khi phiếu được xử lý
 
@@ -27,9 +27,9 @@ máy chủ. Không cần gì từ bộ quy ước cho điểm này.
 
 ## 2. Việc / đề xuất cụ thể
 
-- [ ] Sửa **ADR-0037 mục 2 điểm 2**: tsutmylink được có tài khoản người dùng app do **đơn vị cấp** (không tự đăng ký) và máy chủ giữ dữ liệu
+- [x] Sửa **ADR-0037 mục 2 điểm 2**: tsutmylink được có tài khoản người dùng app do **đơn vị cấp** (không tự đăng ký) và máy chủ giữ dữ liệu
   công việc của đơn vị, theo điều kiện ở tsutmylink `docs/adr/ADR-0022-*` mục 2.1-2.9. Các sản phẩm khác giữ nguyên.
-- [ ] Thêm **loại ngoại lệ ADR-0008** cho "hệ thống làm việc nhóm của tổ chức" (khuôn tối thiểu đề xuất, rút từ ADR-0022):
+- [x] Thêm **loại ngoại lệ ADR-0008** cho "hệ thống làm việc nhóm của tổ chức" (khuôn tối thiểu đề xuất, rút từ ADR-0022):
   1. Tài khoản do tổ chức cấp, không tự đăng ký, không thu dữ liệu ngoài danh sách khai báo (họ tên, chức vụ, bộ phận, vai trò).
   2. Đăng nhập chống lừa đảo: khoá thiết bị trong kho khoá phần cứng + khoá app; không mật khẩu/OTP; phiên ngắn ràng buộc thiết bị; thu hồi tức
      thì.
@@ -39,11 +39,11 @@ máy chủ. Không cần gì từ bộ quy ước cho điểm này.
   5. Không telemetry, không Analytics/Crashlytics; chế độ không tài khoản vẫn chạy đủ trên máy cho người dùng ngoài tổ chức.
   6. Pháp lý trước dữ liệu thật: thoả thuận xử lý dữ liệu, đánh giá tác động (NĐ 13/2023), xác minh nơi lưu dữ liệu cho tổ chức là cơ quan nhà
      nước.
-- [ ] Cho phép **FCM** như đường mạng bên thứ ba có điều kiện: chỉ tin nhắn dữ liệu mang mã đánh thức (không tiêu đề, nội dung, tên), chỉ ở
+- [x] Cho phép **FCM** như đường mạng bên thứ ba có điều kiện: chỉ tin nhắn dữ liệu mang mã đánh thức (không tiêu đề, nội dung, tên), chỉ ở
   chế độ có tài khoản tổ chức, có dự phòng kéo định kỳ khi máy không có dịch vụ Google.
-- [ ] `check-network-egress.sh` + `templates/network-egress.json`: thêm loại khai báo cho API tổ chức (`org_api`: miền, ADR) và đẩy đánh thức
+- [x] `check-network-egress.sh` + `templates/network-egress.json`: thêm loại khai báo cho API tổ chức (`org_api`: miền, ADR) và đẩy đánh thức
   (`push_wake`: nhà cung cấp, ADR) để cổng kiểm được thay vì báo vi phạm.
-- [ ] Ghi dòng tsutmylink vào bảng sản phẩm được duyệt (ADR-0037 mục 4 hoặc ADR mới), phát bản MINOR, báo lại phiếu này.
+- [x] Ghi dòng tsutmylink vào bảng sản phẩm được duyệt (ADR-0037 mục 4 hoặc ADR mới), phát bản MINOR, báo lại phiếu này.
 
 ## 3. Bằng chứng
 
@@ -76,6 +76,7 @@ máy chủ. Không cần gì từ bộ quy ước cho điểm này.
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: phương án A - [ADR-0044](../../docs/adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md), sửa ADR-0008 mục 2.2 và 2.6, ADR-0037 mục 2 điểm 2; cổng egress nhận khối `org_workspace`.
+- **Ngày**: 23/12/2026
+- **Ghi chú cho phiên gửi**: khối khai báo tên `org_workspace` (không phải `org_api`), `push_wake` nằm trong khối đó. ADR-0022 của repo phải nhắc ADR-0044. Mã gửi FCM chỉ
+  được ở `server/`. Phát hành bản app có đăng nhập và dữ liệu thật vẫn chờ mục 2.3; NĐ 13/2023 đã được thay bằng Luật 91/2025 và NĐ 356/2025.

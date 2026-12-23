@@ -8,6 +8,15 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.122.0 - 23/12/2026
+
+MINOR: ngoại lệ "hệ thống làm việc nhóm của tổ chức" (ADR-0044, phiếu XD-0088).
+
+- App có tên ở mục 4 ADR-0044 (hiện chỉ `tsutmylink`) được có tài khoản do tổ chức cấp và máy chủ giữ dữ liệu công việc của tổ chức, với tám điều kiện W1-W8. Sản phẩm khác không đổi.
+- FCM chỉ được mang mã đánh thức, chỉ gói nhắn tin và lõi. Văn bản mật vẫn bị cấm.
+- Phát hành app có đăng nhập và đưa dữ liệu thật lên phải chờ 👤 xong phần pháp lý (ADR-0044 mục 2.3).
+- `check-network-egress.sh` thêm khối `org_workspace`, kèm ca test. Cổng nay cũng bắt repo khác nhắc máy chủ API dưới miền cha `tsumind.com`.
+
 ## 13.121.0 - 23/12/2026
 
 MINOR: chuẩn danh tính chủ sở hữu (ADR-0043, phiếu HD-0243, chủ dự án chốt).

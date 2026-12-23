@@ -1,6 +1,6 @@
 # ADR-0044: Khuôn ngoại lệ "hệ thống làm việc nhóm của tổ chức" - TsuTmyLINK
 
-- **Trạng thái**: ĐÃ CHẤP NHẬN - chủ dự án yêu cầu 21/12/2026 ở phiên tsutmylink, ủy quyền bộ quy ước xử lý phiếu `XD-0088` ngày 23/12/2026
+- **Trạng thái**: ĐÃ CHẤP NHẬN - chủ dự án duyệt hướng này ở phiên tsutmylink 21/12/2026 (theo phiếu `XD-0088`), ủy quyền bộ quy ước xử lý phiếu ngày 23/12/2026
 - **Ngày**: 23/12/2026
 - **Sửa**: [ADR-0008](0008-du-lieu-tuyet-doi-o-thiet-bi.md) mục 2.2 (thêm ngoại lệ đích danh), [ADR-0037](0037-danh-ba-ky-so-va-may-chu-quan-tri-rieng.md) mục 2 điểm 2
 - **Liên quan**: tsutmylink `docs/adr/ADR-0022-*`, `docs/THREAT_MODEL.md` T52-T61 của repo đó, [`LEGAL_COMPLIANCE.md`](../LEGAL_COMPLIANCE.md)
