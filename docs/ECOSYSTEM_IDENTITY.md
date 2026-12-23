@@ -106,12 +106,10 @@ Siêu dữ liệu bản cài (`Company`, `Product`, `Copyright`, `About`) `MUST`
 ```
 Nhà phát hành:  TsuMIND
 Trang chủ:      https://tsumind.com
-Bản quyền:      Copyright (c) {năm} Nguyễn Trang Tình Sử (TsuMIND)
+Bản quyền:      Copyright (c) {năm} TsuMIND
 ```
 
-> **Tạm dừng áp dụng dòng Bản quyền ở trên** từ 23/12/2026, chờ chốt phiếu HD-0246 (ADR-0043 mục 2). Repo của UBND là ngoại lệ (mục 3).
-
-Cùng dòng bản quyền đó cho `LICENSE` và `NOTICE`. Trường tác giả, dạng không dấu, repo fork: [ADR-0043](adr/0043-danh-tinh-chu-so-huu-va-dong-ban-quyen.md).
+Cùng dòng bản quyền đó cho `LICENSE` và `NOTICE`. Trường tác giả, repo fork, ngoại lệ repo UBND: [ADR-0043](adr/0043-danh-tinh-chu-so-huu-va-dong-ban-quyen.md).
 
 Hộp thoại **Giới thiệu** `MUST` có dấu hiệu, tên sản phẩm, chuỗi phiên bản theo
 [`VERSIONING.md`](VERSIONING.md), và liên kết mở được tới `https://tsumind.com`.

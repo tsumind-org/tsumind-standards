@@ -1,6 +1,6 @@
 # ADR-0043: Danh tính chủ sở hữu - tên commit, dòng bản quyền, email liên hệ
 
-- **Trạng thái**: ĐÃ CHẤP NHẬN - chủ dự án chốt 22/12/2026 (phiếu `HD-0243`, trước là HD-0242), ủy quyền thực hiện 23/12/2026; mục 3 sửa 23/12/2026 (`v13.124.0`)
+- **Trạng thái**: ĐÃ CHẤP NHẬN - chủ dự án chốt 22/12/2026 (phiếu `HD-0243`, trước là HD-0242), ủy quyền thực hiện 23/12/2026; mục 3 sửa 23/12/2026 (`v13.124.0`); dòng bản quyền và trường tác giả ở mục 2 sửa 23/12/2026 (`v13.125.0`, HD-0246)
 - **Ngày**: 23/12/2026
 - **Sửa**: [ADR-0032](0032-tac-gia-commit-la-chu-du-an.md) mục 2.1 (chỉ `user.name`), `ECOSYSTEM_IDENTITY.md` mục 2.3 và 3
 - **Không thay**: email tác giả commit, vai trò tài khoản, khoá ký (ADR-0032), tên nhà phát hành trong gói đã phát hành
@@ -12,15 +12,14 @@ Rà 43 repo ngày 22/12/2026: hơn 20 biến thể tên tác giả trong lịch 
 
 ## 2. Quyết định
 
-> **Tạm dừng áp dụng dòng bản quyền và trường tác giả** (23/12/2026): phiếu HD-0246 đề nghị chỉ ghi `TsuMIND`. Repo con chưa sửa hai mục này cho tới khi có bản quy ước chốt lại.
+> **Chủ dự án xác nhận 23/12/2026** (HD-0246): dòng bản quyền và trường tác giả chỉ ghi `TsuMIND`, bỏ tên thật. Bản `v13.121.0` tới `v13.124.0` ghi khác thì theo bản này.
 
 | Mục | Giá trị |
 | --- | --- |
 | Tác giả commit (`user.name`) | `TsuMIND` (thay `Tsu MIND`), đặt toàn cục |
 | Email commit | giữ noreply của `nguyentrangtinhsu` (ADR-0032) |
-| Dòng bản quyền trong `LICENSE`, `NOTICE`, siêu dữ liệu bản cài | `Copyright (c) <năm> Nguyễn Trang Tình Sử (TsuMIND)` |
-| Dạng không dấu, khi công cụ chỉ nhận ASCII | `Copyright (c) <năm> Nguyen Trang Tinh Su (TsuMIND)` |
-| Trường tác giả (`authors` Cargo, `author` npm, `<Authors>` .csproj) | `Nguyễn Trang Tình Sử (TsuMIND) <email liên hệ>` |
+| Dòng bản quyền trong `LICENSE`, `NOTICE`, siêu dữ liệu bản cài | `Copyright (c) <năm> TsuMIND` |
+| Trường tác giả (`authors` Cargo, `author` npm, `<Authors>` .csproj) | `TsuMIND <contact@tsumind.com>` |
 | `Company`, `Publisher` | giữ `TsuMIND` |
 | Email liên hệ công khai | `info@tsumind.com` **sau khi** phiếu XD-0089 (`tsumind-infra`) báo nhận được thư; trước đó dùng `contact@tsumind.com` |
 | Chân trang website | giữ `© {năm} TsuMIND` (tên thương hiệu) |
@@ -29,7 +28,8 @@ Rà 43 repo ngày 22/12/2026: hơn 20 biến thể tên tác giả trong lịch 
 2. **`MUST NOT` đổi `Publisher` của gói đã phát hành** ngoài đợt chuyển đổi có kế hoạch: Windows và winget coi là ứng dụng khác.
 3. **Mã của người khác giữ nguyên dòng bản quyền gốc.** Repo fork (LocalSend, Filee, TrafficMonitor...) chỉ **thêm** dòng của mình cho phần mình viết, không thay, không xoá.
 4. Không đổi loại giấy phép. Không viết lại lịch sử commit cũ.
-5. `MUST NOT` công bố `info@` ở bất cứ đâu trước khi địa chỉ nhận được thư (`EMAIL.md` mục 4).
+5. **Thông tin chủ sở hữu ở trang pháp lý, trang hồ sơ tác giả** (tên pháp lý, mã số thuế) không phải dòng bản quyền: giữ nguyên, vì pháp luật đòi nêu tên chủ sở hữu.
+6. `MUST NOT` công bố `info@` ở bất cứ đâu trước khi địa chỉ nhận được thư (`EMAIL.md` mục 4).
 
 ## 3. Ngoại lệ: repo của UBND
 
@@ -43,8 +43,9 @@ Rà 43 repo ngày 22/12/2026: hơn 20 biến thể tên tác giả trong lịch 
 
 ## 4. Hệ quả
 
-- (+) Một danh tính cho mọi repo của TsuMIND; dòng bản quyền nêu tên người, dùng được khi cần chứng minh quyền.
-- (-) Tên thật của chủ dự án xuất hiện công khai trong các repo đó, đúng ý chủ dự án.
+- (+) Một danh tính cho mọi repo của TsuMIND; tên thật của chủ dự án không còn ở giấy phép và siêu dữ liệu gói.
+- (-) `TsuMIND` là tên thương hiệu. Khi cần chứng minh quyền phải dẫn thêm trang pháp lý của `tsumind.com`, nơi nối thương hiệu với tên pháp lý.
+- (-) Lịch sử git, thẻ `v13.121.0` tới `v13.124.0` vẫn còn dòng cũ; không viết lại lịch sử.
 - (-) Repo con phải mở PR sửa `LICENSE`; PR này thuộc làn C (rà độc lập).
 
 ## 5. Phương án đã loại

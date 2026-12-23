@@ -8,6 +8,14 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.125.0 - 23/12/2026
+
+MINOR: dòng bản quyền và trường tác giả chỉ ghi `TsuMIND` (HD-0246, chủ dự án xác nhận 23/12/2026).
+
+- ADR-0043 mục 2: `Copyright (c) <năm> TsuMIND`; trường tác giả `TsuMIND <contact@tsumind.com>`. Hết tạm dừng. `LICENSE` của repo này đổi theo.
+- Giữ nguyên: dòng gốc của repo fork, repo của UBND, thông tin chủ sở hữu ở trang pháp lý.
+- `check-url-terms.py`: miễn trừ theo khoá so đúng tên trước khi so mẫu, chặn DOCTYPE ở mọi bảng mã, đọc cả `<data type="System.String">`.
+
 ## 13.124.0 - 23/12/2026
 
 MINOR: đường dẫn URL và thuật ngữ giao diện (ADR-0045, HD-0019), ngoại lệ bản quyền cho repo UBND.
