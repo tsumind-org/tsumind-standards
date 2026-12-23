@@ -5,7 +5,7 @@
 742968504776f62192a01bb5097e282bf9ca9d6e043e516c47e7bd5222256aaa  VERSION
 99ce5c4f429bc444eaf2de00d456b56f042fdc50a41f3ba7e1c7335d2959777a  docs/00-INDEX.md
 b326fa485f54996d2e9247f324869b7d8040c6f54dde4773c046eb5bbf22c19d  docs/ACCESSIBILITY.md
-ae14c3dcf70bd90eb076d21e400369864612fe868c2d7bd7b259ea88aec7be55  docs/AGENT_PROTOCOL.md
+278f98d2b4b5a3cacc78723635182ea5be8d01e46197638790a0e118fa908503  docs/AGENT_PROTOCOL.md
 4cd9da2902d8eef2a24398800ca483477dbf3d9fe8c6c3626e76f03c32bdee4d  docs/API_ACCESS.md
 9ba738f7d467bd5cacf7da56d42c82a877c21c6930df4c2f19898462e0910721  docs/APPLE_CICD.md
 09a2db44530f813deaf07c703932e8c0ee0dc74a0ec08bd9cac29e1d0212135c  docs/APP_INTEGRITY.md
@@ -88,7 +88,7 @@ df25c243f104fb11abc427d202babc35932cb49a7be38262fd76fc7786f21519  docs/adr/0034-
 6056b6c89ecdb826dcb47921ef2d73ded26c8ea1f2a800b5fb953fa8ba136aa5  docs/adr/0038-dong-hanh-thay-ung-ho-va-trang-moi-ca-phe.md
 6ca0fb2bb4c2e2f4c8da34e38b3402a5564673939b688359cc659ed368e8cfa0  docs/adr/0039-sparse-vhd-chi-xet-lai-khi-co-ban-sao-day-du.md
 a9bd146045a44d8d17bc6122c8e57e9bfa1b7135fda8c797e7e4449a4f778ce6  docs/adr/0040-sao-luu-lm-mot-chieu-phan-tang-va-nhac-bat-lm.md
-38c3591ede33bd287008df9e1ef1611d0f551878fdfb4ad1679c9a0be2a6d391  docs/adr/0041-muc-chuan-cong-cu-chung-va-nang-dinh-ky.md
+7f7842ce6745b09ebcb912c5b3e6b704517299caef98001da4e68b959a6d35a9  docs/adr/0041-muc-chuan-cong-cu-chung-va-nang-dinh-ky.md
 1141658764146d8cee4ec26ca206a23e3d4a281a0407fb514c5369db037eb5e4  docs/adr/0042-an-toan-du-lieu-toan-may-sau-su-co-ssd.md
 5ae97e7e02867656177b079b2732fd9c6d9d41423666ad8f9ac3b7e6c743f660  docs/adr/0043-danh-tinh-chu-so-huu-va-dong-ban-quyen.md
 6e2fe9f825f41fff5356e99fcc6a4d734e2481c4450d00eede3bb09de374dda6  docs/adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md
@@ -171,7 +171,7 @@ d85103a8e31cbf4c0d21b6eefa9d0bf10b0125f2817f624f089edbfc7870b9f9  scripts/check-
 9a1f8bd462c285089468ec3fa882c617f925fd1535fd539b5ee2309f2a67a1b8  scripts/check-toolchain.py
 5b842f440d18c4303da936c08ee9bb9497307b6e2e3cc80721a97d4ddc91020c  scripts/check-ung-ho.py
 d2256434c2c724823d71f5db9ef2391d59af3e792a09c026388daae0ce4e7cd5  scripts/check-url-terms.py
-b274e5cb4974df4be303af9a2eb56d10f381b163ec30215c2f26b3e1ade322f4  scripts/ci-cho.sh
+7feb6437805f4d41003fb383e9dad7d01c075493358dfa2a3f0500bbc76bc2ac  scripts/ci-cho.sh
 76e4c7c11aa06b10e723c8ec7ac032b64a2e1ab6a6c31865331340b3cdfe6b39  scripts/color-lib.mjs
 7f7921dc686d3bd7a1a14929433524a59b1be2b5e1b1f01ae38f59144f5f331c  scripts/dat-versions-env.sh
 6a1eefa161b35c9b1e992b6ee0b07e06c24f3b21a1ba5b1d9b214bccae27bcb4  scripts/don-ban-build.sh
@@ -238,7 +238,7 @@ ca0b42fa6a5676c5f7e627f08cb7db54baa237a15640e7e400e34c8850f2f0c3  scripts/test-c
 e57d36095eacd9f4e03f2fb6042ac119fac064ffb5b42521dab2e32462cec444  scripts/test-check-ung-ho.py
 2c2fb373c5f7a60ed9f511790d6dbe30577d556ca00c619c87b06de32f42b0da  scripts/test-check-url-terms.py
 1bee8583e7e773e51ba0aba424af44577994b42100583c8a6fbaf4ac5ee42d91  scripts/test-chuoi-cung-ung-ci.sh
-44af6c64f0d2abcdc3b83985e913c8f89a7c7d8a3c2ca34e1173cf466336a418  scripts/test-ci-cho.sh
+58115fe913e389bb140b1336c36e39d0c1fce3781b4d01c75eab038b3fdc9c85  scripts/test-ci-cho.sh
 4b1e6ec957326522b339c407e0441bfbc498e7810f889f0ec2e4c28176fc9aef  scripts/test-dat-versions-env.sh
 4c1cc19909fbecc8264ae4ccd2972f777a1e0b5e1733f158aac4c70ff90c7590  scripts/test-don-ban-build.sh
 e49717dbb1eab5d069a1229ccb59083ab3e3f6c918a6b971137be8e8d4ae4411  scripts/test-gh-ra-quet.sh

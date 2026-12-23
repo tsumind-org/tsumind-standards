@@ -50,6 +50,8 @@ if [[ "$1" == api ]]; then
     */pulls/*) n="${url##*/pulls/}"; echo "{\"head\":{\"sha\":\"sha$n\",\"ref\":\"nhanh$n\"},\"base\":{\"ref\":\"main\"},$(cat "$FX/pr-$n" 2>/dev/null)\"mergeable_state\":\"$(cat "$FX/ms" 2>/dev/null)\"}" | jq -r "$q" ;;
     */branches/*/protection/required_status_checks) f="$FX/protection.json"; [[ -f "$f" ]] || echo '{"contexts":[]}' > "$f"; jq -r "$q" "$f" ;;
     */rules/branches/*) f="$FX/rules.json"; [[ -f "$f" ]] || echo '[]' > "$f"; jq -r "$q" "$f" ;;
+    */commits/rutgon) echo '{"sha":"sha92"}' | jq -r "$q" ;;
+    */commits/khong-co) echo '{"message":"No commit found","status":"422"}'; echo "gh: No commit found (HTTP 422)" >&2; exit 1 ;;
     */commits/*/status) { cat "$FX/statuses.json" 2>/dev/null || echo '{"statuses":[]}'; } | jq -r "$q" ;;
     */commits/*/check-runs*) s="${url#*/commits/}"; s="${s%%/*}"
       f="$FX/$s.json"; [[ -f "$f" ]] || echo '{"check_runs":[]}' > "$f"; jq -r "$q" "$f" ;;
@@ -237,6 +239,27 @@ echo '{"statuses":[{"context":"ci/ngoai","state":"error"}]}' > "$T/fx/statuses.j
 expect 1 "LO-0066: commit status bắt buộc bị lỗi ⇒ ĐỎ" "- ci/ngoai" env HAN_CHO=20 "$SCRIPT" 90
 echo '[]' > "$T/fx/rules.json"; cr sha91 "$B,$(gg completed '"failure"')"
 expect 0 "LO-0066: ứng dụng ngoài đỏ nhưng không bắt buộc ⇒ vẫn XANH" "XANH 91" env HAN_CHO=20 "$SCRIPT" 91
+
+# Rà độc lập PR #501: workflow hỏng với 0 job, kẹt + hỏng cùng lúc, lỗi API danh sách run, hơn 100 check.
+hongf='{"id":920,"workflow_id":5,"name":".github/workflows/ci.yml","status":"completed","conclusion":"failure","check_suite_id":5920}'
+cr sha92 "$(ck lint success 2026-12-23T01:00:00Z 921)"
+echo "{\"workflow_runs\":[$hongf]}" > "$T/fx/runs-sha92.json"
+expect 1 "run failure 0 job cạnh check xanh ⇒ ĐỎ" "ci.yml \[failure\] không sinh job" env HAN_CHO=20 "$SCRIPT" 92
+cp "$T/fx/runs-sha92.json" "$T/fx/runs-sha93.json"
+expect 1 "run failure 0 job, không check nào ⇒ ĐỎ ngay" "ci.yml \[failure\]" env TRE=999 HAN_CHO=20 "$SCRIPT" 93
+cr sha94 "{\"name\":\"tuy-chon\",\"status\":\"completed\",\"conclusion\":\"success\",\"id\":941,\"check_suite\":{\"id\":5940},$A}"
+echo '{"workflow_runs":[{"id":940,"workflow_id":6,"name":"CI","status":"completed","conclusion":"failure","check_suite_id":5940}]}' > "$T/fx/runs-sha94.json"
+expect 0 "run failure nhưng có check-run ⇒ kết luận theo check mới nhất, không đếm đôi" "XANH 94" env HAN_CHO=20 "$SCRIPT" 94
+cp "$T/fx/sha80.json" "$T/fx/sha95.json"
+echo "{\"workflow_runs\":[{\"id\":80,\"workflow_id\":1,\"name\":\"CI\",\"status\":\"in_progress\",\"conclusion\":null},{\"id\":81,\"workflow_id\":2,\"name\":\"Quet\",\"status\":\"completed\",\"conclusion\":\"startup_failure\"}]}" > "$T/fx/runs-sha95.json"
+expect 1 "check kẹt + workflow khác hỏng ⇒ ĐỎ, không quên workflow hỏng" "Quet \[startup_failure\]" env TRE=0 HAN_CHO=20 "$SCRIPT" 95
+loi; expect 4 "đọc danh sách run lỗi mãi ⇒ mã 4, KHÔNG báo XANH" "danh sách workflow run" env "LOI_HTTP=actions/runs|502|99" NHIP=0.1 HAN_CHO=20 "$SCRIPT" 92
+loi; expect 1 "đọc danh sách run lỗi 2 lần rồi được ⇒ vẫn bắt workflow hỏng" "ci.yml \[failure\]" env "LOI_HTTP=actions/runs|502|2" NHIP=0.1 HAN_CHO=20 "$SCRIPT" 92
+echo "{\"total_count\":101,\"check_runs\":[$(ck build success 2026-12-23T01:00:00Z 960)]}" > "$T/fx/sha96.json"
+expect 2 "còn check chưa đọc được (hơn 100) ⇒ không kết luận XANH" "hơn 100 check-run" env HAN_CHO=1 NHIP=0.2 "$SCRIPT" 96
+
+expect 1 "SHA rút gọn được đổi thành SHA đủ trước khi đọc workflow run" "ĐỎ rutgon .sha92" env HAN_CHO=20 "$SCRIPT" rutgon
+expect 4 "đích không tồn tại ⇒ mã 4" - env NHIP=0.1 HAN_CHO=20 "$SCRIPT" khong-co
 
 echo "Kết quả: $PASS đạt, $FAILN hỏng"
 [[ $FAILN == 0 ]]

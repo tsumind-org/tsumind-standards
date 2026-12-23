@@ -14,10 +14,9 @@
 > Đã cài trên máy TSUMIND-DEV. **`13.126.2`**: tài khoản `agent` nay là `tsumind-dev`. Tên cũ đã giữ bằng Org trống. **`13.127.0`**: lệnh cài chuẩn qua
 > `tsumind.com`, cổng 5r, nhãn `gh` `tsumind-dev`. **Bước tiếp**: BG-0026 mục 2.0; PR Node #501 nay lấy số `13.128.0`. Dọn build: 0.
 >
-> **24/12/2026 - `13.126.0` NODE 26.15.1**: mức chuẩn 26.15.1, N-1 26.15.0, tối thiểu bảo mật 26.15.0 (4 CVE mức High). **Bước tiếp**: phiếu con HD-0241 của từng repo
-> đổi số Node cần ghim; hạn 23/01/2027. Hàng đợi kế: `LO-0066` (`ci-cho.sh` còn báo XANH nhầm), `KN-0072` + điểm cuối XD-0044
-> (`APP_INTEGRITY.md` 2.7.2 và 2.1.3), PR #504 (phiếu trùng mã HD-0243, cấp mã mới). `HD-0247` (mốc nhắc xoay khoá 3 ngày; hạ mức nhắc
-> bảo mật nên hỏi chủ dự án một câu trước khi sửa), `HD-0248` (gỡ liên kết GitHub; mục 5 chờ chủ dự án). Dọn build: 0.
+> **24/12/2026 - `13.129.0` NODE 26.15.1**: mức chuẩn 26.15.1, N-1 26.15.0, tối thiểu bảo mật 26.15.0 (4 CVE mức High). `ci-cho.sh` xử lý xong LO-0066, mã thoát mới 6.
+> **Bước tiếp**: phiếu con HD-0241 của từng repo đổi số Node cần ghim; hạn 23/01/2027. Hàng đợi kế: `KN-0072` + điểm cuối XD-0044 (`APP_INTEGRITY.md` 2.7.2 và 2.1.3),
+> Phase HD-0252 (tự phát hành). `HD-0247` (mốc nhắc xoay khoá 3 ngày; hạ mức nhắc bảo mật nên hỏi chủ dự án một câu trước khi sửa). Dọn build: 0.
 >
 > **23/12/2026 - `13.125.0` BẢN QUYỀN CHỈ GHI TsuMIND**: ADR-0043 mục 2 sửa theo HD-0246 (chủ dự án xác nhận). **Bước tiếp**: 25 repo làm phiếu con HD-0243 bản đính chính.
 > Dọn build: 0.

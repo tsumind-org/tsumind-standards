@@ -154,8 +154,10 @@ giai() { # giai <đích> ⇒ "sha nhánh base trạng_thái" (nhánh/base "-" kh
     doc_api "repos/$REPO/pulls/$d" '.head.sha + " " + .head.ref + " " + (.base.ref // "-") + " " + (if .merged_at then "merged" else (.state // "open") end)'
   elif [[ "$d" == HEAD ]]; then
     echo "$(git rev-parse HEAD) $(git rev-parse --abbrev-ref HEAD) - -"
-  else
+  elif [[ "$d" =~ ^[0-9a-f]{40}$ ]]; then
     echo "$d - - -"
+  else # SHA rút gọn, tên nhánh, thẻ: bộ lọc head_sha của GitHub chỉ nhận SHA đủ, thiếu là không thấy workflow run nào
+    doc_api "repos/$REPO/commits/$d" '.sha + " - - -"'
   fi
 }
 
@@ -165,10 +167,10 @@ MOI_NHAT='group_by(.name) | map(max_by([(.started_at // "9999"), .id]))'
 DO='(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "cancelled" or .conclusion == "action_required" or .conclusion == "startup_failure" or .conclusion == "stale")'
 XONG='(.status == "completed" or .conclusion != null)'
 
-tom_tat() { # tom_tat <sha> ⇒ "tổng chưa_xong đỏ" của check-run github-actions mới nhất theo tên
+tom_tat() { # tom_tat <sha> ⇒ "tổng chưa_xong đỏ sót" của check-run github-actions mới nhất theo tên; sót = số check ngoài trang đầu (100)
   doc_api "repos/$REPO/commits/$1/check-runs?per_page=100" "
-    [.check_runs[] | select(.app.slug == \"github-actions\")] | $MOI_NHAT | . as \$r
-    | \"\\(\$r | length) \\([\$r[] | select($XONG | not)] | length) \\([\$r[] | select($DO)] | length)\"" || echo "0 0 0"
+    ((.total_count // 0) - (.check_runs | length) | if . > 0 then . else 0 end) as \$sot | [.check_runs[] | select(.app.slug == \"github-actions\")] | $MOI_NHAT | . as \$r
+    | \"\\(\$r | length) \\([\$r[] | select($XONG | not)] | length) \\([\$r[] | select($DO)] | length) \\(\$sot)\"" || echo "0 0 0 0"
 }
 
 run_dang_chay() { # run_dang_chay <sha> [id run bỏ qua, cách nhau dấu phẩy] ⇒ số workflow run gắn SHA còn xếp hàng/đang chạy (lỗi API ⇒ 0: lớp này chỉ chặn, không xác nhận)
@@ -186,9 +188,16 @@ check_ket() { # check_ket <sha>: "tên<TAB>id run<TAB>id job" của check đã c
     | \"\\(.name)\t\\(.html_url // \"\" | capture(\"runs/(?<r>[0-9]+)\").r // \"\")\t\\(.id)\"" || true
 }
 
-run_khoi_dong_hong() { # run_khoi_dong_hong <sha>: "tên<TAB>url" của workflow mà run MỚI NHẤT là startup_failure (không sinh check-run nào, LO-0066)
-  doc_api "repos/$REPO/actions/runs?head_sha=$1&per_page=100" '
-    [.workflow_runs[]] | group_by(.workflow_id // .name) | map(max_by(.id)) | .[] | select(.conclusion == "startup_failure") | "\(.name)\t\(.html_url // "")"'
+run_hong() { # run_hong <sha>: "tên<TAB>kết luận<TAB>url" của workflow mà run MỚI NHẤT hỏng nhưng không sinh check-run nào (LO-0066)
+  # Tệp workflow lỗi cho `startup_failure`, hoặc `failure` với 0 job (đo: tsulink run 47477551976). Có check-run thì tom_tat đã tính, ở đây bỏ qua.
+  local co ds rc=0
+  ds=$(doc_api "repos/$REPO/actions/runs?head_sha=$1&per_page=100" "
+    [.workflow_runs[]] | group_by(.workflow_id // .name) | map(max_by(.id)) | .[] | select($DO)
+    | \"\\(.check_suite_id // 0)\t\\(.name)\t\\(.conclusion)\t\\(.html_url // \"\")\"") || rc=$?
+  (( rc == 0 )) || return "$rc"
+  [[ -n "$ds" ]] || return 0
+  co=$(doc_api "repos/$REPO/commits/$1/check-runs?per_page=100" '.check_runs[] | .check_suite.id // empty') || return $?
+  awk -F'\t' -v OFS='\t' 'NR == FNR { co[$1] = 1; next } !($1 in co) { print $2, $3, $4 }' <(printf '%s\n' "$co") <(printf '%s\n' "$ds")
 }
 
 ngoai_do() { # ngoai_do <sha> <base>: check bắt buộc KHÔNG do github-actions tạo (ứng dụng ngoài, commit status) mà đang đỏ. Mã 1 = không xác định
@@ -243,7 +252,7 @@ in_loi() { # in_loi <sha>: tên job đỏ (mới nhất theo tên) + dòng lỗi
 }
 
 echo "ci-cho: $REPO, đích: ${DICH[*]} (trần ${HAN_CHO}s, tự dispatch sau ${TRE}s: $([[ $KICH == 1 ]] && echo có || echo không))"
-declare -A THAY_LUC=() DA_KICH=() DA_DISPATCH=() XANH_LUC=() DA_BAO_TRE=() KQ=() XANH_TONG=() DA_BAO_RUN=() THIEU_LUC=() DA_BAO_THIEU=() LOI_API=() KET_LUC=()
+declare -A THAY_LUC=() DA_KICH=() DA_DISPATCH=() XANH_LUC=() DA_BAO_TRE=() KQ=() XANH_TONG=() DA_BAO_RUN=() THIEU_LUC=() DA_BAO_THIEU=() LOI_API=() KET_LUC=() LOI_RUN=() DA_BAO_SOT=()
 bat_dau=$SECONDS
 da_bao=0
 while :; do
@@ -276,18 +285,22 @@ while :; do
       xong=$((xong + 1))
       continue
     fi
-    read -r tong chua so_do < <(tom_tat "$sha")
-    hong=$(run_khoi_dong_hong "$sha") || hong=""
-    if [[ -n "$hong" ]] && (( chua == 0 )); then # workflow hỏng lúc khởi động: không check nào sẽ tới từ nó
-      if (( $(run_dang_chay "$sha") == 0 )); then
-        KQ[$d]="$sha $tong $((so_do + $(wc -l <<<"$hong"))) ${base:--}"
-        xong=$((xong + 1))
-        continue
-      fi
+    read -r tong chua so_do sot < <(tom_tat "$sha")
+    if (( sot > 0 )); then # chưa đọc hết thì không được kết luận xanh
+      [[ -n "${DA_BAO_SOT[$sha]:-}" ]] || { DA_BAO_SOT[$sha]=1; echo "ci-cho: $d có hơn 100 check-run, $sot check chưa đọc được - không kết luận, tự xem bằng \`gh pr checks\`"; }
+      continue
     fi
-    if (( tong > 0 && chua == 0 )); then
+    rc=0; hong=$(run_hong "$sha") || rc=$?
+    if (( rc == 1 )); then # lỗi tạm thời: thử lại, không được coi là "không workflow nào hỏng"
+      LOI_RUN[$sha]=$(( ${LOI_RUN[$sha]:-0} + 1 ))
+      (( LOI_RUN[$sha] < 5 )) || loi_api "đọc danh sách workflow run của ${sha:0:12} 5 lần liên tiếp đều"
+      continue
+    fi
+    LOI_RUN[$sha]=0
+    if (( chua == 0 )) && { (( tong > 0 )) || [[ -n "$hong" ]]; }; then
       ket=$(check_ket "$sha")
       bo=""
+      [[ -n "$ket" ]] || KET_LUC[$sha]=""
       if [[ -n "$ket" ]]; then # chỉ bỏ run của check kẹt sau TRE giây: trước đó có thể run còn job sắp chạy
         : "${KET_LUC[$sha]:=$SECONDS}"
         (( SECONDS - KET_LUC[$sha] < TRE )) || bo=$(cut -f2 <<<"$ket" | sed '/^$/d' | sort -u | paste -sd, -)
@@ -296,6 +309,11 @@ while :; do
       if (( dang > 0 )); then # (a) LO-0002: workflow khác còn xếp hàng/đang chạy, chưa có check-run
         XANH_TONG[$sha]=""
         [[ -n "${DA_BAO_RUN[$sha]:-}" ]] || { DA_BAO_RUN[$sha]=1; echo "ci-cho: $d ($tong check xanh) còn $dang workflow run chưa xong - chờ tiếp"; }
+        continue
+      fi
+      if [[ -n "$hong" ]]; then # workflow hỏng trước khi sinh job: không check nào sẽ tới từ nó
+        KQ[$d]="$sha $tong $((so_do + $(wc -l <<<"$hong"))) ${base:--}"
+        xong=$((xong + 1))
         continue
       fi
       if [[ "${XANH_TONG[$sha]:-}" != "$tong" ]]; then # (b) xanh phải ổn định 2 nhịp liên tiếp, cùng số check
@@ -399,7 +417,7 @@ for d in "${DICH[@]}"; do
   else
     echo "ci-cho: ĐỎ $d (${sha:0:12}) - $so_do/$tong check hỏng:"
     in_loi "$sha"
-    run_khoi_dong_hong "$sha" | awk -F'\t' '{ printf "  - workflow %s [startup_failure] %s\n", $1, $2 }' || true
+    run_hong "$sha" | awk -F'\t' '{ printf "  - workflow %s [%s] không sinh job nào: %s\n", $1, $2, $3 }' || true
     ma=1
   fi
 done

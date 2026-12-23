@@ -4,7 +4,7 @@
 
 - **Từ**: tsumind (`tsumind-org/tsumind`) - **Đến**: tsumind-standards (phiên điều phối hệ TsuMIND)
 - **Thời điểm**: 23/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÃ LÀM phần bộ quy ước (ADR-0046, ADR-0047); còn phiếu con từng repo
 - **Ưu tiên / hạn**: cao
 - **AKB**: không
 - **Bổ sung cho**: `HD-0220`, ADR-0036, `PRODUCT_POLICY.md` 3.10
@@ -54,6 +54,8 @@ Chỗ quảng bá mã nguồn mà cổng KHÔNG quét:
 
 ## 5. Chủ dự án đã chốt (23/12/2026)
 
+> Bản ghi lúc chốt. Lệnh cài đang có hiệu lực theo ADR-0046 và `PACKAGING.md` mục 8; chỗ nào khác mục này thì theo hai tài liệu đó.
+
 Chủ dự án uỷ quyền cho phiên `tsumind` tự chọn phương án phù hợp nhất với việc loại bỏ GitHub, "bao gồm việc chọn các cấu hình lệnh/gói cài qua terminal
 cho toàn bộ dự án", và quyết "loại bỏ hoàn toàn GitHub Sponsors khỏi tất cả dự án/project". Phương án đã chọn:
 
@@ -93,6 +95,7 @@ repo sang Private; việc đó mất tính năng miễn phí của repo Public v
 
 ## 8. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: ADR-0046 (`v13.126.0`), lệnh cài qua `tsumind.com` và cổng 5r (`v13.127.0`), bỏ GitHub Sponsors và mọi hình thức ủng hộ (ADR-0047, `v13.128.0`).
+  Cổng liên kết GitHub TRƯỢT từ 01/02/2027.
+- **Ngày**: 23/12/2026
+- **Ghi chú cho phiên gửi**: repo con được đổi lệnh cài từ `v13.127.0`. Việc còn lại theo từng repo ở BG-0026 mục 2.0 và 2.0a. Đổi topic, mô tả, Discussions, Wiki chưa làm.
