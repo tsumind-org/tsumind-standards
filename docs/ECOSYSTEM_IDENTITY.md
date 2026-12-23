@@ -106,10 +106,10 @@ Siêu dữ liệu bản cài (`Company`, `Product`, `Copyright`, `About`) `MUST`
 ```
 Nhà phát hành:  TsuMIND
 Trang chủ:      https://tsumind.com
-Bản quyền:      Copyright (c) {năm} Nguyễn Trang Tình Sử (TsuMIND)
+Bản quyền:      Copyright (c) {năm} TsuMIND
 ```
 
-Cùng dòng bản quyền đó cho `LICENSE` và `NOTICE`. Trường tác giả, dạng không dấu, repo fork: [ADR-0043](adr/0043-danh-tinh-chu-so-huu-va-dong-ban-quyen.md).
+Cùng dòng bản quyền đó cho `LICENSE` và `NOTICE`. Trường tác giả, repo fork, ngoại lệ repo UBND: [ADR-0043](adr/0043-danh-tinh-chu-so-huu-va-dong-ban-quyen.md).
 
 Hộp thoại **Giới thiệu** `MUST` có dấu hiệu, tên sản phẩm, chuỗi phiên bản theo
 [`VERSIONING.md`](VERSIONING.md), và liên kết mở được tới `https://tsumind.com`.
@@ -389,7 +389,7 @@ Ba thao tác `MUST` có đủ, cùng tên gọi, ở mọi sản phẩm: **Tải
 - Sau khi chọn tệp, `MUST` mở hộp thoại **cắt ảnh** với khung tròn tỉ lệ `1:1`,
   có thu phóng và kéo. `MUST NOT` tự cắt giữa rồi lưu luôn.
 - Hộp thoại cắt `MUST` dùng component Modal của `DESIGN_SYSTEM.md` mục 5, nút
-  `Hủy` và `Lưu ảnh` ở chân, `Lưu ảnh` là Primary ngoài cùng bên phải.
+  `Huỷ` và `Lưu ảnh` ở chân, `Lưu ảnh` là Primary ngoài cùng bên phải.
 - `MUST` hỗ trợ kéo thả tệp vào vùng xem trước, và `MUST` vẫn có nút bấm cho
   người không dùng chuột.
 - `MUST` hiện thanh tiến trình khi tải lên, và cập nhật ảnh **ngay khi xong**,
@@ -457,7 +457,7 @@ một việc.
 |                     |                          [ Lưu thay đổi ]  |
 |                     |                                            |
 |                     |   Ảnh đại diện                             |
-|                     |   ( xem trước )  [ Tải ảnh lên ] [ Xóa ]    |
+|                     |   ( xem trước )  [ Tải ảnh lên ] [ Xoá ]    |
 +---------------------+--------------------------------------------+
 ```
 

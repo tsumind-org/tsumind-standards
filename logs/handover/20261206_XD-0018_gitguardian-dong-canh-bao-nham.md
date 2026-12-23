@@ -57,4 +57,4 @@
   Phiếu giữ MỞ tới khi xong mục 3.
 - **Ngày**: 06/12/2026
 
-**23/12/2026**: quy tắc giá trị giả trong test đã vào `TESTING_QUALITY.md` mục 5. Phiếu còn MỞ vì token GitGuardian là việc 👤.
+**23/12/2026**: quy tắc giá trị giả trong test đã vào `TESTING_QUALITY.md` mục 5. PR tsuscan #29 đã gộp nên việc gỡ chặn đã xong. Phiếu còn MỞ chỉ vì token GitGuardian là việc 👤.

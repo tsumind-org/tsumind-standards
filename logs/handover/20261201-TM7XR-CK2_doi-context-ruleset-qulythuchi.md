@@ -1,7 +1,7 @@
 # PHIẾU - TM7XR-CK2: đổi `context` check bắt buộc trong ruleset `main` của `qulythuchi`
 
 - **Mã phiếu**: 20261201-TM7XR-CK2 - **Từ**: phiên repo `qulythuchi` (01/12/2026) - **Đến**: phiên điều phối (admin org)
-- **Trạng thái**: MỞ - **Gốc**: phiếu `20261201-TM7XR` mục 1.3; `TSUMIND_MIGRATION.md` 0.6.3 bước 2
+- **Trạng thái**: ĐÓNG (01/12/2026, ghi nhận 23/12/2026) - **Gốc**: phiếu `20261201-TM7XR` mục 1.3; `TSUMIND_MIGRATION.md` 0.6.3 bước 2
 
 ## 1. Việc cần làm
 

@@ -8,7 +8,7 @@ Mới nhất trên cùng.
 
 ---
 
-## 13.124.0 - 24/12/2026
+## 13.126.0 - 24/12/2026
 
 MINOR: mức chuẩn Node 26.15.1 (ADR-0041).
 
@@ -16,6 +16,26 @@ MINOR: mức chuẩn Node 26.15.1 (ADR-0041).
 - Mức tối thiểu bảo mật của Node là 26.15.0: bản đó vá bốn lỗ hổng mức High. Repo ghim chính xác bản thấp hơn thì cổng 5p TRƯỢT ngay; ghim trôi (`22`, `24`) vẫn là LƯU Ý
   tới hạn chót nhưng nên đổi sớm.
 - `ci-cho.sh`: `startup_failure` tính là đỏ; không đọc được ruleset vì thiếu quyền thì in LƯU Ý.
+- ADR-0043: trường tác giả giữ `contact@tsumind.com` kể cả khi `info@` hoạt động; làm rõ lý do giữ trang hồ sơ tác giả.
+
+## 13.125.0 - 23/12/2026
+
+MINOR: dòng bản quyền và trường tác giả chỉ ghi `TsuMIND` (HD-0246, chủ dự án xác nhận 23/12/2026).
+
+- ADR-0043 mục 2: `Copyright (c) <năm> TsuMIND`; trường tác giả `TsuMIND <contact@tsumind.com>`. Hết tạm dừng. `LICENSE` của repo này đổi theo.
+- Giữ nguyên: dòng gốc của repo fork, repo của UBND, thông tin chủ sở hữu ở trang pháp lý.
+- `check-url-terms.py`: miễn trừ theo khoá so đúng tên trước khi so mẫu, chặn DOCTYPE ở mọi bảng mã, đọc cả `<data type="System.String">`.
+
+## 13.124.0 - 23/12/2026
+
+MINOR: đường dẫn URL và thuật ngữ giao diện (ADR-0045, HD-0019), ngoại lệ bản quyền cho repo UBND.
+
+- `docs/URL_AND_UI_TERMS.md`: website sản phẩm dùng đường dẫn tiếng Anh theo một bảng chung, đường dẫn cũ chuyển 301 vĩnh viễn. `https://tsumind.com/ung-ho` giữ nguyên.
+- `templates/ui-terms.vi.json` và cổng `check-url-terms.py`. Repo tự bật cổng trong CI sau khi đổi xong theo phiếu HD-0245.
+- ADR-0043 mục 3: repo của UBND giữ `Copyright (c) <năm> UBND xã Núi Cấm` (chủ dự án chốt 23/12/2026).
+- ADR-0043 mục 2: tạm dừng áp dụng dòng bản quyền và trường tác giả ở repo TsuMIND, chờ chốt phiếu HD-0246.
+- ADR-0012: ủy quyền chung cho agent nộp hồ sơ OpenSSF ở mọi repo Public; agent kiểm hồ sơ trước khi mở Phase (HD-0014).
+- ADR-0025 giữ nguyên năm điều kiện (KN-0030 đề xuất 15 không nhận).
 
 ## 13.123.0 - 23/12/2026
 
