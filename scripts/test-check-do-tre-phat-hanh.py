@@ -72,18 +72,23 @@ thu("không có commit mới", 0, "ĐẠT")
 thu("6 ngày thì trong trần", 0, "ĐẠT.*1 người dùng", [cm(150, "fix: A")])
 thu("tính theo thay đổi cũ nhất", 4, "2 thay đổi.*cũ nhất 8 ngày.*lỗi A", noi(cm(200, "fix: lỗi A"), cm(2, "feat(ui): nút")))
 for m in ("docs: x", "chore: y", "feat(website): z", "fix(ci): t", "fix(ios): u", "chore(deps-dev): v", "build(deps): bump the actions group", "Merge branch x",
-          "chore(deps): Bump astro in /website", "build(deps): nâng filelock vá CVE-2026-1 ở phụ thuộc phát triển", "docs: ghi CVE-2026-1", "ci: vá CVE-2026-2"):
+          "chore(deps): Bump astro in /website", "build(deps): nâng filelock vá CVE-2026-1 ở phụ thuộc phát triển", "docs: ghi CVE-2026-1", "ci: vá CVE-2026-2",
+          "chore(state): ghi CVE-2026-1 đã xử lý", "fix(deps): vá CVE-2026-1 của website", "chore(deps): bump softprops/action-gh-release from 1 to 2",
+          "chore(deps): bump gitleaks/gitleaks-action from 1 to 2", "fix(website): a\n\n* fix(security): b"):
     thu("không nằm trong tệp cài: " + m, 0, " 0 người dùng", [cm(900, m)], khong="không theo khuôn")
 for m in ("chore(rust): nâng x\n\nRUSTSEC-2026-1", "refactor(auth): y CVE-2026-1", "chore(deps-rust): z CVE-2026-1", "fix(build): t CVE-2026-1", "sec(auth): u",
           "Bump openssl from 1 to 2 (GHSA-aaaa)", "chore(standards): v\n\n* fix(security): serde GHSA-bbbb", "fix(security): w", "fix: vá lỗ hổng", "Merge pull request #1\n\nCVE-2026-9",
-          "chore(deps): nâng serde CVE-2026-3 và phụ thuộc phát triển"):
+          "chore(deps): nâng serde CVE-2026-3 và phụ thuộc phát triển", "chore(standards): v\n\n* fix(security): vá serde_json", "chore(security): x",
+          "fix(deps): vá rustls RUSTSEC-2026-1, css-what in /website", "fix(app): va lo hong", "refactor(bao-mat): x"):
     thu("vá bảo mật quá 24 giờ: " + m.replace("\n", " "), 4, "1 bản vá bảo mật.*30 giờ", [cm(30, m)])
 thu("vá bảo mật trong 24 giờ", 0, "ĐẠT", [cm(20, "fix: vá lỗ hổng")])
 for m in ("feat(ui): thêm trang bảo mật", "feat: đổi tên miền\n\nsửa security.txt", "fix(app): đọc khoá theo SECURITY_BASELINE", "fix(app): sửa SECURITY.md"):
     thu("chữ bảo mật không phải bản vá: " + m.replace("\n", " "), 0, "ĐẠT", [cm(30, m)])
-for m in ("Fix: A", "fix (app): A", 'Revert "feat: x"', "feat!: A", "fix(web): A", "Bump thiserror from 1 to 2"):
+for m in ("Fix: A", "fix (app): A", 'Revert "feat: x"', "feat!: A", "fix(web): A", "Bump thiserror from 1 to 2", "hotfix: A", "feature: A", "deps(pub): freezed 4.0.1"):
     thu("khuôn viết lệch vẫn tính: " + m, 4, "1 thay đổi", [cm(200, m)])
-thu("commit không theo khuôn được nêu ra", 0, "1 commit không theo khuôn", [cm(900, "sửa linh tinh")])
+for m in ("sửa linh tinh", "ui: sửa nút", "wip(deps): x"):
+    thu("không theo khuôn thì nêu ra: " + m, 0, "1 commit không theo khuôn", [cm(900, m)])
+thu("Release mới thiếu tệp cài mà bản trước có", 1, "tải lên hỏng", [cm(900, "feat: x")], tep=(), pre=[{"tag_name": "v0", "assets": [{"name": "a.exe"}]}])
 a, b = cm(900, "chore: gốc"), cm(1, "x")
 nhanh = cm(800, "fix: viết lâu rồi mới gộp", [a["sha"]])
 thu("tuổi tính từ lúc gộp nhánh", 0, "ĐẠT.*1 người dùng", [a, nhanh, cm(5, "Merge pull request #2", [a["sha"], nhanh["sha"]])])

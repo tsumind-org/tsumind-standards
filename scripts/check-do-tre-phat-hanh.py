@@ -27,12 +27,14 @@ import urllib.parse
 
 NGOAI = re.compile(r"^(ci|cd|deploy|ios|macos|apple|docs?|readme|tests?|e2e|lint|build|dev|deps-dev|handover|bg|state|plan|standards|quy-uoc"
                    r"|website|site|scripts?|tools?|release|packaging|brand)$")
-NGOAI_BM = re.compile(r"^(ci|docs?|tests?|e2e|deps-dev|handover|website|site)$")  # có mã lỗ hổng vẫn không chạm tệp cài
+NGOAI_BM = re.compile(r"^(ci|docs?|tests?|e2e|deps-dev|handover|state|plan|bg|website|site)$")  # có mã lỗ hổng vẫn không chạm tệp cài
 TEP_CAI = re.compile(r"\.(exe|msi|msix|msixbundle|appx|apk|aab|deb|rpm|appimage|flatpak|snap|dmg|pkg|zip|tar\.gz)$", re.I)
 KHUON = re.compile(r"^([a-z]+) ?(?:\(([^)]*)\))?!?:", re.I)
 MA_LO = re.compile(r"CVE-\d|GHSA-\w|RUSTSEC-\d", re.I)
-CHU_BM = re.compile(r"bảo mật|lỗ hổng|\bsecurity\b(?!\.)", re.I)
-DEPS_NGOAI = re.compile(r"actions(-[a-z]+)* group|website group| in /(website|site)\b|bump (actions|github)/", re.I)
+CHU_BM = re.compile(r"bảo mật|lỗ hổng|\bbao mat\b|\blo hong\b|\bsecurity\b(?!\.)", re.I)
+THAN_BM = re.compile(r"^[*-] (fix ?\((security|bao-mat)\)|security(\([^)]*\))?)!?:", re.I | re.M)  # commit squash gộp nhiều việc
+LOAI_BIET = {"feat", "fix", "perf", "security", "revert", "chore", "build", "docs", "ci", "test", "tests", "refactor", "style", "release"}
+DEPS_NGOAI = re.compile(r"actions(-[a-z]+)* group|website group| in /(website|site)\b|(của|cua) website|bump [\w.-]+/[\w.-]*action|bump (actions|github)/", re.I)
 DEPS_DEV = re.compile(r"phụ thuộc phát triển|requirements-dev|dev[- ]dependenc", re.I)
 GOP_VIEC = re.compile(r"[,;+]| và ")
 TRANG_TOI_DA = 50
@@ -75,14 +77,20 @@ def phan_loai(m):
     elif dau.startswith("Merge "):
         return False, bool(MA_LO.search(m)), False
     else:
-        return False, bool(MA_LO.search(m)), True
+        loai, pv = "?", ""
+    loai = {"hotfix": "fix", "bugfix": "fix", "feature": "feat", "sec": "security"}.get(loai, loai)
+    if loai == "deps":  # `deps(pub): ...` là nâng phụ thuộc
+        loai, pv = "build", "deps"
+    lo = bool(MA_LO.search(m))
     la_deps = pv == "deps" or pv.startswith("deps-") and pv != "deps-dev"
-    if la_deps and (DEPS_NGOAI.search(dau) or DEPS_DEV.search(dau) and not GOP_VIEC.search(dau)):
+    ngoai = la_deps and (DEPS_NGOAI.search(dau) or DEPS_DEV.search(dau))
+    if ngoai and not (lo and GOP_VIEC.search(dau)):  # nâng phụ thuộc của website, CI, phần phát triển; gộp nhiều việc có mã lỗ hổng thì vẫn xét
         return False, False, False
-    bm = (loai in ("security", "sec") or bool(MA_LO.search(m)) or (loai == "fix" or la_deps) and bool(CHU_BM.search(dau)))
+    bm = (lo or loai == "security" or pv in ("security", "bao-mat") and loai != "feat" or bool(THAN_BM.search(m))
+          or (loai == "fix" or la_deps) and bool(CHU_BM.search(dau)))
     bm = bm and loai not in ("docs", "ci", "test") and not NGOAI_BM.match(pv)
-    thay = loai in ("feat", "fix", "perf", "security", "sec", "revert") and not NGOAI.match(pv) or loai in ("chore", "build") and la_deps
-    return thay or bm, bm, False
+    thay = loai in ("feat", "fix", "perf", "security", "revert") and not NGOAI.match(pv) or loai in ("chore", "build") and la_deps
+    return thay or bm, bm, loai not in LOAI_BIET
 
 
 def luc_gop(cs):
@@ -102,6 +110,10 @@ def luc_gop(cs):
                 luc[x] = t
                 cho += cha[x]
     return {s: luc.get(s, giay(c["commit"]["committer"]["date"])) for s, c in theo.items()}
+
+
+def co_tep_cai(rel):
+    return any(TEP_CAI.search(a.get("name") or "") for a in rel.get("assets") or [])
 
 
 def dong_bang(repo, br, bay):
@@ -146,7 +158,9 @@ def kiem(repo, bay, ngay_tre, gio_bm):
     the = rel.get("tag_name") or ""
     if not the:
         raise ChuaRo("Release mới nhất không có thẻ")
-    if not any(TEP_CAI.search(a.get("name") or "") for a in rel.get("assets") or []):
+    if not co_tep_cai(rel):
+        if any(co_tep_cai(x) for x in doc("repos/%s/releases?per_page=20" % repo) or []):
+            raise ChuaRo("Release %s không có tệp cài trong khi bản trước có (tải lên hỏng?)" % the)
         return 0, goc + "Release %s không có tệp cài, không áp dụng" % the
     cs, tong, sau = [], 0, 0
     for trang in range(1, TRANG_TOI_DA + 1):
