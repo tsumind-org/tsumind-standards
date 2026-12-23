@@ -47,7 +47,7 @@ d5a4031c367d7076d2f90262c43cf0829e7d1f4b68c8e5add43472b3cc2ae990  docs/SYNC.md
 fc70ebed2fabbf87fe5bdb0d28b8e8b7de90dfff1ba6290e6fda79a10311b9dc  docs/THREAT_MODEL.md
 f3d6a5d90c9bee1ac325dcc82ba934deae26cce0cf18ba72871139a496920be7  docs/TSUMIND_MIGRATION.md
 e68530d97a01cbea3c3405bcd87fb862962e3e3764fac3a4e079cca1565aac8e  docs/URL_AND_UI_TERMS.md
-02c9c1b6ca35ca86b215cf1d691b819a995db2553f3534b6e758a9ff5a0795ec  docs/VERSIONING.md
+bf1132df9cfa5050fd5bab0f161e6f3d1bc20ab67cad482425295c9dd4aed232  docs/VERSIONING.md
 b635c254aab6b19473167e9f86c3904df289123d31c29ad83436f2e29a42b53e  docs/adr/0001-cong-ban-quyen-mien-tru-doi-ten.md
 a3b36d86de2333b2f0275e6f9dbe0417570d9383a200bf698294f0764145b10f  docs/adr/0002-agent-tu-merge-pr-cua-may.md
 39b99f01e18d4b7df88a8bac1988e94498fd9d2098dbc9b0b4e8707ca65341d7  docs/adr/0003-pham-vi-token-theo-tai-khoan-nhom-quyen.md
@@ -154,7 +154,7 @@ d74ccad19b7f5a4fae1748eb9895f4f6cf4521c6b539c72be2fc706a76028f4a  scripts/check-
 ce4ffa7d1e11d7d6ccbba8ad6ad6cd3e14d2e46f66087f74eec07c2103ebacba  scripts/check-contrast.mjs
 24836c553de339ff0c6bd126a1d7d406325811009cb01f8c69cf4a43936cba75  scripts/check-dau-vet-ai.py
 1a668c519efff66ba80bb721a8af90c91ea5657d92a76ced09e0ab41e9083b7d  scripts/check-dau-vet-ai.sh
-ada0333aba1d8c47b4dac069aa17000e59a1e489349b3c661f106bf312920054  scripts/check-do-tre-phat-hanh.py
+05ff057d784e08d677a8d805a328b62a5d5ff520f280e890be3aab855e915bcd  scripts/check-do-tre-phat-hanh.py
 78ceb79ac0e33eb6be6543325f377ad14ec3134a725208eee8560135c3dce756  scripts/check-giao-dien-app.py
 e97bef93676663935c315df499e6e5fb5122080a3a33ffb0d00d1baeabdd5675  scripts/check-gradle-wrapper.py
 4c250dec2ee4334f1bada840a38255250d88f3b45288ee1b1ffbe5b24d971328  scripts/check-install-update.sh
@@ -224,7 +224,7 @@ b1dba40e380fe7dafab286a2d7debdb2e61dadd87254c568d5f33ac8dbe27a6e  scripts/test-b
 a61d71855d3a2e23aafe5977362a820f4ce29e8c4afb1e5745a27b1fdfaa9270  scripts/test-check-chu-github-la.py
 71f8ec150ad7710454fe801cd35279fcde62093ab9e3f64c0827373ef1f7a4c6  scripts/test-check-codeowners.sh
 19d1e36a628f1aa9ca43c42e65d6f3de9379be01ee4819704de46a48e40abf91  scripts/test-check-dau-vet-ai.py
-8943f6540427b47d6ff5e9df4c7f9dd3a3892f8bb6c12fc7178529fabe62748c  scripts/test-check-do-tre-phat-hanh.py
+0e16619e48f863c3b354b08dcd213fbcbb5486e95d1996906b251afb499fa0b7  scripts/test-check-do-tre-phat-hanh.py
 52005ef0e55626cc1d1c2588b82d7d168b4da0ca7b1eae00ec635a60ff392aa3  scripts/test-check-giao-dien-app.py
 23ed73148930cea9ed4069c1a8b37a0900e6ea34787e9d1cf805550495497cad  scripts/test-check-ignored-source.sh
 a297c98e3e63bc9740db03953d916b53ada7bb7f2d817426070baa5424d70d51  scripts/test-check-install-update.sh
