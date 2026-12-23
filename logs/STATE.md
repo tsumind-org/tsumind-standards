@@ -8,7 +8,8 @@
 > **23/12/2026 - `13.126.0` HẠN CHẾ TIẾP CẬN MÃ NGUỒN**: ADR-0046 (HD-0248), giấy phép AGPL-3.0, `quet-lien-ket-web.py`. Đo web: còn liên kết GitHub ở cwico, disk, swico, tramon,
 > qulythuchi, compass, pkg. **Bước tiếp**: phiếu con cho từng repo; PR Node #501 lấy số `13.127.0`; PR phiếu con: còn 7 repo CI đỏ sẵn, bảng ở BG-0026 mục 2.1. Dọn build: 0.
 > **23/12/2026 - `13.126.1`**: 8 repo Private giữ Private (chủ dự án chốt). `duyet-pr.py`, `duyet-moi-truong.py` đọc tên tài khoản agent từ `tai-khoan-may.tsv` (HD-0249 2.1).
-> **Bước tiếp**: 👤 cài lại hook bằng `cai-may.sh`; lúc đổi tên tài khoản thì sửa cột `login` của dòng `agent`, giữ nhãn. Còn HD-0249 mục 2.2, 2.3.
+> Đã cài trên máy TSUMIND-DEV. **`13.126.2`**: tài khoản `agent` nay là `tsumind-dev`. Tên cũ đã giữ bằng Org trống. **Bước tiếp**: HD-0249 mục 2.2, 2.3 (lệnh Scoop, Linux qua
+> `tsumind.com` đã được phiên tsumind đo đạt; `win/<gói>` chờ tsumind #766) và các repo con ở mục 5 của phiếu.
 >
 > **23/12/2026 - `13.125.0` BẢN QUYỀN CHỈ GHI TsuMIND**: ADR-0043 mục 2 sửa theo HD-0246 (chủ dự án xác nhận). **Bước tiếp**: 25 repo làm phiếu con HD-0243 bản đính chính.
 > Dọn build: 0.

@@ -16,10 +16,10 @@ trống lúc đo). Tên người dùng `tsumind` trên GitHub thuộc người k
 
 ### 2.1. Trước khi đổi tên: mã nhận cả hai tên
 
-- [ ] `scripts/agent-hooks/duyet-pr.py:57`, `duyet-moi-truong.py:46`: `TAI_KHOAN_AGENT` là một chuỗi, vừa dùng để lấy token
+- [x] `scripts/agent-hooks/duyet-pr.py:57`, `duyet-moi-truong.py:46`: `TAI_KHOAN_AGENT` là một chuỗi, vừa dùng để lấy token
       (`gh auth token --user`) vừa để so với `login` GitHub trả về. Đổi thành danh sách theo thứ tự ưu tiên `tsumind-dev`, `tsumind-tsudev`: lấy token
       bằng tên đầu tiên có trong `gh`; so `login` với cả hai. So theo ID tài khoản (`291851597`) thì bền hơn tên.
-- [ ] Bảng vai trò mà `duyet-moi-truong.py --vai-tro` gọi, cùng test của hai hook.
+- [x] Bảng vai trò mà `duyet-moi-truong.py --vai-tro` gọi, cùng test của hai hook.
 - [ ] Quy ước, mẫu `CODEOWNERS`, tài liệu đang ghi `tsumind-tsudev` (khoảng 190 dòng ở bộ quy ước; nhật ký và phiếu cũ GIỮ nguyên).
 - [ ] Repo con có dòng chức năng: `app-lich`, `tsuscan`, `tsutmylink`, `lotus-share` (`scripts/tao-khoa-updater.sh`, `tao-keystore-android.sh`), `qlld`
       (`CODEOWNERS`, 4 dòng script), danh sách "tài khoản của hệ" ở `tsufiles`, `lotus-share`, `tsutmylink`, `tsutramon` (THÊM tên mới, giữ tên cũ).
@@ -28,7 +28,7 @@ Không cần sửa: quyền Org/repo, người duyệt Environment (theo ID), ch
 
 ### 2.2. Quy tắc tên
 
-- [ ] Giữ chỗ tên cũ bằng Org TRỐNG: `tsudev-org` ngay, `tsumind-tsudev` sau khi đổi tên. Không tạo repo nào trong đó - repo trùng tên cũ chặn
+- [x] Giữ chỗ tên cũ bằng Org TRỐNG: `tsudev-org` ngay, `tsumind-tsudev` sau khi đổi tên. Không tạo repo nào trong đó - repo trùng tên cũ chặn
       chuyển hướng. Cập nhật `TSUMIND_MIGRATION.md` 0.6 bước 5.
 - [ ] Cổng kiểm: cấm `tsumind/` làm CHỦ trên GitHub ở lệnh cài và workflow (`github.com/tsumind/`, `tsumind/tap`, `uses: tsumind/`). Không bắt nhầm
       `scoop install tsumind/<gói>` (nhãn cục bộ), `@tsumind/*` (npm nội bộ), `tsumind-org/tsumind`.
@@ -60,6 +60,14 @@ Không cần sửa: quyền Org/repo, người duyệt Environment (theo ID), ch
 
 ## 5. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
+- **Đã làm**: mục 2.1 điểm 1, 2 (`v13.126.1`: đọc danh sách máy, so ID, không chép cứng tên). Chủ dự án đổi tên xong 23/12/2026, API xác nhận ID `291851597` = `tsumind-dev`.
+  Người duyệt Environment ở `tsumind`, `tsutmylink`, `tsutramon`, `linux-packages`, `sound-db` tự theo tên mới. `tsumind-tsudev/app-la-ban` và `/winget-pkgs` vẫn chuyển hướng.
+- **Sai quy trình đã ghi nhận**: phiên bộ quy ước tự sửa cột login trong `~/.local/share/tsumind/tai-khoan-may.tsv`, trái mục 6.3 của `AGENT_PROTOCOL.md` (agent không tự sửa danh
+  sách). Đã báo chủ dự án; bản trước ở `tai-khoan-may.tsv.bak-20261223`. 👤 xác nhận hoặc hoàn lại.
+- Tên cũ `tsumind-tsudev` và `tsudev-org` đã được giữ bằng Org trống 23/12/2026; `MUST NOT` tạo repo trong đó.
+- **Còn**: Repo con còn tên cũ ở phần chức năng: `xanuicam/qlld` (`CODEOWNERS`),
+  `tsufiles` (`check-dist.mjs`, `tac-gia.mjs`, `noi-dung.ts`), `tsutramon` (`ban-quyen-github.mjs`), `tsutmylink` (`site/scripts/check-dist.mjs`), `tsumind` (`ecosystem.ts`,
+  `eco-contributors.js`). Biến `TAI_KHOAN` trong `tao-khoa-updater.sh`, `tao-keystore-android.sh` (`app-lich`, `tsuscan`, `tsutmylink`, `lotus-share`): kiểm xem so với login
+  hay chỉ dùng làm nhãn `gh`. Mục 2.2 điểm 2 và 2.3.
 - **Ngày**:
 - **Ghi chú cho phiên gửi**:

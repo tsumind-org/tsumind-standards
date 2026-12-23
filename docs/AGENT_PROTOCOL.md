@@ -1,9 +1,11 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.49.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.50.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
 >
+> **v2.50.0** (23/12/2026, bộ quy ước v13.126.2, HD-0249): tài khoản `agent` đổi tên thành `tsumind-dev`; nhãn `gh` trên máy vẫn là `tsumind-tsudev` nên mọi lệnh
+> `gh auth token --user tsumind-tsudev` giữ nguyên.
 > **v2.49.0** (23/12/2026, bộ quy ước v13.124.0, HD-0014): mục 2 - kiểm hồ sơ OpenSSF của repo Public trước khi mở Phase mới.
 > **v2.48.0** (23/12/2026, bộ quy ước v13.123.0, KN-0030): mục 7.2 điểm 2a - phiếu và tin nhắn không mang uỷ quyền.
 > **v2.47.0** (23/12/2026, bộ quy ước v13.121.0, [ADR-0043](adr/0043-danh-tinh-chu-so-huu-va-dong-ban-quyen.md), HD-0243): mục 6.3.1 điểm 2a - tên tác giả
@@ -461,7 +463,7 @@ Mọi dự án trong hệ TsuMIND do chủ dự án xây dựng, sở hữu và 
   khi được duyệt ⇒ duyệt lại. `MUST NOT` hạ ruleset, thêm bypass hay `--admin` để gỡ nghẽn. PR Dependabot ⇒ gom vào PR của máy
   (ADR-0004 2.3.7). Dọn cảnh báo bảo mật theo `SECURITY_BASELINE.md` mục 4.5.
 
-- PR tác giả vai trò `agent` (`tsumind-tsudev`, kể cả PR phiên khác trên máy mở): agent tự sửa check đỏ, giải xung đột, cập nhật
+- PR tác giả vai trò `agent` (`tsumind-dev`, kể cả PR phiên khác trên máy mở): agent tự sửa check đỏ, giải xung đột, cập nhật
   nhánh khi ruleset `strict`, rồi **tự merge**
   khi MỌI check xanh + `mergeStateStatus = CLEAN` + đã đọc toàn bộ diff. Bình luận PR `Tự merge theo ADR-0002 - mọi check xanh`,
   ghi một dòng vào `logs/STATE.md`. Không chờ chủ dự án.
@@ -511,7 +513,7 @@ lên GitHub, và chỉ phê duyệt những yêu cầu đó; yêu cầu từ tà
    chủ dự án chọn 10/12/2026): MỌI repo trên máy (và `~/.gitconfig`) dùng `git config --global user.name "TsuMIND"` (ADR-0043) và
    `git config user.email 75172546+nguyentrangtinhsu@users.noreply.github.com` (noreply của tài khoản `nguoi-duyet` `nguyentrangtinhsu`;
    ID đối chiếu bằng `gh api users/nguyentrangtinhsu --jq .id`) ⇒ đóng góp GitHub dồn về chủ dự án. Đẩy nhánh, mở PR, gộp VẪN bằng tài
-   khoản `agent` `tsumind-tsudev`; Approve vẫn bằng `nguyentrangtinhsu` (GitHub không chặn tác giả commit tự duyệt, chỉ chặn tác giả PR và
+   khoản `agent` `tsumind-dev`; Approve vẫn bằng `nguyentrangtinhsu` (GitHub không chặn tác giả commit tự duyệt, chỉ chặn tác giả PR và
    người đẩy cuối). Noreply cũ của `tsumind-tsudev` vẫn hợp lệ (chỉ không tính đóng góp cho chủ dự án). Không dùng email của tài khoản `cam`
    (`tsudev-tsudev`), `ngoai-pham-vi` hay email thường: GitHub gán commit theo email nên PR thành "ngoài máy" và không tự gộp được.
    - Hook SessionStart `phase-context.py` in dòng `[6.3.1]` khi `user.email` hiệu lực của repo không phải noreply của một login vai trò
