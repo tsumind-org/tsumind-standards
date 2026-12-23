@@ -4,8 +4,10 @@
 #   trang-thai-sao-luu.sh           In trạng thái đầy đủ và hướng dẫn nếu cần chủ dự án làm gì.
 #   trang-thai-sao-luu.sh --ngan    In MỘT dòng (cho hook đầu phiên hoặc thanh trạng thái).
 #
-# Mã thoát: 0 = ĐẠT gần đây | 1 = CẦN XEM (quá 26 giờ) | 2 = KHẨN (quá 72 giờ, hoặc chưa từng đạt).
+# Mã thoát: 0 = ĐẠT gần đây, hoặc máy không thuộc diện sao lưu sang LM | 1 = CẦN XEM (quá 26 giờ) | 2 = KHẨN (quá 72 giờ, hoặc chưa từng đạt).
 # Đọc: <thư mục trạng thái>/dat-cuoi (epoch lần ĐẠT gần nhất), so-truot (số lượt trượt liên tiếp), nong-cuoi (tầng nóng, nếu có).
+# Máy không nối với LM: chủ dự án ghi lý do vào <thư mục trạng thái>/khong-ap-dung. Dấu này bị BỎ QUA khi máy từng có lượt ĐẠT hoặc trượt,
+# để không ai tắt được cảnh báo của máy đang sao lưu thật; tệp rỗng cũng không có hiệu lực.
 # Địa chỉ LM: TSU_SAOLUU_LM_IP, không có thì lấy HostName của `Host tsumind-lm` trong ~/.ssh/config. Repo công khai nên không ghi cứng địa chỉ.
 # Biến thử nghiệm: TSU_SAOLUU_DIR, TSU_SAOLUU_BAY (epoch "bây giờ"), TSU_SAOLUU_LM_IP, TSU_SAOLUU_KHONG_PING=1.
 set -u
@@ -24,6 +26,17 @@ gio_truoc() { echo $(( (BAY - $1) / 3600 )); }
 ngay_gio() { date -d "@$1" '+%H:%M %d/%m/%Y' 2>/dev/null || echo "?"; }
 
 dat=$(doc_so "$DIR/dat-cuoi"); truot=$(doc_so "$DIR/so-truot"); nong=$(doc_so "$DIR/nong-cuoi")
+
+DAU="$DIR/khong-ap-dung"; ghi_dau=""
+if [ -f "$DAU" ]; then
+  ly_do=$(head -n 1 -- "$DAU" | tr -d '[:cntrl:]' | cut -c1-160)
+  if [ "$dat" -gt 0 ] || [ "$truot" -gt 0 ]; then ghi_dau="bỏ qua dấu khong-ap-dung vì máy này từng sao lưu sang LM"
+  elif [ -z "${ly_do// /}" ]; then ghi_dau="dấu khong-ap-dung chưa ghi lý do nên không có hiệu lực"
+  else
+    echo "Sao lưu LM: KHÔNG ÁP DỤNG cho máy này - $ly_do. Máy không có bản dự phòng qua LM: đẩy nhánh lên GitHub thường xuyên."
+    exit 0
+  fi
+fi
 
 lm="không đo"
 if [ "${TSU_SAOLUU_KHONG_PING:-0}" != 1 ]; then
@@ -51,7 +64,7 @@ fi
 case "$muc" in 0) nhan="ĐẠT";; 1) nhan="CẦN XEM";; *) nhan="KHẨN";; esac
 
 if [ "$NGAN" = 1 ]; then
-  echo "Sao lưu LM: $nhan - $tt; LM $lm; trượt liên tiếp $truot${nong_ghi:+; $nong_ghi}"
+  echo "Sao lưu LM: $nhan - $tt; LM $lm; trượt liên tiếp $truot${nong_ghi:+; $nong_ghi}${ghi_dau:+; $ghi_dau}"
   exit "$muc"
 fi
 
@@ -60,6 +73,7 @@ echo "Lần ĐẠT gần nhất : $tt"
 [ -n "$nong_ghi" ] && echo "Tầng nóng        : $nong_ghi"
 echo "Lượt trượt liên tiếp: $truot"
 echo "Laptop LM        : $lm"
+[ -n "$ghi_dau" ] && echo "Lưu ý            : $ghi_dau"
 if [ "$muc" -ge 1 ]; then
   echo
   echo "CẦN CHỦ DỰ ÁN LÀM (không cần gõ lệnh):"

@@ -48,6 +48,21 @@ echo "[7] tệp rác không làm hỏng script và không rò nội dung lạ"
 echo 'khong-phai-so; echo ROLEAK' > "$TMP/dat-cuoi"
 out=$(chay); echo "$out" | grep -q ROLEAK && bad "thực thi nội dung tệp" || ok "chỉ lấy chữ số, không thực thi"
 
+echo "[7b] máy không thuộc diện sao lưu LM"
+rm -f "$TMP/dat-cuoi" "$TMP/so-truot" "$TMP/nong-cuoi"
+echo 'LM chỉ nối laptop DELL' > "$TMP/khong-ap-dung"
+out=$(chay --ngan); rc=$?
+{ [ $rc -eq 0 ] && echo "$out" | grep -q 'KHÔNG ÁP DỤNG.*laptop DELL' && [ "$(wc -l <<<"$out")" -eq 1 ]; } && ok "có lý do ⇒ mã 0, một dòng" || bad "có lý do ⇒ mã 0 (được $rc: $out)"
+echo "$out" | grep -q 'ĐẠT' && bad "không được nói là ĐẠT" || ok "không nói là ĐẠT"
+echo '  ' > "$TMP/khong-ap-dung"; out=$(chay); rc=$?
+{ [ $rc -eq 2 ] && echo "$out" | grep -q 'chưa ghi lý do'; } && ok "không lý do ⇒ vẫn KHẨN" || bad "không lý do ⇒ vẫn KHẨN (được $rc)"
+echo 'muốn tắt cảnh báo' > "$TMP/khong-ap-dung"
+echo $((BAY - 100*3600)) > "$TMP/dat-cuoi"; out=$(chay); rc=$?
+{ [ $rc -eq 2 ] && echo "$out" | grep -q 'từng sao lưu'; } && ok "từng ĐẠT ⇒ bỏ qua dấu, vẫn KHẨN" || bad "từng ĐẠT ⇒ bỏ qua dấu (được $rc)"
+rm -f "$TMP/dat-cuoi"; echo 3 > "$TMP/so-truot"; chay >/dev/null; rc=$?
+[ $rc -eq 2 ] && ok "từng trượt ⇒ bỏ qua dấu" || bad "từng trượt ⇒ bỏ qua dấu (được $rc)"
+rm -f "$TMP/khong-ap-dung" "$TMP/so-truot"
+
 echo "[8] địa chỉ LM lấy từ ssh config, không ghi cứng (ssh và ping giả)"
 mkdir "$TMP/bin"
 printf '#!/bin/sh\necho "user x"; echo "hostname $GIA_HOST"\n' > "$TMP/bin/ssh"
