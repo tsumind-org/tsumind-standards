@@ -8,6 +8,11 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.137.1 - 24/12/2026
+
+- `scripts/nang-phien-ban.py`: dừng khi thẻ mới nhất nằm ở nhánh khác, khi tệp đang ghi bản thử `-beta.N`, `-rc.N`, hoặc khi khai nhầm CHANGELOG; ghi hỏng giữa chừng thì trả lại nội dung cũ; báo số build
+  không theo ngày; không sửa nhầm chuỗi băm; giữ CRLF. Tệp SemVer có thêm dạng hiển thị bốn chữ số thì sửa cả hai.
+
 ## 13.137.0 - 24/12/2026
 
 - `scripts/thu-muc-tam.py` và test (phiếu KN-0073 từ ubnd): kiểm máy đã cấu hình thư mục tạm chưa, cài một lần cho máy mới, liệt kê dung lượng theo phiên. Không xoá gì. `don-ban-build.sh --kiem` gọi luôn.
