@@ -3,7 +3,7 @@ r"""check-ung-ho.py - chặn lời kêu gọi, liên kết, cấu hình donate/�
 
 Bắt: tệp FUNDING.yml; "ủng hộ"; "Đồng hành" viết hoa, "trang/kênh/nút/mời đồng hành"; đường dẫn và định danh `ung-ho`, `UngHo`, `ung_ho`,
 `dong-hanh`; "mời tác giả ... cà phê"; donate, donation; Buy Me a Coffee, Ko-fi, Patreon, Open Collective, PayPal.me, GitHub Sponsors;
-`TsuSupportDialog`, `TsuSupportButton`; "tài trợ", "hỗ trợ tác giả"; tệp hay thư mục mang tên ung-ho, vietqr.
+`TsuSupportDialog`, `TsuSupportButton`; "tài trợ", "hỗ trợ tác giả"; tệp hay thư mục mang tên ung-ho.
 Không bắt: VietQR/PayPal đứng riêng (chức năng quét mã), "ứng dụng đồng hành" (companion app), tên mẫu cũ UNG_HO_VA_MO_NGOAI_APP.
 
 Bỏ qua: `.standards/`, `logs/`, `docs/` ở gốc repo (trừ `docs/store/`), migration, CHANGELOG*, LICENSE*, NOTICE*, THIRD-PARTY*, AGENTS/CLAUDE.md, tệp khoá
@@ -34,7 +34,7 @@ MAU = re.compile(
     r"|(?i:\btài trợ\b|\bhỗ trợ (?:tác giả|nhà phát triển)\b|\bsupport the (?:author|developer)s?\b)"
     r"|(?i:buy\s?me\s?a\s?coffee|\bko-fi\b|\bpatreon\b|\bopen\s?collective\b|\bpaypal\.me\b|github\.com/sponsors|github sponsors)"
 )
-TEN_TEP = re.compile(r"(?i)(?<![a-z])(?:ung[-_]?ho|dong[-_]?hanh|vietqr|donat(?:e|ion))(?![a-z])")
+TEN_TEP = re.compile(r"(?i)(?<![a-z])(?:ung[-_]?ho|dong[-_]?hanh|donat(?:e|ion))(?![a-z])")
 KHONG = re.compile(r"(?i:ứng dụng đồng hành)|UNG_HO_VA_MO_NGOAI_APP(?:\.md)?")
 MAY = re.compile(r"UNGHO-MAY\s*:\s*(\S.*)?")
 TEP_MIEN = ".standards-ung-ho-bo-qua"

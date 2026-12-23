@@ -83,4 +83,5 @@ Nút "Đăng nhập bằng GitHub" ở `id.tsumind.com`: CHƯA gỡ. Gỡ ngay s
 - Tên cũ `tsumind-tsudev` ở dòng mới: không thêm cổng riêng. Lệnh và mẫu của bộ quy ước đã đổi ở `v13.127.0`; chỗ còn lại là lịch sử, danh sách nhận diện và dữ liệu kiểm thử.
 - Đo bằng cổng mới (dòng và tệp người dùng thấy, chưa trừ miễn trừ): lotus-share 228, qulythuchi 48, tsutramon 40, tsufiles 35, sound-db 23, tsucwico 22, tsucontact 14,
   app-la-ban 14, tsudisk 11, tsuswico 10, tsuguard 8, tsusync 2, tsumind 2 (chuyển hướng `/ung-ho` cần `UNGHO-MAY`; mô tả gói ở `scripts/he-sinh-thai/metadata.json`), tsutmylink 1,
-  tsuscan 1; tsulink, tsu2015 sạch.
+  tsuscan 1; tsulink, tsu2015 sạch. Dòng ở tsutmylink, tsuscan là câu phủ định trong
+  `docs/store/IDENTITY.md` ("không có nút Ủng hộ"): chỉ sửa chữ, không có nút nào phải gỡ. `"funding"` trong `package.json` cổng chưa bắt: tự xem khi gỡ.
