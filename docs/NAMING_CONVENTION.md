@@ -349,7 +349,7 @@ Ví dụ PowerShell cho cmdlet công khai: `Get-TsuCwicoLeftover`, `Invoke-TsuCw
 | Hạng mục | Quy tắc | Ví dụ |
 |---|---|---|
 | Nhánh chính | `main` | |
-| Nhánh làm việc | `<loại>/<mô-tả-kebab>` với loại ∈ `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `ci`, `release`, `perf`, `sec` (mục 19) | `feat/deep-registry-scan` |
+| Nhánh làm việc | `<máy>/<loại>/<mô-tả-kebab>` với máy ∈ `dell`, `lm`, `vp` (ADR-0048; phiên cloud `claude/...`, nhánh mở trước 24/12/2026 giữ tên), loại ∈ `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `ci`, `release`, `perf`, `sec` (mục 19) | `dell/feat/deep-registry-scan` |
 | Commit | Conventional Commits, tiếng Anh, thì hiện tại | `feat(scanner): add leftover folder detection` |
 | Scope commit | Tên module viết thường | `scanner`, `ui`, `installer` |
 | Tag phát hành | `v` + SemVer | `v1.2.0`, `v1.3.0-beta.1` |

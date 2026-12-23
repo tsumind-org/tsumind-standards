@@ -1024,9 +1024,9 @@ else
 fi
 
 # 5t. Vị trí repo trên máy: ~/projects/<owner>/<repo> trùng remote, worktree ở ~/worktrees/<owner>/<repo>/ (PROJECTS_LAYOUT.md, ADR-0049).
-#     Mức LƯU Ý, chỉ khi repo nằm dưới ~/projects hoặc ~/worktrees; CI và nơi khác bỏ qua.
+#     Mức LƯU Ý, chỉ khi repo nằm dưới ~/projects hoặc ~/worktrees; CI, submodule và nơi khác bỏ qua.
 vt_goc="$(git rev-parse --show-toplevel 2>/dev/null || true)"
-if [[ -z "${CI:-}" && ( "$vt_goc" == "$HOME/projects/"* || "$vt_goc" == "$HOME/worktrees/"* ) ]]; then
+if [[ -z "${CI:-}" && -z "$(git rev-parse --show-superproject-working-tree 2>/dev/null)" && ( "$vt_goc" == "$HOME/projects/"* || "$vt_goc" == "$HOME/worktrees/"* ) ]]; then
   vt_rem="$(git remote get-url origin 2>/dev/null || true)"; vt_rem="${vt_rem%.git}"; vt_rem="${vt_rem#*github.com[:/]}"
   if [[ ! "$vt_rem" =~ ^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$ ]]; then
     warn "vị trí repo: thiếu remote GitHub - tạo repo Private rồi đẩy lên (PROJECTS_LAYOUT.md mục 7.1)"

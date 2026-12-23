@@ -2,8 +2,8 @@
 """PH2 (02/12/2026): gộp quyền chuẩn cho MỌI agent trên máy vào ~/.claude/settings.json - CHỦ DỰ ÁN tự chạy.
 
 Harness Claude Code không cho agent tự sửa quyền của chính mình (Undermining Oversight), nên script này do chủ dự án chạy:
-    python3 ~/projects/tsudev-standards/tsudev-standards/scripts/cap-quyen-agent-may.py          # xem trước (không ghi)
-    python3 ~/projects/tsudev-standards/tsudev-standards/scripts/cap-quyen-agent-may.py --ghi    # sao lưu + ghi
+    python3 ~/projects/tsumind-org/tsumind-standards/scripts/cap-quyen-agent-may.py          # xem trước (không ghi)
+    python3 ~/projects/tsumind-org/tsumind-standards/scripts/cap-quyen-agent-may.py --ghi    # sao lưu + ghi
 
 Chỉ THÊM quy tắc (idempotent), không xoá quy tắc cũ trừ dòng hard_deny "approving with a second account" (thay bằng bản khớp
 ADR-0005). Bám ADR-0002 (agent tự gộp PR của máy), ADR-0003 (token), ADR-0004 (Dependabot), ADR-0005 (người duyệt có rào chắn).

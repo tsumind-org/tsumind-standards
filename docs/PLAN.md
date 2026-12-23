@@ -321,7 +321,7 @@ Hiện trạng đo 04/12/2026 (`tsumind-infra` `iac/zone-tsudev/zone.json`, `scr
 
 ## Phase TM-L - Làm phẳng thư mục bộ quy ước (D-11)
 
-> 03/12/2026 (ADR-0010): đích đổi thành `~/projects/tsumind/std-standards`; Phase này làm như **CT5 lô B** theo `docs/PROJECTS_MIGRATION.md` mục 4.
+> 03/12/2026 (ADR-0010): thay bằng ADR-0049 (24/12/2026): đích là `~/projects/tsumind-org/tsumind-standards`, làm ở **CT5**.
 
 > 02/12/2026 (D-NB4, phiếu NB1 mục 3.4): chủ dự án chốt làm theo lịch - đã nhắn các phiên; đổi 5 thư mục `~/projects/tsudev*` + symlink tên cũ.
 > 02/12/2026 21:30: tsuguard-a6, tsutmylink-7b, tsufiles-c8 đã báo "sẵn sàng TM-L" (thư mục của họ không đổi tên). Chỉ còn phiên điều phối
@@ -601,12 +601,13 @@ Nghiệm thu: test đạt; `check-standards.sh` đạt; CI xanh.
 - [x] ADR-0049, `PROJECTS_LAYOUT.md` v2.0.0, `PROJECTS_MIGRATION.md` v2.0.0, `projects-move.py` + test, cổng 5t
 - [x] Chạy `projects-move.py --kiem-github` trên máy chính (24/12/2026): 44 repo cần dời, 0 trùng đích, 0 thiếu remote
 - [x] **G1**: chủ dự án duyệt bảng dời 44 repo của máy chính (24/12/2026, trực tiếp trong phiên)
-- [ ] M2: phiên từng repo đẩy hết việc dở; thêm `~/worktrees` vào phạm vi sao lưu
-- [ ] M3: dời `tsusync`, `tsumind-infra`; nghiệm thu theo `PROJECTS_MIGRATION.md` mục 4; ghi bài học
+- [x] M2: rà việc dở 39 repo không có phiên; 4 repo đang có phiên nhận phiếu HD-0254; thêm `~/worktrees` vào phạm vi sao lưu
+- [x] M3: dời `tsusync`, `tsumind-infra` (24/12/2026): ref, fetch, worktree, symlink đạt
+- [ ] Nghiệm thu phần còn lại của `PROJECTS_MIGRATION.md` mục 4: build/test và mở phiên Claude ở đường dẫn mới, làm khi từng repo có phiên kế tiếp
 
 ## Phase CT5 - Dời theo lô (M4, M5): máy chính, rồi `TSUMIND-DEV`
 
-- [ ] Máy chính: thư viện + kênh phân phối + website → trò chơi → app → bộ quy ước → owner ngoài TsuMIND
+- [ ] Máy chính (39/44 xong 24/12/2026; còn 4 repo đang có phiên và `tsumind-standards`): thư viện + kênh phân phối + website → trò chơi → app → bộ quy ước → owner ngoài TsuMIND
 - [ ] Sửa mọi nơi trỏ cứng (script, timer, sao lưu, AKB; hook do chủ dự án áp)
 - [ ] `TSUMIND-DEV`: M1-M5, có G1 riêng
 

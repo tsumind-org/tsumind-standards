@@ -72,7 +72,7 @@
 - [ADR-0038](adr/0038-dong-hanh-thay-ung-ho-va-trang-moi-ca-phe.md) (đã bãi bỏ, ADR-0047) - **chữ "Đồng hành" thay "Ủng hộ"** trên bề mặt người dùng thấy (đường dẫn `/ung-ho` giữ nguyên);
   trang `tsumind.com/ung-ho` thành "Mời tác giả ly cà phê" (mức chọn nhanh, VietQR tự điền số tiền); ngoại lệ GitHub Sponsors đã bỏ (ADR-0046), `v13.102.0`
 - [ADR-0039](adr/0039-sparse-vhd-chi-xet-lai-khi-co-ban-sao-day-du.md) - **sparse VHD vẫn cấm**, chỉ xét lại khi có bản sao đầy đủ đã kiểm chứng; nén VHDX theo chu kỳ (đề xuất).
-- [ADR-0040](adr/0040-sao-luu-lm-mot-chieu-phan-tang-va-nhac-bat-lm.md) - **sao lưu sang LM: một chiều bất biến, ba tầng, nhắc chủ dự án khi LM vắng**.
+- [ADR-0040](adr/0040-sao-luu-lm-mot-chieu-phan-tang-va-nhac-bat-lm.md) - **sao lưu sang LM: một chiều bất biến, một lượt mỗi ngày lúc 21 giờ, nhắc chủ dự án khi LM vắng**.
 - [ADR-0041](adr/0041-muc-chuan-cong-cu-chung-va-nang-dinh-ky.md) - **mức chuẩn công cụ chung** (`toolchains.json`): ghim chính xác, N/N-1, hạn 30 ngày, mức tối thiểu bảo mật; UBND nhận khuyến nghị.
 - [ADR-0042](adr/0042-an-toan-du-lieu-toan-may-sau-su-co-ssd.md) - **an toàn dữ liệu toàn máy** (LM-078): SMART hằng ngày, đẩy việc dở <= 30 phút, tối đa 2 phiên cục bộ, RPO/RTO, sổ kiểm kê, BitLocker.
 - [ADR-0043](adr/0043-danh-tinh-chu-so-huu-va-dong-ban-quyen.md) - **danh tính chủ sở hữu**: tên commit `TsuMIND`, dòng bản quyền chỉ ghi `TsuMIND`, email liên hệ (HD-0243).

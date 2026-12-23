@@ -23,7 +23,7 @@
 | Máy | Trạng thái |
 | --- | --- |
 | Laptop LM | Đã đúng bố cục (45 repo, 23/12/2026) |
-| Máy chính DELL | Chưa dời. Kế hoạch 24/12/2026: 44 repo, 4 worktree phụ, 0 trùng đích, 0 thiếu remote |
+| Máy chính DELL | 24/12/2026: đã dời 39/44 repo, 0 lỗi. Còn 4 repo chờ phiên đang chạy đóng và `tsumind-standards` dời cuối |
 | `TSUMIND-DEV` | Sau khi máy chính nghiệm thu xong |
 
 ## 2. Các bước trên một máy
@@ -54,6 +54,7 @@ Công cụ **không** làm, phải xử lý tay:
 - Phiên Claude của thư mục con: in ra dòng `xem tay`.
 - Bộ đệm build chứa đường dẫn tuyệt đối: `cargo clean`, `flutter clean`, tạo lại `.venv`.
 - `node_modules` là symlink tuyệt đối tới repo khác: còn chạy nhờ symlink cũ, phải tạo lại trước bước M6.
+- Worktree phụ có submodule: công cụ chặn. Đẩy hết, `git worktree remove`, dời, rồi tạo lại.
 - Runner CI tự chạy, dịch vụ systemd, tệp `.code-workspace`.
 
 ## 4. Nghiệm thu một repo

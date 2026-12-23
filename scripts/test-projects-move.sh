@@ -79,5 +79,41 @@ kiem "repo về chỗ cũ" test -d "$R/demo-cu/.git" -a ! -L "$R/demo-cu"
 kiem "worktree về chỗ cũ" git -C "$R/demo-wt" status
 kiem "bộ nhớ về chỗ cũ" test -f "$T/claude/$(ma "$R/demo-cu")/memory/M.md"
 
+# 6. Lỗi git không được coi là sạch
+nk=$(find "$T/log" -name '*.json')
+echo x > "$R/demo-cu/theo-doi"; git -C "$R/demo-cu" add theo-doi; cp "$R/demo-cu/.git/index" "$T/index"; echo hong > "$R/demo-cu/.git/index"
+kiem "chặn khi git status lỗi" khong chay --doi "$R/demo-cu" --ghi --da-ra "$LD"
+kiem "git status lỗi: repo còn nguyên chỗ" test -d "$R/demo-cu/.git" -a ! -L "$R/demo-cu"
+cp "$T/index" "$R/demo-cu/.git/index"; git -C "$R/demo-cu" reset -q; rm "$R/demo-cu/theo-doi" "$R/demo-cu/phieu.md"
+git -C "$R/demo-cu" checkout -q --detach; git -C "$R/demo-cu" -c user.email=t@t -c user.name=t -c commit.gpgsign=false commit -q --allow-empty -m roi
+kiem "chặn commit chưa đẩy trên HEAD tách rời" khong chay --doi "$R/demo-cu"
+git -C "$R/demo-cu" checkout -q main
+
+# 7. Hoàn tác kiểm hiện trạng trước, không báo thành công sai
+kiem "hoàn tác lần hai bị chặn" khong chay --hoan-tac "$nk"
+rm -r "$T/log"; kiem "dời lại" chay --doi "$R/demo-cu" --ghi
+nk=$(find "$T/log" -name '*.json'); rm "$R/demo-cu"; git init -q "$R/demo-cu"
+kiem "chặn khi đường cũ có repo khác" khong chay --hoan-tac "$nk"
+kiem "bị chặn thì worktree vẫn ở chỗ mới" git -C "$T/worktrees/Chu-So/Demo.Moi/feat-mot" status
+rm -r "$R/demo-cu"; echo '{"doi": []}' > "$T/la.json"
+kiem "nhật ký thiếu khoá" khong chay --hoan-tac "$T/la.json"
+kiem "nhật ký thiếu khoá không văng traceback" khong grep -q Traceback <<<"$(chay --hoan-tac "$T/la.json" 2>&1 || true)"
+mkdir "$T/ngoai"; printf '{"ten":"a/b","repo_cu":"%s","repo_moi":"%s","worktree_cu":[],"doi":[["%s","%s"]],"lien":[]}' "$T/ngoai2" "$T/ngoai" "$T/ngoai2" "$T/ngoai" > "$T/la.json"
+kiem "nhật ký trỏ ngoài phạm vi" khong chay --hoan-tac "$T/la.json"
+kiem "ngoài phạm vi thì không đổi tên" test -d "$T/ngoai"
+kiem "symlink đã gỡ vẫn hoàn tác được" chay --hoan-tac "$nk"
+kiem "worktree chạy sau hoàn tác" git -C "$R/demo-wt" status
+
+# 8. Đích chồng nhau và submodule ở worktree phụ
+tao Long Long/Long; kiem "chặn đích nằm trong nguồn" khong chay --doi "$R/Long"
+tao trung Chu-So/trung; git -C "$R/trung" worktree add -q -b x/y "$R/w1"; git -C "$R/trung" worktree add -q -b x-y "$R/w2"
+kiem "chặn hai worktree cùng đích" khong chay --doi "$R/trung"
+tao con Chu-So/con; tao co-sm Chu-So/co-sm; git -C "$R/co-sm" worktree add -q -b sm "$R/wsm"
+kiem "worktree chưa có submodule thì đạt" chay --doi "$R/co-sm"
+git -C "$R/wsm" -c protocol.file.allow=always submodule --quiet add "$R/con" sm 2>/dev/null
+git -C "$R/wsm" -c user.email=t@t -c user.name=t -c commit.gpgsign=false commit -q -m sm
+git -C "$R/co-sm" update-ref refs/remotes/origin/sm sm
+kiem "chặn worktree phụ có submodule" grep -q 'worktree phụ có submodule' <<<"$(chay --doi "$R/co-sm" 2>&1 || true)"
+
 echo "test-projects-move: đạt $dat, trượt $truot"
 (( truot == 0 ))

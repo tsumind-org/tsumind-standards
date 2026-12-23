@@ -35,6 +35,6 @@
 
 ## 3. Hệ quả
 
-- Mất dữ liệu tối đa giảm từ 24 giờ xuống 2 giờ cho nhóm nhỏ quan trọng; chi phí thêm vài giây mỗi lượt nhờ gia tăng.
+- Mất dữ liệu tối đa 24 giờ với phần chỉ có trên máy (tầng nóng 2 giờ đã bỏ 23/12/2026); mã nguồn dựa vào đẩy nhánh 30 phút.
 - Cần phiên LM đặt hạn mức và chính sách giữ (phiếu PC gửi LM). Cần chủ dự án gắn hook nhắc (một dòng).
 - Không đổi công cụ: giữ restic, chỉ thêm tầng, tự gỡ khoá và hiển thị trạng thái.

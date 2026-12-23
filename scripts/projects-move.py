@@ -29,6 +29,7 @@ RE_REMOTE = re.compile(r"github\.com[:/]([A-Za-z0-9-]+)/([A-Za-z0-9._-]+?)(?:\.g
 
 
 def git(d, *a, check=False):
+    """check=True cho mọi lệnh dùng để QUYẾT ĐỊNH: lệnh git lỗi không được coi là "sạch"."""
     r = subprocess.run(["git", "-C", str(d), *a], capture_output=True, text=True)
     if check and r.returncode:
         raise RuntimeError(f"git {a[0]}: {r.stderr.strip()[:200]}")
@@ -69,7 +70,7 @@ def tim_repo():
 
 def worktree_phu(repo):
     ra, hien = [], {}
-    for dong in git(repo, "worktree", "list", "--porcelain").splitlines() + [""]:
+    for dong in git(repo, "worktree", "list", "--porcelain", check=True).splitlines() + [""]:
         if not dong:
             if hien:
                 ra.append(hien)
@@ -83,6 +84,12 @@ def worktree_phu(repo):
 def dich_worktree(ten, w):
     nh = w.get("branch", "").removeprefix("refs/heads/") or "detached-" + w.get("HEAD", "")[:8]
     return WT / ten / re.sub(r"[^A-Za-z0-9._-]", "-", nh)
+
+
+def co_submodule(d):
+    """Worktree phụ có submodule đã khởi tạo: tệp .git của submodule trỏ tương đối về repo chính nên gãy khi dời."""
+    m = Path(git(d, "rev-parse", "--absolute-git-dir", check=True)) / "modules"
+    return m.is_dir() and any(m.iterdir())
 
 
 def trong(con, cha):
@@ -151,16 +158,35 @@ def chan(repo, doi, da_ra=""):
             g = g.parent
         if g.stat().st_dev != cu.stat().st_dev:
             ly.append(f"khác phân vùng: {m}")
+    dich = [m for _, m in doi]
+    for m in sorted({m for m in dich if dich.count(m) > 1}):
+        ly.append(f"nhiều thư mục cùng đích: {m}")
+    for a, _ in doi:
+        ly += [f"đích {m} nằm trong nguồn {a}" for m in dich if trong(m, a)]
+        ly += [f"nguồn {b} nằm trong nguồn {a}" for b, _ in doi if b != a and trong(b, a)]
     dirs = [cu for cu, _ in doi if not trong(cu, CLAUDE)]
-    for d in dirs:
-        st = git(d, "status", "--porcelain").splitlines()
+    try:
+        for w in worktree_phu(repo):
+            if not trong(Path(w["worktree"]), repo) and co_submodule(w["worktree"]):
+                ly.append(f"worktree phụ có submodule: {w['worktree']} (đẩy hết rồi `git worktree remove`, tạo lại sau khi dời)")
+            if "locked" in w:
+                print(f"lưu ý    worktree đang khoá, vẫn dời: {w['worktree']}")
+        for d in dirs:
+            git(d, "rev-parse", "HEAD", check=True)
+        trang_thai = {d: git(d, "status", "--porcelain", check=True).splitlines() for d in dirs}
+        n = git(repo, "rev-list", "--count", "HEAD", "--branches", "--not", "--remotes", check=True)
+    except RuntimeError as e:
+        return ly + [f"không đọc được trạng thái git: {e}"]
+    so = len(git(repo, "stash", "list").splitlines())
+    if so:
+        print(f"lưu ý    {so} stash đi theo repo")
+    for d, st in trang_thai.items():
         la = sum(1 for x in st if x.startswith("??"))
         if len(st) > la:
             ly.append(f"{len(st) - la} tệp đang sửa ở {d}")
         if la:
             mem.append(f"{la} mục chưa theo dõi ở {d}")
-    n = git(repo, "rev-list", "--count", "--branches", "--not", "--remotes")
-    if n not in ("", "0"):
+    if n != "0":
         mem.append(f"{n} commit chưa đẩy ở {repo}")
     if any(git(d, "rev-parse", "-q", "--verify", x) for d in dirs for x in ("MERGE_HEAD", "REBASE_HEAD", "CHERRY_PICK_HEAD")):
         ly.append("đang dở merge/rebase/cherry-pick")
@@ -175,7 +201,7 @@ def chan(repo, doi, da_ra=""):
 
 
 def dau_vet(d):
-    return git(d, "rev-parse", "HEAD"), git(d, "status", "--porcelain")
+    return git(d, "rev-parse", "HEAD", check=True), git(d, "status", "--porcelain", check=True)
 
 
 def lui(repo_cu, repo_moi, da_doi, da_lien, wts_cu):
@@ -219,6 +245,48 @@ def doi_that(repo, ten, da_ra=""):
     return 0
 
 
+def hoan_tac(tep):
+    """Kiểm trọn nhật ký và hiện trạng TRƯỚC khi đổi tên bất cứ gì; sai một điểm thì không làm gì."""
+    try:
+        j = json.loads(Path(tep).read_text(encoding="utf-8"))
+        cap = lambda ds: [(Path(x), Path(y)) for x, y in ds]
+        doi, lien = cap(j["doi"]), cap(j["lien"])
+        cu_repo, moi_repo, wts = Path(j["repo_cu"]), Path(j["repo_moi"]), [Path(x) for x in j["worktree_cu"]]
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        print(f"nhật ký không đúng khuôn: {type(e).__name__}", file=sys.stderr)
+        return 1
+    ly = [] if doi else ["nhật ký không có bước nào"]
+    for p in sorted({x for c in doi + lien for x in c}):
+        if str(p) != os.path.abspath(p) or not any(trong(p, g) and p != g for g in (ROOT, WT, CLAUDE)):
+            ly.append(f"đường dẫn ngoài phạm vi: {p}")
+    if (cu_repo, moi_repo) not in doi or any(x not in doi for x in lien):
+        ly.append("repo hoặc symlink không khớp danh sách bước")
+    for cu, m in doi:
+        if m.is_symlink() or not m.is_dir():
+            ly.append(f"không còn ở chỗ mới: {m}")
+        if cu.is_symlink():
+            if (cu, m) not in lien or Path(os.readlink(cu)) != m:
+                ly.append(f"đường cũ là symlink lạ: {cu}")
+        elif cu.exists():
+            ly.append(f"đường cũ đã có thứ khác: {cu}")
+    pid = tien_trinh_dang_dung([m for _, m in doi if not trong(m, CLAUDE)])
+    if pid:
+        ly.append("tiến trình đang dùng thư mục: " + ", ".join(map(str, pid[:8])))
+    if ly:
+        for x in ly:
+            print(f"BỊ CHẶN: {x}", file=sys.stderr)
+        return 1
+    lui(cu_repo, moi_repo, doi, lien, wts)
+    hong = [str(cu) for cu, _ in doi if cu.is_symlink() or not cu.is_dir()]
+    for d in [cu_repo, *(w for w in wts if w.is_dir())]:
+        try:
+            dau_vet(d)
+        except RuntimeError as e:
+            hong.append(f"{d} ({e})")
+    print("HOÀN TÁC THIẾU: " + ", ".join(hong) if hong else f"ĐÃ HOÀN TÁC: {cu_repo}")
+    return 1 if hong else 0
+
+
 def in_ke_hoach(kiem_gh):
     print("trang_thai\tcu\tmoi\tworktree\tphien_claude\tchua_commit\tchua_day")
     dem, dich = {}, {}
@@ -239,8 +307,11 @@ def in_ke_hoach(kiem_gh):
         if not ten:
             tt, moi, doi = "THIEU-REMOTE", "-", []
         else:
-            moi, doi, _, _ = lap(r, ten)
-            tt = "DUNG" if not doi else "CAN-DOI"
+            try:
+                moi, doi, _, _ = lap(r, ten)
+                tt = "DUNG" if not doi else "CAN-DOI"
+            except RuntimeError:
+                tt, moi, doi = "LOI-GIT", ROOT / ten, []
             if moi in dich or (moi != r and moi.exists()):
                 tt = "TRUNG-DICH"
             dich[moi] = r
@@ -266,17 +337,7 @@ def main():
     if a.da_ra and len(a.da_ra.strip()) < 20:
         p.error("--da-ra cần lý do cụ thể (từ 20 ký tự)")
     if a.hoan_tac:
-        j = json.loads(Path(a.hoan_tac).read_text(encoding="utf-8"))
-        P = lambda ds: [(Path(x), Path(y)) for x, y in ds]
-        doi = P(j["doi"])
-        pid = tien_trinh_dang_dung([m for _, m in doi if not trong(m, CLAUDE)])
-        if pid:
-            print("BỊ CHẶN: tiến trình đang dùng: " + ", ".join(map(str, pid[:8])), file=sys.stderr)
-            return 1
-        lui(Path(j["repo_cu"]), Path(j["repo_moi"]), doi, P(j["lien"]), j["worktree_cu"])
-        hong = [str(cu) for cu, _ in doi if not cu.exists() or cu.is_symlink()]
-        print("HOÀN TÁC THIẾU: " + ", ".join(hong) if hong else f"ĐÃ HOÀN TÁC: {j['repo_cu']}")
-        return 1 if hong else 0
+        return hoan_tac(a.hoan_tac)
     if not a.doi:
         return in_ke_hoach(a.kiem_github)
     repo = Path(os.path.abspath(os.path.expanduser(a.doi)))
@@ -312,4 +373,8 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except RuntimeError as e:
+        print(f"BỊ CHẶN: {e}", file=sys.stderr)
+        sys.exit(1)
