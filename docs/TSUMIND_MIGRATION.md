@@ -236,7 +236,7 @@ phát hành không còn URL `tsudev-org`; (c) tài liệu kiểm bản cũ dùng
   Không có updater/URL công khai nào của hệ trỏ `b4djl1h` (kiểm bằng `gh-url-audit.sh --owner b4djl1h`).
 - (c) Nhãn `gh` trên máy **từng lệch tên thật** (tới 03/12/2026): nhãn `tsudev-tsudev` trả token tài khoản `tsumind-tsudev`. **Từ 03/12/2026**
   (chủ dự án đăng nhập lại) nhãn KHỚP tên thật: nhãn `tsudev-tsudev` = tài khoản giữ tên (vai trò `cam`), nhãn `tsumind-tsudev` = agent.
-  Mọi lệnh ghi `MUST` dùng `GH_TOKEN=$(gh auth token --user tsumind-tsudev)` (hoặc để trống - active là agent); lệnh mẫu cũ
+  Mọi lệnh ghi `MUST` dùng `GH_TOKEN=$(gh auth token --user tsumind-dev)` (nhãn đổi 23/12/2026, HD-0249) (hoặc để trống - active là agent); lệnh mẫu cũ
   `--user tsudev-tsudev` nay ghi bằng tài khoản `cam` (sự cố 03/12: PR tsudisk #110, #111, #113). Kiểm tên thật:
   `GH_TOKEN=$(gh auth token --user <nhãn>) gh api user -q .login`; `scripts/kiem-tai-khoan-may.sh` trước mọi lệnh ghi.
 - (d) `CODEOWNERS` ghi `@tsudev-tsudev` hết lỗi `codeowners/errors` nhưng nay trỏ **tài khoản giữ tên** (có quyền ghi) - sai chủ thể.

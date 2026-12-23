@@ -142,7 +142,9 @@ jobs:
       - name: Cổng mã gói tsudev → tsumind (NAMING_CONVENTION 21.4, HD-0217)
         run: python3 -I scripts/test-check-ma-goi.py
       - name: Cổng liên kết GitHub của hệ (PRODUCT_POLICY 3.10, ADR-0036, HD-0220)
-        run: python3 -I scripts/test-check-lien-ket-github.py
+        run: |
+          python3 -I scripts/test-check-lien-ket-github.py
+          python3 -I scripts/test-check-chu-github-la.py
       - name: Kiểm thử script quét liên kết GitHub trên website đang chạy (ADR-0046)
         run: python3 -I scripts/test-quet-lien-ket-web.py
       - name: Cổng + hook không dấu vết AI (AGENT_PROTOCOL 6.1, HD-0017, Phase DV1)

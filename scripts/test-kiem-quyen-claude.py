@@ -23,7 +23,7 @@ def ca(ten, dk):
     fail += 0 if dk else 1
 
 
-A = "GH_TOKEN=$(gh auth token --user tsumind-tsudev)"
+A = "GH_TOKEN=$(gh auth token --user tsumind-dev)"
 ca("chuỗi env trần (sự cố 04/12) ⇒ sai khuôn", kq.loi_quy_tac(A) is not None)
 ca("Bash có $(...) đúng khuôn", kq.loi_quy_tac(f"Bash({A} gh pr view *)") is None)
 ca("Bash(git push) đúng", kq.loi_quy_tac("Bash(git push)") is None)

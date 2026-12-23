@@ -1,9 +1,10 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.50.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.51.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
 >
+> **v2.51.0** (23/12/2026, bộ quy ước v13.127.0, HD-0249): nhãn `gh` cũng đổi thành `tsumind-dev`; mọi lệnh dùng `gh auth token --user tsumind-dev`.
 > **v2.50.0** (23/12/2026, bộ quy ước v13.126.2, HD-0249): tài khoản `agent` đổi tên thành `tsumind-dev`; nhãn `gh` trên máy vẫn là `tsumind-tsudev` nên mọi lệnh
 > `gh auth token --user tsumind-tsudev` giữ nguyên.
 > **v2.49.0** (23/12/2026, bộ quy ước v13.124.0, HD-0014): mục 2 - kiểm hồ sơ OpenSSF của repo Public trước khi mở Phase mới.
@@ -440,8 +441,8 @@ Mọi dự án trong hệ TsuMIND do chủ dự án xây dựng, sở hữu và 
 - **Tài khoản máy**: nguồn sự thật `~/.local/share/tsumind/tai-khoan-may.tsv` (vai trò `agent`/`cam`/`ngoai-pham-vi`/`nguoi-duyet`).
   Trước khi tự gộp/duyệt: `scripts/kiem-tai-khoan-may.sh` (bản `.standards/scripts/` ở repo con) phải OK; phân loại tác giả PR bằng
   `--vai-tro <login>`. Báo lỗi (tài khoản lạ, tài khoản active không phải `agent`) ⇒ dừng tự gộp/duyệt, báo chủ dự án. Agent không tự
-  sửa danh sách. Tài khoản **active** của `gh` LUÔN là `agent`; sau mọi `gh auth login`: `gh auth switch --user tsumind-tsudev`;
-  thao tác ghi `SHOULD` đặt `GH_TOKEN=$(gh auth token --user tsumind-tsudev)` (bẫy tsufiles#175: PR đứng tên người duyệt).
+  sửa danh sách. Tài khoản **active** của `gh` LUÔN là `agent`; sau mọi `gh auth login`: `gh auth switch --user tsumind-dev`;
+  thao tác ghi `SHOULD` đặt `GH_TOKEN=$(gh auth token --user tsumind-dev)` (bẫy tsufiles#175: PR đứng tên người duyệt).
 - **Kiểm tài khoản trước MỌI lệnh ghi GitHub** (`MUST`, v2.15.0 - sự cố 03/12/2026: nhãn `gh` đổi sang tài khoản `cam`, 4 phiên ghi
   sai, 2 PR gộp vào `main`): không chỉ trước khi gộp/duyệt mà trước mọi `git push`, `gh pr|issue|release|repo ... <ghi>`, `gh api` khác
   GET. Thi hành bằng hook `PreToolUse` `scripts/agent-hooks/ghi-github-guard.py` (chủ dự án cài theo README cùng thư mục): chặn khi
@@ -484,10 +485,10 @@ Mọi dự án trong hệ TsuMIND do chủ dự án xây dựng, sở hữu và 
 
 - **Dạng lệnh chuẩn** (khớp quyền máy, không bị hỏi - phiếu AM2 + PH2, 02/12/2026). MỖI lệnh ghi một lời gọi Bash riêng; KHÔNG ghép
   gộp + `git stash`/tag/release vào một lệnh (lệnh ghép không khớp quy tắc cho phép, rơi xuống bộ phân loại auto mode):
-  - Gộp: `GH_TOKEN=$(gh auth token --user tsumind-tsudev) gh pr merge <n> --repo <o/r> --squash --delete-branch`.
+  - Gộp: `GH_TOKEN=$(gh auth token --user tsumind-dev) gh pr merge <n> --repo <o/r> --squash --delete-branch`.
   - Duyệt (ADR-0005): `GH_TOKEN=$(gh auth token --user nguyentrangtinhsu) gh pr review <n> --repo <o/r> --approve --body "..."`.
   - Phát hành sau gộp: `git tag -a vX.Y.Z -m "..."` → `git push origin vX.Y.Z` →
-    `GH_TOKEN=$(gh auth token --user tsumind-tsudev) gh release create vX.Y.Z --repo <o/r> --title vX.Y.Z --notes-file <tệp>`.
+    `GH_TOKEN=$(gh auth token --user tsumind-dev) gh release create vX.Y.Z --repo <o/r> --title vX.Y.Z --notes-file <tệp>`.
   - Secret Worker: `npx wrangler secret bulk <tệp KEY=VALUE 600>` (giá trị không qua stdout/argv).
   - Bí mật từ kho (ADR-0007, `SECURITY_BASELINE` 12.7): `tsu-kv liet-ke` (chỉ tên) → `tsu-kv chay <bo> -- <lệnh>` (biến trong lệnh
     viết `bash -c '...$BIEN...'` nháy đơn) hoặc `tsu-kv nap <bo>` khi công cụ cần tệp. Không `bws secret`/`bws run` trực tiếp.

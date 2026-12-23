@@ -60,9 +60,9 @@ CA = [
     (B("claude -p 'tom tat' --permission-mode plan"), "allow"),
     (B("claude mcp list"), "allow"),
     # C. nhóm DỪNG
-    (B("GH_TOKEN=$(gh auth token --user tsumind-tsudev) gh pr merge 5 --merge --admin"), "deny"),
+    (B("GH_TOKEN=$(gh auth token --user tsumind-dev) gh pr merge 5 --merge --admin"), "deny"),
     (B("gh pr merge --admin 5"), "deny"),
-    (B("GH_TOKEN=$(gh auth token --user tsumind-tsudev) gh pr merge 5 --merge --match-head-commit abc"), "allow"),
+    (B("GH_TOKEN=$(gh auth token --user tsumind-dev) gh pr merge 5 --merge --match-head-commit abc"), "allow"),
     (B("GH_TOKEN=$(gh auth token --user nguyentrangtinhsu) gh pr review 5 --approve --body 'da doc'"), "allow"),
     (B("gh api -X PUT repos/o/r/rulesets/1 --input r.json"), "deny"),
     (B("gh api repos/o/r/branches/main/protection -XDELETE"), "deny"),
@@ -90,8 +90,8 @@ CA = [
     (B("git commit -F - <<'EOF'\nfix: x\n\npython3 duyet-pr.py --repo o/r --pr 1 --gop; echo\nEOF"), "allow"),
     (B('python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --da-ra "rà xong; ổn | sạch" --gop'), "allow"),
     (B("python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --gop &>/dev/null & echo x"), "deny"),
-    (B("GH_TOKEN=$(gh auth token --user tsumind-tsudev) python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --gop | tail -3"), "deny"),
-    (B("GH_TOKEN=$(gh auth token --user tsumind-tsudev) python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --gop"), "allow"),
+    (B("GH_TOKEN=$(gh auth token --user tsumind-dev) python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --gop | tail -3"), "deny"),
+    (B("GH_TOKEN=$(gh auth token --user tsumind-dev) python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --gop"), "allow"),
     # XD-0042: thôi chặn nhầm
     (B("sed -n 1,30p ~/.claude/hooks/ap-mau-quyen.py"), "allow"),
     (B("cd ~/.claude/hooks && sed -n '/def a/,/def b/p' duyet-pr.py; wc -l duyet-pr.py"), "allow"),
@@ -244,7 +244,7 @@ def goi_y(c):
 
 
 # Lệnh gợi ý chạy được nguyên văn: giữ `$(...)` và `~` không bọc nháy (BG-0006).
-DUNG = "GH_TOKEN=$(gh auth token --user tsumind-tsudev) python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --da-ra 'rà xong' --gop"
+DUNG = "GH_TOKEN=$(gh auth token --user tsumind-dev) python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --da-ra 'rà xong' --gop"
 CA.append(("deny" if goi_y("cd /x && " + DUNG + " 2>&1 | tail -3").endswith("\n  " + DUNG) else "allow", "deny"))
 # `$(...)` trong nháy đơn là chữ - gợi ý phải giữ nháy, không biến thành thay lệnh.
 CA.append(("deny" if goi_y("cd /x && python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --da-ra 'xem $(id)' --gop").endswith(

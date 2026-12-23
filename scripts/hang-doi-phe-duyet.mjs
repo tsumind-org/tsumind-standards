@@ -8,7 +8,7 @@
  * Agent chỉ BÁO danh sách này cho chủ dự án (một lần, cuối phiên); KHÔNG BAO GIỜ Approve.
  *
  *   GH_TOKEN=$(gh auth token --user <nhãn>) node scripts/hang-doi-phe-duyet.mjs [--owner <org|user>]... [--json]
- *   Mặc định --owner tsumind-org --owner TsuGameLabs --owner tsumind-tsudev
+ *   Mặc định --owner tsumind-org --owner TsuGameLabs --owner tsumind-dev
  *
  * Gọi GitHub qua `gh api` (token do gh tự lo, script không đọc/in token).
  */
@@ -40,7 +40,7 @@ for (let i = 0; i < args.length; i++) {
     process.exit(2);
   }
 }
-if (!owners.length) owners.push('tsumind-org', 'TsuGameLabs', 'tsumind-tsudev');
+if (!owners.length) owners.push('tsumind-org', 'TsuGameLabs', 'tsumind-dev');
 for (const o of owners)
   if (!/^[A-Za-z0-9-]+$/.test(o)) {
     console.error(`Tên không hợp lệ: ${o}`);

@@ -893,6 +893,19 @@ else
   fi
 fi
 
+# 5r. `tsumind/` không phải chủ GitHub của hệ (PACKAGING.md mục 8, HD-0249). Logic + test: scripts/check-chu-github-la.py, test-check-chu-github-la.py.
+echo
+echo "5r. Không dùng tsumind/ làm chủ trên GitHub (PACKAGING.md mục 8)"
+CL_GATE="$STD_DIR/scripts/check-chu-github-la.py"
+[[ $IS_CENTRAL == 1 ]] && CL_GATE="scripts/check-chu-github-la.py"
+if [[ ! -f "$CL_GATE" ]]; then
+  warn "thiếu $CL_GATE - nâng bộ quy ước lên >= 13.127.0 (./scripts/sync-standards.sh)"
+elif cl_out="$(python3 -I "$CL_GATE" --root "$ROOT" 2>&1)"; then
+  pass "không có địa chỉ GitHub, tap hay action thuộc tsumind/ của người khác${cl_out:+ ($cl_out)}"
+else
+  fail "dùng tsumind/ làm chủ GitHub (đúng: tsumind-org/): $(printf '%s\n' "$cl_out" | head -5 | paste -sd ';' -)"
+fi
+
 # 5o. Không dấu vết AI ở commit mới, mô tả PR, tệp công khai (AGENT_PROTOCOL.md 6.1 lớp 3, HD-0017 mục 2.3, Phase DV1). Commit mới
 #     của nhánh/PR và mô tả PR: TRƯỢT ngay. Tệp công khai đã có từ trước: LƯU Ý tới hết 15/01/2027 (phiếu con sửa), TRƯỢT từ 16/01/2027.
 #     Lịch sử `main` KHÔNG kiểm (HD-0017 mục 2.5). CI: checkout `fetch-depth: 0` + GH_TOKEN chỉ đọc để kiểm mô tả PR.

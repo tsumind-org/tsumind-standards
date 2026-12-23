@@ -295,14 +295,14 @@ GitHub. Đây KHÔNG là biện pháp bảo mật (ADR-0036 mục 3): mọi rào
 1. Bề mặt người dùng thấy (website mọi `*.tsumind.com`, giao diện app, trang cửa hàng, email, ghi chú phát hành hiển thị trong app/web, ảnh
    chụp, mã QR, `sameAs` JSON-LD, `security.txt`) `MUST NOT` có liên kết, nút, biểu tượng hay địa chỉ dạng chữ tới repo/Org/tài khoản GitHub
    của hệ: `github.com/<chủ>`, `raw.githubusercontent.com/<chủ>`, `codeload.github.com/<chủ>`, `<chủ>.github.io`, chuỗi `<chủ>/<repo>`
-   (`<chủ>`: `tsumind-org`, `tsudev-org`, `tsudev-tsudev`, `tsumind-tsudev`, `nguyentrangtinhsu`, `TsuGameLabs`, `TsuTmyLINK`, org mới).
+   (`<chủ>`: `tsumind-org`, `tsudev-org`, `tsudev-tsudev`, `tsumind-tsudev`, `tsumind-dev`, `nguyentrangtinhsu`, `TsuGameLabs`, `TsuTmyLINK`, org mới).
    Gồm cả huy hiệu, nút "Mã nguồn"/"Releases"/"Báo lỗi trên GitHub", hồ sơ đội ngũ/người đóng góp dẫn GitHub.
 2. **Lớp máy giữ nguyên**: endpoint updater, trường `url` bản kê phiên bản, URL tệp cài trong manifest winget/Scoop/Homebrew, `catalog.json`
    của bucket/tap, `install.ps1`/`install.sh`, `network-egress.json`. App `MUST NOT` hiện/mở các URL đó cho người dùng: "Ghi chú phát hành",
    "Tải thủ công" mở trang trên `tsumind.com`/website sản phẩm. Trường hiển thị của manifest (`homepage` Scoop, `PackageUrl`, `PublisherUrl`,
    `ReleaseNotesUrl`, `LicenseUrl` winget) `MUST` trỏ website TsuMIND từ bản phát hành kế.
-3. **Lệnh cài không ghi địa chỉ GitHub** (v7.8.0, ADR-0046 mục 2.1 điểm 2): kho Scoop và Homebrew đi qua `https://tsumind.com/git/<kho>`. Trước khi phiên
-   `tsumind` báo đã thử bằng Scoop thật trên Windows thì giữ lệnh cũ, chỉ là chữ trong khối mã có nút chép, `MUST NOT` là liên kết bấm được.
+3. **Lệnh cài không ghi địa chỉ GitHub** (v7.8.0, ADR-0046 mục 2.1 điểm 2): dùng đúng bảng lệnh ở `PACKAGING.md` mục 8, chữ trong khối mã có nút
+   chép, `MUST NOT` là liên kết bấm được.
 4. Đường thay thế: Tải về/Ghi chú phát hành ⇒ trang trên miền TsuMIND; báo lỗ hổng ⇒ email bảo mật (`security.txt`: `Contact: mailto:` +
    `Policy:` trên `tsumind.com`); kiểm tệp ⇒ SHA-256 + chữ ký công bố trên website (`DISTRIBUTION_TRUST.md` mục 2).
 5. Giấy phép copyleft buộc chỉ nơi lấy mã nguồn tương ứng (AGPL-3.0 mục 13, GPL, MPL, bản fork) ⇒ trang "Mã nguồn tương ứng" trên miền TsuMIND

@@ -12,7 +12,7 @@
 # <repo> <kênh,...>` (sinh, đặt secret repo, đăng ký băm ở máy chủ). Cách thường dùng: `--chi-moi-truong` rồi gửi phiếu cho tsumind.
 # Biến nhận token khi tự đặt: TSU_VERSIONS_TOKEN hoặc VERSIONS_RAISE_SECRET (tệp riêng sản phẩm). Máy chủ đòi >= 32 ký tự.
 # `VERSIONS_RAISE_TOKEN` (bí mật CHUNG cũ) bị TỪ CHỐI: bí mật chung không được rải thêm sang repo nào.
-# GH_TOKEN trống ⇒ lấy của tài khoản admin org `tsumind-tsudev` (không đổi tài khoản active, không in).
+# GH_TOKEN trống ⇒ lấy của tài khoản admin org `tsumind-dev` (không đổi tài khoản active, không in).
 # Làm gì: (1) PUT environments/versions với chính sách triển khai tuỳ chọn; (2) thêm chính sách nhánh `main` + thẻ `v*` còn thiếu;
 # (3) đặt secret qua stdin (không nằm trong argv); (4) kiểm lại CHỈ bằng tên: đúng 2 chính sách, chỉ một secret, có ruleset thẻ. Mã thoát khác 0 = có repo chưa đạt.
 set -euo pipefail
@@ -36,8 +36,8 @@ done
 [[ ${#repos[@]} -gt 0 ]] || { echo "dùng: $0 [--kiem|--chi-moi-truong] <owner/repo>..." >&2; exit 2; }
 
 if [[ -z "${GH_TOKEN:-}" ]]; then
-  GH_TOKEN="$(gh auth token --user tsumind-tsudev 2>/dev/null || true)"
-  [[ -n "$GH_TOKEN" ]] || { echo "thiếu GH_TOKEN và không lấy được token của tsumind-tsudev (gh auth login)" >&2; exit 2; }
+  GH_TOKEN="$(gh auth token --user tsumind-dev 2>/dev/null || true)"
+  [[ -n "$GH_TOKEN" ]] || { echo "thiếu GH_TOKEN và không lấy được token của tsumind-dev (gh auth login)" >&2; exit 2; }
 fi
 export GH_TOKEN
 

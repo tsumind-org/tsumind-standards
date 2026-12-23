@@ -13,7 +13,7 @@ SC = os.path.join(d, "kiem.sh")
 DEM = os.path.join(d, "dem")
 
 BANG = """nhãn gh                     login thật                 vai trò       active
-tsumind-tsudev               tsumind-tsudev               agent          %s
+tsumind-dev               tsumind-dev               agent          %s
 tsudev-tsudev                tsudev-tsudev                cam            %s
 dieuhanhcongviecxanuicam     dieuhanhcongviecxanuicam     ngoai-pham-vi
 nguyentrangtinhsu            nguyentrangtinhsu            nguoi-duyet
@@ -54,7 +54,7 @@ def check(ten, lenh, mong, tool="Bash"):
     print(("dat   " if kq == mong else "TRUOT ") + "%s (%s, mong %s)" % (ten, kq, mong))
 
 
-A = "GH_TOKEN=$(gh auth token --user tsumind-tsudev) "
+A = "GH_TOKEN=$(gh auth token --user tsumind-dev) "
 CAM = "GH_TOKEN=$(gh auth token --user tsudev-tsudev) "
 DUYET = "GH_TOKEN=$(gh auth token --user nguyentrangtinhsu) "
 
@@ -77,7 +77,7 @@ check("gh api PATCH bằng cam ⇒ chặn", CAM + "gh api -X PATCH repos/o/r -f 
 check("gh api -f (POST ngầm) bằng cam ⇒ chặn", CAM + "gh api repos/o/r/issues -f title=x", "deny")
 check("gh api GET bằng cam ⇒ cho", CAM + "gh api repos/o/r --jq .name", "cho")
 check("gh auth switch sang cam ⇒ chặn", "gh auth switch --user tsudev-tsudev", "deny")
-check("gh auth switch sang agent ⇒ cho", "gh auth switch --user tsumind-tsudev", "cho")
+check("gh auth switch sang agent ⇒ cho", "gh auth switch --user tsumind-dev", "cho")
 check("token nguồn khác (tsu-kv/.env) ⇒ cho", 'GH_TOKEN="$TOKEN_CI" gh workflow run ci.yml', "cho")
 check("git -C dir push active agent ⇒ cho", "git -C /tmp/x push", "cho")
 
