@@ -128,6 +128,9 @@ def tinh_sua(goc, tep, cu, moi):
         if not n:
             raise Loi("%s không chứa bản hiện tại %s" % (t, dang(cu)))
         s2 = tim_lien(lien(cu)).sub(lien(moi), s2)
+        if p.suffix.lower() == ".rc":  # FILEVERSION 26,12,2301,0
+            s2 = re.sub(r"(?<![\d,])%d(\s*,\s*)%d(\s*,\s*)0?%s(?!\d)" % (cu[0], cu[1], ghep_semver(cu).split(".")[2]),
+                        lambda m: "%d%s%d%s%s" % (moi[0], m.group(1), moi[1], m.group(2), ghep_semver(moi).split(".")[2]), s2)
         # Ngày 01-09: tệp SemVer có thể ghi thêm dạng đủ bốn chữ số để hiển thị; giữ đúng dạng đó.
         if dang(cu) != ghep(cu):
             s2 = tim_so(ghep(cu)).sub(ghep(moi), s2)
@@ -142,6 +145,9 @@ def so_build_la(goc, sua, moi):
         for m in re.finditer(r"%s\+(\d+)" % re.escape(ghep(moi)), s):
             if m.group(1) != lien(moi):
                 ra.append("%s: +%s" % (p.relative_to(goc), m.group(1)))
+        for m in re.finditer(r"\bversionCode\b\s*=?\s*(\d+)", s):
+            if m.group(1) != lien(moi):
+                ra.append("%s: versionCode %s" % (p.relative_to(goc), m.group(1)))
     return ra
 
 
