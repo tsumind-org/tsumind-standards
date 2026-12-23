@@ -188,7 +188,7 @@ chiếm được thì mọi URL cũ (updater, `sync-standards.sh`, winget, `git 
 | 2 | Đổi tên org `tsudev-org` → `tsumind-org` (Settings › Rename organization; API không hỗ trợ) | [OWNER] |
 | 3 | Cùng ngày: đổi tên repo `tsudev`, `tsudev-standards`, `tsudev-ui-flutter` và repo TsuGameLabs; phát bộ quy ước bản mặc định `tsumind-org/tsumind-standards`; mọi repo `git remote set-url`, sửa URL trong workflow, manifest, updater, tài liệu (phiếu TM7 bước B11) | điều phối + agent từng repo |
 | 4 | Bật lại và đối chiếu: secret scanning, push protection, CodeQL, ruleset, 2FA bắt buộc, Pages, webhook, OIDC subject của Cloudflare/khác có chứa tên org (`repo:tsudev-org/...` phải thêm `repo:tsumind-org/...`) | điều phối |
-| 5 | Khi `grep -r 'github.com/tsudev-org' ~/projects` (trừ log lịch sử) = 0 và CI mọi repo xanh: **tạo lại org trống `tsudev-org`** để chặn kẻ chiếm tên (chấp nhận chuyển hướng cũ ngừng - D-08: chưa có người dùng ngoài; bản app cũ của chủ dự án cài lại bản mới) | [OWNER] |
+| 5 | Khi `grep -r 'github.com/tsudev-org' ~/projects` (trừ log lịch sử) = 0 và CI mọi repo xanh: **tạo lại org trống `tsudev-org`** để chặn kẻ chiếm tên. **Đã tạo 23/12/2026** (HD-0249), không chờ điều kiện trên: đo sau khi tạo, `tsudev-org/<repo>` vẫn 301 về `tsumind-org`. `MUST NOT` tạo repo nào trong org này | [OWNER], xong |
 
 Tên repo cũ trong `tsumind-org` (`tsudev-files`, `tsudev-contact`, `tsudev-swico`, `tsudev-cwico`, `tsudev-trafficmonitor` và mọi
 tên `tsudev*` vừa đổi) **vẫn không bao giờ được tạo lại** - chuyển hướng cấp repo vẫn sống trong org mới.
@@ -212,7 +212,7 @@ từng dòng mã/test**. Bẫy đã gặp:
 6. Updater có danh sách tiền tố tin cậy (tsutramon `ForkConfig.h`): kiểm manifest ký đang ghi tiền tố nào trước khi đổi, thêm test âm.
 7. `NOTICE`/`LICENSE` và chính `scripts/bao-ve-ban-quyen.mjs` bị cổng bảo vệ bản quyền chặn (cần [OWNER] duyệt): `b11.py` bỏ qua, tách PR riêng.
 
-**Danh mục trước bước 5** (tạo org trống `tsudev-org` cắt MỌI chuyển hướng `tsudev-org/*`): (a) [OWNER] cài lại bản mới mọi
+**Danh mục dọn tên cũ** (đính chính 23/12/2026: org trống KHÔNG cắt chuyển hướng `tsudev-org/*`, chỉ repo cùng tên mới cắt; danh mục vẫn nên làm vì chuyển hướng không có cam kết vĩnh viễn): (a) [OWNER] cài lại bản mới mọi
 app trên máy mình - updater bản cũ gọi tên cũ (tsucwico `tsudev-org/tsudev-cwico/.../latest.json`, tsutramon
 `.../version_signed.xml`, AppImage lotus-share `gh-releases-zsync|tsudev-org|...`); (b) manifest Scoop/winget/Homebrew đang
 phát hành không còn URL `tsudev-org`; (c) tài liệu kiểm bản cũ dùng cách `--bundle` ở điểm 5.
