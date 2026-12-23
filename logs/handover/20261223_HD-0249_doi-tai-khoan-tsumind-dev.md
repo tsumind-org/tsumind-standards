@@ -43,7 +43,7 @@ Không cần sửa: quyền Org/repo, người duyệt Environment (theo ID), ch
 | macOS | `brew install --cask tsumind-org/tap/<gói>` | không cần, `brew` tự thêm |
 
 - Nhiều gói nối bằng `+`; `win/list`, `linux/list` liệt kê. Địa chỉ ngắn chỉ gọi `install.ps1`/`install.sh` đã công bố SHA-256.
-- [x] (Linux đã đo đạt, được đổi; Windows/Scoop TẠM DỪNG vì LO-0068) Repo con CHƯA đổi cho tới khi `tsumind` báo đã đo bằng Scoop thật trên Windows.
+- [x] (đã đo đạt 23/12/2026 sau khi sửa LO-0068, repo con được đổi) Repo con CHƯA đổi cho tới khi `tsumind` báo đã đo bằng Scoop thật trên Windows.
 - [x] KHÔNG dùng `tsumind.com/git/homebrew-tap` trong lệnh cài: Homebrew đọc chuyển hướng rồi tự đổi `origin` về GitHub, chạy lại lệnh kèm URL thì
       báo "remote mismatch".
 

@@ -11,7 +11,7 @@
 | Nền tảng | Kênh | Lệnh người dùng | Mức |
 | --- | --- | --- | --- |
 | Windows | **winget** (kho `microsoft/winget-pkgs`) | `winget install --id tsumind.<TenChuan> -e` | `SHOULD` cho mọi app Windows |
-| Windows | **Scoop** bucket `tsumind-org/scoop-bucket` | `scoop bucket add tsumind https://tsumind.com/git/scoop-bucket` rồi `scoop install tsumind/<ten>` (mục 1.1; đang tạm dừng đổi, mục 8) | `SHOULD` cho bản portable / CLI |
+| Windows | **Scoop** bucket `tsumind-org/scoop-bucket` | `scoop bucket add tsumind https://tsumind.com/git/scoop-bucket` rồi `scoop install tsumind/<ten>` (mục 1.1) | `SHOULD` cho bản portable / CLI |
 | Debian, Ubuntu, Mint | **Kho APT** ký GPG tại `https://pkg.tsumind.com/apt` | `sudo apt install tsumind-<ten>` hoặc tên thương hiệu (sau bước thêm kho, mục 5) | `SHOULD` cho app Linux |
 | Fedora, RHEL, openSUSE | **Kho RPM** ký GPG tại `https://pkg.tsumind.com/rpm` | `sudo dnf install tsumind-<ten>` | `MAY` |
 | macOS (và Linux) | **Homebrew** tap `tsumind-org/homebrew-tap` | `brew install --cask tsumind-org/tap/<ten>` (công thức dòng lệnh: bỏ `--cask`) | `SHOULD` cho app macOS |
@@ -22,7 +22,6 @@
 
 - Tên kho cục bộ chuẩn là **`tsumind`** (D-18): website, README, ghi chú phát hành và script cài `MUST` in
   `scoop bucket add tsumind https://tsumind.com/git/scoop-bucket` + `scoop install tsumind/<ten>`.
-  **Đang TẠM DỪNG đổi (LO-0068, mục 8)**: nơi còn in địa chỉ GitHub cũ thì giữ nguyên tới khi có báo gỡ tạm dừng.
 - Tên kho cục bộ là chữ người dùng gõ trên máy họ, không phải định danh kho: máy đã thêm kho dưới tên cũ `tsudev`
   (cùng URL) vẫn `scoop update` bình thường, không cần làm gì.
 - Script cài (`install.ps1`, hướng dẫn tự động) `MUST` tìm kho theo **URL** (cả địa chỉ GitHub cũ lẫn `tsumind.com/git`) trong `scoop bucket list`: đã có (dù tên
@@ -248,7 +247,7 @@ hành tệp vào repo `-releases` công khai (mục 3.1).
 - Trang `/apps` của tsumind.com liệt kê lệnh cài của mọi sản phẩm, vân tay khóa GPG và cách kiểm chứng.
 - Kênh chưa có gói thật thì **không** hiện tab (không hiện lệnh sẽ báo "không tìm thấy gói").
 - **Lệnh cài chuẩn, không ghi địa chỉ GitHub** (v1.10.0, ADR-0046 mục 2.1 điểm 2, HD-0249). Lệnh `/win`, `/linux`, `scoop bucket add` đã đo
-  trên production 23/12/2026 (tsumind, workflow `install-scripts.yml`, lượt 51336715256); lệnh winget và `brew` chưa có lượt đo tự động:
+  trên production 23/12/2026 (tsumind, workflow `install-scripts.yml`, lượt 51344940120); lệnh winget và `brew` chưa có lượt đo tự động:
 
   | Hệ | Lệnh chính | Thêm nguồn tay |
   | --- | --- | --- |
@@ -257,8 +256,8 @@ hành tệp vào repo `-releases` công khai (mục 3.1).
   | Linux | `curl -fsSL https://tsumind.com/linux/<gói> \| sh` | kho APT/DNF `pkg.tsumind.com` |
   | macOS | `brew install --cask tsumind-org/tap/<gói>` | không cần, `brew` tự thêm |
 
-  **TẠM DỪNG (23/12/2026, LO-0068)**: repo chưa đổi thì `MUST NOT` đổi sang `scoop bucket add ... tsumind.com/git/...` hay `/win/<gói>` tới khi phiên `tsumind`
-  báo đã sửa: chuyển tiếp git trả 502 hơn nửa số lượt tải (đo 30 lượt POST: 14 đạt). Địa chỉ và lệnh sẽ không đổi. `/linux/<gói>` không bị ảnh hưởng, được dùng ngay.
+  `tsumind.com/git/<kho>` chuyển hướng 307 về nơi chứa kho, nên git in "redirecting to ..." là đúng thiết kế. `MUST NOT` đổi thành chuyển tiếp qua máy chủ:
+  bản đó trả 502 hơn nửa số lượt tải (LO-0068, đã sửa 23/12/2026; đo lại 60/60 lượt GET và 30/30 lượt clone đạt).
 
   Nhiều gói nối bằng `+`; `win/list`, `linux/list` liệt kê gói. `<gói>` lấy từ danh mục (mục 8.1), không gõ tay. Hệ đã dừng (ADR-0009) vẫn không hiện trên giao diện.
 - `MUST NOT` in `tsumind.com/git/homebrew-tap` trong lệnh cài: chuyển hướng 307 làm Homebrew tự đổi `origin`.
