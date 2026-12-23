@@ -10,6 +10,7 @@ check-action-pins.py
 check-gradle-wrapper.py
 ci-cho.sh
 gh-ra-quet.sh
+check-do-tre-phat-hanh.py
 check-kien-truc-phu.sh
 tsu-phieu.py
 check-phieu.sh

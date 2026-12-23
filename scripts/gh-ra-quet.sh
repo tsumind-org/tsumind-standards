@@ -209,12 +209,9 @@ if ai=$(gh api "repos/$R/contents/app-integrity.json?ref=$BR" --jq .content 2>/d
   fi
 fi
 [ -n "$BK_LECH" ] && VI_PHAM+=("$BK_LECH")
-# HD-0252: main bỏ xa bản đã phát hành. Mã 4 = quá trần, mã 1 = không đọc được.
-TRE=""
-if [ -x "$(dirname "$0")/check-do-tre-phat-hanh.sh" ]; then
-  tre_rc=0; TRE=$("$(dirname "$0")/check-do-tre-phat-hanh.sh" "$R" 2>/dev/null) || tre_rc=$?
-  case "$tre_rc" in 0) ;; 4) VI_PHAM+=("$(tr '\n' ' ' <<<"$TRE")") ;; *) LOI_DOC+=("do-tre-phat-hanh") ;; esac
-fi
+# HD-0252: main bỏ xa bản đã phát hành. Mã 4 = quá trần; mã khác 0 hoặc thiếu tệp = chưa kết luận, không bỏ qua im lặng.
+tre_rc=0; TRE=$(python3 -I "$(dirname "$0")/check-do-tre-phat-hanh.py" "$R" 2>/dev/null) || tre_rc=$?
+case "$tre_rc" in 0) ;; 4) VI_PHAM+=("$(tr '\n' ' ' <<<"$TRE")") ;; *) LOI_DOC+=("do-tre-phat-hanh") ;; esac
 case "$DO" in -|0) ;; *) VI_PHAM+=("workflow đỏ trên $BR hoặc startup_failure: $DO") ;; esac
 [ "${#LOI_DOC[@]}" -gt 0 ] && VI_PHAM+=("chưa kết luận: không đọc được ${LOI_DOC[*]} từ GitHub (mạng, hạn mức, quyền) - chạy lại")
 case "$SS" in -|0) ;; *) VI_PHAM+=("secret scanning mở: $SS (HARD STOP 4(c))") ;; esac
