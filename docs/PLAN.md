@@ -50,7 +50,7 @@ Gõ **"tiếp hàng đợi"** = lấy mục đầu tiên chưa xong và không b
 | Q9 ✅ | TM4 phần A (XONG 04/12/2026: DS đạt, trang giữ chỗ không cần, `lech-dns.yml` chạy xanh; phần còn lại đi theo TM6/TM10) | DS lên vùng cha, workflow lệch DNS định kỳ + sao lưu tuần, trang giữ chỗ `tsumind.com` | hạ tầng | Cần secret chỉ-đọc ở repo ⇒ nếu thiếu ghi `[OWNER]` |
 | Q10 | ~~TM5~~ ✅ (04/12) → TM6 (đã đo 04/12, chờ `LO-0003` repo `tsudev`) → ~~TM9a~~ ✅ (04/12, theo dõi DP-0005 ở Q4) → ~~TM9b~~ ✅ phần điều phối (04/12, theo dõi DP-0006 ở Q4) → TM10 (chờ phiếu repo con `HD-0007`, `LO-0006`) | `id.tsumind.com` đa issuer; website gốc; tuyên bố liên tục khoá ký + winget/Scoop `tsumind-*`; redirect `tsudev.com` | lớn, tuần tự | KHÔNG xoay khoá (D-06); OAuth redirect URI mới có thể cần `[OWNER]` |
 | Q11 | ACC1 bước 3 | Đo lại `gh-url-audit.sh --owner tsudev-tsudev`; chuyển `app-la-ban` vào org bằng tài khoản admin + bật lại bảo mật, đối chiếu trước/sau | vừa | Quy trình `logs/handover/20261109-03_*` (repo tsudev) |
-| Q12 | CT1 → CT2 → CT3 → CT4 → CT5 | Bố cục `~/projects/<org>/<kind>-<slug>`: nối test CI, công cụ `tsu` (Rust), tầng L1/L1b, thí điểm, chuyển theo lô | lớn, tuần tự | Mỗi lô cần phiếu "sẵn sàng" của từng phiên |
+| Q12 | CT4 → CT5 → CT3 → CT6 | Bố cục `~/projects/<owner>/<repo>` (ADR-0049): thí điểm, dời theo lô, tầng L1/L1b, khoá | lớn, tuần tự | Mỗi lô cần phiếu "sẵn sàng" của từng phiên |
 | Q13 | TM-L | Làm phẳng thư mục bộ quy ước | vừa | CHỈ khi không còn phiên/nhánh/worktree mở (kiểm `ListAgents`) |
 | Q14 | TM8 D-11 | ADR gộp đổi tên repo `tsudev-standards` → `tsumind-standards` (thư mục máy) cùng TM-L | vừa | Sau Q13 |
 | Q15 | TM7, TM11, CT6, CT7 | Nghiệm thu từng repo; gỡ tài nguyên thay thế sau 30 ngày (D-10); khoá chuẩn; đổi tên remote tuỳ chọn | kết thúc | Theo lịch, giữ vĩnh viễn `tsudev.com` + redirect |
@@ -321,7 +321,7 @@ Hiện trạng đo 04/12/2026 (`tsumind-infra` `iac/zone-tsudev/zone.json`, `scr
 
 ## Phase TM-L - Làm phẳng thư mục bộ quy ước (D-11)
 
-> 03/12/2026 (ADR-0010): đích đổi thành `~/projects/tsumind/std-standards`; Phase này làm như **CT5 lô B** theo `docs/PROJECTS_MIGRATION.md` mục 4.
+> 03/12/2026 (ADR-0010): thay bằng ADR-0049 (24/12/2026): đích là `~/projects/tsumind-org/tsumind-standards`, làm ở **CT5**.
 
 > 02/12/2026 (D-NB4, phiếu NB1 mục 3.4): chủ dự án chốt làm theo lịch - đã nhắn các phiên; đổi 5 thư mục `~/projects/tsudev*` + symlink tên cũ.
 > 02/12/2026 21:30: tsuguard-a6, tsutmylink-7b, tsufiles-c8 đã báo "sẵn sàng TM-L" (thư mục của họ không đổi tên). Chỉ còn phiên điều phối
@@ -582,32 +582,40 @@ Nghiệm thu: test đạt; `check-standards.sh` đạt; CI xanh.
 - [ ] G0: 37 repo có thay đổi chưa commit/nhánh chưa đẩy/worktree ⇒ phiếu `20261203-CT0` đã gửi từng repo; chờ "Kết quả" (không trả lời sau 24 giờ ⇒ lô sau). 04:50: 2/37 xong (tsuguard, tsufiles)
 - [x] `PROJECTS_MIGRATION.md` v1.0.1: bài học CT0 (verify trong repo, worktree lồng, chụp WIP, `age -r`, `dd bs=64k` trên drvfs)
 
-## Phase CT2 - Công cụ `tsu` (Rust, repo mới `tsumind-org/cli-tsu`)
+> **Đổi hướng 24/12/2026 (ADR-0049, HD-0254)**: đích là `~/projects/<owner>/<repo>`. Mọi tên đích `<org>/<kind>-<slug>` ở CT0, CT1 hết hiệu lực. CT2 không còn là điều kiện
+> để dời: `scripts/projects-move.py` thay `tsu mv`. Các bước M1-M6 ở `PROJECTS_MIGRATION.md` v2.0.0.
+
+## Phase CT2 - (tuỳ chọn, sau CT6) Công cụ `tsu` (Rust, repo mới `tsumind-org/cli-tsu`)
 
 - [ ] `inventory`, `doctor [--agents]`, `find`, `mv --dry-run` (mặc định), `registry`, `new`, `export --sanitize`; test cây giả; clippy/deny xanh
 - [ ] Cổng 5h `check-standards.sh` (`.tsu/project.json` hợp schema) + nối test vào CI (PR cổng ⇒ 👤)
 - [ ] `akb` nhận bí danh slug (repo agent-kb)
 
-## Phase CT3 - Tầng L1/L1b (`~/projects/CLAUDE.md`, `~/projects/<org>/AGENTS.md`)
+## Phase CT3 - Tầng L1/L1b (`~/projects/AGENTS.md`, `~/projects/<owner>/AGENTS.md`) - làm ở bước M5
 
-- [ ] Tạo tệp theo `templates/projects/AGENTS.workspace.md`, `AGENTS.org.md`; TsuMIND nhận BẢN SAO khối ⛔ 🔑 🏗️ 🤝 từ L0
+- [ ] Tạo tệp theo `templates/projects/AGENTS.workspace.md`, `AGENTS.org.md`; `tsumind-org` nhận BẢN SAO khối ⛔ 🔑 🏗️ 🤝 từ L0; `TsuGameLabs`, `TsuTmyLINK` trỏ sang
 - [ ] Kiểm `/memory` trong phiên thử: L0 → L1 → L1b → L2, không trùng
 
-## Phase CT4 - Thí điểm: `tsusync` → `tsumind/arc-sync`, `tsumind-infra` → `tsumind/infra-core`
+## Phase CT4 - Kế hoạch và thí điểm trên máy chính (M1-M3)
 
-- [ ] Mục 4 checklist 11 bước; G3: build/test, phiên Claude cũ mở lại được; ghi bài học vào chuẩn
+- [x] ADR-0049, `PROJECTS_LAYOUT.md` v2.0.0, `PROJECTS_MIGRATION.md` v2.0.0, `projects-move.py` + test, cổng 5t
+- [x] Chạy `projects-move.py --kiem-github` trên máy chính (24/12/2026): 44 repo cần dời, 0 trùng đích, 0 thiếu remote
+- [x] **G1**: chủ dự án duyệt bảng dời 44 repo của máy chính (24/12/2026, trực tiếp trong phiên)
+- [x] M2: rà việc dở 39 repo không có phiên; 4 repo đang có phiên nhận phiếu HD-0254; thêm `~/worktrees` vào phạm vi sao lưu
+- [x] M3: dời `tsusync`, `tsumind-infra` (24/12/2026): ref, fetch, worktree, symlink đạt
+- [ ] Nghiệm thu phần còn lại của `PROJECTS_MIGRATION.md` mục 4: build/test và mở phiên Claude ở đường dẫn mới, làm khi từng repo có phiên kế tiếp
 
-## Phase CT5 - Chuyển theo lô A-G (mỗi lô 3-5 mục, phiếu `CT` + "sẵn sàng" của từng phiên)
+## Phase CT5 - Dời theo lô (M4, M5): máy chính, rồi `TSUMIND-DEV`
 
-- [ ] A worktree + rác · B `std-standards` (TM-L) · C lib/dist/org/web-main · D game · E-F app · G xanuicam/personal/external
+- [ ] Máy chính (39/44 xong 24/12/2026; còn 4 repo đang có phiên và `tsumind-standards`): thư viện + kênh phân phối + website → trò chơi → app → bộ quy ước → owner ngoài TsuMIND
+- [ ] Sửa mọi nơi trỏ cứng (script, timer, sao lưu, AKB; hook do chủ dự án áp)
+- [ ] `TSUMIND-DEV`: M1-M5, có G1 riêng
 
-## Phase CT6 - Khoá chuẩn
+## Phase CT6 - Khoá chuẩn (M6)
 
-- [ ] Gỡ symlink sau 30 ngày; L0 `~/.claude/CLAUDE.md` <= 120 dòng; `tsu doctor` vào SessionStart + pre-commit; `--tom-tat` thoát 0
+- [ ] Gỡ symlink sau 30 ngày; L0 `~/.claude/CLAUDE.md` <= 120 dòng; `projects-inventory.sh --tom-tat` thoát 0 trên cả ba máy
 
-## Phase CT7 - (tuỳ chọn) Đổi tên remote repo không có người dùng ngoài
-
-- [ ] Mỗi repo một phiếu; tên cũ vào khối ⛔ bất khả xâm phạm
+## Phase CT7 - (bỏ, ADR-0049) Đổi tên remote theo loại dự án
 
 ## Phase CI1 - Sự cố GitHub Actions + lối thư viện cho cổng egress (phiếu 03/12 KN1, KN2 x2, KN3, LO2) - XONG `v12.3.0`
 

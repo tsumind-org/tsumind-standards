@@ -4,6 +4,7 @@
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
 >
+> **v2.53.0** (24/12/2026, ADR-0040 sửa đổi): mục 7.4 - sao lưu và nhắc một lần mỗi ngày trong khung 21 giờ, chỉ phiên điều phối nhắc.
 > **v2.52.0** (24/12/2026, bộ quy ước v13.130.0): mục 7.4 điểm 3 - máy không nối với laptop LM được khai là không áp dụng, do chủ dự án khai.
 > **v2.51.0** (23/12/2026, bộ quy ước v13.127.0, HD-0249): nhãn `gh` cũng đổi thành `tsumind-dev`; mọi lệnh dùng `gh auth token --user tsumind-dev`.
 > **v2.50.0** (23/12/2026, bộ quy ước v13.126.2, HD-0249): tài khoản `agent` đổi tên thành `tsumind-dev`; nhãn `gh` trên máy vẫn là `tsumind-tsudev` nên mọi lệnh
@@ -783,16 +784,16 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
 
 ### 7.4. Nhắc sao lưu sang laptop LM (MUST - ADR-0040, HD-0238)
 
-1. **Đầu mỗi phiên** (sau khi đọc STATE), chạy `scripts/trang-thai-sao-luu.sh --ngan` (chỉ đọc; bản gốc ở bộ quy ước, repo con có bản sao `.standards/scripts/`).
-   Mã thoát `0` ⇒ không nói gì. Mã `1` (CẦN XEM, quá 26 giờ) hoặc `2` (KHẨN, quá 72 giờ hoặc chưa từng đạt) ⇒ báo chủ dự án MỘT lần trong phiên,
-   bằng khối hướng dẫn của `trang-thai-sao-luu.sh` (không cờ): bật laptop LM, cắm sạc, nối cáp LAN hoặc cùng mạng, chờ tối đa 10 phút, kiểm lại.
+1. **Lịch và nơi nhắc** (chủ dự án chốt 23/12/2026): sao lưu một lần mỗi ngày lúc 21:00, trượt thì thử lại 21:15, 21:30, 21:45. Chỉ phiên điều phối `tsumind-standards` trên máy
+   chính nhắc, tối đa MỘT lần mỗi ngày, từ 21 giờ: chạy `scripts/trang-thai-sao-luu.sh --ngan`, mã khác `0` ⇒ báo kèm khối hướng dẫn của script (không cờ). Phiên khác
+   `MUST NOT` nhắc sao lưu ở đầu phiên; máy tự hiện một thông báo khi hết khung mà vẫn trượt.
 2. Mã `2` ⇒ nói thêm: mã chưa đẩy và bí mật cục bộ đang KHÔNG có bản dự phòng; việc đầu tiên là `git push` các nhánh đang làm (không đẩy `main`, không ép).
-3. Agent `MUST NOT` tự bật/tắt LM, đổi lịch hay tắt cảnh báo; `MUST NOT` đưa giá trị bí mật vào lời nhắc, phiếu hay nhật ký. Lượt sao lưu tự chạy lại khi LM thấy được;
+3. Agent `MUST NOT` tự bật/tắt LM, đổi lịch hay tắt cảnh báo khi chủ dự án chưa giao; `MUST NOT` đưa giá trị bí mật vào lời nhắc, phiếu hay nhật ký. Ngoài khung 21 giờ không có lượt chạy bù;
    agent không chạy tay `restic` trên kho trừ trong khung bảo trì hoặc khi chủ dự án giao.
    Máy không nối với LM (từ `v13.130.0`): chủ dự án ghi `<tên máy>: <lý do>` vào `~/tsumind-lien-may/trang-thai-hang-ngay/khong-ap-dung`, script báo `KHÔNG ÁP DỤNG`, mã `0`, và điểm 1, 2,
    5 không áp dụng; điểm 6 (đẩy nhánh) vẫn áp dụng. Agent `MUST NOT` tự tạo tệp này. Script bỏ qua dấu nếu tên máy không khớp hoặc máy có bất kỳ dấu vết sao lưu nào.
-4. Hook đầu phiên in cùng dòng này là việc 👤 (agent không sửa thư mục hook của máy): thêm một lệnh `scripts/trang-thai-sao-luu.sh --ngan`.
-5. **Mã `1`/`2` ⇒ hạn chế việc nặng** (ADR-0042 mục 2.7): không khởi động build lớn, cài lại phụ thuộc hay thêm phiên song song cho tới khi có lượt ĐẠT; việc nhẹ
+4. `MUST NOT` thêm lời nhắc sao lưu vào hook đầu phiên (lịch nhắc ở điểm 1).
+5. **Mã `1`/`2` ⇒ hạn chế việc nặng** (ADR-0042 mục 2.7): phiên sắp chạy build lớn tự kiểm bằng lệnh trên, không cần nhắc chủ dự án; không khởi động build lớn, cài lại phụ thuộc hay thêm phiên song song cho tới khi có lượt ĐẠT; việc nhẹ
    (đọc, sửa tài liệu, đẩy nhánh) vẫn làm.
 6. **Việc chưa đẩy <= 30 phút** (ADR-0042 mục 2.2): commit + đẩy nhánh làm việc ít nhất 30 phút một lần và sau mỗi bước xong; chưa sẵn PR thì đẩy nhánh nháp
    `wip/<chu-de>` (không mở PR, không `main`, không ép). Đóng phiên: `git status`, `git log --branches --not --remotes`, `git stash list` đều trống.

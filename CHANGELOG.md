@@ -8,11 +8,21 @@ Mới nhất trên cùng.
 
 ---
 
-## 13.131.1 - 24/12/2026
+## 13.132.1 - 24/12/2026
 
 PATCH: cổng 5s `check-ung-ho.py` không còn bắt nhầm bản sao cổng kiểm `scripts/check-standards.sh` ở repo con.
 
 - Trước bản này, mọi repo con đã đồng bộ sẽ TRƯỢT từ 01/02/2027 dù không có nội dung ủng hộ. Chỉ bỏ qua đúng tệp này, khi trùng từng byte với bản trong `.standards/`.
+
+## 13.132.0 - 24/12/2026
+
+MINOR: làm việc trên nhiều máy, bố cục `~/projects/<owner>/<repo>`, sao lưu một lần mỗi ngày (chủ dự án chốt 23 và 24/12/2026).
+
+- **ADR-0049** thay ADR-0010 mục 3.1-3.4: mọi máy dùng `~/projects/<owner>/<repo>` trùng tên GitHub. `PROJECTS_LAYOUT.md` v2.0.0 mục 7 quy định tạo, đổi tên, dời, xoá dự án; `PROJECTS_MIGRATION.md` v2.0.0.
+- `scripts/projects-move.py`: chạy thử mặc định, dời từng repo kèm worktree và bộ nhớ Claude Code, tự hoàn tác khi lỗi. `projects-inventory.sh` so đường dẫn với remote. Cổng 5t mức `LƯU Ý`, bỏ qua trong CI.
+- `.tsu/project.json` khuôn `"v": 2`: bỏ `org`, `slug`.
+- **ADR-0048**: tiền tố nhánh và khoá ký theo máy, PR nháp làm khoá mềm, kênh phiếu máy chính - LM, deploy production chỉ qua CI (chuyển từng repo, `HD-0253`), người duyệt trên từng máy (`HD-0255`).
+- ADR-0040, `AGENT_PROTOCOL.md` v2.53.0 mục 7.4: sao lưu một lượt lúc 21:00, trượt thì thử lại tới 21:45; chỉ phiên điều phối nhắc, tối đa một lần mỗi ngày.
 
 ## 13.131.0 - 24/12/2026
 

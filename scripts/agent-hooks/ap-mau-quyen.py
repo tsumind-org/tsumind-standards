@@ -61,7 +61,8 @@ LENH_LAN_DAU = ("/usr/bin/curl -q -fsSL --proto =https --tlsv1.2 "
 DAU_HIEU_NGUON_SACH = b"def tai_nguon_sach("  # bản cài có dấu này ⇒ đã tự tải nguồn sạch, dùng được LENH_CAI
 MAU_REL = "templates/claude-permissions.json"
 KIEM_REL = "scripts/kiem-quyen-claude.py"
-GOC_DA_BIET = [  # đường đang dùng trước; đường sau đổi tên repo (TSUMIND_MIGRATION 0.6) xếp sau
+GOC_DA_BIET = [  # bố cục <owner>/<repo> trước (ADR-0049); đường cũ giữ tới khi gỡ symlink tương thích
+    "~/projects/tsumind-org/tsumind-standards",
     "~/projects/tsudev-standards/tsudev-standards",
     "~/projects/tsumind-standards/tsumind-standards",
 ]

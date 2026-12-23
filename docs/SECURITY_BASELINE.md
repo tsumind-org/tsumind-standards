@@ -880,7 +880,7 @@ Sự cố 05/12/2026: deploy key của bot excavator (scoop-bucket) và bot cậ
    khoá khôi phục BitLocker, mã khôi phục 2FA, khoá ký `MUST NOT` chỉ có trên máy đó; chủ dự án xác nhận từng dòng nằm ngoài máy.
 3. **Sổ kiểm kê dữ liệu toàn máy**: mọi nơi có dữ liệu (repo, VHDX, cơ sở dữ liệu cục bộ, `.env`, khoá ký, cấu hình công cụ) có một dòng ghi mức phân loại
    (mục 2), tầng sao lưu và cách khôi phục; dòng không thuộc tầng nào là lỗi chặn. Sổ chỉ ghi đường dẫn và siêu dữ liệu.
-4. **Khôi phục nguyên máy**: RPO 30 phút với mã nguồn, 2 giờ với tầng nóng ADR-0040; RTO <= 4 giờ theo sổ tay dựng lại máy (ADR-0042 mục 2.8).
+4. **Khôi phục nguyên máy**: RPO 30 phút với mã nguồn (đẩy nhánh), 24 giờ với phần chỉ có trên máy (ADR-0040); RTO <= 4 giờ theo sổ tay dựng lại máy (ADR-0042 mục 2.8).
 5. **Thải bỏ ổ**: ổ hỏng hoặc ngừng dùng phá vật lý hoặc xoá an toàn trước khi rời tay; `MUST NOT` bán hay gửi bảo hành khi chưa xoá.
 
 ---
