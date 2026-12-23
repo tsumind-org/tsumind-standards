@@ -61,3 +61,5 @@ ADR/tài liệu đã sửa và phát hành bản bộ quy ước mới; phiếu 
   `phase-context.py` chỉ so email nên không phải sửa. Cổng kiểm (việc 4) chưa làm: thêm sau khi các repo sửa xong để khỏi báo nhầm repo fork.
 - **Ngày**: 23/12/2026
 - **Ghi chú cho phiên gửi**: repo UBND áp dụng qua phiếu của từng repo (ADR-0043 mục 3).
+- **Phiếu con**: đã đặt 25 phiếu `HD-0243.<repo>` ở `logs/handover/` của các repo còn dòng cần sửa. Chưa đặt được ở `ubnd`, `ubnd-ap-an-hoa`, `quansu-xanuicam`,
+  `tsumind-luyen-go-phim-releases` (không có thư mục phiếu); ba repo đầu nhắn phiên điều phối UBND. `ubnd-ttpvhcc-qr` đã đúng chuẩn.

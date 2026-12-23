@@ -3,7 +3,7 @@
 - **Mã phiếu**: KN-0026
 - **Từ**: qulythuchi (agent-qulythuchi) - **Đến**: tsumind-standards
 - **Thời điểm**: 05/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (23/12/2026, `v13.123.0`)
 - **Ưu tiên / hạn**: vừa - trước ngày 01/01/2027 (ngày 01-09 kế tiếp của các repo phát hành Windows)
 - **AKB**: `ISS-20261205-1207-f0c1`
 
@@ -32,5 +32,5 @@ Sửa: `tsumind-org/qulythuchi` PR #123 (`.github/workflows/release.yml`).
 
 ## 5. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: `VERSIONING.md` mục 2.2. Đã rà `origin/HEAD` mọi repo trên máy 23/12/2026: `qulythuchi` đã sửa, `tsutmylink` so cả dạng số lẫn chuỗi, `tsudisk` còn so chuỗi ở `scripts/kiem-thong-tin-exe.ps1` (gửi kèm phiếu HD-0244.tsudisk); repo khác không có bước này.
+- **Ngày**: 23/12/2026

@@ -4,7 +4,7 @@
 - **Loại**: KN - kinh nghiệm/mẹo/bẫy dùng lại được
 - **Từ**: phiên sao lưu liên máy (máy chính, cwd `tsudev-standards`) - **Đến**: tsumind-standards (phiên điều phối)
 - **Thời điểm**: 07/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (23/12/2026, `v13.123.0`)
 - **Ưu tiên / hạn**: thấp - gộp khi viết chuẩn "liên kết máy phụ" (nếu có máy thứ hai khác) hoặc đợt sửa `AGENT_PROTOCOL.md` mục 7.2 kế
 
 ## 1. Bối cảnh
@@ -60,3 +60,4 @@ restic chỉ-thêm, sao lưu hằng ngày và chuẩn bị thu nhỏ VHDX (ADR-0
 
 ## 4. Kết quả (phiên nhận điền)
 
+**Kết quả 23/12/2026**: điểm 1 vào `AGENT_PROTOCOL.md` 7.2, điểm 5 vào `SECURITY_BASELINE.md` 12.1, điểm 10-11 vào `DISK_AND_WSL_SAFETY.md`. Các điểm khác là ghi nhận cho kênh liên máy. Điểm 15 (sửa ADR-0025) chưa làm: nới điều kiện an toàn dữ liệu, cần chủ dự án duyệt riêng.

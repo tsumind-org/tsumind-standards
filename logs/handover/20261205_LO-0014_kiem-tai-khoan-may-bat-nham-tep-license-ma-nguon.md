@@ -3,7 +3,7 @@
 - **Mã phiếu**: LO-0014
 - **Từ**: tsumind-org/tsudisk (phiên `agent-tsudisk`, phiên 29) - **Đến**: tsumind-org/tsumind-standards
 - **Thời điểm**: 09:28 05/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (23/12/2026, `v13.123.0`)
 - **Ưu tiên / hạn**: thấp (không chặn; chỉ làm nhãn lý do sai)
 - **AKB**: không
 
@@ -47,6 +47,6 @@ kiem-tai-khoan-may: 6/72 tệp nhạy cảm - KHÔNG Approve thay, chờ chủ d
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: `kiem-tai-khoan-may.sh` bỏ qua mã nguồn `License*`, `Notice*`; ba ca test. Nhóm khoá `.tsulic` không làm vì Pro đã gỡ (ADR-0030).
+- **Ngày**: 23/12/2026
 - **Ghi chú cho phiên gửi**:

@@ -1,7 +1,7 @@
 # PHIẾU KN-0025 - Lượt chờ duyệt Environment bị bỏ quên chặn nhóm `concurrency`, `duyet-moi-truong.py` báo `pending`
 
 - **Mã phiếu**: KN-0025 (`KN` kinh nghiệm) - **Từ**: linux-packages - **Đến**: tsumind-standards
-- **Thời điểm**: 05/12/2026 - **Trạng thái**: MỞ - **Ưu tiên**: trung bình
+- **Thời điểm**: 05/12/2026 - **Trạng thái**: ĐÓNG (23/12/2026, `v13.123.0`) - **Ưu tiên**: trung bình
 
 ## 1. Bối cảnh
 
@@ -30,3 +30,6 @@ nhưng không chỉ ra lượt cũ đang giữ nhóm.
 
 ## 7. Kết quả (phiên nhận điền)
 
+**Kết quả 23/12/2026**: `GIT_WORKFLOW.md` mục 4.6.
+
+**KHÔNG LÀM**: `duyet-moi-truong.py` tự tra lượt `waiting`: huỷ lượt vẫn là việc 👤, tra tay một lệnh là đủ.

@@ -3,7 +3,7 @@
 - **Mã phiếu**: KN-0018
 - **Từ**: homebrew-tap (phiên `homebrew-tap-5f`) - **Đến**: tsumind-standards (phiên điều phối)
 - **Thời điểm**: 04/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (23/12/2026, `v13.123.0`)
 - **Liên quan**: HD-0007.homebrew-tap, ADR-0009 mục 2.4, NAMING_CONVENTION mục 21; PR tsumind-org/homebrew-tap#17, #18
 
 ## 1. Bối cảnh
@@ -39,5 +39,7 @@ cổng 5g của `check-standards.sh` trượt ngay khi sync `13.28.0`.
 
 ## 6. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: `PACKAGING.md` mục 2.2 thêm quy tắc kho gói của nền tảng đang dừng.
+- **Ngày**: 23/12/2026
+
+**KHÔNG LÀM**: ví dụ allowlist cho `catalog.json`: chỉ một repo cần, đã ghi ở phiếu này.

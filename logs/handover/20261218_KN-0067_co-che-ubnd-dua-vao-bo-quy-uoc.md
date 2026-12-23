@@ -4,7 +4,7 @@
 - **Loại**: KN
 - **Từ**: phiên điều phối bộ quy ước (rà repo `xanuicam/ubnd`, chỉ đọc) - **Đến**: bộ quy ước (việc tồn đọng)
 - **Thời điểm**: 23:50 18/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: MỞ (chờ Phase UB1-UB4)
 - **Căn cứ**: chủ dự án 18/12/2026: cơ chế tốt của UBND áp ngược cho TsuMIND (ADR-0041 mục 2 điểm 9). Chiều xuôi: `ubnd` phiếu `KN-0066`.
 
 ## 1. Ứng viên (đo 18/12/2026, `~/projects/ubnd`, 105 script)

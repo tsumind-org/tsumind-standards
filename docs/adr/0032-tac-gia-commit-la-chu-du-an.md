@@ -58,7 +58,7 @@ và GitHub không cho tự duyệt PR mình mở ⇒ mất người duyệt đ�
 | `tsumind-tsudev` | GIỮ làm tài khoản máy (bot). Đổi tên hiển thị được, KHÔNG đổi login (gãy `gh` nhãn, `tai-khoan-may.tsv`, fork winget). |
 | `nguyentrangtinhsu` | Tài khoản cá nhân nhận đóng góp + người duyệt. Muốn huy hiệu PR thì chủ dự án tự mở PR bằng tài khoản này (không qua máy). |
 | `tsudev-tsudev` (tên cũ `b4djl1h`) | KHÔNG BAO GIỜ xoá, đổi tên (D-19). Chỉ xét lại ở `TSUMIND_MIGRATION.md` 0.6 bước 5. |
-| `dieuhanhcongviecxanuicam` | Xoá được, SAU khi đủ danh mục mục 2.3 (phiên UBND làm, hệ `xanuicam`). |
+| `dieuhanhcongviecxanuicam` | GIỮ (chủ dự án đổi quyết định 18/12/2026, XD-0079): chủ sở hữu dự phòng của org `xanuicam`, không dùng trên máy agent. |
 
 ### 2.3. Danh mục bắt buộc trước khi xoá MỘT tài khoản GitHub
 

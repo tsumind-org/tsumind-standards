@@ -359,6 +359,58 @@ d=$(sf ae-md "${SFA/khoá kiểm JWT Access/ }"); expect 2 "admin_egress: thiế
 d=$(sf ae-dv "${SFA/nhom-gia.cloudflareaccess.com/id.xanuicam.vn}"); expect 2 "admin_egress: miền đơn vị" "$d" "là miền đơn vị"
 d=$(sf ae-la "${SFA/\"purpose\":\"khoá/\"x\":1,\"purpose\":\"khoá}"); expect 2 "admin_egress: trường lạ" "$d" "admin_egress[0]"
 
+# "org_workspace" - hệ thống làm việc nhóm của tổ chức (ADR-0044, phiếu XD-0088), bảng duyệt THẬT
+OW='{"adr":"docs/adr/0022-he-thong.md","hosts":["api-tmylink.tsumind.com","api-thu-tmylink.tsumind.com"],"purpose":"dữ liệu công việc của đơn vị"}'
+OWP="${OW%\}},\"push_wake\":{\"provider\":\"fcm\",\"purpose\":\"mã đánh thức\"}}"
+ow() { # ow <tên> [org_workspace JSON] [product] [kind] [nội dung adr]
+  local d; d=$(mk "$1"); echo "${5:-Theo ADR-0044 của bộ quy ước.}" > "$d/docs/adr/0022-he-thong.md"; mkdir -p "$d/server/src"
+  printf '{"v":1,"product":"%s","kind":"%s","update_hosts":["tsumind.com"],"allow_open_in_browser":[],"org_workspace":%s}\n' \
+    "${3:-tsutmylink}" "${4:-app}" "${2:-$OW}" > "$d/network-egress.json"
+  echo 'const G: &str = "https://api-tmylink.tsumind.com";' > "$d/src/a.rs"; echo "$d"
+}
+d=$(ow ow-dat); expect 0 "org_workspace: sản phẩm + máy chủ API đã duyệt" "$d" "hệ thống tổ chức ADR-0044"
+echo 'fetch("https://la.example-khac.io/x")' > "$d/src/b.ts"; expect 1 "org_workspace: máy chủ lạ vẫn trượt" "$d" "la.example-khac.io"
+d=$(mk ow-chua); echo 'fetch("https://api-tmylink.tsumind.com/v1/lenh")' > "$d/src/a.ts"; expect 1 "gọi máy chủ API mà chưa khai (miền cha đã khai)" "$d" "chưa khai org_workspace"
+d=$(mk ow-chua-json); echo '{"api":"https://api-tmylink.tsumind.com"}' > "$d/src/a.json"; expect 1 "máy chủ API trong tệp cấu hình, chưa khai" "$d" "chưa khai org_workspace"
+d=$(ow ow-mot "${OW/,\"api-thu-tmylink.tsumind.com\"/}"); echo 'x("https://api-thu-tmylink.tsumind.com")' > "$d/src/b.ts"; expect 1 "máy chủ thử không khai mà mã gọi" "$d" "chưa khai org_workspace"
+d=$(ow ow-sp "$OW" gia); expect 2 "org_workspace: sản phẩm chưa duyệt" "$d" "chưa có trong bảng mục 4 ADR-0044"
+d=$(ow ow-lib "$OW" tsutmylink library); expect 2 "org_workspace: kind library" "$d"
+d=$(ow ow-may "${OW/api-tmylink/api2-tmylink}"); expect 2 "org_workspace: máy chủ chưa duyệt" "$d" "không phải máy chủ API đã duyệt"
+d=$(ow ow-cha "${OW/api-tmylink.tsumind.com/tsumind.com}"); expect 2 "org_workspace: khai miền cha" "$d"
+d=$(ow ow-md "${OW/dữ liệu công việc của đơn vị/ }"); expect 2 "org_workspace: thiếu mục đích" "$d" "mục đích"
+d=$(ow ow-la "${OW/\{/\{\"x\":1,}"); expect 2 "org_workspace: trường lạ" "$d" "trường lạ"
+d=$(ow ow-adr "$OW" tsutmylink app "Không nhắc."); expect 2 "org_workspace: adr không nhắc ADR-0044" "$d"
+d=$(ow ow-null null); expect 2 "org_workspace: null" "$d"
+d=$(ow ow-up); sed -i 's/"update_hosts":\["tsumind.com"\]/"update_hosts":["tsumind.com","api-tmylink.tsumind.com"]/' "$d/network-egress.json"; expect 2 "máy chủ API khai ở update_hosts" "$d" "chỉ khai ở"
+d=$(ow ow-http); echo 'x("http://api-tmylink.tsumind.com/v1")' > "$d/src/b.ts"; expect 1 "http:// tới máy chủ API" "$d" "không mã hoá"
+d=$(ow ow-ws); echo 'x("ws://api-tmylink.tsumind.com/v1/ws")' > "$d/src/b.ts"; expect 1 "ws:// tới máy chủ API" "$d" "không mã hoá"
+d=$(ow ow-uri); echo "final u = Uri.http('api-tmylink.tsumind.com', '/v1');" > "$d/src/b.dart"; expect 1 "Uri.http tới máy chủ API" "$d" "Uri.http"
+d=$(ow ow-con); echo 'x("https://a.api-tmylink.tsumind.com/v1")' > "$d/src/b.ts"; expect 1 "miền con của máy chủ API" "$d" "miền con"
+d=$(ow ow-csp); printf "/*\n  Content-Security-Policy: connect-src 'self' https://api-tmylink.tsumind.com\n" > "$d/src/_headers"; expect 1 "CSP website trỏ máy chủ API" "$d" "chưa cho trang web nào gọi API"
+FB='dependencies:\n  firebase_core: ^3.0.0\n  firebase_messaging: ^15.0.0\n'
+d=$(ow fcm-chua); printf "$FB" > "$d/pubspec.yaml"; expect 1 "FCM khi chưa khai push_wake" "$d" "firebase_messaging"
+d=$(ow fcm-dat "$OWP"); printf "$FB" > "$d/pubspec.yaml"; echo 'implementation("com.google.firebase:firebase-messaging:24.0.0")' > "$d/build.gradle.kts"
+echo 'fetch("https://fcm.googleapis.com/v1/projects/x/messages:send")' > "$d/server/src/day.ts"; expect 0 "push_wake: gói nhắn tin + máy chủ gửi FCM" "$d" "FCM đánh thức"
+echo 'fetch("https://fcm.googleapis.com/v1/x")' > "$d/src/b.ts"; expect 1 "app không được gọi thẳng máy chủ FCM" "$d" "ngoài server/"
+d=$(ow fcm-dart "$OWP"); echo "final u = Uri.https('fcm.googleapis.com', '/v1/x');" > "$d/src/b.dart"; expect 1 "Uri.https tới FCM trong app" "$d" "ngoài server/"
+d=$(ow fcm-json "$OWP"); echo '{"u":"https://fcm.googleapis.com/v1/x"}' > "$d/src/b.json"; expect 1 "FCM trong tệp cấu hình của app" "$d" "ngoài server/"
+d=$(ow fcm-tt "$OWP"); echo 'x("http://fcm.googleapis.com/v1")' > "$d/server/src/b.ts"; expect 1 "http:// tới FCM trong server/" "$d"
+d=$(mk fcm-exc); echo '{"v":1,"product":"x","update_hosts":["tsumind.com","googleapis.com"],"allow_open_in_browser":[]}' > "$d/network-egress.json"; expect 2 "khai miền cha googleapis.com để lọt FCM" "$d" "chỉ mở qua"
+d=$(mk fcm-lam); echo 'x("fcm.googleapis.com")' > "$d/src/a.ts"; expect 1 "repo không khai push_wake nhắc FCM" "$d" "ngoài server/"
+d=$(ow ow-dong); printf 'const u = `https://${t}.api-tmylink.tsumind.com/x`;\n' > "$d/src/b.ts"; expect 1 "miền con ghép động của máy chủ API" "$d" "miền con"
+d=$(ow ow-scheme); echo "Uri(scheme: 'http', host: 'api-tmylink.tsumind.com')" > "$d/src/b.dart"; expect 1 "scheme http tách phần tới máy chủ API" "$d" "không mã hoá"
+d=$(ow ow-csps); printf "/*\n  Content-Security-Policy: connect-src 'self' https://*.tsumind.com\n" > "$d/src/_headers"; expect 1 "CSP *.tsumind.com phủ máy chủ API" "$d" "phủ cả máy chủ API"
+d=$(ow fcm-cp "$OWP"); echo 'classpath("com.google.gms:google-services:4.4.2")' > "$d/build.gradle.kts"; expect 0 "push_wake: plugin google-services dạng classpath" "$d"
+d=$(mk sdk-admin); echo '{"dependencies":{"firebase-admin":"13.0.0"}}' > "$d/package.json"; expect 1 "npm firebase-admin" "$d" "firebase-admin"
+d=$(ow fcm-nhay "$OWP"); printf 'dependencies:\n  "firebase_analytics": ^11.0.0\n' > "$d/pubspec.yaml"; expect 1 "khoá pubspec có nháy" "$d" "firebase_analytics"
+d=$(mk sdk-xam); echo '<PackageReference Include="Xamarin.Firebase.Analytics" Version="1" />' > "$d/a.csproj"; expect 1 "csproj Xamarin.Firebase" "$d" "Firebase"
+d=$(ow fcm-ana "$OWP"); printf "$FB  firebase_analytics: ^11.0.0\n" > "$d/pubspec.yaml"; expect 1 "push_wake không mở Analytics" "$d" "firebase_analytics"
+d=$(ow fcm-gr "$OWP"); echo 'implementation("com.google.firebase:firebase-crashlytics:19.0.0")' > "$d/build.gradle.kts"; expect 1 "push_wake không mở Crashlytics" "$d" "com.google.firebase"
+d=$(ow fcm-gr2 "$OWP"); echo 'implementation("com.google.firebase:firebase-messaging-directboot:1.0")' > "$d/build.gradle.kts"; expect 1 "tên gói gần giống nhắn tin" "$d" "com.google.firebase"
+d=$(ow fcm-npm "$OWP"); echo '{"dependencies":{"firebase":"10.0.0"}}' > "$d/package.json"; expect 1 "push_wake không mở SDK web" "$d" "firebase"
+d=$(ow fcm-nha "${OWP/\"fcm\"/\"onesignal\"}"); expect 2 "push_wake: nhà cung cấp khác" "$d" "push_wake"
+d=$(ow fcm-thieu "${OWP/,\"purpose\":\"mã đánh thức\"/}"); expect 2 "push_wake: thiếu mục đích" "$d" "push_wake"
+
 STDG="$T/std"; mkdir -p "$STDG/scripts" "$STDG/docs/adr"; cp "$GATE" "$STDG/scripts/"; GATE_THAT="$GATE"; GATE="$STDG/scripts/check-network-egress.sh"
 DONG='| `x/gia` | `gia` | `donvi.vn` | nay | - |'
 OIG='{"adr":"docs/adr/0015-ubnd.md","issuer":"id.donvi.vn","egress":[{"hosts":["id.donvi.vn","id.xanuicam.vn"],"purpose":"x"}]}'
@@ -375,6 +427,10 @@ printf '## 4. Duyệt\n\n| `x/gia2` | `gia2` | `xa.gov.vn` | nay | - |\n\n## 5. 
 d=$(mk dv-cha); sed -i 's/"github.com"/"gov.vn"/' "$d/network-egress.json"; expect 2 "khai miền cha của miền đơn vị" "$d"
 printf '## 4. Duyệt\n\n| A | B | C | D |\n| - | - | - | - |\n| `x/gia` | `gia` | `phat.vidu.vn` | quantri.vidu.vn |\n\n## 5. X\n' > "$STDG/docs/adr/0037-x.md"
 d=$(mk b37); expect 2 "bảng ADR-0037 có dòng sai khuôn ⇒ từ chối" "$d" "sai khuôn"
+rm "$STDG/docs/adr/0037-x.md"
+WS4() { printf '## 4. Duyệt\n\n| A | B | C | D | E | F |\n| - | - | - | - | - | - |\n| `x/gia` | `tsutmylink` | `api-tmylink.tsumind.com` | `api-thu-tmylink.tsumind.com` | %s | nay |\n\n## 5. X\n' "$1" > "$STDG/docs/adr/0044-x.md"; }
+WS4 '`khong`'; d=$(ow ws-khong "$OWP"); expect 2 "push_wake khi bảng không cho đẩy" "$d" "chưa được duyệt đẩy"
+WS4 'co'; d=$(mk ws-sai); expect 2 "bảng ADR-0044 có dòng sai khuôn ⇒ từ chối" "$d" "sai khuôn"
 GATE="$GATE_THAT"
 
 echo "Kết quả: $PASS đạt, $FAILN hỏng"
