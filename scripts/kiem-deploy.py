@@ -6,7 +6,7 @@ Mã 200 chỉ chứng minh CÓ một bản đang chạy, không chứng minh đ�
 deploy nên bản cũ luôn lộ ra. Thiếu version.json thì script báo LƯU Ý.
 
 Dùng (sau bước deploy, trên đúng thư mục vừa deploy):
-    python3 -I kiem-deploy.py --dist website/dist --url https://disk.tsumind.com [--cho 90] [--bo-qua robots.txt ...]
+    python3 -I kiem-deploy.py --dist website/dist --url https://disk.tsumind.com [--cho 90] [--bo-qua robots.txt ...] [--bat-buoc-dau]
 
 Thử lại tới hết --cho giây vì mạng phân phối cần thời gian. Chỉ đọc, chỉ gọi GET, không theo chuyển hướng sang host khác.
 Mã thoát: 0 mọi trang khớp | 1 có trang khác, thiếu hoặc lỗi | 2 lỗi dùng.
@@ -93,6 +93,7 @@ def main():
     ap.add_argument("--url", required=True)
     ap.add_argument("--cho", type=int, default=90, help="số giây tối đa chờ bản mới lan tới (mặc định 90)")
     ap.add_argument("--bo-qua", nargs="*", default=[], help="tệp bỏ qua thêm, đường dẫn tính từ --dist")
+    ap.add_argument("--bat-buoc-dau", action="store_true", help="thiếu version.json thì coi là lỗi (dùng trong workflow deploy)")
     a = ap.parse_args()
     u = urllib.parse.urlsplit(a.url)
     if u.path not in ("", "/") or u.query or not (u.scheme == "https" or (u.scheme == "http" and u.hostname in MAY_NHA)):
@@ -105,17 +106,23 @@ def main():
         print("LỖI: %s không có trang HTML nào (chưa dựng?)" % a.dist, file=sys.stderr)
         return 2
     if not (a.dist / "version.json").is_file():
+        if a.bat_buoc_dau:
+            print("LỖI: %s/version.json không có: ghi SHA commit vào đó trước bước deploy" % a.dist, file=sys.stderr)
+            return 2
         print("  LƯU Ý  không có version.json: đổi _headers, _redirects hay mã Worker mà không đổi tệp nào khác thì không phát hiện được.")
     che, tat_ca = set(), con
     tong, het, nghi = len(con), time.monotonic() + a.cho, 2
     with concurrent.futures.ThreadPoolExecutor(8) as ex:
         while True:
             loi = [(t, k) for t, k in zip(con, ex.map(lambda t: kiem(goc, t, che), con)) if k]
-            if not loi and con is tat_ca or time.monotonic() + nghi > het:
-                break
             if not loi:
-                con = tat_ca  # tệp khớp ở lượt trước có thể do một điểm mạng khác trả lời: kiểm lại toàn bộ
+                if con is tat_ca:
+                    break
+                con = tat_ca  # tệp khớp ở lượt trước có thể do một điểm mạng khác trả lời: kiểm lại toàn bộ,
+                # kể cả khi đã hết giờ
                 continue
+            if time.monotonic() + nghi > het:
+                break
             con = [t for t, _ in loi]
             time.sleep(nghi)
             nghi = min(nghi * 2, 15)

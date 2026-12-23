@@ -1158,7 +1158,7 @@ Nghiệm thu: lỗ hổng biết trước trong cây thử được báo; CI th�
 
 - [x] (`v13.136.0`) `scripts/kiem-deploy.py` so mọi tệp đang chạy với bản vừa dựng, kèm dấu `version.json`; bài học "200/uptime không chứng minh phiên bản" vào
       `TESTING_QUALITY.md`
-- [x] Thử thật 24/12/2026: `scan.tsumind.com` khớp 5/5; `disk.tsumind.com` 0/10, đúng vì chưa deploy bản mới
+- [x] Thử thật 24/12/2026: `scan.tsumind.com` khớp 97/97 tệp; `disk.tsumind.com` mọi trang đều khác, đúng vì chưa deploy bản mới
 - [ ] Gắn vào workflow deploy từng website khi repo đồng bộ bản này; website chính dựng động nên dùng `version.json` (phiên `tsumind`)
 
 Nghiệm thu: deploy cũ còn phục vụ ⇒ script đỏ; deploy mới ⇒ xanh.
