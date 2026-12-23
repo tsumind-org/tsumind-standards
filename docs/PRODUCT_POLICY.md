@@ -2,7 +2,7 @@
 
 > Áp dụng cho MỌI phần mềm / tool / app / trò chơi / website sản phẩm của hệ sinh thái TsuMIND, ở mọi giai đoạn xây
 > dựng và phát triển. Quyết định của chủ dự án ngày **19/11/2026**. Tài liệu này nói **sản phẩm phải như thế nào**;
-> **v7.7.0** (23/12/2026, bộ quy ước v13.122.0, phiếu `XD-0088` từ tsutmylink, [ADR-0044](adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md)): app có tên ở mục 4 ADR-0044 được có tài khoản do tổ chức
+> **v7.7.0** (23/12/2026, bộ quy ước v13.123.0, phiếu `XD-0088` từ tsutmylink, [ADR-0044](adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md)): app có tên ở mục 4 ADR-0044 được có tài khoản do tổ chức
 > cấp và máy chủ giữ dữ liệu công việc của tổ chức đó (N2).
 >
 > **v7.6.0** (16/12/2026, bộ quy ước v13.102.0, phiếu `HD-0227` + `HD-0225`, chủ dự án yêu cầu trực tiếp, [ADR-0038](adr/0038-dong-hanh-thay-ung-ho-va-trang-moi-ca-phe.md)): chữ

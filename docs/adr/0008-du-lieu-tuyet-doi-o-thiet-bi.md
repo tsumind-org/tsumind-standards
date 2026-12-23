@@ -122,7 +122,7 @@ Mỗi repo sản phẩm có `network-egress.json` ở gốc (mẫu `templates/ne
    `signed_feed` (bổ sung `v13.101.0`, phiếu XD-0075): app `GET` bộ dữ liệu dùng chung, công khai, có chữ ký Ed25519, do quản trị viên sửa ở
    trang quản trị riêng, theo [ADR-0037](0037-danh-ba-ky-so-va-may-chu-quan-tri-rieng.md). Giữ `kind` `app`; `product` và máy chủ phát phải có
    trong bảng mục 4 ADR-0037 (hiện chỉ `tsutmylink`). Không cho đăng nhập trong app, không gửi dữ liệu người dùng, không cấu hình từ xa.
-   `org_workspace` (bổ sung `v13.122.0`, phiếu XD-0088): app của một tổ chức đăng nhập bằng tài khoản tổ chức cấp và đồng bộ với máy chủ API riêng, theo
+   `org_workspace` (bổ sung `v13.123.0`, phiếu XD-0088): app của một tổ chức đăng nhập bằng tài khoản tổ chức cấp và đồng bộ với máy chủ API riêng, theo
    [ADR-0044](0044-he-thong-lam-viec-nhom-cua-to-chuc.md). Giữ `kind` `app`; `product` và máy chủ phải có trong bảng mục 4 ADR-0044 (hiện chỉ `tsutmylink`). `push_wake` mở đúng gói nhắn tin FCM.
 6. Cổng có test bằng dữ liệu giả trong bộ quy ước (`scripts/test-check-network-egress.sh`), fail-closed (tệp khai sai JSON ⇒ thoát 2).
 

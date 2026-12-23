@@ -31,3 +31,5 @@ nhưng không chỉ ra lượt cũ đang giữ nhóm.
 ## 7. Kết quả (phiên nhận điền)
 
 **Kết quả 23/12/2026**: `GIT_WORKFLOW.md` mục 4.6.
+
+**KHÔNG LÀM**: `duyet-moi-truong.py` tự tra lượt `waiting`: huỷ lượt vẫn là việc 👤, tra tay một lệnh là đủ.

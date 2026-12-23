@@ -38,3 +38,5 @@ Làm HD-0007 ở scoop-bucket (PR #39, #40, #41) thì gặp hai bẫy. Repo nào
 -
 
 **Kết quả 23/12/2026**: lọc `logs/handover/` đã có từ `13.29.1`; `PACKAGING.md` mục 2.2 thêm nghĩa vụ báo kho gói. Cổng bản quyền: ADR-0024 đã cho agent xử lý làn C nên không cần PR chờ chủ dự án.
+
+**KHÔNG LÀM**: so byte `scripts/check-standards.sh` với `.standards/`: ADR-0024 đã cho agent xử lý tệp đó ở làn C, thêm nhánh miễn chỉ mở rộng rủi ro.

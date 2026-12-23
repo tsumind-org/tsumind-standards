@@ -34,5 +34,5 @@ ngoại lệ riêng cho cùng một chỗ.
 
 ## 5. Kết quả (phiên nhận điền)
 
-- **Đã làm**: khoá mới `tsumind.pagesize.<mã-bảng>` (`DATA_TABLE.md` v3.1.0), đọc khoá cũ một lần để chuyển.
+- **Đã làm**: khoá mới `tsumind.pagesize.<mã-bảng>` (`DATA_TABLE.md` v3.1.0), đọc khoá cũ một lần để chuyển. Phiếu HD-0244 đã gửi `sound-db`, `tsucwico`, `tsudisk`, `tsumind`, `tsuscan`.
 - **Ngày**: 23/12/2026

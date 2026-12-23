@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0088
 - **Từ**: `TsuTmyLINK/tsutmylink` (phiên `agent-tsutmylink`) - **Đến**: `tsumind-org/tsumind-standards`
 - **Thời điểm**: 21/12/2026
-- **Trạng thái**: ĐÓNG (23/12/2026, `v13.122.0`)
+- **Trạng thái**: ĐÓNG (23/12/2026, `v13.123.0`)
 - **Ưu tiên / hạn**: cao - chặn bản phát hành app có đăng nhập (Phase TT8 của tsutmylink); TT0-TT6 chạy staging với dữ liệu giả trong lúc chờ
 - **AKB**: `DEC` ghi ở `~/agent-kb/tsutmylink/decisions/` khi phiếu được xử lý
 

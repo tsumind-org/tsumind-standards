@@ -4,7 +4,7 @@
 - **Loại**: KN
 - **Từ**: phiên điều phối bộ quy ước (rà repo `xanuicam/ubnd`, chỉ đọc) - **Đến**: bộ quy ước (việc tồn đọng)
 - **Thời điểm**: 23:50 18/12/2026
-- **Trạng thái**: ĐÓNG (23/12/2026, `v13.123.0`)
+- **Trạng thái**: MỞ (chờ Phase UB1-UB4)
 - **Căn cứ**: chủ dự án 18/12/2026: cơ chế tốt của UBND áp ngược cho TsuMIND (ADR-0041 mục 2 điểm 9). Chiều xuôi: `ubnd` phiếu `KN-0066`.
 
 ## 1. Ứng viên (đo 18/12/2026, `~/projects/ubnd`, 105 script)
@@ -36,5 +36,3 @@
 ## Bài học rút ra
 
 - Bộ quy tắc của dự án khách đã tự phát triển nhiều cổng tốt mà bộ quy ước chung chưa có; nên rà chéo định kỳ (mỗi quý) thay vì chỉ đẩy một chiều.
-
-**Kết quả 23/12/2026**: ứng viên Cao đã thành Phase UB1-UB4 trong `docs/PLAN.md`; theo dõi ở đó.

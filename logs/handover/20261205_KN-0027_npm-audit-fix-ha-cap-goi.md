@@ -30,3 +30,5 @@ Làm RQ1 ở `xanuicam/ubnd`: `npm audit fix --package-lock-only` đổi `quill`
 -
 
 **Kết quả 23/12/2026**: `SECURITY_BASELINE.md` mục 4.5 bước 3.
+
+**KHÔNG LÀM**: kiểm tệp toàn byte 0: thuộc sự cố ổ đĩa đã qua, `DISK_AND_WSL_SAFETY.md` D5 đã nói về hỏng âm thầm.

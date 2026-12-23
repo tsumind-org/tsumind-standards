@@ -15,6 +15,18 @@ mkdir -p "$T/bin" "$T/repo/.github/workflows" "$T/fx"
 cat > "$T/bin/gh" <<'G'
 #!/usr/bin/env bash
 FX="$FX_DIR"
+# Lỗi HTTP như gh thật: thân JSON ra stdout, "gh: ... (HTTP nnn)" ra stderr, thoát 1. LOI_HTTP="<mẫu đường dẫn>|<mã>|<số lần>" (LO-0007).
+if [[ "$1" == api && -n "${LOI_HTTP:-}" ]]; then
+  IFS='|' read -r lm lma lsl <<<"$LOI_HTTP"
+  if [[ "$2" == *$lm* ]]; then
+    n=$(cat "$FX/dem-loi" 2>/dev/null || echo 0); echo $((n + 1)) > "$FX/dem-loi"
+    if (( n < lsl )); then
+      [[ "$lma" == mang ]] && { echo "error connecting to api.github.com" >&2; exit 1; }
+      tb="API rate limit exceeded"; [[ "$lma" == 403q ]] && tb="Resource not accessible"
+      echo "{\"message\":\"$tb\",\"status\":\"${lma%q}\"}"; echo "gh: $tb (HTTP ${lma%q})" >&2; exit 1
+    fi
+  fi
+fi
 case "$1 $2" in
   "api user") echo agent; exit 0 ;;
   "repo view") echo upstream/goc; exit 0 ;;   # như hard fork chưa `gh repo set-default`: gh trả repo upstream (LO1)
@@ -34,7 +46,7 @@ if [[ "$1" == api ]]; then
     */pulls/77) n=$(cat "$FX/loi77" 2>/dev/null || echo 0); echo $((n + 1)) > "$FX/loi77"   # lỗi mạng vài lần đầu rồi hết (LO-0007)
       (( n < ${LOI_GIA:-2} )) && { echo "error connecting to api.github.com" >&2; exit 1; }
       echo '{"head":{"sha":"sha1","ref":"nhanh1"},"base":{"ref":"main"},"mergeable_state":""}' | jq -r "$q" ;;
-    */pulls/404) echo "  -"; exit 1 ;;   # gh api 404 kèm --jq: in "  -" rồi thoát 1 (LO1)
+    */pulls/404) echo '{"message":"Not Found","status":"404"}'; echo "gh: Not Found (HTTP 404)" >&2; exit 1 ;;   # gh api 404 kèm --jq: in "  -" rồi thoát 1 (LO1)
     */pulls/*) n="${url##*/pulls/}"; echo "{\"head\":{\"sha\":\"sha$n\",\"ref\":\"nhanh$n\"},\"base\":{\"ref\":\"main\"},\"mergeable_state\":\"$(cat "$FX/ms" 2>/dev/null)\"}" | jq -r "$q" ;;
     */branches/*/protection/required_status_checks) f="$FX/protection.json"; [[ -f "$f" ]] || echo '{"contexts":[]}' > "$f"; jq -r "$q" "$f" ;;
     */rules/branches/*) f="$FX/rules.json"; [[ -f "$f" ]] || echo '[]' > "$f"; jq -r "$q" "$f" ;;
@@ -165,6 +177,18 @@ expect 0 "fork (LO1): origin https cũng chuẩn hoá về org/fork" "ci-cho: or
 git -C "$T/repo" remote remove origin
 expect 0 "không có origin ⇒ dự phòng gh repo view" "ci-cho: upstream/goc," env -u REPO "$SCRIPT" 1
 git -C "$T/repo" remote remove upstream
+loi() { rm -f "$T/fx/dem-loi"; } # đặt lại bộ đếm lỗi giả
+loi; expect 0 "LO-0007: 403 giới hạn tần suất một lần ⇒ thử lại, rồi XANH" "lỗi tạm thời .lần 1/5" env "LOI_HTTP=pulls/1|403|1" NHIP=0.1 HAN_CHO=20 "$SCRIPT" 1
+loi; expect 4 "LO-0007: 403 mãi ⇒ mã 4, không nói 'không thấy PR'" "KHÔNG phải CI đỏ" env "LOI_HTTP=pulls/1|403|99" NHIP=0.1 HAN_CHO=20 "$SCRIPT" 1
+cp "$T/fx/rules.json" "$T/fx/rules.bak" 2>/dev/null || echo '[]' > "$T/fx/rules.bak"
+echo '[{"type":"required_status_checks","parameters":{"required_status_checks":[{"context":"BB"}]}}]' > "$T/fx/rules.json"
+loi; expect 4 "LO-0007: đọc ruleset lỗi mạng ⇒ mã 4, KHÔNG báo XANH" "check bắt buộc" env "LOI_HTTP=rules/branches|mang|99" TRE=0 NHIP=0.1 HAN_CHO=20 "$SCRIPT" 1
+loi; expect 5 "LO-0007: đọc ruleset lỗi 2 lần rồi được ⇒ vẫn bắt check thiếu" "BB" env "LOI_HTTP=rules/branches|502|2" TRE=0 NHIP=0.1 HAN_CHO=20 "$SCRIPT" 1
+loi; expect 5 "LO-0007: bảo vệ cổ điển 403 thiếu quyền ⇒ vẫn xét ruleset" "BB" env "LOI_HTTP=/protection/|403q|99" TRE=0 NHIP=0.1 HAN_CHO=20 "$SCRIPT" 1
+loi; expect 5 "LO-0007: bảo vệ cổ điển 404 ⇒ vẫn xét ruleset" "BB" env "LOI_HTTP=/protection/|404|99" TRE=0 NHIP=0.1 HAN_CHO=20 "$SCRIPT" 1
+mv "$T/fx/rules.bak" "$T/fx/rules.json"
+loi; expect 4 "LO-0007: --tat-ca, đọc danh sách PR lỗi ⇒ mã 4, không nói 'không có PR'" "danh sách PR" env "LOI_HTTP=pulls?state|mang|99" NHIP=0.1 "$SCRIPT" --tat-ca
+loi; expect 4 "LO-0007: --tat-ca, đọc tài khoản lỗi ⇒ mã 4 có giải thích" "đọc tài khoản" env "LOI_HTTP=user|mang|99" NHIP=0.1 "$SCRIPT" --tat-ca
 rm -f "$T/fx/loi77"
 expect 0 "LO-0007: gh api lỗi 2 nhịp đầu ⇒ thử lại, rồi XANH" "lỗi tạm thời .lần 2/5" env NHIP=0.2 HAN_CHO=20 "$SCRIPT" 77
 rm -f "$T/fx/loi77"

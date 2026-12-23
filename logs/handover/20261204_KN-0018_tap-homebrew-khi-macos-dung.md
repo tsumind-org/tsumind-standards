@@ -41,3 +41,5 @@ cổng 5g của `check-standards.sh` trượt ngay khi sync `13.28.0`.
 
 - **Đã làm**: `PACKAGING.md` mục 2.2 thêm quy tắc kho gói của nền tảng đang dừng.
 - **Ngày**: 23/12/2026
+
+**KHÔNG LÀM**: ví dụ allowlist cho `catalog.json`: chỉ một repo cần, đã ghi ở phiếu này.

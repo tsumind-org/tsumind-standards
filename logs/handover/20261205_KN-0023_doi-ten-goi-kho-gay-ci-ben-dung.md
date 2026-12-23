@@ -34,3 +34,5 @@ PR tsumind-org/tsumind #495 (run 47412853894, job `install.ps1 - Windows`), PR #
 
 - **Đã làm**: `PACKAGING.md` mục 2.2 và `templates/lien-tuc-khoa/README.md`.
 - **Ngày**: 23/12/2026
+
+**KHÔNG LÀM**: sửa mẫu `PHIEU_WEBSITE_CHINH.md`: nghĩa vụ báo bên dùng đã nằm ở `PACKAGING.md` mục 2.2, không lặp lại.

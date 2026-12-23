@@ -37,6 +37,7 @@ expect phieu-khong-md  1 'NHẠY CẢM'         nc logs/handover/release.sh
 expect phieu-noi-khac  1 'NHẠY CẢM'         nc docs/release.md
 expect ma-nguon-license 0 'không tệp nhạy' nc src/LicenseStore.cs lib/license_page.dart src/NoticeBar.tsx
 expect license-txt     1 'NHẠY CẢM'         nc LICENSE.txt LICENSE-MIT
+expect license-ma       1 '3/3 tệp nhạy cảm'  nc src/LICENSE.ts src/LicenseKeys.cs lib/license_keys.dart
 expect license-khoa    1 'NHẠY CẢM'         nc src/license_signing.dart
 expect tep-trong       2 'không có tệp'     nc ''
 for t in .github/workflows/ci.yml .github/CODEOWNERS docs/CODEOWNERS .github/rulesets/main.json LICENSE NOTICE.md \
