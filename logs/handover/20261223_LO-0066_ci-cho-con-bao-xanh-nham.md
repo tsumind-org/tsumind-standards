@@ -14,7 +14,7 @@ tsumind chưa bỏ được `scripts/cho-ci.sh` riêng vì bản chung thiếu h
 ## 2. Việc cụ thể
 
 - [ ] Check kẹt ở `in_progress` dù đã có `conclusion`: tính theo `conclusion`, in lệnh chạy lại job.
-- [ ] PR đã gộp, đã đóng hoặc có commit mới trong lúc chờ: dừng, hoặc chuyển sang SHA mới. Ca thật: tsumind #678 ngày 15/12 chờ 85 phút.
+- [ ] PR đã gộp hoặc đã đóng trong lúc chờ: dừng (commit mới thì script đã theo SHA mới, tsumind đính chính 23/12). Ca thật: tsumind #678 ngày 15/12 chờ 85 phút.
 - [x] Đọc ruleset bị 403: đã in LƯU Ý ở v13.126.0.
 - [ ] `conclusion` là `stale` phải không tính xanh.
 - [ ] Check bắt buộc của ứng dụng ngoài `github-actions` bị đỏ phải báo ĐỎ.
