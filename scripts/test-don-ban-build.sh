@@ -86,7 +86,16 @@ taodu p2/artifacts 2048; mkdir -p p2/artifacts/a/b/c/d; : > p2/artifacts/a/b/c/d
 taodu p3/dist 2048; git init -q p3/dist/long
 taodu p4/dist 2048; : > p4/dist/.env.example; touch -d '3 hours ago' p4/dist/.env.example
 taodu node_modules 2048; mkdir -p node_modules/goi; : > node_modules/goi/mau.pem; touch -d '3 hours ago' node_modules/goi/mau.pem
+taodu p5/dist 2048; git init -q p5/dist/node_modules/goi
+taodu p6/artifacts 2048; git init -q --bare p6/artifacts/sao-luu
+taodu p7/dist 2048; : > p7/dist/.envrc
+taodu p8/dist 2048; : > p8/dist/id_ed25519
+find p3 p5 p6 p7 p8 -exec touch -h -d '3 hours ago' {} +
+printf 'rieng/\n' >> .gitignore; taodu rieng 2048; taodu $'rieng\n/dist' 2048   # tên có ký tự xuống dòng
 out=$(bash "$SCRIPT" --ap-dung --yes 2>&1)
+co p5/dist/f.bin "giữ thư mục build có repo trong node_modules lồng"; co p6/artifacts/f.bin "giữ thư mục build chứa repo bare"
+co p7/dist/.envrc "giữ thư mục build có .envrc"; co p8/dist/id_ed25519 "giữ thư mục build có khoá SSH"
+co rieng/f.bin "không xoá nhầm thư mục do tên có xuống dòng"
 co wt/a/dist/f.bin "giữ dist trong worktree lồng nhau"
 co artifacts/.env "giữ thư mục build có .env"; co p1/artifacts/a/b/khoa.jks "giữ thư mục build có keystore nằm sâu"
 co p2/artifacts/f.bin "giữ thư mục có tệp sâu vừa ghi"; co p3/dist/long/.git "giữ thư mục build chứa repo"

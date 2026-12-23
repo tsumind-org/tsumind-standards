@@ -52,18 +52,19 @@ ung_vien() {
   # In đường dẫn thư mục ứng viên; cắt nhánh sau khi in nên không đi vào thư mục lồng nhau.
   find "$1" -maxdepth 6 \( -name .git -prune \) -o \
     \( -type d \( -name node_modules -o -name target -o -name .dart_tool -o -name build -o -name dist \
-       -o -name artifacts -o -name .next -o -name bin -o -name obj \) -print -prune \) 2>/dev/null
+       -o -name artifacts -o -name .next -o -name bin -o -name obj \) -print0 -prune \) 2>/dev/null
 }
 
 # In tệp đầu tiên bên trong $1 khiến thư mục phải được giữ: repo lồng nhau hoặc tệp giống bí mật. Trả 1 nếu không đọc hết được.
 vat_can_giu() {
   local ra
-  if [ "$(basename "$1")" = node_modules ]; then
-    ra=$(find "$1" -name .git -print 2>/dev/null) || return 1
-  else
-    ra=$(find "$1" \( -name node_modules -prune \) -o \( -name .git -o \( -type f -o -type l \) \( \
-        -name '.env' -o -name '.env.*' -o -name '*.env' -o -name '.dev.vars*' -o -iname '*.jks' -o -iname '*.keystore' \
-        -o -iname '*.p12' -o -iname '*.pfx' -o -iname '*.p8' -o -iname '*.key' -o -iname '*.pem' -o -iname '*.age' \
+  # Repo lồng nhau: xét mọi độ sâu, kể cả trong node_modules. Tệp tên HEAD bắt được cả repo bare (không có .git).
+  ra=$(find "$1" \( -name .git -o -type f -name HEAD \) -print 2>/dev/null) || return 1
+  if [ -z "$ra" ] && [ "$(basename "$1")" != node_modules ]; then
+    ra=$(find "$1" \( -name node_modules -prune \) -o \( \( -type f -o -type l \) \( \
+        -iname '.env*' -o -iname '*.env' -o -name '.dev.vars*' -o -iname '*.jks' -o -iname '*.keystore' -o -iname '*.p12' \
+        -o -iname '*.pfx' -o -iname '*.p8' -o -iname '*.key' -o -iname '*.pem' -o -iname '*.age' -o -iname '*.gpg' \
+        -o -name 'id_rsa*' -o -name 'id_ed25519*' -o -name 'id_ecdsa*' -o -iname 'credentials*.json' \
         -o -name 'key.properties' \) ! -name '*.example' \) -print 2>/dev/null) || return 1
   fi
   printf '%s' "${ra%%$'\n'*}"
@@ -134,7 +135,8 @@ main() {
 
   local tong_kb=0 n=0 tong_xoa_kb=0 d kb tuoi ly
   echo "== Repo: $goc ($CHE_DO)"
-  while IFS= read -r d; do
+  while IFS= read -r -d '' d; do
+    case "$d" in *$'\n'*) echo "bỏ qua  một thư mục có ký tự xuống dòng trong đường dẫn"; continue;; esac
     [ -d "$d" ] || continue
     ly=$(hop_le "$d" "$goc") || {
       if [ $? -eq 2 ]; then echo "GIỮ (tự xem rồi quyết)  ${d#"$goc"/}  ($ly)"
@@ -151,7 +153,7 @@ main() {
       if [ "$tuoi" -lt "$TUOI_TOI_THIEU_PHUT" ]; then echo "           GIỮ: vừa ghi trong $TUOI_TOI_THIEU_PHUT phút"; continue; fi
       rm -rf -- "$d" && tong_xoa_kb=$((tong_xoa_kb + kb)) && echo "           đã xoá"
     fi
-  done < <(ung_vien "$goc" | sort -u)
+  done < <(ung_vien "$goc" | sort -zu)
 
   echo "== $n thư mục build tạo lại được, tổng $(dep_gb "$tong_kb") GB"
   if [ "$CHE_DO" = "--ap-dung" ]; then
