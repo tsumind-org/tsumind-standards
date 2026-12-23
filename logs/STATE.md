@@ -3,6 +3,14 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **23/12/2026 - HD-0242 mục 2.2 (app-lich) XONG**: Environment `versions` (nhánh `main` + thẻ `v*`, chưa có secret) + ruleset thẻ `release-tags`,
+> `release-tags-admin-only` (chủ dự án chạy lệnh, hook chặn agent ghi ruleset). **Bước tiếp**: website chính đặt `TSU_VERSIONS_TOKEN` rồi `--kiem`.
+> **23/12/2026 - `13.118.0` LO-0064 ĐÓNG**: mẫu ghim Node 26.15.0/Flutter 3.50.3, 5p quét `templates/`, 5d chấp nhận bản Node đủ X.Y.Z, thêm hai script vào
+> `sync-scripts.list`, 5p TRƯỢT từ 17/01/2027. **Bước tiếp**: tsumind, homebrew-tap, linux-packages, scoop-bucket đồng bộ + ghim Node (HD-0241). Dọn build: 0.
+>
+> **22/12/2026 - `13.117.1` HOOK TRÊN PYTHON 3.12**: `quyen-guard.py` thôi chặn nhầm lệnh có ký tự glob trên Ubuntu 24.04 (thiếu `glob.translate`); luật
+> chặn không đổi. 👤 cài lại hook ở máy TSUMIND-DEV (và máy khác chạy Python < 3.13) sau khi gộp.
+>
 > **22/12/2026 - `13.117.0` SỔ TAY v1.1.0**: thêm phần thực hành phía LM (LM-097): PXE, chẩn đoán ổ, cài Windows, điều khiển tạm, WSL, tranh số phiếu,
 > kho gương. Việc chờ thiết kế: cơ chế đánh thức agent máy chính khi có phiếu LM (mục 15.2).
 >

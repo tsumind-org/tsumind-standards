@@ -23,7 +23,7 @@ jobs:
       - name: Cài Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '20'
+          node-version: '26.15.0'
 
       - name: tokens.css phải khớp design-tokens.json
         run: node scripts/build-tokens.mjs --check
@@ -57,6 +57,11 @@ jobs:
 
       - name: Cổng mức chuẩn công cụ (ADR-0041)
         run: bash ./scripts/test-check-toolchain.sh
+
+      - name: Script dọn build + trạng thái sao lưu đồng bộ xuống repo con (LO-0064)
+        run: |
+          bash ./scripts/test-don-ban-build.sh
+          bash ./scripts/test-trang-thai-sao-luu.sh
 
       - name: Cổng chuỗi cung ứng CI - ghim action, wrapper Gradle (XD-U6WQK)
         run: bash ./scripts/test-chuoi-cung-ung-ci.sh

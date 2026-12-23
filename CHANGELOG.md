@@ -8,6 +8,31 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.118.0 - 23/12/2026
+
+MINOR: mẫu workflow theo mức chuẩn công cụ, đồng bộ thêm hai script bắt buộc (phiếu LO-0064 từ tsumind).
+
+- Mẫu cổng bản quyền (hai tệp) và `ky-tuyen-bo-tauri.yml` ghim Node `26.15.0`; `apple-testflight.yml` ghim Flutter `3.50.3`. CI của bộ quy ước cũng
+  chạy Node `26.15.0`.
+- Cổng 5d chuẩn hoá dòng `node-version` ghim đủ X.Y.Z: nâng Node không còn bị báo lệch mẫu. Ghim trôi vẫn báo lệch.
+- Cổng 5p ở repo trung tâm quét cả `templates/` (`check-toolchain.py --mau`), lệch là TRƯỢT ngay.
+- `sync-scripts.list` thêm `don-ban-build.sh`, `trang-thai-sao-luu.sh`: repo con có chúng ở `.standards/scripts/` sau khi đồng bộ.
+  `test-sync-scripts-list.sh` bắt script được nêu trong tài liệu quy trình mà thiếu trong danh sách.
+- `don-ban-build.sh` vá lỗi xoá nhầm trước khi xuống repo con (rà độc lập PR #497): không chạm worktree/repo lồng nhau, giữ thư mục build có `.env`, khoá
+  hay keystore, đo tuổi theo tệp ở mọi độ sâu (trước đây chỉ 3 cấp).
+- Thống nhất hạn ADR-0041: cổng 5p TRƯỢT từ đúng ngày hạn chót **17/01/2027**, khớp phiếu HD-0241 và cổng wrapper Gradle (trước đây 5p TRƯỢT từ 18/01).
+
+## 13.117.1 - 22/12/2026
+
+PATCH: `quyen-guard.py` chạy đúng trên Python 3.12 (Ubuntu 24.04).
+
+- Hook gọi `glob.translate`, hàm chỉ có từ Python 3.13. Máy chạy 3.12 ném `AttributeError` nên mọi lệnh có ký tự glob ngoài nháy (`*`, `?`, `[`, `{`)
+  bị chặn nhầm với lời báo "hook không phân tích được lệnh". Thiếu hàm thì nay dùng `dich_glob_du_phong` cùng nghĩa; Python 3.13 trở lên giữ nguyên
+  đường cũ. Luật chặn không đổi.
+- Kiểm chứng: so ngẫu nhiên với mã gốc CPython 3.13 trên 9,5 triệu cặp mẫu/đường dẫn, 0 lệch; `test-quyen-guard.py` trên 3.12 từ 201/207 lên đạt hết.
+- `test-phase-context.py` tách khỏi cấu hình git toàn máy: máy bật ký commit toàn cục từng trượt 10/38 ca dù hook đúng.
+- Máy đã cài hook: chủ dự án cài lại `quyen-guard.py` từ bộ quy ước sau khi gộp.
+
 ## 13.117.0 - 22/12/2026
 
 MINOR: phần thực hành phía LM của đợt cứu và dựng lại máy chính (phiếu LM-097) vào sổ tay.

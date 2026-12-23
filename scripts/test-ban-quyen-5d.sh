@@ -42,6 +42,18 @@ grep -q '0123456789abcdef' "$WF" || { echo "  SAI   không dựng được ca n�
 expect "Dependabot nâng ghim action thì không báo lệch" "chỉ khác ghim action" "lệch bản chuẩn"
 cp "$STD/bao-ve-ban-quyen.yml" "$WF"
 
+# LO-0064: bản Node đủ X.Y.Z được khác mẫu (5p kiểm mức chuẩn); ghim trôi hay nháy lệch vẫn báo lệch.
+grep -q "node-version: '" "$WF" || { echo "  SAI   mẫu không còn dòng node-version dạng nháy đơn"; exit 1; }
+for v in "'99.1.2'" "99.1.2"; do
+  sed -i -E "s#(node-version: ).*#\1$v#" "$WF"
+  expect "nâng node-version bản đủ ($v) thì không báo lệch" "hoặc bản Node" "lệch bản chuẩn"
+done
+for v in "'22'" "lts/jod" "'99.1.2"; do
+  sed -i -E "s#(node-version: ).*#\1$v#" "$WF"
+  expect "node-version không phải bản đủ ($v) thì báo lệch" "lệch bản chuẩn: $WF"
+done
+cp "$STD/bao-ve-ban-quyen.yml" "$WF"
+
 sed -i -E 's#(uses: actions/setup-node@)[^ ]+ \# v[0-9.]+#\1main#' "$WF"
 expect "hạ ghim SHA xuống nhánh @main thì báo lệch" "lệch bản chuẩn: $WF"
 cp "$STD/bao-ve-ban-quyen.yml" "$WF"

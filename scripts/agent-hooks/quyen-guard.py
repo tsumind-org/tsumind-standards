@@ -26,6 +26,7 @@ thử, KHÔNG nới luật A. B, C, D không đổi.
 
 Không đọc, không in bí mật. Thoát 0 luôn; quyết định qua JSON `permissionDecision`.
 """
+import fnmatch
 import glob
 import json
 import os
@@ -329,6 +330,52 @@ def ung_vien_bao_ve(cwd):
     return ds
 
 
+def dich_doan_glob(p):
+    """Một đoạn đường dẫn (không chứa `/`) sang biểu thức chính quy, cùng nghĩa với `fnmatch`."""
+    ra, i = [], 0
+    while i < len(p):
+        c = p[i]
+        i += 1
+        if c == "*":
+            if ra[-1:] != ["[^/]*"]:
+                ra.append("[^/]*")
+        elif c == "?":
+            ra.append("[^/]")
+        elif c == "[":
+            j = i + (p[i:i + 1] == "!")
+            j = p.find("]", j + 1 if p[j:j + 1] == "]" else j)
+            if j < 0:
+                ra.append(r"\[")
+            else:
+                ra.append(re.fullmatch(r"\(\?s:(.*)\)\\[Zz]", fnmatch.translate(p[i - 1:j + 1]), re.S).group(1))
+                i = j + 1
+        else:
+            ra.append(re.escape(c))
+    return "".join(ra)
+
+
+def dich_glob_du_phong(mau):
+    """Thay `glob.translate(mau, recursive=True, include_hidden=True)` trên Python < 3.13 (Ubuntu 24.04 có 3.12): thiếu hàm đó thì
+    hook ném AttributeError và chặn nhầm mọi lệnh có ký tự glob."""
+    phan, ra = mau.split("/"), []
+    for k, p in enumerate(phan):
+        cuoi = k == len(phan) - 1
+        if p == "**":
+            if cuoi:
+                ra.append(".*")
+            elif phan[k + 1] != "**":
+                ra.append("(?:.+/)?")
+            continue
+        ra.append(("[^/]+" if p == "*" else dich_doan_glob(p)) + ("" if cuoi else "/"))
+    return r"(?s:%s)\Z" % "".join(ra)
+
+
+def dich_glob(mau):
+    if hasattr(glob, "translate"):
+        return glob.translate(mau, recursive=True, include_hidden=True)
+    return dich_glob_du_phong(mau)
+
+
 def glob_mot(mau, cwd_hien, tho_tu, ws, d):
     mau = os.path.normpath(os.path.join(cwd_hien, os.path.expanduser(mau)))
     if "[[:" in mau or "[=" in mau or "[." in mau:
@@ -337,9 +384,9 @@ def glob_mot(mau, cwd_hien, tho_tu, ws, d):
         mau = mau.replace("[^", "[!")  # bash: `[^x]` là phủ định như `[!x]`
         phan = mau.split(os.sep)
         try:
-            rx = re.compile(glob.translate(mau, recursive=True, include_hidden=True))
+            rx = re.compile(dich_glob(mau))
             # Mọi tiền tố của mẫu (không chỉ thư mục cha trực tiếp) khớp thư mục hook ⇒ trúng (`h*/__pycache__/x.pyc`).
-            tien_to = [re.compile(glob.translate(os.sep.join(phan[:k]), recursive=True, include_hidden=True)) for k in range(2, len(phan))]
+            tien_to = [re.compile(dich_glob(os.sep.join(phan[:k]))) for k in range(2, len(phan))]
         except (re.error, ValueError):
             rx, tien_to = None, []
         trung = rx is None or any(rx.fullmatch(c) for c in ung_vien_bao_ve(cwd_hien)) or any(t.fullmatch(HOOKS) for t in tien_to)

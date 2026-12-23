@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Kiểm thử quyen-guard.py bằng dữ liệu giả (không chạm cấu hình thật). In "N/N dat"."""
+import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 
+sys.dont_write_bytecode = True
 HOOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "quyen-guard.py")
 REPO = "/tmp/repo-gia"
 
@@ -246,6 +249,26 @@ CA.append(("deny" if goi_y("cd /x && " + DUNG + " 2>&1 | tail -3").endswith("\n 
 # `$(...)` trong nháy đơn là chữ - gợi ý phải giữ nháy, không biến thành thay lệnh.
 CA.append(("deny" if goi_y("cd /x && python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --da-ra 'xem $(id)' --gop").endswith(
     "\n  python3 ~/.claude/hooks/duyet-pr.py --repo o/r --pr 3 --da-ra 'xem $(id)' --gop") else "allow", "deny"))
+# Python < 3.13 không có glob.translate: bản dự phòng phải cùng nghĩa, chạy ở mọi phiên bản Python.
+spec = importlib.util.spec_from_file_location("quyen_guard", HOOK)
+qg = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(qg)
+GLOB = [  # (mẫu, đường dẫn, khớp?)
+    ("/h/.c*/s*.json", "/h/.claude/settings.json", True), ("/h/*/x", "/h/a/b/x", False), ("/h/*", "/h/", False),
+    ("/h/*", "/h/.an", True), ("/h/?", "/h//", False), ("/h/**", "/h/a/b", True), ("/h/**/x", "/h/x", True),
+    ("/h/**/x", "/h/a/b/x", True), ("/h/a**b", "/h/a/b", False), ("/h/[s]e", "/h/se", True), ("/h/[!x]e", "/h/se", True),
+    ("/h/[!x]e", "/h/xe", False), ("/h/[]a]", "/h/]", True), ("/h/[a", "/h/[a", True), ("/h/[*]", "/h/a", False),
+    ("/h/a.b*", "/h/axb", False), ("/h/x*", "/h/x\n", True), ("/h/x", "/h/x\n", False)]
+for mau, duong, mong in GLOB:
+    for dich in (qg.dich_glob_du_phong, qg.dich_glob):
+        CA.append((re.compile(dich(mau)).fullmatch(duong) is not None, mong))
+CA += [
+    (B("gh repo list o --json name --jq '.[].name' | head -5"), "allow"),
+    (B("ls docs/*.md | head -5"), "allow"),
+    (B("for d in */; do git -C \"$d\" status -sb; done"), "allow"),
+    (B("grep -rn x docs --include=*.md"), "allow"),
+    (B("cp /tmp/x ~/.claude/**/quyen-guard.py"), "deny"),
+]
 dat = sum(1 for thuc, mong in CA if thuc == mong)
 for i, (thuc, mong) in enumerate(CA):
     if thuc != mong:
