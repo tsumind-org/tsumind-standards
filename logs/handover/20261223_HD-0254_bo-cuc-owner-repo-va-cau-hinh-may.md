@@ -19,6 +19,7 @@ Bản gốc nằm trên kênh LM và ở máy chính (`~/tsumind-lien-may/kenh/`
 - **Ủng hộ**: đường dẫn suy ra từ remote, không cần bản đồ tên; công cụ dời theo ID repo; owner cũng là ranh giới tài khoản và token. LM đã chạy với 45 repo.
 - **Hiện trạng**: máy chính vẫn để phẳng `~/projects/<repo>`, chưa theo ADR-0010. Dù chọn bố cục nào cũng phải dời một lần, nên đổi quyết định bây giờ rẻ hơn sau khi đã dời.
 - **Cái giá**: một chủ thể TsuMIND nằm ở nhiều thư mục owner; tên thư mục theo tên GitHub; phải sửa script, timer, đường dẫn sao lưu, worktree, symlink và thư mục bộ nhớ Claude Code theo đường dẫn.
+- **LM-114 (23/12/2026)** thuật lại: chủ dự án đã đồng ý trong phiên LM, để phiên điều phối chọn chi tiết kỹ thuật. Vẫn chờ xác nhận trực tiếp ở máy chính hoặc phiên điều phối trước khi viết ADR và dời.
 - **Nếu được chốt**: ADR mới, sửa `PROJECTS_LAYOUT.md`, `PROJECTS_MIGRATION.md`, ADR-0048 điểm 2.1.10; dời mỗi lần một máy, qua cổng G1, không có phiên nào đang chạy ở repo được dời.
 
 ## 3. Bổ sung quy ước (không phụ thuộc mục 2)
