@@ -39,13 +39,18 @@ BO_GOC = (".standards/", "logs/", "docs/")
 BO_MOI_CAP = re.compile(
     r"(^|/)(migrations?|node_modules|third_party|vendor|tests?|__tests__|e2e|integration_test|test_driver)/|^\.github/workflows/"
     r"|[._](test|spec)\.[A-Za-z0-9]+$|(^|/)tests?\.rs$|_tests?\.(rs|dart|py)$|(^|/)bao-ve-ban-quyen\.mjs$", re.I)
-CHU_THICH = re.compile(r"^\s*(//|/\*|\*/|\*(\s|$)|<!--.*-->\s*$)")
 DUOI_MA = {".astro", ".tsx", ".jsx", ".ts", ".js", ".mjs", ".cjs", ".vue", ".svelte", ".dart", ".kt", ".java", ".cs", ".xaml", ".axaml", ".xml", ".swift",
            ".rs", ".iss", ".nsi", ".nsh", ".wxs", ".cpp", ".h", ".hpp", ".css", ".scss", ".gradle", ".kts"}
 BO_TEN = re.compile(
     r"(^|/)(CHANGELOG[^/]*|(?:LICENSE|LICENCE|COPYING|NOTICE|THIRD[-_]PARTY)[^/]*|(?:AGENTS|CLAUDE)\.md|package-lock\.json|npm-shrinkwrap\.json"
     r"|pnpm-lock\.yaml|yarn\.lock|composer\.lock|Cargo\.lock|pubspec\.lock|check-ung-ho\.py|\.standards-ung-ho-bo-qua)$", re.I)
 FUNDING = re.compile(r"(^|/)FUNDING\.ya?ml$", re.I)
+
+
+def la_chu_thich(dong: str) -> bool:
+    """Cả dòng là chú thích trong mã. Chú thích XML chỉ tính khi đóng ở cuối dòng, để không bỏ sót chữ đứng sau nó."""
+    d = dong.strip()
+    return d.startswith(("//", "/*", "*/", "* ")) or d == "*" or (d.startswith("<!--") and d.endswith("--" + ">") and d.count("<!--") == 1)
 
 
 def vi_pham(dong: str) -> bool:
@@ -101,7 +106,7 @@ def main() -> int:
         if b"\0" in raw[:8192]:
             continue
         for i, d in enumerate(raw.decode("utf-8", errors="replace").splitlines(), 1):
-            if not vi_pham(d) or (p.suffix.lower() in DUOI_MA and CHU_THICH.match(d)):
+            if not vi_pham(d) or (p.suffix.lower() in DUOI_MA and la_chu_thich(d)):
                 continue
             m = MAY.search(d)
             if (m and m.group(1) and len(m.group(1).strip()) >= 5) or any(c in unicodedata.normalize("NFC", d) for c in cua_tep):

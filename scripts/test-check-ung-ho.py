@@ -54,6 +54,8 @@ class ChayThat(unittest.TestCase):
         self.assertEqual(self.chay({"a.dart": "  /// Trang Ủng hộ"})[0], 0)
         self.assertEqual(self.chay({"a.dart": "f(); // Trang Ủng hộ"})[0], 1)
         self.assertEqual(self.chay({"README.md": "* Ủng hộ tại đây"})[0], 1)
+        self.assertEqual(self.chay({"a.xaml": "<!-- Trang Ủng hộ -->"})[0], 0)
+        self.assertEqual(self.chay({"a.xaml": "<!-- x --> Ủng hộ <!-- y -->"})[0], 1)
 
     def test_han(self):
         self.assertEqual(self.chay({"a.ts": "Ủng hộ"}, "--han", "29990101")[0], 3)
