@@ -1,6 +1,6 @@
 # ADR-0043: Danh tính chủ sở hữu - tên commit, dòng bản quyền, email liên hệ
 
-- **Trạng thái**: ĐÃ CHẤP NHẬN - chủ dự án chốt 22/12/2026 (phiếu `HD-0243`, trước là HD-0242), ủy quyền thực hiện 23/12/2026
+- **Trạng thái**: ĐÃ CHẤP NHẬN - chủ dự án chốt 22/12/2026 (phiếu `HD-0243`, trước là HD-0242), ủy quyền thực hiện 23/12/2026; mục 3 sửa 23/12/2026 (`v13.124.0`)
 - **Ngày**: 23/12/2026
 - **Sửa**: [ADR-0032](0032-tac-gia-commit-la-chu-du-an.md) mục 2.1 (chỉ `user.name`), `ECOSYSTEM_IDENTITY.md` mục 2.3 và 3
 - **Không thay**: email tác giả commit, vai trò tài khoản, khoá ký (ADR-0032), tên nhà phát hành trong gói đã phát hành
@@ -11,6 +11,8 @@ Rà 43 repo ngày 22/12/2026: hơn 20 biến thể tên tác giả trong lịch 
 `tsudev.com`. Repo đặt `user.*` riêng âm thầm đè cấu hình chung.
 
 ## 2. Quyết định
+
+> **Tạm dừng áp dụng dòng bản quyền và trường tác giả** (23/12/2026): phiếu HD-0246 đề nghị chỉ ghi `TsuMIND`. Repo con chưa sửa hai mục này cho tới khi có bản quy ước chốt lại.
 
 | Mục | Giá trị |
 | --- | --- |
@@ -29,15 +31,20 @@ Rà 43 repo ngày 22/12/2026: hơn 20 biến thể tên tác giả trong lịch 
 4. Không đổi loại giấy phép. Không viết lại lịch sử commit cũ.
 5. `MUST NOT` công bố `info@` ở bất cứ đâu trước khi địa chỉ nhận được thư (`EMAIL.md` mục 4).
 
-## 3. Repo của UBND
+## 3. Ngoại lệ: repo của UBND
 
-Chủ dự án chốt: các repo `xanuicam/*`, `dieuhanhcongviecxanuicam/*` do một mình chủ dự án xây dựng, dùng cùng dòng bản quyền. Hệ UBND tự quản quy tắc (ADR-0041 mục 2
-điểm 9), nên phiên của từng repo áp dụng theo phiếu; cổng kiểm của bộ quy ước không ép.
+**Chủ dự án chốt 23/12/2026** (xác nhận trong phiên bộ quy ước), thay cho câu trả lời ngày 22/12 trong phiếu HD-0243:
+
+1. Repo của UBND (`xanuicam/*`, `dieuhanhcongviecxanuicam/*`) giữ dòng bản quyền `Copyright (c) <năm> UBND xã Núi Cấm`. `MUST NOT` thay bằng tên chủ dự án hay `TsuMIND`.
+2. Trường tác giả trong tệp kê khai của các repo đó cũng ghi `UBND xã Núi Cấm`.
+3. Tên và email commit vẫn theo mục 2: đó là danh tính người thực hiện, không phải chủ sở hữu bản quyền.
+4. `quansu-xanuicam` đang ghi "Ban Chỉ huy quân sự xã Núi Cấm, tỉnh An Giang": giữ nguyên tới khi chủ dự án quyết riêng.
+5. Hệ UBND tự quản quy tắc (ADR-0041 mục 2 điểm 9); cổng kiểm của bộ quy ước không ép.
 
 ## 4. Hệ quả
 
-- (+) Một danh tính cho mọi repo; dòng bản quyền nêu tên người, dùng được khi cần chứng minh quyền.
-- (-) Tên thật của chủ dự án xuất hiện công khai trong mọi repo, đúng ý chủ dự án.
+- (+) Một danh tính cho mọi repo của TsuMIND; dòng bản quyền nêu tên người, dùng được khi cần chứng minh quyền.
+- (-) Tên thật của chủ dự án xuất hiện công khai trong các repo đó, đúng ý chủ dự án.
 - (-) Repo con phải mở PR sửa `LICENSE`; PR này thuộc làn C (rà độc lập).
 
 ## 5. Phương án đã loại

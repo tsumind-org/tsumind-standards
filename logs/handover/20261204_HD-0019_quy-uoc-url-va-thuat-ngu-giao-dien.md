@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0019 (`HD` hợp đồng dùng chung - mọi repo có website/giao diện phải theo)
 - **Từ**: tsumind-org/tsudisk (phiên `agent-tsudisk`, phiên 29) - **Đến**: tsumind-org/tsumind-standards (phiên điều phối hệ sinh thái)
 - **Thời điểm**: 21:49 04/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (23/12/2026, `v13.124.0`)
 - **Ưu tiên / hạn**: vừa - nên chốt TRƯỚC đợt website kế tiếp của các sản phẩm (mỗi lần đổi URL sau khi công bố đều phải giữ 301 mãi)
 - **AKB**: không
 - **Nguồn yêu cầu**: chủ dự án yêu cầu trực tiếp trong phiên tsudisk 04/12/2026: bổ sung bộ quy ước để MỌI lập trình viên/agent đặt tên
@@ -138,10 +138,10 @@ Chủ dự án/phiên điều phối chốt A hoặc B; phần 2.1 (khuôn), 2.3
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+
 
 ## Quyết định chủ dự án (04/12/2026, phiên điều phối)
 
 - Chọn **A - URL tiếng Anh thuật ngữ ngành** (AskUserQuestion); nội dung trang vẫn chỉ tiếng Việt (ADR-0021). Thực hiện sau Phase AD22.
+
+**Kết quả 23/12/2026**: phương án A: ADR-0045, `docs/URL_AND_UI_TERMS.md`, `templates/ui-terms.vi.json`, cổng `check-url-terms.py` có test. Phiếu con `HD-0245` gửi bảy website sản phẩm. Khác đề xuất: `/ung-ho` của `tsumind.com` giữ nguyên theo ADR-0038; cổng đứng riêng, repo bật sau khi đổi xong.

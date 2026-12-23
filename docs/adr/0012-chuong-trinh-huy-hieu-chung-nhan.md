@@ -30,8 +30,8 @@
 4. **Rào chắn trình duyệt (MUST)**: theo `STORE_SUBMISSION.md` mục 2 + 5 và `CERTIFICATION.md` mục 4: 👤 tự đăng nhập + 2FA; agent KHÔNG
    nhập mật khẩu, mã 2FA, khoá khôi phục, thông tin thanh toán, giấy tờ tuỳ thân; không dùng tài khoản vai trò `nguoi-duyet`/`cam` trong trình
    duyệt; chỉ dùng tài khoản đang sở hữu hồ sơ (`CERTIFICATION.md` mục 6), do 👤 đăng nhập.
-5. **Ai bấm nộp**: agent được bấm nộp khi (a) hồ sơ tự chứng nhận miễn phí, sửa lại được (OpenSSF Best Practices) và chủ dự án đã ủy quyền
-   cho đúng repo/kênh, hoặc (b) chủ dự án đã xem bản nháp trong phiên. Mọi tuyên bố pháp lý, nộp có phí, xác minh danh tính, nộp đơn nhãn
+5. **Ai bấm nộp**: agent được bấm nộp khi (a) hồ sơ tự chứng nhận miễn phí, sửa lại được (OpenSSF Best Practices): **ủy quyền chung cho mọi repo Public** của hệ
+   TsuMIND từ `v13.124.0` (chủ dự án yêu cầu 04/12/2026, phiếu `HD-0014`; ủy quyền xử lý 23/12/2026), không gồm repo của UBND; kênh khác vẫn cần ủy quyền cho đúng repo/kênh; hoặc (b) chủ dự án đã xem bản nháp trong phiên. Mọi tuyên bố pháp lý, nộp có phí, xác minh danh tính, nộp đơn nhãn
    hiệu/bản quyền ⇒ 👤 bấm. **Chi phí 0 tuyệt đối** (chủ dự án 03/12/2026): chỉ hồ sơ đăng ký/duyệt hoàn toàn miễn phí; mục có phí
    mặc định `không áp dụng: có phí` (`CERTIFICATION.md` mục 1 điểm 5).
 6. **Sổ hồ sơ toàn hệ**: bảng ID hồ sơ ↔ repo ở `CERTIFICATION.md` mục 6; đổi tên org/repo/tên miền ⇒ sửa `repo_url`/`homepage_url` các

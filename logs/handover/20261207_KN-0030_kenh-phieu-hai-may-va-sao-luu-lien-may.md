@@ -60,4 +60,4 @@ restic chỉ-thêm, sao lưu hằng ngày và chuẩn bị thu nhỏ VHDX (ADR-0
 
 ## 4. Kết quả (phiên nhận điền)
 
-**Kết quả 23/12/2026**: điểm 1 vào `AGENT_PROTOCOL.md` 7.2, điểm 5 vào `SECURITY_BASELINE.md` 12.1, điểm 10-11 vào `DISK_AND_WSL_SAFETY.md`. Các điểm khác là ghi nhận cho kênh liên máy. Điểm 15 (sửa ADR-0025) chưa làm: nới điều kiện an toàn dữ liệu, cần chủ dự án duyệt riêng.
+**Kết quả 23/12/2026**: điểm 1 vào `AGENT_PROTOCOL.md` 7.2, điểm 5 vào `SECURITY_BASELINE.md` 12.1, điểm 10-11 vào `DISK_AND_WSL_SAFETY.md`. Các điểm khác là ghi nhận cho kênh liên máy. Điểm 15 (sửa ADR-0025) KHÔNG LÀM: giữ nguyên năm điều kiện của ADR-0025. Ngoại lệ ngày 07/12 là một lần; nới thành quy tắc chung làm mất đường lui khi thu nhỏ VHDX hỏng.

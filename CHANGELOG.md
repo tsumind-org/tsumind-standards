@@ -8,6 +8,17 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.124.0 - 23/12/2026
+
+MINOR: đường dẫn URL và thuật ngữ giao diện (ADR-0045, HD-0019), ngoại lệ bản quyền cho repo UBND.
+
+- `docs/URL_AND_UI_TERMS.md`: website sản phẩm dùng đường dẫn tiếng Anh theo một bảng chung, đường dẫn cũ chuyển 301 vĩnh viễn. `https://tsumind.com/ung-ho` giữ nguyên.
+- `templates/ui-terms.vi.json` và cổng `check-url-terms.py`. Repo tự bật cổng trong CI sau khi đổi xong theo phiếu HD-0245.
+- ADR-0043 mục 3: repo của UBND giữ `Copyright (c) <năm> UBND xã Núi Cấm` (chủ dự án chốt 23/12/2026).
+- ADR-0043 mục 2: tạm dừng áp dụng dòng bản quyền và trường tác giả ở repo TsuMIND, chờ chốt phiếu HD-0246.
+- ADR-0012: ủy quyền chung cho agent nộp hồ sơ OpenSSF ở mọi repo Public; agent kiểm hồ sơ trước khi mở Phase (HD-0014).
+- ADR-0025 giữ nguyên năm điều kiện (KN-0030 đề xuất 15 không nhận).
+
 ## 13.123.0 - 23/12/2026
 
 MINOR: ngoại lệ "hệ thống làm việc nhóm của tổ chức" (ADR-0044, phiếu XD-0088).
