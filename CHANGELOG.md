@@ -12,6 +12,7 @@ Mới nhất trên cùng.
 
 - `APP_INTEGRITY.md` v2.15.0 mục 2.7.2 (phiếu KN-0072): Android 13 cũng chặn app tự mở lại sau cập nhật, nên đường dự phòng bằng thông báo là bắt buộc. App `MUST` xin quyền thông báo ngay trước khi cài,
   từ chối thì vẫn cài. Ca thử thật thêm một lượt chưa cấp quyền thông báo.
+- Mục 2.7 cùng tài liệu và `PRODUCT_POLICY.md` mục 3.8 sửa cho khớp: đường dự phòng `MUST` ở mọi phiên bản Android. `EMAIL.md` ghi rõ `support@`, `hello@` còn nhận thư tới khi gỡ xong.
 - Đóng phiếu KN-0072 và XD-0044 (điểm cuối của XD-0044 đã có trong mục 2.1.3).
 
 ## 13.134.0 - 24/12/2026
