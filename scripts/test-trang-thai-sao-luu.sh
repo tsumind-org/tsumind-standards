@@ -38,11 +38,10 @@ echo "$out" | grep -q 'git push' && ok "nhắc git push" || bad "nhắc git push
 echo "[5] --ngan in đúng một dòng"
 n=$(chay --ngan | wc -l); [ "$n" -eq 1 ] && ok "một dòng" || bad "một dòng (được $n)"
 
-echo "[6] tầng nóng quá 6 giờ nâng ĐẠT lên CẦN XEM"
-echo $((BAY - 2*3600)) > "$TMP/dat-cuoi"; echo $((BAY - 9*3600)) > "$TMP/nong-cuoi"
-chay >/dev/null; rc=$?; [ $rc -eq 1 ] && ok "mã thoát 1" || bad "mã thoát 1 (được $rc)"
-echo $((BAY - 1*3600)) > "$TMP/nong-cuoi"
-chay >/dev/null; rc=$?; [ $rc -eq 0 ] && ok "tầng nóng mới ⇒ 0" || bad "tầng nóng mới ⇒ 0 (được $rc)"
+echo "[6] tầng nóng đã bỏ (ADR-0040 mục 2.6): mốc cũ không còn nâng mức"
+echo $((BAY - 2*3600)) > "$TMP/dat-cuoi"; echo $((BAY - 90*3600)) > "$TMP/nong-cuoi"
+out=$(chay); rc=$?; [ $rc -eq 0 ] && ok "mã thoát 0" || bad "mã thoát 0 (được $rc)"
+echo "$out" | grep -qi 'nóng' && bad "không in tầng nóng" || ok "không in tầng nóng"
 
 echo "[7] tệp rác không làm hỏng script và không rò nội dung lạ"
 echo 'khong-phai-so; echo ROLEAK' > "$TMP/dat-cuoi"
