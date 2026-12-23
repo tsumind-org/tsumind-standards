@@ -22,7 +22,7 @@ thông tin bản quyền thuộc TsuMIND.
 
 ### 2.1. Bề mặt người dùng thấy
 
-1. Website, app, cửa hàng, email `MUST NOT` có liên kết, nút, biểu tượng, huy hiệu hay địa chỉ dạng chữ tới GitHub của hệ. **Không còn ngoại lệ GitHub Sponsors.**
+1. Website, app, cửa hàng, email `MUST NOT` có liên kết, nút, biểu tượng, huy hiệu hay địa chỉ dạng chữ tới GitHub của hệ, cũng không có chữ giới thiệu hay mô tả GitHub (ADR-0047 mục 2 điểm 6). **Không còn ngoại lệ GitHub Sponsors.**
 2. **Lệnh cài không ghi địa chỉ GitHub.** Windows: `irm https://tsumind.com/win/<gói> | iex`, winget, hoặc
    `scoop bucket add tsumind https://tsumind.com/git/scoop-bucket`. Linux: `curl -fsSL https://tsumind.com/linux/<gói> | sh`. macOS: `brew install --cask tsumind-org/tap/<gói>`.
    Bảng đầy đủ: `PACKAGING.md` mục 8.
