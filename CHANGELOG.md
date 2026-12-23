@@ -8,6 +8,15 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.126.0 - 23/12/2026
+
+MINOR: hạn chế tối đa tiếp cận mã nguồn (ADR-0046, HD-0248, chủ dự án yêu cầu trực tiếp).
+
+- Bỏ ngoại lệ GitHub Sponsors; lệnh cài Scoop, Homebrew đi qua `tsumind.com/git` sau khi website chính báo đã chạy.
+- `quet-lien-ket-web.py`: quét website đang chạy, vì cổng tĩnh không thấy URL lấy từ dữ liệu. Cổng tĩnh TRƯỢT từ 01/02/2027 (trước là 01/03/2027).
+- Mã TsuMIND viết ở repo Public chuyển sang `AGPL-3.0-only`. Repo này đổi từ bản này; bản trước vẫn theo MIT.
+- Đính chính ADR-0006: repo Private không được dùng CodeQL (giấy phép), thay bằng Semgrep CE.
+
 ## 13.125.0 - 23/12/2026
 
 MINOR: dòng bản quyền và trường tác giả chỉ ghi `TsuMIND` (HD-0246, chủ dự án xác nhận 23/12/2026).

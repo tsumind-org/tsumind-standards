@@ -1,7 +1,10 @@
-# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v7.7.0)
+# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v7.8.0)
 
 > Áp dụng cho MỌI phần mềm / tool / app / trò chơi / website sản phẩm của hệ sinh thái TsuMIND, ở mọi giai đoạn xây
 > dựng và phát triển. Quyết định của chủ dự án ngày **19/11/2026**. Tài liệu này nói **sản phẩm phải như thế nào**;
+> **v7.8.0** (23/12/2026, bộ quy ước v13.126.0, chủ dự án yêu cầu trực tiếp, phiếu `HD-0248`, [ADR-0046](adr/0046-han-che-tiep-can-ma-nguon-va-giay-phep-agpl.md)): gỡ GitHub
+> Sponsors, lệnh cài không ghi địa chỉ GitHub, kiểm cả trang đang chạy, giấy phép AGPL-3.0 (mục 3.10).
+>
 > **v7.7.0** (23/12/2026, bộ quy ước v13.123.0, phiếu `XD-0088` từ tsutmylink, [ADR-0044](adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md)): app có tên ở mục 4 ADR-0044 được có tài khoản do tổ chức
 > cấp và máy chủ giữ dữ liệu công việc của tổ chức đó (N2).
 >
@@ -233,7 +236,7 @@ nhãn theo **trạng thái hiển thị thật của repo GitHub** chứa mã ng
 
 Trang trung tâm do repo website chính `tsumind-org/tsumind` làm; đường dẫn `/ung-ho` giữ nguyên. Hợp đồng nội dung (tiêu đề "Mời tác giả ly cà
 phê", lời dẫn nguyên văn, vùng VietQR có logo + "Tải QR về máy", mức chọn nhanh 20.000đ / 50.000đ / 100.000đ / Tùy tâm, mã VietQR tự điền số tiền,
-PayPal + GitHub Sponsors) và ràng buộc `MUST` (không chọn sẵn mức nào, mã dẫn xuất từ kênh đã ghim và được trình duyệt kiểm lại, logo VietQR đúng
+PayPal; GitHub Sponsors đã bỏ theo ADR-0046) và ràng buộc `MUST` (không chọn sẵn mức nào, mã dẫn xuất từ kênh đã ghim và được trình duyệt kiểm lại, logo VietQR đúng
 quy định NAPAS, hoạt ảnh tự lưu trữ + `prefers-reduced-motion` + ≤ 150 KB, hỏi chủ dự án bằng tệp HTML mẫu trước khi làm): ADR-0038 mục 2.2.
 
 ### 3.8. Không thông báo làm phiền (v3.0.0 - chủ dự án 26/11/2026, phiếu `20261126-LG4`)
@@ -298,9 +301,8 @@ GitHub. Đây KHÔNG là biện pháp bảo mật (ADR-0036 mục 3): mọi rào
    của bucket/tap, `install.ps1`/`install.sh`, `network-egress.json`. App `MUST NOT` hiện/mở các URL đó cho người dùng: "Ghi chú phát hành",
    "Tải thủ công" mở trang trên `tsumind.com`/website sản phẩm. Trường hiển thị của manifest (`homepage` Scoop, `PackageUrl`, `PublisherUrl`,
    `ReleaseNotesUrl`, `LicenseUrl` winget) `SHOULD` trỏ website TsuMIND từ bản phát hành kế.
-3. **Lệnh cài sao chép được GIỮ công khai** (chủ dự án 16/12/2026): khối "Cài bằng lệnh" (`PACKAGING.md` mục 8) và README hiện nguyên văn lệnh
-   cần URL GitHub để chạy (vd. `scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket`) - là chữ trong khối mã có nút chép,
-   `MUST NOT` là liên kết bấm được, không kèm nút/liên kết riêng tới repo bucket/tap.
+3. **Lệnh cài không ghi địa chỉ GitHub** (v7.8.0, ADR-0046 mục 2.1 điểm 2): kho Scoop và Homebrew đi qua `https://tsumind.com/git/<kho>`. Trước khi phiên
+   `tsumind` báo đường này đã chạy trên production thì giữ lệnh cũ, chỉ là chữ trong khối mã có nút chép, `MUST NOT` là liên kết bấm được.
 4. Đường thay thế: Tải về/Ghi chú phát hành ⇒ trang trên miền TsuMIND; báo lỗ hổng ⇒ email bảo mật (`security.txt`: `Contact: mailto:` +
    `Policy:` trên `tsumind.com`); kiểm tệp ⇒ SHA-256 + chữ ký công bố trên website (`DISTRIBUTION_TRUST.md` mục 2).
 5. Giấy phép copyleft buộc chỉ nơi lấy mã nguồn tương ứng (AGPL-3.0 mục 13, GPL, MPL, bản fork) ⇒ trang "Mã nguồn tương ứng" trên miền TsuMIND
@@ -308,17 +310,18 @@ GitHub. Đây KHÔNG là biện pháp bảo mật (ADR-0036 mục 3): mọi rào
    trang ⇒ giữ dòng chỉ nguồn mà giấy phép bắt buộc, miễn trừ CÓ HẠN ở cổng. Ghi công/NOTICE của bên thứ ba giữ nguyên văn.
 6. Ngoài phạm vi: liên kết tới repo bên thứ ba; tệp nằm trong repo (README, CONTRIBUTING, SECURITY.md, `docs/`, workflow); hồ sơ nộp duyệt;
    đăng nhập GitHub OAuth; liên kết là dữ liệu người dùng (3.9 điểm 5).
-6a. **Ngoại lệ đích danh** (đọc cùng điểm 6) (v7.6.0, ADR-0038 mục 2.3): liên kết bấm được tới đúng `https://github.com/sponsors/nguyentrangtinhsu`, kèm biểu
-   tượng GitHub, CHỈ ở trang đồng hành của website chính `tsumind-org/tsumind`; cổng tự miễn ở đúng repo đó. Nơi khác vẫn là vi phạm.
+6a. (Bỏ từ v7.8.0, ADR-0046) Ngoại lệ GitHub Sponsors.
 7. `MUST NOT` viết câu chữ khiến người dùng hiểu sai (vd. "mã nguồn riêng tư" khi repo Public).
 7a. **Nội dung động** (v7.4.1, kinh nghiệm website chính HD-0220): URL đến từ cơ sở dữ liệu, CMS, API, bản chụp dữ liệu lúc build (vd. `repoUrl`,
    `externalUrl`) cổng tĩnh KHÔNG thấy ⇒ lớp hiển thị `MUST` lọc trước khi dựng liên kết (hàm kiểm URL GitHub của hệ, mẫu `isEcosystemGithubUrl`
    ở tsumind PR #688) và có test; dữ liệu cũ trong DB dọn bằng migration/seed mới.
-8. Cổng: `.standards/scripts/check-lien-ket-github.py` (mục 5n `check-standards.sh`) - LƯU Ý tới hết 28/02/2027, TRƯỢT từ 01/03/2027. Miễn trừ
+8. Cổng: `.standards/scripts/check-lien-ket-github.py` (mục 5n `check-standards.sh`) - LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027. Miễn trừ
    theo dòng: `GHLINK-MAY: <URL dùng vào việc gì>` (lớp máy, vĩnh viễn), `GHLINK-EXCEPTION: <lý do> hạn DD/MM/YYYY` (BẮT BUỘC hạn, <= 180 ngày); theo tệp:
    `.standards-lien-ket-github-bo-qua` ở gốc repo (`<tệp cụ thể>[ :: <chuỗi>]  # máy: <lý do>` hoặc `<glob>  # <lý do> hạn DD/MM/YYYY`).
    Dòng có liên kết bấm được không nhận `GHLINK-MAY`. Áp ở bản phát hành kế
    của từng repo (phiếu con `HD-0220.<repo>`).
+9. **Kiểm trang đang chạy** (v7.8.0): sau mỗi lần deploy và mỗi bản phát hành, `python3 -I .standards/scripts/quet-lien-ket-web.py <tên miền>` `MUST` ĐẠT.
+10. **Giấy phép** (v7.8.0): mã do TsuMIND viết ở repo Public dùng `AGPL-3.0-only`; phạm vi và ngoại lệ ở ADR-0046 mục 2.3.
 
 ## 4. (Bỏ từ v7.0.0) Huy hiệu Pro / Ủng hộ
 

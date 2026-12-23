@@ -54,6 +54,7 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
 | **Sổ tay thương hiệu TsuMIND**: màu, phông, vùng an toàn, điều cấm | [`docs/BRAND_GUIDELINES.md`](docs/BRAND_GUIDELINES.md) |
 | **Đặt tên** thương hiệu, repo, tệp, biến, hàm, định danh (TsuMIND) | [`docs/NAMING_CONVENTION.md`](docs/NAMING_CONVENTION.md) |
 | **Chuyển đổi TsuDEV → TsuMIND**: tên miền `tsumind.com`, Phase TM1-TM11 | [`docs/TSUMIND_MIGRATION.md`](docs/TSUMIND_MIGRATION.md), [`docs/PLAN.md`](docs/PLAN.md) |
+| **Hạn chế tối đa tiếp cận mã nguồn**: không GitHub trên website/app, lệnh cài qua `tsumind.com`, kiểm trang đang chạy bằng `quet-lien-ket-web.py`, giấy phép `AGPL-3.0-only` | [ADR-0046](docs/adr/0046-han-che-tiep-can-ma-nguon-va-giay-phep-agpl.md), [`docs/PRODUCT_POLICY.md`](docs/PRODUCT_POLICY.md) mục 3.10 |
 | **Đường dẫn URL và thuật ngữ giao diện**: bảng trang chuẩn tiếng Anh, 301, nhãn nút (ADR-0045) | [`docs/URL_AND_UI_TERMS.md`](docs/URL_AND_UI_TERMS.md) |
 | tsumind.com, ảnh đại diện, trang hồ sơ | [`docs/ECOSYSTEM_IDENTITY.md`](docs/ECOSYSTEM_IDENTITY.md) |
 | Cấu trúc thư mục | [`docs/PROJECT_STRUCTURE.md`](docs/PROJECT_STRUCTURE.md) |

@@ -545,7 +545,7 @@ cài sao chép được. Chuẩn: `PRODUCT_POLICY.md` 3.10; cổng `check-lien-k
 - [x] Cổng + 17 ca test + mục 5n; đo 16/12: tsutramon 42, tsumind (website chính) 44, tsufiles 31, lotus-share 26, tsuguard 26, tsucwico 25, tsutmylink 15, tsucontact 9, tsudisk 8, tsuscan 7, sound-db 6, tsuswico 5, qulythuchi 4, linux-packages 3 (đo lại sau rà độc lập); 0: app-la-ban, wedding-sumy, scoop-bucket, homebrew-tap, tsulink, tsusync, tsugamelabs/*
 - [x] Phiếu con `HD-0220.<repo>` cho 14 repo có vi phạm (website chính làm trước: nút Tải về, security.txt, `sameAs`, người đóng góp)
 - [x] KN-0063: `APP_INTEGRITY.md` 2.7 + 2.7.2; phiếu con lotus-share, tsuscan
-- [ ] Theo dõi phiếu con tới khi `check-lien-ket-github.py` ĐẠT ở mọi repo (trước 01/03/2027); repo copyleft (qulythuchi, tsuscan, tsusync AGPL;
+- [ ] Theo dõi phiếu con tới khi `check-lien-ket-github.py` ĐẠT ở mọi repo (trước 01/02/2027, ADR-0046) và trang đang chạy ĐẠT `quet-lien-ket-web.py`; repo copyleft (qulythuchi, tsuscan, tsusync AGPL;
       tsutramon giấy phép riêng) có trang "Mã nguồn tương ứng" trên miền TsuMIND
 - [x] Website chính ĐẠT cổng (44 ⇒ 0, tsumind PR #688); bài học nội dung động ⇒ `PRODUCT_POLICY.md` 3.10 điểm 7a (`v13.99.1`)
 - [x] Đo lệnh `scoop bucket add` qua địa chỉ `tsumind.com` (16/12/2026, máy chủ chuyển hướng cục bộ, git 2.56.1): 301/302 kèm giữ hậu tố
