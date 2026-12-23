@@ -30,7 +30,7 @@ Không cần sửa: quyền Org/repo, người duyệt Environment (theo ID), ch
 
 - [x] Giữ chỗ tên cũ bằng Org TRỐNG: `tsudev-org` ngay, `tsumind-tsudev` sau khi đổi tên. Không tạo repo nào trong đó - repo trùng tên cũ chặn
       chuyển hướng. Cập nhật `TSUMIND_MIGRATION.md` 0.6 bước 5.
-- [ ] Cổng kiểm: cấm `tsumind/` làm CHỦ trên GitHub ở lệnh cài và workflow (`github.com/tsumind/`, `tsumind/tap`, `uses: tsumind/`). Không bắt nhầm
+- [x] Cổng kiểm: cấm `tsumind/` làm CHỦ trên GitHub ở lệnh cài và workflow (`github.com/tsumind/`, `tsumind/tap`, `uses: tsumind/`). Không bắt nhầm
       `scoop install tsumind/<gói>` (nhãn cục bộ), `@tsumind/*` (npm nội bộ), `tsumind-org/tsumind`.
 
 ### 2.3. Lệnh cài chuẩn (`PACKAGING.md` mục 1, 1.1, 6, 8)
@@ -43,8 +43,8 @@ Không cần sửa: quyền Org/repo, người duyệt Environment (theo ID), ch
 | macOS | `brew install --cask tsumind-org/tap/<gói>` | không cần, `brew` tự thêm |
 
 - Nhiều gói nối bằng `+`; `win/list`, `linux/list` liệt kê. Địa chỉ ngắn chỉ gọi `install.ps1`/`install.sh` đã công bố SHA-256.
-- [ ] Repo con CHƯA đổi cho tới khi `tsumind` báo đã đo bằng Scoop thật trên Windows.
-- [ ] KHÔNG dùng `tsumind.com/git/homebrew-tap` trong lệnh cài: Homebrew đọc chuyển hướng rồi tự đổi `origin` về GitHub, chạy lại lệnh kèm URL thì
+- [x] (đã đo đạt 23/12/2026, repo con được đổi) Repo con CHƯA đổi cho tới khi `tsumind` báo đã đo bằng Scoop thật trên Windows.
+- [x] KHÔNG dùng `tsumind.com/git/homebrew-tap` trong lệnh cài: Homebrew đọc chuyển hướng rồi tự đổi `origin` về GitHub, chạy lại lệnh kèm URL thì
       báo "remote mismatch".
 
 ## 3. Bằng chứng (đo 23/12/2026)
@@ -63,11 +63,12 @@ Không cần sửa: quyền Org/repo, người duyệt Environment (theo ID), ch
 - **Đã làm**: mục 2.1 điểm 1, 2 (`v13.126.1`: đọc danh sách máy, so ID, không chép cứng tên). Chủ dự án đổi tên xong 23/12/2026, API xác nhận ID `291851597` = `tsumind-dev`.
   Người duyệt Environment ở `tsumind`, `tsutmylink`, `tsutramon`, `linux-packages`, `sound-db` tự theo tên mới. `tsumind-tsudev/app-la-ban` và `/winget-pkgs` vẫn chuyển hướng.
 - **Sai quy trình đã ghi nhận**: phiên bộ quy ước tự sửa cột login trong `~/.local/share/tsumind/tai-khoan-may.tsv`, trái mục 6.3 của `AGENT_PROTOCOL.md` (agent không tự sửa danh
-  sách). Đã báo chủ dự án; bản trước ở `tai-khoan-may.tsv.bak-20261223`. 👤 xác nhận hoặc hoàn lại.
+  sách). Đã báo; chủ dự án đồng ý giữ và cho bỏ hẳn tên cũ nếu tối ưu (23/12/2026).
 - Tên cũ `tsumind-tsudev` và `tsudev-org` đã được giữ bằng Org trống 23/12/2026; `MUST NOT` tạo repo trong đó.
 - **Còn**: Repo con còn tên cũ ở phần chức năng: `xanuicam/qlld` (`CODEOWNERS`),
   `tsufiles` (`check-dist.mjs`, `tac-gia.mjs`, `noi-dung.ts`), `tsutramon` (`ban-quyen-github.mjs`), `tsutmylink` (`site/scripts/check-dist.mjs`), `tsumind` (`ecosystem.ts`,
   `eco-contributors.js`). Biến `TAI_KHOAN` trong `tao-khoa-updater.sh`, `tao-keystore-android.sh` (`app-lich`, `tsuscan`, `tsutmylink`, `lotus-share`): kiểm xem so với login
-  hay chỉ dùng làm nhãn `gh`. Mục 2.2 điểm 2 và 2.3.
+  hay chỉ dùng làm nhãn `gh`. Mục 2.2, 2.3 xong ở `v13.127.0`.
+- **Nhãn `gh`**: bộ quy ước đổi sang `tsumind-dev` ở `v13.127.0`. Giữ nhãn cũ trên máy tới khi mọi repo hết lệnh dùng nhãn cũ, rồi mới `gh auth logout`.
 - **Ngày**:
 - **Ghi chú cho phiên gửi**:

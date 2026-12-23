@@ -893,6 +893,15 @@ else
   fi
 fi
 
+# 5r. `tsumind/` không phải chủ GitHub của hệ (PACKAGING.md mục 8, HD-0249): tài khoản đó thuộc người khác, lệnh cài hay `uses:` trỏ tới
+#     là chạy mã của họ. Không bắt nhãn Scoop cục bộ `tsumind/<gói>`, gói npm `@tsumind/*`, `tsumind-org/tsumind`. Câu cấm trong *.md (`MUST NOT`, `KHÔNG BAO GIỜ`) bỏ qua.
+echo
+echo "5r. Không dùng tsumind/ làm chủ trên GitHub (PACKAGING.md mục 8)"
+CHU_LA='github(usercontent)?\.com[/:]((repos|orgs|users)/)?tsumind/|\bbrew[[:space:]]+(tap|install)[^|;&]*[[:space:]"]tsumind/|\buses:[[:space:]]*["'"'"']?tsumind/'
+chu_la="$(git grep -nIiE "$CHU_LA" -- . ':!.standards' ':!logs' ':!scripts/check-standards.sh' ':!scripts/test-chu-github-la.sh' 2>/dev/null | grep -vE '^[^:]+\.md:.*(MUST NOT|KHÔNG BAO GIỜ)' | cut -c1-160 | head -5 || true)"
+if [[ -z "$chu_la" ]]; then pass "không có địa chỉ GitHub hay tap thuộc tsumind/ của người khác"
+else fail "dùng tsumind/ làm chủ GitHub (đúng: tsumind-org/): $(paste -sd ';' - <<<"$chu_la")"; fi
+
 # 5o. Không dấu vết AI ở commit mới, mô tả PR, tệp công khai (AGENT_PROTOCOL.md 6.1 lớp 3, HD-0017 mục 2.3, Phase DV1). Commit mới
 #     của nhánh/PR và mô tả PR: TRƯỢT ngay. Tệp công khai đã có từ trước: LƯU Ý tới hết 15/01/2027 (phiếu con sửa), TRƯỢT từ 16/01/2027.
 #     Lịch sử `main` KHÔNG kiểm (HD-0017 mục 2.5). CI: checkout `fetch-depth: 0` + GH_TOKEN chỉ đọc để kiểm mô tả PR.

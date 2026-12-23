@@ -36,14 +36,14 @@
 #           (thường do workflow thiếu `workflow_dispatch` nên không tự kích được - GIT_WORKFLOW 4.6).
 # CẤM (script không bao giờ làm, agent cũng không): commit rỗng, đóng/mở PR lặp, `gh pr merge --admin`, thêm `bypass_actors`, tắt check
 # bắt buộc, nhờ phiên khác duyệt/gộp hộ.
-# Token: GH_TOKEN có sẵn thì dùng; không thì `gh auth token --user $GH_USER` (mặc định tsumind-tsudev; nhãn `tsudev-tsudev` nay là tài khoản `cam` - ADR-0002, 13.0.1) - không bao giờ in token.
+# Token: GH_TOKEN có sẵn thì dùng; không thì `gh auth token --user $GH_USER` (mặc định tsumind-dev; nhãn `tsudev-tsudev` nay là tài khoản `cam` - ADR-0002, 13.0.1) - không bao giờ in token.
 set -euo pipefail
 
 HAN_CHO="${HAN_CHO:-5400}"
 NHIP="${NHIP:-60}"
 TRE="${TRE:-600}"
 SAU_KICH="${CI_CHO_SAU_KICH:-300}"
-GH_USER="${GH_USER:-tsumind-tsudev}"
+GH_USER="${GH_USER:-tsumind-dev}"
 for _v in HAN_CHO TRE SAU_KICH; do # số học bash chỉ nhận số nguyên: giá trị lẻ làm so sánh trần luôn sai ⇒ treo
   [[ "${!_v}" =~ ^[0-9]+$ ]] || { echo "ci-cho: $_v phải là số giây nguyên (được '${!_v}')" >&2; exit 4; }
 done

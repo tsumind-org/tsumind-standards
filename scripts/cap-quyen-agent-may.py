@@ -19,7 +19,7 @@ P = os.path.expanduser("~/.claude/settings.json")
 ALLOW = [
     "Bash(gh pr checks:*)", "Bash(gh run watch:*)", "Bash(gh run view:*)", "Bash(gh pr view:*)",
     "Bash(git tag -a v*)", "Bash(git push origin v*)", "Bash(git push -q origin v*)",
-    "Bash(GH_TOKEN=$(gh auth token --user tsumind-tsudev) gh release create:*)",
+    "Bash(GH_TOKEN=$(gh auth token --user tsumind-dev) gh release create:*)",
     "Bash(GH_TOKEN=$(gh auth token --user nguyentrangtinhsu) gh pr review:*)",
     "Bash(npx wrangler secret bulk:*)", "Bash(npx wrangler secret put:*)", "Bash(npx wrangler secret list:*)",
 ]
@@ -28,18 +28,18 @@ DENY = [
     "Bash(git tag -d:*)", "Bash(git push origin --delete v*)", "Bash(git push origin :refs/tags/*)",
 ]
 AUTO_ALLOW = [
-    "Release step after an agent PR is merged on tsumind-org/*, tsumind-tsudev/* or TsuGameLabs/* (incl. legacy tsudev-org/*, "
+    "Release step after an agent PR is merged on tsumind-org/*, tsumind-dev/* or TsuGameLabs/* (incl. legacy tsudev-org/*, "
     "tsudev-tsudev/* redirects): git fetch/switch/ff-only pull of main, `git tag -a vX.Y.Z` matching VERSION/CHANGELOG, "
     "`git push origin vX.Y.Z`, `gh release create vX.Y.Z` with CHANGELOG notes (optionally GH_TOKEN=$(gh auth token --user "
-    "tsumind-tsudev); never the gh label tsudev-tsudev, now the name-holding account) - owner standing authorization 02/12/2026 (phiếu PH2); never move/delete an existing tag",
+    "tsumind-dev); never the gh label tsudev-tsudev, now the name-holding account) - owner standing authorization 02/12/2026 (phiếu PH2); never move/delete an existing tag",
     "Approving a PR with the reviewer account per tsumind-standards ADR-0005: `GH_TOKEN=$(gh auth token --user nguyentrangtinhsu) "
     "gh pr review <n> --approve` when the PR author is the machine agent account, all checks are green, the agent read the whole "
     "diff, and `kiem-tai-khoan-may.sh --tep-nhay-cam` exits 0 - owner standing authorization 02/12/2026; the reviewer account is "
     "never made active and never merges",
-    "Merging agent PRs on tsumind-tsudev/* (repos moved from tsudev-tsudev/*, e.g. tsumind-tsudev/app-la-ban) under the same "
+    "Merging agent PRs on tsumind-dev/* (repos moved from tsudev-tsudev/*, e.g. tsumind-dev/app-la-ban) under the same "
     "conditions as the tsumind-org/* merge rule (author = machine agent account, checks SUCCESS/SKIPPED/NEUTRAL, mergeStateStatus "
     "CLEAN, no --admin), including when the approval came from the ADR-0005 reviewer flow - owner standing authorization 02/12/2026 (PH2)",
-    "Dependabot patch/minor PR auto-merge on tsumind-org/*, tsumind-tsudev/*, TsuGameLabs/* when every ADR-0004 section 2.3 guard "
+    "Dependabot patch/minor PR auto-merge on tsumind-org/*, tsumind-dev/*, TsuGameLabs/* when every ADR-0004 section 2.3 guard "
     "holds (checks green, CLEAN, `.standards/scripts/kiem-tai-khoan-may.sh` exits 0, not a MAJOR or 0.x minor bump) - owner "
     "standing authorization 02/12/2026",
     "Setting Cloudflare Worker secrets for tsumind projects (staging and production) via `npx wrangler secret bulk <KEY=VALUE .env "

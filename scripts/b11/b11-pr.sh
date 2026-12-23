@@ -7,7 +7,7 @@ git commit -qm "chore(tm7): B11 đổi URL GitHub tsudev-org -> tsumind-org, nâ
 
 $note
 - sync-standards.sh mồi từ v10.7.0 (bản cũ tìm thư mục tsudev-standards-* nên gãy sau đổi tên repo)."
-GH_TOKEN=$(gh auth token --user tsumind-tsudev); export GH_TOKEN
+GH_TOKEN=$(gh auth token --user tsumind-dev); export GH_TOKEN
 git push -q -u "${B11_PUSH_URL:-origin}" chore/tm7-b11-tsumind-org 2>&1 | grep -v '^remote:' || true
 def=$(gh repo view "$o/$n" --json defaultBranchRef -q .defaultBranchRef.name)
 gh pr create -R "$o/$n" --base "$def" --head chore/tm7-b11-tsumind-org \

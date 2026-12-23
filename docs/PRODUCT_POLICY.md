@@ -301,8 +301,8 @@ GitHub. Đây KHÔNG là biện pháp bảo mật (ADR-0036 mục 3): mọi rào
    của bucket/tap, `install.ps1`/`install.sh`, `network-egress.json`. App `MUST NOT` hiện/mở các URL đó cho người dùng: "Ghi chú phát hành",
    "Tải thủ công" mở trang trên `tsumind.com`/website sản phẩm. Trường hiển thị của manifest (`homepage` Scoop, `PackageUrl`, `PublisherUrl`,
    `ReleaseNotesUrl`, `LicenseUrl` winget) `MUST` trỏ website TsuMIND từ bản phát hành kế.
-3. **Lệnh cài không ghi địa chỉ GitHub** (v7.8.0, ADR-0046 mục 2.1 điểm 2): kho Scoop và Homebrew đi qua `https://tsumind.com/git/<kho>`. Trước khi phiên
-   `tsumind` báo đã thử bằng Scoop thật trên Windows thì giữ lệnh cũ, chỉ là chữ trong khối mã có nút chép, `MUST NOT` là liên kết bấm được.
+3. **Lệnh cài không ghi địa chỉ GitHub** (v7.8.0, ADR-0046 mục 2.1 điểm 2): dùng đúng bảng lệnh ở `PACKAGING.md` mục 8, chữ trong khối mã có nút
+   chép, `MUST NOT` là liên kết bấm được.
 4. Đường thay thế: Tải về/Ghi chú phát hành ⇒ trang trên miền TsuMIND; báo lỗ hổng ⇒ email bảo mật (`security.txt`: `Contact: mailto:` +
    `Policy:` trên `tsumind.com`); kiểm tệp ⇒ SHA-256 + chữ ký công bố trên website (`DISTRIBUTION_TRUST.md` mục 2).
 5. Giấy phép copyleft buộc chỉ nơi lấy mã nguồn tương ứng (AGPL-3.0 mục 13, GPL, MPL, bản fork) ⇒ trang "Mã nguồn tương ứng" trên miền TsuMIND
