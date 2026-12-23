@@ -62,7 +62,7 @@ sach; echo $((BAY - 100*3600)) > "$TMP/dat-cuoi"; khan 'từng sao lưu' "từng
 sach; : > "$TMP/dat-cuoi"; khan 'từng sao lưu' "tệp mốc rỗng (mất điện lúc ghi)"
 sach; echo $((BAY - 200*3600)) > "$TMP/nong-cuoi"; khan 'từng sao lưu' "chỉ có tầng nóng"
 sach; echo abc123 > "$TMP/snapshot-moi-nhat"; khan 'từng sao lưu' "có mã snapshot"
-sach; echo 3 > "$TMP/so-truot"; khan 'từng sao lưu' "từng trượt"
+sach; echo 0 > "$TMP/so-truot"; khan 'từng sao lưu' "có tệp đếm lượt trượt, dù bằng 0"
 sach; echo 'may-khac: LM chỉ nối laptop DELL' > "$TMP/khong-ap-dung"; khan 'tên máy' "dấu của máy khác"
 sach; echo 'LM chỉ nối laptop DELL, không nối máy này' > "$TMP/khong-ap-dung"; khan 'tên máy' "không ghi tên máy"
 sach; echo 'may-gia:                   .' > "$TMP/khong-ap-dung"; khan 'chưa ghi rõ lý do' "lý do chỉ có khoảng trắng"
