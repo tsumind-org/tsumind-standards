@@ -1113,6 +1113,16 @@ Nghiệm thu: PR thử tiếng Việt, tác giả đúng ADR-0032, không `Co-Au
 
 Nghiệm thu: >= 5 PR cloud gộp, CI xanh, có số đo.
 
+## Phase HD-0252 - Không để `main` bỏ xa bản đã phát hành (phiếu HD-0252, chủ dự án yêu cầu 23/12/2026)
+
+- [ ] `scripts/check-do-tre-phat-hanh.sh` + test: đếm commit `feat|fix|perf|security` và vá phụ thuộc kể từ thẻ phát hành cuối; quá 7 ngày thì báo, vá bảo mật quá 24 giờ thì
+      báo. Đọc cờ `release_freeze` (lý do + hạn) trong `app-integrity.json`. Chạy trong `gh-ra-quet.sh`, không chặn gộp PR (chặn gộp thì không vá được gì)
+- [ ] `VERSIONING.md` mục 2.7: trần trễ, vá bảo mật 24 giờ, tính năng dở nằm sau cờ tắt mặc định, đồng bộ website/bản kê/Scoop/winget theo sự kiện công bố Release
+- [ ] Mẫu workflow tự mở PR nâng phiên bản (lịch hằng ngày + chạy tay), hàm tính `YY.M.DDNN` có test 4 ca; thử ở `tsutmylink` trước, đạt rồi mới thành `MUST`
+- [ ] Phiếu con cho mọi repo phát hành kèm số ngày trễ đo được
+
+Nghiệm thu: rà quét báo đúng một repo trễ quá 7 ngày và im với repo vừa phát hành.
+
 ## Phase UB1 - Điều phối nhiều máy qua bảng chung (KN-0067 ứng viên 1, nguồn `xanuicam/ubnd` `agents.sh dp`)
 
 - [ ] Thiết kế: bảng chung trên GitHub (tệp trong repo hoặc issue ghim), lệnh `bat-dau` (fetch, kéo `main`, in pha đang nhận) và `nhan <pha> --lan`
