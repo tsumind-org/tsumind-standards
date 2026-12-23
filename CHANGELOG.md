@@ -8,6 +8,13 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.132.0 - 24/12/2026
+
+MINOR: chốt địa chỉ email công bố, theo lời chủ dự án do phiên website chính `tsumind` chuyển ngày 24/12/2026.
+
+- `EMAIL.md` v1.3.0 mục 3.1, ADR-0043: `contact@tsumind.com` là địa chỉ liên hệ chính, không tạo `info@`. Chỉ công bố `contact@`, `security@`, `privacy@`.
+- Bỏ `support@`, `hello@` khỏi danh mục. Bộ lọc Gmail mẫu giữ hai địa chỉ này tới khi `tsumind-infra` gỡ route, để thư đang tới vẫn được gắn nhãn.
+
 ## 13.131.1 - 24/12/2026
 
 PATCH: cổng 5s `check-ung-ho.py` không còn bắt nhầm bản sao cổng kiểm `scripts/check-standards.sh` ở repo con.
