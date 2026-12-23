@@ -319,6 +319,8 @@ for ten, ds in (("update_hosts", update_hosts), ("exceptions", exc_hosts), ("ser
     for h in ds:
         if thuoc(h, may_api):
             die(f'"{ten}" có {h!r}: máy chủ API của tổ chức chỉ khai ở "org_workspace" (ADR-0044 mục 3)')
+        if h == "fcm.googleapis.com" or "fcm.googleapis.com".endswith("." + h):  # cả miền cha: host_ok so theo hậu tố
+            die(f'"{ten}" có {h!r}: máy chủ FCM chỉ mở qua "org_workspace.push_wake", chỉ cho mã trong server/ (ADR-0044 mục 2.2)')
 for ten, ds in (("update_hosts", update_hosts), ("exceptions", exc_hosts), ("server_egress", srv_hosts), ("org_identity", org_hosts),
                 ("neutral_hosts", host_list("neutral_hosts")), ("allow_open_in_browser", browser_hosts)):
     for h in ds:
@@ -332,10 +334,11 @@ def re_ten(ds):
     return re.compile(r"(?i)(?<![\w-])(?:" + "|".join(re.escape(d) for d in sorted(ds)) + r")(?![\w-]|\.\w)")
 RE_PHAT, RE_QT = re_ten(may_phat), re_ten(may_qt)
 RE_API = re_ten(may_api)
-RE_API_CON = re.compile(r"(?i)[\w-]\.(?:" + "|".join(re.escape(d) for d in sorted(may_api)) + r")(?![\w-]|\.\w)") if may_api else None
+RE_API_CON = re.compile(r"(?i)[\w}*-]\.(?:" + "|".join(re.escape(d) for d in sorted(may_api)) + r")(?![\w-]|\.\w)") if may_api else None
 FCM_HOSTS = {"fcm.googleapis.com", "oauth2.googleapis.com"}  # chỉ máy chủ của tổ chức gọi, chỉ khi đã khai push_wake
+RE_FCM = re_ten(FCM_HOSTS)
 RE_PHAT_CON = re.compile(r"(?i)[\w-]\.(?:" + "|".join(re.escape(d) for d in sorted(may_phat)) + r")(?![\w-]|\.\w)") if may_phat else None
-DART_HTTP = re.compile(r"\bUri\.http\s*\(")
+DART_HTTP = re.compile(r"\bUri\.http\s*\(|\bscheme\s*[:=]\s*[\"'](?:http|ws)[\"']")
 
 def loi_0037(rel, s):
     """Vi phạm ADR-0037 mục 3 trong đoạn mã s, hoặc None."""
@@ -350,7 +353,9 @@ def loi_0037(rel, s):
     if RE_API_CON and RE_API_CON.search(s):
         return "nhắc miền con của máy chủ API - chỉ đúng máy chủ đã duyệt (ADR-0044 mục 4)"
     if DART_HTTP.search(s) and RE_API and RE_API.search(s):
-        return "Uri.http không mã hoá tới máy chủ API của tổ chức - phải https (ADR-0044 mục 3)"
+        return "lối không mã hoá (Uri.http, scheme http) tới máy chủ API của tổ chức - phải https (ADR-0044 mục 3)"
+    if RE_FCM.search(s) and ("fcm.googleapis.com" in s.lower() or api_hosts) and not (push_fcm and rel.startswith("server/")):
+        return "nhắc máy chủ gửi FCM ngoài server/ của sản phẩm đã khai push_wake (ADR-0044 mục 3)"
     if DART_HTTP.search(s) and (RE_PHAT and RE_PHAT.search(s) or RE_QT and RE_QT.search(s)):
         return "Uri.http không mã hoá tới máy chủ phát/quản trị - phải https (ADR-0037 mục 3)"
     return None
@@ -427,7 +432,7 @@ def la_don_vi(h):
 
 # Gói nhắn tin FCM và lõi nó cần: chỉ khi khai push_wake (ADR-0044 mục 2.2). Mọi gói Firebase khác vẫn là vi phạm.
 FCM_PUB = {"firebase_core", "firebase_messaging"}
-FCM_GRADLE = re.compile(r"com\.google\.gms\.google-services|com\.google\.firebase:firebase-(?:messaging|bom)(?![\w-])")
+FCM_GRADLE = re.compile(r"com\.google\.gms(?:\.|:)google-services(?![\w-])|com\.google\.firebase:firebase-(?:messaging|bom)(?![\w-])")
 
 def goi_fcm_duoc_phep(rel, mt, text):
     if not push_fcm:
@@ -458,16 +463,16 @@ def files():
 URL_RE = re.compile(r"(?i)\b(?:https?|wss?)://(?:[\w.~%!$&()*+,;=:{}-]*@)?(\[[0-9a-fA-F:]+\]|[A-Za-z0-9._-]+)")
 INTERP_RE = re.compile(r"\$\{|\{\{?|\$\(|#\{|\$[A-Za-z_]|%[sd]|\{[A-Za-z_]")  # nội suy chuỗi ngay sau phần máy chủ
 SDK_RE = {
-    "package.json": re.compile(r'"(firebase|@firebase/[^"]+|@sentry/[^"]+|@amplitude/[^"]+|amplitude-js|mixpanel[^"]*|@supabase/[^"]+|'
+    "package.json": re.compile(r'"(firebase|firebase-admin|@firebase/[^"]+|@sentry/[^"]+|@amplitude/[^"]+|amplitude-js|mixpanel[^"]*|@supabase/[^"]+|'
                                r'posthog[^"]*|@segment/[^"]+|react-ga[^"]*|@vercel/analytics|onesignal[^"]*|appcenter[^"]*|'
                                r'@datadog/[^"]+|logrocket|@bugsnag/[^"]+|bugsnag[^"]*|newrelic|@google-analytics/[^"]+)"\s*:'),
-    "pubspec.yaml": re.compile(r"^\s*(firebase_[a-z_]+|sentry[a-z_]*|supabase[a-z_]*|amplitude[a-z_]*|mixpanel[a-z_]*|onesignal[a-z_]*|"
-                               r"posthog[a-z_]*|appcenter[a-z_]*|google_mobile_ads|datadog[a-z_]*|bugsnag[a-z_]*)\s*:", re.M),
+    "pubspec.yaml": re.compile(r"^\s*['\"]?(firebase_[a-z_]+|sentry[a-z_]*|supabase[a-z_]*|amplitude[a-z_]*|mixpanel[a-z_]*|onesignal[a-z_]*|"
+                               r"posthog[a-z_]*|appcenter[a-z_]*|google_mobile_ads|datadog[a-z_]*|bugsnag[a-z_]*)['\"]?\s*:", re.M),
     "Cargo.toml": re.compile(r"^\s*(sentry[a-z_-]*|posthog[a-z_-]*|opentelemetry-otlp|datadog[a-z_-]*)\s*=", re.M),
-    ".csproj": re.compile(r'Include="(Sentry[^"]*|Microsoft\.AppCenter[^"]*|Microsoft\.ApplicationInsights[^"]*|Firebase[^"]*|'
+    ".csproj": re.compile(r'Include="(Sentry[^"]*|Microsoft\.AppCenter[^"]*|Microsoft\.ApplicationInsights[^"]*|(?:Xamarin\.)?Firebase[^"]*|'
                           r'Mixpanel[^"]*|Segment[^"]*|Bugsnag[^"]*)"'),
     ".gradle": re.compile(r"(com\.google\.firebase|io\.sentry|com\.amplitude|com\.mixpanel|com\.onesignal|com\.microsoft\.appcenter|"
-                          r"play-services-ads|com\.bugsnag|com\.datadoghq|com\.google\.gms\.google-services)"),
+                          r"play-services-ads|play-services-measurement|com\.google\.gms:google-services|com\.bugsnag|com\.datadoghq|com\.google\.gms\.google-services)"),
 }
 
 def sdk_rule(rel):
@@ -551,7 +556,7 @@ for rel in files():
                 dong_dv = INTERP_RE.match(ln, mt.end()) and mt.group(1).endswith(".") and any(
                     a.startswith(mt.group(1).lower()) and la_don_vi(a) for a in allowed)
                 if KHONG_MA_HOA.match(mt.group(0)) and (la_don_vi(h) or dong_dv or rel.startswith("admin/") and thuoc(h, admin_hosts)):
-                    viol.append(f"{rel}:{n}: '{mt.group(0)}' không mã hoá tới máy chủ duyệt riêng - phải https/wss (ADR-0035 mục 2, ADR-0037 mục 3)")
+                    viol.append(f"{rel}:{n}: '{mt.group(0)}' không mã hoá tới máy chủ duyệt riêng - phải https/wss (ADR-0035 mục 2, ADR-0037 mục 3, ADR-0044 mục 3)")
                     continue
                 if INTERP_RE.match(ln, mt.end()):
                     # https://sub.${DOMAIN}: phần trước nội suy chỉ là tiền tố, KHÔNG phải máy chủ (LES-20261204-2132-0ef3).
@@ -592,10 +597,13 @@ for rel in files():
                     continue
                 h = re.sub(r"(?i)^(?:https?|wss?)://", "", t).split("/")[0].split(":")[0].lstrip("*.")
                 if KHONG_MA_HOA.match(t) and (la_don_vi(h) or rel.startswith("admin/") and thuoc(h, admin_hosts)):
-                    viol.append(f"{rel}:{line}: CSP connect-src '{t}' không mã hoá tới máy chủ duyệt riêng - phải https/wss (ADR-0035 mục 2, ADR-0037 mục 3)")
+                    viol.append(f"{rel}:{line}: CSP connect-src '{t}' không mã hoá tới máy chủ duyệt riêng - phải https/wss (ADR-0035 mục 2, ADR-0037 mục 3, ADR-0044 mục 3)")
                     continue
                 if thuoc(h, may_api) and h in api_hosts:
-                    viol.append(f"{rel}:{line}: CSP connect-src trỏ máy chủ API của tổ chức - website không gọi API (ADR-0044 mục 3)")
+                    viol.append(f"{rel}:{line}: CSP connect-src trỏ máy chủ API của tổ chức - chưa cho trang web nào gọi API (ADR-0044 mục 3)")
+                    continue
+                if api_hosts and "*." in t and any(d.endswith("." + h) for d in may_api):
+                    viol.append(f"{rel}:{line}: CSP connect-src '{t}' phủ cả máy chủ API của tổ chức - liệt kê đúng máy chủ cần (ADR-0044 mục 3)")
                     continue
                 if thuoc(h, may_qt) or rel.startswith("admin/") and thuoc(h, admin_hosts):  # máy chủ quản trị: loi_0037 đã báo theo dòng
                     continue

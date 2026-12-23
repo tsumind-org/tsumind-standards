@@ -21,7 +21,7 @@ quyền của người khác. ADR-0008 cấm tài khoản và máy chủ giữ d
 | # | Điều kiện |
 | --- | --- |
 | W1 | Tài khoản do tổ chức cấp, không tự đăng ký. Chỉ thu: họ tên, chức vụ, bộ phận, vai trò. Không số điện thoại, CCCD, vị trí, danh bạ, mã quảng cáo |
-| W2 | Đăng nhập chống lừa đảo: khoá thiết bị trong kho khoá phần cứng + khoá app. Không mật khẩu, không OTP. Phiên tối đa 10 phút, gắn với thiết bị; thu hồi có hiệu lực ngay |
+| W2 | Đăng nhập chống lừa đảo: khoá thiết bị không xuất được trong kho khoá phần cứng (Android Keystore, TPM trên Windows) + khoá app. Máy Windows không có TPM được dùng kho khoá của hệ điều hành (DPAPI); máy chủ ghi mức bảo vệ của từng thiết bị để quản trị viên thấy. Không mật khẩu, không OTP. Phiên tối đa 10 phút, gắn với thiết bị; thu hồi có hiệu lực ngay |
 | W3 | Quyền tính ở **máy chủ** cho từng bản ghi và từng trường, mặc định từ chối, lọc trước khi gửi. Test sinh cho mọi tổ hợp vai trò, hành động, phạm vi |
 | W4 | Dữ liệu các tổ chức cách ly nhau ở tầng lưu trữ (mỗi tổ chức một Durable Object hoặc tương đương). Tệp mã hoá ở lớp ứng dụng, khoá riêng từng tổ chức |
 | W5 | Nhật ký kiểm toán chỉ thêm. Sao lưu mã hoá bằng khoá công khai, khoá riêng không nằm trên máy chủ, đã diễn tập khôi phục |
@@ -65,17 +65,19 @@ Trước đó chỉ dùng máy chủ thử với dữ liệu giả.
 `push_wake` là tuỳ chọn. Cổng `check-network-egress.sh` đọc bảng mục 4 từ bộ quy ước, không từ repo:
 
 - **Thoát 2**: `product` hay máy chủ không có ở mục 4; thiếu mục đích; trường lạ; `push_wake` khi cột "Đẩy" không cho; `adr` không phải tài liệu riêng của repo có nhắc ADR-0044;
-  máy chủ API khai ở danh sách khác.
+  máy chủ API hay máy chủ FCM (kể cả miền cha `googleapis.com`) khai ở danh sách khác.
 - **Thoát 1**: nhắc máy chủ API mà chưa khai `org_workspace`, kể cả khi đã khai miền cha `tsumind.com`; miền con của nó; `http://`, `ws://` hay `Uri.http` tới nó; CSP của website
-  trỏ tới nó; gói Firebase ngoài nhắn tin và lõi; nhắc `fcm.googleapis.com`, `oauth2.googleapis.com` ngoài `server/`.
+  trỏ tới nó, kể cả `*.tsumind.com`; gói Firebase ngoài nhắn tin và lõi; nhắc `fcm.googleapis.com` ngoài `server/` của sản phẩm có `push_wake` (repo có
+  khối này thì cả `oauth2.googleapis.com`).
 
-Cổng là kiểm tĩnh: không chứng minh được W1-W8 hay nội dung tin đẩy. Những điểm đó do test của repo và bản rà độc lập bảo đảm. Bản dựng phát hành `MUST NOT` gọi máy chủ thử.
+Cổng là kiểm tĩnh: không chứng minh được W1-W8 hay nội dung tin đẩy. Cổng cũng không bắt website gọi API bằng mã, tên máy chủ ghép chuỗi, hay SDK lấy từ kho
+git lạ. Những điểm đó do test của repo và bản rà độc lập bảo đảm. Bản dựng phát hành `MUST NOT` gọi máy chủ thử; repo `MUST` có test cho điều này.
 
 ## 4. Sản phẩm được duyệt
 
 | Repo | `product` | Máy chủ API | Máy chủ thử | Đẩy | Chủ dự án duyệt |
 | --- | --- | --- | --- | --- | --- |
-| `TsuTmyLINK/tsutmylink` | `tsutmylink` | `api-tmylink.tsumind.com` | `api-thu-tmylink.tsumind.com` | `fcm` | 23/12/2026 |
+| `TsuTmyLINK/tsutmylink` | `tsutmylink` | `api-tmylink.tsumind.com` | `api-thu-tmylink.tsumind.com` | `fcm` | 21/12/2026 (phiếu `XD-0088`) |
 
 Mục này chỉ có đúng một bảng. Cột "Đẩy" là `fcm` hoặc `khong`.
 
@@ -91,4 +93,5 @@ Mục này chỉ có đúng một bảng. Cột "Đẩy" là `fcm` hoặc `khong
 - (+) Phiếu XD-0088 hết chặn; ngoại lệ có điều kiện đo được. Cổng nay bắt được app gọi máy chủ API ẩn dưới miền cha.
 - (-) TsuMIND vận hành một máy chủ giữ dữ liệu công việc của người khác: phải giám sát, sao lưu, ứng phó sự cố, và chịu trách nhiệm pháp lý của bên xử lý dữ liệu.
 - (-) Google thấy thời điểm một máy được đánh thức.
+- Phát hành dạng MINOR: ngoại lệ đích danh, không đổi E1-E5 cho repo nào khác (cùng cách với ADR-0035, ADR-0037).
 - Không tạo tiền lệ cho sản phẩm khác.

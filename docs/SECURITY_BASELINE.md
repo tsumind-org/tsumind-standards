@@ -755,7 +755,8 @@ Mọi sản phẩm chỉ dùng mạng theo danh sách đóng E1-E5 của [ADR-00
 chữ ký, tải gói đã ký, cơ chế cửa hàng, mạng nội bộ (`LOCAL_SYNC.md`), ngoại lệ chức năng chính có ADR repo + chủ dự án duyệt. Không tài
 khoản, telemetry, báo lỗi qua mạng, chứng thực gửi máy chủ, SDK bên thứ ba có mạng, phông/CDN lúc chạy. Thi hành: `network-egress.json` +
 `check-network-egress.sh` (cổng `check-standards.sh` 5f) + test chế độ máy bay + đo proxy trước phát hành. Agent thấy mã/PR thêm đường
-mạng ngoài danh sách ⇒ dừng, báo chủ dự án (thay đổi làm yếu bảo mật - mục 12.4).
+mạng ngoài danh sách ⇒ dừng, báo chủ dự án (thay đổi làm yếu bảo mật - mục 12.4). Ngoại lệ đích danh cho tài khoản và đẩy đánh thức FCM: app có tên ở mục 4
+[ADR-0044](adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md), theo đúng điều kiện W1-W8; telemetry và SDK khác vẫn cấm với app đó.
 
 ### 12.9. Quyền của agent: chỉ chủ dự án cấp, agent không tự sửa (MUST - chủ dự án 03/12/2026, ADR-0014, v3.9.0)
 

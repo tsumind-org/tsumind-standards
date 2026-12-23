@@ -37,7 +37,7 @@ Mọi đường khác `MUST NOT`. Thêm đường mới vào danh sách đóng �
 - Telemetry, phân tích sử dụng, báo lỗi/crash qua mạng (kể cả khi người dùng bật). Thay bằng **"Xuất báo lỗi ra tệp"**: app ghi tệp chẩn
   đoán cục bộ (không nội dung người dùng), người dùng tự xem rồi tự gửi qua email/GitHub nếu muốn.
 - Cấu hình từ xa, cờ tính năng từ xa, thử nghiệm A/B, quảng cáo, SDK bên thứ ba có mạng (Firebase, Sentry, Crashlytics, Amplitude,
-  Mixpanel, Google Analytics, Supabase, AppCenter, OneSignal...).
+  Mixpanel, Google Analytics, Supabase, AppCenter, OneSignal...). Riêng gói nhắn tin FCM: theo ADR-0044 mục 2.2, chỉ sản phẩm có tên ở đó.
 - Phông chữ, biểu tượng, thư viện JS/CSS tải lúc chạy từ CDN (đóng gói sẵn trong bản phát hành).
 - API AI/đám mây/dịch/OCR nhận dữ liệu người dùng; WebView tải trang ngoài kèm dữ liệu người dùng; mở URL có dữ liệu người dùng trong tham số.
 - Chứng thực app gửi lên máy chủ (Key Attestation, Play Integrity, App Attest) - không còn tài nguyên máy chủ để bảo vệ (mục 2.5).
