@@ -9,7 +9,8 @@
     "config/ban-quyen.json",
     "scripts/bao-ve-ban-quyen.mjs",
     ".github/workflows/",
-    ".github/CODEOWNERS"
+    ".github/CODEOWNERS",
+    ".github/FUNDING.yml"
   ],
   "dau_hieu_bao_ve": [
     "Copyright",
