@@ -1126,7 +1126,8 @@ Nghiệm thu: >= 5 PR cloud gộp, CI xanh, có số đo.
 - [x] (`v13.131.0`) `scripts/check-do-tre-phat-hanh.py` + test: đếm commit `feat|fix|perf|security` và vá phụ thuộc kể từ thẻ phát hành cuối; quá 7 ngày thì báo, vá bảo mật quá 24 giờ thì
       báo. Đọc cờ `release_freeze` (lý do + hạn) trong `app-integrity.json`. Chạy trong `gh-ra-quet.sh`, không chặn gộp PR (chặn gộp thì không vá được gì)
 - [x] (`v13.131.0`) `VERSIONING.md` mục 2.7: trần trễ, vá bảo mật 24 giờ, tính năng dở nằm sau cờ tắt mặc định, đồng bộ website/bản kê/Scoop/winget theo sự kiện công bố Release
-- [ ] Mẫu workflow tự mở PR nâng phiên bản (lịch hằng ngày + chạy tay), hàm tính `YY.M.DDNN` có test 4 ca; thử ở `tsutmylink` trước, đạt rồi mới thành `MUST`
+- [x] (`v13.134.0`) `scripts/nang-phien-ban.py` + test (19 ca) thay cho workflow: PR do `GITHUB_TOKEN` mở không chạy CI và không gộp được bằng công cụ duyệt (`VERSIONING.md` mục 2.8)
+- [ ] Khai `version_files` và dùng thử ở `tsutmylink`, `tsudisk`; đạt rồi mới nâng mục 2.8 thành `MUST`
 - [ ] Phiếu con cho mọi repo phát hành kèm số ngày trễ đo được
 
 Nghiệm thu: rà quét báo đúng một repo trễ quá 7 ngày và im với repo vừa phát hành.
