@@ -42,7 +42,7 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
 | **Pháp lý Việt Nam**: dữ liệu cá nhân (Luật 91/2025, NĐ 356/2025), TMĐT (NĐ 248/2026), an ninh mạng (Luật 116/2025); mẫu chính sách, hồ sơ Bộ Công an, thông báo website | [`docs/LEGAL_COMPLIANCE.md`](docs/LEGAL_COMPLIANCE.md), [`templates/legal/`](templates/legal/README.md) |
 | Quy tắc `.gitignore` | [`docs/GITIGNORE_POLICY.md`](docs/GITIGNORE_POLICY.md) |
 | Nhánh, commit, PR, phát hành | [`docs/GIT_WORKFLOW.md`](docs/GIT_WORKFLOW.md) |
-| **Repo đặt ở đâu trên máy, tên chuẩn `<org>/<kind>-<slug>`, `CLAUDE.md`/`AGENTS.md` tầng nào** | [`docs/PROJECTS_LAYOUT.md`](docs/PROJECTS_LAYOUT.md) (ADR-0010), kế hoạch [`docs/PROJECTS_MIGRATION.md`](docs/PROJECTS_MIGRATION.md) |
+| **Repo đặt ở đâu trên máy (`~/projects/<owner>/<repo>`), tạo/đổi tên/dời/xoá dự án, `CLAUDE.md`/`AGENTS.md` tầng nào** | [`docs/PROJECTS_LAYOUT.md`](docs/PROJECTS_LAYOUT.md) (ADR-0049), kế hoạch [`docs/PROJECTS_MIGRATION.md`](docs/PROJECTS_MIGRATION.md) |
 | Hạ tầng 0 đồng | [`docs/FREE_TIER_STACK.md`](docs/FREE_TIER_STACK.md) |
 | Chọn ngôn ngữ, framework; **mức chuẩn công cụ chung** (Flutter, Rust, Node, JDK ghim đúng `docs/toolchains.json`, ADR-0041) | [`docs/LANGUAGE_SELECTION.md`](docs/LANGUAGE_SELECTION.md) mục 7.1, [`docs/toolchains.json`](docs/toolchains.json) |
 | **Đăng nhập, đăng ký, xác minh tài khoản** | [`docs/AUTH_AND_ACCOUNT.md`](docs/AUTH_AND_ACCOUNT.md) |
@@ -133,8 +133,8 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
   chủ dự án. Chi tiết: `docs/AGENT_PROTOCOL.md` mục 6.7, `docs/API_ACCESS.md` mục 8.
 
 - **Sao lưu sang laptop LM + nhắc khi vắng** (chủ dự án 18/12/2026, từ `v13.112.0`, [ADR-0040](docs/adr/0040-sao-luu-lm-mot-chieu-phan-tang-va-nhac-bat-lm.md)): sao lưu một chiều bất biến,
-  ba tầng nóng/ấm/lạnh, không đồng bộ hai chiều. Đầu mỗi phiên `MUST` chạy `scripts/trang-thai-sao-luu.sh --ngan`; quá 26 giờ không có lượt ĐẠT ⇒ báo chủ dự án bật LM, cắm sạc, nối
-  cáp/mạng (quá 72 giờ: kèm nhắc `git push`). Chi tiết: `docs/AGENT_PROTOCOL.md` mục 7.4, `docs/DISK_AND_WSL_SAFETY.md` mục 7.
+  không đồng bộ hai chiều; một lượt mỗi ngày trong khung 21 giờ. Chỉ phiên điều phối repo này nhắc, tối đa một lần mỗi ngày, từ 21 giờ: `scripts/trang-thai-sao-luu.sh --ngan` mã khác 0
+  ⇒ báo chủ dự án bật LM, cắm sạc, nối cáp/mạng (quá 72 giờ: kèm nhắc `git push`). Chi tiết: `docs/AGENT_PROTOCOL.md` mục 7.4, `docs/DISK_AND_WSL_SAFETY.md` mục 7.
 
 - **Bị chặn ⇒ phiếu** (chủ dự án 04/12/2026, từ `v13.34.0`): việc mình cần mà không tự làm được (repo, quyền, phiên khác) ⇒ ngay trong
   phiên tạo phiếu `XD` ở repo làm được + tin nhắn; ghi chú trong tệp của mình không thay được phiếu. Chi tiết: `docs/AGENT_PROTOCOL.md` mục 7.2 điểm 8.

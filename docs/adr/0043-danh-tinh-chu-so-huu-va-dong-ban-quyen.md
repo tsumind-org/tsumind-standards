@@ -1,6 +1,6 @@
 # ADR-0043: Danh tính chủ sở hữu - tên commit, dòng bản quyền, email liên hệ
 
-- **Trạng thái**: ĐÃ CHẤP NHẬN - chủ dự án chốt 22/12/2026 (phiếu `HD-0243`, trước là HD-0242), ủy quyền thực hiện 23/12/2026; mục 3 sửa 23/12/2026 (`v13.124.0`); dòng bản quyền và trường tác giả ở mục 2 sửa 23/12/2026 (`v13.125.0`, HD-0246); email liên hệ công khai sửa 24/12/2026 (`v13.132.0`): giữ `contact@`, không tạo `info@`, theo lời chủ dự án do phiên website chính `tsumind` chuyển
+- **Trạng thái**: ĐÃ CHẤP NHẬN - chủ dự án chốt 22/12/2026 (phiếu `HD-0243`, trước là HD-0242), ủy quyền thực hiện 23/12/2026; mục 3 sửa 23/12/2026 (`v13.124.0`); dòng bản quyền và trường tác giả ở mục 2 sửa 23/12/2026 (`v13.125.0`, HD-0246); email liên hệ công khai sửa 24/12/2026 (`v13.133.0`): giữ `contact@`, không tạo `info@`, theo lời chủ dự án do phiên website chính `tsumind` chuyển
 - **Ngày**: 23/12/2026
 - **Sửa**: [ADR-0032](0032-tac-gia-commit-la-chu-du-an.md) mục 2.1 (chỉ `user.name`), `ECOSYSTEM_IDENTITY.md` mục 2.3 và 3
 - **Không thay**: email tác giả commit, vai trò tài khoản, khoá ký (ADR-0032), tên nhà phát hành trong gói đã phát hành
