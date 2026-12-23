@@ -63,7 +63,8 @@ thông tin bản quyền thuộc TsuMIND.
 
 ### 2.4. Repo Private
 
-1. Repo đang Private **giữ Private** cho tới khi chủ dự án quyết từng repo.
+1. Repo đang Private **giữ Private**. Chủ dự án chốt 23/12/2026 cho 8 repo: `tsu2015` và 7 repo `TsuGameLabs/*`. Mở Public là lần công khai đầu tiên, chỉ chủ dự án
+   quyết. Lớp bù `MUST` có ở mỗi repo: `gitleaks` toàn lịch sử (CI và trước commit), Semgrep CE trong CI, Dependabot, công cụ kiểm phụ thuộc của từng ngôn ngữ.
 2. **Đính chính ADR-0006**: `MUST NOT` chạy CodeQL trên repo Private. Giấy phép CodeQL CLI chỉ cho dùng trong CI với mã có giấy phép OSI đặt trên GitHub.com, trừ khi mua
    GitHub Code Security. Thay bằng Semgrep CE, `gitleaks` toàn lịch sử, OSV-Scanner và công cụ của từng ngôn ngữ.
 3. Cùng lý do, repo Public không có giấy phép OSI (`tsutmylink`, `app-la-ban`, `tsutramon`) `MUST NOT` tự chạy CodeQL CLI ngoài code scanning của GitHub; ưu tiên Semgrep CE.

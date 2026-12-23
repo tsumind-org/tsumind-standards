@@ -2,7 +2,7 @@
 0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0  LICENSE
 619bd1225f0d068c0b58701a9562aa276ae12505a2406648da58940c6f3de7dd  NOTICE
 5eed145d410e3f6db10ed969358fc731fac1b210d3991d938c746128271d0b0f  SECURITY.md
-c2cdabf0719f1f0911ed53f04592a509dcf2fbeb9892d6f729f87201f6a7eefe  VERSION
+bc6555957ead66ad4d587c0494f714882cd6af0c96de301aa6225d63a5af0e14  VERSION
 94029427d98005c1bc94336c517d08bd37f50fa332948edc174619c5f9635a7c  docs/00-INDEX.md
 b326fa485f54996d2e9247f324869b7d8040c6f54dde4773c046eb5bbf22c19d  docs/ACCESSIBILITY.md
 133a4c37f7e642fe86f408da1972b06fa2749431b4e989a8d3ae492355daeb6c  docs/AGENT_PROTOCOL.md
@@ -79,7 +79,7 @@ d46f2998b7928246f4300a0259a72dba2b54407ee9adb4beec8782cca1ef5761  docs/adr/0028-
 319ce5d8b0c06c4be0d074bb305b483017651cc5eef913f6600f0424ccb70f96  docs/adr/0029-doi-ten-tai-nguyen-nen-tang.md
 a5fbc29734e92d52c74681705207e17f44edb0bdcf629a21513ed6bc3df90d24  docs/adr/0030-go-pro-chi-ung-ho-mo-ngoai-app-qua-modal.md
 732e539d89bbed800c94d117af53664f032b19e26e6f30cc1bdc6a4c9f5bcde5  docs/adr/0031-token-goc-agent-tu-quan-ly-token-va-tai-nguyen.md
-5b16277e227929e69836b58eda2442eeed528ae4c2d8fdc0b943a832e17101ee  docs/adr/0032-tac-gia-commit-la-chu-du-an.md
+2b164084f745873157f5d69456931f19d415aa3784d7344205321f2ef93026d6  docs/adr/0032-tac-gia-commit-la-chu-du-an.md
 240d4bd52372dcab2fc76e33b5aae806907d092c7d4fc3800bd28eb04d047a73  docs/adr/0033-mau-duoc-trung-chuan-app-chung.md
 df25c243f104fb11abc427d202babc35932cb49a7be38262fd76fc7786f21519  docs/adr/0034-chay-agent-tren-cloud-va-sao-luu-may-agent.md
 80ca0005d82bd0f1436174775483590d2817735a3a8bc77e67593e5cb4d789a8  docs/adr/0035-app-cong-vu-dung-dinh-danh-don-vi.md
@@ -93,7 +93,7 @@ b4e7ca1b76d26ffdd524a35b26933bb879a43d236fc30babfe04f863c1aaca42  docs/adr/0041-
 155aa4dd78235ec9b4ca824a9d3b8b227e64005626e6a87e7fb0c059cdb73be1  docs/adr/0043-danh-tinh-chu-so-huu-va-dong-ban-quyen.md
 6e2fe9f825f41fff5356e99fcc6a4d734e2481c4450d00eede3bb09de374dda6  docs/adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md
 10be742a7f369b3ecdf02ef5d03bde0a5688313b77de07df27c3ffa4db1dd386  docs/adr/0045-duong-dan-url-tieng-anh-va-thuat-ngu-giao-dien.md
-bc0065dbfc1e5bfb22679482cb4fffbcc08f973b15e4b46f310614303fc99d76  docs/adr/0046-han-che-tiep-can-ma-nguon-va-giay-phep-agpl.md
+6d90971e98fc0c2d5433d9fe8ac7aab1ef585319fd8796159d1a764d3c75d968  docs/adr/0046-han-che-tiep-can-ma-nguon-va-giay-phep-agpl.md
 a589f6cd0347d029b35b2176b9a445d53ecabe765d7930e6216b9f0fd33f9384  docs/certification/openssf-best-practices.json
 5fb03bb2e195388e6b9797594964f9c71b7b96aa5188073acb45c059b4eef95e  docs/certification/openssf-best-practices.md
 5376f33d31e172bbd94134043d03aa6f3257c9a5360a83f0561cb639df53547f  docs/templates/ADR.md
@@ -112,8 +112,8 @@ ce08349d6b8d3dc8ddc17a46ac66fe1b4d7da3027eec89e07c0357f8add12b02  docs/toolchain
 a379c277d6fac90890c80e0eb96aeaded2d0f5ca03fc0e94de6bcca53620b9f7  scripts/agent-hooks/README.md
 7c4867b3f0d72039f2bd8c87195a4da6a1248756b3060ac97631b32637082a5f  scripts/agent-hooks/ap-mau-quyen.py
 ce19a9ad31f8c8f11755329f41ebd21941a741c6578d3cabef3a2afed253ce74  scripts/agent-hooks/dau-vet-ai-guard.py
-0622154c407551c80114b4d441877bc03385b0e54eb6c4cb386023bd5e8f0754  scripts/agent-hooks/duyet-moi-truong.py
-3f39b7e893b54eaf8313e719f8911b67d977f176b3bee81bbb26b5878088399e  scripts/agent-hooks/duyet-pr.py
+7b6b236ddf15cc8a4d1c0149e3f3d673c2f0fbf5d744595991fa9b511e015e86  scripts/agent-hooks/duyet-moi-truong.py
+91255aa67ca4ee5afbbe3c12c57439610e06e03cc7b5861b3d125543d9f03f4d  scripts/agent-hooks/duyet-pr.py
 5b5af4f4fc2f4e50979b590d13b02d16b6c26c2abd4d29e2d537dd6d78d40e2f  scripts/agent-hooks/ghi-github-guard.py
 ed183d42cf4cd518da63971d36906936fda0de5573e96962854a2c6f67ce36d2  scripts/agent-hooks/lich-do.py
 143104f8b4d7c7011fea67fb93c3f0aaf3cbb3ac77f2bc2a44d976ec37d6d4ce  scripts/agent-hooks/noleak-guard.py
@@ -125,8 +125,8 @@ af85e46294903507e0a42ade72c3597752b020cb7d901d230479c5618e438f23  scripts/agent-
 185a53fbf32b15202b2aee34647989611adb44aeb0663f87a269b0e02f162311  scripts/agent-hooks/statusline.py
 8244ba0ecc2caa6947f2e5984b43e9d87ffa8a22c6f546ae7c7cd8a8b729d0cc  scripts/agent-hooks/test-ap-mau-quyen.py
 543ada04014612f824dcf3fec45d3ba5a02e083696bb15933b9a37f3af180895  scripts/agent-hooks/test-dau-vet-ai-guard.py
-80418294e0ca114802772df79b6a11a11e95108e1265933fd5778f4e4042e284  scripts/agent-hooks/test-duyet-moi-truong.py
-b263b5bc9c60f7027b7c848bf7954cddc14b02a78c4297dea149e3db5c3b6ab5  scripts/agent-hooks/test-duyet-pr.py
+a7b226741f4c1c9d09d58ab42ffcc67ec3e8162dc10c05eb3587e856a9f6b8be  scripts/agent-hooks/test-duyet-moi-truong.py
+539c6de532484fe1cf4a0ba8b45468297b769ab524885c28530d26b189c6d013  scripts/agent-hooks/test-duyet-pr.py
 8e3d269df5b7fffc109919e9f16381678520e4982c5a3fb060048be8921294a9  scripts/agent-hooks/test-ghi-github-guard.py
 baf5ccdaad97b1827bf9aac7cf62c817eda45993c1bcf1dc69ae4a7e0c8baef0  scripts/agent-hooks/test-lich-do.py
 0ddade0a9dc2e58fc8d898878c5c590ea2bd400e9483e4541b34022acc1ca907  scripts/agent-hooks/test-noleak-guard.py
@@ -156,7 +156,7 @@ ce4ffa7d1e11d7d6ccbba8ad6ad6cd3e14d2e46f66087f74eec07c2103ebacba  scripts/check-
 e97bef93676663935c315df499e6e5fb5122080a3a33ffb0d00d1baeabdd5675  scripts/check-gradle-wrapper.py
 4c250dec2ee4334f1bada840a38255250d88f3b45288ee1b1ffbe5b24d971328  scripts/check-install-update.sh
 2261c9071e32f837c375cd9e6784aef9ab8a84012cf0a144092112c9ac12ba36  scripts/check-kien-truc-phu.sh
-2d0ae639717c5f69cd79316a593ec95633fbb51d2cf228a5c7c1fa9a0ed0665f  scripts/check-lien-ket-github.py
+9814259c529a769e63356def00c26f04ff4247a291572bef9b976cfbcfd2c1be  scripts/check-lien-ket-github.py
 29262c969bb2d3e0872a838c83dad754d8d15fb55233dae3af63ac18eded9876  scripts/check-logo-nen.py
 8e12df630368e496e14b1096e8ead2122a94bc9188dc890a237a768593a889e1  scripts/check-ma-goi.py
 a311d01f8eb62bf1c442baf18c146a819a60fa379dcfbeb8aaee3cb3b386ff27  scripts/check-naming.sh
@@ -193,7 +193,7 @@ d7117b82e6f61ee1ad895e1ff9c7ce32ecef717771262fd3230de0548fefa8bd  scripts/make-m
 ff2257540f601f67d9a83b24ee68cc4bc33b1f41401a90a83eb41c619eaaf034  scripts/nang-ban-ke.py
 48c75b81f30f11a442fdbb3f446a400e24e59a44bac3e937bbca7c3c75547c39  scripts/phan-loai-tsudev.py
 96b4b5a7f8a73bd9498242311165632f8de52f8887a19d83318ca0d10c90f489  scripts/projects-inventory.sh
-4b1d6a9cd400addfbb6c404810cfda0e48e3ad0ba559eb4bb2cd194952afbeea  scripts/quet-lien-ket-web.py
+ec7207da995904a0711e885414d1dcfd80cdf2ff05a5194208befa4b4e6ac617  scripts/quet-lien-ket-web.py
 22962aeea1f1fe21ee5819977a72a31932a59750500de61b09b8ff17b0a86fed  scripts/ruleset-mau.py
 978e6f1a89293ab7cdd951f00900f83307e88d35bf96b99cc80edd42c33205db  scripts/sao-luu/sao-luu-github.sh
 2f601184f213fba01e8633d44ac05ee82e354f1ccdaf23cea24ccd631c1fb8fe  scripts/sao-luu/systemd/tsumind-saoluu-github-meta.service

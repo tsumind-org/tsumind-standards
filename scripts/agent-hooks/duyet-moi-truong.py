@@ -43,7 +43,9 @@ import sys
 import time
 import urllib.parse
 
-TAI_KHOAN_AGENT = "tsumind-tsudev"
+DS_TAI_KHOAN = os.environ.get("TAI_KHOAN_MAY") or os.path.expanduser("~/.local/share/tsumind/tai-khoan-may.tsv")
+ID_AGENT = 291851597  # ID GitHub của tài khoản agent: không đổi khi đổi tên, người khác không chiếm được (HD-0249)
+LOGIN_AGENT = TAI_KHOAN_AGENT = ""  # login GitHub trả về; nhãn cho `gh auth token --user`. Rỗng tới khi nap_agent() kiểm xong
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIEM = os.path.join(HERE, "kiem-tai-khoan-may.sh")
 NHAT_KY = os.path.expanduser("~/.local/share/tsumind/duyet-moi-truong.log")
@@ -71,6 +73,31 @@ def chay(cmd: list[str], token_user: str | None = None, nhap: str | None = None)
     return r.returncode, r.stdout
 
 
+def nap_agent() -> None:
+    """Đọc dòng vai trò `agent` DUY NHẤT của danh sách máy, rồi đòi token của nhãn đó đúng là tài khoản ID_AGENT mang đúng login.
+    Sai bất kỳ điều gì ⇒ dừng, không lùi về tên cũ: tên cũ có thể đã thuộc người khác sau khi đổi tên."""
+    global LOGIN_AGENT, TAI_KHOAN_AGENT
+    try:
+        with open(DS_TAI_KHOAN, encoding="utf-8") as f:
+            cot = [d.rstrip("\r\n").split("\t") for d in f if not d.startswith("#")]
+    except (OSError, UnicodeDecodeError) as e:
+        raise TruotRaoChan(f"không đọc được danh sách tài khoản máy ({type(e).__name__})", 2) from None
+    agent = [c for c in cot if len(c) >= 3 and c[2].strip() == "agent"]
+    if len(agent) != 1 or not agent[0][0].strip() or not agent[0][1].strip():
+        raise TruotRaoChan(f"danh sách tài khoản máy phải có đúng một dòng `agent` đủ login và nhãn (đang có {len(agent)})", 2)
+    login, nhan = agent[0][0].strip(), agent[0][1].strip()
+    ma, out = chay(["gh", "api", "user"], token_user=nhan)
+    try:
+        u = json.loads(out) if ma == 0 else None
+    except ValueError:
+        u = None
+    if not isinstance(u, dict):
+        raise TruotRaoChan(f"không đọc được tài khoản của nhãn `{nhan}`", 2)
+    if u.get("id") != ID_AGENT or str(u.get("login")).lower() != login.lower():
+        raise TruotRaoChan(f"nhãn `{nhan}` là tài khoản `{u.get('login')}` (ID {u.get('id')}), không phải tài khoản agent `{login}` (ID {ID_AGENT})")
+    LOGIN_AGENT, TAI_KHOAN_AGENT = login, nhan
+
+
 def gh_json(path: str):
     ma, out = chay(["gh", "api", "-H", "Accept: application/vnd.github+json", path], token_user=TAI_KHOAN_AGENT)
     if ma != 0:
@@ -95,16 +122,16 @@ def goi_y_quyen_duyet(repo: str, ten: str, run: dict) -> str:
     except Exception:  # noqa: BLE001 - gợi ý là phụ, không được làm mất dòng nhật ký TRƯỢT
         return " (không đọc được cấu hình Environment để gợi ý)"
     van_de = []
-    if TAI_KHOAN_AGENT not in nguoi:
+    if LOGIN_AGENT not in nguoi:
         co_team = any(n.startswith("team:") for n in nguoi)
-        van_de.append(f"`{TAI_KHOAN_AGENT}` không có trong Required reviewers" + (" (có team - chưa kiểm thành viên team)" if co_team else ""))
-    if tu_duyet and TAI_KHOAN_AGENT in nguoi_kich:
-        van_de.append(f"bật prevent_self_review mà `{TAI_KHOAN_AGENT}` là người kích hoạt lượt chạy")
+        van_de.append(f"`{LOGIN_AGENT}` không có trong Required reviewers" + (" (có team - chưa kiểm thành viên team)" if co_team else ""))
+    if tu_duyet and LOGIN_AGENT in nguoi_kich:
+        van_de.append(f"bật prevent_self_review mà `{LOGIN_AGENT}` là người kích hoạt lượt chạy")
     goi_y = (f". Cấu hình hiện tại: Required reviewers = [{', '.join(nguoi) or 'trống'}], prevent_self_review = "
              f"{'true' if tu_duyet else 'false'}")
     if van_de:
         goi_y += ". Vướng: " + "; ".join(van_de)
-    return goi_y + (f". Điều kiện cấu hình: ADR-0022 mục 2.2, đoạn 'Điều kiện cấu hình Environment' (KN-0038): thêm `{TAI_KHOAN_AGENT}` "
+    return goi_y + (f". Điều kiện cấu hình: ADR-0022 mục 2.2, đoạn 'Điều kiện cấu hình Environment' (KN-0038): thêm `{LOGIN_AGENT}` "
                     "(hoặc team chứa nó) vào Required reviewers + tắt prevent_self_review - đổi người duyệt Environment ký là quyết định "
                     "chủ dự án, ghi ADR repo; kiểm ngay bằng --thu khi tạo Environment")
 
@@ -189,6 +216,7 @@ def kiem(repo: str, run_id: int, ly_do: str, ra_doc_lap: str, input_da_chot: str
     ma, _ = chay(["bash", KIEM])
     if ma != 0:
         raise TruotRaoChan("kiem-tai-khoan-may.sh không OK (tài khoản active sai / danh sách lệch)")
+    nap_agent()
     run = gh_json(f"repos/{repo}/actions/runs/{run_id}")
     for k in ("actor", "triggering_actor"):
         login = (run.get(k) or {}).get("login") or ""
