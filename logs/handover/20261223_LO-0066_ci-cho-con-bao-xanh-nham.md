@@ -3,7 +3,7 @@
 - **Mã phiếu**: LO-0066
 - **Từ**: tsumind (tin nhắn 23/12/2026) - **Đến**: tsumind-standards
 - **Thời điểm**: 23/12/2026
-- **Trạng thái**: CHỜ GỘP (PR #501, v13.129.0)
+- **Trạng thái**: ĐÃ GỘP (PR #501, `v13.129.0`, thẻ đã đẩy 24/12/2026)
 - **Ưu tiên / hạn**: vừa - ngay sau khi phát hành v13.126.0
 - **AKB**: không
 
