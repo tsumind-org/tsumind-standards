@@ -55,7 +55,7 @@ Trong lúc vẫn chạy trên ổ cũ/tạm: tối đa 2 phiên agent, không bu
 ## 4. Clone và đối chiếu GitHub
 
 1. Liệt kê repo của mọi org/tài khoản vai trò `agent`; bỏ fork cửa hàng (winget-pkgs), repo rỗng, repo lưu trữ, repo ngoài phạm vi vai trò.
-2. Clone vào **đúng đường dẫn cũ** (hook và công cụ tham chiếu đường dẫn tuyệt đối); tên mới dùng symlink tương thích (`PROJECTS_LAYOUT.md` N6).
+2. Clone vào `~/projects/<owner>/<repo>` (`PROJECTS_LAYOUT.md`, ADR-0049). Nơi nào của máy còn trỏ đường dẫn cũ thì tạo symlink tương thích có hạn 30 ngày và sửa trong hạn đó.
 3. Xuất `git ls-remote` mọi repo ra TSV, gửi LM qua phiếu; LM so với kho gương. Đạt khi khớp 100% repo và ref.
 
 ## 5. Đối chiếu snapshot với clone (không mất việc dở)

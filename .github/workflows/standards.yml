@@ -89,8 +89,11 @@ jobs:
       - name: Rà quét bảo mật chỉ đọc, chỉ đếm bí mật (RQ1)
         run: ./scripts/test-gh-ra-quet.sh
 
-      - name: Kiểm kê ~/projects chỉ đọc, không lộ thông tin đăng nhập (ADR-0010)
+      - name: Kiểm kê ~/projects chỉ đọc, không lộ thông tin đăng nhập (ADR-0049)
         run: ./scripts/test-projects-inventory.sh
+
+      - name: Dời repo về <owner>/<repo> có chặn và hoàn tác (ADR-0049)
+        run: ./scripts/test-projects-move.sh
 
       - name: Danh sách tài khoản máy phân loại đúng (ADR-0004)
         run: ./scripts/test-kiem-tai-khoan-may.sh

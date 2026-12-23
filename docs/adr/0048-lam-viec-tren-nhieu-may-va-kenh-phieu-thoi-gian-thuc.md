@@ -1,6 +1,6 @@
 # ADR-0048: Làm việc trên nhiều máy không xung đột, kênh phiếu giữa hai agent gần thời gian thực
 
-- **Trạng thái**: ĐÃ CHẤP NHẬN - chủ dự án chốt A1-A10 (phiếu LM-100) và mục 2.3 điểm 1 (trực tiếp trong phiên máy chính) ngày 23/12/2026; mục 2.3 điểm 2 còn chờ phần `TSUMIND-DEV`
+- **Trạng thái**: ĐÃ CHẤP NHẬN - chủ dự án chốt A1-A10 (phiếu LM-100) và ngày 23/12/2026, mục 2.3 (trực tiếp trong phiên máy chính) ngày 23 và 24/12/2026
 - **Ngày**: 23/12/2026
 - **Liên quan**: ADR-0005 (người duyệt), ADR-0032 (tác giả commit), ADR-0040 (sao lưu LM), ADR-0042 (an toàn dữ liệu máy), `MACHINE_REBUILD.md` mục 15
 
@@ -30,7 +30,7 @@ bộ canh chỉ hiện thông báo, không gọi agent dậy. LM-102 bị LM-103
 
 8. Máy Windows: làm trong WSL2, mã nguồn ở `~/`, không ở `/mnt/c`. Dựng theo `MACHINE_REBUILD.md`.
 9. Bí mật lấy từ kho bằng `tsu-kv`, không chép tệp bí mật giữa các máy.
-10. Bố cục trên LM: `~/projects/<chủ-GitHub>/<repo>`. Máy chính và `TSUMIND-DEV` giữ bố cục đang có (`PROJECTS_LAYOUT.md`) vì phiên, script và snapshot đang trỏ tới; máy dựng mới thì theo bố cục của LM.
+10. Mọi máy dùng bố cục `~/projects/<owner>/<repo>` ([ADR-0049](0049-bo-cuc-owner-repo-cho-moi-may.md)). LM đã đúng; máy chính và `TSUMIND-DEV` dời theo `PROJECTS_MIGRATION.md`.
 11. Chỉ deploy production qua CI (tầng 0, ADR-0003); build và chạy thử cục bộ thì được. LM áp dụng ngay. Máy chính và `TSUMIND-DEV` chuyển dần: repo nào có workflow deploy đã chạy đạt
     thì cấm deploy cục bộ ở repo đó (chủ dự án chốt trong phiên LM, phiếu LM-110). Tiến độ: phiếu `HD-0253`.
 12. Kiểm việc trùng trước khi nhận: xét **mọi** PR đang mở của repo, không chỉ PR từ nhánh có tiền tố máy, vì nhánh mở trước ADR này không mang tiền tố.
@@ -50,7 +50,7 @@ Giữ hai ranh giới: LM không kết nối tới máy chính; máy chính khô
 
 1. Máy chính giữ ADR-0005: tài khoản người duyệt đăng nhập trong `gh` nhưng `MUST NOT` active, chỉ dùng qua công cụ duyệt PR.
 2. LM `MUST NOT` đăng nhập tài khoản người duyệt. PR từ LM do máy có công cụ duyệt xử lý, hoặc chủ dự án duyệt trên web.
-   `TSUMIND-DEV`: **chờ chủ dự án xác nhận lại**. Quyết định ban đầu cấm cả máy này, nhưng phiên điều phối ở đó đang dùng công cụ duyệt (BG-0026). Trong lúc chờ, giữ nguyên hiện trạng.
+   `TSUMIND-DEV` được giữ tài khoản người duyệt với đúng điều kiện của điểm 1 (chủ dự án chốt 24/12/2026), vì phiên điều phối ở đó đang dùng công cụ duyệt.
 3. Lý do không áp LM-099 điểm A8 cho máy chính: công cụ duyệt sẽ ngừng chạy và chủ dự án phải tự duyệt mọi PR.
 
 ## 3. Hệ quả

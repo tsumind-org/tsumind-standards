@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0254
 - **Từ**: phiên kênh LM trên máy chính, chuyển tiếp phiếu LM-113 - **Đến**: tsumind-standards (phiên điều phối)
 - **Thời điểm**: 24/12/2026
-- **Trạng thái**: MỞ - mục 2 chờ chủ dự án xác nhận trực tiếp; mục 3 làm được ngay
+- **Trạng thái**: MỞ - mục 2 đã chốt và viết ADR-0049; còn mục 3 và việc dời thư mục từng máy
 - **Ưu tiên / hạn**: vừa
 - **AKB**: -
 
@@ -12,15 +12,14 @@
 LM-113 thuật lại yêu cầu của chủ dự án ngày 23/12/2026: đưa cấu hình đã dựng trên LM thành quy ước cho mọi máy. Phiếu kênh không mang uỷ quyền (`AGENT_PROTOCOL.md` 7.2 điểm 2a).
 Bản gốc nằm trên kênh LM và ở máy chính (`~/tsumind-lien-may/kenh/`). Phiếu này là bản rút gọn, bỏ tên máy, tên repo riêng tư.
 
-## 2. Đổi bố cục: thay một phần ADR-0010 mục 3.1 (CHỜ CHỦ DỰ ÁN)
+## 2. Đổi bố cục: thay một phần ADR-0010 mục 3.1 (ĐÃ CHỐT 24/12/2026)
 
 Đề nghị: `~/projects/<owner-GitHub>/<repo>` cho mọi máy, thay `~/projects/<org>/<kind>-<slug>`. Đây là phương án D mà ADR-0010 đã loại.
 
 - **Ủng hộ**: đường dẫn suy ra từ remote, không cần bản đồ tên; công cụ dời theo ID repo; owner cũng là ranh giới tài khoản và token. LM đã chạy với 45 repo.
 - **Hiện trạng**: máy chính vẫn để phẳng `~/projects/<repo>`, chưa theo ADR-0010. Dù chọn bố cục nào cũng phải dời một lần, nên đổi quyết định bây giờ rẻ hơn sau khi đã dời.
 - **Cái giá**: một chủ thể TsuMIND nằm ở nhiều thư mục owner; tên thư mục theo tên GitHub; phải sửa script, timer, đường dẫn sao lưu, worktree, symlink và thư mục bộ nhớ Claude Code theo đường dẫn.
-- **LM-114 (23/12/2026)** thuật lại: chủ dự án đã đồng ý trong phiên LM, để phiên điều phối chọn chi tiết kỹ thuật. Vẫn chờ xác nhận trực tiếp ở máy chính hoặc phiên điều phối trước khi viết ADR và dời.
-- **Nếu được chốt**: ADR mới, sửa `PROJECTS_LAYOUT.md`, `PROJECTS_MIGRATION.md`, ADR-0048 điểm 2.1.10; dời mỗi lần một máy, qua cổng G1, không có phiên nào đang chạy ở repo được dời.
+- **Đã chốt**: chủ dự án đồng ý trực tiếp trong phiên máy chính ngày 24/12/2026. Kết quả ở [ADR-0049](../../docs/adr/0049-bo-cuc-owner-repo-cho-moi-may.md), `PROJECTS_LAYOUT.md` v2.0.0, `PROJECTS_MIGRATION.md` v2.0.0, `scripts/projects-move.py`. Chưa dời thư mục nào: chờ cổng G1.
 
 ## 3. Bổ sung quy ước (không phụ thuộc mục 2)
 
