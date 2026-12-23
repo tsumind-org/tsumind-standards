@@ -3,8 +3,11 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **BÀN GIAO 23/12/2026**: phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
+>
 > **24/12/2026 - `13.126.0` NODE 26.15.1**: mức chuẩn 26.15.1, N-1 26.15.0, tối thiểu bảo mật 26.15.0 (4 CVE mức High). **Bước tiếp**: phiếu con HD-0241 của từng repo
-> đổi số Node cần ghim; hạn 23/01/2027. Hàng đợi kế: `LO-0066` (`ci-cho.sh` còn báo XANH nhầm). Dọn build: 0.
+> đổi số Node cần ghim; hạn 23/01/2027. Hàng đợi kế: `LO-0066` (`ci-cho.sh` còn báo XANH nhầm), `KN-0072` + điểm cuối XD-0044
+> (`APP_INTEGRITY.md` 2.7.2 và 2.1.3), PR #504 (phiếu trùng mã HD-0243, cấp mã mới). Dọn build: 0.
 >
 > **23/12/2026 - `13.125.0` BẢN QUYỀN CHỈ GHI TsuMIND**: ADR-0043 mục 2 sửa theo HD-0246 (chủ dự án xác nhận). **Bước tiếp**: 25 repo làm phiếu con HD-0243 bản đính chính.
 > Dọn build: 0.
