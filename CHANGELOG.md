@@ -8,6 +8,15 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.120.0 - 23/12/2026
+
+MINOR: ba phiếu kinh nghiệm KN-0068, KN-0070, KN-0071.
+
+- `MACHINE_REBUILD.md` v1.3.0 mục 18: toolchain và cấu hình máy sau khi repo đã về, bảy điểm kèm dòng Xong khi. Script chỉ đọc `scripts/kiem-may.sh` kiểm DNS,
+  gói apt, Node, `gh`, ký commit; có test.
+- `FREE_TIER_STACK.md` v2.3.0 mục 3.0: Workers Free chỉ có 5 cron cho cả tài khoản (đang dùng hết), kèm bảng repo nào giữ cron nào.
+- `SECURITY_BASELINE.md` v3.34.0 mục 5: crate vá qua `[patch]` phải có cổng CI chứng minh bản vá được dùng, thuộc tính mã hoá phải kiểm lúc chạy.
+
 ## 13.119.1 - 23/12/2026
 
 PATCH: lược thông tin nội bộ khỏi tài liệu và script công khai (đề nghị của tsumind).

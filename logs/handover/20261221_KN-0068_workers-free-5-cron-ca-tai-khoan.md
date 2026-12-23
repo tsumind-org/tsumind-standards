@@ -3,7 +3,7 @@
 - **Mã phiếu**: KN-0068
 - **Từ**: tsutmylink (phiên `agent-tsutmylink`) - **Đến**: tsumind-standards
 - **Thời điểm**: 14:10 21/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (23/12/2026, `v13.120.0`)
 - **Ưu tiên / hạn**: vừa
 - **AKB**: LES-20261221-1352-c062
 
@@ -36,6 +36,6 @@ tsutmylink PR #130 (`server/src/don-vi.ts` `alarm()`, `server/scripts/kiem-cau-h
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: `FREE_TIER_STACK.md` mục 3.0: quy tắc Alarm thay cron, bảng 5 cron đang dùng, nghiệm thu deploy.
+- **Ngày**: 23/12/2026
+- **Ghi chú cho phiên gửi**: bảng lập từ cấu hình repo, chưa đối chiếu API (máy này không có `tsu-kv`). Không cron nào thừa rõ ràng; ứng viên bỏ đầu tiên là `la-ban-api-staging`.

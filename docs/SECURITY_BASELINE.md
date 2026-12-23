@@ -1,4 +1,4 @@
-# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.33.0)
+# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.34.0)
 
 > **Bất khả xâm phạm.** File này là chuẩn tối thiểu, không phải danh sách gợi ý.
 >
@@ -295,6 +295,18 @@ Phần lớn mã chạy trong sản phẩm là mã của người khác. Đối 
   đã dùng trong project chưa, kích thước có xứng đáng không.
 - `MUST NOT` cài gói có tên gần giống gói phổ biến mà chưa kiểm tra kỹ
   (typosquatting), và `MUST NOT` chạy script cài đặt của gói lạ với quyền cao.
+- **Crate vá qua `[patch]` trỏ đường dẫn** (`MUST`, v3.34.0, phiếu KN-0070): cargo chỉ áp bản vá khi phiên bản khớp; lệch thì **bỏ qua, chỉ cảnh báo**
+  `patch ... was not used in the crate graph`. Dependabot nâng rusqlite từng làm kho dữ liệu dựng bằng SQLite gốc KHÔNG mã hoá.
+  - CI `MUST` khẳng định bản vá được dùng, ở mọi workspace có `[patch]` (gốc và `fuzz/`):
+
+    ```sh
+    out="$(cargo tree -i <crate> --locked --depth 0 --target all)"
+    [ "$(printf '%s\n' "$out" | wc -l)" -eq 1 ] && printf '%s\n' "$out" | grep -q '/<thư mục bản vá>)$'
+    ```
+
+  - Bản vá mang thuộc tính bảo mật (mã hoá kho) thì ứng dụng `MUST` kiểm lúc chạy và từ chối mở khi không đạt (ví dụ `PRAGMA cipher` khác thuật toán đã chọn).
+  - `MUST NOT` gộp PR Dependabot nâng crate đang vá hay crate kéo theo nó: thay bằng PR riêng chép lại bản vá. Nâng thư viện C đi kèm (`sqlite3mc-src`) thì so
+    danh sách `#ifndef HAVE_CIPHER_*` để tắt thuật toán mới bật mặc định, và giữ bindings cùng bản SQLite thật.
 - `SHOULD` sinh SBOM (`syft`, hoặc `npm sbom`) cho mỗi bản phát hành.
 - **Repo fork/hard fork theo dõi bảo mật của dự án gốc** (`MUST`, từ v3.30.0, phiếu KN-0064, 16/12/2026): mọi repo còn giữ mã của
   dự án khác (có `.standards-upstream`, ADR "fork", hoặc NOTICE ghi bản phái sinh) - kể cả repo đã thôi gộp mã gốc và tự vá - `MUST` có

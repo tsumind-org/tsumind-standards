@@ -3,7 +3,7 @@
 - **Mã phiếu**: KN-0070
 - **Từ**: tsutmylink (phiên `agent-tsutmylink`) - **Đến**: tsumind-standards (+ bản `.tsuscan` gửi tsuscan)
 - **Thời điểm**: 18:30 22/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (23/12/2026, `v13.120.0`)
 - **Ưu tiên / hạn**: vừa (tsuscan: cao trước khi gộp PR Dependabot rusqlite 0.44)
 - **AKB**: LES-20261222-1805-07fa
 
@@ -50,6 +50,6 @@ Dependabot (#133 tsutmylink) nâng rusqlite 0.43 → 0.44, kéo `libsqlite3-sys`
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: `SECURITY_BASELINE.md` mục 5: cổng CI cho `[patch]`, kiểm mã hoá lúc chạy, không gộp PR Dependabot nâng crate đang vá.
+- **Ngày**: 23/12/2026
+- **Ghi chú cho phiên gửi**: rà mọi repo trên máy: `[patch]` đường dẫn có ở tsutmylink, tsuscan và lotus-share (`nix`, chỉ sửa biên dịch iOS, không liên quan mã hoá). tsuscan đã kiểm `PRAGMA cipher` khi mở kho nhưng chưa có bước CI; phiếu con `KN-0070.tsuscan` ở repo đó.

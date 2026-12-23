@@ -63,6 +63,9 @@ jobs:
           bash ./scripts/test-don-ban-build.sh
           bash ./scripts/test-trang-thai-sao-luu.sh
 
+      - name: Script kiểm máy agent mới dựng (KN-0071)
+        run: bash ./scripts/test-kiem-may.sh
+
       - name: Cổng chuỗi cung ứng CI - ghim action, wrapper Gradle (XD-U6WQK)
         run: bash ./scripts/test-chuoi-cung-ung-ci.sh
 
