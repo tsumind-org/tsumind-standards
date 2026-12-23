@@ -6,7 +6,8 @@
 > **23/12/2026 - RÀ ĐỊNH KỲ + PR #493, #495**: rà sâu còn 1 vi phạm: Scorecard *Vulnerabilities* do Pillow GHSA-rr9w-vmjp-9cg9, chưa có bản vá, đường mã lỗi
 > không dùng (`THREAT_MODEL.md` mục 3 điểm 3). #493: phiếu trùng mã đổi thành `LO-0065` (đã đóng), `HD-0243`; phiếu XK-0009 chỉ giữ ở `tsumind-infra` (repo này
 > công khai). #495 đổi số thành `13.119.0`. **Bước tiếp**: nâng Pillow khi có bản > 13.0.0; phiếu mới chờ xử lý: `XD-0088`, `HD-0243`, `KN-0071`, `KN-0070`, `KN-0068`.
-> 👤 XK-0009 (việc ở mục 2 của phiếu). Dọn build: ~0 GB.
+> Hàng đợi: nâng mức chuẩn Node lên 26.15.1 (`truoc` 26.15.0) theo đề nghị của tsumind, sớm nhất 24/12/2026 vì ADR-0041 bắt chờ 7 ngày.
+> 👤 XK-0009 (việc ở mục 2 của phiếu, bản đủ ở nhánh `bao-mat/ban-sao-phieu-xk` của `tsumind-infra`, chưa vào `main`). Dọn build: ~0 GB.
 >
 > **23/12/2026 - HD-0242 mục 2.2 (app-lich) XONG**: Environment `versions` (nhánh `main` + thẻ `v*`, chưa có secret) + ruleset thẻ `release-tags`,
 > `release-tags-admin-only` (chủ dự án chạy lệnh, hook chặn agent ghi ruleset). **Bước tiếp**: website chính đặt `TSU_VERSIONS_TOKEN` rồi `--kiem`.

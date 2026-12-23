@@ -16,7 +16,7 @@ Phần lớn là phiếu `logs/handover/`. Loại ra (vẫn ở máy, chưa lên
 - `tsumind` (`~/projects/tsudev`, công khai): `TsuMIND/` (sổ tay, hồ sơ), `20261127-TSUMIND-TECH-SPEC.md`,
   `20261127-TSUMIND_NAMING_CONVENTION.md`, `logo-tsumind.png` ở thư mục gốc - nghi tài liệu nội bộ, 👤 chủ dự án quyết
 - `ubnd-ttpvhcc-qr` (công khai): `logs/` (repo chưa từng theo dõi `logs/`)
-- `sumy-wedding`: ảnh/video ở thư mục gốc (có thể là dữ liệu cá nhân của khách)
+- `sumy-wedding`: tệp media ở thư mục gốc
 
 ## Việc của phiên từng repo
 
@@ -68,7 +68,7 @@ Phần lớn là phiếu `logs/handover/`. Loại ra (vẫn ở máy, chưa lên
 | `ubnd-app` | `f81bbe7` |
 | `ubnd-ttpvhcc-qr` | `164b6d8` |
 | `wedding-sumy` | `fc755ac` |
-| `b4djl1h-cmdb` | đẩy lại với `--no-verify` (hook cổng kiểm chạy trên cây làm việc thiếu `node_modules`; nhánh chỉ 14 phiếu `.md`). Repo đã chuyển sang `tsudev-tsudev/b4djl1h-cmdb`; GitHub báo 6 lỗ hổng Dependabot (2 cao) |
+| `b4djl1h-cmdb` | đẩy lại với `--no-verify` (hook cổng kiểm chạy trên cây làm việc thiếu `node_modules`; nhánh chỉ 14 phiếu `.md`). Repo đã chuyển sang `tsudev-tsudev/b4djl1h-cmdb` |
 | `tsusync` | KHÔNG đẩy được: repo đã archived (chỉ đọc) - 16 tệp chỉ ở máy; 👤 quyết |
 | `tsutmylink`, `ubnd` (+ `ubnd-ban-quyen`, `ubnd-dp3`) | phiên đang chạy ⇒ phiếu `20261222_XD-day-github-truoc-dong-phien.md` ở repo đó |
 
@@ -78,12 +78,11 @@ Phần lớn là phiếu `logs/handover/`. Loại ra (vẫn ở máy, chưa lên
   - `tsusync`: KHÔNG bỏ archived (repo ngừng 25/11/2026; 16 tệp là bản sao phiếu toàn hệ + `pubspec.lock` tự sinh) ⇒ thêm vào `.git/info/exclude` ở máy.
   - `tsumind`: tài liệu nguồn (hồ sơ pháp lý, sổ tay nhận diện, tech spec, quy ước đặt tên, logo gốc) ⇒ repo RIÊNG TƯ `tsumind-org/tsumind-infra`
     PR #28 `docs/nguon-chu-du-an/`; ở máy `.git/info/exclude`; xoá `.playwright-mcp/` (ảnh thử tạo lại được).
-  - `sumy-wedding`: 6 tệp media ở gốc giữ ngoài git (repo chưa từng theo dõi media cá nhân) ⇒ `.git/info/exclude`; 2 tệp `.md` đã ở nhánh `luu`.
+  - `sumy-wedding`: 6 tệp media ở gốc giữ ngoài git ⇒ `.git/info/exclude`; 2 tệp `.md` đã ở nhánh `luu`.
   - `ubnd-ttpvhcc-qr`: `logs/handover` (bản sao phiếu toàn hệ) đã nối vào nhánh `luu`.
-  - 6 phiếu XK ở repo công khai ⇒ bản sao trong `tsumind-org/tsumind-infra` nhánh `bao-mat/ban-sao-phieu-xk` (`bao-mat/phieu-xk-ban-sao/<repo>/`).
-  - `b4djl1h-cmdb`: phiếu `20261222_XD-repo-nam-o-tai-khoan-giu-ten.md` ở repo đó (repo nằm ở tài khoản giữ tên; PR #91 vá cao không Approve được - 404).
-  - ⚠ GitHub Actions của org `tsumind-org` bị khoá vì thanh toán/hạn mức chi tiêu ("recent account payments have failed or your spending
-    limit needs to be increased") ⇒ CI repo riêng tư (vd. `tsumind-infra` #28) không chạy; 👤 Billing & plans.
+  - Phiếu xoay khoá: giữ ở kho riêng tư, không đưa lên repo công khai.
+  - `b4djl1h-cmdb`: phiếu `20261222_XD-repo-nam-o-tai-khoan-giu-ten.md` ở repo đó.
+  - CI của repo riêng tư trong org chưa chạy được: 👤 xem Billing & plans.
 
 ## Bài học rút ra
 
