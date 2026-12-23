@@ -7,11 +7,13 @@
 
 "Không thấy tiến trình" chưa chứng minh phiên đã đóng: phiên đang mở có thể không giữ tệp nào.
 Script không tự xoá gì; timer mà --cai bật sẽ xoá tệp không dùng quá 10 ngày trong hai thư mục đó. Thư mục của phiên khác có thể còn kết quả chưa lưu: xem nội dung và hỏi trước khi xoá.
+--kiem và --cai mở một `bash -i` để đọc giá trị thật, nên mọi lệnh trong ~/.bashrc chạy thêm một lần.
 Biến thử nghiệm: HOME, TMT_GOC_TAM (thay /tmp), TMT_KHONG_SYSTEMD=1.
 """
 import os
 import pathlib
 import re
+import signal
 import subprocess
 import sys
 import time
@@ -47,15 +49,30 @@ def nhac_toi(bien):
 
 
 def gia_tri_that():
-    """{biến: giá trị} mà một terminal mới thực sự nhận được."""
+    """{biến: giá trị} mà một terminal mới thực sự nhận được; None khi không đo được.
+
+    Hai giá trị đi qua ống riêng nên không lẫn với chữ .bashrc in ra và không phải chờ tiến trình nền của .bashrc.
+    """
     env = {k: v for k, v in os.environ.items() if k not in dict(MUC)}
+    env["HISTFILE"] = "/dev/null"  # bash -i thoát thì cắt ngắn ~/.bash_history
+    r, w = os.pipe()
     try:
-        r = subprocess.run(["bash", "-ic", 'printf "\\n@@%s\\n@@%s\\n" "$CLAUDE_CODE_TMPDIR" "$TMPDIR"'], capture_output=True, text=True, timeout=20,
-                           env=env, stdin=subprocess.DEVNULL, start_new_session=True)
-        gt = [d[2:] for d in r.stdout.splitlines() if d.startswith("@@")][-2:]
-    except (OSError, subprocess.TimeoutExpired):
-        gt = []
-    return dict(zip((b for b, _ in MUC), gt)) if len(gt) == 2 else {}
+        p = subprocess.Popen(["bash", "-ic", 'printf "%%s\\n%%s\\n" "$CLAUDE_CODE_TMPDIR" "$TMPDIR" >&%d' % w], env=env, pass_fds=(w,), start_new_session=True,
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            p.wait(20)
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, signal.SIGKILL)
+            p.wait()
+            return None
+        os.set_blocking(r, False)
+        gt = os.read(r, 65536).decode("utf-8", "replace").split("\n")
+    except OSError:  # không có bash, hoặc .bashrc thoát trước khi in
+        return None
+    finally:
+        os.close(r)
+        os.close(w)
+    return dict(zip((b for b, _ in MUC), gt)) if len(gt) == 3 else None
 
 
 def duoc_don():
@@ -76,7 +93,9 @@ def la_ram(p):
 
 def thieu():
     ra, that, don = [], gia_tri_that(), duoc_don()
-    for bien, ten in MUC:
+    if that is None:
+        ra.append("không đo được biến của terminal mới: ~/.bashrc chạy quá 20 giây hoặc tự thoát")
+    for bien, ten in MUC if that is not None else ():
         v = that.get(bien, "")
         if not v.startswith("/"):
             ra.append("terminal mới không có %s (nên là ~/.cache/%s)" % (bien, ten))
@@ -116,10 +135,13 @@ def cai():
     else:
         CONF.parent.mkdir(parents=True, exist_ok=True)
         CONF.write_text(CONF_ND, "utf-8")
-    them = ['export %s="$HOME/.cache/%s"' % (b, t) for b, t in MUC if not nhac_toi(b)]
+    # Đo giá trị thật: biến có thể đặt trong tệp mà .bashrc nạp vào (~/.bash_aliases).
+    that = gia_tri_that() or {}
+    da_co = {b for b, _ in MUC if that.get(b) or nhac_toi(b)}
+    them = ['export %s="$HOME/.cache/%s"' % (b, t) for b, t in MUC if b not in da_co]
     for b, _ in MUC:
-        if nhac_toi(b) and 'export %s="$HOME/.cache/%s"' % (b, dict(MUC)[b]) not in doc(BASHRC).splitlines():
-            print("GIỮ  ~/.bashrc đã tự đặt %s: không thêm dòng nào cho biến này" % b)
+        if b in da_co and 'export %s="$HOME/.cache/%s"' % (b, dict(MUC)[b]) not in doc(BASHRC).splitlines():
+            print("GIỮ  %s đã được đặt sẵn: không thêm dòng nào cho biến này" % b)
     if them:
         cu = doc(BASHRC)
         with BASHRC.open("a", encoding="utf-8") as f:
