@@ -10,7 +10,7 @@ Mới nhất trên cùng.
 
 ## 13.136.0 - 24/12/2026
 
-- `scripts/kiem-deploy.py` và test (KN-0067, Phase UB4): sau khi deploy website tĩnh, so từng trang đang chạy với bản vừa dựng. Trang cũ còn phục vụ với mã 200 thì báo đỏ. Đồng bộ xuống repo con.
+- `scripts/kiem-deploy.py` và test (KN-0067, Phase UB4): sau khi deploy website tĩnh, so mọi tệp đang chạy với bản vừa dựng, kèm dấu `version.json`. Bản cũ còn phục vụ với mã 200 thì báo đỏ. Đồng bộ xuống repo con.
 - `TESTING_QUALITY.md` v2.10.0 mục 6.2: cách dùng, và cảnh báo khi Cloudflare che địa chỉ email trên trang.
 
 ## 13.135.0 - 24/12/2026

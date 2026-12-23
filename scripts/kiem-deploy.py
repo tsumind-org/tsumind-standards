@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """kiem-deploy.py - website đang chạy có đúng là bản vừa dựng không (TESTING_QUALITY.md mục 6.2, KN-0067, Phase UB4).
 
-Mã 200 chỉ chứng minh CÓ một bản đang chạy, không chứng minh đó là bản mới. Script tải từng trang HTML và so từng byte với thư mục dựng.
-Tên tệp CSS, JS của trang có mã băm nằm trong HTML, nên HTML khớp thì trang đang trỏ đúng tài nguyên của bản mới.
+Mã 200 chỉ chứng minh CÓ một bản đang chạy, không chứng minh đó là bản mới. Script tải MỌI tệp trong thư mục dựng và so từng byte.
+`_headers`, `_redirects` và mã Worker không tải về được: ghi SHA commit vào `<dist>/version.json` trước khi deploy, tệp này đổi ở mỗi lần
+deploy nên bản cũ luôn lộ ra. Thiếu version.json thì script báo LƯU Ý.
 
 Dùng (sau bước deploy, trên đúng thư mục vừa deploy):
-    python3 -I kiem-deploy.py --dist website/dist --url https://disk.tsumind.com [--cho 90] [--bo-qua 404.html ...]
+    python3 -I kiem-deploy.py --dist website/dist --url https://disk.tsumind.com [--cho 90] [--bo-qua robots.txt ...]
 
 Thử lại tới hết --cho giây vì mạng phân phối cần thời gian. Chỉ đọc, chỉ gọi GET, không theo chuyển hướng sang host khác.
 Mã thoát: 0 mọi trang khớp | 1 có trang khác, thiếu hoặc lỗi | 2 lỗi dùng.
 """
 import argparse
 import concurrent.futures
+import http.client
 import pathlib
 import re
 import sys
@@ -22,6 +24,7 @@ import urllib.request
 
 TRAN = 10 * 1024 * 1024
 MAY_NHA = ("127.0.0.1", "localhost")
+BO_QUA = ("404.html", "_headers", "_redirects", ".assetsignore")  # không có đường dẫn riêng
 
 
 class CungHost(urllib.request.HTTPRedirectHandler):
@@ -36,13 +39,13 @@ MO = urllib.request.build_opener(CungHost)
 
 
 def duong_dan(tuong_doi):
-    """dist/a/index.html -> /a/ ; dist/a.html -> /a"""
+    """dist/a/index.html -> /a/ ; dist/a.html -> /a ; tệp khác giữ nguyên"""
     p = tuong_doi.as_posix()
     if p == "index.html":
         return "/"
     if p.endswith("/index.html"):
         return "/" + p[:-len("index.html")]
-    return "/" + p[:-len(".html")]
+    return "/" + (p[:-len(".html")] if p.endswith(".html") else p)
 
 
 # Cloudflare "Email Address Obfuscation" đổi địa chỉ thư và chèn một script; hoàn nguyên để không báo nhầm bản cũ.
@@ -70,7 +73,7 @@ def kiem(goc, trang, che):
             than = r.read(TRAN + 1)
     except urllib.error.HTTPError as e:
         return "HTTP %s %s" % (e.code, e.reason)
-    except (OSError, ValueError) as e:
+    except (OSError, ValueError, http.client.HTTPException) as e:
         return "không tải được (%s)" % type(e).__name__
     goc_dung = tep.read_bytes()
     if than == goc_dung:
@@ -89,24 +92,30 @@ def main():
     ap.add_argument("--dist", required=True, type=pathlib.Path)
     ap.add_argument("--url", required=True)
     ap.add_argument("--cho", type=int, default=90, help="số giây tối đa chờ bản mới lan tới (mặc định 90)")
-    ap.add_argument("--bo-qua", nargs="*", default=["404.html"], help="tệp HTML không có đường dẫn riêng")
+    ap.add_argument("--bo-qua", nargs="*", default=[], help="tệp bỏ qua thêm, đường dẫn tính từ --dist")
     a = ap.parse_args()
     u = urllib.parse.urlsplit(a.url)
     if u.path not in ("", "/") or u.query or not (u.scheme == "https" or (u.scheme == "http" and u.hostname in MAY_NHA)):
         print("LỖI: --url phải là gốc website dạng https://<tên miền>", file=sys.stderr)
         return 2
     goc = "%s://%s" % (u.scheme, u.netloc)
-    con = [(p, duong_dan(p.relative_to(a.dist))) for p in sorted(a.dist.rglob("*.html")) if p.relative_to(a.dist).as_posix() not in a.bo_qua]
-    if not con:
+    con = [(p, duong_dan(p.relative_to(a.dist))) for p in sorted(a.dist.rglob("*"))
+           if p.is_file() and p.relative_to(a.dist).as_posix() not in (*BO_QUA, *a.bo_qua)]
+    if not any(p.suffix == ".html" for p, _ in con):
         print("LỖI: %s không có trang HTML nào (chưa dựng?)" % a.dist, file=sys.stderr)
         return 2
-    che = set()
+    if not (a.dist / "version.json").is_file():
+        print("  LƯU Ý  không có version.json: đổi _headers, _redirects hay mã Worker mà không đổi tệp nào khác thì không phát hiện được.")
+    che, tat_ca = set(), con
     tong, het, nghi = len(con), time.monotonic() + a.cho, 2
     with concurrent.futures.ThreadPoolExecutor(8) as ex:
         while True:
             loi = [(t, k) for t, k in zip(con, ex.map(lambda t: kiem(goc, t, che), con)) if k]
-            if not loi or time.monotonic() + nghi > het:
+            if not loi and con is tat_ca or time.monotonic() + nghi > het:
                 break
+            if not loi:
+                con = tat_ca  # tệp khớp ở lượt trước có thể do một điểm mạng khác trả lời: kiểm lại toàn bộ
+                continue
             con = [t for t, _ in loi]
             time.sleep(nghi)
             nghi = min(nghi * 2, 15)
@@ -114,7 +123,7 @@ def main():
         print("  TRƯỢT  %s%s: %s" % (goc, dd, k))
     if che:
         print("  LƯU Ý  Cloudflare che địa chỉ email ở %s: người tắt JavaScript không đọc được. Tắt Email Address Obfuscation của zone." % ", ".join(sorted(che)))
-    print("%s: %d/%d trang khớp bản vừa dựng" % (goc, tong - len(loi), tong))
+    print("%s: %d/%d tệp khớp bản vừa dựng" % (goc, tong - len(loi), tong))
     return 1 if loi else 0
 
 

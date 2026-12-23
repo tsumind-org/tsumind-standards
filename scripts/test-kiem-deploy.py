@@ -9,7 +9,8 @@ import threading
 
 SCRIPT = pathlib.Path(__file__).resolve().parent / "kiem-deploy.py"
 DAT = HONG = 0
-TRANG = {"index.html": b"<h1>moi</h1>", "tai-ve/index.html": b"tai ve", "lien-he.html": b"lien he", "404.html": b"khong co"}
+TRANG = {"index.html": b"<h1>moi</h1>", "tai-ve/index.html": b"tai ve", "lien-he.html": b"lien he", "404.html": b"khong co",
+         "theme.js": b"moi()", "_headers": b"/*", "version.json": b'{"commit":"b"}'}
 
 
 def xem(ten, dk, them=""):
@@ -40,7 +41,8 @@ def may_chu(tra_loi):
     return s
 
 
-MOI = {"/": TRANG["index.html"], "/tai-ve/": TRANG["tai-ve/index.html"], "/lien-he": TRANG["lien-he.html"]}
+MOI = {"/": TRANG["index.html"], "/tai-ve/": TRANG["tai-ve/index.html"], "/lien-he": TRANG["lien-he.html"], "/theme.js": TRANG["theme.js"],
+       "/version.json": TRANG["version.json"]}
 
 
 def dung(p, n):
@@ -62,12 +64,25 @@ def main():
             return r.returncode, r.stdout + r.stderr
 
         ma, ra = chay(dung)
-        xem("bản mới đang chạy: xanh, 404.html không tính", ma == 0 and "3/3" in ra, ra)
+        xem("bản mới đang chạy: xanh, 404.html và _headers không tính", ma == 0 and "5/5" in ra and "LƯU Ý" not in ra, ra)
         ma, ra = chay(lambda p, n: (200, b"<h1>cu</h1>", {}) if p == "/" else dung(p, n))
-        xem("bản cũ còn phục vụ với mã 200: đỏ", ma == 1 and "nội dung khác" in ra and "2/3" in ra, ra)
+        xem("bản cũ còn phục vụ với mã 200: đỏ", ma == 1 and "nội dung khác" in ra and "4/5" in ra, ra)
+        ma, ra = chay(lambda p, n: (200, b"cu()", {}) if p == "/theme.js" else dung(p, n))
+        xem("chỉ tệp JS không băm còn cũ: đỏ", ma == 1 and "/theme.js" in ra, ra)
+        ma, ra = chay(lambda p, n: (200, b'{"commit":"a"}', {}) if p == "/version.json" else dung(p, n))
+        xem("chỉ dấu bản dựng khác (đổi _headers, Worker): đỏ", ma == 1 and "/version.json" in ra, ra)
+        dem = {}
+
+        def lat(p, n):
+            dem[p] = dem.get(p, 0) + 1
+            return (200, b"cu", {}) if (p, dem[p]) in (("/theme.js", 1), ("/", 2)) else dung(p, n)
+        ma, ra = chay(lat, "--cho", "20")
+        xem("khớp rồi lại ra bản cũ: lượt kiểm cuối bắt được, chờ tới khi ổn định", ma == 0 and dem["/"] >= 3, ra + str(dem))
+        ma, ra = chay(lambda p, n: (404, b"", {}) if p in ("/theme.js",) else dung(p, n), "--cho", "0", "--bo-qua", "theme.js")
+        xem("--bo-qua cộng thêm vào mặc định", ma == 0 and "4/4" in ra, ra)
         ma, ra = chay(lambda p, n: (404, b"", {}) if p == "/lien-he" else dung(p, n))
         xem("thiếu một trang: đỏ", ma == 1 and "HTTP 404" in ra, ra)
-        ma, ra = chay(lambda p, n: (200, b"cu", {}) if n <= 3 else dung(p, n), "--cho", "10")
+        ma, ra = chay(lambda p, n: (200, b"cu", {}) if n <= 5 else dung(p, n), "--cho", "10")
         xem("bản mới lan chậm: thử lại rồi xanh", ma == 0, ra)
         ma, ra = chay(lambda p, n: (301, b"", {"Location": "/lien-he/"}) if p == "/lien-he" else (200, MOI["/lien-he"], {}) if p == "/lien-he/" else dung(p, n))
         xem("chuyển hướng cùng host: theo", ma == 0, ra)
