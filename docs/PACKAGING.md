@@ -11,7 +11,7 @@
 | Nền tảng | Kênh | Lệnh người dùng | Mức |
 | --- | --- | --- | --- |
 | Windows | **winget** (kho `microsoft/winget-pkgs`) | `winget install --id tsumind.<TenChuan> -e` | `SHOULD` cho mọi app Windows |
-| Windows | **Scoop** bucket `tsumind-org/scoop-bucket` | `scoop bucket add tsumind https://tsumind.com/git/scoop-bucket` rồi `scoop install tsumind/<ten>` (mục 1.1) | `SHOULD` cho bản portable / CLI |
+| Windows | **Scoop** bucket `tsumind-org/scoop-bucket` | `scoop bucket add tsumind https://tsumind.com/git/scoop-bucket` rồi `scoop install tsumind/<ten>` (mục 1.1; đang tạm dừng đổi, mục 8) | `SHOULD` cho bản portable / CLI |
 | Debian, Ubuntu, Mint | **Kho APT** ký GPG tại `https://pkg.tsumind.com/apt` | `sudo apt install tsumind-<ten>` hoặc tên thương hiệu (sau bước thêm kho, mục 5) | `SHOULD` cho app Linux |
 | Fedora, RHEL, openSUSE | **Kho RPM** ký GPG tại `https://pkg.tsumind.com/rpm` | `sudo dnf install tsumind-<ten>` | `MAY` |
 | macOS (và Linux) | **Homebrew** tap `tsumind-org/homebrew-tap` | `brew install --cask tsumind-org/tap/<ten>` (công thức dòng lệnh: bỏ `--cask`) | `SHOULD` cho app macOS |
@@ -22,6 +22,7 @@
 
 - Tên kho cục bộ chuẩn là **`tsumind`** (D-18): website, README, ghi chú phát hành và script cài `MUST` in
   `scoop bucket add tsumind https://tsumind.com/git/scoop-bucket` + `scoop install tsumind/<ten>`.
+  **Đang TẠM DỪNG đổi (LO-0068, mục 8)**: nơi còn in địa chỉ GitHub cũ thì giữ nguyên tới khi có báo gỡ tạm dừng.
 - Tên kho cục bộ là chữ người dùng gõ trên máy họ, không phải định danh kho: máy đã thêm kho dưới tên cũ `tsudev`
   (cùng URL) vẫn `scoop update` bình thường, không cần làm gì.
 - Script cài (`install.ps1`, hướng dẫn tự động) `MUST` tìm kho theo **URL** (cả địa chỉ GitHub cũ lẫn `tsumind.com/git`) trong `scoop bucket list`: đã có (dù tên
