@@ -8,6 +8,11 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.136.0 - 24/12/2026
+
+- `scripts/kiem-deploy.py` và test (KN-0067, Phase UB4): sau khi deploy website tĩnh, so từng trang đang chạy với bản vừa dựng. Trang cũ còn phục vụ với mã 200 thì báo đỏ. Đồng bộ xuống repo con.
+- `TESTING_QUALITY.md` v2.10.0 mục 6.2: cách dùng, và cảnh báo khi Cloudflare che địa chỉ email trên trang.
+
 ## 13.135.0 - 24/12/2026
 
 - `APP_INTEGRITY.md` v2.15.0 mục 2.7.2 (phiếu KN-0072): Android 13 cũng chặn app tự mở lại sau cập nhật, nên đường dự phòng bằng thông báo là bắt buộc. App `MUST` xin quyền thông báo ngay trước khi cài,
