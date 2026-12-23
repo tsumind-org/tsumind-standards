@@ -44,6 +44,13 @@ class ChayThat(unittest.TestCase):
         self.assertEqual(self.chay({"src/a.ts": "Ủng hộ"})[0], 1)
         self.assertEqual(self.chay({".github/FUNDING.yml": "github: x"})[0], 1)
 
+    def test_ban_sao_cong_kiem(self):
+        s = "# 5s. Không donate/ủng hộ\n"
+        self.assertEqual(self.chay({"scripts/check-standards.sh": s, ".standards/scripts/check-standards.sh": s})[0], 0)
+        self.assertEqual(self.chay({"scripts/check-standards.sh": s + "echo Ủng hộ\n", ".standards/scripts/check-standards.sh": s})[0], 1)  # đã sửa trộm
+        self.assertEqual(self.chay({"scripts/check-standards.sh": s})[0], 1)
+        self.assertEqual(self.chay({"src/a.sh": s, ".standards/src/a.sh": s})[0], 1)  # chỉ áp cho scripts/
+
     def test_bo_qua_lich_su(self):
         tep = {k: "Ủng hộ" for k in ("logs/a.md", "docs/adr/1.md", ".standards/x.md", "CHANGELOG.md", "NOTICE", "db/migrations/1.sql", "ui/package-lock.json",
                                       "test/a.dart", "src/a.test.ts", ".github/workflows/ci.yml")}
