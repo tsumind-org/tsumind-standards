@@ -185,8 +185,11 @@ echo '[{"type":"required_status_checks","parameters":{"required_status_checks":[
 loi; expect 4 "LO-0007: đọc ruleset lỗi mạng ⇒ mã 4, KHÔNG báo XANH" "check bắt buộc" env "LOI_HTTP=rules/branches|mang|99" TRE=0 NHIP=0.1 HAN_CHO=20 "$SCRIPT" 1
 loi; expect 5 "LO-0007: đọc ruleset lỗi 2 lần rồi được ⇒ vẫn bắt check thiếu" "BB" env "LOI_HTTP=rules/branches|502|2" TRE=0 NHIP=0.1 HAN_CHO=20 "$SCRIPT" 1
 loi; expect 5 "LO-0007: bảo vệ cổ điển 403 thiếu quyền ⇒ vẫn xét ruleset" "BB" env "LOI_HTTP=/protection/|403q|99" TRE=0 NHIP=0.1 HAN_CHO=20 "$SCRIPT" 1
+loi; expect 0 "ruleset 403 thiếu quyền ⇒ XANH kèm LƯU Ý" "không có quyền đọc ruleset" env "LOI_HTTP=rules/branches|403q|99" TRE=0 NHIP=0.1 HAN_CHO=20 "$SCRIPT" 1
 loi; expect 5 "LO-0007: bảo vệ cổ điển 404 ⇒ vẫn xét ruleset" "BB" env "LOI_HTTP=/protection/|404|99" TRE=0 NHIP=0.1 HAN_CHO=20 "$SCRIPT" 1
 mv "$T/fx/rules.bak" "$T/fx/rules.json"
+sed 's/"conclusion": *"success"/"conclusion":"startup_failure"/g' "$T/fx/sha1.json" > "$T/fx/sha78.json"
+expect 1 "check kết thúc startup_failure ⇒ ĐỎ" "startup_failure" env HAN_CHO=20 "$SCRIPT" 78
 loi; expect 4 "LO-0007: --tat-ca, đọc danh sách PR lỗi ⇒ mã 4, không nói 'không có PR'" "danh sách PR" env "LOI_HTTP=pulls?state|mang|99" NHIP=0.1 "$SCRIPT" --tat-ca
 loi; expect 4 "LO-0007: --tat-ca, đọc tài khoản lỗi ⇒ mã 4 có giải thích" "đọc tài khoản" env "LOI_HTTP=user|mang|99" NHIP=0.1 "$SCRIPT" --tat-ca
 rm -f "$T/fx/loi77"

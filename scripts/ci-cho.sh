@@ -159,7 +159,7 @@ giai() { # giai <đích> ⇒ "sha nhánh base" (nhánh/base "-" khi không biế
 
 # Check-run MỚI NHẤT theo tên (ruleset chỉ xét bản mới nhất): started_at null (đang xếp hàng) coi là mới nhất; hoà thì id lớn hơn.
 MOI_NHAT='group_by(.name) | map(max_by([(.started_at // "9999"), .id]))'
-DO='(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "cancelled" or .conclusion == "action_required")'
+DO='(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "cancelled" or .conclusion == "action_required" or .conclusion == "startup_failure")'
 
 tom_tat() { # tom_tat <sha> ⇒ "tổng chưa_xong đỏ" của check-run github-actions mới nhất theo tên
   doc_api "repos/$REPO/commits/$1/check-runs?per_page=100" "
@@ -183,6 +183,7 @@ thieu_bat_buoc() { # thieu_bat_buoc <sha> <base>: in tên check bắt buộc c�
   rc=0; x=$(doc_api "repos/$REPO/rules/branches/$2" '.[] | select(.type == "required_status_checks")
              | .parameters.required_status_checks[].context') || rc=$?
   (( rc != 1 )) || return 1
+  (( rc != 43 )) || echo "  LƯU Ý: không có quyền đọc ruleset nhánh '$2' (repo riêng tư gói Free?) - chưa đối chiếu check bắt buộc của ruleset" >&2
   can="$x"
   rc=0; x=$(doc_api "repos/$REPO/branches/$2/protection/required_status_checks" '.contexts[]') || rc=$?
   (( rc != 1 )) || return 1

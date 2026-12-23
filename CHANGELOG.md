@@ -8,6 +8,15 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.124.0 - 24/12/2026
+
+MINOR: mức chuẩn Node 26.15.1 (ADR-0041).
+
+- `docs/toolchains.json`: Node chuẩn 26.15.1, N-1 26.15.0, hạn chót 23/01/2027. Mẫu workflow và CI của repo này đổi theo.
+- Mức tối thiểu bảo mật của Node là 26.15.0: bản đó vá bốn lỗ hổng mức High. Repo ghim chính xác bản thấp hơn thì cổng 5p TRƯỢT ngay; ghim trôi (`22`, `24`) vẫn là LƯU Ý
+  tới hạn chót nhưng nên đổi sớm.
+- `ci-cho.sh`: `startup_failure` tính là đỏ; không đọc được ruleset vì thiếu quyền thì in LƯU Ý.
+
 ## 13.123.0 - 23/12/2026
 
 MINOR: ngoại lệ "hệ thống làm việc nhóm của tổ chức" (ADR-0044, phiếu XD-0088).

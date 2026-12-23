@@ -1,6 +1,6 @@
 367f029e96d87747dcec668ccdc8a98e4e5d6cf97481bde85bc8324864e564f9  AGENTS.md
 5eed145d410e3f6db10ed969358fc731fac1b210d3991d938c746128271d0b0f  SECURITY.md
-e4e271551ca59855486b828cc3484e5473d15861593dce5e21fe74cdc572a31d  VERSION
+e255f5d8e58ccde0bfeecc6768aa94fcc34742a3f9f52f9e10af5c34ceadd378  VERSION
 3be14d801b1386d8d5dffc223951557314dc0ae0584ce07b1ec7e5b9965931bf  docs/00-INDEX.md
 b326fa485f54996d2e9247f324869b7d8040c6f54dde4773c046eb5bbf22c19d  docs/ACCESSIBILITY.md
 affcc0ff06bea5efa3234064e24d888b328e87c3697591f5fbd8df323ddbc362  docs/AGENT_PROTOCOL.md
@@ -85,7 +85,7 @@ df25c243f104fb11abc427d202babc35932cb49a7be38262fd76fc7786f21519  docs/adr/0034-
 5437acd196f316bc3d716e647019bd8eb648683c5494a3873e0a268c0f78cf71  docs/adr/0038-dong-hanh-thay-ung-ho-va-trang-moi-ca-phe.md
 6ca0fb2bb4c2e2f4c8da34e38b3402a5564673939b688359cc659ed368e8cfa0  docs/adr/0039-sparse-vhd-chi-xet-lai-khi-co-ban-sao-day-du.md
 a9bd146045a44d8d17bc6122c8e57e9bfa1b7135fda8c797e7e4449a4f778ce6  docs/adr/0040-sao-luu-lm-mot-chieu-phan-tang-va-nhac-bat-lm.md
-b4e7ca1b76d26ffdd524a35b26933bb879a43d236fc30babfe04f863c1aaca42  docs/adr/0041-muc-chuan-cong-cu-chung-va-nang-dinh-ky.md
+4652903b2bbcc733dc41ab4e79aab334a0db877ab3b6cb03754fb3f1963bf717  docs/adr/0041-muc-chuan-cong-cu-chung-va-nang-dinh-ky.md
 1141658764146d8cee4ec26ca206a23e3d4a281a0407fb514c5369db037eb5e4  docs/adr/0042-an-toan-du-lieu-toan-may-sau-su-co-ssd.md
 2e7fa9e046008158ce08534ffb701740dc7876a9826e63cade7f8265961a3ad8  docs/adr/0043-danh-tinh-chu-so-huu-va-dong-ban-quyen.md
 6e2fe9f825f41fff5356e99fcc6a4d734e2481c4450d00eede3bb09de374dda6  docs/adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md
@@ -103,7 +103,7 @@ fbcddd06e9a87f6a9215369db41d1c96ba4896d130cebb94b75257f467f01b0e  docs/templates
 ee437a6df5471d0b2a7d21c86d3d08ac5ea9eb3ce61a8d106f6a035c71c3b86e  docs/templates/TRUST_TICKET.md
 fb2978e4d54da4751170ae16275337a59b071ecb9dec103f068c9749e72b1a16  docs/templates/UNG_HO_VA_MO_NGOAI_APP.md
 4058fbe20833d4df2c4a7d15da4b6b9b4a122e55fc4b65d9893d2b7920c4df10  docs/templates/XOAY_KHOA.md
-ce08349d6b8d3dc8ddc17a46ac66fe1b4d7da3027eec89e07c0357f8add12b02  docs/toolchains.json
+c317af73cc65206c11d01ada99ef1e2560dcfcba1276a826de49f661fb40634a  docs/toolchains.json
 a379c277d6fac90890c80e0eb96aeaded2d0f5ca03fc0e94de6bcca53620b9f7  scripts/agent-hooks/README.md
 7c4867b3f0d72039f2bd8c87195a4da6a1248756b3060ac97631b32637082a5f  scripts/agent-hooks/ap-mau-quyen.py
 ce19a9ad31f8c8f11755329f41ebd21941a741c6578d3cabef3a2afed253ce74  scripts/agent-hooks/dau-vet-ai-guard.py
@@ -162,7 +162,7 @@ d85103a8e31cbf4c0d21b6eefa9d0bf10b0125f2817f624f089edbfc7870b9f9  scripts/check-
 9722b1d79eada4e13637ad01792797c808c25595b3354caf05a160b18d32aaf9  scripts/check-section-refs.py
 43695c601d1f5fb8a89bcbb5b46daa969a5ee628f41ecda939fe89624be1d6b3  scripts/check-standards.sh
 9a1f8bd462c285089468ec3fa882c617f925fd1535fd539b5ee2309f2a67a1b8  scripts/check-toolchain.py
-303d07bab31485db473265c9963d4e2e13a2f11b839148b67a0fb7b5345e625a  scripts/ci-cho.sh
+723c71f6a6e912847c61dbc9eed0065ccbfa5291490e54c5bf33afe4b7adf708  scripts/ci-cho.sh
 76e4c7c11aa06b10e723c8ec7ac032b64a2e1ab6a6c31865331340b3cdfe6b39  scripts/color-lib.mjs
 62a84b5388b0ba0614028971cd9ff8a5879b33c4437102aae5763e09ead927d0  scripts/dat-versions-env.sh
 6a1eefa161b35c9b1e992b6ee0b07e06c24f3b21a1ba5b1d9b214bccae27bcb4  scripts/don-ban-build.sh
@@ -225,7 +225,7 @@ ec5affccf7b41988b183a178313950ca7dd57b4eaa249305133485c2ca4360ea  scripts/test-c
 ca0b42fa6a5676c5f7e627f08cb7db54baa237a15640e7e400e34c8850f2f0c3  scripts/test-check-products.sh
 4fb3bdcf7451789b8ac9b42a16de97eaee1229f2d9e42e2b2b4f45a97dceea95  scripts/test-check-toolchain.sh
 1bee8583e7e773e51ba0aba424af44577994b42100583c8a6fbaf4ac5ee42d91  scripts/test-chuoi-cung-ung-ci.sh
-a4eb51a9e63ffed751015c057a978c32d76e587517d14ae2db5f205427d74eff  scripts/test-ci-cho.sh
+53b931a3b44c8a2553460518c0cc677d375b09cef808176b1d529ea2140f509d  scripts/test-ci-cho.sh
 4b1e6ec957326522b339c407e0441bfbc498e7810f889f0ec2e4c28176fc9aef  scripts/test-dat-versions-env.sh
 4c1cc19909fbecc8264ae4ccd2972f777a1e0b5e1733f158aac4c70ff90c7590  scripts/test-don-ban-build.sh
 4c9a8b904ed5a5a048b0881deb1ee31bbf6dfa3821f41b0baf3dd6cbd084ed4d  scripts/test-gh-ra-quet.sh
@@ -261,10 +261,10 @@ a366ec25e1de115392e4e53ab2ca682fd8b8541f6dd1355f9cb1581945773d2a  templates/appl
 b5c85076783f2c4864f01149f0bab464f23d67dd3ff47b0974b9b90c112d195f  templates/ban-quyen/AGENTS-B1b.md
 18559eb405c9a837459d20864c656345ddbc4b92e4d1b241903ae6c80e74937d  templates/ban-quyen/README.md
 3631f9cb9b748be2277a261bb05762b64758da32bd349a4a640ad521690f83c5  templates/ban-quyen/ban-quyen.example.json
-5a17e4502fad34aa385d288654df1271fb1a0f8a0840194823ebd2e204b64f1e  templates/ban-quyen/bao-ve-ban-quyen-tu-kiem.yml
+0b40c283541cfe346996848429b796f598abda36947b7795eec8d531aec78ce9  templates/ban-quyen/bao-ve-ban-quyen-tu-kiem.yml
 f28ac66ec3b5e7af3968a42d7572baa7d113d25146af21b72cf645c8b662ea04  templates/ban-quyen/bao-ve-ban-quyen.mjs
 1c997b8cf1580d6201ca402504df0b37a915bf8c6420abec1c5d3539ef4ee56c  templates/ban-quyen/bao-ve-ban-quyen.test.mjs
-d8dc1ac3a4d1b26eedbd0547525a31f8ef46a2d7a5f5953f736d5726985c6f06  templates/ban-quyen/bao-ve-ban-quyen.yml
+8c034d2c457f56caeb61a9bc745190f867283c46ed69ec098e2af0f35db8ab9a  templates/ban-quyen/bao-ve-ban-quyen.yml
 92beaefbe42933da71df7ca85390cc171ecc3ebb4ba1de21d8952e8edd1c33b1  templates/claude-permissions.json
 204072726a83ceef0137fe1c8b388ac61f19198b0354e2fe7573d1c5882fd779  templates/cloud/README.md
 afb74597197538f0b1390f07aac23581838257e11988e6e744d944476b8c99f7  templates/cloud/claude-settings.json
@@ -296,7 +296,7 @@ afcf77a6742bacc35f5939417026e2f4542d7d8fae720ae14e6ed2e16d851c1d  templates/lega
 af01cace121fefb754ca01fc38a3ef11f08a22c2fd25c461162b180c8754f595  templates/legal/SECURITY_POLICY.md
 f0867dad1bff8bc68aeb5ae8819d3e371b9387bf4494bf12b7d8456ffa02ae45  templates/legal/TERMS_OF_USE.md
 d4510ce3bf460b96abbd2a75158a655e652af84fd4c3a46201feaa9f82071504  templates/lien-tuc-khoa/README.md
-b759fb5aeeb7b4071c3b080b747cdf03093ccf77be44175563b5386bd5281d5b  templates/lien-tuc-khoa/ky-tuyen-bo-tauri.yml
+ce0337d07928a2a9005cf1abcd55d1d478c5db7eb3858227dccc2c1293fd5227  templates/lien-tuc-khoa/ky-tuyen-bo-tauri.yml
 af3689aa4b8614c4c59f645ca499a0f9ac851456d1c761490c43f779a68fd0da  templates/lien-tuc-khoa/ma-san-pham.json
 97c8564561a90c131ca2c4486d4604c6c5e1e1715bc1da52caa24cc1cfd356fb  templates/logs/LOCKS.md
 e810e109a120ceeb9d1cac26c56e3fe02a34ac95c3b3501d33b0fc3dcaa7fff6  templates/logs/STATE.md
