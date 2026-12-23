@@ -30,7 +30,7 @@ Trước đó mỗi app có nút "Đồng hành" dẫn tới `tsumind.com/ung-ho
 | Lớp máy: updater, `/git/<kho>`, URL tệp trong manifest winget/Scoop, `.github/workflows` | Gỡ là app đã cài ngừng cập nhật (ADR-0036) |
 | Thông báo bản quyền, giấy phép, chỉ nguồn của dự án gốc | Giấy phép bắt buộc. Repo fork chỉ gỡ lời kêu gọi ủng hộ ở giao diện |
 | Mô tả ở trang quyền riêng tư về kết nối đang có thật | Phải khai đúng chừng nào kết nối còn |
-| Nội dung không phải lời kêu gọi: danh mục chi tiêu "ủng hộ, từ thiện", "ứng dụng đồng hành" (companion app), quét mã VietQR của người nhận | Là chức năng hay thuật ngữ |
+| Nội dung không phải lời kêu gọi: danh mục chi tiêu "ủng hộ, từ thiện", "ứng dụng đồng hành" (companion app), quét mã VietQR của người nhận | Là chức năng hay thuật ngữ. Cổng vẫn bắt chữ "ủng hộ", "tài trợ" nên phải khai miễn trừ theo tệp |
 | Danh sách tài khoản của hệ (`ECO_GITHUB_OWNERS`, `DS_CHU`) | Giữ cả `tsumind-tsudev` lẫn `tsumind-dev` để nhận ra liên kết cũ |
 
 Tổ chức giữ chỗ `tsumind-tsudev`, `tsudev-org`: `MUST NOT` xoá, `MUST NOT` tạo repo trong đó.
@@ -39,10 +39,12 @@ Tổ chức giữ chỗ `tsumind-tsudev`, `tsudev-org`: `MUST NOT` xoá, `MUST N
 
 1. Cổng 5s trong `check-standards.sh` (`check-ung-ho.py`): LƯU Ý tới hết 31/01/2027, TRƯỢT từ **01/02/2027**, cùng hạn với cổng liên kết GitHub để repo con sửa một lượt.
 2. Miễn theo dòng bằng `UNGHO-MAY: <lý do>`; miễn theo tệp bằng `.standards-ung-ho-bo-qua` ở gốc repo. Cả hai bắt buộc có lý do.
-3. Công cụ duyệt vẫn xếp thay đổi ở `FUNDING.yml` và tệp mang tên ủng hộ vào làn C: chặn người khác gắn kênh nhận tiền vào sản phẩm.
+3. Công cụ duyệt vẫn xếp thay đổi ở `FUNDING.yml` và tệp mang tên ủng hộ vào làn C, và cổng bản quyền vẫn bảo vệ đường dẫn đó: chặn người khác gắn kênh nhận tiền vào sản phẩm.
 
 ## 5. Hệ quả
 
 - Người muốn góp tiền không còn kênh nào. Chủ dự án chọn như vậy.
 - Bản app đã phát hành còn nút cũ cho tới khi cập nhật; nút dẫn về trang chủ.
+- `[OWNER]` Nếu đã từng nhận khoản nào trước 23/12/2026: chính sách quyền riêng tư và hồ sơ DPIA `MUST` giữ dòng khai dữ liệu chuyển khoản đó tới hết hạn lưu, và nghĩa vụ kê khai thuế
+  của khoản đã nhận không đổi. Agent không tự kết luận.
 - Hồ sơ thông báo website với Bộ Công Thương: giữ, sửa hay thôi vẫn do `[OWNER]` quyết (`LEGAL_COMPLIANCE.md`).

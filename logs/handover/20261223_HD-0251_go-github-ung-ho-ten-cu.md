@@ -78,8 +78,9 @@ Nút "Đăng nhập bằng GitHub" ở `id.tsumind.com`: CHƯA gỡ. Gỡ ngay s
 
 ## Kết quả xử lý (agent nhận điền sau khi thực hiện)
 
-- 23/12/2026, `v13.128.0`: ADR-0047, `PRODUCT_POLICY.md` v8.0.0, mẫu `MO_NGOAI_APP.md` (tên cũ `UNG_HO_VA_MO_NGOAI_APP.md`), mẫu bản quyền bỏ `FUNDING.yml`, cổng 5s `check-ung-ho.py`
+- 23/12/2026, `v13.128.0`: ADR-0047, `PRODUCT_POLICY.md` v8.0.0, mẫu `MO_NGOAI_APP.md` (tên cũ `UNG_HO_VA_MO_NGOAI_APP.md`), mẫu bản quyền giữ `FUNDING.yml` trong danh sách bảo vệ (khác đề nghị của phiếu: bỏ ra thì người khác thêm lại được mà không cần duyệt), cổng 5s `check-ung-ho.py`
   (LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027).
 - Tên cũ `tsumind-tsudev` ở dòng mới: không thêm cổng riêng. Lệnh và mẫu của bộ quy ước đã đổi ở `v13.127.0`; chỗ còn lại là lịch sử, danh sách nhận diện và dữ liệu kiểm thử.
-- Đo bằng cổng mới (dòng người dùng thấy, chưa trừ miễn trừ): lotus-share 220, sound-db 61, tsutramon 39, tsufiles 35, qulythuchi 32, tsucwico 22, tsudisk 11, tsuswico 10, tsuguard 8,
-  tsutmylink 6, tsumind 2 (chuyển hướng `/ung-ho` cần `UNGHO-MAY`, mô tả gói ở `scripts/he-sinh-thai/metadata.json`).
+- Đo bằng cổng mới (dòng và tệp người dùng thấy, chưa trừ miễn trừ): lotus-share 228, qulythuchi 48, tsutramon 40, tsufiles 35, sound-db 23, tsucwico 22, tsucontact 14,
+  app-la-ban 14, tsudisk 11, tsuswico 10, tsuguard 8, tsusync 2, tsumind 2 (chuyển hướng `/ung-ho` cần `UNGHO-MAY`; mô tả gói ở `scripts/he-sinh-thai/metadata.json`), tsutmylink 1,
+  tsuscan 1; tsulink, tsu2015 sạch.

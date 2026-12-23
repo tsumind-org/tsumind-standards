@@ -66,7 +66,7 @@ package name không khớp chứng chỉ, URL chính sách quyền riêng tư kh
 | Email hỗ trợ công khai | hộp thư chung của hệ (không email cá nhân) | |
 | Danh mục, xếp hạng nội dung (đáp án IARC), đối tượng | chọn một lần, dùng cho mọi cửa hàng | |
 | Tờ khai dữ liệu | sinh từ bảng dữ liệu thật trong `docs/threat-model.md` / mã (SDK, quyền) | |
-| Thanh toán | `tsudev_pro` gói `nam`; `ung_ho_20k` … `ung_ho_200k` (`PRODUCT_POLICY.md` 7.4) | |
+| Thanh toán | Không: miễn phí, không mua trong app, không nhận tiền (`PRODUCT_POLICY.md` mục 3) | |
 
 Phiên nộp `MUST` chạy kiểm chéo trước khi điền: mọi giá trị trong `docs/store/*.md` khớp `IDENTITY.md`, khớp mã
 (`applicationId` trong Gradle, `Identity` trong `Package.appxmanifest`, manifest winget) và khớp trang web công khai.

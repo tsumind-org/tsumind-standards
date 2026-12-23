@@ -25,7 +25,7 @@ MINOR: không donate, ủng hộ, đồng hành trong sản phẩm (HD-0251, ADR
 
 - ADR-0047 bãi bỏ ADR-0038 và phần "Ủng hộ" của ADR-0030. `PRODUCT_POLICY.md` v8.0.0 mục 3.7; mục 3.10 điểm 1a cấm cả chữ giới thiệu GitHub trên website, app.
 - Cổng 5s `check-ung-ho.py`: LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027. Repo con gỡ nút, modal, chuỗi, `FUNDING.yml` ở bản phát hành kế.
-- Mẫu `UNG_HO_VA_MO_NGOAI_APP.md` đổi tên thành `MO_NGOAI_APP.md`, chỉ còn modal xác nhận mở ra ngoài app. Mẫu bản quyền bỏ `FUNDING.yml`.
+- Mẫu `UNG_HO_VA_MO_NGOAI_APP.md` đổi tên thành `MO_NGOAI_APP.md`, chỉ còn modal xác nhận mở ra ngoài app. Mẫu bản quyền vẫn bảo vệ `FUNDING.yml` để không ai thêm lại kênh nhận tiền.
 
 ## 13.127.0 - 23/12/2026
 

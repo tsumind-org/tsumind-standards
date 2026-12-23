@@ -50,8 +50,8 @@
   (thay TS-4), không đăng nhập khách, riêng tư tối đa, repo ngoài org vì Vercel Hobby, `v13.54.0`
 - [ADR-0029](adr/0029-doi-ten-tai-nguyen-nen-tang.md) - **đổi tên tài nguyên nền tảng `tsudev-*` → `tsumind-*`**: tên hiển thị đổi ngay;
   Worker đổi theo sổ tay (secret đặt lại từ nguồn hoặc xoay, cron gỡ cũ trước); Pages tạo mới, **không bao giờ xoá dự án cũ**; R2/D1/KV giữ tên, `v13.65.0`
-- [ADR-0030](adr/0030-go-pro-chi-ung-ho-mo-ngoai-app-qua-modal.md) - **gỡ hẳn TsuMIND Pro, chỉ còn Ủng hộ tự nguyện**: không bán gì,
-  không quyền lợi/huy hiệu; nút Ủng hộ (nay "Đồng hành", ADR-0038) mở modal tới `tsumind.com/ung-ho` (không có ở bản Play/App Store); mọi lối ra ngoài app qua modal
+- [ADR-0030](adr/0030-go-pro-chi-ung-ho-mo-ngoai-app-qua-modal.md) - (phần "Ủng hộ" đã bãi bỏ, ADR-0047) **gỡ hẳn TsuMIND Pro**: không bán gì,
+  không quyền lợi/huy hiệu; mọi lối ra ngoài app qua modal
   xác nhận + danh sách trắng URL (`PRODUCT_POLICY.md` 3.9).
 - [ADR-0031](adr/0031-token-goc-agent-tu-quan-ly-token-va-tai-nguyen.md) - **token gốc trong kho**: chủ dự án tạo một token gốc mỗi nền
   tảng; agent tự tạo/sửa/xoay/thu hồi token con và tài nguyên; token gốc hết hạn/thiếu quyền ⇒ báo chủ dự án (`API_ACCESS.md` mục 8,
