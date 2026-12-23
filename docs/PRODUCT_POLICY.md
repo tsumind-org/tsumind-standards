@@ -300,9 +300,9 @@ GitHub. Đây KHÔNG là biện pháp bảo mật (ADR-0036 mục 3): mọi rào
 2. **Lớp máy giữ nguyên**: endpoint updater, trường `url` bản kê phiên bản, URL tệp cài trong manifest winget/Scoop/Homebrew, `catalog.json`
    của bucket/tap, `install.ps1`/`install.sh`, `network-egress.json`. App `MUST NOT` hiện/mở các URL đó cho người dùng: "Ghi chú phát hành",
    "Tải thủ công" mở trang trên `tsumind.com`/website sản phẩm. Trường hiển thị của manifest (`homepage` Scoop, `PackageUrl`, `PublisherUrl`,
-   `ReleaseNotesUrl`, `LicenseUrl` winget) `SHOULD` trỏ website TsuMIND từ bản phát hành kế.
+   `ReleaseNotesUrl`, `LicenseUrl` winget) `MUST` trỏ website TsuMIND từ bản phát hành kế.
 3. **Lệnh cài không ghi địa chỉ GitHub** (v7.8.0, ADR-0046 mục 2.1 điểm 2): kho Scoop và Homebrew đi qua `https://tsumind.com/git/<kho>`. Trước khi phiên
-   `tsumind` báo đường này đã chạy trên production thì giữ lệnh cũ, chỉ là chữ trong khối mã có nút chép, `MUST NOT` là liên kết bấm được.
+   `tsumind` báo đã thử bằng Scoop thật trên Windows thì giữ lệnh cũ, chỉ là chữ trong khối mã có nút chép, `MUST NOT` là liên kết bấm được.
 4. Đường thay thế: Tải về/Ghi chú phát hành ⇒ trang trên miền TsuMIND; báo lỗ hổng ⇒ email bảo mật (`security.txt`: `Contact: mailto:` +
    `Policy:` trên `tsumind.com`); kiểm tệp ⇒ SHA-256 + chữ ký công bố trên website (`DISTRIBUTION_TRUST.md` mục 2).
 5. Giấy phép copyleft buộc chỉ nơi lấy mã nguồn tương ứng (AGPL-3.0 mục 13, GPL, MPL, bản fork) ⇒ trang "Mã nguồn tương ứng" trên miền TsuMIND
@@ -321,6 +321,7 @@ GitHub. Đây KHÔNG là biện pháp bảo mật (ADR-0036 mục 3): mọi rào
    Dòng có liên kết bấm được không nhận `GHLINK-MAY`. Áp ở bản phát hành kế
    của từng repo (phiếu con `HD-0220.<repo>`).
 9. **Kiểm trang đang chạy** (v7.8.0): sau mỗi lần deploy và mỗi bản phát hành, `python3 -I .standards/scripts/quet-lien-ket-web.py <tên miền>` `MUST` ĐẠT.
+   Dòng chỉ nguồn theo điểm 5 và khai báo kết nối mạng ở trang quyền riêng tư: khai bằng `--bo-qua '<địa chỉ>=<lý do>'`.
 10. **Giấy phép** (v7.8.0): mã do TsuMIND viết ở repo Public dùng `AGPL-3.0-only`; phạm vi và ngoại lệ ở ADR-0046 mục 2.3.
 
 ## 4. (Bỏ từ v7.0.0) Huy hiệu Pro / Ủng hộ

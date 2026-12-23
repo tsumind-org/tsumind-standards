@@ -3,13 +3,15 @@
 
 Bổ sung cho check-lien-ket-github.py: cổng đó chỉ đọc mã nguồn nên không thấy URL lấy từ dữ liệu lúc build hay từ cơ sở dữ liệu.
 
-Cách dùng:  python3 -I quet-lien-ket-web.py [--toi-da N] <tên miền> [<tên miền> ...]
+Cách dùng:  python3 -I quet-lien-ket-web.py [--toi-da N] [--bo-qua '<địa chỉ>=<lý do>']... <tên miền> [<tên miền> ...]
 
 Đi từ trang chủ, sitemap và security.txt theo liên kết cùng tên miền, tối đa N trang mỗi miền (mặc định 80, chạm trần thì in LƯU Ý).
+Liên kết nội bộ chuyển hướng sang GitHub của hệ cũng là vi phạm, trừ tải tệp (`/releases/download/`). Script không đi theo chuyển hướng ra miền khác.
+--bo-qua: chỉ cho dòng chỉ nguồn mà giấy phép bắt buộc hoặc khai báo kết nối mạng ở trang quyền riêng tư; so ĐÚNG cả địa chỉ, in LƯU Ý.
 Địa chỉ kho gói (scoop-bucket, homebrew-tap) dạng chữ chỉ là LƯU Ý: lệnh cài cũ được giữ tới khi tsumind.com/git chạy.
 Chỉ xem HTML máy chủ trả về, không chạy JavaScript: nội dung do script dựng ở trình duyệt phải kiểm bằng tay.
 
-Mã thoát: 0 đạt, 1 còn liên kết, 2 lỗi dùng hoặc không tải được trang chủ (KHÔNG coi là đạt).
+Mã thoát: 0 đạt, 1 còn liên kết, 2 lỗi dùng hoặc có trang không đọc được (lỗi mạng, 401/403/429/5xx, trang quá lớn) - KHÔNG coi là đạt.
 """
 from __future__ import annotations
 
@@ -23,17 +25,20 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 CHU = r"(?:tsumind-org|tsudev-org|tsudev-tsudev|tsumind-tsudev|nguyentrangtinhsu|TsuGameLabs|TsuTmyLINK)"
-GH = re.compile(rf"(?:[\w-]+\.)*github(?:usercontent)?\.com/(?:orgs/|sponsors/|users/|repos/)?{CHU}(?![\w-])[\w./%-]*|(?<![\w-]){CHU}\.github\.io", re.I)
+GH = re.compile(rf"(?<![\w.-])(?:[\w-]{{1,63}}\.){{0,4}}github(?:usercontent)?\.com/(?:orgs/|sponsors/|users/|repos/)?{CHU}(?![\w-])[\w./%-]*|(?<![\w-]){CHU}\.github\.io", re.I)
+# `<chủ>/<repo>` trần; `@chủ/gói` là tên gói npm, `<chủ>/tap` là tên tap Homebrew bắt buộc (ADR-0046 mục 2.1 điểm 2).
+TRAN = re.compile(rf"(?<![\w./@-]){CHU}/(?!tap(?![\w-]))[\w.-]+", re.I)
 KHO_GOI = re.compile(rf"github\.com/{CHU}/(?:scoop-bucket|homebrew-tap)(?:\.git)?/?$", re.I)
 TRUOC_HREF = re.compile(r"""href\s*=\s*["']?\s*(?:https?:)?(?://)?$""", re.I)
-HREF = re.compile(r"""href\s*=\s*["']([^"'#]+)""", re.I)
+HREF = re.compile(r"""href\s*=\s*(?:["']([^"'#]+)|([^\s"'#>]+))""", re.I)
 KHONG_PHAI_TRANG = re.compile(r"\.(?!html?$)[a-z0-9]{2,12}$", re.I)
-TEN_MIEN = re.compile(r"(?=.{4,253}$)[a-z0-9-]+(\.[a-z0-9-]+)+", re.I)
+TEN_MIEN = re.compile(r"(?=.{4,253}$)[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}", re.I)
+TOI_DA_BYTE = 3_000_000
 
 
 def tim(noi_dung: str) -> list[tuple[str, str]]:
     """[(loại, địa chỉ)]: `bam` = bấm được, `chu` = dạng chữ, `kho` = địa chỉ kho gói trong lệnh cài."""
-    t = html.unescape(noi_dung).replace("\\/", "/")
+    t = re.sub(r"\\u002f", "/", html.unescape(noi_dung), flags=re.I).replace("\\/", "/")
     kq = []
     for m in GH.finditer(t):
         url = m.group(0).rstrip(".")
@@ -41,32 +46,45 @@ def tim(noi_dung: str) -> list[tuple[str, str]]:
             kq.append(("bam", url))
         else:
             kq.append(("kho" if KHO_GOI.search(url) else "chu", url))
-    return kq
+    return kq + [("chu", m.group(0).rstrip(".")) for m in TRAN.finditer(t)]
+
+
+class CungMien(urllib.request.HTTPRedirectHandler):
+    """Chỉ đi theo chuyển hướng https trong cùng tên miền; ra ngoài thì trả 3xx cho nơi gọi."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        p = urllib.parse.urlsplit(newurl)
+        if p.scheme != "https" or p.hostname != urllib.parse.urlsplit(req.full_url).hostname:
+            return None
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+MO = urllib.request.build_opener(CungMien)
 
 
 def tai(url: str) -> tuple[int, str]:
+    """(mã HTTP, nội dung). Mã 3xx: nội dung là địa chỉ đích ở miền khác. Mã -1: lỗi mạng. Mã -2: trang quá lớn."""
     yc = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; link-audit)"})
     for lan in (1, 2):
         try:
-            with urllib.request.urlopen(yc, timeout=12) as r:
-                if urllib.parse.urlsplit(r.geturl()).hostname != urllib.parse.urlsplit(url).hostname:
-                    return 0, ""
-                return r.status, r.read(3_000_000).decode("utf-8", "replace")
+            with MO.open(yc, timeout=12) as r:
+                b = r.read(TOI_DA_BYTE + 1)
+                return (-2, "") if len(b) > TOI_DA_BYTE else (r.status, b.decode("utf-8", "replace"))
         except urllib.error.HTTPError as e:
-            return e.code, ""
+            return e.code, (e.headers.get("Location") or "") if 300 <= e.code < 400 else ""
         except (OSError, ValueError):
             if lan == 2:
                 return -1, ""
     return -1, ""
 
 
-def quet_mien(mien: str, toi_da: int) -> tuple[int, list[str]]:
+def quet_mien(mien: str, toi_da: int, bo_qua: frozenset[str] = frozenset()) -> tuple[int, list[str]]:
     goc = f"https://{mien}"
     ma, trang_chu = tai(goc + "/")
     if ma != 200:
         return 2, [f"LỖI {mien}: trang chủ trả {ma}"]
     noi_dung = {goc + "/": trang_chu}
-    da_thay, cho, loi = {goc + "/"}, [], []
+    da_thay, cho, loi, chuyen, mat = {goc + "/"}, [], [], [], []
 
     def them(url: str) -> None:
         url = url.split("#")[0].split("?")[0]
@@ -76,17 +94,24 @@ def quet_mien(mien: str, toi_da: int) -> tuple[int, list[str]]:
             cho.append(url)
 
     def lay_lien_ket(url: str, t: str) -> None:
-        for h in HREF.findall(t):
+        for h in (a or b for a, b in HREF.findall(t)):
             try:
                 them(urllib.parse.urljoin(url, html.unescape(h.strip())))
             except ValueError:
                 continue
 
     with ThreadPoolExecutor(8) as ex:
-        ban_do = ["/sitemap.xml", "/sitemap-index.xml", "/sitemap-0.xml"]
-        for _, t in ex.map(tai, [goc + x for x in ban_do]):
-            for u in re.findall(r"<loc>\s*([^<\s]+)", t):
-                them(html.unescape(u))
+        ban_do = [goc + x for x in ("/sitemap.xml", "/sitemap-index.xml", "/sitemap-0.xml")]
+        for _ in range(2):  # sitemap chỉ mục rồi tới sitemap con
+            con = []
+            for m1, t in ex.map(tai, ban_do):
+                for u in re.findall(r"<loc>\s*([^<\s]+)", t if m1 == 200 else ""):
+                    u = html.unescape(u)
+                    if u.startswith(goc + "/") and u.endswith(".xml") and u not in ban_do:
+                        con.append(u)
+                    else:
+                        them(u)
+            ban_do = list(dict.fromkeys(con))[:50]
         lay_lien_ket(goc + "/", trang_chu)
         st = goc + "/.well-known/security.txt"
         m2, t = tai(st)
@@ -95,24 +120,38 @@ def quet_mien(mien: str, toi_da: int) -> tuple[int, list[str]]:
         while cho and len(noi_dung) < toi_da:
             lo = [cho.pop(0) for _ in range(min(len(cho), toi_da - len(noi_dung), 24))]
             for u, (m2, t) in zip(lo, ex.map(tai, lo)):
-                if m2 == -1:
-                    loi.append(u)
-                noi_dung[u] = t
-                lay_lien_ket(u, t)
+                noi_dung[u] = ""
+                if m2 == 200:
+                    noi_dung[u] = t
+                    lay_lien_ket(u, t)
+                elif 300 <= m2 < 400:
+                    if "/releases/download/" not in t:
+                        chuyen += [(u[len(goc):], d) for _, d in tim(t)]
+                elif m2 in (404, 410):
+                    mat.append(u)
+                else:
+                    loi.append(f"{u} ({m2})")
 
     gop: dict[tuple[str, str], list[str]] = {}
     for u, t in noi_dung.items():
         for k in set(tim(t)):
             gop.setdefault(k, []).append(u[len(goc):])
+    for u, d in chuyen:
+        gop.setdefault(("kho" if KHO_GOI.search(d) else "chuyen", d), []).append(u)
     ra, vi_pham = [], 0
     for (loai, dia_chi), ds in sorted(gop.items()):
-        nhan = {"bam": "VI PHẠM liên kết bấm được", "chu": "VI PHẠM địa chỉ dạng chữ", "kho": "LƯU Ý lệnh cài còn địa chỉ GitHub"}[loai]
+        if dia_chi in bo_qua:
+            ra.append(f"LƯU Ý được miễn: {mien}{ds[0]}: {dia_chi}")
+            continue
+        nhan = {"bam": "VI PHẠM liên kết bấm được", "chuyen": "VI PHẠM chuyển hướng tới GitHub", "chu": "VI PHẠM địa chỉ dạng chữ", "kho": "LƯU Ý lệnh cài còn địa chỉ GitHub"}[loai]
         vi_pham += loai != "kho"
         ra.append(f"{nhan}: {mien}{ds[0]} ({len(ds)} trang): {dia_chi}")
     if cho:
         ra.append(f"LƯU Ý {mien}: chạm trần {toi_da} trang, còn {len(cho)} trang chưa quét")
+    if mat:
+        ra.append(f"LƯU Ý {mien}: {len(mat)} liên kết nội bộ hỏng, vd. {mat[0]}")
     if loi:
-        ra.append(f"LỖI {mien}: {len(loi)} trang không tải được, vd. {loi[0]}")
+        ra.append(f"LỖI {mien}: {len(loi)} trang không đọc được, vd. {loi[0]}")
     ra.append(f"{'TRƯỢT' if vi_pham else 'LỖI' if loi else 'ĐẠT'} {mien}: {len(noi_dung)} trang, {vi_pham} địa chỉ vi phạm")
     return (1 if vi_pham else 2 if loi else 0), ra
 
@@ -120,6 +159,7 @@ def quet_mien(mien: str, toi_da: int) -> tuple[int, list[str]]:
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description="Dò liên kết GitHub của hệ trên website đang chạy (ADR-0046)")
     ap.add_argument("--toi-da", type=int, default=80)
+    ap.add_argument("--bo-qua", action="append", default=[])
     ap.add_argument("mien", nargs="+")
     try:
         a = ap.parse_args(argv)
@@ -130,8 +170,12 @@ def main(argv: list[str]) -> int:
     if sai or a.toi_da < 1:
         print(f"LỖI: tham số không hợp lệ {sai}", file=sys.stderr)
         return 2
+    mien_tru = [x.partition("=") for x in a.bo_qua]
+    if any(not re.search(CHU, d, re.I) or len(ly_do.strip()) < 8 for d, _, ly_do in mien_tru):
+        print("LỖI: --bo-qua phải dạng '<địa chỉ GitHub của hệ>=<lý do>'", file=sys.stderr)
+        return 2
     with ThreadPoolExecutor(6) as ex:
-        kq = list(ex.map(lambda m: quet_mien(m, a.toi_da), ds))
+        kq = list(ex.map(lambda m: quet_mien(m, a.toi_da, frozenset(d for d, _, _ in mien_tru)), ds))
     for _, dong in kq:
         print("\n".join(dong))
     ma = [m for m, _ in kq]

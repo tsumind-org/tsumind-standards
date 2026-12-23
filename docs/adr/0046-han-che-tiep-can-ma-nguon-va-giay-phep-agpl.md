@@ -25,7 +25,9 @@ thông tin bản quyền thuộc TsuMIND.
 1. Website, app, cửa hàng, email `MUST NOT` có liên kết, nút, biểu tượng, huy hiệu hay địa chỉ dạng chữ tới GitHub của hệ. **Không còn ngoại lệ GitHub Sponsors.**
 2. **Lệnh cài không ghi địa chỉ GitHub.** Windows: winget trước, rồi `scoop bucket add tsumind https://tsumind.com/git/scoop-bucket`. macOS:
    `brew tap tsumind-org/tap https://tsumind.com/git/homebrew-tap`. Linux: `pkg.tsumind.com`. Mọi hệ: `tsumind.com/install.ps1`, `tsumind.com/install.sh`.
-   - Repo con `MUST NOT` đổi sang `tsumind.com/git/...` trước khi phiên `tsumind` báo đường này đã chạy trên production. Trước lúc đó giữ lệnh cũ dạng chữ.
+   - `git ls-remote` qua `tsumind.com/git/...` trên production đã đạt với cả hai kho (23/12/2026). Repo con `MUST NOT` đổi lệnh trước khi phiên `tsumind` báo đã thử bằng Scoop
+     thật trên Windows. Trước lúc đó giữ lệnh cũ dạng chữ.
+   - Điểm này thay quyết định 16/12/2026 ở Phase TM14 của `docs/PLAN.md` (giữ URL GitHub). Đổi lại là rủi ro gốc tin cậy, ghi ở mục 3.
    - `MUST NOT` đặt tên tap là `tsumind/tap`: tài khoản GitHub `Tsumind` thuộc người khác, máy chưa thêm nguồn sẽ lấy tap của họ. Chữ `tsumind-org/tap` là ngoại lệ vì an toàn.
    - Lệnh `gh attestation verify`, `cosign` có URL GitHub chỉ để trong README. Website công bố SHA-256 và chữ ký.
 3. **Tải tệp qua miền của sản phẩm**: nút tải dẫn `/tai/<tệp>` trên chính website (mẫu: tsufiles, lotus-share). Báo lỗi và lỗ hổng dùng email.
@@ -37,6 +39,7 @@ thông tin bản quyền thuộc TsuMIND.
 
 1. Cổng tĩnh `check-lien-ket-github.py`: TRƯỢT từ **01/02/2027** (trước là 01/03/2027).
 2. **Kiểm trang đang chạy**: `python3 -I scripts/quet-lien-ket-web.py <tên miền>` sau mỗi lần deploy và mỗi bản phát hành. Phải ĐẠT mới coi là xong.
+   Miễn trừ `--bo-qua` chỉ cho dòng chỉ nguồn mà giấy phép bắt buộc và khai báo kết nối mạng ở trang quyền riêng tư.
 
 ### 2.3. Giấy phép
 
@@ -46,11 +49,15 @@ thông tin bản quyền thuộc TsuMIND.
 2. **Không áp cho**:
    - Bản có mã gốc của người khác: `tsufiles`, `lotus-share`, `tsutramon`, `luyen-go-phim`. Giữ giấy phép gốc.
    - Repo đang "Mọi quyền được bảo lưu" (`tsutmylink`, `app-la-ban`, trò chơi `TsuGameLabs`). Chuyển sang AGPL là nới lỏng, trái mục tiêu.
+   - `tsufiles-assets`: tài sản đi kèm bản fork, rà riêng.
    - Tài sản bên thứ ba (phông, âm thanh, mô hình, dữ liệu): giữ giấy phép riêng của từng tài sản.
 3. Cách làm: `LICENSE` là nguyên văn AGPL-3.0, không sửa chữ nào để GitHub nhận đúng; `NOTICE` mở đầu bằng `Copyright (c) <năm> TsuMIND`, nêu bản trước vẫn theo giấy phép cũ, và tên,
    logo TsuMIND không nằm trong giấy phép; mọi trường `license` ghi `AGPL-3.0-only`. Trước khi đổi `MUST` kiểm phụ thuộc tương thích AGPL và mã đóng góp của người ngoài.
 4. PR đổi giấy phép thuộc làn C, cần rà độc lập. `MUST NOT` gộp mã của người ngoài khi chưa có thoả thuận bằng văn bản cho TsuMIND cấp lại giấy phép.
 5. TsuMIND là chủ bản quyền nên vẫn dùng được mã của mình trong sản phẩm bảo lưu mọi quyền (vd. `tsuguard` trong `tsutmylink`).
+6. Bản sao `.standards/` ở repo con mang theo `LICENSE` và `NOTICE` của bộ quy ước. Giấy phép đó chỉ áp cho thư mục `.standards/`, không đổi giấy phép của repo con.
+7. **Không phải dựng trang "Mã nguồn tương ứng" chỉ vì repo chuyển sang AGPL**: giấy phép ràng buộc người nhận, không ràng buộc chủ bản quyền. Trang đó chỉ cần khi sản phẩm
+   chứa thành phần copyleft của người khác.
 
 ### 2.4. Repo Private
 

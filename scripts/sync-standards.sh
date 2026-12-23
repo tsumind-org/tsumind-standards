@@ -176,7 +176,8 @@ fi
 [[ -d "$DEST" ]] && chmod -R u+w "$DEST"   # gồm cả cây cũ bị đặt a-w toàn bộ
 rm -rf "$DEST"
 mkdir -p "$DEST"
-for item in "${SYNC_DIRS[@]}" MANIFEST.sha256; do
+# LICENSE + NOTICE đi cùng bản sao: repo con có thể theo giấy phép khác (ADR-0046 mục 2.3 điểm 6).
+for item in "${SYNC_DIRS[@]}" LICENSE NOTICE MANIFEST.sha256; do
   [[ -e "$SRC/$item" ]] && cp -R "$SRC/$item" "$DEST/"
 done
 
