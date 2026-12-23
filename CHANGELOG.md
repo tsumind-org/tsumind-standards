@@ -8,6 +8,17 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.129.0 - 24/12/2026
+
+MINOR: mức chuẩn Node 26.15.1 (ADR-0041).
+
+- `docs/toolchains.json`: Node chuẩn 26.15.1, N-1 26.15.0, hạn chót 23/01/2027. Mẫu workflow và CI của repo này đổi theo.
+- Mức tối thiểu bảo mật của Node là 26.15.0: bản đó vá bốn lỗ hổng mức High. Repo ghim chính xác bản thấp hơn thì cổng 5p TRƯỢT ngay; ghim trôi (`22`, `24`) vẫn là LƯU Ý
+  tới hạn chót nhưng nên đổi sớm.
+- `ci-cho.sh` (LO-0066): `startup_failure` và `stale` không tính xanh; workflow hỏng trước khi sinh job (kể cả `failure` với 0 job) tính là đỏ; check bắt buộc của ứng dụng ngoài bị đỏ thì báo ĐỎ; PR đã gộp hoặc
+  đóng trong lúc chờ thì dừng với mã 6; check kẹt `in_progress` dù đã có kết luận thì in lệnh chạy lại. Không đọc được ruleset vì thiếu quyền thì in LƯU Ý.
+- ADR-0043: trường tác giả giữ `contact@tsumind.com` kể cả khi `info@` hoạt động; làm rõ lý do giữ trang hồ sơ tác giả.
+
 ## 13.128.0 - 23/12/2026
 
 MINOR: không donate, ủng hộ, đồng hành trong sản phẩm (HD-0251, ADR-0047, chủ dự án yêu cầu 23/12/2026).

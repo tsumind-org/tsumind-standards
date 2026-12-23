@@ -3,7 +3,7 @@
 > **Mã mới (ADR-0017)**: HD-0243 - thay mã trùng `HD-0242` (sổ đã cấp HD-0242 cho phiếu kênh GitHub của TsuLich); phiếu XD-0089 ở
 > `tsumind-infra` nhắc HD-0242 là nói phiếu này.
 
-> **Đính chính 23/12/2026 (HD-0246)**: chủ dự án xác nhận dòng bản quyền và trường tác giả chỉ ghi `TsuMIND`. Điểm 2 và 3 mục 1 dưới đây HẾT hiệu lực; theo ADR-0043 mục 2.
+> **Đính chính 23/12/2026 (HD-0246)**: chủ dự án xác nhận dòng bản quyền và trường tác giả chỉ ghi `TsuMIND`. Điểm 2 và 3 mục 1, dòng trường tác giả ở mục 2 dưới đây HẾT hiệu lực; theo ADR-0043 mục 2.
 
 - **Mã phiếu**: HD-0243
 - **Từ**: ubnd (`xanuicam/ubnd`, phiên khôi phục sau cài lại máy 22/12) - **Đến**: tsumind-standards (rồi phiếu con `HD` tới mọi repo)
