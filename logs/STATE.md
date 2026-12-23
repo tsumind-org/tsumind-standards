@@ -3,7 +3,7 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
-> **BÀN GIAO 23/12/2026**: phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
+> **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
 > **23/12/2026 - `13.126.0` HẠN CHẾ TIẾP CẬN MÃ NGUỒN**: ADR-0046 (HD-0248), giấy phép AGPL-3.0, `quet-lien-ket-web.py`. Đo web: còn liên kết GitHub ở cwico, disk, swico, tramon,
 > qulythuchi, compass, pkg. **Bước tiếp**: phiếu con cho từng repo; PR Node #501 lấy số `13.127.0`; PR phiếu con: còn 7 repo CI đỏ sẵn, bảng ở BG-0026 mục 2.1. Dọn build: 0.
