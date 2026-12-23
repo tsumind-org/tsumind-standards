@@ -1,9 +1,9 @@
-# SỔ TAY DỰNG LẠI MÁY CHÍNH SAU MẤT Ổ - agent và chủ dự án TsuMIND (v1.1.0)
+# SỔ TAY DỰNG LẠI MÁY CHÍNH SAU MẤT Ổ - agent và chủ dự án TsuMIND (v1.2.0)
 
 | Mục | Nội dung |
 | --- | --- |
-| **Phiên bản** | 1.1.0 (22/12/2026, bộ quy ước v13.117.0) |
-| **Nguồn** | ADR-0042 mục 2.8; lần dựng lại thật 22/12/2026 sau sự cố SSD (LM-078..097, PC-053..060, KN-0069) |
+| **Phiên bản** | 1.2.0 (23/12/2026, bộ quy ước v13.119.0) |
+| **Nguồn** | ADR-0042 mục 2.8; lần dựng lại thật 22/12/2026 sau sự cố SSD (LM-078..098, PC-053..060, KN-0069) |
 | **Liên quan** | ADR-0040 (sao lưu LM), `SECURITY_BASELINE.md` 12.1, 12.9, 12.12, 12.13, `AGENT_PROTOCOL.md` 7.2 + 7.4, `PROJECTS_LAYOUT.md` |
 | **Mục tiêu** | RTO <= 4 giờ; không mất nhánh/việc dở nào còn trong snapshot; không lộ bí mật; không xung đột với GitHub |
 
@@ -151,10 +151,46 @@ Chỉ dùng để **đọc** ổ và chẩn đoán; phiên có người trên LM
 
 1. Danh sách chủ trong `tsu-kho-guong` = mọi tài khoản/org trong `tai-khoan-may.tsv` có vai trong phạm vi (thiếu `tsumind-tsudev` ⇒ `sumy-wedding` không được gương tới 22/12).
 2. Số repo gương = `gh repo list <chủ>`, kể cả repo tên bắt đầu bằng dấu chấm (`.github`): glob mặc định bỏ sót. Kiểm định kỳ trên LM.
+3. **Gương trượt phải kêu.** 22/12/2026 gương lỡ cả hai lượt 12:30 và 21:00 mà không ai biết (LM-098): cron đổ đầu ra vào `/dev/null`, token `gh` trên LM
+   hết hiệu lực, LM đang ngủ. Bắt buộc: (a) `tsu-kho-guong` khi `gh api user` hỏng thì ghi nhật ký, `notify-send -u critical` và đặt phiếu `LM-000_*` vào hộp thư
+   rồi mới thoát mã 2; (b) bộ canh báo khi không có nhật ký gương mới trong 26 giờ (cùng ngưỡng `canh-26-gio.sh`).
+4. **Lịch chạy bằng timer systemd `Persistent=true`, không dùng cron**: cron không chạy bù lượt lỡ khi máy ngủ hoặc tắt. Mẫu (timer người dùng, cần `Linger=yes`):
+
+   ```ini
+   # ~/.config/systemd/user/tsu-kho-guong.timer
+   [Timer]
+   OnCalendar=*-*-* 12:30:00
+   OnCalendar=*-*-* 21:00:00
+   Persistent=true
+   RandomizedDelaySec=2min
+   ```
+
+   Service đi kèm: `Type=oneshot`, `Nice=19`, `IOSchedulingClass=idle` (LM chạy HDD 5400 rpm). Kiểm: `systemctl --user list-timers tsu-kho-guong.timer`,
+   `systemctl --user start tsu-kho-guong.service` rồi `Result=success`.
+5. Token `gh` trên LM có hạn và có thể bị thu hồi: `gh auth status` nằm trong phép kiểm định kỳ của LM; đăng nhập lại là việc 👤 (`gh auth login --web`).
+6. Repo đổi chủ để lại bản gương tên cũ (ví dụ `nguyentrangtinhsu/tsutmylink` và `TsuTmyLINK/tsutmylink`): khi đếm nhánh `cuu/*` hay ref, gộp theo repo đích để khỏi đếm hai lần.
+
+## 17. Máy LM là máy chủ sao lưu: không được tự ngủ
+
+1. 22/12/2026 LM ngủ (suspend S3) 14 giờ 23 phút (08:50-23:14). Trong thời gian đó rest-server không nhận kết nối, gương lỡ lượt; lượt sao lưu máy chính 23:35
+   chỉ ĐẠT vì LM vừa thức. Dấu vết: `journalctl | grep -E "systemd-sleep|slept"` (`tailscaled: time jump detected (slept 14h23m40s)`), `uptime -s` không đổi
+   (ngủ không phải khởi động lại).
+2. Cấu hình bắt buộc khi cắm điện: không ngủ khi rảnh; đóng nắp = chỉ tắt màn hình. Khi chạy pin vẫn cho ngủ (bảo vệ pin lúc mất điện).
+3. Bẫy: đọc đúng trình quản lý nguồn đang chạy. LM chạy **XFCE** (`xfce4-power-manager`), schema `gsettings` của GNOME/Cinnamon vẫn tồn tại nhưng không có
+   tác dụng - đọc nó sẽ kết luận sai. Xác định bằng `ps -eo comm | grep -E "xfce4-power|csd-power|gsd-power"`, rồi:
+
+   ```bash
+   xfconf-query -c xfce4-power-manager -p /xfce4-power-manager/lid-action-on-ac -s 0     # 0 = chỉ tắt màn hình
+   xfconf-query -c xfce4-power-manager -p /xfce4-power-manager/inactivity-on-ac          # thuộc tính vắng hoặc <= 14 = không bao giờ ngủ
+   systemd-inhibit --list | grep handle-lid-switch                                       # xfce4-power-manager giữ quyền nắp máy
+   ```
+
+4. Phép kiểm định kỳ của LM: không có dòng `systemd-sleep` mới khi đang cắm điện (`cat /sys/class/power_supply/AC*/online` = 1).
 
 ## Lịch sử
 
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
+| 1.2.0 | 23/12/2026 | Mục 16 điểm 3-6 (gương trượt phải kêu, timer `Persistent=true`, token `gh`, repo đổi chủ) và mục 17 (LM không được tự ngủ) từ LM-098 |
 | 1.1.0 | 22/12/2026 | Mục 10-16 từ phiếu LM-097 (phần làm trên LM): cứu hộ PXE, chẩn đoán ổ, cài Windows, điều khiển tạm, dựng WSL, tranh số phiếu, kho gương phủ đủ |
 | 1.0.0 | 22/12/2026 | Tạo mới từ lần dựng lại máy chính 22/12/2026 (ADR-0042 mục 2.8, KN-0069) |
