@@ -3,7 +3,7 @@
 - **Mã phiếu**: KN-0071
 - **Từ**: ubnd (`xanuicam/ubnd`, phiên khôi phục sau cài lại máy 22/12) - **Đến**: tsumind-standards
 - **Thời điểm**: 19:00 22/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (23/12/2026, `v13.121.0`)
 - **Ưu tiên / hạn**: cao (máy Windows thứ hai đang được dựng theo hướng dẫn tạm `~/projects/HUONG_DAN_MAY_MOI_UBND.md`)
 - **AKB**: ubnd `LES-20261222-1638-13ba` (Playwright Ubuntu 26.04), `ISS-20261222-1700-90fe` (DNS runner)
 
@@ -54,6 +54,6 @@ Sổ tay dựng máy dừng ở "máy và repo đã về"; tầng toolchain/dị
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: `MACHINE_REBUILD.md` mục 18 (đủ 7 điểm, có Xong khi) và `scripts/kiem-may.sh` (điểm 8).
+- **Ngày**: 23/12/2026
+- **Ghi chú cho phiên gửi**: script không kiểm Playwright, tên máy điều phối và việc cần sudo; ba thứ đó vẫn kiểm tay.

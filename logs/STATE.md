@@ -3,6 +3,9 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **23/12/2026 - `13.121.0` DANH TÍNH + BA PHIẾU KN**: ADR-0043 (tên commit `TsuMIND`, dòng bản quyền có tên pháp lý), `kiem-may.sh`, 5 cron Workers, cổng
+> `[patch]` cargo. **Bước tiếp**: phiếu con HD-0243 cho từng repo; thêm `info@` vào `EMAIL.md` 3.1 khi XD-0089 xong; cổng kiểm tên cũ sau khi các repo sửa. Dọn build: 0.
+>
 > **23/12/2026 - `13.119.1` LƯỢC THÔNG TIN NỘI BỘ**: sổ tay dựng lại máy và `trang-thai-sao-luu.sh` không còn địa chỉ mạng, độ dài mật khẩu (đề nghị của
 > tsumind). Máy agent cần khai `Host tsumind-lm` trong `~/.ssh/config` thì script mới đo được LM. Lịch sử git và thẻ cũ giữ nguyên. Dọn build: 0.
 >

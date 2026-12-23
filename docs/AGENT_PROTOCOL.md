@@ -1,9 +1,11 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.46.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.47.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
 >
+> **v2.47.0** (23/12/2026, bộ quy ước v13.121.0, [ADR-0043](adr/0043-danh-tinh-chu-so-huu-va-dong-ban-quyen.md), HD-0243): mục 6.3.1 điểm 2a - tên tác giả
+> commit là `TsuMIND`, đặt toàn cục; repo không đặt `user.*` riêng.
 > **v2.46.0** (22/12/2026, bộ quy ước v13.115.0, ADR-0042, LM-078): mục 7.4 điểm 5-8 - trượt sao lưu thì hạn chế việc nặng, đẩy việc dở <= 30 phút,
 > tối đa 2 phiên cục bộ, dừng khi ổ báo lỗi.
 > **v2.45.0** (18/12/2026, bộ quy ước v13.112.0, ADR-0040, HD-0238): mục 7.4 - đầu phiên kiểm sao lưu sang laptop LM và nhắc chủ dự án khi LM vắng.
@@ -500,7 +502,7 @@ lên GitHub, và chỉ phê duyệt những yêu cầu đó; yêu cầu từ tà
    thoát 4 in nguyên dòng `NGOÀI MÁY:`/`GỢI Ý:` (sha, tác giả, committer) - đọc lý do trước khi báo chủ dự án (LO-0020). Người push không có trong API: ruleset ADR-0011 (bỏ duyệt cũ khi push mới, người duyệt
    khác người push cuối) che phần đó - tài khoản ngoài máy đẩy thêm commit ⇒ lượt Approve cũ mất, `--pr` thoát 1.
 2a. **Danh tính commit của agent** (v2.34.0, XD-0035; đổi email từ v2.36.0, [ADR-0032](adr/0032-tac-gia-commit-la-chu-du-an.md), XD-0048 -
-   chủ dự án chọn 10/12/2026): MỌI repo trên máy (và `~/.gitconfig`) dùng `git config user.name "Tsu MIND"` và
+   chủ dự án chọn 10/12/2026): MỌI repo trên máy (và `~/.gitconfig`) dùng `git config --global user.name "TsuMIND"` (ADR-0043) và
    `git config user.email 75172546+nguyentrangtinhsu@users.noreply.github.com` (noreply của tài khoản `nguoi-duyet` `nguyentrangtinhsu`;
    ID đối chiếu bằng `gh api users/nguyentrangtinhsu --jq .id`) ⇒ đóng góp GitHub dồn về chủ dự án. Đẩy nhánh, mở PR, gộp VẪN bằng tài
    khoản `agent` `tsumind-tsudev`; Approve vẫn bằng `nguyentrangtinhsu` (GitHub không chặn tác giả commit tự duyệt, chỉ chặn tác giả PR và

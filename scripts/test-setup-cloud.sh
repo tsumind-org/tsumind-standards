@@ -17,7 +17,7 @@ kiem "chặn GraphQL" "grep -q 'gh api graphql' '$CH'"
 kiem "không đặt push.default current" "! HOME='$TAM' git config --global push.default >/dev/null"
 kiem "quyền 600" "[ \"\$(stat -c %a '$CH')\" = 600 ]"
 kiem "luật máy có mục CẤM" "grep -q '^## CẤM' '$TAM/.claude/CLAUDE.md'"
-kiem "tên tác giả git" "[ \"\$(HOME='$TAM' git config --global user.name)\" = 'Tsu MIND' ]"
+kiem "tên tác giả git" "[ \"\$(HOME='$TAM' git config --global user.name)\" = 'TsuMIND' ]"
 kiem "email tác giả git (ADR-0032 2.1)" "[ \"\$(HOME='$TAM' git config --global user.email)\" = '75172546+nguyentrangtinhsu@users.noreply.github.com' ]"
 kiem "mẫu cấu hình repo hợp lệ + attribution tắt" "python3 -c 'import json,sys; a=json.load(open(sys.argv[1]))[\"attribution\"]; sys.exit(0 if a==dict(commit=\"\",pr=\"\",sessionUrl=False) else 1)' '$GOC/templates/cloud/claude-settings.json'"
 

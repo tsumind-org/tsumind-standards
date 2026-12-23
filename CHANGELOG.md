@@ -8,6 +8,24 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.121.0 - 23/12/2026
+
+MINOR: chuẩn danh tính chủ sở hữu (ADR-0043, phiếu HD-0243, chủ dự án chốt).
+
+- Tên tác giả commit `TsuMIND` (thay `Tsu MIND`), đặt toàn cục; repo không đặt `user.*` riêng. Email và khoá ký giữ theo ADR-0032.
+- Dòng bản quyền của `LICENSE`, `NOTICE` và bản cài: `Copyright (c) <năm> Nguyễn Trang Tình Sử (TsuMIND)`. `Publisher` giữ `TsuMIND`; repo fork giữ dòng gốc.
+- `LICENSE` của repo này đổi theo, bỏ liên kết `tsudev.com`. Loại giấy phép (MIT) không đổi.
+- `info@tsumind.com` sẽ là email liên hệ chính, chỉ công bố sau khi nhận được thư.
+
+**Cùng bản này:**
+
+MINOR: ba phiếu kinh nghiệm KN-0068, KN-0070, KN-0071.
+
+- `MACHINE_REBUILD.md` v1.3.0 mục 18: toolchain và cấu hình máy sau khi repo đã về, bảy điểm kèm dòng Xong khi. Script chỉ đọc `scripts/kiem-may.sh` kiểm DNS,
+  gói apt, Node, `gh`, ký commit; có test.
+- `FREE_TIER_STACK.md` v2.3.0 mục 3.0: Workers Free chỉ có 5 cron cho cả tài khoản (đang dùng hết), kèm bảng repo nào giữ cron nào.
+- `SECURITY_BASELINE.md` v3.34.0 mục 5: crate vá qua `[patch]` phải có cổng CI chứng minh bản vá được dùng, thuộc tính mã hoá phải kiểm lúc chạy.
+
 ## 13.119.1 - 23/12/2026
 
 PATCH: lược thông tin nội bộ khỏi tài liệu và script công khai (đề nghị của tsumind).
