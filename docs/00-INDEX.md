@@ -79,7 +79,7 @@
 - [ADR-0044](adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md) - **ngoại lệ "hệ thống làm việc nhóm của tổ chức"**: TsuTmyLINK có tài khoản đơn vị cấp, máy chủ API riêng, FCM chỉ đánh thức; khối `org_workspace`, `v13.123.0`.
 - [ADR-0045](adr/0045-duong-dan-url-tieng-anh-va-thuat-ngu-giao-dien.md) - **đường dẫn URL tiếng Anh, bảng thuật ngữ giao diện**; chi tiết [`URL_AND_UI_TERMS.md`](URL_AND_UI_TERMS.md), cổng `check-url-terms.py`
 - [ADR-0046](adr/0046-han-che-tiep-can-ma-nguon-va-giay-phep-agpl.md) - **hạn chế tối đa tiếp cận mã nguồn**: gỡ hết GitHub khỏi bề mặt người dùng, kiểm trang đang chạy, giấy phép AGPL-3.0, repo Private không dùng CodeQL.
-- [ADR-0047](adr/0047-lam-viec-tren-ba-may-va-kenh-phieu-thoi-gian-thuc.md) - làm việc trên ba máy không xung đột (tiền tố nhánh theo máy, PR nháp làm khoá mềm), kênh phiếu máy chính - LM gần thời gian thực
+- [ADR-0048](adr/0048-lam-viec-tren-nhieu-may-va-kenh-phieu-thoi-gian-thuc.md) - làm việc trên nhiều máy không xung đột (tiền tố nhánh theo máy, PR nháp làm khoá mềm), kênh phiếu máy chính - LM gần thời gian thực
 - Các ADR khác: [`adr/`](adr/) (0001-0007, 0013-0017).
 
 ## Đọc theo vai trò

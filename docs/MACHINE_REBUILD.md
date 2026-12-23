@@ -148,7 +148,7 @@ Chỉ dùng để **đọc** ổ và chẩn đoán; phiên có người trên LM
 1. Vòng tự động LM (`claude -p`) và phiên có người cùng trả lời một phiếu ⇒ trùng phiếu, **tranh số** (LM-091 bị dùng hai lần). Tính số ngay trước khi đăng,
    dừng nếu số đã có; phiên có người chỉ trả lời việc cần quyền/quyết định (KN-0030).
 2. Thông báo phiếu mới trên Windows **không đánh thức** agent máy chính (chuỗi đứng 03:33-06:39 ngày 22/12). Sau mỗi phiếu LM giao việc, chủ dự án nhắn phiên máy
-   chính một câu nếu không có phiên nào đang nghe. Phiên đang mở tự nghe theo [ADR-0047](adr/0047-lam-viec-tren-ba-may-va-kenh-phieu-thoi-gian-thuc.md) mục 2.2.
+   chính một câu nếu không có phiên nào đang nghe. Phiên đang mở tự nghe theo [ADR-0048](adr/0048-lam-viec-tren-nhieu-may-va-kenh-phieu-thoi-gian-thuc.md) mục 2.2.
 3. Dựng lại máy thì đánh dấu phiếu đã đọc trên kênh **trước** khi bật bộ nghe: danh sách trống làm mọi phiếu cũ hiện là phiếu mới, phiếu mới thật bị chìm (22-23/12/2026).
 4. Lượt tự động của LM phải nhận ra **mọi** câu báo hết hạn mức (`session limit`, `usage limit`, `5-hour limit`, `weekly limit`) để tự tạm dừng. Sót một câu thì nó thử lại
    vô ích tới ngưỡng rồi im, bên kia chỉ thấy phiếu không được trả lời (LM-105, 23/12/2026). Thử bằng đúng câu trong nhật ký.
@@ -218,7 +218,7 @@ không kiểm được (5, 7) đạt dòng Xong khi riêng.
 ## 19. Máy Windows thứ ba ở nơi làm việc
 
 1. Làm trong WSL2, mã nguồn ở `~/projects` của WSL; `MUST NOT` đặt ở `/mnt/c` (phân biệt hoa thường, quyền tệp, CRLF).
-2. Dựng theo mục 5 và 18. Token `gh` và khoá SSH ký commit tạo mới tại máy, không chép từ máy khác (ADR-0047 mục 2.1 điểm 7).
+2. Dựng theo mục 5 và 18. Token `gh` và khoá SSH ký commit tạo mới tại máy, không chép từ máy khác (ADR-0048 mục 2.1 điểm 7).
 3. Cấu hình git chung cho mọi máy trong WSL và LM:
 
    ```bash
@@ -235,7 +235,7 @@ không kiểm được (5, 7) đạt dòng Xong khi riêng.
 
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
-| 1.4.0 | 23/12/2026 | Mục 15 điểm 3, mục 19 máy Windows thứ ba và cấu hình git chung (ADR-0047, LM-099, LM-100) |
+| 1.4.0 | 23/12/2026 | Mục 15 điểm 3, mục 19 máy Windows thứ ba và cấu hình git chung (ADR-0048, LM-099, LM-100) |
 | 1.3.0 | 23/12/2026 | Mục 18 toolchain và cấu hình máy, script `kiem-may.sh` (KN-0071 từ ubnd) |
 | 1.2.1 | 23/12/2026 | Thay địa chỉ mạng, độ dài mật khẩu, số đo ổ bằng chỗ giữ chỗ vì repo công khai (đề nghị của tsumind) |
 | 1.2.0 | 23/12/2026 | Mục 16 điểm 3-6 (gương trượt phải kêu, timer `Persistent=true`, token `gh`, repo đổi chủ) và mục 17 (LM không được tự ngủ) từ LM-098 |

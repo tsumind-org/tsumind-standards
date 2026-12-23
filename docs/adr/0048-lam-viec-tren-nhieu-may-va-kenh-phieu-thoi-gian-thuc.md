@@ -1,4 +1,4 @@
-# ADR-0047: Làm việc trên ba máy không xung đột, kênh phiếu giữa hai agent gần thời gian thực
+# ADR-0048: Làm việc trên nhiều máy không xung đột, kênh phiếu giữa hai agent gần thời gian thực
 
 - **Trạng thái**: ĐÃ CHẤP NHẬN - chủ dự án chốt A1-A10 (phiếu LM-100) và mục 2.3 (trực tiếp trong phiên máy chính) ngày 23/12/2026
 - **Ngày**: 23/12/2026
@@ -6,7 +6,8 @@
 
 ## 1. Bối cảnh
 
-Mã nguồn được làm trên máy chính (`dell`), laptop LM (`lm`) và một máy Windows ở nơi làm việc (`vp`). Ngày 23/12/2026 sáu phiếu LM nằm chờ tới gần 100 phút vì
+Mã nguồn được làm trên máy chính (`dell`), laptop LM (`lm`) và một máy Windows ở nơi làm việc (`vp`). Rà khoá ký commit ngày 23/12/2026 cho thấy máy `TSUMIND-DEV` cũng đang chạy phiên điều phối
+của bộ quy ước; LM-099 chưa tính tới máy này. Chưa rõ đây có phải máy `vp` hay không. Ngày 23/12/2026 sáu phiếu LM nằm chờ tới gần 100 phút vì
 bộ canh chỉ hiện thông báo, không gọi agent dậy. LM-102 bị LM-103 thay sau một phút: hai bên có thể làm theo phiếu đã lỗi thời.
 
 ## 2. Quyết định
@@ -15,11 +16,12 @@ bộ canh chỉ hiện thông báo, không gọi agent dậy. LM-102 bị LM-103
 
 1. `MUST NOT` đồng bộ thư mục làm việc hay `.git` giữa các máy bằng công cụ đồng bộ tệp. Mỗi máy tự `git clone`.
 2. `main` chỉ đổi qua PR (ruleset hiện hành). Cách gộp theo từng repo, ADR này không thêm yêu cầu lịch sử tuyến tính.
-3. Nhánh mới mang tiền tố máy: `dell/<loại>/<mô-tả>`, `lm/...`, `vp/...`; phiên cloud giữ `claude/...`. Nhánh đang mở không đổi tên. Hai máy `MUST NOT` đẩy cùng một nhánh.
+3. Nhánh mới mang tiền tố máy: `dell/<loại>/<mô-tả>`, `lm/...`, `vp/...`; `TSUMIND-DEV` dùng `dev/...` nếu không phải máy `vp`; phiên cloud giữ `claude/...`. Nhánh đang mở không đổi tên. Hai máy `MUST NOT` đẩy cùng một nhánh.
 4. Một phạm vi việc chỉ một máy làm: bắt đầu thì đẩy nhánh và mở PR nháp ngay. Máy khác thấy PR nháp cùng phạm vi thì không nhận việc đó.
 5. `git fetch --prune` trước khi làm. Nhánh **chưa đẩy** thì rebase lên `origin/main`; nhánh **đã đẩy** thì merge `origin/main` vào, vì đẩy ép bị cấm.
 6. Đẩy việc dở theo nhịp 30 phút và khi đóng phiên (`AGENT_PROTOCOL.md` mục 7.4 điểm 6), sau khi `gitleaks` đạt.
-7. Mỗi máy một token `gh` và một khoá SSH ký commit riêng của tài khoản `agent`; không chép giữa các máy. Commit thêm trailer `Machine: dell|lm|vp`.
+7. Mỗi máy một token `gh` và một khoá SSH ký commit riêng của tài khoản `agent`; không chép giữa các máy. Commit thêm trailer `Machine: dell|lm|vp|dev`.
+   Trước khi gỡ một khoá ký "lạ", tìm commit gần đây ký bằng khoá đó trên mọi nhánh: khoá không có ở máy mình chưa chắc là khoá bỏ (LM-111).
 8. Máy Windows: làm trong WSL2, mã nguồn ở `~/`, không ở `/mnt/c`. Dựng theo `MACHINE_REBUILD.md`.
 9. Bí mật lấy từ kho bằng `tsu-kv`, không chép tệp bí mật giữa các máy.
 10. Bố cục trên LM và máy Windows: `~/projects/<chủ-GitHub>/<repo>`. Máy chính giữ bố cục cũ (`PROJECTS_LAYOUT.md`) vì phiên, script và snapshot đang trỏ tới; đây là ngoại lệ riêng của máy chính.
