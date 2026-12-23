@@ -10,7 +10,8 @@ Repo khai trong app-integrity.json:
 Trong mỗi tệp, số bản hiện tại (và dạng liền `YYMMDDNN` dùng làm số build nếu có) được thay bằng số bản kế. Tệp khai mà không chứa số
 bản hiện tại thì DỪNG, không sửa tệp nào. Tệp .toml, .json, .lock ghi dạng SemVer: ngày 01-09 bỏ số 0 đầu (`27.1.501`). CHANGELOG.md có mục `## [Chưa phát hành]` thì mục đó thành bản kế và thêm mục trống ở trên.
 
-Bản hiện tại = thẻ `v<YY.M.DDNN>` lớn nhất. Ngày tính theo giờ Việt Nam; `NN` = số lớn nhất trong ngày + 1.
+Bản hiện tại = thẻ `v<YY.M.DDNN>` lớn nhất. Ngày tính theo giờ Việt Nam; `NN` = số lớn nhất trong ngày + 1,
+tính cả thẻ bản thử `-beta.N`, `-rc.N` để không dùng lại số đã gắn cho mã khác.
 Không có commit người dùng thấy kể từ thẻ đó thì không nâng (dùng --bat-buoc để vẫn nâng).
 
 Mã thoát: 0 xong | 1 lỗi dùng/cấu hình | 3 không có gì để phát hành.
@@ -27,6 +28,7 @@ import subprocess
 import sys
 
 THE = re.compile(r"^v(\d{2})\.([1-9]\d?)\.(\d{2})(\d{2})$")
+DUOI_THU = re.compile(r"-(beta|rc)\.\d+$")
 MUC_CHO = "## [Chưa phát hành]"
 
 
@@ -147,7 +149,9 @@ def main():
             raise Loi("không đọc được app-integrity.json (%s)" % type(e).__name__)
         if not isinstance(tep, list) or not tep or not all(isinstance(t, str) and t for t in tep):
             raise Loi('app-integrity.json thiếu "version_files": ["đường/dẫn", ...]')
-        ds = [v for v in (tach(t) for t in git("tag", "--list", "v*").split()) if v]
+        the_co = git("tag", "--list", "v*").split()
+        ds = [v for v in map(tach, the_co) if v]
+        da_dung = [v for v in (tach(DUOI_THU.sub("", t)) for t in the_co) if v]
         if not ds:
             raise Loi("chưa có thẻ v<YY.M.DDNN> nào (thiếu git fetch --tags?)")
         cu = max(ds)
@@ -158,7 +162,7 @@ def main():
         if not cho and not a.bat_buoc:
             print("Không có thay đổi người dùng thấy kể từ %s: không nâng." % the)
             return 3
-        moi = ban_ke(ds, nay)
+        moi = ban_ke(da_dung, nay)
         sua = tinh_sua(goc, tep, cu, moi)
         cl = goc / "CHANGELOG.md"
         if cl.is_file():
