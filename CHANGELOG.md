@@ -8,6 +8,13 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.126.2 - 23/12/2026
+
+PATCH: tài khoản `agent` đổi tên từ `tsumind-tsudev` thành `tsumind-dev` (HD-0249, chủ dự án đổi 23/12/2026, ID không đổi).
+
+- `tai-khoan-may.tsv` mẫu: login mới, nhãn `gh` giữ nguyên. Máy khác phải cài lại công cụ duyệt (từ `v13.126.1`) rồi sửa danh sách.
+- `tsumind-tsudev` vào nhóm tên bất khả xâm phạm.
+
 ## 13.126.1 - 23/12/2026
 
 PATCH: chốt 8 repo Private, công cụ duyệt không chép cứng tên tài khoản (HD-0249 mục 2.1).
