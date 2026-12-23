@@ -11,7 +11,8 @@
 
 1. Không dời gì khi chủ dự án chưa duyệt bản đồ của **đúng máy đó** (cổng G1).
 2. Không dời repo đang có phiên Claude Code, IDE, dev server, runner hoặc timer dùng tới. Phiên đó dừng ở mốc, đẩy nhánh, báo "sẵn sàng" rồi mới dời.
-3. Repo phải sạch: 0 tệp chưa commit, 0 commit chưa đẩy. Việc dở thì phiên của repo đó commit vào nhánh và đẩy; người dời `MUST NOT` commit hộ, stash hộ hay bỏ hộ.
+3. Repo không được có tệp đang sửa. Tệp chưa theo dõi (thường là phiếu bàn giao) và commit chưa đẩy phải rà trước, rồi ghi lý do bằng `--da-ra`: đổi tên thư mục không làm mất chúng.
+   Người dời `MUST NOT` commit hộ, stash hộ hay bỏ hộ việc của phiên khác.
 4. Không `rm -rf`, `git clean -fdx`, `git reset --hard`, đẩy ép. Thư mục thừa chuyển vào `~/archive/` trước, xoá sau 30 ngày.
 5. Không đọc, in tệp bí mật. Tệp `.env` đi theo thư mục khi đổi tên, không chép ra ngoài.
 6. Mỗi lần một repo, nghiệm thu xong mới sang repo kế. Mỗi lần một máy.
@@ -30,7 +31,7 @@
 | Bước | Việc | Cổng |
 | --- | --- | --- |
 | **M1** Kế hoạch | `projects-move.py --kiem-github`; sửa mọi remote cũ mà lệnh báo; liệt kê nơi trỏ đường dẫn cũ (script, systemd, hook, sao lưu, AKB, runner) | **G1**: chủ dự án duyệt bảng |
-| **M2** Dọn việc dở | Phiên của từng repo đẩy hết việc, báo sẵn sàng | Cột `chua_commit`, `chua_day` về 0 |
+| **M2** Dọn việc dở | Repo đang có phiên: phiếu tới phiên đó, chờ báo sẵn sàng. Repo không có phiên: phiên điều phối rà tệp chưa theo dõi và commit chưa đẩy | 0 tệp đang sửa |
 | **M3** Thí điểm | `tsusync` (đã ngừng), rồi `tsumind-infra` | Mục 4 đạt cho cả hai |
 | **M4** Theo lô 3-5 repo | Thư viện, kênh phân phối, website → trò chơi → app → bộ quy ước → owner ngoài TsuMIND | Mục 4 đạt cho từng repo |
 | **M5** Sửa nơi trỏ cứng | Script, timer, đường dẫn sao lưu, hook (chủ dự án áp phần hook), AKB, tài liệu; tạo tệp tầng L1, L1b theo mẫu | Chạy đúng khi tạm không có symlink |

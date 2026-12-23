@@ -39,11 +39,17 @@ kiem "bỏ symlink" khong grep -q "$R/lk" <<<"$kh"
 kiem "--ghi thiếu --doi" khong chay --ghi
 kiem "chạy thử đạt" chay --doi "$R/demo-cu"
 kiem "chạy thử không dời" test -d "$R/demo-cu/.git"
-touch "$R/demo-wt/moi"; kiem "chặn khi worktree có tệp chưa commit" khong chay --doi "$R/demo-cu" --ghi; rm "$R/demo-wt/moi"
+LD="chỉ còn phiếu bàn giao đã rà"
+touch "$R/demo-wt/moi"; kiem "chặn khi worktree có tệp chưa theo dõi" khong chay --doi "$R/demo-cu" --ghi
+kiem "đã rà tệp chưa theo dõi thì chạy thử đạt" chay --doi "$R/demo-cu" --da-ra "$LD"
+kiem "--da-ra lý do quá ngắn" khong chay --doi "$R/demo-cu" --da-ra ok
+git -C "$R/demo-wt" add moi; kiem "tệp đang sửa luôn chặn, kể cả --da-ra" khong chay --doi "$R/demo-cu" --ghi --da-ra "$LD"
+git -C "$R/demo-wt" reset -q; rm "$R/demo-wt/moi"
 git -C "$R/vo/trong" -c user.email=t@t -c user.name=t -c commit.gpgsign=false commit -q --allow-empty -m chua-day
 kiem "chặn khi còn commit chưa đẩy" khong chay --doi "$R/vo/trong" --ghi
+kiem "đã rà commit chưa đẩy thì chạy thử đạt" chay --doi "$R/vo/trong" --da-ra "$LD"
 (cd "$R/demo-cu" && exec sleep 60) & p=$!; sleep 0.3
-kiem "chặn khi có tiến trình đang dùng" khong chay --doi "$R/demo-cu" --ghi; kill $p; wait $p 2>/dev/null || true
+kiem "chặn khi có tiến trình đang dùng" khong chay --doi "$R/demo-cu" --ghi --da-ra "$LD"; kill $p; wait $p 2>/dev/null || true
 mkdir -p "$R/Chu-So/Demo.Moi"; kiem "chặn khi đích đã có" khong chay --doi "$R/demo-cu" --ghi; rmdir "$R/Chu-So/Demo.Moi"
 kiem "chặn symlink" khong chay --doi "$R/lk" --ghi
 kiem "chặn repo thiếu remote" khong chay --doi "$R/khong-remote" --ghi
@@ -54,8 +60,10 @@ kiem "hoàn tác: repo ở chỗ cũ" test -d "$R/demo-cu/.git" -a ! -L "$R/demo
 kiem "hoàn tác: worktree còn chạy" git -C "$R/demo-wt" status
 kiem "hoàn tác: bộ nhớ còn" test -f "$T/claude/$(ma "$R/demo-cu")/memory/M.md"
 
-# 4. Dời thật
-kiem "dời thật" chay --doi "$R/demo-cu" --ghi
+# 4. Dời thật, giữ nguyên tệp chưa theo dõi
+touch "$R/demo-cu/phieu.md"
+kiem "dời thật" chay --doi "$R/demo-cu" --ghi --da-ra "$LD"
+kiem "tệp chưa theo dõi đi theo" test -f "$R/Chu-So/Demo.Moi/phieu.md"
 kiem "repo ở chỗ mới" git -C "$R/Chu-So/Demo.Moi" status
 kiem "worktree ở chỗ mới" git -C "$T/worktrees/Chu-So/Demo.Moi/feat-mot" status
 kiem "worktree lồng đi theo repo" git -C "$R/Chu-So/Demo.Moi/.wt/hai" status

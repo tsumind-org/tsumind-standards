@@ -600,7 +600,7 @@ Nghiệm thu: test đạt; `check-standards.sh` đạt; CI xanh.
 
 - [x] ADR-0049, `PROJECTS_LAYOUT.md` v2.0.0, `PROJECTS_MIGRATION.md` v2.0.0, `projects-move.py` + test, cổng 5t
 - [x] Chạy `projects-move.py --kiem-github` trên máy chính (24/12/2026): 44 repo cần dời, 0 trùng đích, 0 thiếu remote
-- [ ] 👤 **G1**: chủ dự án duyệt bảng dời của máy chính
+- [x] **G1**: chủ dự án duyệt bảng dời 44 repo của máy chính (24/12/2026, trực tiếp trong phiên)
 - [ ] M2: phiên từng repo đẩy hết việc dở; thêm `~/worktrees` vào phạm vi sao lưu
 - [ ] M3: dời `tsusync`, `tsumind-infra`; nghiệm thu theo `PROJECTS_MIGRATION.md` mục 4; ghi bài học
 

@@ -8,6 +8,14 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.130.0 - 24/12/2026
+
+MINOR: `trang-thai-sao-luu.sh` phân biệt máy không sao lưu sang laptop LM.
+
+- Chủ dự án ghi `<tên máy>: <lý do>` vào tệp `khong-ap-dung` trong thư mục trạng thái thì script báo `KHÔNG ÁP DỤNG`, mã 0, thay vì KHẨN ở mọi phiên. Agent `MUST NOT` tự tạo tệp này.
+- Dấu bị bỏ qua khi tên máy không khớp, lý do quá ngắn, hoặc máy có bất kỳ dấu vết sao lưu nào (kể cả tệp mốc rỗng), nên không tắt được cảnh báo của máy đang sao lưu thật.
+- `AGENT_PROTOCOL.md` v2.52.0 mục 7.4 điểm 3.
+
 ## 13.129.0 - 24/12/2026
 
 MINOR: mức chuẩn Node 26.15.1 (ADR-0041).

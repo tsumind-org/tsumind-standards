@@ -49,7 +49,8 @@ Giữ hai ranh giới: LM không kết nối tới máy chính; máy chính khô
 ### 2.3. Tài khoản người duyệt
 
 1. Máy chính giữ ADR-0005: tài khoản người duyệt đăng nhập trong `gh` nhưng `MUST NOT` active, chỉ dùng qua công cụ duyệt PR.
-2. LM `MUST NOT` đăng nhập tài khoản người duyệt. PR từ LM do máy có công cụ duyệt xử lý, hoặc chủ dự án duyệt trên web.
+2. Chủ dự án chốt 24/12/2026: agent trên **mọi máy** được tự duyệt và gộp PR, điều kiện như điểm 1. LM bắt đầu dùng sau khi chủ dự án đăng nhập tài khoản và cài công cụ duyệt ở đó;
+   trước lúc ấy PR từ LM do máy khác duyệt. Việc áp đồng bộ các máy: phiếu `HD-0255`.
    `TSUMIND-DEV` được giữ tài khoản người duyệt với đúng điều kiện của điểm 1 (chủ dự án chốt 24/12/2026), vì phiên điều phối ở đó đang dùng công cụ duyệt.
 3. Lý do không áp LM-099 điểm A8 cho máy chính: công cụ duyệt sẽ ngừng chạy và chủ dự án phải tự duyệt mọi PR.
 

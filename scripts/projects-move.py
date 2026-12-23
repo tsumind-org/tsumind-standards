@@ -5,6 +5,8 @@
   projects-move.py --kiem-github         như trên, hỏi GitHub tên hiện hành của từng repo (bắt remote cũ sau đổi tên)
   projects-move.py --doi <đường dẫn>     chạy thử việc dời một repo: in từng bước và lý do bị chặn
   projects-move.py --doi <đường dẫn> --ghi   dời thật MỘT repo (cần chủ dự án đã duyệt kế hoạch, cổng G1)
+  ... --da-ra "<lý do>"                  cho dời khi chỉ còn tệp chưa theo dõi hoặc commit chưa đẩy đã rà (ghi vào nhật ký);
+                                         tệp ĐANG SỬA và tiến trình đang mở thì luôn chặn
   projects-move.py --hoan-tac <nhật ký>  hoàn tác một lần dời theo tệp nhật ký JSON
 
 Chỉ đổi tên thư mục trên cùng phân vùng: không chép, không xoá dữ liệu, không ghi đè đích có sẵn. Dời kèm worktree phụ
@@ -139,8 +141,8 @@ def phien_con(repo):
     return [d.name for d in CLAUDE.iterdir() if d.name.startswith(goc) and any(d.name == c or d.name.startswith(c + "-") for c in con)]
 
 
-def chan(repo, doi):
-    ly = []
+def chan(repo, doi, da_ra=""):
+    ly, mem = [], []
     for cu, m in doi:
         if m.exists() or m.is_symlink():
             ly.append(f"đích đã có: {m}")
@@ -151,18 +153,25 @@ def chan(repo, doi):
             ly.append(f"khác phân vùng: {m}")
     dirs = [cu for cu, _ in doi if not trong(cu, CLAUDE)]
     for d in dirs:
-        n = len(git(d, "status", "--porcelain").splitlines())
-        if n:
-            ly.append(f"{n} tệp chưa commit ở {d}")
+        st = git(d, "status", "--porcelain").splitlines()
+        la = sum(1 for x in st if x.startswith("??"))
+        if len(st) > la:
+            ly.append(f"{len(st) - la} tệp đang sửa ở {d}")
+        if la:
+            mem.append(f"{la} mục chưa theo dõi ở {d}")
     n = git(repo, "rev-list", "--count", "--branches", "--not", "--remotes")
     if n not in ("", "0"):
-        ly.append(f"{n} commit chưa đẩy ở {repo}")
+        mem.append(f"{n} commit chưa đẩy ở {repo}")
     if any(git(d, "rev-parse", "-q", "--verify", x) for d in dirs for x in ("MERGE_HEAD", "REBASE_HEAD", "CHERRY_PICK_HEAD")):
         ly.append("đang dở merge/rebase/cherry-pick")
     pid = tien_trinh_dang_dung(dirs)
     if pid:
         ly.append("tiến trình đang dùng thư mục: " + ", ".join(map(str, pid[:8])))
-    return ly
+    if da_ra:
+        for x in mem:
+            print(f"đã rà     {x}")
+        return ly
+    return ly + [x + " (đã rà thì thêm --da-ra \"<lý do>\")" for x in mem]
 
 
 def dau_vet(d):
@@ -180,7 +189,7 @@ def lui(repo_cu, repo_moi, da_doi, da_lien, wts_cu):
         git(repo_cu, "worktree", "repair", *map(str, wts_cu))
 
 
-def doi_that(repo, ten):
+def doi_that(repo, ten, da_ra=""):
     moi, doi, lien, wts = lap(repo, ten)
     wts_cu = [Path(w["worktree"]) for w in worktree_phu(repo)]
     truoc = dau_vet(repo)
@@ -199,7 +208,7 @@ def doi_that(repo, ten):
         LOG.mkdir(parents=True, exist_ok=True)
         nk = LOG / f"doi-{time.strftime('%Y%m%d-%H%M%S')}-{ten.replace('/', '_')}.json"
         with open(nk, "x", encoding="utf-8") as f:
-            json.dump({"ten": ten, "repo_cu": str(repo), "repo_moi": str(moi), "worktree_cu": list(map(str, wts_cu)),
+            json.dump({"ten": ten, "da_ra": da_ra, "repo_cu": str(repo), "repo_moi": str(moi), "worktree_cu": list(map(str, wts_cu)),
                        "doi": [[str(a), str(b)] for a, b in da_doi], "lien": [[str(a), str(b)] for a, b in da_lien]},
                       f, ensure_ascii=False, indent=1)
     except (OSError, RuntimeError) as e:
@@ -249,10 +258,13 @@ def main():
     p.add_argument("--kiem-github", action="store_true")
     p.add_argument("--doi", metavar="DIR")
     p.add_argument("--ghi", action="store_true")
+    p.add_argument("--da-ra", default="", metavar="LYDO")
     p.add_argument("--hoan-tac", metavar="NHATKY")
     a = p.parse_args()
     if a.ghi and not a.doi:
         p.error("--ghi chỉ dùng cùng --doi <đường dẫn>, mỗi lần một repo")
+    if a.da_ra and len(a.da_ra.strip()) < 20:
+        p.error("--da-ra cần lý do cụ thể (từ 20 ký tự)")
     if a.hoan_tac:
         j = json.loads(Path(a.hoan_tac).read_text(encoding="utf-8"))
         P = lambda ds: [(Path(x), Path(y)) for x, y in ds]
@@ -288,7 +300,7 @@ def main():
         print(f"symlink  {cu}")
     for x in phien_con(repo):
         print(f"xem tay  phiên Claude của thư mục con: {x}")
-    ly = chan(repo, doi)
+    ly = chan(repo, doi, a.da_ra)
     for x in ly:
         print(f"BỊ CHẶN: {x}", file=sys.stderr)
     if ly:
@@ -296,7 +308,7 @@ def main():
     if not a.ghi:
         print("Chạy thử đạt. Thêm --ghi để dời thật.")
         return 0
-    return doi_that(repo, ten)
+    return doi_that(repo, ten, a.da_ra)
 
 
 if __name__ == "__main__":
