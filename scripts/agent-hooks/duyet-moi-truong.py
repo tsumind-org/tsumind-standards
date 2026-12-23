@@ -43,7 +43,25 @@ import sys
 import time
 import urllib.parse
 
-TAI_KHOAN_AGENT = "tsumind-tsudev"
+DS_TAI_KHOAN = os.environ.get("TAI_KHOAN_MAY") or os.path.expanduser("~/.local/share/tsumind/tai-khoan-may.tsv")
+
+
+def doc_agent(ds: str = DS_TAI_KHOAN) -> tuple[str, str]:
+    """(login, nhãn gh) của dòng vai trò `agent` đầu tiên trong danh sách tài khoản máy (HD-0249): đổi tên tài khoản chỉ sửa danh sách,
+    không chép cứng tên mới khi chưa sở hữu (người khác đăng ký trước là thành tài khoản của hệ). Không đọc được ⇒ tên cũ; khi đó
+    `kiem-tai-khoan-may.sh` cũng thoát 2 nên vẫn không duyệt."""
+    try:
+        with open(ds, encoding="utf-8") as f:
+            for dong in f:
+                cot = dong.rstrip("\r\n").split("\t")
+                if len(cot) >= 3 and not dong.startswith("#") and cot[2] == "agent" and cot[0].strip():
+                    return cot[0].strip(), cot[1].strip() or cot[0].strip()
+    except (OSError, UnicodeDecodeError):
+        pass
+    return "tsumind-tsudev", "tsumind-tsudev"
+
+
+LOGIN_AGENT, TAI_KHOAN_AGENT = doc_agent()  # login GitHub trả về; nhãn dùng cho `gh auth token --user`
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIEM = os.path.join(HERE, "kiem-tai-khoan-may.sh")
 NHAT_KY = os.path.expanduser("~/.local/share/tsumind/duyet-moi-truong.log")
@@ -95,16 +113,16 @@ def goi_y_quyen_duyet(repo: str, ten: str, run: dict) -> str:
     except Exception:  # noqa: BLE001 - gợi ý là phụ, không được làm mất dòng nhật ký TRƯỢT
         return " (không đọc được cấu hình Environment để gợi ý)"
     van_de = []
-    if TAI_KHOAN_AGENT not in nguoi:
+    if LOGIN_AGENT not in nguoi:
         co_team = any(n.startswith("team:") for n in nguoi)
-        van_de.append(f"`{TAI_KHOAN_AGENT}` không có trong Required reviewers" + (" (có team - chưa kiểm thành viên team)" if co_team else ""))
-    if tu_duyet and TAI_KHOAN_AGENT in nguoi_kich:
-        van_de.append(f"bật prevent_self_review mà `{TAI_KHOAN_AGENT}` là người kích hoạt lượt chạy")
+        van_de.append(f"`{LOGIN_AGENT}` không có trong Required reviewers" + (" (có team - chưa kiểm thành viên team)" if co_team else ""))
+    if tu_duyet and LOGIN_AGENT in nguoi_kich:
+        van_de.append(f"bật prevent_self_review mà `{LOGIN_AGENT}` là người kích hoạt lượt chạy")
     goi_y = (f". Cấu hình hiện tại: Required reviewers = [{', '.join(nguoi) or 'trống'}], prevent_self_review = "
              f"{'true' if tu_duyet else 'false'}")
     if van_de:
         goi_y += ". Vướng: " + "; ".join(van_de)
-    return goi_y + (f". Điều kiện cấu hình: ADR-0022 mục 2.2, đoạn 'Điều kiện cấu hình Environment' (KN-0038): thêm `{TAI_KHOAN_AGENT}` "
+    return goi_y + (f". Điều kiện cấu hình: ADR-0022 mục 2.2, đoạn 'Điều kiện cấu hình Environment' (KN-0038): thêm `{LOGIN_AGENT}` "
                     "(hoặc team chứa nó) vào Required reviewers + tắt prevent_self_review - đổi người duyệt Environment ký là quyết định "
                     "chủ dự án, ghi ADR repo; kiểm ngay bằng --thu khi tạo Environment")
 

@@ -8,6 +8,14 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.126.1 - 23/12/2026
+
+PATCH: chốt 8 repo Private, công cụ duyệt không chép cứng tên tài khoản (HD-0249 mục 2.1).
+
+- ADR-0046 mục 2.4: `tsu2015` và 7 repo `TsuGameLabs/*` giữ Private (chủ dự án chốt), kèm lớp bù bắt buộc.
+- `duyet-pr.py`, `duyet-moi-truong.py` đọc tài khoản `agent` từ `tai-khoan-may.tsv`, tách login và nhãn `gh`. `MUST NOT` thêm tên mới vào danh sách trước khi sở hữu tên đó.
+- Hai cổng liên kết GitHub nhận thêm chủ `tsumind-dev`.
+
 ## 13.126.0 - 23/12/2026
 
 MINOR: hạn chế tối đa tiếp cận mã nguồn (ADR-0046, HD-0248, chủ dự án yêu cầu trực tiếp).

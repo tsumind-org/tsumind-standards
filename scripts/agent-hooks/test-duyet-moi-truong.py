@@ -16,6 +16,27 @@ m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 m.NHAT_KY = os.path.join(tempfile.mkdtemp(), "duyet-moi-truong.log")
 
+m.LOGIN_AGENT = m.TAI_KHOAN_AGENT = "tsumind-tsudev"  # không phụ thuộc danh sách của máy chạy test
+
+
+def ca_doc_agent():
+    """HD-0249: tên tài khoản agent lấy từ danh sách máy, không chép cứng."""
+    d = tempfile.mkdtemp()
+    def tep(nd):
+        p = os.path.join(d, "ds.tsv")
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(nd)
+        return p
+    dau = "# ghi chú\nlogin\tnhan_gh\tvai_tro\tpham_vi\tghi_chu\nnguyentrangtinhsu\tnguyentrangtinhsu\tnguoi-duyet\t-\t-\n"
+    assert m.doc_agent(tep(dau + "ten-moi\tnhan-cu\tagent\to\tx\n")) == ("ten-moi", "nhan-cu"), "login và nhãn tách riêng"
+    assert m.doc_agent(tep(dau + "ten-moi\t\tagent\r\n")) == ("ten-moi", "ten-moi"), "nhãn trống ⇒ dùng login"
+    for ds in (os.path.join(d, "khong-co"), tep(dau)):
+        assert m.doc_agent(ds) == ("tsumind-tsudev", "tsumind-tsudev"), "không có dòng agent ⇒ tên cũ"
+    print("OK  đọc tài khoản agent từ danh sách máy (HD-0249)")
+
+
+ca_doc_agent()
+
 SHA = "a" * 40
 REPO = "tsumind-org/x"
 WF = "name: deploy\non:\n  push:\n    branches: [main]\n  workflow_dispatch:\njobs: {}\n"

@@ -54,7 +54,25 @@ import time
 import urllib.parse
 
 NGUOI_DUYET = "nguyentrangtinhsu"
-TAI_KHOAN_AGENT = "tsumind-tsudev"
+DS_TAI_KHOAN = os.environ.get("TAI_KHOAN_MAY") or os.path.expanduser("~/.local/share/tsumind/tai-khoan-may.tsv")
+
+
+def doc_agent(ds: str = DS_TAI_KHOAN) -> tuple[str, str]:
+    """(login, nhãn gh) của dòng vai trò `agent` đầu tiên trong danh sách tài khoản máy (HD-0249): đổi tên tài khoản chỉ sửa danh sách,
+    không chép cứng tên mới khi chưa sở hữu (người khác đăng ký trước là thành tài khoản của hệ). Không đọc được ⇒ tên cũ; khi đó
+    `kiem-tai-khoan-may.sh` cũng thoát 2 nên vẫn không duyệt."""
+    try:
+        with open(ds, encoding="utf-8") as f:
+            for dong in f:
+                cot = dong.rstrip("\r\n").split("\t")
+                if len(cot) >= 3 and not dong.startswith("#") and cot[2] == "agent" and cot[0].strip():
+                    return cot[0].strip(), cot[1].strip() or cot[0].strip()
+    except (OSError, UnicodeDecodeError):
+        pass
+    return "tsumind-tsudev", "tsumind-tsudev"
+
+
+_, TAI_KHOAN_AGENT = doc_agent()  # nhãn dùng cho `gh auth token --user`
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIEM = os.path.join(HERE, "kiem-tai-khoan-may.sh")
 NHAT_KY = os.path.expanduser("~/.local/share/tsumind/duyet-pr.log")
