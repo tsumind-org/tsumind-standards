@@ -25,7 +25,6 @@ Repo chưa có workflow deploy chạy được thì vẫn deploy cục bộ như
 | Repo | Lệnh deploy cục bộ đang có | Workflow deploy | Đã cấm cục bộ |
 | --- | --- | --- | --- |
 | `app-la-ban` | `workers/api/package.json` | chưa thấy | - |
-| `dancu` (hệ UBND) | `apps/api/package.json` | chưa thấy; theo phiên của hệ đó | - |
 | `lotus-share` | `scripts/deploy-website.sh` | chưa thấy | - |
 | `tsucontact` | `website/package.json` | chưa thấy | - |
 | `tsucwico` | `scripts/deploy-website.sh` | chưa thấy | - |
@@ -34,9 +33,8 @@ Repo chưa có workflow deploy chạy được thì vẫn deploy cục bộ như
 | `tsuswico` | `scripts/deploy-website.sh` | chưa thấy | - |
 | `tsutramon` | `scripts/deploy-website.sh` | chưa thấy | - |
 | `tsumind-nuicam3d` | `agents.sh` | chưa thấy | - |
-| `sumy-wedding` | `apply_fix_and_push.sh` | xem riêng | - |
-| `b4djl1h-cmdb` | `package.json` | chỉ có `keepalive.yml`; xem riêng | - |
-| `app-lich`, `qlld`, `quansu-xanuicam`, `qulythuchi`, `sound-db`, `tsufiles`, `ubnd-ap-an-hoa` | còn lệnh cục bộ | có dấu hiệu, cần kiểm chạy được | - |
+| `app-lich`, `qulythuchi`, `sound-db`, `tsufiles` | còn lệnh cục bộ | có dấu hiệu, cần kiểm chạy được | - |
+| Repo ngoài TsuMIND | không liệt kê ở đây (ADR-0010: repo này công khai) | theo phiên của từng hệ | - |
 
 `linux-packages`, `tsuscan`, `tsusync`, `tsutmylink`: chỉ thấy đường CI.
 
