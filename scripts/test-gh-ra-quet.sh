@@ -27,6 +27,7 @@ if [[ "$1" == api ]]; then
     user) echo agent; exit 0 ;;
     */code-scanning/*) f=cs ;; */dependabot/*) f=db ;; */secret-scanning/*) f=ss ;;
     */contents/logs/RA_QUET.md*) f=raquet ;;
+    */compare/*) if [[ -f "$FX/cmp.json" ]]; then f=cmp; else echo '{"total_commits":0,"commits":[]}'; exit 0; fi ;;
     */contents/app-integrity.json*) f=ai ;; */releases/latest) f=rel ;;
     */rules/branches/*) f=rules ;; */rulesets/*) f="rs-${url##*/}" ;; */rulesets*) f=rulesets ;;
     */branches/*) f=nhanh ;;
@@ -377,6 +378,16 @@ out=$(trap '' XFSZ; ulimit -f 512; run --cong); rc=$?
 if [[ "$rc" == 1 ]] && grep -q "Không ghi được tệp tạm" <<<"$out"; then PASS=$((PASS + 1)); echo "ĐẠT  hết chỗ khi ghi app-integrity.json ⇒ thoát 1"
 else FAILN=$((FAILN + 1)); echo "TRƯỢT hết chỗ khi ghi app-integrity.json (thoát $rc)"; printf '%s\n' "$out" | tail -8; fi
 rm -rf "$T/repo/logs"; lam_sach
+
+# ---- HD-0252: main bỏ xa bản đã phát hành ----
+echo '{"tag_name":"v26.12.0101","published_at":"2026-12-01T00:00:00Z"}' > "$T/fx/rel.json"
+jq -n --arg t "$(ISO 9)" '{total_commits:1,commits:[{sha:"0123456789a",commit:{message:"fix: lỗi cũ",committer:{date:$t}}}]}' > "$T/fx/cmp.json"
+expect 4 "HD-0252: sửa lỗi 9 ngày chưa phát hành ⇒ vi phạm" "cũ nhất 9 ngày" "" -- --cong
+jq -n --arg t "$(ISO 2)" '{total_commits:1,commits:[{sha:"0123456789a",commit:{message:"fix: lỗi mới",committer:{date:$t}}}]}' > "$T/fx/cmp.json"
+expect 0 "HD-0252: sửa lỗi 2 ngày ⇒ không vi phạm" "độ trễ phát hành .*ĐẠT" "QUÁ TRẦN" -- --cong
+touch "$T/fx/rel.502"
+expect 4 "HD-0252: không đọc được Release ⇒ chưa kết luận, không báo ĐẠT" "chưa kết luận.*do-tre-phat-hanh" "" -- --cong
+lam_sach
 
 echo "---- $PASS đạt, $FAILN trượt"
 [[ "$FAILN" == 0 ]]

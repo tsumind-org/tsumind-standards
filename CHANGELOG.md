@@ -8,6 +8,14 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.131.0 - 24/12/2026
+
+MINOR: trần trễ phát hành (HD-0252, chủ dự án yêu cầu 23/12/2026).
+
+- `VERSIONING.md` v3.3.0 mục 2.7: thay đổi người dùng thấy tới Release trong 7 ngày, bản vá bảo mật trong 24 giờ. Đóng băng có lý do và hạn bằng `release_freeze`.
+- `check-do-tre-phat-hanh.sh` đo so với Release mới nhất; `gh-ra-quet.sh --cong` tính quá trần là vi phạm. Không chặn gộp PR.
+- Đo 23/12/2026: `tsucwico`, `lotus-share`, `tsuswico`, `sound-db`, `tsutramon` đang quá trần. Mẫu workflow tự mở PR nâng phiên bản làm ở bản sau.
+
 ## 13.130.0 - 24/12/2026
 
 MINOR: `trang-thai-sao-luu.sh` phân biệt máy không sao lưu sang laptop LM.
