@@ -3,6 +3,10 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **23/12/2026 - HD-0242 mục 2.2 (app-lich)**: đã tạo Environment `versions` (nhánh `main` + thẻ `v*`, chưa có secret). **[OWNER]** Ruleset thẻ `v*` CHƯA có - hook
+> chặn agent ghi ruleset: tạo `release-tags` + `release-tags-admin-only` cùng khuôn tsuscan. Xong mới tới lượt website chính đặt `TSU_VERSIONS_TOKEN`.
+> Nhận phiếu `LO-0064` (MỞ, hạn 17/01/2027): mẫu Node ghim trôi + hai script thiếu trong `sync-scripts.list`.
+>
 > **22/12/2026 - `13.117.1` HOOK TRÊN PYTHON 3.12**: `quyen-guard.py` thôi chặn nhầm lệnh có ký tự glob trên Ubuntu 24.04 (thiếu `glob.translate`); luật
 > chặn không đổi. 👤 cài lại hook ở máy TSUMIND-DEV (và máy khác chạy Python < 3.13) sau khi gộp.
 >
