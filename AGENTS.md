@@ -66,7 +66,7 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
 | Cài đặt bằng lệnh (winget, Scoop, APT/RPM, Homebrew) | [`docs/PACKAGING.md`](docs/PACKAGING.md) |
 | **Cài không bị chặn**: cửa hàng, ký mã, chống báo nhầm | [`docs/DISTRIBUTION_TRUST.md`](docs/DISTRIBUTION_TRUST.md) |
 | **Apple (iOS, iPadOS, macOS)**: CI/CD từ Ubuntu, ký, TestFlight, bí mật `APPLE_*` | [`docs/APPLE_CICD.md`](docs/APPLE_CICD.md) |
-| **Chính sách sản phẩm**: **chỉ tiếng Việt** (ADR-0021), giao diện theo hệ thống, KHÔNG quảng cáo, **không bán gì - chỉ Đồng hành** (ADR-0030, chữ "Đồng hành" ADR-0038), **modal trước khi ra ngoài app**, iOS, website có hình/video, **dữ liệu chỉ ở thiết bị - không đồng bộ đám mây** | [`docs/PRODUCT_POLICY.md`](docs/PRODUCT_POLICY.md) |
+| **Chính sách sản phẩm**: **chỉ tiếng Việt** (ADR-0021), giao diện theo hệ thống, KHÔNG quảng cáo, **không bán gì, không donate/ủng hộ/đồng hành** (ADR-0047), **modal trước khi ra ngoài app**, iOS, website có hình/video, **dữ liệu chỉ ở thiết bị - không đồng bộ đám mây** | [`docs/PRODUCT_POLICY.md`](docs/PRODUCT_POLICY.md) |
 | **Toàn vẹn ứng dụng**: bản kê có chữ ký, **bắt buộc cập nhật bản mới nhất (modal khoá)** - cổng phải hoạt động THẬT (bản kê có mục sản phẩm, HD-0211), **cập nhật một chạm**, **tự mở lại app sau cập nhật** (mục 2.7.2, HD-0214), làm rối mã PRIVATE | [`docs/APP_INTEGRITY.md`](docs/APP_INTEGRITY.md) |
 | **Vị trí cài đặt + dữ liệu**: cài theo người dùng, `TsuMIND\<Sp>`, cấm Documents/OneDrive | [`docs/INSTALL_LOCATIONS.md`](docs/INSTALL_LOCATIONS.md) |
 | **Trạm điều hành + cổng xác thực tập trung**: `console.` sau Cloudflare Access, `id.` cho đăng nhập, website công khai CHỈ ĐỌC, website sản phẩm không có trang quản trị riêng (trừ ADR-0037) | [`docs/CONTROL_PLANE.md`](docs/CONTROL_PLANE.md) |
@@ -337,8 +337,10 @@ git grep -lP '\x{2014}' -- . | grep -v '^migrations/'
   tảng đang phát triển - không thẻ/modal/ghi chú "Tạm dừng phát triển" của Linux/macOS/iOS; cổng `check-nen-tang-dung.py`
   ([`docs/PRODUCT_POLICY.md`](docs/PRODUCT_POLICY.md) mục 5.1 điểm 4a).
 - Mọi sản phẩm **không quảng cáo, không thông báo làm phiền**: `MUST NOT` tự hiện modal,
-  thông báo, biểu ngữ hay chấm đỏ mời mua, xin Đồng hành hay xin đánh giá. Chi tiết:
+  thông báo, biểu ngữ hay chấm đỏ mời mua hay xin đánh giá. Chi tiết:
   [`docs/PRODUCT_POLICY.md`](docs/PRODUCT_POLICY.md) mục 3.8.
+- **Không donate, ủng hộ, đồng hành; không GitHub** (từ `v13.128.0`, [ADR-0047](docs/adr/0047-khong-nhan-tien-ung-ho.md), chủ dự án 23/12/2026): website, app, cửa hàng, README `MUST NOT` có nút,
+  liên kết, chữ hay cấu hình kêu gọi góp tiền; website và app cũng không có liên kết hay chữ giới thiệu GitHub. Cổng 5s `check-ung-ho.py`, 5n `check-lien-ket-github.py`.
 - Mọi sản phẩm phải đủ bộ logo/favicon/icon và siêu dữ liệu nối về `tsumind.com`.
   Chi tiết: [`docs/BRAND_ASSETS.md`](docs/BRAND_ASSETS.md) mục 12 và
   [`docs/ECOSYSTEM_IDENTITY.md`](docs/ECOSYSTEM_IDENTITY.md).

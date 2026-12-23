@@ -5,6 +5,9 @@
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
+> **23/12/2026 - `13.128.0` KHÔNG DONATE** (HD-0251, ADR-0047): cổng 5s `check-ung-ho.py`, bãi bỏ ADR-0038. **Bước tiếp**: BG-0026 mục 2.0a, mỗi repo con đồng bộ và sửa
+> giao diện một lượt; PR Node #501 nay lấy số `13.129.0`. Dọn build: 0.
+>
 > **23/12/2026 - `13.126.0` HẠN CHẾ TIẾP CẬN MÃ NGUỒN**: ADR-0046 (HD-0248), giấy phép AGPL-3.0, `quet-lien-ket-web.py`. Đo web: còn liên kết GitHub ở cwico, disk, swico, tramon,
 > qulythuchi, compass, pkg. **Bước tiếp**: phiếu con cho từng repo; PR Node #501 lấy số `13.127.0`; PR phiếu con: còn 7 repo CI đỏ sẵn, bảng ở BG-0026 mục 2.1. Dọn build: 0.
 > **23/12/2026 - `13.126.1`**: 8 repo Private giữ Private (chủ dự án chốt). `duyet-pr.py`, `duyet-moi-truong.py` đọc tên tài khoản agent từ `tai-khoan-may.tsv` (HD-0249 2.1).

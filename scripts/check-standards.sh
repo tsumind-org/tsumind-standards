@@ -906,6 +906,33 @@ else
   fail "dùng tsumind/ làm chủ GitHub (đúng: tsumind-org/): $(printf '%s\n' "$cl_out" | head -5 | paste -sd ';' -)"
 fi
 
+# 5s. Không donate/ủng hộ/đồng hành (PRODUCT_POLICY.md mục 3.7, ADR-0047, HD-0251). LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027.
+#     Logic + test: scripts/check-ung-ho.py, test-check-ung-ho.py. Bộ quy ước trung tâm định nghĩa quy tắc nên không tự quét.
+echo
+echo "5s. Không kêu gọi donate, ủng hộ, đồng hành (PRODUCT_POLICY.md mục 3.7)"
+UH_GATE="$STD_DIR/scripts/check-ung-ho.py"
+if [[ $IS_CENTRAL == 1 ]]; then
+  pass "bộ quy ước trung tâm (không quét chính nơi định nghĩa quy tắc)"
+elif [[ ! -f "$UH_GATE" ]]; then
+  warn "thiếu $UH_GATE - nâng bộ quy ước lên >= 13.128.0 (./scripts/sync-standards.sh)"
+else
+  uh_out="$(python3 -I "$UH_GATE" --root "$ROOT" --han 20270201 2>&1)"; uh_rc=$?
+  uh_mien="$(printf '%s\n' "$uh_out" | sed -n 's/^LƯU Ý //p' | head -1)"
+  [[ -n "$uh_mien" ]] && warn "ủng hộ: $uh_mien"
+  if [[ $uh_rc == 0 ]]; then
+    pass "không còn lời kêu gọi, liên kết hay cấu hình donate (check-ung-ho.py)"
+  else
+    uh_n="$(printf '%s\n' "$uh_out" | grep -c '^VI PHẠM' || true)"
+    uh_tom="$(printf '%s\n' "$uh_out" | sed -n 's/^VI PHẠM //p' | head -3 | cut -c1-140 | paste -sd ';' -)"
+    [[ -n "$uh_tom" ]] || uh_tom="cổng lỗi: $(printf '%s\n' "$uh_out" | tail -2 | paste -sd ' ' -)"
+    if [[ $uh_rc == 3 ]]; then
+      warn "$uh_n chỗ còn kêu gọi ủng hộ (hạn 01/02/2027, sau đó chặn merge; chạy python3 -I $UH_GATE --root . xem đủ): $uh_tom"
+    else
+      fail "$uh_n chỗ còn kêu gọi ủng hộ (ADR-0047): $uh_tom"
+    fi
+  fi
+fi
+
 # 5o. Không dấu vết AI ở commit mới, mô tả PR, tệp công khai (AGENT_PROTOCOL.md 6.1 lớp 3, HD-0017 mục 2.3, Phase DV1). Commit mới
 #     của nhánh/PR và mô tả PR: TRƯỢT ngay. Tệp công khai đã có từ trước: LƯU Ý tới hết 15/01/2027 (phiếu con sửa), TRƯỢT từ 16/01/2027.
 #     Lịch sử `main` KHÔNG kiểm (HD-0017 mục 2.5). CI: checkout `fetch-depth: 0` + GH_TOKEN chỉ đọc để kiểm mô tả PR.
