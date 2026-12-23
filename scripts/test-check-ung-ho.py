@@ -52,9 +52,9 @@ class ChayThat(unittest.TestCase):
         self.assertEqual(self.chay({"docs/store/play.md": "Ủng hộ"})[0], 1)
 
     def test_ten_tep(self):
-        for ten in ("src/pages/ung-ho.astro", "public/ung-ho/a.svg", "public/vietqr-vib.svg"):
+        for ten in ("src/pages/ung-ho.astro", "public/ung-ho/a.svg"):
             self.assertEqual(self.chay({ten: "sạch"})[0], 1, ten)
-        for ten in ("src/dong-ho.ts", "test/ung-ho.test.ts", "src/a.ts"):
+        for ten in ("src/dong-ho.ts", "src/lib/vietqr.ts", "test/ung-ho.test.ts", "src/a.ts"):
             self.assertEqual(self.chay({ten: "sạch"})[0], 0, ten)
 
     def test_chu_thich(self):
