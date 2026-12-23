@@ -30,7 +30,7 @@ def main():
             return r.returncode, r.stdout + r.stderr
 
         ma, ra = chay("--kiem")
-        xem("máy chưa cấu hình: mã 1, nêu thứ thiếu", ma == 1 and "TMPDIR" in ra and "tam-phien.conf" in ra, ra)
+        xem("máy chưa cấu hình: mã 1, nêu thứ thiếu", ma == 1 and "TMPDIR" in ra and "CLAUDE_CODE_TMPDIR" in ra, ra)
         xem("--kiem không tạo gì", not (nha / ".cache").exists() and rc.read_text() == "alias x=y")
         ma, ra = chay("--cai")
         xem("--cai xong thì đạt", ma == 0, ra)
@@ -45,6 +45,29 @@ def main():
         cf.write_text("# riêng\n")
         ma, ra = chay("--cai")
         xem("tệp cấu hình đã sửa tay: giữ nguyên, có báo", cf.read_text() == "# riêng\n" and "GIỮ" in ra, ra)
+        ma, ra = chay("--kiem")
+        xem("tam-phien.conf không có dòng dọn: báo", ma == 1 and "không có dòng dọn" in ra, ra)
+        cf.unlink()
+        rieng = pathlib.Path(g, "rieng")
+        rieng.mkdir(mode=0o700)
+        for kieu in ("export CLAUDE_CODE_TMPDIR={0} TMPDIR={0}\n", "CLAUDE_CODE_TMPDIR={0}\nTMPDIR={0}\nexport CLAUDE_CODE_TMPDIR TMPDIR\n",
+                     "umask 022; export TMPDIR={0}; export CLAUDE_CODE_TMPDIR={0}\n"):
+            rc.write_text(kieu.format(rieng))
+            ma, ra = chay("--cai")
+            xem("người dùng tự đặt kiểu khác: giữ nguyên, có báo", rc.read_text() == kieu.format(rieng) and "GIỮ" in ra, ra + rc.read_text())
+        rc.write_text("# TMPDIR đặt ở đâu đó\n")
+        chay("--cai")
+        xem("chỉ nhắc trong chú thích: vẫn thêm", rc.read_text().count("export ") == 2, rc.read_text())
+        rc.write_text("return\n" + mot)
+        ma, ra = chay("--kiem")
+        xem("dòng nằm sau `return`: báo chưa có tác dụng", ma == 1 and "terminal mới không có" in ra, ra)
+        os.chmod(nha / ".cache/tmp-phien", 0o700)
+        rc.write_text('export CLAUDE_CODE_TMPDIR="$HOME/.cache/claude-tmp"\nexport TMPDIR=/tmp\n')
+        ma, ra = chay("--kiem")
+        xem("TMPDIR trỏ /tmp dùng chung: báo", ma == 1 and "/tmp phải là thư mục riêng" in ra, ra)
+        rc.write_text(mot)
+        ma, ra = chay("--kiem")
+        xem("cấu hình đúng: đạt", ma == 0, ra)
         a, b = tam / ("claude-%d/s/aaa" % os.getuid()), tam / ("claude-%d/s/bbb" % os.getuid())
         for d in (a, b):
             d.mkdir(parents=True)

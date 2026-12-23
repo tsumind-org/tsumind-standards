@@ -6,7 +6,7 @@
     python3 -I thu-muc-tam.py --cai         tạo thư mục 0700, tam-phien.conf, bật timer, thêm hai dòng ~/.bashrc; chạy lại không nhân đôi
 
 "Không thấy tiến trình" chưa chứng minh phiên đã đóng: phiên đang mở có thể không giữ tệp nào.
-Không bao giờ xoá gì. Thư mục của phiên khác có thể còn kết quả chưa lưu: xem nội dung và hỏi trước khi xoá.
+Script không tự xoá gì; timer mà --cai bật sẽ xoá tệp không dùng quá 10 ngày trong hai thư mục đó. Thư mục của phiên khác có thể còn kết quả chưa lưu: xem nội dung và hỏi trước khi xoá.
 Biến thử nghiệm: HOME, TMT_GOC_TAM (thay /tmp), TMT_KHONG_SYSTEMD=1.
 """
 import os
@@ -41,8 +41,31 @@ def doc(p):
         return ""
 
 
-def da_dat(bien):
-    return re.search(r"^\s*export\s+%s=\S" % bien, doc(BASHRC), re.M) is not None
+def nhac_toi(bien):
+    """~/.bashrc có dòng không phải chú thích nhắc tới biến: người dùng đã tự đặt, không được chen thêm."""
+    return any(re.search(r"(?<!\w)%s\b" % bien, d) for d in doc(BASHRC).splitlines() if not d.lstrip().startswith("#"))
+
+
+def gia_tri_that():
+    """{biến: giá trị} mà một terminal mới thực sự nhận được."""
+    env = {k: v for k, v in os.environ.items() if k not in dict(MUC)}
+    try:
+        r = subprocess.run(["bash", "-ic", 'printf "\\n@@%s\\n@@%s\\n" "$CLAUDE_CODE_TMPDIR" "$TMPDIR"'], capture_output=True, text=True, timeout=20,
+                           env=env, stdin=subprocess.DEVNULL, start_new_session=True)
+        gt = [d[2:] for d in r.stdout.splitlines() if d.startswith("@@")][-2:]
+    except (OSError, subprocess.TimeoutExpired):
+        gt = []
+    return dict(zip((b for b, _ in MUC), gt)) if len(gt) == 2 else {}
+
+
+def duoc_don():
+    """Thư mục có dòng dọn theo tuổi trong tam-phien.conf."""
+    ra = set()
+    for d in doc(CONF).splitlines():
+        c = d.split()
+        if len(c) >= 6 and c[0] in ("d", "D", "e") and c[5] != "-":
+            ra.add(os.path.normpath(c[1].replace("%h", str(NHA))))
+    return ra
 
 
 def la_ram(p):
@@ -52,19 +75,22 @@ def la_ram(p):
 
 
 def thieu():
-    ra = []
+    ra, that, don = [], gia_tri_that(), duoc_don()
     for bien, ten in MUC:
-        d = NHA / ".cache" / ten
-        if not da_dat(bien):
-            ra.append("~/.bashrc chưa đặt %s" % bien)
+        v = that.get(bien, "")
+        if not v.startswith("/"):
+            ra.append("terminal mới không có %s (nên là ~/.cache/%s)" % (bien, ten))
+            continue
+        d = pathlib.Path(v)
         if not d.is_dir():
-            ra.append("chưa có ~/.cache/%s" % ten)
-        elif d.stat().st_mode & 0o077:
-            ra.append("~/.cache/%s phải là 0700" % ten)
+            ra.append("chưa có thư mục %s" % v)
+            continue
+        if d.stat().st_mode & 0o077 or d.stat().st_uid != os.getuid():
+            ra.append("%s phải là thư mục riêng, quyền 0700" % v)
         if la_ram(d):
-            ra.append("~/.cache/%s nằm trên ổ RAM" % ten)
-    if not CONF.is_file():
-        ra.append("chưa có %s" % CONF.name)
+            ra.append("%s nằm trên ổ RAM" % v)
+        if os.path.normpath(v) not in don:
+            ra.append("%s không có dòng dọn %s" % (CONF.name, v))
     if os.environ.get("TMT_KHONG_SYSTEMD") != "1" and lenh("systemctl", "--user", "is-active", TIMER)[1] != "active":
         ra.append("timer dọn %s chưa chạy" % TIMER)
     return ra
@@ -90,7 +116,10 @@ def cai():
     else:
         CONF.parent.mkdir(parents=True, exist_ok=True)
         CONF.write_text(CONF_ND, "utf-8")
-    them = ['export %s="$HOME/.cache/%s"' % (b, t) for b, t in MUC if not da_dat(b)]
+    them = ['export %s="$HOME/.cache/%s"' % (b, t) for b, t in MUC if not nhac_toi(b)]
+    for b, _ in MUC:
+        if nhac_toi(b) and 'export %s="$HOME/.cache/%s"' % (b, dict(MUC)[b]) not in doc(BASHRC).splitlines():
+            print("GIỮ  ~/.bashrc đã tự đặt %s: không thêm dòng nào cho biến này" % b)
     if them:
         cu = doc(BASHRC)
         with BASHRC.open("a", encoding="utf-8") as f:
@@ -108,11 +137,14 @@ def dang_dung():
     ra = set()
     for p in pathlib.Path("/proc").glob("[0-9]*"):
         try:
-            ra.add(os.readlink(p / "cwd"))
-            for f in os.listdir(p / "fd"):
-                ra.add(os.readlink(p / "fd" / f))
+            can = ["cwd"] + ["fd/" + f for f in os.listdir(p / "fd")]
         except OSError:
             continue
+        for c in can:
+            try:
+                ra.add(os.readlink(p / c))
+            except OSError:  # tệp vừa đóng: bỏ riêng tệp đó
+                continue
     return ra
 
 
