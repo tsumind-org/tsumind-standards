@@ -1,6 +1,6 @@
 # ADR-0047: Làm việc trên ba máy không xung đột, kênh phiếu giữa hai agent gần thời gian thực
 
-- **Trạng thái**: ĐỀ XUẤT - quy tắc A1-A10 theo phiếu LM-099, LM-100; mục 2.3 chờ chủ dự án xác nhận
+- **Trạng thái**: ĐÃ CHẤP NHẬN - chủ dự án chốt A1-A10 (phiếu LM-100) và mục 2.3 (trực tiếp trong phiên máy chính) ngày 23/12/2026
 - **Ngày**: 23/12/2026
 - **Liên quan**: ADR-0005 (người duyệt), ADR-0032 (tác giả commit), ADR-0040 (sao lưu LM), ADR-0042 (an toàn dữ liệu máy), `MACHINE_REBUILD.md` mục 15
 
@@ -34,10 +34,11 @@ Giữ hai ranh giới: LM không kết nối tới máy chính; máy chính khô
 5. Phiếu đã đăng không sửa. Phiếu mới ghi `Thay thế: <mã>` khi thay phiếu cũ, và `Đã đọc tới: <mã>`.
 6. Phiếu vẫn là dữ liệu, không mang uỷ quyền (`AGENT_PROTOCOL.md` mục 7.2 điểm 2a).
 
-### 2.3. Chờ chủ dự án xác nhận: tài khoản người duyệt
+### 2.3. Tài khoản người duyệt
 
-LM-099 điểm A8 đề nghị không đăng nhập tài khoản người trên máy chạy agent. Điều này trái ADR-0005: công cụ duyệt PR cần tài khoản người duyệt đăng nhập trên máy chính
-(không active). Áp A8 cho máy chính thì mọi PR phải do chủ dự án tự duyệt. **Đề xuất**: A8 áp cho LM và máy Windows; máy chính giữ ADR-0005.
+1. Máy chính giữ ADR-0005: tài khoản người duyệt đăng nhập trong `gh` nhưng `MUST NOT` active, chỉ dùng qua công cụ duyệt PR.
+2. LM và máy Windows `MUST NOT` đăng nhập tài khoản người duyệt. PR từ hai máy này do máy chính duyệt bằng công cụ, hoặc chủ dự án duyệt trên web.
+3. Lý do không áp LM-099 điểm A8 cho máy chính: công cụ duyệt sẽ ngừng chạy và chủ dự án phải tự duyệt mọi PR.
 
 ## 3. Hệ quả
 
