@@ -26,7 +26,8 @@ thông tin bản quyền thuộc TsuMIND.
 2. **Lệnh cài không ghi địa chỉ GitHub.** Windows: `irm https://tsumind.com/win/<gói> | iex`, winget, hoặc
    `scoop bucket add tsumind https://tsumind.com/git/scoop-bucket`. Linux: `curl -fsSL https://tsumind.com/linux/<gói> | sh`. macOS: `brew install --cask tsumind-org/tap/<gói>`.
    Bảng đầy đủ: `PACKAGING.md` mục 8.
-   - Phiên `tsumind` báo đã đo đạt trên production 23/12/2026 bằng Scoop thật (PowerShell 5.1) và 4 bản Linux: repo con ĐƯỢC đổi lệnh. Còn mở: LO-0068.
+   - Tình trạng 23/12/2026: Linux đã đo đạt trên production ở 4 bản phân phối, repo con được đổi. Windows qua `tsumind.com` TẠM DỪNG đổi vì LO-0068 (chuyển tiếp git
+     hay trả 502); phiên `tsumind` báo sửa xong mới đổi tiếp. Bảng và điều kiện: `PACKAGING.md` mục 8.
    - Điểm này thay quyết định 16/12/2026 ở Phase TM14 của `docs/PLAN.md` (giữ URL GitHub). Đổi lại là rủi ro gốc tin cậy, ghi ở mục 3.
    - `MUST NOT` đặt tên tap là `tsumind/tap`: tài khoản GitHub `Tsumind` thuộc người khác, máy chưa thêm nguồn sẽ lấy tap của họ. Chữ `tsumind-org/tap` là ngoại lệ vì an toàn.
    - Lệnh `gh attestation verify`, `cosign` có URL GitHub chỉ để trong README. Website công bố SHA-256 và chữ ký.

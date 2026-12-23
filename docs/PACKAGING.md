@@ -246,7 +246,8 @@ hành tệp vào repo `-releases` công khai (mục 3.1).
   `navigator.userAgentData` / `userAgent`.
 - Trang `/apps` của tsumind.com liệt kê lệnh cài của mọi sản phẩm, vân tay khóa GPG và cách kiểm chứng.
 - Kênh chưa có gói thật thì **không** hiện tab (không hiện lệnh sẽ báo "không tìm thấy gói").
-- **Lệnh cài chuẩn, không ghi địa chỉ GitHub** (v1.10.0, ADR-0046 mục 2.1 điểm 2, HD-0249; phiên `tsumind` đo trên production 23/12/2026):
+- **Lệnh cài chuẩn, không ghi địa chỉ GitHub** (v1.10.0, ADR-0046 mục 2.1 điểm 2, HD-0249). Lệnh `/win`, `/linux`, `scoop bucket add` đã đo
+  trên production 23/12/2026 (tsumind, workflow `install-scripts.yml`, lượt 51336715256); lệnh winget và `brew` chưa có lượt đo tự động:
 
   | Hệ | Lệnh chính | Thêm nguồn tay |
   | --- | --- | --- |
@@ -255,12 +256,16 @@ hành tệp vào repo `-releases` công khai (mục 3.1).
   | Linux | `curl -fsSL https://tsumind.com/linux/<gói> \| sh` | kho APT/DNF `pkg.tsumind.com` |
   | macOS | `brew install --cask tsumind-org/tap/<gói>` | không cần, `brew` tự thêm |
 
+  **TẠM DỪNG (23/12/2026, LO-0068)**: repo chưa đổi thì `MUST NOT` đổi sang `scoop bucket add ... tsumind.com/git/...` hay `/win/<gói>` tới khi phiên `tsumind`
+  báo đã sửa: chuyển tiếp git trả 502 hơn nửa số lượt tải (đo 30 lượt POST: 14 đạt). Địa chỉ và lệnh sẽ không đổi. `/linux/<gói>` không bị ảnh hưởng, được dùng ngay.
+
   Nhiều gói nối bằng `+`; `win/list`, `linux/list` liệt kê gói. `<gói>` lấy từ danh mục (mục 8.1), không gõ tay. Hệ đã dừng (ADR-0009) vẫn không hiện trên giao diện.
-- `MUST NOT` in `tsumind.com/git/homebrew-tap` trong lệnh cài: chưa đo bằng Homebrew thật.
+- `MUST NOT` in `tsumind.com/git/homebrew-tap` trong lệnh cài: chuyển hướng 307 làm Homebrew tự đổi `origin`.
 - `MUST NOT` dùng `tsumind/` làm chủ trên GitHub (`github.com/tsumind/...`, tap `tsumind/tap`, `uses: tsumind/...`): tài khoản đó của người khác. Cổng 5r chặn.
   `scoop install tsumind/<gói>` (nhãn cục bộ) và `@tsumind/*` (npm) không thuộc diện này.
 - **Đo lệnh cài bằng công cụ thật** (`MUST`, HD-0249): `git ls-remote` đạt chưa chứng minh Scoop chạy được. Thử trên Windows PowerShell 5.1, cả khi
-  `$ErrorActionPreference = 'Stop'` (git ghi cảnh báo ra stderr thì script dừng), và lặp nhiều lượt (LO-0068: kho lúc trả 200, lúc 307).
+  `$ErrorActionPreference = 'Stop'` (git ghi cảnh báo chuyển hướng ra stderr thì script dừng), và lặp nhiều lượt: một lượt xanh
+  không bắt được LO-0068. Script gọi `scoop bucket add` trên 5.1 `MUST` đặt `$ErrorActionPreference = 'Continue'` quanh lệnh đó.
   Script tải bằng `irm` phải lưu KHÔNG BOM: 5.1 giữ BOM làm hỏng dòng đầu, còn `Get-Content` bỏ nên thử bằng tệp không thấy lỗi.
   Khối `shell: powershell` trong workflow viết không dấu.
 - Nút "Tải về" dẫn tệp trên miền TsuMIND.

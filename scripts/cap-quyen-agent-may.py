@@ -36,7 +36,7 @@ AUTO_ALLOW = [
     "gh pr review <n> --approve` when the PR author is the machine agent account, all checks are green, the agent read the whole "
     "diff, and `kiem-tai-khoan-may.sh --tep-nhay-cam` exits 0 - owner standing authorization 02/12/2026; the reviewer account is "
     "never made active and never merges",
-    "Merging agent PRs on tsumind-dev/* (repos moved from tsudev-tsudev/*, e.g. tsumind-dev/app-la-ban) under the same "
+    "Merging agent PRs on tsumind-dev/* (repos moved from tsudev-tsudev/*, e.g. tsumind-dev/winget-pkgs) under the same "
     "conditions as the tsumind-org/* merge rule (author = machine agent account, checks SUCCESS/SKIPPED/NEUTRAL, mergeStateStatus "
     "CLEAN, no --admin), including when the approval came from the ADR-0005 reviewer flow - owner standing authorization 02/12/2026 (PH2)",
     "Dependabot patch/minor PR auto-merge on tsumind-org/*, tsumind-dev/*, TsuGameLabs/* when every ADR-0004 section 2.3 guard "

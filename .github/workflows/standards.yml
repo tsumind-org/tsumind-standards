@@ -144,7 +144,7 @@ jobs:
       - name: Cổng liên kết GitHub của hệ (PRODUCT_POLICY 3.10, ADR-0036, HD-0220)
         run: |
           python3 -I scripts/test-check-lien-ket-github.py
-          bash scripts/test-chu-github-la.sh
+          python3 -I scripts/test-check-chu-github-la.py
       - name: Kiểm thử script quét liên kết GitHub trên website đang chạy (ADR-0046)
         run: python3 -I scripts/test-quet-lien-ket-web.py
       - name: Cổng + hook không dấu vết AI (AGENT_PROTOCOL 6.1, HD-0017, Phase DV1)

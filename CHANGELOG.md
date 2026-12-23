@@ -12,8 +12,9 @@ Mới nhất trên cùng.
 
 MINOR: lệnh cài chuẩn qua `tsumind.com`, cổng chặn chủ GitHub `tsumind/`, bỏ nhãn `tsumind-tsudev` (HD-0249).
 
-- `PACKAGING.md` mục 8: `irm https://tsumind.com/win/<gói> | iex`, `curl -fsSL https://tsumind.com/linux/<gói> | sh`. Repo con được đổi lệnh từ bản này.
-- Cổng 5r trong `check-standards.sh`: `github.com/tsumind/`, tap `tsumind/tap`, `uses: tsumind/` `MUST NOT` dùng, vi phạm là TRƯỢT.
+- `PACKAGING.md` mục 8: `irm https://tsumind.com/win/<gói> | iex`, `curl -fsSL https://tsumind.com/linux/<gói> | sh`. Repo con được đổi lệnh Linux;
+  lệnh Windows qua `tsumind.com` tạm dừng đổi tới khi LO-0068 sửa xong.
+- Cổng 5r trong `check-standards.sh`: `MUST NOT` dùng `github.com/tsumind/`, tap `tsumind/tap`, `uses: tsumind/`; vi phạm là TRƯỢT (`check-chu-github-la.py`).
 - Lệnh, script và mẫu quyền dùng nhãn `gh` `tsumind-dev`. Máy phải `gh auth login` bằng tên mới trước khi dùng `ci-cho.sh`, `dat-versions-env.sh` bản này.
 
 ## 13.126.2 - 23/12/2026
