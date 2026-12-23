@@ -26,7 +26,7 @@ mkdir -p "$T/claude/$(ma "$R/demo-cu")/memory" "$T/claude/$(ma "$R/demo-wt")"; e
 
 # 1. Kế hoạch chỉ đọc
 truoc=$(find "$T" -not -path '*/.git/*' | sort)
-kh=$(chay 2>/dev/null)
+kh=$(python3 -I "$S" 2>/dev/null)
 kiem "kế hoạch không ghi gì" test "$truoc" = "$(find "$T" -not -path '*/.git/*' | sort)"
 kiem "repo cần dời" grep -q "^CAN-DOI.$R/demo-cu.$R/Chu-So/Demo.Moi.1.2.0.0" <<<"$kh"
 kiem "repo trong thư mục vỏ" grep -q "$R/vo/trong.$R/Chu-So/khac" <<<"$kh"
