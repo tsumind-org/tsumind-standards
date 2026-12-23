@@ -3,6 +3,8 @@
 > **Mã mới (ADR-0017)**: HD-0243 - thay mã trùng `HD-0242` (sổ đã cấp HD-0242 cho phiếu kênh GitHub của TsuLich); phiếu XD-0089 ở
 > `tsumind-infra` nhắc HD-0242 là nói phiếu này.
 
+> **Đính chính 23/12/2026 (HD-0246)**: phiếu đó đề nghị dòng bản quyền chỉ ghi `TsuMIND`, bỏ tên thật. Điểm 2 và 3 mục 1 dưới đây TẠM DỪNG tới khi chủ dự án xác nhận.
+
 - **Mã phiếu**: HD-0243
 - **Từ**: ubnd (`xanuicam/ubnd`, phiên khôi phục sau cài lại máy 22/12) - **Đến**: tsumind-standards (rồi phiếu con `HD` tới mọi repo)
 - **Thời điểm**: 18:30 22/12/2026
@@ -62,4 +64,7 @@ ADR/tài liệu đã sửa và phát hành bản bộ quy ước mới; phiếu 
 - **Ngày**: 23/12/2026
 - **Ghi chú cho phiên gửi**: repo UBND áp dụng qua phiếu của từng repo (ADR-0043 mục 3).
 - **Phiếu con**: đã đặt 25 phiếu `HD-0243.<repo>` ở `logs/handover/` của các repo còn dòng cần sửa. Chưa đặt được ở `ubnd`, `ubnd-ap-an-hoa`, `quansu-xanuicam`,
-  `tsumind-luyen-go-phim-releases` (không có thư mục phiếu); ba repo đầu nhắn phiên điều phối UBND. `ubnd-ttpvhcc-qr` đã đúng chuẩn.
+  `tsumind-luyen-go-phim-releases` (không có thư mục phiếu); ba repo đầu nhắn phiên điều phối UBND. `ubnd-ttpvhcc-qr` đã đổi ở #92.
+- **SỬA 23/12/2026 (chủ dự án)**: mục 1 điểm 4 của phiếu KHÔNG còn hiệu lực. Repo UBND là ngoại lệ, giữ `Copyright (c) <năm> UBND xã Núi Cấm` (ADR-0043 mục 3); phiên ubnd
+  đưa `ubnd-ttpvhcc-qr` về tên đơn vị. Không repo UBND nào có phiếu con HD-0243.
+- **HD-0246**: phiên bộ quy ước đang chờ chủ dự án xác nhận nên ADR-0043 mục 2 chưa đổi. Phần bản quyền của 25 phiếu con đã tạm dừng.

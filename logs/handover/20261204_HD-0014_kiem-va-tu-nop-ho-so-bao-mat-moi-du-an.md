@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0014 (`HD` hợp đồng dùng chung - đổi quy ước áp mọi repo; yêu cầu trực tiếp của chủ dự án)
 - **Từ**: `tsumind-org/scoop-bucket` (phiên `scoop-bucket`) - **Đến**: `tsumind-org/tsumind-standards`
 - **Thời điểm**: 04/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (23/12/2026, `v13.124.0`)
 - **Ưu tiên / hạn**: cao - chủ dự án yêu cầu đưa vào bộ quy ước
 - **AKB**: `scoop-bucket#LES-20261204-2028-7ab4` (bẫy liên quan khi soạn hồ sơ)
 
@@ -55,6 +55,4 @@ phát hành; nhắn lại phiên `scoop-bucket`.
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+**Kết quả 23/12/2026**: ADR-0012 mục 2.5 có ủy quyền chung nộp OpenSSF cho repo Public; `AGENT_PROTOCOL.md` mục 2 bắt kiểm hồ sơ khi mở Phase; sổ `CERTIFICATION.md` mục 6 đã có 17475. KHÔNG LÀM: nhắc trong `check-standards.sh`, vì cổng chạy ngoại tuyến không biết repo Public hay hồ sơ đã đạt chưa.
