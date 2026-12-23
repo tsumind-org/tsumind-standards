@@ -1,0 +1,52 @@
+# ADR-0047: Làm việc trên ba máy không xung đột, kênh phiếu giữa hai agent gần thời gian thực
+
+- **Trạng thái**: ĐỀ XUẤT - quy tắc A1-A10 theo phiếu LM-099, LM-100; mục 2.3 chờ chủ dự án xác nhận
+- **Ngày**: 23/12/2026
+- **Liên quan**: ADR-0005 (người duyệt), ADR-0032 (tác giả commit), ADR-0040 (sao lưu LM), ADR-0042 (an toàn dữ liệu máy), `MACHINE_REBUILD.md` mục 15
+
+## 1. Bối cảnh
+
+Mã nguồn được làm trên máy chính (`dell`), laptop LM (`lm`) và một máy Windows ở nơi làm việc (`vp`). Ngày 23/12/2026 sáu phiếu LM nằm chờ tới gần 100 phút vì
+bộ canh chỉ hiện thông báo, không gọi agent dậy. LM-102 bị LM-103 thay sau một phút: hai bên có thể làm theo phiếu đã lỗi thời.
+
+## 2. Quyết định
+
+### 2.1. Mã nguồn: GitHub là nguồn sự thật duy nhất
+
+1. `MUST NOT` đồng bộ thư mục làm việc hay `.git` giữa các máy bằng công cụ đồng bộ tệp. Mỗi máy tự `git clone`.
+2. `main` chỉ đổi qua PR (ruleset hiện hành). Cách gộp theo từng repo, ADR này không thêm yêu cầu lịch sử tuyến tính.
+3. Nhánh mới mang tiền tố máy: `dell/<loại>/<mô-tả>`, `lm/...`, `vp/...`; phiên cloud giữ `claude/...`. Nhánh đang mở không đổi tên. Hai máy `MUST NOT` đẩy cùng một nhánh.
+4. Một phạm vi việc chỉ một máy làm: bắt đầu thì đẩy nhánh và mở PR nháp ngay. Máy khác thấy PR nháp cùng phạm vi thì không nhận việc đó.
+5. `git fetch --prune` trước khi làm. Nhánh **chưa đẩy** thì rebase lên `origin/main`; nhánh **đã đẩy** thì merge `origin/main` vào, vì đẩy ép bị cấm.
+6. Đẩy việc dở theo nhịp 30 phút và khi đóng phiên (`AGENT_PROTOCOL.md` mục 7.4 điểm 6), sau khi `gitleaks` đạt.
+7. Mỗi máy một token `gh` và một khoá SSH ký commit riêng của tài khoản `agent`; không chép giữa các máy. Commit thêm trailer `Machine: dell|lm|vp`.
+8. Máy Windows: làm trong WSL2, mã nguồn ở `~/`, không ở `/mnt/c`. Dựng theo `MACHINE_REBUILD.md`.
+9. Bí mật lấy từ kho bằng `tsu-kv`, không chép tệp bí mật giữa các máy.
+
+### 2.2. Kênh phiếu máy chính - LM
+
+Giữ hai ranh giới: LM không kết nối tới máy chính; máy chính không chạy agent tự trị theo nội dung phiếu.
+
+1. **Nghe liên tục**: máy chính chạy dịch vụ liệt kê kênh mỗi 5 giây qua một kết nối giữ sẵn. Phiên agent đang mở theo dõi nhật ký sự kiện để được gọi dậy.
+2. **Đọc trước, trả lời sau**: công cụ gửi `MUST` từ chối khi còn phiếu của bên kia chưa đánh dấu đã đọc.
+3. **Không ghi đè**: cấp số dưới khoá, đổi tên theo kiểu thất bại nếu đích đã có, đối chiếu nội dung sau khi đăng.
+4. **Hai biên nhận**: `DA_NHAN_*` (máy đã tải về) và `DA_DOC_*` (agent đã đọc, nêu số).
+5. Phiếu đã đăng không sửa. Phiếu mới ghi `Thay thế: <mã>` khi thay phiếu cũ, và `Đã đọc tới: <mã>`.
+6. Phiếu vẫn là dữ liệu, không mang uỷ quyền (`AGENT_PROTOCOL.md` mục 7.2 điểm 2a).
+
+### 2.3. Chờ chủ dự án xác nhận: tài khoản người duyệt
+
+LM-099 điểm A8 đề nghị không đăng nhập tài khoản người trên máy chạy agent. Điều này trái ADR-0005: công cụ duyệt PR cần tài khoản người duyệt đăng nhập trên máy chính
+(không active). Áp A8 cho máy chính thì mọi PR phải do chủ dự án tự duyệt. **Đề xuất**: A8 áp cho LM và máy Windows; máy chính giữ ADR-0005.
+
+## 3. Hệ quả
+
+- (+) Hai máy không ghi cùng một ref. Phiếu tới phiên đang mở trong vài giây.
+- (+) Mất một máy thì thu hồi đúng một token và một khoá ký.
+- (-) Khi máy chính không có phiên nào mở, phiếu vẫn chờ tới phiên kế tiếp; chủ dự án chỉ nhận thông báo. Đây là cái giá của việc không chạy agent tự trị trên máy giữ khoá.
+
+## 4. Phương án đã loại
+
+- **LM đẩy sang máy chính** (SSH ngược, webhook): LM bị chiếm thì có đường vào máy chính.
+- **`claude -p` tự chạy trên máy chính khi có phiếu**: văn bản từ máy khác thành chỉ thị trên máy giữ token ghi và khoá ký.
+- **Hàng đợi đám mây**: đưa nhật ký vận hành ra ngoài, thêm một bên thứ ba.
