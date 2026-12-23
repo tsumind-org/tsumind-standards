@@ -1,4 +1,4 @@
-# PHÂN PHỐI VÀ CÀI ĐẶT BẰNG LỆNH (v1.8.0)
+# PHÂN PHỐI VÀ CÀI ĐẶT BẰNG LỆNH (v1.9.0)
 
 > Mọi app/tool TsuMIND có bản cài cho máy tính `SHOULD` cài được bằng **một lệnh terminal** qua trình quản lý gói
 > chính thống của từng hệ điều hành, với gói do chính TsuMIND đóng gói, ký và kiểm. Tài liệu này quy định kênh,
@@ -11,20 +11,20 @@
 | Nền tảng | Kênh | Lệnh người dùng | Mức |
 | --- | --- | --- | --- |
 | Windows | **winget** (kho `microsoft/winget-pkgs`) | `winget install --id tsumind.<TenChuan> -e` | `SHOULD` cho mọi app Windows |
-| Windows | **Scoop** bucket `tsumind-org/scoop-bucket` | `scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket` rồi `scoop install tsumind/<ten>` (mục 1.1) | `SHOULD` cho bản portable / CLI |
+| Windows | **Scoop** bucket `tsumind-org/scoop-bucket` | `scoop bucket add tsumind https://tsumind.com/git/scoop-bucket` rồi `scoop install tsumind/<ten>` (mục 1.1; điều kiện chuyển tiếp ở mục 8) | `SHOULD` cho bản portable / CLI |
 | Debian, Ubuntu, Mint | **Kho APT** ký GPG tại `https://pkg.tsumind.com/apt` | `sudo apt install tsumind-<ten>` hoặc tên thương hiệu (sau bước thêm kho, mục 5) | `SHOULD` cho app Linux |
 | Fedora, RHEL, openSUSE | **Kho RPM** ký GPG tại `https://pkg.tsumind.com/rpm` | `sudo dnf install tsumind-<ten>` | `MAY` |
-| macOS (và Linux) | **Homebrew** tap `tsumind-org/homebrew-tap` | `brew install tsumind-org/tap/<ten>` | `SHOULD` cho app macOS |
+| macOS (và Linux) | **Homebrew** tap `tsumind-org/homebrew-tap` | `brew tap tsumind-org/tap https://tsumind.com/git/homebrew-tap` rồi `brew install tsumind-org/tap/<ten>` (điều kiện chuyển tiếp ở mục 8) | `SHOULD` cho app macOS |
 | Android | **GitHub Releases** + kho F-Droid riêng `https://pkg.tsumind.com/fdroid` (CHƯA triển khai - không đưa lên website) | Obtainium / thêm kho vào F-Droid (Obtainium cần URL repo GitHub ⇒ chỉ ghi trong README repo, KHÔNG đưa lên website - ADR-0036) | `MAY` (Play Store vẫn là kênh chính nếu có) |
 | Mọi nơi | **Lệnh cài một dòng** (mục 6) | `irm https://tsumind.com/install.ps1 \| iex` · `curl -fsSL https://tsumind.com/install.sh \| sh` | `MAY` |
 
 ### 1.1. Tên kho Scoop cục bộ (v1.4.0, phiếu HD5)
 
 - Tên kho cục bộ chuẩn là **`tsumind`** (D-18): website, README, ghi chú phát hành và script cài `MUST` in
-  `scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket` + `scoop install tsumind/<ten>`.
+  `scoop bucket add tsumind https://tsumind.com/git/scoop-bucket` + `scoop install tsumind/<ten>`. Trước khi đủ điều kiện ở mục 8 thì in địa chỉ GitHub cũ.
 - Tên kho cục bộ là chữ người dùng gõ trên máy họ, không phải định danh kho: máy đã thêm kho dưới tên cũ `tsudev`
   (cùng URL) vẫn `scoop update` bình thường, không cần làm gì.
-- Script cài (`install.ps1`, hướng dẫn tự động) `MUST` tìm kho theo **URL** trong `scoop bucket list`: đã có (dù tên
+- Script cài (`install.ps1`, hướng dẫn tự động) `MUST` tìm kho theo **URL** (cả địa chỉ GitHub cũ lẫn `tsumind.com/git`) trong `scoop bucket list`: đã có (dù tên
   `tsudev` hay `tsumind`) ⇒ dùng tên đang có, `MUST NOT` thêm kho thứ hai trỏ cùng URL (hai bản sao cùng gói làm
   `scoop update` báo trùng và người dùng không biết bản nào đang chạy).
 
@@ -114,7 +114,7 @@ winget, Scoop, công thức Homebrew, cấu hình `nfpm` (deb/rpm) và khối "C
   "name": "tsumind-files",
   "winget": "tsumind.TsuFiles",
   "homepage": "https://files.tsumind.com",
-  "license": "MIT",
+  "license": "AGPL-3.0-only",
   "description": { "vi": "Quản lý tệp nhanh, an toàn", "en": "Fast, secure file manager" },
   "assets": {
     "windows-x64":  { "file": "tsumind-files-{version}-win-x64.zip",  "kind": "portable", "bin": "tsumind-files.exe" },
@@ -246,11 +246,10 @@ hành tệp vào repo `-releases` công khai (mục 3.1).
   `navigator.userAgentData` / `userAgent`.
 - Trang `/apps` của tsumind.com liệt kê lệnh cài của mọi sản phẩm, vân tay khóa GPG và cách kiểm chứng.
 - Kênh chưa có gói thật thì **không** hiện tab (không hiện lệnh sẽ báo "không tìm thấy gói").
-- **Lệnh có URL GitHub được giữ công khai** (v1.7.0, chủ dự án 16/12/2026, `PRODUCT_POLICY.md` 3.10 điểm 3): lệnh cần URL GitHub để chạy (vd.
-  `scoop bucket add tsumind https://github.com/tsumind-org/scoop-bucket`) hiện nguyên văn trong khối mã có nút chép. `MUST NOT` biến URL
-  trong lệnh thành liên kết bấm được, `MUST NOT` thêm nút/liên kết riêng tới repo bucket/tap, Release hay Org; nút "Tải về" dẫn trang trên
-  miền TsuMIND. Đổi lệnh sang địa chỉ `tsumind.com` chỉ sau khi đã đo lệnh chạy được qua địa chỉ đó.
-- Trường hiển thị trong manifest (`homepage` Scoop/Homebrew, `PackageUrl`/`PublisherUrl`/`ReleaseNotesUrl`/`LicenseUrl` winget) `SHOULD`
+- **Lệnh không ghi địa chỉ GitHub** (v1.9.0, ADR-0046 mục 2.1 điểm 2): `scoop bucket add tsumind https://tsumind.com/git/scoop-bucket`;
+  `brew tap tsumind-org/tap https://tsumind.com/git/homebrew-tap`. `MUST NOT` đổi trước khi phiên `tsumind` báo đã thử bằng Scoop thật trên Windows; trước đó giữ lệnh
+  cũ dạng chữ, không bấm được. `MUST NOT` dùng tên tap `tsumind/tap` (tài khoản GitHub của người khác). Nút "Tải về" dẫn tệp trên miền TsuMIND.
+- Trường hiển thị trong manifest (`homepage` Scoop/Homebrew, `PackageUrl`/`PublisherUrl`/`ReleaseNotesUrl`/`LicenseUrl` winget) `MUST`
   trỏ website TsuMIND từ bản phát hành kế (`winget show` hiện các trường này cho người dùng); URL tệp cài, `checkver`, `autoupdate` giữ GitHub.
 
 ### 8.1. Lệnh sinh lúc build từ danh mục (từ v1.2.0)

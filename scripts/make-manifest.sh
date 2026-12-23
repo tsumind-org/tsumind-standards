@@ -12,11 +12,11 @@ SHA_CMD="sha256sum"
 command -v sha256sum >/dev/null 2>&1 || SHA_CMD="shasum -a 256"
 
 # Chỉ tính các file thuộc bộ quy ước. Không tính file quản trị repo
-# (.github/, LICENSE, CHANGELOG, proposals/, exceptions/) vì repo con không lấy.
+# (.github/, CHANGELOG, proposals/, exceptions/) vì repo con không lấy.
 {
   # Bỏ bộ đệm sinh khi chạy script (python tạo scripts/**/__pycache__ khi import b11.py, test hook...):
   # tính vào thì MANIFEST lệch theo máy và repo con nhận tệp rác.
-  find AGENTS.md VERSION SECURITY.md docs tokens templates scripts \
+  find AGENTS.md LICENSE NOTICE VERSION SECURITY.md docs tokens templates scripts \
     \( -name '__pycache__' -o -name 'node_modules' \) -prune -o \
     -type f \
     ! -name 'MANIFEST.sha256' ! -name '*.pyc' ! -name '.DS_Store' \

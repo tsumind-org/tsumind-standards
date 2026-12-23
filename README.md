@@ -23,7 +23,7 @@ versioning, security baseline, threat model, testing, packaging, store submissio
 and the scripts that sync these files into every product repository (`scripts/sync-standards.sh`, verified against
 `MANIFEST.sha256`) and enforce them in CI (`scripts/check-standards.sh`). Documents are in Vietnamese.
 Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md#english) · Security: [`SECURITY.md`](SECURITY.md#english-summary) ·
-License: MIT.
+License: AGPL-3.0-only.
 
 ## Đưa bộ quy ước vào một repo
 
@@ -99,4 +99,4 @@ chính mục tiêu bảo mật và 0 đồng:
 
 ## Giấy phép
 
-[MIT](LICENSE).
+[AGPL-3.0-only](LICENSE), bản quyền thuộc TsuMIND ([`NOTICE`](NOTICE)). Bản `13.125.0` trở về trước theo giấy phép MIT.
