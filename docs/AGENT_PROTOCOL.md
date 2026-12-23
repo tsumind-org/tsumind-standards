@@ -1,9 +1,10 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.51.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.52.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
 >
+> **v2.52.0** (24/12/2026, bộ quy ước v13.130.0): mục 7.4 điểm 3 - máy không nối với laptop LM được khai là không áp dụng, do chủ dự án khai.
 > **v2.51.0** (23/12/2026, bộ quy ước v13.127.0, HD-0249): nhãn `gh` cũng đổi thành `tsumind-dev`; mọi lệnh dùng `gh auth token --user tsumind-dev`.
 > **v2.50.0** (23/12/2026, bộ quy ước v13.126.2, HD-0249): tài khoản `agent` đổi tên thành `tsumind-dev`; nhãn `gh` trên máy vẫn là `tsumind-tsudev` nên mọi lệnh
 > `gh auth token --user tsumind-tsudev` giữ nguyên.
@@ -788,6 +789,8 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
 2. Mã `2` ⇒ nói thêm: mã chưa đẩy và bí mật cục bộ đang KHÔNG có bản dự phòng; việc đầu tiên là `git push` các nhánh đang làm (không đẩy `main`, không ép).
 3. Agent `MUST NOT` tự bật/tắt LM, đổi lịch hay tắt cảnh báo; `MUST NOT` đưa giá trị bí mật vào lời nhắc, phiếu hay nhật ký. Lượt sao lưu tự chạy lại khi LM thấy được;
    agent không chạy tay `restic` trên kho trừ trong khung bảo trì hoặc khi chủ dự án giao.
+   Máy không nối với LM (từ `v13.130.0`): chủ dự án ghi `<tên máy>: <lý do>` vào `~/tsumind-lien-may/trang-thai-hang-ngay/khong-ap-dung`, script báo `KHÔNG ÁP DỤNG`, mã `0`, và điểm 1, 2,
+   5 không áp dụng; điểm 6 (đẩy nhánh) vẫn áp dụng. Agent `MUST NOT` tự tạo tệp này. Script bỏ qua dấu nếu tên máy không khớp hoặc máy có bất kỳ dấu vết sao lưu nào.
 4. Hook đầu phiên in cùng dòng này là việc 👤 (agent không sửa thư mục hook của máy): thêm một lệnh `scripts/trang-thai-sao-luu.sh --ngan`.
 5. **Mã `1`/`2` ⇒ hạn chế việc nặng** (ADR-0042 mục 2.7): không khởi động build lớn, cài lại phụ thuộc hay thêm phiên song song cho tới khi có lượt ĐẠT; việc nhẹ
    (đọc, sửa tài liệu, đẩy nhánh) vẫn làm.
