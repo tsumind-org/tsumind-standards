@@ -23,11 +23,9 @@ bộ canh chỉ hiện thông báo, không gọi agent dậy. LM-102 bị LM-103
 8. Máy Windows: làm trong WSL2, mã nguồn ở `~/`, không ở `/mnt/c`. Dựng theo `MACHINE_REBUILD.md`.
 9. Bí mật lấy từ kho bằng `tsu-kv`, không chép tệp bí mật giữa các máy.
 10. Bố cục trên LM và máy Windows: `~/projects/<chủ-GitHub>/<repo>`. Máy chính giữ bố cục cũ (`PROJECTS_LAYOUT.md`) vì phiên, script và snapshot đang trỏ tới; đây là ngoại lệ riêng của máy chính.
-11. LM và máy Windows `MUST NOT` deploy production; build và chạy thử cục bộ thì được. Deploy đi qua CI (tầng 0, ADR-0003).
+11. Chỉ deploy production qua CI (tầng 0, ADR-0003); build và chạy thử cục bộ thì được. LM và máy Windows áp dụng ngay. Máy chính chuyển dần: repo nào có workflow deploy đã chạy đạt
+    thì cấm deploy cục bộ ở repo đó (chủ dự án chốt trong phiên LM, phiếu LM-110). Tiến độ: phiếu `HD-0253`.
 12. Kiểm việc trùng trước khi nhận: xét **mọi** PR đang mở của repo, không chỉ PR từ nhánh có tiền tố máy, vì nhánh mở trước ADR này không mang tiền tố.
-
-**Chờ chủ dự án xác nhận tại máy chính** (LM-107): cấm deploy từ máy cá nhân cho cả máy chính. Khoảng 10 repo còn script deploy cục bộ mà chưa thấy workflow deploy, nên cần lộ trình
-chuyển từng repo lên tầng 0 trước khi cấm.
 
 ### 2.2. Kênh phiếu máy chính - LM
 
