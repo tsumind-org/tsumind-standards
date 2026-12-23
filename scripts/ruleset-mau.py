@@ -21,7 +21,7 @@ Mọi lần `--ghi` thành công ghi một dòng kiểm toán vào `~/.local/sha
 
 Chạy:  python3 scripts/ruleset-mau.py [--org tsumind-org] [--repo <tên> ...] [--doi-check CU=MOI ...]
                                      [--bo-check TÊN ... [--ref <nhánh>]] (--kiem | --ghi)
-       GH_TOKEN của tài khoản admin org: đặt sẵn `GH_TOKEN=$(gh auth token --user tsumind-tsudev)` trước lệnh.
+       GH_TOKEN của tài khoản admin org: đặt sẵn `GH_TOKEN=$(gh auth token --user tsumind-dev)` trước lệnh.
        --tu-kiem: kiểm thử hàm biến đổi (không mạng).
 Mã thoát: 0 khớp mẫu / đã ghi xong, 1 còn repo lệch (với --kiem) hoặc ghi lỗi, 2 lỗi dùng/mạng.
 """

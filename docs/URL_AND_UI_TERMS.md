@@ -34,7 +34,7 @@ Trang riêng đã đo ở các site: `/dinh-dang/` thành `/formats/`, `/thu-con
 
 - Trang riêng khác của sản phẩm tự chọn tên tiếng Anh theo mục 1.
 - Site có hai trang cùng khái niệm thì gộp nội dung vào trang chuẩn trước, rồi mới chuyển 301.
-- **Không đổi**: `https://tsumind.com/ung-ho` (ADR-0038). Trang `/ung-ho/` trên website sản phẩm chuyển 301 về địa chỉ đó.
+- **Trang ủng hộ đã bỏ** (ADR-0047): `https://tsumind.com/ung-ho` chuyển về trang chủ, giữ vô thời hạn. Trang `/ung-ho/` trên website sản phẩm chuyển 301 về trang chủ của website đó.
 - Đường dẫn nhúng trong app đã phát hành, manifest winget/Scoop hoặc cửa hàng: 301 giữ vĩnh viễn; bản phát hành sau trỏ thẳng địa chỉ mới.
 
 ## 3. Thuật ngữ giao diện (MUST)

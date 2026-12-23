@@ -47,10 +47,10 @@ if [[ "$1" == api ]]; then
       (( n < ${LOI_GIA:-2} )) && { echo "error connecting to api.github.com" >&2; exit 1; }
       echo '{"head":{"sha":"sha1","ref":"nhanh1"},"base":{"ref":"main"},"mergeable_state":""}' | jq -r "$q" ;;
     */pulls/404) echo '{"message":"Not Found","status":"404"}'; echo "gh: Not Found (HTTP 404)" >&2; exit 1 ;;   # gh api 404 kèm --jq: in "  -" rồi thoát 1 (LO1)
-    */pulls/*) n="${url##*/pulls/}"; echo "{\"head\":{\"sha\":\"sha$n\",\"ref\":\"nhanh$n\"},\"base\":{\"ref\":\"main\"},\"mergeable_state\":\"$(cat "$FX/ms" 2>/dev/null)\"}" | jq -r "$q" ;;
+    */pulls/*) n="${url##*/pulls/}"; echo "{\"head\":{\"sha\":\"sha$n\",\"ref\":\"nhanh$n\"},\"base\":{\"ref\":\"main\"},$(cat "$FX/pr-$n" 2>/dev/null)\"mergeable_state\":\"$(cat "$FX/ms" 2>/dev/null)\"}" | jq -r "$q" ;;
     */branches/*/protection/required_status_checks) f="$FX/protection.json"; [[ -f "$f" ]] || echo '{"contexts":[]}' > "$f"; jq -r "$q" "$f" ;;
     */rules/branches/*) f="$FX/rules.json"; [[ -f "$f" ]] || echo '[]' > "$f"; jq -r "$q" "$f" ;;
-    */commits/*/status) echo '{"statuses":[]}' | jq -r "$q" ;;
+    */commits/*/status) { cat "$FX/statuses.json" 2>/dev/null || echo '{"statuses":[]}'; } | jq -r "$q" ;;
     */commits/*/check-runs*) s="${url#*/commits/}"; s="${s%%/*}"
       f="$FX/$s.json"; [[ -f "$f" ]] || echo '{"check_runs":[]}' > "$f"; jq -r "$q" "$f" ;;
     */actions/runs*) s="${url#*head_sha=}"; s="${s%%&*}"   # run đang chạy gắn SHA: $FX/runs-<sha>.json (LO-0002)
@@ -198,6 +198,45 @@ rm -f "$T/fx/loi77"
 expect 4 "LO-0007: gh api lỗi mãi ⇒ mã 4 có giải thích, không phải 1" "KHÔNG phải CI đỏ" env LOI_GIA=99 NHIP=0.2 HAN_CHO=20 "$SCRIPT" 77
 expect 4 "PR không tồn tại (LO1) ⇒ mã 4, in 'không thấy PR'" "không thấy PR 404 ở org/gia" "$SCRIPT" 404
 expect 4 "REPO sai dạng ⇒ mã 4" "không xác định được REPO" env REPO=khong-hop-le "$SCRIPT" 1
+
+# LO-0066: năm ca còn báo nhầm.
+echo '[]' > "$T/fx/rules.json"
+cr sha80 "{\"name\":\"build\",\"status\":\"in_progress\",\"conclusion\":\"success\",\"id\":801,\"html_url\":\"https://github.com/org/gia/actions/runs/80/job/801\",$A}"
+echo '{"workflow_runs":[{"id":80,"workflow_id":1,"name":"CI","status":"in_progress","conclusion":null}]}' > "$T/fx/runs-sha80.json"
+expect 0 "LO-0066: check kẹt in_progress đã có kết luận ⇒ XANH, in lệnh chạy lại" "gh run rerun -R org/gia --job 801" env TRE=0 HAN_CHO=20 "$SCRIPT" 80
+expect 2 "LO-0066: check kẹt chưa đủ TRE giây ⇒ còn chờ run" "HẾT TRẦN" env TRE=999 HAN_CHO=1 NHIP=0.2 "$SCRIPT" 80
+sed 's/"success"/"failure"/' "$T/fx/sha80.json" > "$T/fx/sha81.json"
+expect 1 "LO-0066: check kẹt mà kết luận hỏng ⇒ ĐỎ" "build \[failure\]" env HAN_CHO=20 "$SCRIPT" 81
+cr sha82 "$(ck build stale 2026-12-23T01:00:00Z 820)"
+expect 1 "LO-0066: stale không tính xanh" "build \[stale\]" env HAN_CHO=20 "$SCRIPT" 82
+cr sha83 "$(ck build success 2026-12-23T01:00:00Z 830)"
+echo '"merged_at":"2026-12-23T01:00:00Z","state":"closed",' > "$T/fx/pr-83"
+expect 6 "LO-0066: PR đã gộp ⇒ dừng, mã 6" "PR đã gộp" "$SCRIPT" 83
+cr sha84 "{\"name\":\"build\",\"status\":\"in_progress\",\"conclusion\":null,$A}"
+echo '"merged_at":null,"state":"closed",' > "$T/fx/pr-84"
+expect 6 "LO-0066: PR đã đóng khi check còn chạy ⇒ dừng, mã 6" "PR đã đóng" env HAN_CHO=20 "$SCRIPT" 84
+expect 1 "LO-0066: một PR đỏ, một PR đã gộp ⇒ vẫn mã 1" "PR đã gộp" "$SCRIPT" 82 83
+echo '{"workflow_runs":[{"id":850,"workflow_id":1,"name":"CI","status":"completed","conclusion":"startup_failure","html_url":"https://github.com/org/gia/actions/runs/850"}]}' > "$T/fx/runs-sha85.json"
+expect 1 "LO-0066: startup_failure không sinh check nào ⇒ ĐỎ ngay, không chờ trần" "workflow CI \[startup_failure\]" env TRE=999 HAN_CHO=20 "$SCRIPT" 85
+cp "$T/fx/runs-sha85.json" "$T/fx/runs-sha86.json"; cr sha86 "$(ck lint success 2026-12-23T01:00:00Z 860)"
+expect 1 "LO-0066: startup_failure cạnh check xanh khác ⇒ ĐỎ" "workflow CI \[startup_failure\]" env HAN_CHO=20 "$SCRIPT" 86
+echo '{"workflow_runs":[{"id":870,"workflow_id":1,"name":"CI","status":"completed","conclusion":"startup_failure"},{"id":871,"workflow_id":1,"name":"CI","status":"completed","conclusion":"success"}]}' > "$T/fx/runs-sha87.json"
+cr sha87 "$(ck build success 2026-12-23T01:00:00Z 871)"
+expect 0 "LO-0066: startup_failure cũ, run mới xanh ⇒ XANH" "XANH 87" env HAN_CHO=20 "$SCRIPT" 87
+echo '[{"type":"required_status_checks","parameters":{"required_status_checks":[{"context":"build"},{"context":"GitGuardian"}]}}]' > "$T/fx/rules.json"
+gg() { echo "{\"name\":\"GitGuardian\",\"status\":\"$1\",\"conclusion\":$2,\"id\":9,\"app\":{\"slug\":\"gitguardian\"}}"; }
+B="$(ck build success 2026-12-23T01:00:00Z 880)"
+cr sha88 "$B,$(gg completed '"failure"')"
+expect 1 "LO-0066: check bắt buộc của ứng dụng ngoài đỏ ⇒ ĐỎ" "- GitGuardian" env HAN_CHO=20 "$SCRIPT" 88
+cr sha89 "$B,$(gg in_progress null)"
+expect 5 "LO-0066: check bắt buộc của ứng dụng ngoài chưa xong ⇒ thiếu, mã 5" "GitGuardian" env TRE=0 HAN_CHO=20 "$SCRIPT" 89
+cr sha90 "$B,$(gg completed '"success"')"
+expect 0 "LO-0066: check bắt buộc của ứng dụng ngoài xanh ⇒ XANH" "XANH 90" env HAN_CHO=20 "$SCRIPT" 90
+echo '[{"type":"required_status_checks","parameters":{"required_status_checks":[{"context":"build"},{"context":"ci/ngoai"}]}}]' > "$T/fx/rules.json"
+echo '{"statuses":[{"context":"ci/ngoai","state":"error"}]}' > "$T/fx/statuses.json"
+expect 1 "LO-0066: commit status bắt buộc bị lỗi ⇒ ĐỎ" "- ci/ngoai" env HAN_CHO=20 "$SCRIPT" 90
+echo '[]' > "$T/fx/rules.json"; cr sha91 "$B,$(gg completed '"failure"')"
+expect 0 "LO-0066: ứng dụng ngoài đỏ nhưng không bắt buộc ⇒ vẫn XANH" "XANH 91" env HAN_CHO=20 "$SCRIPT" 91
 
 echo "Kết quả: $PASS đạt, $FAILN hỏng"
 [[ $FAILN == 0 ]]

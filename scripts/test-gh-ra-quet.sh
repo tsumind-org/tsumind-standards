@@ -145,7 +145,7 @@ NGAY_TRAN=0 expect 4 "NGAY_TRAN=0 ⇒ cả cảnh báo cao mới tính (2)" "m�
 expect 4 "báo cáo đầy đủ liệt kê GHSA" "5 high ws package-lock.json GHSA-x" "" -- --cong
 
 lam_sach
-echo "[{\"number\":11,\"title\":\"bump ws\",\"author\":{\"login\":\"app/dependabot\"},\"createdAt\":\"$(ISO 9)\"},{\"number\":12,\"title\":\"feat\",\"author\":{\"login\":\"tsumind-tsudev\"},\"createdAt\":\"$(ISO 30)\"}]" > "$T/fx/pr.json"
+echo "[{\"number\":11,\"title\":\"bump ws\",\"author\":{\"login\":\"app/dependabot\"},\"createdAt\":\"$(ISO 9)\"},{\"number\":12,\"title\":\"feat\",\"author\":{\"login\":\"tsumind-dev\"},\"createdAt\":\"$(ISO 30)\"}]" > "$T/fx/pr.json"
 expect 4 "PR Dependabot quá hạn ⇒ vi phạm; PR agent cũ không tính" "PR Dependabot mở > 7 ngày: 1" "" -- --cong
 expect 4 "TSV cột PR Dependabot = 1(1)" "${TAB}1\(1\)${TAB}" "" -- --tom-tat --cong
 

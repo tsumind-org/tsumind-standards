@@ -16,16 +16,17 @@ expect() { # $1 tên ca, $2 mã mong đợi, $3 mẫu output (grep -E), rest: l�
   else echo "  TRƯỢT $ten - mã $rc (mong $ma):"; printf '%s\n' "$out"; n_fail=$((n_fail + 1)); fi
 }
 k="$here/kiem-tai-khoan-may.sh"
-expect dung-may        0 'OK'               env KIEM_GH_STATUS="$(st tsumind-tsudev tsudev-tsudev dieuhanhcongviecxanuicam)" bash "$k"
-expect duyet-khong-act 0 'OK'               env KIEM_GH_STATUS="$(st tsumind-tsudev nguyentrangtinhsu)" bash "$k"
-expect duyet-active    1 'active MUST là'   env KIEM_GH_STATUS="$(st nguyentrangtinhsu tsumind-tsudev)" bash "$k"
-expect cam-active      1 "vai trò 'cam'"    env KIEM_GH_STATUS="$(st tsudev-tsudev tsumind-tsudev)" bash "$k"
-expect khong-active    2 'fail-closed'      env KIEM_GH_STATUS="$(st_khong_active tsumind-tsudev)" bash "$k"
-printf '  ✓ Logged in to github.com account tsumind-tsudev (GH_TOKEN)\n  - Active account: true\n' > "$tmp/env"
+expect dung-may        0 'OK'               env KIEM_GH_STATUS="$(st tsumind-dev tsudev-tsudev dieuhanhcongviecxanuicam)" bash "$k"
+expect duyet-khong-act 0 'OK'               env KIEM_GH_STATUS="$(st tsumind-dev nguyentrangtinhsu)" bash "$k"
+expect duyet-active    1 'active MUST là'   env KIEM_GH_STATUS="$(st nguyentrangtinhsu tsumind-dev)" bash "$k"
+expect cam-active      1 "vai trò 'cam'"    env KIEM_GH_STATUS="$(st tsudev-tsudev tsumind-dev)" bash "$k"
+expect khong-active    2 'fail-closed'      env KIEM_GH_STATUS="$(st_khong_active tsumind-dev)" bash "$k"
+printf '  ✓ Logged in to github.com account tsumind-dev (GH_TOKEN)\n  - Active account: true\n' > "$tmp/env"
 printf '  ✓ Logged in to github.com account nguyentrangtinhsu (/x/hosts.yml)\n  - Active account: true\n' >> "$tmp/env"
 expect env-che-active  1 'active MUST là'   env KIEM_GH_STATUS="$tmp/env" bash "$k"
-expect tai-khoan-la    1 'không có trong'   env KIEM_GH_STATUS="$(st tsumind-tsudev someone-else)" bash "$k"
-expect vai-agent       0 '^agent$'          bash "$k" --vai-tro TSUMIND-tsudev
+expect tai-khoan-la    1 'không có trong'   env KIEM_GH_STATUS="$(st tsumind-dev someone-else)" bash "$k"
+expect vai-agent       0 '^agent$'          bash "$k" --vai-tro TSUMIND-dev
+expect vai-ten-cu      0 '^ngoai$'          bash "$k" --vai-tro tsumind-tsudev
 expect vai-bot         0 '^bot-dependabot$' bash "$k" --vai-tro 'dependabot[bot]'
 expect vai-la          0 '^ngoai$'          bash "$k" --vai-tro renovate
 expect vai-duyet       0 '^nguoi-duyet$'    bash "$k" --vai-tro nguyentrangtinhsu
@@ -50,19 +51,19 @@ for t in .github/workflows/ci.yml .github/CODEOWNERS docs/CODEOWNERS .github/rul
 done
 # --pr (HD3, AGENT_PROTOCOL 6.3.1) - dữ liệu PR giả qua KIEM_PR_DATA
 pr() { local f="$tmp/pr$RANDOM"; printf '%s\n' "$@" > "$f"; KIEM_PR_DATA="$f" bash "$k" --pr 7; }
-expect pr-may          0 'của máy'          pr 'pr tsumind-tsudev' 'commit aaa tsumind-tsudev tsumind-tsudev' 'commit bbb tsumind-tsudev web-flow'
-expect pr-gom-bot      0 'của máy'          pr 'pr tsumind-tsudev' 'commit aaa dependabot[bot] tsumind-tsudev'
-expect pr-bot-webflow  1 'NGOÀI MÁY'        pr 'pr tsumind-tsudev' 'commit aaa dependabot[bot] web-flow'
+expect pr-may          0 'của máy'          pr 'pr tsumind-dev' 'commit aaa tsumind-dev tsumind-dev' 'commit bbb tsumind-dev web-flow'
+expect pr-gom-bot      0 'của máy'          pr 'pr tsumind-dev' 'commit aaa dependabot[bot] tsumind-dev'
+expect pr-bot-webflow  1 'NGOÀI MÁY'        pr 'pr tsumind-dev' 'commit aaa dependabot[bot] web-flow'
 expect pr-dependabot   3 'Dependabot'       pr 'pr dependabot[bot]' 'commit aaa dependabot[bot] web-flow'
-expect pr-tac-gia-la   1 'NGOÀI MÁY: tác giả' pr 'pr renovate' 'commit aaa tsumind-tsudev tsumind-tsudev'
+expect pr-tac-gia-la   1 'NGOÀI MÁY: tác giả' pr 'pr renovate' 'commit aaa tsumind-dev tsumind-dev'
 expect pr-tac-gia-cam  1 "vai trò 'cam'"    pr 'pr tsudev-tsudev' 'commit aaa tsudev-tsudev tsudev-tsudev'
 expect pr-tac-gia-duyet 1 'nguoi-duyet'     pr 'pr nguyentrangtinhsu' 'commit aaa nguyentrangtinhsu nguyentrangtinhsu'
-expect pr-commit-la    1 "commit bbb tác giả 'someone'" pr 'pr tsumind-tsudev' 'commit aaa tsumind-tsudev tsumind-tsudev' 'commit bbb someone someone'
-expect pr-commit-cam   1 'NGOÀI MÁY: commit' pr 'pr tsumind-tsudev' 'commit aaa tsudev-tsudev web-flow'
-expect pr-email-tron   1 'không gắn tài khoản' pr 'pr tsumind-tsudev' 'commit aaa - -'
-expect pr-email-goi-y  1 'GỢI Ý: email commit' pr 'pr tsumind-tsudev' 'commit aaa - -'
-expect pr-khong-commit 2 'không có commit'  pr 'pr tsumind-tsudev'
-expect pr-khong-tac-gia 2 'thiếu tác giả'   pr 'commit aaa tsumind-tsudev tsumind-tsudev'
+expect pr-commit-la    1 "commit bbb tác giả 'someone'" pr 'pr tsumind-dev' 'commit aaa tsumind-dev tsumind-dev' 'commit bbb someone someone'
+expect pr-commit-cam   1 'NGOÀI MÁY: commit' pr 'pr tsumind-dev' 'commit aaa tsudev-tsudev web-flow'
+expect pr-email-tron   1 'không gắn tài khoản' pr 'pr tsumind-dev' 'commit aaa - -'
+expect pr-email-goi-y  1 'GỢI Ý: email commit' pr 'pr tsumind-dev' 'commit aaa - -'
+expect pr-khong-commit 2 'không có commit'  pr 'pr tsumind-dev'
+expect pr-khong-tac-gia 2 'thiếu tác giả'   pr 'commit aaa tsumind-dev tsumind-dev'
 expect pr-so-hong      2 'Cách dùng'        bash "$k" --pr abc
 printf 'x\tx\tsieu-quyen\t-\t-\n' > "$tmp/hong.tsv"
 expect vai-hong        2 'không hợp lệ'     env TAI_KHOAN_MAY="$tmp/hong.tsv" bash "$k" --vai-tro x
