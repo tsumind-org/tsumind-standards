@@ -79,7 +79,7 @@ d46f2998b7928246f4300a0259a72dba2b54407ee9adb4beec8782cca1ef5761  docs/adr/0028-
 319ce5d8b0c06c4be0d074bb305b483017651cc5eef913f6600f0424ccb70f96  docs/adr/0029-doi-ten-tai-nguyen-nen-tang.md
 a5fbc29734e92d52c74681705207e17f44edb0bdcf629a21513ed6bc3df90d24  docs/adr/0030-go-pro-chi-ung-ho-mo-ngoai-app-qua-modal.md
 732e539d89bbed800c94d117af53664f032b19e26e6f30cc1bdc6a4c9f5bcde5  docs/adr/0031-token-goc-agent-tu-quan-ly-token-va-tai-nguyen.md
-5b16277e227929e69836b58eda2442eeed528ae4c2d8fdc0b943a832e17101ee  docs/adr/0032-tac-gia-commit-la-chu-du-an.md
+2b164084f745873157f5d69456931f19d415aa3784d7344205321f2ef93026d6  docs/adr/0032-tac-gia-commit-la-chu-du-an.md
 240d4bd52372dcab2fc76e33b5aae806907d092c7d4fc3800bd28eb04d047a73  docs/adr/0033-mau-duoc-trung-chuan-app-chung.md
 df25c243f104fb11abc427d202babc35932cb49a7be38262fd76fc7786f21519  docs/adr/0034-chay-agent-tren-cloud-va-sao-luu-may-agent.md
 80ca0005d82bd0f1436174775483590d2817735a3a8bc77e67593e5cb4d789a8  docs/adr/0035-app-cong-vu-dung-dinh-danh-don-vi.md
@@ -112,8 +112,8 @@ ce08349d6b8d3dc8ddc17a46ac66fe1b4d7da3027eec89e07c0357f8add12b02  docs/toolchain
 a379c277d6fac90890c80e0eb96aeaded2d0f5ca03fc0e94de6bcca53620b9f7  scripts/agent-hooks/README.md
 7c4867b3f0d72039f2bd8c87195a4da6a1248756b3060ac97631b32637082a5f  scripts/agent-hooks/ap-mau-quyen.py
 ce19a9ad31f8c8f11755329f41ebd21941a741c6578d3cabef3a2afed253ce74  scripts/agent-hooks/dau-vet-ai-guard.py
-8f00eb8684023586e756e2ec49010784a16114e394d38c1e6dd47e08ed59efc1  scripts/agent-hooks/duyet-moi-truong.py
-5b62c57b486dd766009dab922baec1d08e0bde34144e890e8980ba3832be69eb  scripts/agent-hooks/duyet-pr.py
+7b6b236ddf15cc8a4d1c0149e3f3d673c2f0fbf5d744595991fa9b511e015e86  scripts/agent-hooks/duyet-moi-truong.py
+91255aa67ca4ee5afbbe3c12c57439610e06e03cc7b5861b3d125543d9f03f4d  scripts/agent-hooks/duyet-pr.py
 5b5af4f4fc2f4e50979b590d13b02d16b6c26c2abd4d29e2d537dd6d78d40e2f  scripts/agent-hooks/ghi-github-guard.py
 ed183d42cf4cd518da63971d36906936fda0de5573e96962854a2c6f67ce36d2  scripts/agent-hooks/lich-do.py
 143104f8b4d7c7011fea67fb93c3f0aaf3cbb3ac77f2bc2a44d976ec37d6d4ce  scripts/agent-hooks/noleak-guard.py
@@ -125,8 +125,8 @@ af85e46294903507e0a42ade72c3597752b020cb7d901d230479c5618e438f23  scripts/agent-
 185a53fbf32b15202b2aee34647989611adb44aeb0663f87a269b0e02f162311  scripts/agent-hooks/statusline.py
 8244ba0ecc2caa6947f2e5984b43e9d87ffa8a22c6f546ae7c7cd8a8b729d0cc  scripts/agent-hooks/test-ap-mau-quyen.py
 543ada04014612f824dcf3fec45d3ba5a02e083696bb15933b9a37f3af180895  scripts/agent-hooks/test-dau-vet-ai-guard.py
-015b831906e0ea8f70b631d25b7d2578eb33b494eb984d00f277f789b52240e0  scripts/agent-hooks/test-duyet-moi-truong.py
-dab5ab8a7f10b11208e1241cb17adf0cd01b3b7cac4d698d61b37da0cd208d62  scripts/agent-hooks/test-duyet-pr.py
+a7b226741f4c1c9d09d58ab42ffcc67ec3e8162dc10c05eb3587e856a9f6b8be  scripts/agent-hooks/test-duyet-moi-truong.py
+539c6de532484fe1cf4a0ba8b45468297b769ab524885c28530d26b189c6d013  scripts/agent-hooks/test-duyet-pr.py
 8e3d269df5b7fffc109919e9f16381678520e4982c5a3fb060048be8921294a9  scripts/agent-hooks/test-ghi-github-guard.py
 baf5ccdaad97b1827bf9aac7cf62c817eda45993c1bcf1dc69ae4a7e0c8baef0  scripts/agent-hooks/test-lich-do.py
 0ddade0a9dc2e58fc8d898878c5c590ea2bd400e9483e4541b34022acc1ca907  scripts/agent-hooks/test-noleak-guard.py

@@ -18,26 +18,57 @@ m.NHAT_KY = os.path.join(tempfile.mkdtemp(), "duyet-pr.log")
 m.ngu = lambda _giay: None  # không chờ thật khi chờ cổng bản quyền
 m.KIEM = os.path.join(os.path.dirname(HERE), "kiem-tai-khoan-may.sh")  # phân loại tệp thật (không cần mạng)
 
-m.LOGIN_AGENT = m.TAI_KHOAN_AGENT = "tsumind-tsudev"  # không phụ thuộc danh sách của máy chạy test
+DAU_DS = "# ghi chú\nlogin\tnhan_gh\tvai_tro\tpham_vi\tghi_chu\nnguyentrangtinhsu\tnguyentrangtinhsu\tnguoi-duyet\t-\t-\n"
+DONG_AGENT = "tsumind-tsudev\ttsumind-tsudev\tagent\to\tx\n"
+USER_AGENT = {"id": m.ID_AGENT, "login": "tsumind-tsudev"}
 
 
-def ca_doc_agent():
-    """HD-0249: tên tài khoản agent lấy từ danh sách máy, không chép cứng."""
-    d = tempfile.mkdtemp()
-    def tep(nd):
-        p = os.path.join(d, "ds.tsv")
-        with open(p, "w", encoding="utf-8") as f:
-            f.write(nd)
-        return p
-    dau = "# ghi chú\nlogin\tnhan_gh\tvai_tro\tpham_vi\tghi_chu\nnguyentrangtinhsu\tnguyentrangtinhsu\tnguoi-duyet\t-\t-\n"
-    assert m.doc_agent(tep(dau + "ten-moi\tnhan-cu\tagent\to\tx\n")) == ("ten-moi", "nhan-cu"), "login và nhãn tách riêng"
-    assert m.doc_agent(tep(dau + "ten-moi\t\tagent\r\n")) == ("ten-moi", "ten-moi"), "nhãn trống ⇒ dùng login"
-    for ds in (os.path.join(d, "khong-co"), tep(dau)):
-        assert m.doc_agent(ds) == ("tsumind-tsudev", "tsumind-tsudev"), "không có dòng agent ⇒ tên cũ"
-    print("OK  đọc tài khoản agent từ danh sách máy (HD-0249)")
+def tep_ds(nd):
+    p = os.path.join(tempfile.mkdtemp(), "ds.tsv")
+    with open(p, "wb") as f:
+        f.write(nd if isinstance(nd, bytes) else nd.encode())
+    return p
 
 
-ca_doc_agent()
+m.DS_TAI_KHOAN = tep_ds(DAU_DS + DONG_AGENT)  # không phụ thuộc danh sách của máy chạy test
+
+
+def ca_nap_agent():
+    """HD-0249: tài khoản agent lấy từ danh sách máy, đối chiếu ID thật; sai gì cũng dừng."""
+    goc = (m.chay, m.DS_TAI_KHOAN, m.LOGIN_AGENT, m.TAI_KHOAN_AGENT)
+    moi = "tsumind-dev\tnhan-cu\tagent\to\tx\n"
+    ky = [("bình thường", DAU_DS + DONG_AGENT, USER_AGENT, 0, ("tsumind-tsudev", "tsumind-tsudev")),
+          ("đã đổi tên, giữ nhãn cũ", DAU_DS + moi, {"id": m.ID_AGENT, "login": "tsumind-dev"}, 0, ("tsumind-dev", "nhan-cu")),
+          ("nhãn trỏ tài khoản khác", DAU_DS + "tsumind-tsudev\tnguyentrangtinhsu\tagent\to\tx\n", {"id": 75172546, "login": "nguyentrangtinhsu"}, 0, 1),
+          ("người lạ chiếm tên", DAU_DS + DONG_AGENT, {"id": 5, "login": "tsumind-tsudev"}, 0, 1),
+          ("đã đổi tên, chưa sửa danh sách", DAU_DS + DONG_AGENT, {"id": m.ID_AGENT, "login": "tsumind-dev"}, 0, 1),
+          ("hai dòng agent", DAU_DS + DONG_AGENT + moi, USER_AGENT, 0, 2), ("không có dòng agent", DAU_DS, USER_AGENT, 0, 2),
+          ("nhãn trống", DAU_DS + "tsumind-tsudev\t\tagent\n", USER_AGENT, 0, 2), ("UTF-8 hỏng", (DAU_DS + DONG_AGENT).encode() + b"\xff\n", USER_AGENT, 0, 2),
+          ("thiếu tệp", None, USER_AGENT, 0, 2), ("gh lỗi", DAU_DS + DONG_AGENT, USER_AGENT, 1, 2)]
+    try:
+        for ten, nd, u, rc, mong in ky:
+            nhan = []
+
+            def gia(cmd, token_user=None, nhap=None):
+                assert cmd == ["gh", "api", "user"], cmd
+                nhan.append(token_user)
+                return rc, json.dumps(u)
+            m.chay, m.LOGIN_AGENT, m.TAI_KHOAN_AGENT = gia, "", ""
+            m.DS_TAI_KHOAN = tep_ds(nd) if nd is not None else "/khong/co"
+            try:
+                m.nap_agent()
+                kq = (m.LOGIN_AGENT, m.TAI_KHOAN_AGENT)
+                assert nhan == [kq[1]], "phải kiểm bằng đúng nhãn sẽ dùng"
+            except m.TruotRaoChan as e:
+                kq = e.ma
+                assert m.TAI_KHOAN_AGENT == "", "trượt mà vẫn đặt nhãn"
+            assert kq == mong, f"{ten}: {kq} != {mong}"
+    finally:
+        m.chay, m.DS_TAI_KHOAN, m.LOGIN_AGENT, m.TAI_KHOAN_AGENT = goc
+    print(f"OK  nạp tài khoản agent, đối chiếu ID thật: {len(ky)} ca (HD-0249)")
+
+
+ca_nap_agent()
 
 SHA = "a" * 40
 
@@ -77,6 +108,8 @@ def ca(ten, mong, *, may=0, pr_may=0, pr=None, runs=None, statuses=None, tep=Non
             if cmd[2] == "--pr":
                 return pr_may, ""
             return kiem_that(cmd, nhap=nhap)
+        if cmd == ["gh", "api", "user"]:
+            return 0, json.dumps(USER_AGENT)
         if cmd[:2] == ["gh", "api"] and "-X" not in cmd:
             path = cmd[-1]
             if path.endswith(f"/pulls/7"):
@@ -112,7 +145,7 @@ def ca(ten, mong, *, may=0, pr_may=0, pr=None, runs=None, statuses=None, tep=Non
         if cmd[:3] == ["gh", "pr", "diff"]:
             return (diff_rc, "") if diff_rc else (0, diff_cua(tep))
         if cmd[:4] == ["gh", "api", "-X", "POST"] and cmd[4].endswith("/actions/runs/123/rerun"):
-            assert token_user == m.TAI_KHOAN_AGENT, "chạy lại cổng bằng tài khoản agent"
+            assert token_user == "tsumind-tsudev", "chạy lại cổng bằng tài khoản agent"
             da_chay_lai.append(1)
             return rerun_rc, ""
         if cmd[:4] == ["gh", "api", "-X", "POST"]:
@@ -140,7 +173,7 @@ def ca(ten, mong, *, may=0, pr_may=0, pr=None, runs=None, statuses=None, tep=Non
         m.KIEM = goc_kiem
     approve = [g for g in goi if g[0][:4] == ["gh", "api", "-X", "POST"] and g[0][4].endswith("/reviews")]
     if rc == 0:
-        assert approve and approve[0][1] == m.NGUOI_DUYET and f"commit_id={SHA}" in approve[0][0], "Approve phải dùng nhãn người duyệt + đúng SHA"
+        assert approve and approve[0][1] == "nguyentrangtinhsu" and f"commit_id={SHA}" in approve[0][0], "Approve phải dùng nhãn người duyệt + đúng SHA"
         if than_co:
             assert any(than_co in x for x in approve[0][0]), f"nội dung Approve thiếu `{than_co}`"
     elif not approve_roi_truot and not reviews_rc and not merge_rc and so_sanh == "identical" and sau_chay_lai == "success" and not rerun_rc:
@@ -154,7 +187,7 @@ def ca(ten, mong, *, may=0, pr_may=0, pr=None, runs=None, statuses=None, tep=Non
         assert da_chay_lai and sau_chay_lai == "success", "gộp khi cổng bản quyền chưa xanh lại"
     if gop_goi:
         assert gop and approve, "gộp mà chưa Approve hoặc không có --gop"
-        assert gop_goi[0][1] == m.TAI_KHOAN_AGENT and f"sha={SHA}" in gop_goi[0][0] and "merge_method=merge" in gop_goi[0][0], \
+        assert gop_goi[0][1] == "tsumind-tsudev" and f"sha={SHA}" in gop_goi[0][0] and "merge_method=merge" in gop_goi[0][0], \
             "gộp phải bằng tài khoản agent, ghim SHA, theo cài đặt repo"
         assert not any("--admin" in x for g in goi for x in g[0]), "không bao giờ --admin"
     elif gop and rc == 0:
@@ -335,6 +368,8 @@ def ca_ly_do_ngoai_may():
     def gia(cmd, token_user=None, nhap=None):
         if cmd[:2] == ["bash", m.KIEM]:
             return (1, out_kiem) if "--pr" in cmd else (0, "")
+        if cmd == ["gh", "api", "user"]:
+            return 0, json.dumps(USER_AGENT)
         raise AssertionError(f"lệnh lạ {cmd}")
 
     goc, goc_nk = m.chay, m.NHAT_KY

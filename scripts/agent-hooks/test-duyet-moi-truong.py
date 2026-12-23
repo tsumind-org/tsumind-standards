@@ -16,26 +16,57 @@ m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 m.NHAT_KY = os.path.join(tempfile.mkdtemp(), "duyet-moi-truong.log")
 
-m.LOGIN_AGENT = m.TAI_KHOAN_AGENT = "tsumind-tsudev"  # không phụ thuộc danh sách của máy chạy test
+DAU_DS = "# ghi chú\nlogin\tnhan_gh\tvai_tro\tpham_vi\tghi_chu\nnguyentrangtinhsu\tnguyentrangtinhsu\tnguoi-duyet\t-\t-\n"
+DONG_AGENT = "tsumind-tsudev\ttsumind-tsudev\tagent\to\tx\n"
+USER_AGENT = {"id": m.ID_AGENT, "login": "tsumind-tsudev"}
 
 
-def ca_doc_agent():
-    """HD-0249: tên tài khoản agent lấy từ danh sách máy, không chép cứng."""
-    d = tempfile.mkdtemp()
-    def tep(nd):
-        p = os.path.join(d, "ds.tsv")
-        with open(p, "w", encoding="utf-8") as f:
-            f.write(nd)
-        return p
-    dau = "# ghi chú\nlogin\tnhan_gh\tvai_tro\tpham_vi\tghi_chu\nnguyentrangtinhsu\tnguyentrangtinhsu\tnguoi-duyet\t-\t-\n"
-    assert m.doc_agent(tep(dau + "ten-moi\tnhan-cu\tagent\to\tx\n")) == ("ten-moi", "nhan-cu"), "login và nhãn tách riêng"
-    assert m.doc_agent(tep(dau + "ten-moi\t\tagent\r\n")) == ("ten-moi", "ten-moi"), "nhãn trống ⇒ dùng login"
-    for ds in (os.path.join(d, "khong-co"), tep(dau)):
-        assert m.doc_agent(ds) == ("tsumind-tsudev", "tsumind-tsudev"), "không có dòng agent ⇒ tên cũ"
-    print("OK  đọc tài khoản agent từ danh sách máy (HD-0249)")
+def tep_ds(nd):
+    p = os.path.join(tempfile.mkdtemp(), "ds.tsv")
+    with open(p, "wb") as f:
+        f.write(nd if isinstance(nd, bytes) else nd.encode())
+    return p
 
 
-ca_doc_agent()
+m.DS_TAI_KHOAN = tep_ds(DAU_DS + DONG_AGENT)  # không phụ thuộc danh sách của máy chạy test
+
+
+def ca_nap_agent():
+    """HD-0249: tài khoản agent lấy từ danh sách máy, đối chiếu ID thật; sai gì cũng dừng."""
+    goc = (m.chay, m.DS_TAI_KHOAN, m.LOGIN_AGENT, m.TAI_KHOAN_AGENT)
+    moi = "tsumind-dev\tnhan-cu\tagent\to\tx\n"
+    ky = [("bình thường", DAU_DS + DONG_AGENT, USER_AGENT, 0, ("tsumind-tsudev", "tsumind-tsudev")),
+          ("đã đổi tên, giữ nhãn cũ", DAU_DS + moi, {"id": m.ID_AGENT, "login": "tsumind-dev"}, 0, ("tsumind-dev", "nhan-cu")),
+          ("nhãn trỏ tài khoản khác", DAU_DS + "tsumind-tsudev\tnguyentrangtinhsu\tagent\to\tx\n", {"id": 75172546, "login": "nguyentrangtinhsu"}, 0, 1),
+          ("người lạ chiếm tên", DAU_DS + DONG_AGENT, {"id": 5, "login": "tsumind-tsudev"}, 0, 1),
+          ("đã đổi tên, chưa sửa danh sách", DAU_DS + DONG_AGENT, {"id": m.ID_AGENT, "login": "tsumind-dev"}, 0, 1),
+          ("hai dòng agent", DAU_DS + DONG_AGENT + moi, USER_AGENT, 0, 2), ("không có dòng agent", DAU_DS, USER_AGENT, 0, 2),
+          ("nhãn trống", DAU_DS + "tsumind-tsudev\t\tagent\n", USER_AGENT, 0, 2), ("UTF-8 hỏng", (DAU_DS + DONG_AGENT).encode() + b"\xff\n", USER_AGENT, 0, 2),
+          ("thiếu tệp", None, USER_AGENT, 0, 2), ("gh lỗi", DAU_DS + DONG_AGENT, USER_AGENT, 1, 2)]
+    try:
+        for ten, nd, u, rc, mong in ky:
+            nhan = []
+
+            def gia(cmd, token_user=None, nhap=None):
+                assert cmd == ["gh", "api", "user"], cmd
+                nhan.append(token_user)
+                return rc, json.dumps(u)
+            m.chay, m.LOGIN_AGENT, m.TAI_KHOAN_AGENT = gia, "", ""
+            m.DS_TAI_KHOAN = tep_ds(nd) if nd is not None else "/khong/co"
+            try:
+                m.nap_agent()
+                kq = (m.LOGIN_AGENT, m.TAI_KHOAN_AGENT)
+                assert nhan == [kq[1]], "phải kiểm bằng đúng nhãn sẽ dùng"
+            except m.TruotRaoChan as e:
+                kq = e.ma
+                assert m.TAI_KHOAN_AGENT == "", "trượt mà vẫn đặt nhãn"
+            assert kq == mong, f"{ten}: {kq} != {mong}"
+    finally:
+        m.chay, m.DS_TAI_KHOAN, m.LOGIN_AGENT, m.TAI_KHOAN_AGENT = goc
+    print(f"OK  nạp tài khoản agent, đối chiếu ID thật: {len(ky)} ca (HD-0249)")
+
+
+ca_nap_agent()
 
 SHA = "a" * 40
 REPO = "tsumind-org/x"
@@ -65,6 +96,8 @@ def ca(ten, mong, *, may=0, run=None, ss="identical", prs=None, reviews=None, wf
                 return may, ""
             if cmd[2] == "--vai-tro":
                 return 0, VAI.get(cmd[3], "ngoai") + "\n"
+        if cmd == ["gh", "api", "user"]:
+            return 0, json.dumps(USER_AGENT)
         if cmd[:2] == ["gh", "api"] and "-X" not in cmd:
             p = cmd[-1]
             if "/git/matching-refs/" in p:
@@ -124,7 +157,7 @@ def ca(ten, mong, *, may=0, run=None, ss="identical", prs=None, reviews=None, wf
                 assert mau in buf.getvalue(), f"thiếu `{mau}` trong: {buf.getvalue()}"
     post = [g for g in goi if g[0][:4] == ["gh", "api", "-X", "POST"]]
     if rc == 0 and not thu:
-        assert post and post[0][1] == m.TAI_KHOAN_AGENT, "duyệt phải bằng tài khoản agent"
+        assert post and post[0][1] == "tsumind-tsudev", "duyệt phải bằng tài khoản agent"
         than = json.loads(post[0][2])
         assert than["state"] == "approved" and than["environment_ids"] == [e["environment"]["id"] for e in cho]
     elif not post_rc:
