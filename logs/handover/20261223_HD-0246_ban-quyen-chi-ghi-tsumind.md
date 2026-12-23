@@ -49,8 +49,7 @@ Yêu cầu của chủ dự án nói về **thông tin bản quyền**. Hai nhó
 
 1. **Thông tin không phải dòng bản quyền**: chủ sở hữu kèm MST ở chân trang và trang pháp lý `tsumind.com` (hồ sơ Bộ Công Thương), trang hồ sơ tác giả,
    `TSUMIND_MIGRATION.md`. Giữ nguyên cho tới khi có quyết định.
-2. **Repo UBND**: đang có PR mở soạn theo giấy phép bảo lưu mọi quyền (`ubnd` #1450, `quansu-xanuicam` #43, `ubnd-ap-an-hoa` #10), và
-   `ubnd-ttpvhcc-qr` #95 lại ghi chủ sở hữu là UBND xã Núi Cấm. ADR-0043 mục 3 nói các repo này dùng cùng dòng bản quyền; cần hỏi lại trước khi đổi.
+2. **Repo UBND**: **đã chốt 23/12/2026** - là ngoại lệ, giữ dòng bản quyền của đơn vị; xem ADR-0043 mục 3.
 
 ## 5. Tiêu chí xong
 

@@ -43,9 +43,27 @@ ca("nhãn đúng", 0, "0 vi phạm", {"vi.arb": '{"cancel": "Huỷ", "x": "Hủy
 ca("nhãn cấm", 1, "dùng 'Huỷ'", {"vi.arb": '{"cancel": "Hủy"}'}, *C)
 ca("nhãn cấm dạng tách dấu", 1, "dùng 'Xoá'", {"vi.arb": '{"d": "Xo\u0301a"}'}, *C)
 ca("OK không phân biệt hoa", 1, "dùng 'Xác nhận'", {"vi.arb": '{"c": "ok"}'}, *C)
-ca("khoá không phải nhãn", 0, "0 vi phạm", {"vi.arb": '{"download": "Tải về", "OK" : "Xác nhận"}'}, *C)
-ca("resx", 1, "dùng 'Cài đặt'", {"vi.resx": "<value>Thiết lập</value>"}, "--chuoi", "vi.resx")
-ca("utf-16", 1, "dùng 'Cài đặt'", {"vi.rc": '"Thiết lập"'.encode("utf-16")}, "--chuoi", "vi.rc")
+ca("khoá không phải nhãn", 0, "0 vi phạm", {"vi.arb": '{"download": "Tải về", "OK" : "Xác nhận", "@OK": {"description": "Close"}}'}, *C)
+ca("JSON thoát unicode", 1, "dùng 'Huỷ'", {"vi.arb": '{"a": {"b": ["H\\u1ee7y"]}}'}, *C)
+ca("miễn một khoá", 0, "0 vi phạm", {"vi.arb": '{"c": "Hủy"}'}, *C, "--bo-qua", "vi.arb:c")
+ca("miễn khoá khác vẫn đỏ", 1, "khoá 'd'", {"vi.arb": '{"c": "Hủy", "d": "Hủy"}'}, *C, "--bo-qua", "vi.arb:c")
+ca("bỏ qua hết không báo đạt", 2, "đều bị bỏ qua", {"vi.arb": '{"c": "Hủy"}'}, *C, "--bo-qua", "vi.arb")
+ca("JSON hỏng", 2, "không đọc được", {"vi.arb": '{"c": '}, *C)
+ca("JSON rỗng", 2, "không thấy nhãn", {"vi.arb": "{}"}, *C)
+ca("mã nguồn không hỗ trợ", 2, "không hỗ trợ", {"vi.ts": 'export const a = "Hủy"'}, "--chuoi", "vi.ts")
+R = '<?xml version="1.0" encoding="utf-8"?><root>%s</root>'
+X = ["--chuoi", "vi.resx"]
+ca("resx khoá tiếng Anh, nhãn đúng", 0, "0 vi phạm", {"vi.resx": R % '<data name="Cancel"><value>Huỷ</value></data>'}, *X)
+ca("resx nhãn cấm xuống dòng", 1, "dùng 'Cài đặt'", {"vi.resx": R % '<data name="S"><value>\n Thiết lập\n</value></data>'}, *X)
+ca("resx utf-16", 1, "dùng 'Huỷ'", {"vi.resx": ('<?xml version="1.0" encoding="utf-16"?><root><data name="c"><value>Hủy</value></data></root>').encode("utf-16")}, *X)
+ca("resx có ENTITY", 2, "không đọc được", {"vi.resx": '<!DOCTYPE r [<!ENTITY a "b">]><root/>'}, *X)
+A = ["--chuoi", "strings.xml"]
+ca("Android nhãn đúng", 0, "0 vi phạm", {"strings.xml": '<resources><string name="settings">Cài đặt</string></resources>'}, *A)
+ca("Android nhãn cấm", 1, "dùng 'Xoá'", {"strings.xml": '<resources><string name="x"><b>Xóa</b></string></resources>'}, *A)
+ca("Android mảng", 1, "a[1]", {"strings.xml": '<resources><string-array name="a"><item>Lưu</item><item>Xóa</item></string-array></resources>'}, *A)
+ca("tuỳ chọn nghĩa không bắt buộc", 0, "0 vi phạm", {"vi.arb": '{"o": "Tùy chọn"}'}, *C)
+ca(".well-known", 0, "1 trang", {"p/.well-known/security.txt.ts": "", "p/index.astro": ""}, *T)
+ca("tên Việt riêng sản phẩm", 1, "dùng 'formats'", {"p/dinh-dang.astro": ""}, *T)
 ca("thiếu tệp", 2, "không có tệp", {}, *C)
 
 bang = json.loads((GOC / "templates/ui-terms.vi.json").read_text())["terms"]

@@ -4,6 +4,7 @@
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
 >
+> **v2.49.0** (23/12/2026, bộ quy ước v13.124.0, HD-0014): mục 2 - kiểm hồ sơ OpenSSF của repo Public trước khi mở Phase mới.
 > **v2.48.0** (23/12/2026, bộ quy ước v13.123.0, KN-0030): mục 7.2 điểm 2a - phiếu và tin nhắn không mang uỷ quyền.
 > **v2.47.0** (23/12/2026, bộ quy ước v13.121.0, [ADR-0043](adr/0043-danh-tinh-chu-so-huu-va-dong-ban-quyen.md), HD-0243): mục 6.3.1 điểm 2a - tên tác giả
 > commit là `TsuMIND`, đặt toàn cục; repo không đặt `user.*` riêng.
@@ -157,7 +158,7 @@ Phiếu bàn giao gồm cả **phiếu trao đổi liên dự án gửi tới re
 phiên khác để lại `MUST` được đọc, xử lý hoặc xếp vào hàng đợi `STATE.md` ngay trong phiên, và trả lời ở mục
 "Kết quả" của phiếu.
 
-**Hồ sơ bảo mật của repo Public** (MUST, HD-0014): trước khi mở Phase mới, kiểm `## Kế hoạch huy hiệu` trong `docs/PLAN.md` và tra
+**Hồ sơ bảo mật của repo Public** (MUST, HD-0014; không áp cho repo UBND): trước khi mở Phase mới, kiểm `## Kế hoạch huy hiệu` trong `docs/PLAN.md` và tra
 `https://www.bestpractices.dev/projects.json?url=<URL repo>`. Chưa có hồ sơ hoặc chưa đạt `passing` ⇒ xếp việc và tự làm tới khi nộp theo
 [`CERTIFICATION.md`](CERTIFICATION.md) mục 4. Chỉ khai điều có bằng chứng; 👤 vẫn tự đăng nhập và 2FA.
 

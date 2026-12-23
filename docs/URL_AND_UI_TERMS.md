@@ -29,7 +29,10 @@
 | Dòng lệnh | `/cli/` | Dòng lệnh | `/dong-lenh/` |
 | Góp ý | `/feedback/` | Góp ý | `/gop-y/` |
 
-- Trang riêng của sản phẩm tự chọn tên tiếng Anh theo mục 1.
+Trang riêng đã đo ở các site: `/dinh-dang/` thành `/formats/`, `/thu-cong/` thành `/manual/`, `/trien-khai/` thành `/deployment/`, `/bao-cao-mau/` thành `/sample-report/`,
+`/luat-phat-hien/` thành `/detection-rules/`, `/co-so-du-lieu/` thành `/database/`, `/tinh-chinh/` thành `/tuning/`.
+
+- Trang riêng khác của sản phẩm tự chọn tên tiếng Anh theo mục 1.
 - Site có hai trang cùng khái niệm thì gộp nội dung vào trang chuẩn trước, rồi mới chuyển 301.
 - **Không đổi**: `https://tsumind.com/ung-ho` (ADR-0038). Trang `/ung-ho/` trên website sản phẩm chuyển 301 về địa chỉ đó.
 - Đường dẫn nhúng trong app đã phát hành, manifest winget/Scoop hoặc cửa hàng: 301 giữ vĩnh viễn; bản phát hành sau trỏ thẳng địa chỉ mới.
@@ -52,7 +55,8 @@ python3 -I .standards/scripts/check-url-terms.py --trang website/src/pages --chu
 ```
 
 - `--trang`: tên tệp trang Astro sai khuôn hoặc trùng tên cũ ở mục 2 là LỖI.
-- `--chuoi`: chuỗi đúng bằng một nhãn bị cấm (cả chuỗi, không phân biệt hoa thường) là LỖI.
-- Miễn trừ: `--bo-qua <mẫu>` kèm lý do trong README của repo.
+- `--chuoi`: nhận `.json`, `.arb`, `.resx`, `.resw` và `strings.xml` của Android. Nhãn đúng bằng một nhãn bị cấm (không phân biệt hoa thường) là LỖI.
+- Miễn trừ: `--bo-qua <mẫu>` cho cả tệp, hoặc `--bo-qua '<tệp>:<khoá>'` cho một nhãn, kèm lý do trong README của repo.
+- **Giới hạn**: cổng không đọc nhãn viết thẳng trong mã nguồn (`.astro`, `.ts`, `.dart`), không kiểm slug của trang động, và không nhận ra tên tiếng Việt bỏ dấu ngoài bảng.
 - Repo thêm bước này vào CI **sau khi** đã đổi đường dẫn theo phiếu con.
 - Cổng không kiểm được 301. Repo tự có test cho từng đường dẫn cũ.

@@ -11,7 +11,7 @@
     "back": { "label": "Quay lại", "avoid": ["Trở về", "Trở lại"] },
     "delete": { "label": "Xoá", "avoid": ["Xóa", "Xóa bỏ", "Xoá bỏ", "Delete"] },
     "add": { "label": "Thêm", "avoid": [] },
-    "edit": { "label": "Sửa", "avoid": ["Chỉnh sửa", "Edit"] },
+    "edit": { "label": "Sửa", "avoid": ["Edit"] },
     "search": { "label": "Tìm kiếm", "avoid": ["Search"] },
     "filter": { "label": "Lọc", "avoid": [] },
     "sort": { "label": "Sắp xếp", "avoid": [] },
@@ -21,10 +21,10 @@
     "copy": { "label": "Sao chép", "avoid": ["Copy"] },
     "export": { "label": "Xuất", "avoid": [] },
     "import": { "label": "Nhập", "avoid": [] },
-    "settings": { "label": "Cài đặt", "avoid": ["Thiết lập", "Tùy chọn", "Tuỳ chọn", "Settings"] },
+    "settings": { "label": "Cài đặt", "avoid": ["Thiết lập", "Settings"] },
     "help": { "label": "Trợ giúp", "avoid": [] },
     "about": { "label": "Giới thiệu", "avoid": ["About"] },
     "retry": { "label": "Thử lại", "avoid": [] },
-    "update": { "label": "Cập nhật", "avoid": ["Nâng cấp"] }
+    "update": { "label": "Cập nhật", "avoid": ["Update"] }
   }
 }

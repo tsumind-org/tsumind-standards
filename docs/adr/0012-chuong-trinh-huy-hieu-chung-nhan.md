@@ -3,7 +3,7 @@
 - **Trạng thái**: ĐÃ CHẤP NHẬN - chủ dự án yêu cầu 03/12/2026 (Phase HH1): mọi lập trình viên/agent khi xây dựng dự án/sản phẩm phải có KẾ
   HOẠCH và QUY TRÌNH đăng ký huy hiệu/nhãn/thương hiệu/bản quyền (OpenSSF Best Practices, Microsoft, Google và nền tảng khác); agent được
   tự mở trình duyệt điền đầy đủ, chính xác để hồ sơ được chấp nhận; ủy quyền agent đăng ký OpenSSF Best Practices cho `tsumind-standards`
-- **Ngày**: 03/12/2026
+- **Ngày**: 03/12/2026; sửa mục 2.5 ngày 23/12/2026 (HD-0014, `v13.124.0`)
 - **Người quyết định**: chủ dự án; phiên `tsudev-standards` soạn
 - **Liên quan**: `CERTIFICATION.md` (quy trình chi tiết), `STORE_SUBMISSION.md` (phiên trình duyệt), `DISTRIBUTION_TRUST.md` mục 5-6 (kênh
   tin cậy), `BRAND_GUIDELINES.md` mục 9 (nhãn hiệu), `LEGAL_COMPLIANCE.md`, ADR-0005 (tài khoản), ADR-0009 (thứ tự nền tảng)
