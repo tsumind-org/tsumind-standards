@@ -19,7 +19,7 @@ Rà 43 repo ngày 22/12/2026: hơn 20 biến thể tên tác giả trong lịch 
 | Tác giả commit (`user.name`) | `TsuMIND` (thay `Tsu MIND`), đặt toàn cục |
 | Email commit | giữ noreply của `nguyentrangtinhsu` (ADR-0032) |
 | Dòng bản quyền trong `LICENSE`, `NOTICE`, siêu dữ liệu bản cài | `Copyright (c) <năm> TsuMIND` |
-| Trường tác giả (`authors` Cargo, `author` npm, `<Authors>` .csproj) | `TsuMIND <contact@tsumind.com>` |
+| Trường tác giả (`authors` Cargo, `author` npm, `<Authors>` .csproj) | `TsuMIND <contact@tsumind.com>`, không đổi theo `info@` nếu chủ dự án chưa quyết |
 | `Company`, `Publisher` | giữ `TsuMIND` |
 | Email liên hệ công khai | `info@tsumind.com` **sau khi** phiếu XD-0089 (`tsumind-infra`) báo nhận được thư; trước đó dùng `contact@tsumind.com` |
 | Chân trang website | giữ `© {năm} TsuMIND` (tên thương hiệu) |
@@ -28,7 +28,7 @@ Rà 43 repo ngày 22/12/2026: hơn 20 biến thể tên tác giả trong lịch 
 2. **`MUST NOT` đổi `Publisher` của gói đã phát hành** ngoài đợt chuyển đổi có kế hoạch: Windows và winget coi là ứng dụng khác.
 3. **Mã của người khác giữ nguyên dòng bản quyền gốc.** Repo fork (LocalSend, Filee, TrafficMonitor...) chỉ **thêm** dòng của mình cho phần mình viết, không thay, không xoá.
 4. Không đổi loại giấy phép. Không viết lại lịch sử commit cũ.
-5. **Thông tin chủ sở hữu ở trang pháp lý, trang hồ sơ tác giả** (tên pháp lý, mã số thuế) không phải dòng bản quyền: giữ nguyên, vì pháp luật đòi nêu tên chủ sở hữu.
+5. **Thông tin chủ sở hữu ở trang pháp lý, trang hồ sơ tác giả** (tên pháp lý, mã số thuế) không phải dòng bản quyền: giữ nguyên. Trang pháp lý phải nêu tên chủ sở hữu theo luật; trang hồ sơ tác giả chưa có quyết định đổi.
 6. `MUST NOT` công bố `info@` ở bất cứ đâu trước khi địa chỉ nhận được thư (`EMAIL.md` mục 4).
 
 ## 3. Ngoại lệ: repo của UBND
