@@ -52,13 +52,34 @@ Chỗ quảng bá mã nguồn mà cổng KHÔNG quét:
    gốc ở bản fork giữ nguyên văn. Dùng trang "Mã nguồn tương ứng" trên miền TsuMIND (3.10 điểm 5).
 3. `MUST NOT` viết khiến người đọc hiểu là mã nguồn riêng tư (3.10 điểm 7).
 
-## 5. Cần chủ dự án chốt
+## 5. Chủ dự án đã chốt (23/12/2026)
 
-"Loại bỏ hoàn toàn" đụng hai ngoại lệ chủ dự án đã cho giữ ngày 16/12/2026. Phiên điều phối hỏi lại, `MUST NOT` tự suy:
+Chủ dự án uỷ quyền cho phiên `tsumind` tự chọn phương án phù hợp nhất với việc loại bỏ GitHub, "bao gồm việc chọn các cấu hình lệnh/gói cài qua terminal
+cho toàn bộ dự án", và quyết "loại bỏ hoàn toàn GitHub Sponsors khỏi tất cả dự án/project". Phương án đã chọn:
 
-1. **Lệnh cài Scoop** có URL GitHub dạng chữ, đang hiện ở `tsumind.com/apps` và `files.tsumind.com`. Hướng thay: cho `git` chạy qua địa chỉ
-   `tsumind.com` (ADR-0036 mục 2.3, CHƯA đo). Đề xuất: đo trước, chạy được thì đổi; không thì ẩn lệnh Scoop hoặc giữ, tuỳ chủ dự án.
-2. **Liên kết GitHub Sponsors** ở `tsumind.com/ung-ho` (ADR-0038 mục 2.3): gỡ hay giữ.
+1. **GitHub Sponsors: gỡ ở mọi nơi.** Bãi bỏ ngoại lệ ADR-0038 mục 2.3 và `PRODUCT_POLICY.md` 3.10 điểm 6a; bỏ nhánh tự miễn URL Sponsors trong
+   `check-lien-ket-github.py` và ca kiểm tương ứng. Đo trên các repo ở máy: chỉ website chính có liên kết này, gỡ ở `tsumind` PR #763. Đóng hồ sơ
+   Sponsors trên GitHub là việc của chủ dự án.
+2. **Lệnh cài không còn địa chỉ GitHub.** Thay `PRODUCT_POLICY.md` 3.10 điểm 3 và đoạn "Lệnh có URL GitHub được giữ công khai" ở `PACKAGING.md` mục 8:
+
+| Hệ điều hành | Lệnh chuẩn, theo thứ tự hiện |
+| --- | --- |
+| Windows | `winget install --id <mã> -e`; rồi `scoop bucket add tsumind https://tsumind.com/git/scoop-bucket` + `scoop install tsumind/<gói>` |
+| Linux | apt/dnf qua `pkg.tsumind.com` (không đổi) |
+| macOS | `brew tap tsumind-org/tap https://tsumind.com/git/homebrew-tap` + `brew install --cask tsumind-org/tap/<gói>` |
+| Mọi hệ | lệnh một dòng `tsumind.com/install.ps1`, `tsumind.com/install.sh` |
+
+   - `MUST NOT` đặt tên tap là `tsumind/tap`: tài khoản GitHub `Tsumind` thuộc người khác, và `brew install tsumind/tap/<gói>` trên máy chưa thêm nguồn sẽ tự
+     lấy tap từ tài khoản đó. Giữ `tsumind-org/tap` dù tên Org hiện dạng chữ; đây là ngoại lệ bắt buộc vì an toàn.
+   - Lệnh kiểm `gh attestation verify` và lệnh `cosign` có URL GitHub: chuyển khỏi website sang README; website chỉ công bố SHA-256 và chữ ký.
+   - Repo con `MUST NOT` đổi sang `tsumind.com/git/...` trước khi phiên `tsumind` báo đường này đã chạy trên production.
+3. **Đã đo** (máy chủ Next ở máy, `git` 2.43): `ls-remote`, `clone`, `pull` qua chuyển hướng 307 đều đạt với cả hai kho. Scoop đòi URL có đủ hai đoạn
+   sau tên miền (`Convert-RepositoryUri`), nên đường dẫn là `/git/<kho>`. Chưa đo bằng Scoop trên Windows và Homebrew trên macOS thật.
+4. **Giới hạn**: `git` in dòng `warning: redirecting to https://github.com/...` khi thêm nguồn, nên người cài vẫn có thể thấy địa chỉ. Muốn hết hẳn phải
+   phục vụ kho từ hạ tầng TsuMIND; chưa làm vì thêm một điểm hỏng cho việc cập nhật.
+
+Mục 3 (việc cụ thể) làm theo các quyết định trên, không cần hỏi lại phần này. Riêng đổi cài đặt repo trên GitHub (topic, mô tả, Discussions, Wiki) vẫn
+soạn danh sách trước rồi mới áp.
 
 ## 6. Giới hạn cần ghi thẳng
 
