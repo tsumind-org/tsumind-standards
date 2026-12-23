@@ -78,6 +78,17 @@ def main():
             return (200, b"cu", {}) if (p, dem[p]) in (("/theme.js", 1), ("/", 2)) else dung(p, n)
         ma, ra = chay(lat, "--cho", "20")
         xem("khớp rồi lại ra bản cũ: lượt kiểm cuối bắt được, chờ tới khi ổn định", ma == 0 and dem["/"] >= 3, ra + str(dem))
+        dem.clear()
+
+        def sat_han(p, n):
+            dem[p] = dem.get(p, 0) + 1
+            return (200, b"cu", {}) if (p == "/theme.js" and dem[p] == 1) or (p == "/" and dem[p] >= 2) else dung(p, n)
+        ma, ra = chay(sat_han, "--cho", "3")
+        xem("hết giờ đúng lúc phần thử lại vừa khớp: vẫn kiểm toàn bộ, đỏ", ma == 1 and "nội dung khác" in ra, ra + str(dem))
+        (d / "version.json").rename(d / "v.txt")
+        ma, ra = chay(dung, "--cho", "0", "--bat-buoc-dau")
+        xem("--bat-buoc-dau: thiếu version.json là lỗi", ma == 2 and "version.json" in ra, ra)
+        (d / "v.txt").rename(d / "version.json")
         ma, ra = chay(lambda p, n: (404, b"", {}) if p in ("/theme.js",) else dung(p, n), "--cho", "0", "--bo-qua", "theme.js")
         xem("--bo-qua cộng thêm vào mặc định", ma == 0 and "4/4" in ra, ra)
         ma, ra = chay(lambda p, n: (404, b"", {}) if p == "/lien-he" else dung(p, n))
