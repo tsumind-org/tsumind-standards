@@ -12,6 +12,7 @@ Mới nhất trên cùng.
 
 - `scripts/nang-phien-ban.py`: dừng khi thẻ mới nhất nằm ở nhánh khác, khi tệp đang ghi bản thử `-beta.N`, `-rc.N`, hoặc khi khai nhầm CHANGELOG; ghi hỏng giữa chừng thì trả lại nội dung cũ; báo số build
   không theo ngày; không sửa nhầm chuỗi băm; giữ CRLF. Tệp SemVer có thêm dạng hiển thị bốn chữ số thì sửa cả hai.
+- `test-ap-mau-quyen.py` dùng thư mục tạm riêng: hết trượt chập chờn khi hai lượt cổng kiểm chạy cùng lúc.
 
 ## 13.137.0 - 24/12/2026
 

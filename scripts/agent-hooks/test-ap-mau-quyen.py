@@ -10,6 +10,10 @@ import subprocess
 import sys
 import tempfile
 
+# Thư mục tạm riêng: ca "không để lại repo tạm" soi cả thư mục, dùng chung thì trượt oan khi hai lượt chạy cùng lúc.
+_TAM = tempfile.TemporaryDirectory()
+tempfile.tempdir = os.environ["TMPDIR"] = _TAM.name
+
 TOOL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ap-mau-quyen.py")
 GOC_REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MAU = os.path.join(GOC_REPO, "templates", "claude-permissions.json")

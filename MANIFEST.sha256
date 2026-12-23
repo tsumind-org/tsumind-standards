@@ -126,7 +126,7 @@ b4ea995062eafc3c57717dbd22cd89026518e17bc22918d11e34a4f70a551c95  scripts/agent-
 fb6a555eb1d0d57f3444c9bf619d338e326d5065463448ed42ff2f4bdc2d7b12  scripts/agent-hooks/quyen-guard.py
 af85e46294903507e0a42ade72c3597752b020cb7d901d230479c5618e438f23  scripts/agent-hooks/so-han.py
 185a53fbf32b15202b2aee34647989611adb44aeb0663f87a269b0e02f162311  scripts/agent-hooks/statusline.py
-8244ba0ecc2caa6947f2e5984b43e9d87ffa8a22c6f546ae7c7cd8a8b729d0cc  scripts/agent-hooks/test-ap-mau-quyen.py
+9dcdeedda5c3d5d8f689a6c7375347cc8ca435ad9303e2fb830382cc1f3d0402  scripts/agent-hooks/test-ap-mau-quyen.py
 543ada04014612f824dcf3fec45d3ba5a02e083696bb15933b9a37f3af180895  scripts/agent-hooks/test-dau-vet-ai-guard.py
 a7b226741f4c1c9d09d58ab42ffcc67ec3e8162dc10c05eb3587e856a9f6b8be  scripts/agent-hooks/test-duyet-moi-truong.py
 539c6de532484fe1cf4a0ba8b45468297b769ab524885c28530d26b189c6d013  scripts/agent-hooks/test-duyet-pr.py
