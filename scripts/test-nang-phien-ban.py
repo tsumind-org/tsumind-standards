@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""Kiểm thử nang-phien-ban.py trên repo git tạm (không gọi mạng)."""
+import json
+import os
+import pathlib
+import subprocess
+import sys
+import tempfile
+
+SCRIPT = pathlib.Path(__file__).resolve().parent / "nang-phien-ban.py"
+DAT = HONG = 0
+
+
+def xem(ten, dk, them=""):
+    global DAT, HONG
+    DAT, HONG = DAT + bool(dk), HONG + (not dk)
+    print("  %s   %s%s" % ("ĐẠT  " if dk else "TRƯỢT", ten, "" if dk else " | " + them[-300:]))
+
+
+class Repo:
+    def __init__(self, goc, the="v26.12.2301", tep=("pubspec.yaml", "win.rc"), so="26.12.2301"):
+        self.d = pathlib.Path(tempfile.mkdtemp(dir=goc))
+        self.git("init", "-q", "-b", "main")
+        self.ghi("pubspec.yaml", "name: x\nversion: %s+%s\nkhac: 126.12.2301 26.12.23011 26.12.2301.5\n" % (so, "26122301"))
+        self.ghi("win.rc", 'FileVersion "%s.0"\r\n' % so)
+        self.ghi("CHANGELOG.md", "# Nhật ký\n\n## [Chưa phát hành]\n\n- Sửa A\n\n## [26.12.2301] - 23/12/2026\n\n- Cũ\n")
+        self.ghi("app-integrity.json", json.dumps({"version_files": list(tep)}))
+        self.commit("chore: mốc")
+        self.git("tag", the)
+
+    def git(self, *a):
+        moi = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t.invalid", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t.invalid",
+                   GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+        return subprocess.run(["git", "-C", str(self.d), *a], check=True, capture_output=True, text=True, env=moi).stdout
+
+    def ghi(self, t, s):
+        (self.d / t).write_bytes(s.encode())
+
+    def doc(self, t):
+        return (self.d / t).read_bytes().decode()
+
+    def commit(self, m):
+        self.git("add", "-A")
+        self.git("commit", "-q", "--allow-empty", "-m", m)
+
+    def chay(self, *a, ngay="2026-12-24"):
+        r = subprocess.run([sys.executable, "-I", str(SCRIPT), *a], cwd=self.d, capture_output=True, text=True,
+                           env=dict(os.environ, NPB_HOM_NAY=ngay))
+        return r.returncode, r.stdout + r.stderr
+
+
+def main():
+    with tempfile.TemporaryDirectory() as goc:
+        r = Repo(goc)
+        ma, ra = r.chay("--xem")
+        xem("không có thay đổi: mã 3", ma == 3, ra)
+        r.commit("docs: chỉ tài liệu")
+        r.commit("fix(ci): sửa workflow")
+        ma, ra = r.chay("--ghi")
+        xem("chỉ docs/ci: mã 3, không sửa tệp", ma == 3 and not r.git("status", "--porcelain"), ra)
+        r.commit("fix(app): sửa lỗi")
+        ma, ra = r.chay("--xem")
+        xem("ngày mới: NN = 01", ma == 0 and "-> 26.12.2401" in ra, ra)
+        xem("--xem không sửa tệp", not r.git("status", "--porcelain"))
+        ma, ra = r.chay("--xem", ngay="2026-12-23")
+        xem("cùng ngày: NN + 1", ma == 0 and "-> 26.12.2302" in ra, ra)
+        ma, ra = r.chay("--xem", ngay="2027-01-05")
+        xem("đổi năm, tháng một chữ số, ngày hai chữ số", ma == 0 and "-> 27.1.0501 " in ra, ra)
+        ma, ra = r.chay("--xem", ngay="2026-12-01")
+        xem("đồng hồ lùi: dừng", ma == 1 and "đồng hồ" in ra, ra)
+
+        ma, ra = r.chay("--ghi")
+        s = r.doc("pubspec.yaml")
+        xem("nâng cả số bản và số build", ma == 0 and "version: 26.12.2401+26122401\n" in s, s)
+        xem("không đụng số giống một phần", "khac: 126.12.2301 26.12.23011 26.12.2301.5" in s, s)
+        xem("FileVersion bốn phần, giữ CRLF", r.doc("win.rc") == 'FileVersion "26.12.2401.0"\r\n', repr(r.doc("win.rc")))
+        c = r.doc("CHANGELOG.md")
+        xem("CHANGELOG: mục chờ thành bản kế, bản cũ giữ nguyên",
+            "## [Chưa phát hành]\n\n## [26.12.2401] - 24/12/2026\n\n- Sửa A\n\n## [26.12.2301]" in c, c)
+        ma, ra = r.chay("--ghi")
+        xem("cây chưa sạch: từ chối ghi", ma == 1 and "chưa sạch" in ra, ra)
+
+        r = Repo(goc, tep=("pubspec.yaml", "win.rc", "la.txt"))
+        r.commit("feat: thêm")
+        ma, ra = r.chay("--ghi")
+        xem("thiếu tệp khai: dừng, không sửa nửa chừng", ma == 1 and not r.git("status", "--porcelain"), ra)
+        r = Repo(goc, tep=("pubspec.yaml", "win.rc"), so="26.12.2201")
+        r.commit("feat: thêm")
+        ma, ra = r.chay("--ghi")
+        xem("tệp lệch thẻ: dừng", ma == 1 and "không chứa bản hiện tại" in ra and not r.git("status", "--porcelain"), ra)
+        r = Repo(goc, tep=("../ngoai.txt",))
+        r.commit("feat: thêm")
+        ma, ra = r.chay("--ghi")
+        xem("đường dẫn ra ngoài repo: dừng", ma == 1 and "ra ngoài repo" in ra, ra)
+        r = Repo(goc, the="v26.13.4001")
+        r.commit("feat: thêm")
+        ma, ra = r.chay("--xem")
+        xem("thẻ sai khuôn: báo chưa có thẻ", ma == 1 and "chưa có thẻ" in ra, ra)
+        r = Repo(goc)
+        r.git("tag", "v26.12.9")
+        r.commit("chore(deps): vá CVE-2026-1 của x")
+        ma, ra = r.chay("--xem")
+        xem("thẻ lạ bị bỏ qua, vá CVE được tính", ma == 0 and "26.12.2301 -> " in ra, ra)
+        r = Repo(goc, the="v26.12.0901", tep=("Cargo.toml", "a.dart"))
+        r.ghi("Cargo.toml", 'version = "26.12.901"\n')
+        r.ghi("a.dart", "const v = '26.12.0901';\n")
+        r.commit("fix: sửa")
+        ma, ra = r.chay("--ghi", ngay="2027-01-05")
+        xem("ngày 01-09: Cargo bỏ số 0 đầu, nơi khác giữ bốn chữ số",
+            r.doc("Cargo.toml") == 'version = "27.1.501"\n' and r.doc("a.dart") == "const v = '27.1.0501';\n", ra + r.doc("Cargo.toml"))
+        r = Repo(goc)
+        ma, ra = r.chay("--xem", "--bat-buoc")
+        xem("--bat-buoc nâng cả khi không có thay đổi", ma == 0, ra)
+    print("Kết quả: %d đạt, %d hỏng" % (DAT, HONG))
+    return 1 if HONG else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

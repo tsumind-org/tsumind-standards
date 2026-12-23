@@ -8,6 +8,13 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.133.0 - 24/12/2026
+
+MINOR: nâng phiên bản bằng script (HD-0252).
+
+- `scripts/nang-phien-ban.py`: tính `YY.M.DDNN` kế từ thẻ, sửa số bản ở mọi tệp khai trong `version_files`, chuyển mục `[Chưa phát hành]` của CHANGELOG. Không commit, không gắn thẻ.
+- `VERSIONING.md` v3.4.0 mục 2.8: cách dùng, và lý do không dùng workflow tự mở PR.
+
 ## 13.132.0 - 24/12/2026
 
 MINOR: chốt địa chỉ email công bố, theo lời chủ dự án do phiên website chính `tsumind` chuyển ngày 24/12/2026.
