@@ -49,7 +49,7 @@ class ChayThat(unittest.TestCase):
         self.assertEqual(self.chay({"scripts/check-standards.sh": s, ".standards/scripts/check-standards.sh": s})[0], 0)
         self.assertEqual(self.chay({"scripts/check-standards.sh": s + "echo Ủng hộ\n", ".standards/scripts/check-standards.sh": s})[0], 1)  # đã sửa trộm
         self.assertEqual(self.chay({"scripts/check-standards.sh": s})[0], 1)
-        self.assertEqual(self.chay({"src/a.sh": s, ".standards/src/a.sh": s})[0], 1)  # chỉ áp cho scripts/
+        self.assertEqual(self.chay({"scripts/a.sh": s, ".standards/scripts/a.sh": s})[0], 1)  # chỉ đúng tệp cổng kiểm
 
     def test_bo_qua_lich_su(self):
         tep = {k: "Ủng hộ" for k in ("logs/a.md", "docs/adr/1.md", ".standards/x.md", "CHANGELOG.md", "NOTICE", "db/migrations/1.sql", "ui/package-lock.json",

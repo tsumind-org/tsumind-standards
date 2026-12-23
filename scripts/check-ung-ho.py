@@ -61,11 +61,13 @@ def la_chu_thich(dong: str) -> bool:
 
 
 def la_ban_sao_quy_uoc(goc: Path, ten: str) -> bool:
-    """Bản sao cổng kiểm ở repo con (vd. scripts/check-standards.sh) nêu chữ bị cấm để định nghĩa quy tắc: chỉ bỏ qua khi trùng từng byte bản trong .standards/."""
-    if not ten.startswith("scripts/"):
+    """Bản sao cổng kiểm ở repo con nêu chữ bị cấm để định nghĩa quy tắc: chỉ bỏ qua đúng tệp này, khi trùng từng byte bản trong .standards/."""
+    if ten != "scripts/check-standards.sh":
         return False
     goc_qu = goc / ".standards" / ten
-    return goc_qu.is_file() and not goc_qu.is_symlink() and goc_qu.read_bytes() == (goc / ten).read_bytes()
+    if any(d.is_symlink() for d in (goc / ".standards", goc_qu.parent, goc_qu)):
+        return False
+    return goc_qu.is_file() and goc_qu.read_bytes() == (goc / ten).read_bytes()
 
 
 def vi_pham(dong: str) -> bool:

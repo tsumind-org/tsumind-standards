@@ -12,7 +12,7 @@ Mới nhất trên cùng.
 
 PATCH: cổng 5s `check-ung-ho.py` không còn bắt nhầm bản sao cổng kiểm `scripts/check-standards.sh` ở repo con.
 
-- Trước bản này, mọi repo con đã đồng bộ sẽ TRƯỢT từ 01/02/2027 dù không có nội dung ủng hộ. Chỉ bỏ qua tệp trong `scripts/` trùng từng byte với bản trong `.standards/`.
+- Trước bản này, mọi repo con đã đồng bộ sẽ TRƯỢT từ 01/02/2027 dù không có nội dung ủng hộ. Chỉ bỏ qua đúng tệp này, khi trùng từng byte với bản trong `.standards/`.
 
 ## 13.131.0 - 24/12/2026
 
