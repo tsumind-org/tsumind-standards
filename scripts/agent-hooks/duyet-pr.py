@@ -54,7 +54,9 @@ import time
 import urllib.parse
 
 NGUOI_DUYET = "nguyentrangtinhsu"
-TAI_KHOAN_AGENT = "tsumind-tsudev"
+DS_TAI_KHOAN = os.environ.get("TAI_KHOAN_MAY") or os.path.expanduser("~/.local/share/tsumind/tai-khoan-may.tsv")
+ID_AGENT = 291851597  # ID GitHub của tài khoản agent: không đổi khi đổi tên, người khác không chiếm được (HD-0249)
+LOGIN_AGENT = TAI_KHOAN_AGENT = ""  # login GitHub trả về; nhãn cho `gh auth token --user`. Rỗng tới khi nap_agent() kiểm xong
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIEM = os.path.join(HERE, "kiem-tai-khoan-may.sh")
 NHAT_KY = os.path.expanduser("~/.local/share/tsumind/duyet-pr.log")
@@ -118,8 +120,33 @@ def loi_github(out: str) -> str:
     return " - GitHub: " + (_GIONG_BI_MAT.sub("<che>", "; ".join(phan))[:300] if phan else "không có lý do")
 
 
-def gh_json(path: str, user: str = TAI_KHOAN_AGENT):
-    ma, out = chay(["gh", "api", "-H", "Accept: application/vnd.github+json", path], token_user=user)
+def nap_agent() -> None:
+    """Đọc dòng vai trò `agent` DUY NHẤT của danh sách máy, rồi đòi token của nhãn đó đúng là tài khoản ID_AGENT mang đúng login.
+    Sai bất kỳ điều gì ⇒ dừng, không lùi về tên cũ: tên cũ có thể đã thuộc người khác sau khi đổi tên."""
+    global LOGIN_AGENT, TAI_KHOAN_AGENT
+    try:
+        with open(DS_TAI_KHOAN, encoding="utf-8") as f:
+            cot = [d.rstrip("\r\n").split("\t") for d in f if not d.startswith("#")]
+    except (OSError, UnicodeDecodeError) as e:
+        raise TruotRaoChan(f"không đọc được danh sách tài khoản máy ({type(e).__name__})", 2) from None
+    agent = [c for c in cot if len(c) >= 3 and c[2].strip() == "agent"]
+    if len(agent) != 1 or not agent[0][0].strip() or not agent[0][1].strip():
+        raise TruotRaoChan(f"danh sách tài khoản máy phải có đúng một dòng `agent` đủ login và nhãn (đang có {len(agent)})", 2)
+    login, nhan = agent[0][0].strip(), agent[0][1].strip()
+    ma, out = chay(["gh", "api", "user"], token_user=nhan)
+    try:
+        u = json.loads(out) if ma == 0 else None
+    except ValueError:
+        u = None
+    if not isinstance(u, dict):
+        raise TruotRaoChan(f"không đọc được tài khoản của nhãn `{nhan}`", 2)
+    if u.get("id") != ID_AGENT or str(u.get("login")).lower() != login.lower():
+        raise TruotRaoChan(f"nhãn `{nhan}` là tài khoản `{u.get('login')}` (ID {u.get('id')}), không phải tài khoản agent `{login}` (ID {ID_AGENT})")
+    LOGIN_AGENT, TAI_KHOAN_AGENT = login, nhan
+
+
+def gh_json(path: str, user: str | None = None):
+    ma, out = chay(["gh", "api", "-H", "Accept: application/vnd.github+json", path], token_user=user or TAI_KHOAN_AGENT)
     if ma != 0:
         raise TruotRaoChan(f"gh api {path} lỗi (mã {ma})", 2)
     return json.loads(out or "null")
@@ -436,6 +463,7 @@ def duyet(repo: str, pr: int, da_ra: str, thu: bool, ra_doc_lap: str = "", gop: 
     ma, _ = chay(["bash", KIEM])
     if ma != 0:
         raise TruotRaoChan("kiem-tai-khoan-may.sh không OK (tài khoản active sai / danh sách lệch)")
+    nap_agent()
     ma, out_pr = chay(["bash", KIEM, "--pr", str(pr), "--repo", repo])
     dependabot = ma == 3
     if ma == 2:

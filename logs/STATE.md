@@ -3,8 +3,22 @@
 > Agent đọc file này ở đầu mỗi phiên và cập nhật ở cuối mỗi phiên.
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
+> **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
+>
+> **23/12/2026 - `13.128.0` KHÔNG DONATE** (HD-0251, ADR-0047): cổng 5s `check-ung-ho.py`, bãi bỏ ADR-0038. **Bước tiếp**: BG-0026 mục 2.0a, mỗi repo con đồng bộ và sửa
+> giao diện một lượt; PR Node #501 nay lấy số `13.129.0`. Dọn build: 0.
+>
+> **23/12/2026 - `13.126.0` HẠN CHẾ TIẾP CẬN MÃ NGUỒN**: ADR-0046 (HD-0248), giấy phép AGPL-3.0, `quet-lien-ket-web.py`. Đo web: còn liên kết GitHub ở cwico, disk, swico, tramon,
+> qulythuchi, compass, pkg. **Bước tiếp**: phiếu con cho từng repo; PR Node #501 lấy số `13.127.0`; PR phiếu con: còn 7 repo CI đỏ sẵn, bảng ở BG-0026 mục 2.1. Dọn build: 0.
+> **23/12/2026 - `13.126.1`**: 8 repo Private giữ Private (chủ dự án chốt). `duyet-pr.py`, `duyet-moi-truong.py` đọc tên tài khoản agent từ `tai-khoan-may.tsv` (HD-0249 2.1).
+> Đã cài trên máy TSUMIND-DEV. **`13.126.2`**: tài khoản `agent` nay là `tsumind-dev`. Tên cũ đã giữ bằng Org trống. **`13.127.0`**: lệnh cài chuẩn qua
+> `tsumind.com`, cổng 5r, nhãn `gh` `tsumind-dev`. **Bước tiếp**: BG-0026 mục 2.0; PR Node #501 nay lấy số `13.128.0`. Dọn build: 0.
+>
+> **23/12/2026 - `13.125.0` BẢN QUYỀN CHỈ GHI TsuMIND**: ADR-0043 mục 2 sửa theo HD-0246 (chủ dự án xác nhận). **Bước tiếp**: 25 repo làm phiếu con HD-0243 bản đính chính.
+> Dọn build: 0.
+>
 > **23/12/2026 - `13.124.0` URL + NGOẠI LỆ UBND**: ADR-0045, cổng `check-url-terms.py`, ADR-0043 mục 3 sửa theo chủ dự án, đóng HD-0014, HD-0019, TM7XR-CK2. **Bước tiếp**:
-> 👤 xác nhận HD-0246 (dòng bản quyền chỉ ghi `TsuMIND`), trong lúc chờ 25 phiếu con HD-0243 tạm dừng phần bản quyền; bảy website làm HD-0245; PR Node #501 gộp từ 24/12 với số bản kế tiếp. Dọn build: 0.
+> bảy website làm HD-0245; PR Node #501 gộp từ 24/12 với số bản kế tiếp. Dọn build: 0.
 >
 > **23/12/2026 - `13.123.0` DỌN PHIẾU TỒN**: đóng 15 phiếu (KN-0014, 0015, 0017, 0018, 0023, 0025, 0026, 0027, 0030, 0037; LO-0007, 0014, 0015; XD-0010, 0079).
 > Còn mở có lý do: XD-0018, XD-0044, LO-0044 chờ 👤; KN-0067 chờ UB1-UB4; LO-0034 chờ LM; phiếu mẹ nhiều repo chờ phiếu con. Dọn build: 0.

@@ -8,6 +8,56 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.128.0 - 23/12/2026
+
+MINOR: không donate, ủng hộ, đồng hành trong sản phẩm (HD-0251, ADR-0047, chủ dự án yêu cầu 23/12/2026).
+
+- ADR-0047 bãi bỏ ADR-0038 và phần "Ủng hộ" của ADR-0030. `PRODUCT_POLICY.md` v8.0.0 mục 3.7; mục 3.10 điểm 1a cấm cả chữ giới thiệu GitHub trên website, app.
+- Cổng 5s `check-ung-ho.py`: LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027. Repo con gỡ nút, modal, chuỗi, `FUNDING.yml` ở bản phát hành kế.
+- Mẫu `UNG_HO_VA_MO_NGOAI_APP.md` đổi tên thành `MO_NGOAI_APP.md`, chỉ còn modal xác nhận mở ra ngoài app. Mẫu bản quyền vẫn bảo vệ `FUNDING.yml` để không ai thêm lại kênh nhận tiền.
+
+## 13.127.0 - 23/12/2026
+
+MINOR: lệnh cài chuẩn qua `tsumind.com`, cổng chặn chủ GitHub `tsumind/`, bỏ nhãn `tsumind-tsudev` (HD-0249).
+
+- `PACKAGING.md` mục 8: `irm https://tsumind.com/win/<gói> | iex`, `curl -fsSL https://tsumind.com/linux/<gói> | sh`. Repo con được đổi lệnh từ bản này.
+- Cổng 5r trong `check-standards.sh`: `MUST NOT` dùng `github.com/tsumind/`, tap `tsumind/tap`, `uses: tsumind/`; vi phạm là TRƯỢT (`check-chu-github-la.py`).
+- Lệnh, script và mẫu quyền dùng nhãn `gh` `tsumind-dev`. Máy phải `gh auth login` bằng tên mới trước khi dùng `ci-cho.sh`, `dat-versions-env.sh` bản này.
+
+## 13.126.2 - 23/12/2026
+
+PATCH: tài khoản `agent` đổi tên từ `tsumind-tsudev` thành `tsumind-dev` (HD-0249, chủ dự án đổi 23/12/2026, ID không đổi).
+
+- `tai-khoan-may.tsv` mẫu: login mới, nhãn `gh` giữ nguyên. Máy khác phải cài lại công cụ duyệt (từ `v13.126.1`) rồi sửa danh sách.
+- `tsumind-tsudev` vào nhóm tên bất khả xâm phạm.
+
+## 13.126.1 - 23/12/2026
+
+PATCH: chốt 8 repo Private, công cụ duyệt không chép cứng tên tài khoản (HD-0249 mục 2.1).
+
+- ADR-0046 mục 2.4: `tsu2015` và 7 repo `TsuGameLabs/*` giữ Private (chủ dự án chốt), kèm lớp bù bắt buộc.
+- `duyet-pr.py`, `duyet-moi-truong.py` đọc tài khoản `agent` từ `tai-khoan-may.tsv`, tách login và nhãn `gh`, đối chiếu ID tài khoản thật
+  trước mọi thao tác. Danh sách `MUST` có đúng một dòng `agent`: không thêm tên mới trước khi sở hữu, không giữ tên cũ sau khi đổi.
+- Hai cổng liên kết GitHub nhận thêm chủ `tsumind-dev`.
+
+## 13.126.0 - 23/12/2026
+
+MINOR: hạn chế tối đa tiếp cận mã nguồn (ADR-0046, HD-0248, chủ dự án yêu cầu trực tiếp).
+
+- Bỏ ngoại lệ GitHub Sponsors; lệnh cài Scoop, Homebrew đi qua `tsumind.com/git` sau khi website chính báo đã thử trên Windows.
+- `quet-lien-ket-web.py`: quét website đang chạy, vì cổng tĩnh không thấy URL lấy từ dữ liệu. Cổng tĩnh TRƯỢT từ 01/02/2027 (trước là 01/03/2027).
+- Mã TsuMIND viết ở repo Public chuyển sang `AGPL-3.0-only`. Repo này đổi từ bản này; bản trước vẫn theo MIT.
+- Bản sao `.standards/` mang theo `LICENSE` và `NOTICE`.
+- Đính chính ADR-0006: repo Private không được dùng CodeQL (giấy phép), thay bằng Semgrep CE.
+
+## 13.125.0 - 23/12/2026
+
+MINOR: dòng bản quyền và trường tác giả chỉ ghi `TsuMIND` (HD-0246, chủ dự án xác nhận 23/12/2026).
+
+- ADR-0043 mục 2: `Copyright (c) <năm> TsuMIND`; trường tác giả `TsuMIND <contact@tsumind.com>`. Hết tạm dừng. `LICENSE` của repo này đổi theo.
+- Giữ nguyên: dòng gốc của repo fork, repo của UBND, thông tin chủ sở hữu ở trang pháp lý.
+- `check-url-terms.py`: miễn trừ theo khoá so đúng tên trước khi so mẫu, chặn DOCTYPE ở mọi bảng mã, đọc cả `<data type="System.String">`.
+
 ## 13.124.0 - 23/12/2026
 
 MINOR: đường dẫn URL và thuật ngữ giao diện (ADR-0045, HD-0019), ngoại lệ bản quyền cho repo UBND.
