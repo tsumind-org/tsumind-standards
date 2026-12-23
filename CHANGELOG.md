@@ -8,6 +8,15 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.119.1 - 23/12/2026
+
+PATCH: lược thông tin nội bộ khỏi tài liệu và script công khai (đề nghị của tsumind).
+
+- `MACHINE_REBUILD.md` v1.2.1: địa chỉ mạng, giao diện mạng, độ dài mật khẩu sao lưu, số đo ổ thay bằng chỗ giữ chỗ; giá trị thật giữ ở nơi riêng tư.
+- `trang-thai-sao-luu.sh` thôi ghi cứng địa chỉ LM: lấy từ `TSU_SAOLUU_LM_IP`, không có thì từ `Host tsumind-lm` trong `~/.ssh/config`. Máy chưa khai alias
+  thì in "chưa khai địa chỉ". Mức ĐẠT/CẦN XEM/KHẨN và mã thoát không đổi.
+- Bản cũ vẫn còn trong lịch sử git và các thẻ đã phát hành.
+
 ## 13.119.0 - 23/12/2026
 
 MINOR: `MACHINE_REBUILD.md` v1.2.0 - bài học LM-098 (máy sao lưu LM ngủ, kho gương trượt mà không ai biết).
