@@ -2,7 +2,7 @@
 
 | Mục | Nội dung |
 | --- | --- |
-| **Phiên bản** | 1.2.0 (23/12/2026, bộ quy ước v13.118.0) |
+| **Phiên bản** | 1.2.0 (23/12/2026, bộ quy ước v13.119.0) |
 | **Nguồn** | ADR-0042 mục 2.8; lần dựng lại thật 22/12/2026 sau sự cố SSD (LM-078..098, PC-053..060, KN-0069) |
 | **Liên quan** | ADR-0040 (sao lưu LM), `SECURITY_BASELINE.md` 12.1, 12.9, 12.12, 12.13, `AGENT_PROTOCOL.md` 7.2 + 7.4, `PROJECTS_LAYOUT.md` |
 | **Mục tiêu** | RTO <= 4 giờ; không mất nhánh/việc dở nào còn trong snapshot; không lộ bí mật; không xung đột với GitHub |

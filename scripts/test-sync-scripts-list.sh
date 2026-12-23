@@ -8,6 +8,8 @@
 #   2. mọi tên trong mảng SYNC_SCRIPTS của sync-standards.sh có trong danh sách;
 #   3. mọi `$STD_DIR/scripts/<x>` và `.standards/scripts/<x>` trong check-standards.sh có trong danh sách;
 #   4. mọi `.standards/scripts/<x>` trong AGENTS.md, docs/, templates/ có trong danh sách.
+#   5. mọi `scripts/<x>` viết trần trong tài liệu quy trình mà repo nào cũng phải làm theo (AGENTS.md, AGENT_PROTOCOL.md,
+#      DISK_AND_WSL_SAFETY.md) có trong danh sách, trừ script khai ở CHI_TRUNG_TAM (phiếu LO-0064).
 # Tham chiếu tới tệp KHÔNG có trong scripts/ (nhánh dự phòng cũ) chỉ được miễn khi nằm trong MIEN bên dưới.
 # Chạy: ./scripts/test-sync-scripts-list.sh   (thoát 0 đạt, 1 trượt)
 set -euo pipefail
@@ -16,6 +18,8 @@ cd "$(dirname "$0")/.."
 LIST=scripts/sync-scripts.list
 # Nhánh dự phòng có chủ đích: check-standards.sh 5j thử bản .py 13.10.0 khi thiếu vỏ .sh (phiếu LO5) - tệp không còn tồn tại.
 MIEN=(check-kien-truc-phu.py)
+# Script chỉ chạy ở repo trung tâm hoặc do chủ dự án chạy - repo con không cần bản sao.
+CHI_TRUNG_TAM=(cap-quyen-agent-may.py test-sigstore-exempt.sh test-upstream-exempt.sh)
 
 fail=0
 loi() { echo "TRƯỢT: $1"; fail=1; }
@@ -63,6 +67,14 @@ kiem_nguon() { # $1 tên nguồn, còn lại: tham số của trich
 kiem_nguon "check-standards.sh" '\$STD_DIR"?|\$\{STD_DIR[^}]*\}"?|\.standards' scripts/check-standards.sh
 kiem_nguon "tài liệu (AGENTS.md/docs/templates)" '\.standards' AGENTS.md docs templates
 
+# 5. Tham chiếu trần trong tài liệu quy trình.
+tran="$(grep -hoE '(^|[^A-Za-z0-9_./-])(\./)?scripts/[A-Za-z0-9._-]+\.(sh|py)' AGENTS.md docs/AGENT_PROTOCOL.md docs/DISK_AND_WSL_SAFETY.md \
+  | sed -E 's#.*scripts/##' | sort -u || true)"
+[[ -n "$tran" ]] || loi "không trích được tham chiếu nào từ tài liệu quy trình"
+while IFS= read -r ten; do
+  [[ -z "$ten" || " ${CHI_TRUNG_TAM[*]} " == *" $ten "* ]] || kiem_ten "$ten" "tài liệu quy trình"
+done <<< "$tran"
+
 # Tự kiểm (chống test luôn xanh): bản sao nguyên vẹn phải đạt; bỏ một tên mà CHỈ một nguồn tham chiếu thì đúng nguồn đó phải bắt.
 if [[ "${TEST_SYNC_TU_KIEM:-1}" == 1 && "$fail" == 0 ]]; then
   tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
@@ -79,6 +91,8 @@ if [[ "${TEST_SYNC_TU_KIEM:-1}" == 1 && "$fail" == 0 ]]; then
   bo check-install-update.sh "sync-standards.sh SYNC_SCRIPTS"
   bo check-phieu.sh "check-standards.sh"
   bo kiem-lan-a.py "tài liệu (AGENTS.md/docs/templates)"
+  bo don-ban-build.sh "tài liệu quy trình"
+  bo trang-thai-sao-luu.sh "tài liệu quy trình"
   sed 's/^kiem-lan-a\.py$/&\r/' "$LIST" > "$tmp/$LIST"
   bat "dòng CRLF" "sai dạng"
 fi
