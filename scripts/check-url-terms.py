@@ -75,11 +75,12 @@ def nhan_json(nut, vet: str = "") -> list[tuple[str, str]]:
 
 
 def nhan_xml(tho: bytes) -> list[tuple[str, str]]:
-    if b"<!DOCTYPE" in tho or b"<!ENTITY" in tho:
+    gon = tho.replace(b"\x00", b"")  # UTF-16: bỏ byte 0 để dò được chuỗi ASCII
+    if b"<!DOCTYPE" in gon or b"<!ENTITY" in gon:
         raise ValueError("tệp chuỗi không được có DOCTYPE/ENTITY")
     ra = []
     for nut in ET.fromstring(tho).iter():
-        if nut.tag == "data" and nut.get("type") is None and nut.get("mimetype") is None:  # .resx, .resw
+        if nut.tag == "data" and nut.get("type", "System.String").startswith("System.String") and nut.get("mimetype") is None:  # .resx, .resw
             ra += [(nut.get("name", "?"), v.text or "") for v in nut.findall("value")]
         elif nut.tag == "string":  # Android
             ra.append((nut.get("name", "?"), "".join(nut.itertext())))
@@ -88,15 +89,15 @@ def nhan_xml(tho: bytes) -> list[tuple[str, str]]:
     return ra
 
 
-def kiem_chuoi(p: Path, cam: dict[str, str]) -> tuple[int, list[str]]:
-    """Trả (số nhãn đã đọc, vi phạm). Ném ValueError/ET.ParseError khi không đọc được: không đoán."""
+def kiem_chuoi(p: Path, cam: dict[str, str]) -> tuple[int, list[tuple[str, str]]]:
+    """Trả (số nhãn đã đọc, [(khoá, vi phạm)]). Ném ValueError/ET.ParseError khi không đọc được: không đoán."""
     tho = p.read_bytes()
     nhan = nhan_json(json.loads(tho.decode("utf-8-sig"))) if p.suffix in DUOI_JSON else nhan_xml(tho)
     loi = []
     for khoa, v in nhan:
         s = unicodedata.normalize("NFC", v).strip()
         if s.casefold() in cam:
-            loi.append(f"{p}: khoá '{khoa}' có nhãn '{s}' - dùng '{cam[s.casefold()]}'")
+            loi.append((khoa, f"{p}: khoá '{khoa}' có nhãn '{s}' - dùng '{cam[s.casefold()]}'"))
     return len(nhan), loi
 
 
@@ -138,14 +139,17 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         try:
             n, l = kiem_chuoi(p, cam)
-        except (OSError, ValueError, ET.ParseError) as e:
+        except (OSError, ValueError, RecursionError, ET.ParseError) as e:
             print(f"LỖI: không đọc được {c}: {e}", file=sys.stderr)
             return 2
         if not n:
             print(f"LỖI: không thấy nhãn nào trong {c}", file=sys.stderr)
             return 2
         dem_chuoi += 1
-        loi += [x for x in l if not any(fnmatch.fnmatchcase(f"{p.as_posix()}:{x.split(chr(39))[1]}", m) for m in a.bo_qua)]
+        for khoa, x in l:
+            ten = f"{p.as_posix()}:{khoa}"
+            if not any(ten == m or fnmatch.fnmatchcase(ten, m) for m in a.bo_qua):
+                loi.append(x)
     if a.chuoi and not dem_chuoi:
         print("LỖI: mọi tệp chuỗi đều bị bỏ qua", file=sys.stderr)
         return 2

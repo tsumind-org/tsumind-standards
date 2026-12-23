@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0246
 - **Từ**: tsumind (`tsumind-org/tsumind`) - **Đến**: tsumind-standards (phiên điều phối hệ TsuMIND)
 - **Thời điểm**: 23/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (23/12/2026, `v13.125.0`)
 - **Ưu tiên / hạn**: cao - làm trước khi repo nào áp dụng phiếu con `HD-0243.<repo>`
 - **AKB**: không
 - **Thay**: điểm 2 và 3 mục 1 của `HD-0243`; dòng bản quyền và trường tác giả ở ADR-0043 mục 2
@@ -58,6 +58,7 @@ Yêu cầu của chủ dự án nói về **thông tin bản quyền**. Hai nhó
 
 ## 6. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: chủ dự án xác nhận trực tiếp trong phiên bộ quy ước. Sửa ADR-0043 mục 2, 4; `ECOSYSTEM_IDENTITY.md` 2.3; `LICENSE`; mẫu TM7; đính chính 25 phiếu con HD-0243.
+  Cổng kiểm vẫn để sau khi các repo sửa xong (HD-0243 việc 4).
+- **Ngày**: 23/12/2026
+- **Ghi chú cho phiên gửi**: thông tin chủ sở hữu ở trang pháp lý và trang hồ sơ tác giả của `tsumind.com` giữ nguyên (ADR-0043 mục 2 điểm 5). Đồng bộ >= `v13.125.0`.

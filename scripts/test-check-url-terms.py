@@ -57,6 +57,12 @@ ca("resx khoá tiếng Anh, nhãn đúng", 0, "0 vi phạm", {"vi.resx": R % '<d
 ca("resx nhãn cấm xuống dòng", 1, "dùng 'Cài đặt'", {"vi.resx": R % '<data name="S"><value>\n Thiết lập\n</value></data>'}, *X)
 ca("resx utf-16", 1, "dùng 'Huỷ'", {"vi.resx": ('<?xml version="1.0" encoding="utf-16"?><root><data name="c"><value>Hủy</value></data></root>').encode("utf-16")}, *X)
 ca("resx có ENTITY", 2, "không đọc được", {"vi.resx": '<!DOCTYPE r [<!ENTITY a "b">]><root/>'}, *X)
+ca("resx utf-16 có DOCTYPE", 2, "DOCTYPE", {"vi.resx": '<?xml version="1.0" encoding="utf-16"?><!DOCTYPE root><root/>'.encode("utf-16")}, *X)
+ca("resx type System.String", 1, "dùng 'Huỷ'", {"vi.resx": R % '<data name="c" type="System.String"><value>Hủy</value></data>'}, *X)
+ca("miễn khoá có dấu nháy", 0, "0 vi phạm", {"vi.arb": '{"c\'x": "Hủy"}'}, *C, "--bo-qua", "vi.arb:c'x")
+ca("miễn khoá không lan sang khoá có dấu nháy", 1, "c'x", {"vi.arb": '{"c\'x": "Hủy"}'}, *C, "--bo-qua", "vi.arb:c")
+ca("miễn phần tử mảng", 0, "0 vi phạm", {"vi.arb": '{"a": ["Lưu", "Hủy"]}'}, *C, "--bo-qua", "vi.arb:a[1]")
+ca("JSON lồng quá sâu", 2, "không đọc được", {"vi.arb": "[" * 200000 + "]" * 200000}, *C)
 A = ["--chuoi", "strings.xml"]
 ca("Android nhãn đúng", 0, "0 vi phạm", {"strings.xml": '<resources><string name="settings">Cài đặt</string></resources>'}, *A)
 ca("Android nhãn cấm", 1, "dùng 'Xoá'", {"strings.xml": '<resources><string name="x"><b>Xóa</b></string></resources>'}, *A)
