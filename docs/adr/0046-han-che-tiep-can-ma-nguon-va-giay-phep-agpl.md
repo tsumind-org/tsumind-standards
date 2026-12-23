@@ -51,7 +51,8 @@ thông tin bản quyền thuộc TsuMIND.
    - Repo đang "Mọi quyền được bảo lưu" (`tsutmylink`, `app-la-ban`, trò chơi `TsuGameLabs`). Chuyển sang AGPL là nới lỏng, trái mục tiêu.
    - `tsufiles-assets`: tài sản đi kèm bản fork, rà riêng.
    - Tài sản bên thứ ba (phông, âm thanh, mô hình, dữ liệu): giữ giấy phép riêng của từng tài sản.
-3. Cách làm: `LICENSE` là nguyên văn AGPL-3.0, không sửa chữ nào để GitHub nhận đúng; `NOTICE` mở đầu bằng `Copyright (c) <năm> TsuMIND`, nêu bản trước vẫn theo giấy phép cũ, và tên,
+3. Cách làm: `LICENSE` là nguyên văn AGPL-3.0, không sửa chữ nào để GitHub nhận đúng; `NOTICE` mở đầu bằng `Copyright (c) <năm> TsuMIND`, nêu bản trước vẫn theo giấy phép cũ, chép nguyên văn
+   thông báo của giấy phép cũ (MIT, Apache-2.0 buộc giữ), và tên,
    logo TsuMIND không nằm trong giấy phép; mọi trường `license` ghi `AGPL-3.0-only`. Trước khi đổi `MUST` kiểm phụ thuộc tương thích AGPL và mã đóng góp của người ngoài.
 4. PR đổi giấy phép thuộc làn C, cần rà độc lập. `MUST NOT` gộp mã của người ngoài khi chưa có thoả thuận bằng văn bản cho TsuMIND cấp lại giấy phép.
 5. TsuMIND là chủ bản quyền nên vẫn dùng được mã của mình trong sản phẩm bảo lưu mọi quyền (vd. `tsuguard` trong `tsutmylink`).

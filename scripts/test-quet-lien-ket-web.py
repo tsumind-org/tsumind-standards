@@ -31,7 +31,8 @@ class T(unittest.TestCase):
             ('{"u":"https:\\u002F\\u002Fgithub.com\\u002Ftsumind-org\\u002Fx"}', [("chu", "github.com/tsumind-org/x")]),
             ("kho tsumind-org/tsudisk nhé", [("chu", "tsumind-org/tsudisk")]),
             ("TsuTmyLINK/1.2 TsuTmyLINK/TsuLink tsutmylink/icon.png", []),
-            ("TsuTmyLINK/tsutmylink", [("chu", "TsuTmyLINK/tsutmylink")]),
+            ("TsuTmyLINK/tsutmylink.", [("chu", "TsuTmyLINK/tsutmylink")]),
+            ("git@github.com:TsuTmyLINK/tsutmylink.git", [("chu", "TsuTmyLINK/tsutmylink.git")]),
             ("brew install --cask tsumind-org/tap/tsufiles; npm i @tsumind-org/ui", []),
             ('<a href="https://github.com/localsend/localsend">x</a> github.com/tsumind-orgx/y', []),
         ):
@@ -63,13 +64,15 @@ class T(unittest.TestCase):
     def test_chuyen_huong(self):
         g = "https://a.vn"
         for dich, dung in (("https://github.com/tsumind-org/x", 1), ("https://github.com/tsumind-org/x/releases/download/v1/x.exe", 0),
-                           ("https://github.com/tsumind-org/x/releases/latest/download/x.exe", 0), ("http://a.vn/b", 2), ("/b", 2), ("", 2),
+                           ("https://github.com/tsumind-org/x/releases/latest/download/x.exe", 0), ("http://a.vn/b", 2), ("https://[x/a", 2), ("/b", 2), ("", 2),
                            ("https://github.com/tsumind-org/scoop-bucket", 0), ("https://tsumind.com/", 0)):
             with web({g + "/": (200, "<a href=/b>b</a>"), g + "/b": (302, dich)}):
                 self.assertEqual(qlw.main(["a.vn"]), dung, dich)
 
     def test_sitemap_con(self):
         g = "https://a.vn"
+        with web({g + "/": (200, "<a href='https://[x/a'>x</a>"), g + "/sitemap.xml": (200, "<loc>https://[x/a</loc>")}):
+            self.assertEqual(qlw.main(["a.vn"]), 0)
         with web({g + "/": (200, "x"), g + "/sitemap.xml": (200, f"<loc>{g}/sitemap-pages.xml</loc>"),
                   g + "/sitemap-pages.xml": (200, f"<loc>{g}/an/</loc>"), g + "/an/": (200, "https://github.com/tsumind-org/x")}):
             self.assertEqual(qlw.main(["a.vn"]), 1)

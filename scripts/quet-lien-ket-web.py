@@ -30,7 +30,7 @@ CHU = r"(?:tsumind-org|tsudev-org|tsudev-tsudev|tsumind-tsudev|nguyentrangtinhsu
 GH = re.compile(rf"(?<![\w.-])(?:[\w-]{{1,63}}\.){{0,4}}github(?:usercontent)?\.com/(?:orgs/|sponsors/|users/|repos/)?{CHU}(?![\w-])[\w./%-]*|(?<![\w-]){CHU}\.github\.io", re.I)
 # `<chủ>/<repo>` trần; `@chủ/gói` là tên gói npm, `<chủ>/tap` là tên tap Homebrew bắt buộc (ADR-0046 mục 2.1 điểm 2).
 # `TsuTmyLINK` cũng là tên sản phẩm nên chỉ tính khi theo sau là đúng tên repo.
-TRAN = re.compile(rf"(?<![\w./@-])(?!TsuTmyLINK/(?!tsutmylink(?![\w.-]))){CHU}/(?!tap(?![\w-]))[\w.-]+", re.I)
+TRAN = re.compile(rf"(?<![\w./@-])(?!TsuTmyLINK/(?!tsutmylink(?![\w-]))){CHU}/(?!tap(?![\w-]))[\w.-]+", re.I)
 TAI_TEP = re.compile(r"/releases/(?:latest/)?download/")
 KHO_GOI = re.compile(rf"github\.com/{CHU}/(?:scoop-bucket|homebrew-tap)(?:\.git)?/?$", re.I)
 TRUOC_HREF = re.compile(r"""href\s*=\s*["']?\s*(?:https?:)?(?://)?$""", re.I)
@@ -93,7 +93,10 @@ def quet_mien(mien: str, toi_da: int, bo_qua: frozenset[str] = frozenset()) -> t
 
     def them(url: str) -> None:
         url = url.split("#")[0].split("?")[0]
-        p = urllib.parse.urlsplit(url)
+        try:
+            p = urllib.parse.urlsplit(url)
+        except ValueError:  # URL hỏng (vd. `https://[x/a`) thì trình duyệt cũng không mở được
+            return
         if p.scheme == "https" and p.hostname == mien and url not in da_thay and not KHONG_PHAI_TRANG.search(p.path):
             da_thay.add(url)
             cho.append(url)
@@ -110,8 +113,11 @@ def quet_mien(mien: str, toi_da: int, bo_qua: frozenset[str] = frozenset()) -> t
         if m2 == 200:
             return True
         if 300 <= m2 < 400:
-            dich = urllib.parse.urlsplit(urllib.parse.urljoin(u, t))
-            if not t or dich.hostname == mien:  # xuống http:// hoặc vòng lặp: chưa đọc được trang
+            try:
+                dich = urllib.parse.urlsplit(urllib.parse.urljoin(u, t)).hostname
+            except ValueError:
+                dich = mien
+            if not t or dich == mien:  # xuống http:// hoặc vòng lặp: chưa đọc được trang
                 loi.append(f"{u} ({m2})")
             elif not TAI_TEP.search(t):
                 chuyen.extend((u[len(goc):], d) for _, d in tim(t))
