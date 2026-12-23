@@ -5,6 +5,7 @@ import pathlib
 import subprocess
 import sys
 import tempfile
+import time
 
 SCRIPT = pathlib.Path(__file__).resolve().parent / "thu-muc-tam.py"
 DAT = HONG = 0
@@ -55,6 +56,21 @@ def main():
             rc.write_text(kieu.format(rieng))
             ma, ra = chay("--cai")
             xem("người dùng tự đặt kiểu khác: giữ nguyên, có báo", rc.read_text() == kieu.format(rieng) and "GIỮ" in ra, ra + rc.read_text())
+        rc.write_text(". ~/.phu\n")
+        (nha / ".phu").write_text("export TMPDIR=%s CLAUDE_CODE_TMPDIR=%s\n" % (rieng, rieng))
+        ma, ra = chay("--cai")
+        xem("đặt trong tệp .bashrc nạp vào: giữ nguyên, có báo", rc.read_text() == ". ~/.phu\n" and "GIỮ" in ra, ra + rc.read_text())
+        rc.write_text("exit 0\n")
+        ma, ra = chay("--kiem")
+        xem(".bashrc tự thoát: báo không đo được", ma == 1 and "không đo được" in ra, ra)
+        (nha / ".bash_history").write_text("a\n" * 50)
+        rc.write_text("HISTFILESIZE=5\necho rac\nsleep 12 &\n" + mot)
+        cf.unlink(missing_ok=True)
+        os.chmod(nha / ".cache/tmp-phien", 0o700)
+        bd = time.monotonic()
+        ma, ra = chay("--cai")
+        xem("tiến trình nền trong .bashrc: không chờ, không lẫn chữ, giữ lịch sử lệnh",
+            ma == 0 and time.monotonic() - bd < 8 and len((nha / ".bash_history").read_text().split()) == 50, ra)
         rc.write_text("# TMPDIR đặt ở đâu đó\n")
         chay("--cai")
         xem("chỉ nhắc trong chú thích: vẫn thêm", rc.read_text().count("export ") == 2, rc.read_text())
