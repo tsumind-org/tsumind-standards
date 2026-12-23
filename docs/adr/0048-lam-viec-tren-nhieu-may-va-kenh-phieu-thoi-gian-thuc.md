@@ -1,13 +1,12 @@
 # ADR-0048: Làm việc trên nhiều máy không xung đột, kênh phiếu giữa hai agent gần thời gian thực
 
-- **Trạng thái**: ĐÃ CHẤP NHẬN - chủ dự án chốt A1-A10 (phiếu LM-100) và mục 2.3 (trực tiếp trong phiên máy chính) ngày 23/12/2026
+- **Trạng thái**: ĐÃ CHẤP NHẬN - chủ dự án chốt A1-A10 (phiếu LM-100) và mục 2.3 điểm 1 (trực tiếp trong phiên máy chính) ngày 23/12/2026; mục 2.3 điểm 2 còn chờ phần `TSUMIND-DEV`
 - **Ngày**: 23/12/2026
 - **Liên quan**: ADR-0005 (người duyệt), ADR-0032 (tác giả commit), ADR-0040 (sao lưu LM), ADR-0042 (an toàn dữ liệu máy), `MACHINE_REBUILD.md` mục 15
 
 ## 1. Bối cảnh
 
-Mã nguồn được làm trên máy chính (`dell`), laptop LM (`lm`) và một máy Windows ở nơi làm việc (`vp`). Rà khoá ký commit ngày 23/12/2026 cho thấy máy `TSUMIND-DEV` cũng đang chạy phiên điều phối
-của bộ quy ước; LM-099 chưa tính tới máy này. Chưa rõ đây có phải máy `vp` hay không. Ngày 23/12/2026 sáu phiếu LM nằm chờ tới gần 100 phút vì
+Mã nguồn được làm trên máy chính (`dell`), laptop LM (`lm`) và máy Windows ở nơi làm việc `TSUMIND-DEV` (`vp`; chủ dự án xác nhận, phiếu LM-112). Ngày 23/12/2026 sáu phiếu LM nằm chờ tới gần 100 phút vì
 bộ canh chỉ hiện thông báo, không gọi agent dậy. LM-102 bị LM-103 thay sau một phút: hai bên có thể làm theo phiếu đã lỗi thời.
 
 ## 2. Quyết định
@@ -16,16 +15,23 @@ bộ canh chỉ hiện thông báo, không gọi agent dậy. LM-102 bị LM-103
 
 1. `MUST NOT` đồng bộ thư mục làm việc hay `.git` giữa các máy bằng công cụ đồng bộ tệp. Mỗi máy tự `git clone`.
 2. `main` chỉ đổi qua PR (ruleset hiện hành). Cách gộp theo từng repo, ADR này không thêm yêu cầu lịch sử tuyến tính.
-3. Nhánh mới mang tiền tố máy: `dell/<loại>/<mô-tả>`, `lm/...`, `vp/...`; `TSUMIND-DEV` dùng `dev/...` nếu không phải máy `vp`; phiên cloud giữ `claude/...`. Nhánh đang mở không đổi tên. Hai máy `MUST NOT` đẩy cùng một nhánh.
+3. Nhánh mới mang tiền tố máy: `dell/<loại>/<mô-tả>`, `lm/...`, `vp/...`; phiên cloud giữ `claude/...`. Nhánh đang mở không đổi tên. Hai máy `MUST NOT` đẩy cùng một nhánh.
 4. Một phạm vi việc chỉ một máy làm: bắt đầu thì đẩy nhánh và mở PR nháp ngay. Máy khác thấy PR nháp cùng phạm vi thì không nhận việc đó.
 5. `git fetch --prune` trước khi làm. Nhánh **chưa đẩy** thì rebase lên `origin/main`; nhánh **đã đẩy** thì merge `origin/main` vào, vì đẩy ép bị cấm.
 6. Đẩy việc dở theo nhịp 30 phút và khi đóng phiên (`AGENT_PROTOCOL.md` mục 7.4 điểm 6), sau khi `gitleaks` đạt.
-7. Mỗi máy một token `gh` và một khoá SSH ký commit riêng của tài khoản `agent`; không chép giữa các máy. Commit thêm trailer `Machine: dell|lm|vp|dev`.
+7. Mỗi máy một token `gh` và một khoá SSH ký commit riêng của tài khoản `agent`; không chép giữa các máy. Commit thêm trailer `Machine: dell|lm|vp`.
    Trước khi gỡ một khoá ký "lạ", tìm commit gần đây ký bằng khoá đó trên mọi nhánh: khoá không có ở máy mình chưa chắc là khoá bỏ (LM-111).
+
+   | Máy | Nhãn | Tên khoá ký trên GitHub |
+   | --- | --- | --- |
+   | Máy chính DELL | `dell` | `may-agent-ky-commit-20261210` |
+   | Laptop LM | `lm` | `20261223-khoa-ky-LM` |
+   | `TSUMIND-DEV` | `vp` | `ky-commit-wsl-ubnd-may2` |
+
 8. Máy Windows: làm trong WSL2, mã nguồn ở `~/`, không ở `/mnt/c`. Dựng theo `MACHINE_REBUILD.md`.
 9. Bí mật lấy từ kho bằng `tsu-kv`, không chép tệp bí mật giữa các máy.
-10. Bố cục trên LM và máy Windows: `~/projects/<chủ-GitHub>/<repo>`. Máy chính giữ bố cục cũ (`PROJECTS_LAYOUT.md`) vì phiên, script và snapshot đang trỏ tới; đây là ngoại lệ riêng của máy chính.
-11. Chỉ deploy production qua CI (tầng 0, ADR-0003); build và chạy thử cục bộ thì được. LM và máy Windows áp dụng ngay. Máy chính chuyển dần: repo nào có workflow deploy đã chạy đạt
+10. Bố cục trên LM: `~/projects/<chủ-GitHub>/<repo>`. Máy chính và `TSUMIND-DEV` giữ bố cục đang có (`PROJECTS_LAYOUT.md`) vì phiên, script và snapshot đang trỏ tới; máy dựng mới thì theo bố cục của LM.
+11. Chỉ deploy production qua CI (tầng 0, ADR-0003); build và chạy thử cục bộ thì được. LM áp dụng ngay. Máy chính và `TSUMIND-DEV` chuyển dần: repo nào có workflow deploy đã chạy đạt
     thì cấm deploy cục bộ ở repo đó (chủ dự án chốt trong phiên LM, phiếu LM-110). Tiến độ: phiếu `HD-0253`.
 12. Kiểm việc trùng trước khi nhận: xét **mọi** PR đang mở của repo, không chỉ PR từ nhánh có tiền tố máy, vì nhánh mở trước ADR này không mang tiền tố.
 
@@ -43,7 +49,8 @@ Giữ hai ranh giới: LM không kết nối tới máy chính; máy chính khô
 ### 2.3. Tài khoản người duyệt
 
 1. Máy chính giữ ADR-0005: tài khoản người duyệt đăng nhập trong `gh` nhưng `MUST NOT` active, chỉ dùng qua công cụ duyệt PR.
-2. LM và máy Windows `MUST NOT` đăng nhập tài khoản người duyệt. PR từ hai máy này do máy chính duyệt bằng công cụ, hoặc chủ dự án duyệt trên web.
+2. LM `MUST NOT` đăng nhập tài khoản người duyệt. PR từ LM do máy có công cụ duyệt xử lý, hoặc chủ dự án duyệt trên web.
+   `TSUMIND-DEV`: **chờ chủ dự án xác nhận lại**. Quyết định ban đầu cấm cả máy này, nhưng phiên điều phối ở đó đang dùng công cụ duyệt (BG-0026). Trong lúc chờ, giữ nguyên hiện trạng.
 3. Lý do không áp LM-099 điểm A8 cho máy chính: công cụ duyệt sẽ ngừng chạy và chủ dự án phải tự duyệt mọi PR.
 
 ## 3. Hệ quả
