@@ -94,7 +94,7 @@ d26fcdcd99f04efc96bc08dee4d7e6b70cce1b437df05488142468a712a1c6ce  docs/adr/0042-
 6e2fe9f825f41fff5356e99fcc6a4d734e2481c4450d00eede3bb09de374dda6  docs/adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md
 10be742a7f369b3ecdf02ef5d03bde0a5688313b77de07df27c3ffa4db1dd386  docs/adr/0045-duong-dan-url-tieng-anh-va-thuat-ngu-giao-dien.md
 6c5a2229129f41f52b83a842496ca76d27055c24f6aea1bded2453eb4e658367  docs/adr/0046-han-che-tiep-can-ma-nguon-va-giay-phep-agpl.md
-c1b354eec777334c6d7b827bda5cc7792d3122ca1e925936e3bf4f774c9caf34  docs/adr/0047-lam-viec-tren-ba-may-va-kenh-phieu-thoi-gian-thuc.md
+02833d9e77d1066b18123bc4c51a9a6cd6b739a210c10b627e7fc1886f235d3e  docs/adr/0047-lam-viec-tren-ba-may-va-kenh-phieu-thoi-gian-thuc.md
 a589f6cd0347d029b35b2176b9a445d53ecabe765d7930e6216b9f0fd33f9384  docs/certification/openssf-best-practices.json
 5fb03bb2e195388e6b9797594964f9c71b7b96aa5188073acb45c059b4eef95e  docs/certification/openssf-best-practices.md
 5376f33d31e172bbd94134043d03aa6f3257c9a5360a83f0561cb639df53547f  docs/templates/ADR.md
