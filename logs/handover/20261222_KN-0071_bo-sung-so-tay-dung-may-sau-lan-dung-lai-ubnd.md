@@ -31,7 +31,7 @@ Thêm vào `MACHINE_REBUILD.md` (mục 14 hoặc mục mới "Toolchain và cấ
 5. **Playwright trên Ubuntu 26.04**: `PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64 npx playwright install chromium-headless-shell` + apt
    `libnss3 libnspr4 libasound2t64`; kiểm `ldd ... | grep 'not found'` rỗng.
 6. **Ký commit đặt TOÀN CỤC**: sau clone lại, cấu hình git cục bộ của repo mất ⇒ ký SSH (`gpg.format ssh`, `user.signingkey`,
-   `commit.gpgsign true`, `gpg.ssh.allowedSignersFile`) và danh tính (HD-0242) đặt trong `~/.gitconfig`; repo không đặt `user.*` riêng.
+   `commit.gpgsign true`, `gpg.ssh.allowedSignersFile`) và danh tính (HD-0243) đặt trong `~/.gitconfig`; repo không đặt `user.*` riêng.
 7. **sudo từ agent**: mọi bước sudo gom một script + tệp `.log` không chứa bí mật, chủ dự án chạy trong tab Ubuntu riêng; nhắc dùng đường dẫn tuyệt đối
    (chủ dự án gõ `scripts/...` ở `~` ⇒ `No such file or directory`). Mã đăng ký runner lấy qua `gh api ... registration-token` đưa thẳng vào ống dẫn.
 8. (Gợi ý) Một script kiểm `kiem-may.sh --toolchain` in bảng OK/THIẾU cho: DNS, gói apt so bản lưu, Node, `gh` ở `/usr/bin`, Chromium, ký git, tên
