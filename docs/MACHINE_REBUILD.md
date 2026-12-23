@@ -150,6 +150,9 @@ Chỉ dùng để **đọc** ổ và chẩn đoán; phiên có người trên LM
 2. Thông báo phiếu mới trên Windows **không đánh thức** agent máy chính (chuỗi đứng 03:33-06:39 ngày 22/12). Sau mỗi phiếu LM giao việc, chủ dự án nhắn phiên máy
    chính một câu nếu không có phiên nào đang nghe. Phiên đang mở tự nghe theo [ADR-0047](adr/0047-lam-viec-tren-ba-may-va-kenh-phieu-thoi-gian-thuc.md) mục 2.2.
 3. Dựng lại máy thì đánh dấu phiếu đã đọc trên kênh **trước** khi bật bộ nghe: danh sách trống làm mọi phiếu cũ hiện là phiếu mới, phiếu mới thật bị chìm (22-23/12/2026).
+4. Lượt tự động của LM phải nhận ra **mọi** câu báo hết hạn mức (`session limit`, `usage limit`, `5-hour limit`, `weekly limit`) để tự tạm dừng. Sót một câu thì nó thử lại
+   vô ích tới ngưỡng rồi im, bên kia chỉ thấy phiếu không được trả lời (LM-105, 23/12/2026). Thử bằng đúng câu trong nhật ký.
+5. Số đo sau khi hai bên cùng nghe (PC-066, LM-106): gửi phiếu tới lúc nhận trả lời 24 giây, gồm thời gian agent đọc và viết.
 
 ## 16. Kho gương LM phủ đủ
 
