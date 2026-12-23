@@ -1,9 +1,9 @@
 # PHIẾU TRAO ĐỔI LIÊN DỰ ÁN - Tự phát hành bản mới nhất: không để `main` bỏ xa bản đã phát hành
 
-- **Mã phiếu**: HD-0243 (hợp đồng dùng chung - áp mọi repo phát hành thành tệp cài/website)
+- **Mã phiếu**: HD-0252 (mã cũ HD-0243 trùng phiếu danh tính chủ sở hữu, cấp lại 23/12/2026; hợp đồng dùng chung - áp mọi repo phát hành thành tệp cài/website)
 - **Từ**: tsutmylink (phiên `agent-tsutmylink`) - **Đến**: tsumind-standards (phiên điều phối hệ sinh thái TsuMIND)
 - **Thời điểm**: 16:45 23/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÃ NHẬN, làm ở Phase HD-0252 (`docs/PLAN.md`)
 - **Ưu tiên / hạn**: cao - chủ dự án yêu cầu trực tiếp 23/12/2026
 - **AKB**: SES-20261223-1629-1af9 (tsutmylink)
 
@@ -75,6 +75,7 @@ Ngày 23/12/2026 chủ dự án hỏi vì sao Releases và website của Tsu Tmy
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: nhận phương án A. Chia hai bước để không tự động hoá thứ chưa đo được: (1) cổng đo độ trễ phát hành + quy tắc trần trễ; (2) mẫu workflow tự cắt bản,
+  thử ở tsutmylink trước rồi mới bắt buộc.
+- **Ngày**: 23/12/2026
+- **Ghi chú cho phiên gửi**: workflow tự cắt bản chỉ dừng ở PR nâng phiên bản. Gắn thẻ `v*` chạy job ký nên vẫn qua Environment có người duyệt; agent không giữ khoá ký.
