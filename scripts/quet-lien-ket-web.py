@@ -6,17 +6,19 @@ Bổ sung cho check-lien-ket-github.py: cổng đó chỉ đọc mã nguồn nê
 Cách dùng:  python3 -I quet-lien-ket-web.py [--toi-da N] [--bo-qua '<địa chỉ>=<lý do>']... <tên miền> [<tên miền> ...]
 
 Đi từ trang chủ, sitemap và security.txt theo liên kết cùng tên miền, tối đa N trang mỗi miền (mặc định 80, chạm trần thì in LƯU Ý).
-Liên kết nội bộ chuyển hướng sang GitHub của hệ cũng là vi phạm, trừ tải tệp (`/releases/download/`). Script không đi theo chuyển hướng ra miền khác.
---bo-qua: chỉ cho dòng chỉ nguồn mà giấy phép bắt buộc hoặc khai báo kết nối mạng ở trang quyền riêng tư; so ĐÚNG cả địa chỉ, in LƯU Ý.
-Địa chỉ kho gói (scoop-bucket, homebrew-tap) dạng chữ chỉ là LƯU Ý: lệnh cài cũ được giữ tới khi tsumind.com/git chạy.
+Liên kết nội bộ chuyển hướng sang GitHub của hệ cũng là vi phạm, trừ tải tệp (`/releases/[latest/]download/`). Script không đi theo chuyển hướng ra miền khác.
+--bo-qua: chỉ cho dòng chỉ nguồn mà giấy phép bắt buộc hoặc khai báo kết nối mạng ở trang quyền riêng tư; so ĐÚNG cả địa chỉ, in LƯU Ý;
+mục không khớp gì cũng in LƯU Ý. Áp cho mọi miền trong lượt chạy, nên khi dùng thì quét từng miền.
+Địa chỉ kho gói (scoop-bucket, homebrew-tap) dạng chữ chỉ là LƯU Ý: lệnh cài cũ được giữ tới khi tsumind.com/git đã thử bằng Scoop thật trên Windows.
 Chỉ xem HTML máy chủ trả về, không chạy JavaScript: nội dung do script dựng ở trình duyệt phải kiểm bằng tay.
 
-Mã thoát: 0 đạt, 1 còn liên kết, 2 lỗi dùng hoặc có trang không đọc được (lỗi mạng, 401/403/429/5xx, trang quá lớn) - KHÔNG coi là đạt.
+Mã thoát: 0 đạt, 1 còn liên kết, 2 lỗi dùng hoặc có trang, sitemap, security.txt không đọc được (lỗi mạng, vòng lặp chuyển hướng, 401/403/429/5xx, trang quá lớn) - KHÔNG coi là đạt.
 """
 from __future__ import annotations
 
 import argparse
 import html
+import http.client
 import re
 import sys
 import urllib.error
@@ -27,7 +29,9 @@ from concurrent.futures import ThreadPoolExecutor
 CHU = r"(?:tsumind-org|tsudev-org|tsudev-tsudev|tsumind-tsudev|nguyentrangtinhsu|TsuGameLabs|TsuTmyLINK)"
 GH = re.compile(rf"(?<![\w.-])(?:[\w-]{{1,63}}\.){{0,4}}github(?:usercontent)?\.com/(?:orgs/|sponsors/|users/|repos/)?{CHU}(?![\w-])[\w./%-]*|(?<![\w-]){CHU}\.github\.io", re.I)
 # `<chủ>/<repo>` trần; `@chủ/gói` là tên gói npm, `<chủ>/tap` là tên tap Homebrew bắt buộc (ADR-0046 mục 2.1 điểm 2).
-TRAN = re.compile(rf"(?<![\w./@-]){CHU}/(?!tap(?![\w-]))[\w.-]+", re.I)
+# `TsuTmyLINK` cũng là tên sản phẩm nên chỉ tính khi theo sau là đúng tên repo.
+TRAN = re.compile(rf"(?<![\w./@-])(?!TsuTmyLINK/(?!tsutmylink(?![\w.-]))){CHU}/(?!tap(?![\w-]))[\w.-]+", re.I)
+TAI_TEP = re.compile(r"/releases/(?:latest/)?download/")
 KHO_GOI = re.compile(rf"github\.com/{CHU}/(?:scoop-bucket|homebrew-tap)(?:\.git)?/?$", re.I)
 TRUOC_HREF = re.compile(r"""href\s*=\s*["']?\s*(?:https?:)?(?://)?$""", re.I)
 HREF = re.compile(r"""href\s*=\s*(?:["']([^"'#]+)|([^\s"'#>]+))""", re.I)
@@ -64,6 +68,7 @@ MO = urllib.request.build_opener(CungMien)
 
 def tai(url: str) -> tuple[int, str]:
     """(mã HTTP, nội dung). Mã 3xx: nội dung là địa chỉ đích ở miền khác. Mã -1: lỗi mạng. Mã -2: trang quá lớn."""
+    url = urllib.parse.quote(url, safe="%/:=&?~+!$,;'@()*[]")
     yc = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; link-audit)"})
     for lan in (1, 2):
         try:
@@ -72,7 +77,7 @@ def tai(url: str) -> tuple[int, str]:
                 return (-2, "") if len(b) > TOI_DA_BYTE else (r.status, b.decode("utf-8", "replace"))
         except urllib.error.HTTPError as e:
             return e.code, (e.headers.get("Location") or "") if 300 <= e.code < 400 else ""
-        except (OSError, ValueError):
+        except (OSError, ValueError, http.client.HTTPException):
             if lan == 2:
                 return -1, ""
     return -1, ""
@@ -100,37 +105,48 @@ def quet_mien(mien: str, toi_da: int, bo_qua: frozenset[str] = frozenset()) -> t
             except ValueError:
                 continue
 
+    def doc_duoc(u: str, m2: int, t: str) -> bool:
+        """Phân loại một phản hồi, dùng chung cho trang, sitemap và security.txt. Chỉ 404/410 được phép thiếu."""
+        if m2 == 200:
+            return True
+        if 300 <= m2 < 400:
+            dich = urllib.parse.urlsplit(urllib.parse.urljoin(u, t))
+            if not t or dich.hostname == mien:  # xuống http:// hoặc vòng lặp: chưa đọc được trang
+                loi.append(f"{u} ({m2})")
+            elif not TAI_TEP.search(t):
+                chuyen.extend((u[len(goc):], d) for _, d in tim(t))
+        elif m2 in (404, 410):
+            mat.append(u)
+        else:
+            loi.append(f"{u} ({m2})")
+        return False
+
     with ThreadPoolExecutor(8) as ex:
         ban_do = [goc + x for x in ("/sitemap.xml", "/sitemap-index.xml", "/sitemap-0.xml")]
         for _ in range(2):  # sitemap chỉ mục rồi tới sitemap con
             con = []
-            for m1, t in ex.map(tai, ban_do):
-                for u in re.findall(r"<loc>\s*([^<\s]+)", t if m1 == 200 else ""):
+            for sm, (m1, t) in zip(ban_do, ex.map(tai, ban_do)):
+                for u in re.findall(r"<loc>\s*([^<\s]+)", t if doc_duoc(sm, m1, t) else ""):
                     u = html.unescape(u)
                     if u.startswith(goc + "/") and u.endswith(".xml") and u not in ban_do:
                         con.append(u)
                     else:
                         them(u)
             ban_do = list(dict.fromkeys(con))[:50]
+        mat.clear()  # website không có sitemap là bình thường
         lay_lien_ket(goc + "/", trang_chu)
         st = goc + "/.well-known/security.txt"
         m2, t = tai(st)
-        if m2 == 200:
+        if doc_duoc(st, m2, t):
             noi_dung[st] = t
+        mat.clear()
         while cho and len(noi_dung) < toi_da:
             lo = [cho.pop(0) for _ in range(min(len(cho), toi_da - len(noi_dung), 24))]
             for u, (m2, t) in zip(lo, ex.map(tai, lo)):
                 noi_dung[u] = ""
-                if m2 == 200:
+                if doc_duoc(u, m2, t):
                     noi_dung[u] = t
                     lay_lien_ket(u, t)
-                elif 300 <= m2 < 400:
-                    if "/releases/download/" not in t:
-                        chuyen += [(u[len(goc):], d) for _, d in tim(t)]
-                elif m2 in (404, 410):
-                    mat.append(u)
-                else:
-                    loi.append(f"{u} ({m2})")
 
     gop: dict[tuple[str, str], list[str]] = {}
     for u, t in noi_dung.items():
@@ -146,6 +162,8 @@ def quet_mien(mien: str, toi_da: int, bo_qua: frozenset[str] = frozenset()) -> t
         nhan = {"bam": "VI PHẠM liên kết bấm được", "chuyen": "VI PHẠM chuyển hướng tới GitHub", "chu": "VI PHẠM địa chỉ dạng chữ", "kho": "LƯU Ý lệnh cài còn địa chỉ GitHub"}[loai]
         vi_pham += loai != "kho"
         ra.append(f"{nhan}: {mien}{ds[0]} ({len(ds)} trang): {dia_chi}")
+    for d in sorted(bo_qua - {x for _, x in gop}):
+        ra.append(f"LƯU Ý {mien}: --bo-qua không khớp địa chỉ nào: {d}")
     if cho:
         ra.append(f"LƯU Ý {mien}: chạm trần {toi_da} trang, còn {len(cho)} trang chưa quét")
     if mat:

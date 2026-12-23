@@ -55,7 +55,8 @@ thông tin bản quyền thuộc TsuMIND.
    logo TsuMIND không nằm trong giấy phép; mọi trường `license` ghi `AGPL-3.0-only`. Trước khi đổi `MUST` kiểm phụ thuộc tương thích AGPL và mã đóng góp của người ngoài.
 4. PR đổi giấy phép thuộc làn C, cần rà độc lập. `MUST NOT` gộp mã của người ngoài khi chưa có thoả thuận bằng văn bản cho TsuMIND cấp lại giấy phép.
 5. TsuMIND là chủ bản quyền nên vẫn dùng được mã của mình trong sản phẩm bảo lưu mọi quyền (vd. `tsuguard` trong `tsutmylink`).
-6. Bản sao `.standards/` ở repo con mang theo `LICENSE` và `NOTICE` của bộ quy ước. Giấy phép đó chỉ áp cho thư mục `.standards/`, không đổi giấy phép của repo con.
+6. Bản sao `.standards/` ở repo con mang theo `LICENSE` và `NOTICE` của bộ quy ước. Giấy phép đó chỉ áp cho tệp của bộ quy ước (`.standards/` và bản chép của
+   chúng ở `scripts/`, mẫu), không đổi giấy phép của repo con. Repo con cập nhật `scripts/sync-standards.sh` trước, rồi đồng bộ lại để nhận hai tệp này.
 7. **Không phải dựng trang "Mã nguồn tương ứng" chỉ vì repo chuyển sang AGPL**: giấy phép ràng buộc người nhận, không ràng buộc chủ bản quyền. Trang đó chỉ cần khi sản phẩm
    chứa thành phần copyleft của người khác.
 
