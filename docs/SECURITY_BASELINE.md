@@ -1,4 +1,4 @@
-# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.34.0)
+# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.35.0)
 
 > **Bất khả xâm phạm.** File này là chuẩn tối thiểu, không phải danh sách gợi ý.
 >
@@ -200,6 +200,9 @@ mở quá 7 ngày; workflow nhánh mặc định xanh; ruleset đúng mẫu ADR-
    vòng CI), duyệt theo ADR-0005/0011, gộp, đóng PR bot kèm liên kết. MAJOR ⇒ PR nâng cấp riêng + sửa mã.
 3. **Lỗ hổng phụ thuộc bắc cầu** gói cha chưa nâng (vd. `wrangler` → `miniflare` → `ws@8.21.0`, GHSA-37g9-w4hg-h9qr): `overrides`
    (npm) / `resolutions` (yarn/pnpm) / `[patch]` (cargo) lên bản vá, ghi lý do trong PR, `audit` = 0; gỡ ghi đè khi gói cha đã nâng.
+   **`npm audit fix` có thể HẠ cấp gói** (KN-0027): sau khi chạy `MUST` xem diff lockfile từng cặp `-gói@cũ +gói@mới` và từ chối mọi bản lùi. An toàn hơn:
+   `npm update <gói> --package-lock-only --ignore-scripts`. Trước khi đổi một `overrides` có sẵn, tìm lý do ghim bằng `git log -S'"<gói>": "<bản>"'`; ghim cũ để vá có
+   thể nay lại giữ lỗ hổng.
 4. **Code scanning**: sửa nguyên nhân thật - CodeQL; Scorecard Pinned-Dependencies (không `curl | sh/node/python`, kể cả `curl ... |
    node -e` chỉ để đọc JSON: giữ phản hồi trong biến rồi phân tích; action/Docker ghim digest); Token-Permissions (`permissions:`
    tối thiểu từng job). Cảnh báo quy trình KHÔNG sửa được ở mức repo (Maintained < 90 ngày, CII-Best-Practices, Fuzzing với stack
@@ -605,6 +608,7 @@ thư mục dự án** (`~/.config/**`, `~/.ssh/**`, tệp token ở thư mục n
    trị, quyền tệp, định dạng); liệt kê thư mục bí mật bằng `noleak-inspect.py <thư mục>` (tên mục, loại, kích thước, quyền - không mở
    tệp; v3.25.0, phiếu XD-0027) thay `ls`, luật `deny Read(~/.config/tsumind/**)` giữ nguyên; kiểm tra biến bằng `[ -n "$X" ] && echo "co, dai ${#X}"`; dùng giá trị bằng cách nạp vào
    môi trường (`set -a; . <tệp>; set +a`) hoặc thay thế lệnh (`GH_TOKEN=$(gh auth token) <lệnh>`), không in.
+   Đối chiếu bí mật dùng chung giữa hai máy (KN-0030): so tên khoá và **độ dài** trước khi dùng, không gửi giá trị; độ dài chỉ trao đổi ở kênh riêng tư, không ghi vào repo.
 4. **HARD STOP - dừng ngay và báo chủ dự án** (đường dẫn + tình trạng, không kèm giá trị), không thử cách đọc khác:
 
    | # | Tình huống | Báo gì |

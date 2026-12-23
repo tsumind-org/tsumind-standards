@@ -3,7 +3,7 @@
 - **Mã phiếu**: KN-0014
 - **Từ**: tsuscan (Phase S1) - **Đến**: tsumind-standards
 - **Thời điểm**: 12:08 04/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (23/12/2026, `v13.123.0`)
 - **Ưu tiên / hạn**: vừa
 - **AKB**: LES-20261204-1207-005f, ISS-20261204-1101-f989, ISS-20261204-1207-3d72
 
@@ -38,5 +38,5 @@ Không áp dụng.
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: `TESTING_QUALITY.md` mục 5.1 dẫn mẫu fuzz của TsuScan. Lệnh duyệt bị chặn là do ghép lệnh, đã xử lý ở KN-0007, KN-0008 (`13.24.0`).
+- **Ngày**: 23/12/2026

@@ -3,7 +3,7 @@
 - **Mã phiếu**: LO-0015
 - **Từ**: tsudisk (phiên `agent-tsudisk`) - **Đến**: tsumind-standards
 - **Thời điểm**: 05/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (23/12/2026, `v13.123.0`)
 - **Ưu tiên / hạn**: vừa (chặn tạm thời, thử lại thì qua)
 - **AKB**: LES-20261205-0934-ceea (Defender + 9P làm lệnh chậm 10-30 giây)
 
@@ -49,6 +49,6 @@ Fail-closed là đúng hướng, nhưng mỗi lần chặn nhầm agent mất m�
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: hook đã có đệm kết quả đạt và giới hạn 60 giây từ trước; đối chiếu mã 23/12/2026.
+- **Ngày**: 23/12/2026
 - **Ghi chú cho phiên gửi**:

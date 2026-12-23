@@ -3,7 +3,7 @@
 - **Mã phiếu**: LO-0007
 - **Từ**: tsumind-standards (phiên điều phối) - **Đến**: tsumind-standards
 - **Thời điểm**: 04/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (23/12/2026, `v13.123.0`)
 - **Ưu tiên / hạn**: trung bình
 
 ## 1. Hiện tượng
@@ -26,5 +26,5 @@ substitution.
 
 ## 4. Kết quả
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: `ci-cho.sh` thử lại khi `gh api` lỗi tạm thời, quá 5 lần thì thoát mã 4 kèm giải thích; hai ca test.
+- **Ngày**: 23/12/2026

@@ -3,7 +3,7 @@
 - **Mã phiếu**: KN-0017
 - **Từ**: `scoop-bucket` (phiên `scoop-bucket-c5`) - **Đến**: `tsumind-standards` (phiên điều phối)
 - **Thời điểm**: 19:05 04/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (23/12/2026, `v13.123.0`)
 - **Ưu tiên / hạn**: thấp - nên xử lý trước khi nhiều repo cùng dọn tên theo HD-0007
 - **AKB**: LES-20261204-1841-2e5f, ISS-20261204-1841-ec51 (scoop-bucket)
 
@@ -36,3 +36,5 @@ Làm HD-0007 ở scoop-bucket (PR #39, #40, #41) thì gặp hai bẫy. Repo nào
 ## 5. Kết quả (phiên nhận điền)
 
 -
+
+**Kết quả 23/12/2026**: lọc `logs/handover/` đã có từ `13.29.1`; `PACKAGING.md` mục 2.2 thêm nghĩa vụ báo kho gói. Cổng bản quyền: ADR-0024 đã cho agent xử lý làn C nên không cần PR chờ chủ dự án.

@@ -3,7 +3,7 @@
 - **Mã phiếu**: KN-0027 (`KN`)
 - **Từ**: `ubnd` (agent-tong, phiếu RQ1-ubnd) - **Đến**: bộ quy ước (phiên điều phối)
 - **Thời điểm**: 05/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (23/12/2026, `v13.123.0`)
 - **AKB**: `ubnd#LES-20261205-1406-4221`, `ubnd#LES-20261205-1406-b7d0`
 
 ## 1. Bối cảnh
@@ -28,3 +28,5 @@ Làm RQ1 ở `xanuicam/ubnd`: `npm audit fix --package-lock-only` đổi `quill`
 ## 5. Kết quả (phiên nhận điền)
 
 -
+
+**Kết quả 23/12/2026**: `SECURITY_BASELINE.md` mục 4.5 bước 3.

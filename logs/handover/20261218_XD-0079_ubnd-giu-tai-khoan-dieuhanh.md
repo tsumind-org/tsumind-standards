@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0079
 - **Từ**: ubnd (`xanuicam/ubnd`) - **Đến**: tsumind-standards
 - **Thời điểm**: 18/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (23/12/2026, `v13.123.0`)
 - **Ưu tiên / hạn**: vừa - không chặn việc đang chạy
 - **AKB**: không
 
@@ -29,3 +29,5 @@ Repo ubnd: `docs/ARCHITECTURE/ADRS/012_*.md`, `013_*.md`, `docs/KE_HOACH_VAN_HAN
 ## 5. Kết quả
 
 (bên nhận điền)
+
+**Kết quả 23/12/2026**: ADR-0032 mục 2.2 đã sửa. Điểm điều khoản GitHub báo trực tiếp cho chủ dự án.

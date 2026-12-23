@@ -3,7 +3,7 @@
 - **Mã phiếu**: KN-0023
 - **Từ**: `tsumind-org/tsumind` (phiên `tsudev-5d`) - **Đến**: `tsumind-org/tsumind-standards` (phiên điều phối)
 - **Thời điểm**: 05/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (23/12/2026, `v13.123.0`)
 - **Ưu tiên / hạn**: thường
 - **AKB**: `LES-20261205-0301-7acf`, `LES-20261205-0301-9c19`
 
@@ -32,5 +32,5 @@ PR tsumind-org/tsumind #495 (run 47412853894, job `install.ps1 - Windows`), PR #
 
 ## 5. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: `PACKAGING.md` mục 2.2 và `templates/lien-tuc-khoa/README.md`.
+- **Ngày**: 23/12/2026

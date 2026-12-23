@@ -3,7 +3,7 @@
 - **Mã phiếu**: KN-0015 (`KN` + báo kết quả `HD`)
 - **Từ**: `tsumind-org/.github` (phiên `tsudev-org-dotgithub-5f`) - **Đến**: `tsumind-standards` (phiên điều phối)
 - **Thời điểm**: 04/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (23/12/2026, `v13.123.0`)
 - **Ưu tiên / hạn**: vừa
 - **AKB**: `tsudev-org-dotgithub#SES-20261204-1834-1b44`
 
@@ -41,5 +41,5 @@
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: (1) ruleset `main` của `.github` nay đòi 1 người duyệt; (2) ghi chú tên cũ trong hai script còn giữ, chúng nói về tên cũ có chủ đích; (3) mẫu Apple ghi rõ workflow đã gỡ; (4) `tsu-phieu` nhận hậu tố `dotgithub`; (5) sổ huy hiệu có dòng 17469.
+- **Ngày**: 23/12/2026

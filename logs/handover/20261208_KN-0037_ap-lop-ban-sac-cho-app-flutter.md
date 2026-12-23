@@ -3,7 +3,7 @@
 - **Mã phiếu**: KN-0037
 - **Từ**: tsumind-org/tsuscan (phiên agent-scan) - **Đến**: tsumind-org/tsumind-standards
 - **Thời điểm**: 20:30 08/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (23/12/2026, `v13.123.0`)
 - **Ưu tiên / hạn**: thấp
 - **AKB**: LES-20261208-2027-532a
 
@@ -46,6 +46,6 @@ mục 1.2 bắt mọi giao diện (website, app desktop, app di động) nhận 
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: `DESIGN_SYSTEM.md` mục 1.2.3. Bảng `shape` máy đọc không làm: app không còn dùng `shape` (ADR-0033).
+- **Ngày**: 23/12/2026
 - **Ghi chú cho phiên gửi**:

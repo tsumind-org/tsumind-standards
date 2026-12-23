@@ -8,6 +8,17 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.123.0 - 23/12/2026
+
+MINOR: xử lý 16 phiếu tồn đọng từ 04/12 tới 18/12.
+
+- Script: `ci-cho.sh` không còn thoát mã 1 im lặng khi `gh api` lỗi tạm thời (LO-0007); `kiem-tai-khoan-may.sh` thôi coi mã nguồn `License*.cs` là văn bản bản quyền
+  (LO-0014); `tsu-phieu.py` nhận hậu tố `dotgithub` (KN-0015).
+- Khoá ghi nhớ số bản ghi đổi thành `tsumind.pagesize.<mã-bảng>` (XD-0010).
+- Quy tắc mới: phiếu không mang uỷ quyền (KN-0030); so FileVersion dạng số (KN-0026); xem diff lockfile sau `npm audit fix` (KN-0027); báo kho gói khi đổi tên tệp phát hành
+  (KN-0017, KN-0023); giá trị giả trong test (XD-0018); script WSL không tự nâng quyền cả script (KN-0030).
+- ADR-0032: giữ tài khoản `dieuhanhcongviecxanuicam` (XD-0079).
+
 ## 13.122.0 - 23/12/2026
 
 MINOR: ngoại lệ "hệ thống làm việc nhóm của tổ chức" (ADR-0044, phiếu XD-0088).

@@ -176,7 +176,7 @@ in_loi() { # in_loi <sha>: tên job đỏ (mới nhất theo tên) + dòng lỗi
 }
 
 echo "ci-cho: $REPO, đích: ${DICH[*]} (trần ${HAN_CHO}s, tự dispatch sau ${TRE}s: $([[ $KICH == 1 ]] && echo có || echo không))"
-declare -A THAY_LUC=() DA_KICH=() DA_DISPATCH=() XANH_LUC=() DA_BAO_TRE=() KQ=() XANH_TONG=() DA_BAO_RUN=() THIEU_LUC=() DA_BAO_THIEU=()
+declare -A THAY_LUC=() DA_KICH=() DA_DISPATCH=() XANH_LUC=() DA_BAO_TRE=() KQ=() XANH_TONG=() DA_BAO_RUN=() THIEU_LUC=() DA_BAO_THIEU=() LOI_API=()
 bat_dau=$SECONDS
 da_bao=0
 while :; do
@@ -184,7 +184,19 @@ while :; do
   xong=0
   khong_run=0
   for d in "${DICH[@]}"; do
-    read -r sha nhanh base < <(giai "$d")
+    sha="" nhanh="" base=""
+    read -r sha nhanh base < <(giai "$d") || true
+    # Lỗi API tạm thời (mạng, giới hạn tần suất): trước đây `read` gặp dòng rỗng, `set -e` thoát mã 1 không in gì, giống "CI đỏ" (LO-0007).
+    if [[ -z "$sha" ]]; then
+      LOI_API[$d]=$(( ${LOI_API[$d]:-0} + 1 ))
+      if (( LOI_API[$d] >= 5 )); then
+        echo "ci-cho: đọc đích $d ở $REPO lỗi ${LOI_API[$d]} lần liên tiếp (gh api: mạng, giới hạn tần suất hoặc token) - thoát 4, KHÔNG phải CI đỏ" >&2
+        exit 4
+      fi
+      echo "ci-cho: đọc đích $d lỗi tạm thời (lần ${LOI_API[$d]}/5) - thử lại nhịp sau"
+      continue
+    fi
+    LOI_API[$d]=0
     # gh api 404 kèm --jq vẫn in "  -" (null + " ") ⇒ sha = "-": trước đây đi tiếp và thoát 1 như "đỏ" (phiếu LO1).
     if [[ ! "${sha:-}" =~ ^[[:alnum:]]{4,64}$ || "$sha" == null ]]; then # đích không tồn tại/không đọc được = lỗi dùng (mã 4)
       if [[ "$d" =~ ^[0-9]+$ ]]; then

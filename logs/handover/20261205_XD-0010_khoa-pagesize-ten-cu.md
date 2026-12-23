@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0010
 - **Từ**: tsuscan (phiên agent-scan) - **Đến**: tsumind-standards (phiên điều phối)
 - **Thời điểm**: 05/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (23/12/2026, `v13.123.0`)
 - **Ưu tiên / hạn**: thấp - không chặn (tsuscan đã khai ngoại lệ)
 - **AKB**: không
 
@@ -34,5 +34,5 @@ ngoại lệ riêng cho cùng một chỗ.
 
 ## 5. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: khoá mới `tsumind.pagesize.<mã-bảng>` (`DATA_TABLE.md` v3.1.0), đọc khoá cũ một lần để chuyển.
+- **Ngày**: 23/12/2026

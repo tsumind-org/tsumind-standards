@@ -31,6 +31,9 @@ if [[ "$1" == api ]]; then
   url="$2"; shift 2; q="."
   while [[ $# -gt 0 ]]; do [[ "$1" == --jq ]] && q="$2"; shift; done
   case "$url" in
+    */pulls/77) n=$(cat "$FX/loi77" 2>/dev/null || echo 0); echo $((n + 1)) > "$FX/loi77"   # lỗi mạng vài lần đầu rồi hết (LO-0007)
+      (( n < ${LOI_GIA:-2} )) && { echo "error connecting to api.github.com" >&2; exit 1; }
+      echo '{"head":{"sha":"sha1","ref":"nhanh1"},"base":{"ref":"main"},"mergeable_state":""}' | jq -r "$q" ;;
     */pulls/404) echo "  -"; exit 1 ;;   # gh api 404 kèm --jq: in "  -" rồi thoát 1 (LO1)
     */pulls/*) n="${url##*/pulls/}"; echo "{\"head\":{\"sha\":\"sha$n\",\"ref\":\"nhanh$n\"},\"base\":{\"ref\":\"main\"},\"mergeable_state\":\"$(cat "$FX/ms" 2>/dev/null)\"}" | jq -r "$q" ;;
     */branches/*/protection/required_status_checks) f="$FX/protection.json"; [[ -f "$f" ]] || echo '{"contexts":[]}' > "$f"; jq -r "$q" "$f" ;;
@@ -162,6 +165,10 @@ expect 0 "fork (LO1): origin https cũng chuẩn hoá về org/fork" "ci-cho: or
 git -C "$T/repo" remote remove origin
 expect 0 "không có origin ⇒ dự phòng gh repo view" "ci-cho: upstream/goc," env -u REPO "$SCRIPT" 1
 git -C "$T/repo" remote remove upstream
+rm -f "$T/fx/loi77"
+expect 0 "LO-0007: gh api lỗi 2 nhịp đầu ⇒ thử lại, rồi XANH" "lỗi tạm thời .lần 2/5" env NHIP=0.2 HAN_CHO=20 "$SCRIPT" 77
+rm -f "$T/fx/loi77"
+expect 4 "LO-0007: gh api lỗi mãi ⇒ mã 4 có giải thích, không phải 1" "KHÔNG phải CI đỏ" env LOI_GIA=99 NHIP=0.2 HAN_CHO=20 "$SCRIPT" 77
 expect 4 "PR không tồn tại (LO1) ⇒ mã 4, in 'không thấy PR'" "không thấy PR 404 ở org/gia" "$SCRIPT" 404
 expect 4 "REPO sai dạng ⇒ mã 4" "không xác định được REPO" env REPO=khong-hop-le "$SCRIPT" 1
 
