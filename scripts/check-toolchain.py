@@ -130,6 +130,9 @@ def main() -> int:
             print(f"LOI không có thư mục mẫu {a.mau}")
             return 2
         ghim = doc_workflow(mau, [p for p in mau.rglob("*") if p.suffix in {".yml", ".yaml"} and p.is_file()])
+        if not ghim:
+            print(f"LOI không đọc được dòng ghim công cụ nào trong {a.mau} - sai thư mục hoặc bộ đọc hỏng")
+            return 2
     else:
         ghim = doc_ghim(root)
     if not ghim:

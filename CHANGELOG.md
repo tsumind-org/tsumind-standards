@@ -18,6 +18,8 @@ MINOR: mẫu workflow theo mức chuẩn công cụ, đồng bộ thêm hai scri
 - Cổng 5p ở repo trung tâm quét cả `templates/` (`check-toolchain.py --mau`), lệch là TRƯỢT ngay.
 - `sync-scripts.list` thêm `don-ban-build.sh`, `trang-thai-sao-luu.sh`: repo con có chúng ở `.standards/scripts/` sau khi đồng bộ.
   `test-sync-scripts-list.sh` bắt script được nêu trong tài liệu quy trình mà thiếu trong danh sách.
+- `don-ban-build.sh` vá lỗi xoá nhầm trước khi xuống repo con (rà độc lập PR #497): không chạm worktree/repo lồng nhau, giữ thư mục build có `.env`, khoá
+  hay keystore, đo tuổi theo tệp ở mọi độ sâu (trước đây chỉ 3 cấp).
 - Thống nhất hạn ADR-0041: cổng 5p TRƯỢT từ đúng ngày hạn chót **17/01/2027**, khớp phiếu HD-0241 và cổng wrapper Gradle (trước đây 5p TRƯỢT từ 18/01).
 
 ## 13.117.1 - 22/12/2026

@@ -73,4 +73,24 @@ echo "[6] ngoài repo git"
 echo "[7] --do-o chạy được và chỉ đọc"
 bash "$SCRIPT" --do-o 2>&1 | grep -q 'Ổ WSL' && ok "in số đo ổ" || bad "in số đo ổ"
 
+echo "[8] không xoá nhầm (LO-0064, rà độc lập PR #497)"
+cd "$TMP" && git init -q r2 && cd r2 || exit 2
+git config user.email t@t; git config user.name t; git config core.hooksPath /dev/null; git config commit.gpgsign false
+printf 'wt/\ndist/\nartifacts/\nnode_modules/\n.next/\n' > .gitignore
+git add .gitignore; git commit -qm init
+git worktree add -q wt/a -b a >/dev/null 2>&1
+taodu wt/a/dist 2048; git -C wt/a add -f dist/f.bin; git -C wt/a commit -qm dist; taodu wt/a/dist 2048   # tệp theo dõi ở worktree
+taodu artifacts 2048; printf 'K=v\n' > artifacts/.env; touch -d '3 hours ago' artifacts/.env
+taodu p1/artifacts 2048; mkdir -p p1/artifacts/a/b; : > p1/artifacts/a/b/khoa.jks; touch -d '3 hours ago' p1/artifacts/a/b/khoa.jks
+taodu p2/artifacts 2048; mkdir -p p2/artifacts/a/b/c/d; : > p2/artifacts/a/b/c/d/moi                     # vừa ghi, nằm sâu
+taodu p3/dist 2048; git init -q p3/dist/long
+taodu p4/dist 2048; : > p4/dist/.env.example; touch -d '3 hours ago' p4/dist/.env.example
+taodu node_modules 2048; mkdir -p node_modules/goi; : > node_modules/goi/mau.pem; touch -d '3 hours ago' node_modules/goi/mau.pem
+out=$(bash "$SCRIPT" --ap-dung --yes 2>&1)
+co wt/a/dist/f.bin "giữ dist trong worktree lồng nhau"
+co artifacts/.env "giữ thư mục build có .env"; co p1/artifacts/a/b/khoa.jks "giữ thư mục build có keystore nằm sâu"
+co p2/artifacts/f.bin "giữ thư mục có tệp sâu vừa ghi"; co p3/dist/long/.git "giữ thư mục build chứa repo"
+grep -q 'GIỮ (tự xem rồi quyết)  artifacts ' <<< "$out" && ok "nói rõ lý do giữ" || bad "nói rõ lý do giữ"
+khong p4/dist "vẫn xoá dist chỉ có .env.example"; khong node_modules "vẫn xoá node_modules có .pem mẫu"
+
 [ "$FAIL" -eq 0 ] && { echo "KẾT QUẢ: đạt."; exit 0; } || { echo "KẾT QUẢ: $FAIL ca trượt."; exit 1; }

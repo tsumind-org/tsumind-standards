@@ -13,6 +13,10 @@
 #   3. Từ chối khi repo có tiến trình build đang chạy (cargo, rustc, flutter, dart, gradle, node, npm, pnpm, dotnet, msbuild).
 #   4. Từ chối nếu thư mục vừa ghi trong 120 phút (có thể đang dùng).
 #   5. Không bao giờ chạy `git clean`. Không chạm ngoài thư mục gốc của repo hiện tại.
+#   6. Không chạm worktree, submodule hay repo lồng trong repo hiện tại, và thư mục build có chứa repo (LO-0064): git của repo ngoài
+#      không biết tệp nào đang được theo dõi ở đó.
+#   7. Giữ nguyên cả thư mục nếu bên trong có tệp giống bí mật (.env*, khoá, keystore, chứng thư), hoặc không đọc hết được bên trong.
+#      Riêng node_modules không xét điểm này: gói npm thường kèm .env/.pem mẫu, và nội dung do lockfile tạo lại.
 set -u
 
 CHE_DO="${1:-}"; XAC_NHAN="${2:-}"
@@ -51,11 +55,30 @@ ung_vien() {
        -o -name artifacts -o -name .next -o -name bin -o -name obj \) -print -prune \) 2>/dev/null
 }
 
+# In tệp đầu tiên bên trong $1 khiến thư mục phải được giữ: repo lồng nhau hoặc tệp giống bí mật. Trả 1 nếu không đọc hết được.
+vat_can_giu() {
+  local ra
+  if [ "$(basename "$1")" = node_modules ]; then
+    ra=$(find "$1" -name .git -print 2>/dev/null) || return 1
+  else
+    ra=$(find "$1" \( -name node_modules -prune \) -o \( -name .git -o \( -type f -o -type l \) \( \
+        -name '.env' -o -name '.env.*' -o -name '*.env' -o -name '.dev.vars*' -o -iname '*.jks' -o -iname '*.keystore' \
+        -o -iname '*.p12' -o -iname '*.pfx' -o -iname '*.p8' -o -iname '*.key' -o -iname '*.pem' -o -iname '*.age' \
+        -o -name 'key.properties' \) ! -name '*.example' \) -print 2>/dev/null) || return 1
+  fi
+  printf '%s' "${ra%%$'\n'*}"
+}
+
 hop_le() {
-  # $1 = thư mục ứng viên, $2 = gốc repo. In lý do từ chối ra stdout và trả 1 nếu KHÔNG hợp lệ.
-  local d="$1" goc="$2" ten parent
+  # $1 = thư mục ứng viên, $2 = gốc repo. In lý do từ chối ra stdout và trả 1 nếu KHÔNG hợp lệ (2 = giữ vì an toàn, luôn in ra).
+  local d="$1" goc="$2" ten parent cha giu
   ten=$(basename "$d"); parent=$(dirname "$d")
   case "$d" in "$goc"/*) ;; *) echo "ngoài repo"; return 1;; esac
+  cha="$parent"
+  while [ "$cha" != "$goc" ]; do
+    [ -e "$cha/.git" ] && { echo "thuộc worktree/repo khác: ${cha#"$goc"/}"; return 1; }
+    cha=$(dirname "$cha")
+  done
   case "$ten" in
     bin|obj)
       { compgen -G "$parent/*.csproj" || compgen -G "$parent/*.sln" || compgen -G "$parent/*.fsproj" \
@@ -71,11 +94,13 @@ hop_le() {
   esac
   git -C "$goc" check-ignore -q "$d" 2>/dev/null || { echo "git không coi là bị bỏ qua (không phải tệp sinh ra)"; return 1; }
   if [ -n "$(git -C "$goc" ls-files -- "$d" 2>/dev/null | head -1)" ]; then echo "có tệp git theo dõi bên trong"; return 1; fi
+  giu=$(vat_can_giu "$d") || { echo "không đọc hết được bên trong"; return 2; }
+  [ -n "$giu" ] && { echo "bên trong có ${giu#"$goc"/}"; return 2; }
   return 0
 }
 
 tuoi_phut() {
-  local m now; m=$(find "$1" -maxdepth 3 -type f -printf '%T@\n' 2>/dev/null | sort -n | tail -1)
+  local m now; m=$(find "$1" -type f -printf '%T@\n' 2>/dev/null | sort -n | tail -1)
   now=$(date +%s)
   [ -z "$m" ] && { echo 99999; return; }
   awk -v n="$now" -v m="$m" 'BEGIN{printf "%d",(n-m)/60}'
@@ -111,7 +136,11 @@ main() {
   echo "== Repo: $goc ($CHE_DO)"
   while IFS= read -r d; do
     [ -d "$d" ] || continue
-    ly=$(hop_le "$d" "$goc") || { [ -n "${DON_BAN_BUILD_NOI_LY_DO:-}" ] && echo "bỏ qua  ${d#$goc/}  ($ly)"; continue; }
+    ly=$(hop_le "$d" "$goc") || {
+      if [ $? -eq 2 ]; then echo "GIỮ (tự xem rồi quyết)  ${d#"$goc"/}  ($ly)"
+      elif [ -n "${DON_BAN_BUILD_NOI_LY_DO:-}" ]; then echo "bỏ qua  ${d#"$goc"/}  ($ly)"; fi
+      continue
+    }
     kb=$(doc_dung_luong "$d"); [ "${kb:-0}" -lt 1024 ] && continue   # dưới 1 MB: bỏ qua
     tuoi=$(tuoi_phut "$d")
     tong_kb=$((tong_kb + kb)); n=$((n + 1))

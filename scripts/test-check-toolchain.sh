@@ -56,10 +56,15 @@ ca_mau() {
   else truot=$((truot+1)); echo "  TRUOT $1 (ma $rc, mong $2)"; printf '%s\n' "$out" | sed 's/^/        /'; fi
 }
 ca_mau "--mau thiếu thư mục = mã 2" 2 "LOI không có thư mục mẫu"
-mkdir -p "$T/mau/a/b"; printf "          node-version: '26.15.0'\n" > "$T/mau/a/b/x.yml"
+mkdir -p "$T/mau/a/b"; ca_mau "--mau không có dòng ghim nào = mã 2" 2 "LOI không đọc được dòng ghim"
+printf "          node-version: '26.15.0'\n" > "$T/mau/a/b/x.yml"
 ca_mau "--mau đúng chuẩn" 0 "DAT node 26.15.0"
 printf "          node-version: '22'\n" > "$T/mau/a/b/y.yaml"
 ca_mau "--mau ghim trôi TRƯỢT ngay trong hạn" 1 "TRUOT node 22 (a/b/y.yaml:1)"
+moi; printf '[{"cong_cu":"node","ban":"22","ly_do":"x","het_han":"2027-06-01"}]' > "$T/r/.tsu/toolchain-ngoai-le.json"
+out="$(python3 "$G" --root "$T/r" --mau "$T/mau" --chuan "$T/chuan.json" --hom-nay 2026-12-20 2>&1)"; rc=$?
+if [[ $rc -eq 1 ]]; then dat=$((dat+1)); echo "  DAT  --mau không nhận ngoại lệ của repo"
+else truot=$((truot+1)); echo "  TRUOT --mau không nhận ngoại lệ của repo (ma $rc)"; fi
 
 echo "Kết quả: $dat đạt, $truot trượt"
 [[ $truot -eq 0 ]]

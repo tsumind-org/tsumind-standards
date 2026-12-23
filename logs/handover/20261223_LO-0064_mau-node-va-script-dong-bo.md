@@ -42,5 +42,6 @@ Repo tsumind làm HD-0241 với bộ quy ước 13.114.1. Ba workflow riêng đ�
   - Hai script đã vào `sync-scripts.list`; test bắt thiếu sót cùng loại.
   - Hạn: TRƯỢT từ **17/01/2027** cho cả 5p và 5q, không phải 18/01. Phiếu con HD-0241 không phải sửa.
   - Bài học 1 thành cổng: 5p ở repo trung tâm quét `templates/`; bắt thêm mẫu Apple ghim Flutter 3.50.1, đã sửa.
+  - Rà độc lập thấy `don-ban-build.sh` có thể xoá nhầm (worktree lồng nhau, `.env` trong thư mục build, tệp sâu vừa ghi): đã vá kèm test.
 - **Repo dùng mẫu** (tsumind, homebrew-tap, linux-packages, scoop-bucket): đồng bộ lên `>= 13.118.0`, đổi `node-version` của hai workflow cổng bản
   quyền thành `'26.15.0'` trước 17/01/2027 (thuộc phiếu con HD-0241 của từng repo).
