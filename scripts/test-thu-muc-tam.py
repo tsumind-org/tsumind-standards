@@ -39,7 +39,7 @@ def main():
         xem("giữ nội dung .bashrc, dòng mới tách riêng", mot.startswith("alias x=y\n") and mot.count("export ") == 2, mot)
         chay("--cai")
         xem("chạy lại không nhân đôi", rc.read_text() == mot)
-        os.chmod(nha / ".cache/tmp-phien", 0o755)
+        os.chmod(nha / ".cache/tmp-phien", 0o710)
         ma, ra = chay("--kiem")
         xem("quyền rộng hơn 0700: báo", ma == 1 and "0700" in ra, ra)
         cf = nha / ".config/user-tmpfiles.d/tam-phien.conf"
