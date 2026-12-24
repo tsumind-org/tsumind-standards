@@ -21,7 +21,7 @@ A, B đạt 04/12/2026). Sửa công cụ thì sửa ở đây rồi cài lại;
 Máy mới hoặc cập nhật: `bash scripts/terminal/cai-may.sh --kiem` (chỉ đọc: ĐỦ/THIẾU/LỆCH), rồi `bash scripts/terminal/cai-may.sh` (cài tệp thiếu; gặp LỆCH thì dừng và báo), `--de` (sao lưu `.bak-<giờ>` rồi đè). Script cài cả hook agent vào thư mục hook của Claude Code, nên do chủ dự án chạy. Các bước dưới là cách thủ công tương đương cho riêng phần terminal.
 
 ```bash
-cd ~/projects/tsudev-standards/tsudev-standards   # hoặc .standards/ của repo con
+cd ~/projects/tsumind-org/tsumind-standards   # hoặc .standards/ của repo con
 command -v tmux flock systemd-run                  # tmux >= 3.3 (Ubuntu có sẵn); thiếu tmux ⇒ việc 👤: sudo apt install tmux
 
 # fzf từ gói Ubuntu, giải nén vào ~/.local/bin (không cần sudo)

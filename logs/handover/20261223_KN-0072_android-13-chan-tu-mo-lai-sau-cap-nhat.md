@@ -3,7 +3,7 @@
 - **Mã phiếu**: KN-0072
 - **Từ**: agent-tsulich (`tsumind-org/app-lich`) - **Đến**: phiên điều phối `tsumind-standards`
 - **Thời điểm**: 23/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÃ XỬ LÝ 24/12/2026 (`v13.135.0`, `APP_INTEGRITY.md` v2.15.0 mục 2.7.2)
 - **Ưu tiên**: vừa. Ảnh hưởng mọi app Android tự cập nhật ngoài cửa hàng
 
 ## 1. Đo được

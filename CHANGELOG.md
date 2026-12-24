@@ -8,6 +8,54 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.137.0 - 24/12/2026
+
+- `scripts/thu-muc-tam.py` và test (phiếu KN-0073 từ ubnd): kiểm máy đã cấu hình thư mục tạm chưa, cài một lần cho máy mới, liệt kê dung lượng theo phiên. Không xoá gì. `don-ban-build.sh --kiem` gọi luôn.
+- `DISK_AND_WSL_SAFETY.md` v1.12.0: đóng Phase `MUST` xoá phần lớn trong scratchpad của mình và tắt dịch vụ thử; `/tmp` là ổ RAM hay ổ đĩa thì phải đo. `MACHINE_REBUILD.md` mục 18 thêm bước cài.
+- Đóng phiếu XD-0090.
+
+## 13.136.0 - 24/12/2026
+
+- `scripts/kiem-deploy.py` và test (KN-0067, Phase UB4): sau khi deploy website tĩnh, so mọi tệp đang chạy với bản vừa dựng, kèm dấu `version.json`. Bản cũ còn phục vụ với mã 200 thì báo đỏ. Đồng bộ xuống repo con.
+- `TESTING_QUALITY.md` v2.10.0 mục 6.2: cách dùng, và cảnh báo khi Cloudflare che địa chỉ email trên trang.
+
+## 13.135.0 - 24/12/2026
+
+- `APP_INTEGRITY.md` v2.15.0 mục 2.7.2 (phiếu KN-0072): Android 13 cũng chặn app tự mở lại sau cập nhật, nên đường dự phòng bằng thông báo là bắt buộc. App `MUST` xin quyền thông báo ngay trước khi cài,
+  từ chối thì vẫn cài. Ca thử thật thêm một lượt chưa cấp quyền thông báo.
+- Mục 2.7 cùng tài liệu và `PRODUCT_POLICY.md` mục 3.8 sửa cho khớp: đường dự phòng `MUST` ở mọi phiên bản Android. `EMAIL.md` ghi rõ `support@`, `hello@` còn nhận thư tới khi gỡ xong.
+- Đóng phiếu KN-0072 và XD-0044 (điểm cuối của XD-0044 đã có trong mục 2.1.3).
+
+## 13.134.0 - 24/12/2026
+
+MINOR: nâng phiên bản bằng script (HD-0252).
+
+- `scripts/nang-phien-ban.py`: tính `YY.M.DDNN` kế từ thẻ, sửa số bản ở mọi tệp khai trong `version_files`, chuyển mục `[Chưa phát hành]` của CHANGELOG. Không commit, không gắn thẻ.
+- `VERSIONING.md` v3.4.0 mục 2.8: cách dùng, và lý do không dùng workflow tự mở PR.
+
+## 13.133.0 - 24/12/2026
+
+MINOR: chốt địa chỉ email công bố, theo lời chủ dự án do phiên website chính `tsumind` chuyển ngày 24/12/2026.
+
+- `EMAIL.md` v1.3.0 mục 3.1, ADR-0043: `contact@tsumind.com` là địa chỉ liên hệ chính, không tạo `info@`. Chỉ công bố `contact@`, `security@`, `privacy@`.
+- Bỏ `support@`, `hello@` khỏi danh mục. Bộ lọc Gmail mẫu giữ hai địa chỉ này tới khi `tsumind-infra` gỡ route, để thư đang tới vẫn được gắn nhãn.
+
+## 13.132.1 - 24/12/2026
+
+PATCH: cổng 5s `check-ung-ho.py` không còn bắt nhầm bản sao cổng kiểm `scripts/check-standards.sh` ở repo con.
+
+- Trước bản này, mọi repo con đã đồng bộ sẽ TRƯỢT từ 01/02/2027 dù không có nội dung ủng hộ. Chỉ bỏ qua đúng tệp này, khi trùng từng byte với bản trong `.standards/`.
+
+## 13.132.0 - 24/12/2026
+
+MINOR: làm việc trên nhiều máy, bố cục `~/projects/<owner>/<repo>`, sao lưu một lần mỗi ngày (chủ dự án chốt 23 và 24/12/2026).
+
+- **ADR-0049** thay ADR-0010 mục 3.1-3.4: mọi máy dùng `~/projects/<owner>/<repo>` trùng tên GitHub. `PROJECTS_LAYOUT.md` v2.0.0 mục 7 quy định tạo, đổi tên, dời, xoá dự án; `PROJECTS_MIGRATION.md` v2.0.0.
+- `scripts/projects-move.py`: chạy thử mặc định, dời từng repo kèm worktree và bộ nhớ Claude Code, tự hoàn tác khi lỗi. `projects-inventory.sh` so đường dẫn với remote. Cổng 5t mức `LƯU Ý`, bỏ qua trong CI.
+- `.tsu/project.json` khuôn `"v": 2`: bỏ `org`, `slug`.
+- **ADR-0048**: tiền tố nhánh và khoá ký theo máy, PR nháp làm khoá mềm, kênh phiếu máy chính - LM, deploy production chỉ qua CI (chuyển từng repo, `HD-0253`), người duyệt trên từng máy (`HD-0255`).
+- ADR-0040, `AGENT_PROTOCOL.md` v2.53.0 mục 7.4: sao lưu một lượt lúc 21:00, trượt thì thử lại tới 21:45; chỉ phiên điều phối nhắc, tối đa một lần mỗi ngày.
+
 ## 13.131.0 - 24/12/2026
 
 MINOR: trần trễ phát hành (HD-0252, chủ dự án yêu cầu 23/12/2026).

@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0090 (`XD` bị chặn bởi việc của repo khác, AGENT_PROTOCOL 7.2 điểm 8)
 - **Từ**: tsutramon (phiên CN1) - **Đến**: tsumind-standards (phiên điều phối), rồi tsumind (website chính)
 - **Thời điểm**: 23/12/2026
-- **Trạng thái**: MỞ - phần điều phối đã làm, chờ phiên tsumind cấp bí mật và thêm mục trên bản kê
+- **Trạng thái**: ĐÃ XỬ LÝ 24/12/2026: `dat-versions-env.sh --kiem tsumind-org/tsutramon` ĐẠT. Chưa thử nâng bản kê thật, xem ở bản phát hành kế
 - **Ưu tiên / hạn**: cao - `version_raise` chặn gộp từ 01/01/2027
 - **AKB**: không
 
@@ -15,9 +15,9 @@ PR chưa gộp được vì repo chỉ có Environment `production` và `release
 ## 2. Việc cụ thể
 
 - [x] Phiên điều phối: `scripts/dat-versions-env.sh --chi-moi-truong tsumind-org/tsutramon`.
-- [ ] Phiên tsumind: thêm sản phẩm `tsutramon`, kênh `github` và `scoop`, vào bản kê; cấp bí mật bằng
+- [x] Phiên tsumind: thêm sản phẩm `tsutramon`, kênh `github` và `scoop`, vào bản kê; cấp bí mật bằng
       `scripts/bi-mat-nang-ban-ke.sh --dat tsutramon tsumind-org/tsutramon github,scoop`.
-- [ ] Phiên điều phối: `scripts/dat-versions-env.sh --kiem tsumind-org/tsutramon` ĐẠT, rồi nhắn phiên tsutramon.
+- [x] Phiên điều phối: `scripts/dat-versions-env.sh --kiem tsumind-org/tsutramon` ĐẠT, rồi nhắn phiên tsutramon.
 - [x] Trả lời một câu hỏi: ứng dụng C++ hiện khoá theo `version_signed.xml` của chính repo (ECDSA P-256), vì CNG của Windows không kiểm được Ed25519 nếu không
       thêm thư viện. Điểm lệch ghi ở ADR-0004 của repo (PR #171). Chấp nhận lệch hay yêu cầu chuyển sang bản kê chung?
 

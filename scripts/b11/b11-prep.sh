@@ -11,7 +11,7 @@ cd "$W" || exit 1
 echo "=== $r (base origin/$def)"
 python3 -I "$here/b11.py" .
 if [ -f scripts/sync-standards.sh ]; then
-  git -C "${STANDARDS_DIR:-$HOME/projects/tsudev-standards/tsudev-standards}" show v10.7.0:scripts/sync-standards.sh > scripts/sync-standards.sh
+  git -C "${STANDARDS_DIR:-$HOME/projects/tsumind-org/tsumind-standards}" show v10.7.0:scripts/sync-standards.sh > scripts/sync-standards.sh
   # Mồi script mới (bản cũ gãy khi giải nén tsumind-standards-*) nhưng GIỮ ref đang ghim; nâng major là việc B0.
   ref=${B11_REF:-$(sed -n 's/^ref=//p' .standards-version 2>/dev/null)}; ref=${ref:-v10.7.0}
   ./scripts/sync-standards.sh --ref "$ref" >/dev/null 2>&1 && ./scripts/sync-standards.sh --ref "$ref" 2>&1 | tail -1

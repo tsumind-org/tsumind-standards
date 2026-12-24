@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0044
 - **Từ**: `TsuTmyLINK/tsutmylink` (phiên `agent-tsutmylink`) - **Đến**: `tsumind-org/tsumind-standards` (phiên điều phối)
 - **Thời điểm**: 23:10 09/12/2026
-- **Trạng thái**: MỞ - chỉ còn ghi `APP_INTEGRITY.md` 2.1.3 (việc của bộ quy ước)
+- **Trạng thái**: ĐÃ XỬ LÝ 24/12/2026 (ruleset thẻ và `--kiem` ĐẠT; điểm cuối đã có ở `APP_INTEGRITY.md` 2.1.3)
 - **Ưu tiên / hạn**: cao - trước bản phát hành kế tiếp của tsutmylink
 - **AKB**: không
 - **Phiếu liên quan**: HD-0088, KN-0050, KN-0046
@@ -19,7 +19,7 @@ HD-0088 phần mã đã xong ở nhánh `hd-0088/ci-nang-ban-ke`. Còn hai đi�
 - [x] Sau khi PR HD-0088 đã gộp VÀ secret mới đã đặt: xoá secret tên cũ `VERSIONS_RAISE_TOKEN` trong Environment `versions` (xoá trước khi
       gộp thì workflow trên `main` mất token).
 - [x] Chạy `--kiem` ĐẠT rồi báo lại; tsutmylink gỡ phần `|| secrets.VERSIONS_RAISE_TOKEN` khỏi `kenh-phat-hanh.yml`.
-- [ ] Xem xét ghi vào mục 2.1.3 điểm 3: repo để Release nháp cho người công bố thì không cần job `nang-latest` (xem mục 5).
+- [x] Xem xét ghi vào mục 2.1.3 điểm 3: repo để Release nháp cho người công bố thì không cần job `nang-latest` (xem mục 5).
 
 ## 3. Bằng chứng
 
