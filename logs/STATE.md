@@ -17,8 +17,10 @@
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
+> **24/12/2026 - `13.145.0` KIỂM VIỆC TRÙNG** (Phase UB1 xong, `viec-trung.py`). **Bước tiếp**: đồng bộ bộ quy ước xuống từng repo (BG-0026 mục 2.0a). Dọn build: 0.
+>
 > **24/12/2026 - `13.144.0` BẢNG LƯU Ý ĐẦU PHIÊN** (Phase UB2): bảng tối đa 6 dòng ở đầu STATE, hook chèn bảng thay cho việc đọc cả tệp; STATE 229 KB còn khoảng 33 KB.
-> 👤 Chạy lại lệnh áp mẫu một lần để cài hook. **Bước tiếp**: BG-0026 mục 7, rồi UB1. Dọn build: 0.
+> 👤 Chạy lại lệnh áp mẫu một lần để cài hook. Dọn build: 0.
 >
 > **24/12/2026 - `13.143.0` GIAO DIỆN WEBSITE CHUNG** (ADR-0051, chủ dự án duyệt trực tiếp): bỏ luật cấm trùng bố cục; giao diện chung ở `tokens/web-default.json`,
 > muốn khác thì khai riêng. Website đang chạy giữ nguyên. Dọn build: 0.
