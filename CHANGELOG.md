@@ -8,6 +8,10 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.149.0 - 24/12/2026
+
+- [ADR-0054](docs/adr/0054-duong-mang-website-chinh-hub-web.md): `network-egress.json` có loại `hub-web` cho website chính, duyệt từng máy chủ; báo động ra Telegram phải có kiểm thử lọc dữ liệu cá nhân (XD-0094).
+
 ## 13.148.1 - 24/12/2026
 
 - Gỡ số liệu từng repo ngoài hệ sinh thái khỏi phiếu GH1, cập nhật STATE.

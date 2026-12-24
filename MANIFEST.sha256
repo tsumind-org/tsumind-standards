@@ -2,8 +2,8 @@
 0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0  LICENSE
 619bd1225f0d068c0b58701a9562aa276ae12505a2406648da58940c6f3de7dd  NOTICE
 5eed145d410e3f6db10ed969358fc731fac1b210d3991d938c746128271d0b0f  SECURITY.md
-954ef7cf0493e25244d18c2f7854b9349d3606c01fb15f32ec06d7c345f39908  VERSION
-8aeeff4068c3f2e5ae189695ef81acd0464d44b8fdd93f6c2122487ab0902012  docs/00-INDEX.md
+543ca0d0c30be6c1a380c00d9ac5bf9bf0354afb18ccc27004639677714ac081  VERSION
+9f78456189c72314c8fa19c94edab77b371a04249cddc8f785d8512b1641042a  docs/00-INDEX.md
 b326fa485f54996d2e9247f324869b7d8040c6f54dde4773c046eb5bbf22c19d  docs/ACCESSIBILITY.md
 bbc167af6fa3f4dfc248a7419d112630f2d34fdb946cd0a2ac30cb397c7a6ddb  docs/AGENT_PROTOCOL.md
 bbd6c45592cd75c76c65039b2299591f1b85944061c0dd6c3b4e009e1920c4bc  docs/API_ACCESS.md
@@ -55,7 +55,7 @@ a3b36d86de2333b2f0275e6f9dbe0417570d9383a200bf698294f0764145b10f  docs/adr/0002-
 f42d9f3574e6ed5dbe842f4aacf026495f5d2d87a068364dc74607be97bca96e  docs/adr/0005-nguoi-duyet-tren-may-agent-duyet-code-owner.md
 af6ee3935b7a4107bdaa2eaf5467ac9cb5d247a887d7d18499137130c7fc436e  docs/adr/0006-goi-github-free-va-lop-bu-repo-private.md
 c38f30493cc0e190ab68681c07d1f7cecee192452bacd37e5f1ca929c4fb979c  docs/adr/0007-kho-bi-mat-cli-may-agent.md
-6e8c9ae39cba07d987f1ade347f531ec5440df2b58a56fcd24936e579c9ead87  docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md
+f1a6270064cd2d8d1c72c1222a15cd9c7b9595599300bd81be0f5f920f594db7  docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md
 ad26cb5f3e951b85dd5cc5c2fbe67c5f07b5e31e9b3a40d2225e0df4d5190cb7  docs/adr/0009-thu-tu-nen-tang-website-windows-android.md
 550d3b3993bdd3aa2f270d52a9632e9f37d4d44ea413ad3a4e022d2abe74ea9d  docs/adr/0010-bo-cuc-projects-va-tang-dieu-huong-agent.md
 06f479c93a22da0c7c8dc21f3ce58a6e5f28f095486736f2dbdf2b128b05655c  docs/adr/0011-bat-buoc-nguoi-duyet-tren-main-moi-repo.md
@@ -101,6 +101,7 @@ c6b348ae6bc6706976c6e36dfb89d443342d369333833c61f37d8dcc0cd700b8  docs/adr/0049-
 d2f7f55859a8dcee28b792b0e894541a9cc360e27ee17ec4b54e762df7c0aac8  docs/adr/0051-giao-dien-website-dung-chung.md
 6c3cf3a9ad56d58bd56d9acde0ad8bbac805caf146b64f7e79d8e7c9ebc9021e  docs/adr/0052-ba-may-agent-cung-quyen.md
 a92f710ffb7b8b5a61ed2a7d6ebbe5e878feca0432442d150cd508a8d91608e9  docs/adr/0053-loc-ip-cho-token-dung-tren-may.md
+a5e1a76be4a66931db112478da5ee3ce5c16e4af00e8cbe1995b922458e789e1  docs/adr/0054-duong-mang-website-chinh-hub-web.md
 a589f6cd0347d029b35b2176b9a445d53ecabe765d7930e6216b9f0fd33f9384  docs/certification/openssf-best-practices.json
 5fb03bb2e195388e6b9797594964f9c71b7b96aa5188073acb45c059b4eef95e  docs/certification/openssf-best-practices.md
 5376f33d31e172bbd94134043d03aa6f3257c9a5360a83f0561cb639df53547f  docs/templates/ADR.md
@@ -173,7 +174,7 @@ e97bef93676663935c315df499e6e5fb5122080a3a33ffb0d00d1baeabdd5675  scripts/check-
 8e12df630368e496e14b1096e8ead2122a94bc9188dc890a237a768593a889e1  scripts/check-ma-goi.py
 a311d01f8eb62bf1c442baf18c146a819a60fa379dcfbeb8aaee3cb3b386ff27  scripts/check-naming.sh
 87768cc9f80ad1535458fa5c68440418df160572c72e1ade23f57fb06d22ea28  scripts/check-nen-tang-dung.py
-d7718f5e5d392e79e639a3406093bcea2facb9ecf25aedcb7ecb34cd093fbced  scripts/check-network-egress.sh
+6fa055bc9193211594685b6684ac884c69d540e983a9f5595e4e2d57c85b4795  scripts/check-network-egress.sh
 afc57add8bc3b637e34901c627fe11e09d71bca022ab448009bffb93aafbc280  scripts/check-phieu.sh
 2ba4d5b87fe95989230de98455ce4c4d7564e98963599adabf5eb8e4a77bcaa6  scripts/check-products.mjs
 9722b1d79eada4e13637ad01792797c808c25595b3354caf05a160b18d32aaf9  scripts/check-section-refs.py
@@ -251,7 +252,7 @@ da031c4741ef4db8866bfaddd990556877ceda15aa50a54f17d4f82e0e4d9516  scripts/test-c
 ec5affccf7b41988b183a178313950ca7dd57b4eaa249305133485c2ca4360ea  scripts/test-check-ma-goi.py
 5d06da110874422ad6d464e8d3ca841837f072719bd692c77368202b013bc941  scripts/test-check-naming.sh
 320c8e7915aafe8aa599f89a6895ad45c12ee1869deaf544bef42fa058f2714b  scripts/test-check-nen-tang-dung.py
-606106369acc7d4096afac715c85193933821d078bc019dc798fdfe19d5756fd  scripts/test-check-network-egress.sh
+876a98fb3fc509d02ba68a2c68e6217786076ec2abeb5ca993b416b6ed472d5d  scripts/test-check-network-egress.sh
 cd0500043ce100bcea95622c008943aac3725eb300a2c42b890f7f49cfa8fa54  scripts/test-check-products.sh
 4fb3bdcf7451789b8ac9b42a16de97eaee1229f2d9e42e2b2b4f45a97dceea95  scripts/test-check-toolchain.sh
 c993dd960823b29f52c8ecf0c50fdacdc1a047e61d1d98eb5736c110ea59403f  scripts/test-check-ung-ho.py

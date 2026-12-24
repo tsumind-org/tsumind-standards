@@ -246,6 +246,32 @@ d=$(ev ev-cham-cuoi '[{"hosts":["api.resend.com."],"from":"server","purpose":"x"
 d=$(mk tld-cu); sed -i 's/"gia.tsumind.com"/"io"/' "$d/network-egress.json"; expect 2 "allow_open_in_browser cấm tên miền một nhãn" "$d"
 d=$(ev ev-sdk "$SE"); echo '{"dependencies":{"@sentry/nextjs":"8.0.0"}}' > "$d/package.json"; expect 1 "event-web vẫn cấm SDK telemetry" "$d"
 
+# kind "hub-web" (ADR-0054, phiếu XD-0094): duyệt từng máy chủ
+hw() { # hw <tên> <server_egress JSON> [product] [update_hosts JSON] [trường thêm]
+  local d upd='["tsumind.com"]'; d=$(mk "$1"); echo "Đường mạng theo ADR-0054." > "$d/docs/ARCHITECTURE.md"; mkdir -p "$d/test"; echo "//" > "$d/test/notify.test.ts"
+  printf '{"v":1,"product":"%s","kind":"hub-web","adr":"docs/ARCHITECTURE.md","update_hosts":%s,"allow_open_in_browser":[],"server_egress":%s%s}\n' \
+    "${3:-tsumind}" "${4:-$upd}" "$2" "${5:-}" > "$d/network-egress.json"
+  echo 'await fetch("https://api.resend.com/emails")' > "$d/src/mail.ts"; echo "$d"
+}
+HR='{"hosts":["api.resend.com"],"from":"server","purpose":"thư"}'
+tg() { printf '[%s,{"hosts":["api.telegram.org"],"from":"server","purpose":"báo động"%s}]' "$HR" "$1"; }
+d=$(hw hw-dat "[$HR]"); expect 0 "hub-web: máy chủ đã duyệt" "$d"
+echo 'fetch("https://api.la.io/x")' > "$d/src/b.ts"; expect 1 "hub-web: máy chủ chưa khai vẫn trượt" "$d"
+d=$(hw hw-sp "[$HR]" gia); expect 2 "hub-web: product chưa duyệt" "$d"
+d=$(hw hw-la '[{"hosts":["api.la.io"],"from":"server","purpose":"x"}]'); expect 2 "hub-web: khai máy chủ không có trong bảng duyệt" "$d"
+d=$(hw hw-from '[{"hosts":["api.resend.com"],"from":"browser","purpose":"x"}]'); expect 2 "hub-web: from khác bảng duyệt" "$d"
+d=$(hw hw-con '[{"hosts":["x.api.resend.com"],"from":"server","purpose":"x"}]'); expect 2 "hub-web: tên miền con không có dòng riêng" "$d"
+d=$(hw hw-upd "[$HR]" tsumind '["api.la.io"]'); expect 2 "hub-web: update_hosts ngoài hệ" "$d"
+d=$(hw hw-gan "[$HR]" tsumind '["eviltsumind.com"]'); expect 2 "hub-web: update_hosts chỉ giống đuôi tên miền" "$d"
+d=$(hw hw-exc "[$HR]" tsumind '["tsumind.com"]' ',"exceptions":[{"adr":"docs/ARCHITECTURE.md","methods":["GET"],"hosts":"user-provided"}]'); expect 2 "hub-web: không nhận exceptions" "$d"
+d=$(hw hw-adr "[$HR]"); echo "Chung." > "$d/docs/ARCHITECTURE.md"; expect 2 "hub-web: adr không nhắc ADR-0054" "$d"
+d=$(hw hw-tg-thieu "$(tg '')"); expect 2 "hub-web: Telegram thiếu redaction_test" "$d"
+d=$(hw hw-tg-khong "$(tg ',"redaction_test":"test/khong.test.ts"')"); expect 2 "hub-web: redaction_test không tồn tại" "$d"
+d=$(hw hw-tg-sai "$(tg ',"redaction_test":"src/mail.ts"')"); expect 2 "hub-web: redaction_test không phải tệp kiểm thử" "$d"
+d=$(hw hw-tg-dat "$(tg ',"redaction_test":"test/notify.test.ts"')"); expect 0 "hub-web: Telegram có redaction_test" "$d"
+d=$(hw hw-sdk "[$HR]"); echo '{"dependencies":{"@sentry/nextjs":"8.0.0"}}' > "$d/package.json"; expect 1 "hub-web vẫn cấm SDK telemetry" "$d"
+d=$(hw hw-csp "[$HR]"); echo "const c = \"connect-src 'self' https:\";" > "$d/src/csp.ts"; expect 1 "hub-web vẫn cấm nguồn CSP trần" "$d"
+
 # "org_identity" - app công vụ dùng định danh đơn vị (ADR-0035, phiếu XD-0068)
 oi() { # oi <tên> [org_identity JSON] [product] [kind] [nội dung adr]
   local d; d=$(mk "$1"); echo "${5:-Ngoại lệ theo ADR-0035 của bộ quy ước.}" > "$d/docs/adr/0015-ubnd.md"
