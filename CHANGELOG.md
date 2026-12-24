@@ -8,6 +8,11 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.138.0 - 24/12/2026
+
+- Công cụ áp mẫu quyền gỡ quy tắc `ask` còn sót nhắc tới công cụ duyệt PR và duyệt Environment, cùng hai quy tắc `ask` của `d1 migrations apply` (mẫu đã cho phép). `ask` thắng `allow` nên máy còn quy tắc
+  này vẫn bắt chủ dự án bấm Yes cho mỗi lượt gộp. Quy tắc `ask` khác thêm tay và mọi `deny` giữ nguyên (HD-0255, `SECURITY_BASELINE.md` 12.9). Mỗi máy: chủ dự án chạy lại lệnh áp mẫu một lần.
+
 ## 13.137.1 - 24/12/2026
 
 - `scripts/nang-phien-ban.py`: dừng khi thẻ mới nhất nằm ở nhánh khác, khi tệp đang ghi bản thử `-beta.N`, `-rc.N`, hoặc khi khai nhầm CHANGELOG; ghi hỏng giữa chừng thì trả lại nội dung cũ; báo số build

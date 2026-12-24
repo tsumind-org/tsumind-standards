@@ -69,7 +69,7 @@ with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as nd:
     p = os.path.join(d, "settings.json")
     goc = {"env": {"X": "1"}, "permissions": {
         "allow": ["Bash(ls)", "Bash(ls)", "GH_TOKEN=$(gh auth token) gh pr view", "Bash(*)", "Bash(gh pr merge:*)"],
-        "ask": ["Bash(npx wrangler d1 import*)", "Bash(tu-them-tay *)"],
+        "ask": ["Bash(npx wrangler d1 import*)", "Bash(*duyet-pr.py*--gop*)", "Bash(python3 ~/.claude/hooks/duyet-moi-truong.py *)", "Bash(tu-them-tay *)"],
         "deny": ["Bash(rm *)"]}}
     json.dump(goc, open(p, "w"))
     r = chay(p, "--kiem")
@@ -97,6 +97,8 @@ with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as nd:
     ak = sau["permissions"]["ask"]
     ca("--ghi gỡ khỏi ask quy tắc BO_ASK (ADR-0026), giữ ask thêm tay", "Bash(npx wrangler d1 import*)" not in ak
        and "Bash(tu-them-tay *)" in ak and "Bash(npx wrangler d1 import*)" in al)
+    ca("--ghi gỡ khỏi ask quy tắc hỏi khi chạy công cụ duyệt, viết kiểu nào cũng nhận (HD-0255); allow của mẫu còn", ak == ["Bash(tu-them-tay *)"]
+       and "Bash(python3 ~/.claude/hooks/duyet-pr.py *)" in al and "Bash(python3 ~/.claude/hooks/duyet-moi-truong.py *)" in al)
     ca("--ghi tạo sao lưu", any(f.startswith("settings.json.bak-") for f in os.listdir(d)))
     ca("--ghi quyền 600", os.stat(p).st_mode & 0o777 == 0o600)
     hk = os.path.join(d, ".claude", "hooks")
