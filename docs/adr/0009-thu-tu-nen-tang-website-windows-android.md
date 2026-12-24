@@ -45,7 +45,7 @@ Windows đã phát hành (nếu có) giữ, bản kê `paused: true`; mã Window
 2. **Lệnh cài qua terminal**: `winget install --id <id> -e` và `scoop install tsumind/<app>` (`PACKAGING.md`); nút sao chép lệnh trên website.
    `MUST NOT` hướng dẫn `irm ... | iex` hay tải-rồi-chạy script không kiểm chữ ký.
 3. Cập nhật một chạm + khoá bản cũ (`APP_INTEGRITY.md`), dữ liệu chỉ ở thiết bị (ADR-0008), chạy được trên Windows 10 22H2 và 11.
-4. Đủ quy ước hệ: định danh/tên (`NAMING_CONVENTION.md`), giao diện riêng (`DESIGN_SYSTEM.md`), tiếp cận, tiếng Việt (ADR-0021 thay vi/en), `/privacy`, `/terms`.
+4. Đủ quy ước hệ: định danh/tên (`NAMING_CONVENTION.md`), giao diện (`DESIGN_SYSTEM.md`), tiếp cận, tiếng Việt (ADR-0021 thay vi/en), `/privacy`, `/terms`.
 
 ### 2.2.1. Một target Windows `x64`; kiến trúc phụ chỉ chạy tay (bổ sung 03/12/2026, bộ quy ước `v13.10.0`, phiếu `KN5`)
 

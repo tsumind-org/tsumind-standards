@@ -56,6 +56,8 @@ ca "không khai mà tài liệu còn ghi giá trị cũ" check-products.mjs chan
   const { layout, ...p } = doc('products/tmylink'); ghi('products/tmylink', p);"
 ca "bố cục ngoài danh mục" check-products.mjs chan "ngoài danh sách" "
   ghi('products/tmylink', { ...doc('products/tmylink'), layout: 'tu-che' });"
+ca "gõ nhầm tên trường" check-products.mjs chan "trường lạ" "
+  ghi('products/tmylink', { ...doc('products/tmylink'), layuot: 'cong' });"
 ca "giao diện chung sai danh mục" check-products.mjs chan "web-default.json layout" "
   ghi('web-default', { ...doc('web-default'), layout: 'tu-che' });"
 ca "nút gradient quá sáng cho chữ trắng" check-products.mjs chan "nút gradient" "

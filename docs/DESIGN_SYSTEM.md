@@ -184,7 +184,8 @@ duy nhất giữa TsuMIND và TsuFiles; logo giữ màu gốc), TsuScan (logo xa
 
 - Web: nạp `.standards/tokens/tokens.css` rồi `.standards/tokens/products.css`, đặt
   `<html data-product="<id>" data-theme="light|dark">`. Không chép mã màu vào CSS riêng.
-- Desktop/di động: đọc `.standards/tokens/products/<id>.json` lúc build (mục 7) và gộp đè lên `color.light`/`color.dark`.
+- Desktop/di động: đọc `.standards/tokens/products/<id>.json` lúc build (mục 7) và gộp đè lên `color.light`/`color.dark`. Bộ sinh đọc
+  `fontDisplay`, `fontMono`, `shape`, `layout` hay `motif` `MUST` gộp `.standards/tokens/web-default.json` làm giá trị nền (ADR-0051).
 - Thêm sản phẩm mới hoặc đổi màu: PR vào repo này (tệp JSON + chạy `gen-product-palette.mjs` + `build-tokens.mjs`),
   cổng kiểm xanh rồi mới sync xuống. `MUST NOT` ghi đè vai trò nhấn tại chỗ ở repo con.
 - Khối liên kết về hệ sinh thái (chân trang có logo TsuMIND, thẻ trên tsumind.com/apps) giữ nhận diện TsuMIND, không

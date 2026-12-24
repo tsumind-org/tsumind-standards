@@ -164,6 +164,13 @@ Phiếu bàn giao gồm cả **phiếu trao đổi liên dự án gửi tới re
 phiên khác để lại `MUST` được đọc, xử lý hoặc xếp vào hàng đợi `STATE.md` ngay trong phiên, và trả lời ở mục
 "Kết quả" của phiếu.
 
+**Bảng lưu ý đầu phiên** (từ `v13.144.0`, Phase UB2): đầu `logs/STATE.md` có bảng giữa `<!-- LUU-Y:DAU -->` và `<!-- LUU-Y:CUOI -->`, tối đa 6 dòng, mỗi dòng 300 ký tự.
+Hook `SessionStart` chèn thẳng bảng này, nên "đọc STATE" nghĩa là đọc bảng và mục hàng đợi, không đọc cả tệp. Chi tiết cũ tìm bằng
+`python3 .standards/scripts/luu-y.py --tim <chữ>` (quét STATE, `STATE_LUU_TRU.md`, PLAN, mọi phiếu).
+
+- Chỉ ghi điều còn hiệu lực mà phiên sau dễ làm sai nếu không biết; hết hiệu lực thì xoá dòng ngay. Không ghi bí mật.
+- STATE quá 60 KB ⇒ chuyển nguyên văn mục cũ sang `logs/STATE_LUU_TRU.md`. Việc chưa xong phải còn ở hàng đợi, PLAN hoặc phiếu trước khi chuyển.
+
 **Hồ sơ bảo mật của repo Public** (MUST, HD-0014; không áp cho repo UBND): trước khi mở Phase mới, kiểm `## Kế hoạch huy hiệu` trong `docs/PLAN.md` và tra
 `https://www.bestpractices.dev/projects.json?url=<URL repo>`. Chưa có hồ sơ hoặc chưa đạt `passing` ⇒ xếp việc và tự làm tới khi nộp theo
 [`CERTIFICATION.md`](CERTIFICATION.md) mục 4. Chỉ khai điều có bằng chứng; 👤 vẫn tự đăng nhập và 2FA.

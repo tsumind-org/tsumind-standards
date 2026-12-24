@@ -1142,8 +1142,9 @@ Nghiệm thu: hai máy nhận cùng vùng tệp ⇒ máy sau bị từ chối c�
 
 ## Phase UB2 - Bảng "Lưu ý đang hiệu lực" ngắn đầu phiên (KN-0067 ứng viên 3, nguồn `brief`)
 
-- [ ] Khuôn bảng tối đa 6 dòng x 300 ký tự ở đầu `logs/STATE.md` (hoặc tệp riêng) + lệnh in/kiểm độ dài; tìm kiếm quét cả phần lưu trữ
-- [ ] Hook SessionStart chỉ nạp bảng thay cả STATE; thử trên bộ quy ước (STATE hiện rất dài) rồi 1 repo sản phẩm
+- [x] (`v13.144.0`, `scripts/luu-y.py`) Khuôn bảng tối đa 6 dòng x 300 ký tự ở đầu `logs/STATE.md` (hoặc tệp riêng) + lệnh in/kiểm độ dài; tìm kiếm quét cả phần lưu trữ
+- [x] Hook SessionStart chỉ nạp bảng thay cả STATE; bộ quy ước đã dùng
+- [ ] Một repo sản phẩm dùng khi đồng bộ `v13.144.0`
 
 Nghiệm thu: số token đầu phiên đo trước/sau giảm, không mất lưu ý đang hiệu lực.
 
