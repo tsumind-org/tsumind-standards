@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0097
 - **Từ**: phiên máy DELL (chủ dự án giao) - **Đến**: phiên điều phối `tsumind-org/tsumind-standards`
 - **Thời điểm**: 25/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐANG XỬ LÝ
 - **Ưu tiên / hạn**: cao - xếp trước việc thường
 - **AKB**: không
 
@@ -41,6 +41,6 @@ nhánh `dell/docs/phieu-xoay-khoa-20261225`. Repo này công khai nên phiếu n
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: `docs/PLAN.md` có Phase XK-DP (Q0 trong hàng đợi) trỏ tới `XD-0096`; bắt đầu dẫn chủ dự án từ giai đoạn 0.
+- **Ngày**: 25/12/2026
+- **Ghi chú cho phiên gửi**: tiến độ từng giai đoạn ghi ở `XD-0096`, không ghi ở đây.
