@@ -97,7 +97,7 @@ a7be6f4d3e4bc2c51c0edff397ac92d2afe0b7de69bc80878e4f02eb312abde9  docs/adr/0046-
 959cbbfb50da0266c96771b075db96526421f8122166ab202a59c237d5212c23  docs/adr/0047-khong-nhan-tien-ung-ho.md
 a183d7fabe03389d9d5323e200dd1169581d22983e06a73d8ba5553ba8538e4f  docs/adr/0048-lam-viec-tren-nhieu-may-va-kenh-phieu-thoi-gian-thuc.md
 c6b348ae6bc6706976c6e36dfb89d443342d369333833c61f37d8dcc0cd700b8  docs/adr/0049-bo-cuc-owner-repo-cho-moi-may.md
-f47443937ecc358f47c4494e8d5c7566afb5039ef64a0c8a1f778d6a197d1d38  docs/adr/0050-cau-hinh-phat-hanh-do-agent-hoan-thien.md
+5d04f5be8ef6d8308bbec47a45842f016c1de8c90b48fdda71c3f2763070ae6d  docs/adr/0050-cau-hinh-phat-hanh-do-agent-hoan-thien.md
 a589f6cd0347d029b35b2176b9a445d53ecabe765d7930e6216b9f0fd33f9384  docs/certification/openssf-best-practices.json
 5fb03bb2e195388e6b9797594964f9c71b7b96aa5188073acb45c059b4eef95e  docs/certification/openssf-best-practices.md
 5376f33d31e172bbd94134043d03aa6f3257c9a5360a83f0561cb639df53547f  docs/templates/ADR.md
@@ -151,7 +151,7 @@ c0fc7ee63ed2ce866fa0185332f786ab6fb035822182dd0ed607ac4d40c16977  scripts/b11/ru
 c04d7620f6e03a99b9eefc5b8d8ee9c3fcd5ca857e4a2c547d2c82b6b4bb3140  scripts/build-tokens.mjs
 33abc60edbd60065ee51f7468bc869724a939d3e22e8d34832fb458968e6a9eb  scripts/build-update-badge.mjs
 65039903e61301c76013248a1ccfb83331678345f22c3086f93dcfbe50bb24d0  scripts/cap-quyen-agent-may.py
-054672f4483885478aab7fb06fab6eb3daace26376aaf2f2017e228f841cb3e8  scripts/cau-hinh-phat-hanh.py
+4a789682e47fbe172591f9dc9122d2994f393332824a330a8bc64851b8255585  scripts/cau-hinh-phat-hanh.py
 5d7836c40f0658b7165b54dd70d28588dd02b2e7f8aa547f47f3459d277d1e2d  scripts/check-action-pins.py
 d74ccad19b7f5a4fae1748eb9895f4f6cf4521c6b539c72be2fc706a76028f4a  scripts/check-central-login.sh
 0bc606d7ec007de074821503104f9b353d686cdbb2617be3af21b2831c6d800d  scripts/check-chu-github-la.py
@@ -214,7 +214,7 @@ f5089c3a5798b40f13041f12ef078229fa36b9a2d5da5333fbc7f79cb890e9b7  scripts/sao-lu
 958cdddeffb20a0d6511a67271d1297a574a9cfb2c0898762ac1d945390b6cdd  scripts/sao-luu/test-sao-luu-github.sh
 f615ca2518232445cab994b3846410ba4ec9614d212005150322d2a0c25504d8  scripts/sync-scripts.list
 d9107dad77d7e971442ce808fcb14d8420a84ecc47f70ba60dbec622c3621c27  scripts/sync-standards.sh
-e44e0b862b7bccaaef65ff3a85bf6067f0b71e7c6c7da561cf5ae5c9ea5e2246  scripts/tao-khoa-cap-nhat.sh
+0e5ce24019e0a1eb818804ec6af1dfa6a784c433169a7725ec76000ccddaacfe  scripts/tao-khoa-cap-nhat.sh
 d69f40b96d5260a3a6131f66a018f315b441aea31a2225ce0f94dfeec8135405  scripts/terminal/README.md
 c541324c372387070ef9667a5049defadb5efc85752756fd815b48b60ad2ea4c  scripts/terminal/cai-may.sh
 fb5e882c8dfba5a8aba58b86aab431af2cdbaf04af022cbf761476687bb07a82  scripts/terminal/can-xem
@@ -227,7 +227,7 @@ ce6f8c4c15571ec21f401250e07aa5903fa776d3adfe6b1992d849042ba742ca  scripts/termin
 973f300fdfab99fa747df60e0eddf25ecaa04429d5aaa7baf0716181addbb27a  scripts/terminal/test-tmux.sh
 0445e861da65fcdec0a30850308033c950deb089ffa60cf311c6d890b89400a4  scripts/terminal/tmux.conf
 b1dba40e380fe7dafab286a2d7debdb2e61dadd87254c568d5f33ac8dbe27a6e  scripts/test-ban-quyen-5d.sh
-e88eacaf1178e3bb2a7a4b483f10bc3219e674268830ba00241f58163a20eaea  scripts/test-cau-hinh-phat-hanh.py
+507970593c88a11529edadb18ae2a4c9e44f6ddc42a086060e629fd0674c35d5  scripts/test-cau-hinh-phat-hanh.py
 03a67f1196e393889209c0c2d4e909521df342b7a840482df7b9b285115d31bb  scripts/test-check-app-integrity.sh
 2eb9202ccb8f4216afe7b42074f82f79e20444bc0418e80fe3217f435c70b31b  scripts/test-check-central-login.sh
 a61d71855d3a2e23aafe5977362a820f4ce29e8c4afb1e5745a27b1fdfaa9270  scripts/test-check-chu-github-la.py

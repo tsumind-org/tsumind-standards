@@ -7,7 +7,8 @@
 `--ghi` có khuôn cứng, không nhận nội dung từ người gọi:
   1. Ruleset thẻ `release-tags` (chặn sửa, xoá, đẩy ép `v*`, không ai vượt) và `release-tags-admin-only` (chỉ quản trị tạo thẻ).
      Chưa có thì tạo; đã có cùng tên thì chỉ THÊM luật/khuôn thẻ còn thiếu, bật lại, bỏ người vượt thừa. Không xoá, không bớt.
-  2. Environment ký: chưa có thì tạo (người duyệt, chỉ thẻ `v*`, quản trị không vượt được). Đã có thì KHÔNG sửa, chỉ báo chỗ lệch.
+  2. Environment ký: chưa có thì tạo (người duyệt, chỉ thẻ `v*`, quản trị không vượt được). Đã có thì KHÔNG sửa, chỉ báo chỗ lệch;
+     ngoại lệ: lần tạo trước dở dang (đúng khuôn nhưng danh sách thẻ rỗng) thì thêm nốt thẻ `v*`.
 Không đụng ruleset nhánh, không đọc giá trị secret, không chạm khoá ký. Bản cũ của ruleset được chép vào
 `~/.local/share/tsumind/ruleset-sao-luu/`, mỗi lần ghi thêm một dòng vào `kiem-toan.tsv` ở đó.
 
@@ -29,14 +30,17 @@ import urllib.parse
 
 CHU_DUOC_GHI = {"tsumind-org", "TsuGameLabs", "TsuTmyLINK"}
 NGUOI_DUYET = "nguyentrangtinhsu"
+NGUOI_HOP_LE = {NGUOI_DUYET, "tsumind-dev"}  # tài khoản agent được duyệt hộ khi chủ dự án đã thêm (ADR-0022 mục 2.2)
 SAO_LUU = os.path.expanduser("~/.local/share/tsumind/ruleset-sao-luu")
 KHUON_THE = ["refs/tags/v*", "refs/tags/V*"]
+CHUA_CO_THE = "chưa nhận thẻ nào, cần v*"
 QUAN_TRI = {"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always"}
 KHUON = {
     "release-tags": {"luat": ["deletion", "update", "non_fast_forward"], "vuot": []},
     "release-tags-admin-only": {"luat": ["creation"], "vuot": [QUAN_TRI]},
 }
 GIU_KHOA = ("name", "target", "enforcement", "conditions", "rules", "bypass_actors")
+SECRET_KY = re.compile(r"(UPDATER|SIGN|KEYSTORE|PRIVATE_KEY|KEY_ALIAS|KEY_PASSWORD|GPG|MINISIGN|P12|PFX)")
 MOI_TRUONG_HOP_LE = re.compile(r"^(release|packages|[a-z0-9-]*(sign|updater|release)[a-z0-9-]*)$")
 
 
@@ -95,7 +99,9 @@ def siet(ten: str, cu: dict) -> tuple[dict, list[str]]:
         if t not in co:
             moi.setdefault("rules", []).append({"type": t})
             doi.append(f"thêm luật {t}")
-    khoa = lambda a: (a.get("actor_type"), a.get("actor_id"))
+    if "bypass_actors" not in cu:  # GitHub ẩn trường này khi token thiếu quyền: không được coi là "không ai vượt"
+        raise LoiGitHub(ten, "không đọc được danh sách người vượt, token cần quyền quản trị repo")
+    khoa = lambda a: (a.get("actor_type"), a.get("actor_id"), a.get("bypass_mode", "always") in ("always", "pull_request"))
     duoc = {khoa(a) for a in KHUON[ten]["vuot"]}
     giu = [a for a in moi.get("bypass_actors") or [] if khoa(a) in duoc]
     if len(giu) != len(moi.get("bypass_actors") or []):
@@ -115,13 +121,21 @@ def lay_ruleset(repo: str) -> dict:
     return ra
 
 
+def ten_nguoi_duyet(e: dict) -> list[str]:
+    return [(r.get("reviewer") or {}).get("login") or "team " + str((r.get("reviewer") or {}).get("slug", "?"))
+            for p in e.get("protection_rules", []) if p.get("type") == "required_reviewers" for r in p.get("reviewers", [])]
+
+
 def lech_moi_truong(repo: str, mt: str) -> list[str]:
     e = doc(f"repos/{repo}/environments/{mt}")
     if e is None:
         return ["chưa có Environment"]
     lech = []
-    if not any(p.get("type") == "required_reviewers" and p.get("reviewers") for p in e.get("protection_rules", [])):
+    nguoi = ten_nguoi_duyet(e)
+    if not nguoi:
         lech.append("chưa có người duyệt")
+    elif not NGUOI_HOP_LE & set(nguoi):
+        lech.append(f"người duyệt lạ: {', '.join(nguoi)}")
     if e.get("can_admins_bypass") is not False:
         lech.append("quản trị vượt được bước duyệt (Settings > Environments, tắt \"Allow administrators to bypass\")")
     if not (e.get("deployment_branch_policy") or {}).get("custom_branch_policies"):
@@ -130,26 +144,32 @@ def lech_moi_truong(repo: str, mt: str) -> list[str]:
         cs = gh(f"repos/{repo}/environments/{mt}/deployment-branch-policies?per_page=100")
         ten = sorted(f"{p.get('type', 'branch')}:{p['name']}" for p in cs["branch_policies"])
         if "tag:v*" not in ten or set(ten) - {"tag:v*", "tag:V*"}:
-            lech.append("phải chỉ nhận thẻ v*, đang có: " + (", ".join(ten) or "không gì"))
+            lech.append("phải chỉ nhận thẻ v*, đang có: " + ", ".join(ten) if ten else CHUA_CO_THE)
     return lech
 
 
 def lech_secret(repo: str, mt: str) -> tuple[list[str], int]:
-    """So TÊN secret mà workflow có `environment: <mt>` tham chiếu với tên đang có. Không đọc giá trị."""
+    """So TÊN secret mà workflow có `environment: <mt>` tham chiếu với tên đang có. Không đọc giá trị.
+    Secret ký (nhận theo tên) chỉ được nằm ở Environment: ở cấp repo hoặc org thì workflow trên nhánh bất kỳ đọc được, không qua người duyệt."""
     can = set()
     for t in doc(f"repos/{repo}/contents/.github/workflows") or []:
         if t["name"].endswith((".yml", ".yaml")):
             nd = base64.b64decode(gh(f"repos/{repo}/contents/{t['path']}")["content"]).decode("utf-8", "replace")
             if re.search(r"(?m)^\s+(environment|name):\s*['\"]?%s['\"]?\s*(#.*)?$" % re.escape(mt), nd) and "environment:" in nd:
-                can |= set(re.findall(r"secrets\.([A-Za-z_][A-Za-z0-9_]*)", nd))
+                can |= set(re.findall(r"secrets(?:\.|\[['\"])([A-Za-z_][A-Za-z0-9_]*)", nd))
     can.discard("GITHUB_TOKEN")
-    co = set()
+    co: dict[str, list[str]] = {}
     # Workflow phát hành có thể có job dùng Environment khác (vd. `versions`): gom tên ở mọi Environment.
     mts = [e["name"] for e in (doc(f"repos/{repo}/environments?per_page=100") or {}).get("environments", [])]
-    for d in [f"repos/{repo}/actions/secrets", f"repos/{repo}/actions/organization-secrets"] + \
-            [f"repos/{repo}/environments/{urllib.parse.quote(m, safe='')}/secrets" for m in mts]:
-        co |= {s["name"] for s in (doc(d + "?per_page=100") or {}).get("secrets", [])}
-    return sorted(can - co), len(can)
+    noi = [("cấp repo", f"repos/{repo}/actions/secrets"), ("cấp org", f"repos/{repo}/actions/organization-secrets")] + \
+          [(f"Environment {m}", f"repos/{repo}/environments/{urllib.parse.quote(m, safe='')}/secrets") for m in mts]
+    for cap, d in noi:
+        for s in (doc(d + "?per_page=100") or {}).get("secrets", []):
+            co.setdefault(s["name"], []).append(cap)
+    lech = [f"thiếu {t}" for t in sorted(can) if t not in co]
+    lech += [f"{t} là secret ký mà nằm ở {', '.join(co[t])}, phải chuyển vào Environment có người duyệt"
+             for t in sorted(can) if t in co and SECRET_KY.search(t) and any(n.startswith("cấp ") for n in co[t])]
+    return lech, len(can)
 
 
 def kiem(repo: str, mt: str) -> bool:
@@ -165,24 +185,30 @@ def kiem(repo: str, mt: str) -> bool:
     for ten in KHUON:
         dong(f"ruleset {ten}", siet(ten, co[ten])[1] if ten in co else ["chưa có"])
     dong(f"Environment {mt}", lech_moi_truong(repo, mt))
-    thieu, so = lech_secret(repo, mt)
+    lech, so = lech_secret(repo, mt)
     dong(f"tên secret của workflow phát hành ({so})",
-         ["thiếu " + ", ".join(thieu)] if thieu else ([] if so else [f"chưa có workflow nào dùng Environment {mt}"]))
+         lech if so else [f"chưa có workflow nào dùng Environment {mt}"])
     return dat
 
 
-def ghi_nhat_ky(repo: str, viec: str, cu: dict | None = None):
-    os.makedirs(SAO_LUU, mode=0o700, exist_ok=True)
+def chep_ban_cu(repo: str, cu: dict):
+    """Chạy TRƯỚC khi ghi: không chép được thì không ghi."""
+    ten = f"{repo.replace('/', '__')}-{cu['name']}-{time.strftime('%Y%m%d-%H%M%S')}.json"
+    with open(os.path.join(SAO_LUU, ten), "w", encoding="utf-8") as f:
+        json.dump(cu, f, ensure_ascii=False, indent=1)
+
+
+def ghi_nhat_ky(repo: str, viec: str):
     luc = time.strftime("%Y%m%d-%H%M%S")
-    if cu is not None:
-        with open(os.path.join(SAO_LUU, f"{repo.replace('/', '__')}-{cu['name']}-{luc}.json"), "w", encoding="utf-8") as f:
-            json.dump(cu, f, ensure_ascii=False, indent=1)
     with open(os.path.join(SAO_LUU, "kiem-toan.tsv"), "a", encoding="utf-8") as f:
         f.write(f"{luc}\t{repo}\tcau-hinh-phat-hanh\t{viec}\n")
     print(f"  ĐÃ GHI {viec}")
 
 
 def ghi(repo: str, mt: str):
+    os.makedirs(SAO_LUU, mode=0o700, exist_ok=True)
+    with open(os.path.join(SAO_LUU, "kiem-toan.tsv"), "a", encoding="utf-8"):
+        pass  # không ghi được nhật ký thì dừng trước khi đổi gì
     co = lay_ruleset(repo)
     for ten in KHUON:
         if ten not in co:
@@ -191,16 +217,19 @@ def ghi(repo: str, mt: str):
             continue
         moi, doi = siet(ten, co[ten])
         if doi:
+            chep_ban_cu(repo, co[ten])
             gh(f"repos/{repo}/rulesets/{co[ten]['id']}", "PUT", moi)
-            ghi_nhat_ky(repo, f"siết ruleset {ten}: " + "; ".join(doi), co[ten])
+            ghi_nhat_ky(repo, f"siết ruleset {ten}: " + "; ".join(doi))
     d = f"repos/{repo}/environments/{mt}"
     if doc(d) is None:
         ma = gh(f"users/{NGUOI_DUYET}")["id"]
         gh(d, "PUT", {"wait_timer": 0, "prevent_self_review": False, "can_admins_bypass": False,
                       "reviewers": [{"type": "User", "id": ma}],
                       "deployment_branch_policy": {"protected_branches": False, "custom_branch_policies": True}})
-        gh(d + "/deployment-branch-policies", "POST", {"name": "v*", "type": "tag"})
         ghi_nhat_ky(repo, f"tạo Environment {mt}")
+    if lech_moi_truong(repo, mt) == [CHUA_CO_THE]:
+        gh(d + "/deployment-branch-policies", "POST", {"name": "v*", "type": "tag"})
+        ghi_nhat_ky(repo, f"thêm thẻ v* cho Environment {mt}")
 
 
 def main() -> int:
@@ -224,7 +253,7 @@ def main() -> int:
             if a.ghi:
                 ghi(r, a.moi_truong)
             dat = kiem(r, a.moi_truong) and dat
-        except LoiGitHub as e:
+        except (LoiGitHub, OSError) as e:
             print(f"LỖI {e}", file=sys.stderr)
             return 1 if a.ghi else 2
     return 0 if dat else 1

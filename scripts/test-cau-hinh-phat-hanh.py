@@ -16,13 +16,13 @@ def ktra(ten, dk):
 
 class Gia:
     """Mô phỏng phần REST mà công cụ dùng; ghi lại mọi lệnh ghi."""
-    def __init__(s, rs=(), env=None, cs=(), secret=("K",), wf="    environment: release\n x: ${{ secrets.K }}\n", hong=None):
+    def __init__(s, rs=(), env=None, cs=(), secret=("K",), secret_mt=(), wf="    environment: release\n x: ${{ secrets.K }}\n", hong=None):
         s.rs = {i + 1: dict(copy.deepcopy(r), id=i + 1) for i, r in enumerate(rs)}
-        s.env, s.cs, s.secret, s.wf, s.hong, s.ghi = env, list(cs), secret, wf, hong, []
+        s.secret_mt = secret_mt; s.env, s.cs, s.secret, s.wf, s.hong, s.ghi = env, list(cs), secret, wf, hong, []
 
     def __call__(s, d, pt="GET", than=None):
         d = d.split("?")[0].replace(f"repos/{R}/", "")
-        if s.hong and s.hong in d:
+        if s.hong and s.hong in pt + " " + d:
             raise c.LoiGitHub(d, "HTTP 500")
         if pt != "GET":
             s.ghi.append((pt, d, than))
@@ -38,7 +38,7 @@ class Gia:
         if d == "environments/release":
             if pt == "PUT":
                 s.env = {"can_admins_bypass": than["can_admins_bypass"], "deployment_branch_policy": than["deployment_branch_policy"],
-                         "protection_rules": [{"type": "required_reviewers", "reviewers": than["reviewers"]}]}; return None
+                         "protection_rules": [{"type": "required_reviewers", "reviewers": [{"reviewer": {"login": c.NGUOI_DUYET}}]}]}; return None
             if s.env is None:
                 raise c.LoiGitHub(d, "Not Found (HTTP 404)")
             return s.env
@@ -50,6 +50,8 @@ class Gia:
             return {"environments": [{"name": "release"}] if s.env else []}
         if d == "actions/secrets":
             return {"secrets": [{"name": n} for n in s.secret]}
+        if d == "environments/release/secrets":
+            return {"secrets": [{"name": n} for n in s.secret_mt]}
         if d.endswith("secrets"):
             return {"secrets": []}
         if d == "contents/.github/workflows":
@@ -75,7 +77,7 @@ def chay(gia, *a):
 
 DU = [c.khuon_moi(t) for t in c.KHUON]
 ENV = {"can_admins_bypass": False, "deployment_branch_policy": {"custom_branch_policies": True},
-       "protection_rules": [{"type": "required_reviewers", "reviewers": [{}]}]}
+       "protection_rules": [{"type": "required_reviewers", "reviewers": [{"reviewer": {"login": c.NGUOI_DUYET}}]}]}
 THE = {"name": "v*", "type": "tag"}
 g = Gia(DU, ENV, [THE]); ma, _ = chay(g, "--kiem", R); ktra("đủ cấu hình: kiểm đạt, không ghi", ma == 0 and not g.ghi)
 g = Gia(DU, ENV, [THE]); ma, _ = chay(g, "--ghi", R); ktra("đủ cấu hình: ghi không đổi gì", ma == 0 and not g.ghi)
@@ -83,7 +85,7 @@ g = Gia(); ma, o = chay(g, "--kiem", R); ktra("repo trống: kiểm trượt, kh
 g = Gia(); ma, _ = chay(g, "--ghi", R)
 ktra("repo trống: ghi tạo đủ và đạt", ma == 0 and sorted(x[1] for x in g.ghi) ==
      ["environments/release", "environments/release/deployment-branch-policies", "rulesets", "rulesets"])
-ktra("có nhật ký kiểm toán", len(open(os.path.join(c.SAO_LUU, "kiem-toan.tsv")).readlines()) == 3)
+ktra("có nhật ký kiểm toán", len(open(os.path.join(c.SAO_LUU, "kiem-toan.tsv")).readlines()) == 4)
 
 long = copy.deepcopy(DU[0]); long.update(enforcement="disabled", bypass_actors=[{"actor_type": "Team", "actor_id": 9}])
 long["rules"] = [{"type": "deletion"}, {"type": "required_signatures"}]; long["conditions"]["ref_name"] = {"include": ["refs/tags/v*", "refs/tags/x*"], "exclude": ["refs/tags/v0*"]}
@@ -103,6 +105,19 @@ for ten, env, cs in [("quản trị vượt được", dict(ENV, can_admins_bypa
     g = Gia(DU, env, cs); ma, _ = chay(g, "--ghi", R); ktra(f"Environment {ten}: báo trượt, không sửa", ma == 1 and not g.ghi)
 g = Gia(DU, ENV, [THE], secret=()); ma, o = chay(g, "--kiem", R); ktra("thiếu secret: nêu tên", ma == 1 and "thiếu K" in o)
 g = Gia(DU, ENV, [THE], wf="on: push\n"); ma, _ = chay(g, "--kiem", R); ktra("không workflow nào dùng Environment: trượt", ma == 1)
+KY = "    environment: release\n x: ${{ secrets['A_UPDATER_KEY'] }}\n"
+g = Gia(DU, ENV, [THE], secret=("A_UPDATER_KEY",), wf=KY); ma, o = chay(g, "--kiem", R); ktra("secret ký ở cấp repo: trượt", ma == 1 and "cấp repo" in o)
+g = Gia(DU, ENV, [THE], secret=(), secret_mt=("A_UPDATER_KEY",), wf=KY); ma, o = chay(g, "--kiem", R); ktra("secret ký ở đúng Environment: đạt", ma == 0)
+la = copy.deepcopy(ENV); la["protection_rules"][0]["reviewers"] = [{"reviewer": {"login": "nguoi-la"}}]
+g = Gia(DU, la, [THE]); ma, o = chay(g, "--kiem", R); ktra("người duyệt lạ: trượt, nêu tên", ma == 1 and "nguoi-la" in o)
+an = copy.deepcopy(DU[0]); del an["bypass_actors"]
+g = Gia([an, DU[1]], ENV, [THE]); ma, _ = chay(g, "--kiem", R); ktra("không đọc được người vượt: mã 2", ma == 2)
+mien = copy.deepcopy(DU[1]); mien["bypass_actors"][0]["bypass_mode"] = "exempt"
+g = Gia([DU[0], mien], ENV, [THE]); ma, _ = chay(g, "--ghi", R); ktra("quản trị kiểu exempt: bị siết", ma == 0 and g.rs[2]["bypass_actors"] == [])
+g = Gia(DU, hong="POST environments"); ma, _ = chay(g, "--ghi", R); g.hong = None; dau = ma; ma, _ = chay(g, "--ghi", R)
+ktra("tạo Environment dở dang: chạy lại thì xong", dau == 1 and ma == 0 and g.cs == [THE])
+giu = c.SAO_LUU; c.SAO_LUU = os.path.join(TAM, "tep", "x"); open(os.path.join(TAM, "tep"), "w").close()
+g = Gia([long, DU[1]], ENV, [THE]); ma, _ = chay(g, "--ghi", R); ktra("không ghi được nhật ký: không đổi gì", ma == 1 and not g.ghi); c.SAO_LUU = giu
 g = Gia(DU, None, hong="environments/release"); ma, _ = chay(g, "--ghi", R); ktra("lỗi 500 không bị coi là chưa có", ma == 1 and not g.ghi)
 g = Gia(hong="rulesets"); ma, _ = chay(g, "--kiem", R); ktra("không đọc được GitHub: mã 2", ma == 2)
 for a in (["--ghi", "nguoi-la/x"], ["--ghi", "--moi-truong", "production", R], ["--ghi", "a b"], [R], ["--ghi", "--kiem", R]):
@@ -114,7 +129,9 @@ open(B + "/gh", "w").write(f'''#!/usr/bin/env bash
 case "$1 $2" in
 "auth token") echo gia ;;
 "secret list") cat {G}/co 2>/dev/null; exit 0 ;;
-"secret set") cat > {G}/nhan; echo "$*" > {G}/lenh ;;
+"api repos/"*organization*) exit 0 ;;
+"api repos/"*) cat {G}/repo 2>/dev/null; exit 0 ;;
+"secret set") [ ! -e {G}/hong ] || exit 1; cat > {G}/nhan; echo "$*" > {G}/lenh ;;
 *) exit 1 ;;
 esac''')
 open(B + "/age", "w").write('#!/usr/bin/env bash\nwhile [ $# -gt 0 ]; do [ "$1" = -o ] && o=$2; shift; done; cat > "$o"\n')
@@ -150,6 +167,12 @@ try:
                     ("sao lưu trong repo", dict(sl=SL)), ("kid sai khuôn", {"--kid": "../x"}), ("người nhận sai", {"--nguoi-nhan": B + "/gh"})]:
         ma, _ = khoa(**kw); ktra(f"tạo khoá từ chối: {ten}", ma != 0 and sach())
     open(G + "/co", "w").write("THU_UPDATER_KEY\n"); ma, _ = khoa(); ktra("tạo khoá từ chối: secret đã có", ma != 0 and sach()); os.remove(G + "/co")
+    open(G + "/repo", "w").write("THU_UPDATER_KEY\n"); ma, _ = khoa(); ktra("tạo khoá từ chối: secret đã có ở cấp repo", ma != 0 and sach()); os.remove(G + "/repo")
+    RO = os.path.join(TAM, "ro"); os.mkdir(RO, 0o500); ma, _ = khoa(**{"--jwks": RO + "/j.json"}); ktra("tạo khoá từ chối: không ghi được jwks", ma != 0 and sach())
+    open(G + "/hong", "w").close(); ma, o = khoa(); os.remove(G + "/hong")
+    ktra("GitHub không nhận secret: hướng dẫn cách chạy lại", ma != 0 and "xoá" in o and not os.path.exists(TAM + "/jwks.json"))
+    for f in os.listdir(KHO):
+        os.remove(os.path.join(KHO, f))
     ma, o = khoa(); rieng = open(G + "/nhan").read() if os.path.exists(G + "/nhan") else ""
     than = "".join(rieng.split("\n")[1:-2])
     ktra("tạo khoá: xong không hỏi gì", ma == 0 and "PRIVATE KEY" in rieng)

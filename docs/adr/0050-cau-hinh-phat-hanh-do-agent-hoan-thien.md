@@ -25,7 +25,11 @@ phát hành" và mỗi khi đồng bộ bản quy ước mới. Mục trượt t
 Chỉ qua `cau-hinh-phat-hanh.py --ghi`, chỉ repo của `tsumind-org`, `TsuGameLabs`, `TsuTmyLINK`:
 
 1. Tạo hai ruleset thẻ `release-tags`, `release-tags-admin-only`; ruleset cùng tên đã có thì chỉ thêm luật, thêm phạm vi thẻ, bật lại, bỏ người vượt.
-2. Tạo Environment ký khi CHƯA có: người duyệt là chủ dự án, chỉ thẻ `v*`, quản trị không vượt được bước duyệt.
+2. Tạo Environment ký khi CHƯA có: người duyệt là chủ dự án, chỉ thẻ `v*`, quản trị không vượt được bước duyệt. Lần tạo trước dở dang (đúng khuôn, chưa
+   nhận thẻ nào) thì thêm nốt thẻ `v*`.
+
+Environment tạo ra chỉ có `nguyentrangtinhsu` duyệt, nên `duyet-moi-truong.py` của agent sẽ trượt: chủ dự án tự bấm duyệt mỗi lượt ký. Muốn agent duyệt hộ
+theo ADR-0022 thì chủ dự án thêm tài khoản agent vào danh sách người duyệt.
 
 Vẫn cấm: ruleset nhánh, xoá hoặc nới bất cứ luật nào, sửa Environment đã có (công cụ chỉ báo chỗ lệch), ghi ruleset bằng `gh api` trần (hook vẫn chặn),
 chạm khoá ký. Công cụ không nhận nội dung cấu hình từ người gọi. Bản cũ và nhật ký ở `~/.local/share/tsumind/ruleset-sao-luu/`.
@@ -36,7 +40,8 @@ Chủ dự án tự tạo, một lần mỗi sản phẩm, bằng `scripts/tao-k
 chối khi agent chạy, khi Environment chưa đạt khuôn hoặc khi đã có khoá. Khoá riêng chỉ ở trong bộ nhớ, bản sao lưu mã hoá và secret của Environment.
 Để không phải gõ cụm mật khẩu sao lưu, chủ dự án đưa tệp khoá công khai `age` (`--nguoi-nhan`); khoá mở bản sao lưu do chủ dự án giữ ngoài máy agent.
 
-Dấu hiệu "agent đang chạy" trong script chỉ chống nhầm, không phải ranh giới bảo mật. Ranh giới là quy tắc của ADR này và người duyệt Environment.
+Dấu hiệu "agent đang chạy" trong script chỉ chống nhầm, không phải ranh giới bảo mật. Ranh giới là quy tắc của ADR này và người duyệt Environment;
+người duyệt cũng có giới hạn, vì tài khoản `nguyentrangtinhsu` có đăng nhập `gh` trên máy agent (ADR-0005).
 
 ## 3. Hệ quả
 

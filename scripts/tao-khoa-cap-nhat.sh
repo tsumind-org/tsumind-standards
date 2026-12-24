@@ -58,14 +58,23 @@ for muc in "ruleset release-tags" "ruleset release-tags-admin-only" "Environment
   grep -qxF "  ĐẠT   $muc" <<<"$kiem" || { printf '%s\n' "$kiem" >&2; dung "chưa đạt mục \"$muc\", nhờ agent sửa trước"; }
 done
 co=$(gh secret list --repo "$REPO" --env "$MOI_TRUONG" --json name --jq '.[].name') || dung "không đọc được danh sách secret"
-if grep -qx "$BI_MAT" <<<"$co"; then dung "secret $BI_MAT đã có, không ghi đè"; fi
+co+=$'\n'$(gh api "repos/$REPO/actions/secrets?per_page=100" --jq '.secrets[].name') || dung "không đọc được secret cấp repo"
+co+=$'\n'$(gh api "repos/$REPO/actions/organization-secrets?per_page=100" --jq '.secrets[].name') || dung "không đọc được secret cấp org"
+if grep -qx "$BI_MAT" <<<"$co"; then dung "secret $BI_MAT đã có (Environment, repo hoặc org), không ghi đè"; fi
+# Thử quyền ghi trước khi sinh khoá: hỏng ở bước cuối là secret đã nạp mà không có khoá công khai.
+TAM="$(mktemp "$(dirname "$JWKS")/.jwks.XXXXXX")" || dung "không ghi được vào thư mục của $JWKS"
+trap 'unset khoa; rm -f "$TAM"' EXIT
 
 echo "Tạo khoá '$KID' cho $REPO, secret $BI_MAT ở Environment $MOI_TRUONG, bản sao lưu $TEP"
 khoa="$(openssl genpkey -algorithm ED25519)"
-trap 'unset khoa' EXIT
 x="$(printf '%s\n' "$khoa" | openssl pkey -pubout -outform DER | tail -c 32 | base64 -w0 | tr '+/' '-_' | tr -d '=')"
 [ ${#x} -eq 43 ] || dung "khoá công khai sai độ dài"
+echo "Khoá CÔNG KHAI (không bí mật): $KID  $x"
+printf '{"keys":[{"kty":"OKP","crv":"Ed25519","x":"%s","use":"sig","alg":"EdDSA","kid":"%s"}]}\n' "$x" "$KID" > "$TAM"
+chmod 644 "$TAM"
 if [ -n "$NGUOI_NHAN" ]; then
+  echo "Bản sao lưu chỉ mở được bằng khoá của người nhận sau, hãy đối chiếu với khoá của mình:"
+  grep -E '^age1' "$NGUOI_NHAN"
   printf '%s\n' "$khoa" | age -R "$NGUOI_NHAN" -o "$TEP"
 else
   printf '%s\n' "$khoa" | age -p -o "$TEP"
@@ -73,9 +82,10 @@ else
   cmp -s <(age -d "$TEP") <(printf '%s\n' "$khoa") || dung "giải mã thử không đạt, CHƯA nạp secret. Xoá $TEP rồi chạy lại"
 fi
 [ -s "$TEP" ] || dung "bản sao lưu rỗng, CHƯA nạp secret"
-printf '%s\n' "$khoa" | gh secret set "$BI_MAT" --repo "$REPO" --env "$MOI_TRUONG" >/dev/null
+printf '%s\n' "$khoa" | gh secret set "$BI_MAT" --repo "$REPO" --env "$MOI_TRUONG" >/dev/null \
+  || dung "GitHub không nhận secret. Khoá này bỏ: xoá $TEP rồi chạy lại đúng lệnh vừa rồi"
 unset khoa
-printf '{"keys":[{"kty":"OKP","crv":"Ed25519","x":"%s","use":"sig","alg":"EdDSA","kid":"%s"}]}\n' "$x" "$KID" > "$JWKS"
-chmod 644 "$JWKS"
-echo "XONG. Khoá CÔNG KHAI (không bí mật): $KID  $x"
+mv -f "$TAM" "$JWKS" || dung "secret ĐÃ nạp nhưng không ghi được $JWKS: gửi agent dòng khoá công khai ở trên, KHÔNG chạy lại"
+echo "XONG. Đã nạp secret và ghi $JWKS."
+[ -z "$NGUOI_NHAN" ] || echo "Nên mở thử bản sao lưu $TEP trên thiết bị giữ khoá age."
 echo "Nhắn agent: đã tạo khoá $KID"
