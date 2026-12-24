@@ -61,6 +61,7 @@ Mọi agent được tự duyệt `pending_deployments` của MỌI Environment 
 7. Ghi nhật ký `~/.local/share/tsumind/duyet-moi-truong.log` (giờ, repo, run, Environment, actor, sha, lý do) và một dòng STATE.
 
 Không thuộc ủy quyền: chạm khoá riêng, tạo/xoay khoá ký, minisign khoá ngoại tuyến, sửa Environment (người duyệt, bí mật, nhánh được phép).
+Ngoại lệ hẹp: tạo Environment ký khi chưa có, qua `cau-hinh-phat-hanh.py --ghi` (ADR-0050 mục 2.2).
 
 **Điều kiện cấu hình Environment** (bổ sung `v13.63.0`, phiếu KN-0038): công cụ chỉ duyệt được khi GitHub trả `current_user_can_approve: true`
 cho tài khoản agent, tức Environment phải (a) có `tsumind-tsudev` (hoặc team chứa nó) trong **Required reviewers**, và (b)

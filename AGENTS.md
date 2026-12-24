@@ -136,7 +136,7 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
   không đồng bộ hai chiều; một lượt mỗi ngày trong khung 21 giờ. Chỉ phiên điều phối repo này nhắc, tối đa một lần mỗi ngày, từ 21 giờ: `scripts/trang-thai-sao-luu.sh --ngan` mã khác 0
   ⇒ báo chủ dự án bật LM, cắm sạc, nối cáp/mạng (quá 72 giờ: kèm nhắc `git push`). Chi tiết: `docs/AGENT_PROTOCOL.md` mục 7.4, `docs/DISK_AND_WSL_SAFETY.md` mục 7.
 
-- **Nhắc hạn token chỉ ở phiên điều phối** (chủ dự án 24/12/2026, từ `v13.139.0`, HD-0257): từ 3 ngày trước hạn, mỗi ngày một lần. Phiên khác `MUST NOT` nhắc xoay hay gia hạn
+- **Nhắc hạn token chỉ ở phiên điều phối** (chủ dự án 24/12/2026, từ `v13.140.0`, HD-0257): từ 3 ngày trước hạn, mỗi ngày một lần. Phiên khác `MUST NOT` nhắc xoay hay gia hạn
   khoá, kể cả ở phần tổng kết; nguy cơ lộ khoá, phiếu `XK` còn mở, lỗi 401/403 chặn việc thì vẫn báo ngay. Chi tiết: `docs/AGENT_PROTOCOL.md` mục 7.5.
 
 - **Bị chặn ⇒ phiếu** (chủ dự án 04/12/2026, từ `v13.34.0`): việc mình cần mà không tự làm được (repo, quyền, phiên khác) ⇒ ngay trong

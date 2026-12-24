@@ -4,7 +4,7 @@
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
 >
-> **v2.54.0** (24/12/2026, bộ quy ước v13.139.0, HD-0247, HD-0257): mục 7.5 - nhắc tạo lại token mỗi ngày một lần, chỉ ở phiên điều phối, từ 3 ngày trước hạn.
+> **v2.54.0** (24/12/2026, bộ quy ước v13.140.0, HD-0247, HD-0257): mục 7.5 - nhắc tạo lại token mỗi ngày một lần, chỉ ở phiên điều phối, từ 3 ngày trước hạn.
 > **v2.53.0** (24/12/2026, ADR-0040 sửa đổi): mục 7.4 - sao lưu và nhắc một lần mỗi ngày trong khung 21 giờ, chỉ phiên điều phối nhắc.
 > **v2.52.0** (24/12/2026, bộ quy ước v13.130.0): mục 7.4 điểm 3 - máy không nối với laptop LM được khai là không áp dụng, do chủ dự án khai.
 > **v2.51.0** (23/12/2026, bộ quy ước v13.127.0, HD-0249): nhãn `gh` cũng đổi thành `tsumind-dev`; mọi lệnh dùng `gh auth token --user tsumind-dev`.

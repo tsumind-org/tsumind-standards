@@ -82,6 +82,7 @@
 - [ADR-0047](adr/0047-khong-nhan-tien-ung-ho.md) - **không nhận tiền ủng hộ**: gỡ mọi donate, ủng hộ, đồng hành khỏi sản phẩm, bãi bỏ ADR-0038; cổng `check-ung-ho.py`, `v13.128.0`
 - [ADR-0048](adr/0048-lam-viec-tren-nhieu-may-va-kenh-phieu-thoi-gian-thuc.md) - làm việc trên nhiều máy không xung đột (tiền tố nhánh theo máy, PR nháp làm khoá mềm), kênh phiếu máy chính - LM gần thời gian thực
 - [ADR-0049](adr/0049-bo-cuc-owner-repo-cho-moi-may.md) - **bố cục `~/projects/<owner>/<repo>` cho mọi máy**, trùng remote GitHub; dời bằng `projects-move.py`, chủ dự án duyệt bảng trước
+- [ADR-0050](adr/0050-cau-hinh-phat-hanh-do-agent-hoan-thien.md) - agent tự rà và hoàn thiện **cấu hình phát hành** bằng công cụ khuôn cứng; khoá ký do chủ dự án tạo
 - Các ADR khác: [`adr/`](adr/) (0001-0007, 0013-0017).
 
 ## Đọc theo vai trò

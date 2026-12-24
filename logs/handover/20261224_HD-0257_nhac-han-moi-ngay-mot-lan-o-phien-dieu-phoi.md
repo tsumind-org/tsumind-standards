@@ -88,7 +88,7 @@ Token hiện tại có thể còn quyền R2, Turnstile, D1 từ lúc tạo. Cá
 
 ## 8. Kết quả (phiên nhận điền)
 
-- **Đã làm** (`v13.139.0`): hook mới `nhac-han.py` chạy ở `UserPromptSubmit`, nên mở phiên mới, `/clear`, nén ngữ cảnh hay để phiên qua đêm đều dùng chung một tệp trạng thái;
+- **Đã làm** (`v13.140.0`): hook mới `nhac-han.py` chạy ở `UserPromptSubmit`, nên mở phiên mới, `/clear`, nén ngữ cảnh hay để phiên qua đêm đều dùng chung một tệp trạng thái;
   `phase-context.py` bỏ hẳn phần nhắc hạn. Khác đề xuất ở chỗ không giữ `token_expiry()` cho riêng repo điều phối: một điểm kiểm là đủ. `test-nhac-han.py` thử đúng các ngày 20-23/03/2027 ở mục 6.
 - Quá hạn mà chưa thay: vẫn nhắc mỗi ngày một lần. Agent tự chọn theo uỷ quyền 24/12/2026, vì dừng hẳn thì người lỡ ba ngày sẽ không được nhắc nữa; chủ dự án đổi ý thì sửa một dòng.
 - Sổ hạn dựng lại 15 dòng từ tài liệu các repo, có dòng `tsu2015-ci`. Mọi ngày hạn lấy theo tài liệu, chưa kiểm qua API sau khi cài lại máy 22/12.

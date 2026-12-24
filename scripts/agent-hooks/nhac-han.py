@@ -43,7 +43,7 @@ def noi_dung(ngay):
     m = so_han()
     rows = m.doc()
     if not rows:
-        return ["- So han token `%s` bi thieu, rong hoac hong: khong token nao duoc nhac. Dung lai bang `so-han.py them`." % m.duong_dan()]
+        return ["- So han token `%s` bi thieu, rong hoac hong: khong token nao duoc nhac. Doi ten so hong (neu co) roi dung lai bang `so-han.py them`." % m.duong_dan()]
     return m.dong_nhac(m.can_nhac(rows, hom_nay=ngay))
 
 

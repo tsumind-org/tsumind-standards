@@ -31,7 +31,7 @@ khóa/token/secret có nguy cơ bị lộ hoặc mất an toàn". Lý do: phiên
 - [x] `docs/API_ACCESS.md` dòng 29: "hook nhắc trước 14 ngày"; dòng 30, 80, 102, 135: hạn nhân tạo.
 - [x] `docs/AGENT_PROTOCOL.md` dòng 687: "sổ hạn nhắc" phải khớp mốc 3 ngày. Thêm quy tắc ở mục 2 vào đây và một dòng ở `AGENTS.md`.
 - [x] Hook đầu phiên và `so-han.py`: đổi mốc 14 thành 3. Agent không được sửa hook của máy: soạn sẵn thay đổi, **chủ dự án tự áp**.
-- [ ] (từng repo tự dọn khi đồng bộ `v13.139.0`) Dọn các dòng nhắc xoay khoá đang có trong `logs/STATE.md`. Đếm theo mẫu chữ, có thể lẫn dòng không phải lời nhắc: `tsumind` 12, `tsumind-standards` 9,
+- [ ] (từng repo tự dọn khi đồng bộ `v13.140.0`) Dọn các dòng nhắc xoay khoá đang có trong `logs/STATE.md`. Đếm theo mẫu chữ, có thể lẫn dòng không phải lời nhắc: `tsumind` 12, `tsumind-standards` 9,
   `qulythuchi` 4, `app-lich` 3, `tsudisk` 3, `tsufiles` 2; `qlld`, `sumy-wedding`, `tsucwico`, `tsuswico`, `tsutramon` mỗi repo 1.
 - [x] **Sổ hạn đang mất**: `~/.local/share/tsumind/so-han.tsv` không có trên máy này. Không có sổ thì mốc 3 ngày không có gì để dựa vào.
   Dựng lại TRƯỚC khi dọn STATE, lấy ngày hạn từ STATE và API chỉ đọc; chỉ siêu dữ liệu, `MUST NOT` ghi giá trị.
@@ -43,6 +43,6 @@ khóa/token/secret có nguy cơ bị lộ hoặc mất an toàn". Lý do: phiên
 
 ## 5. Kết quả (phiên nhận điền)
 
-- **Đã làm**: làm chung với HD-0257 ở `v13.139.0` (`AGENT_PROTOCOL.md` mục 7.5); nơi và tần suất nhắc theo HD-0257. STATE của repo này đã dọn hai dòng nhắc; phần còn lại là nhật ký cũ.
+- **Đã làm**: làm chung với HD-0257 ở `v13.140.0` (`AGENT_PROTOCOL.md` mục 7.5); nơi và tần suất nhắc theo HD-0257. STATE của repo này đã dọn hai dòng nhắc; phần còn lại là nhật ký cũ.
 - **Ngày**: 24/12/2026
 - **Ghi chú cho phiên gửi**: repo khác dọn dòng nhắc trong STATE của mình khi đồng bộ bản này, `MUST NOT` dọn hộ (tệp của phiên khác).
