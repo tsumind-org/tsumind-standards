@@ -17,7 +17,7 @@ $hs=@($ds.ho_so|?{$_.ma -in $chon})
 $la=@($chon|?{$_ -notin @($ds.ho_so|%{$_.ma})}); if($la){"LOI: may '$May' can ho so chua khai: $($la -join ', ')";exit 2}
 $khuon=[ordered]@{ma='^[a-z0-9-]+\z';ten='^[A-Za-z0-9][A-Za-z0-9 -]*\z';thu_muc='^[A-Za-z0-9][A-Za-z0-9 -]*\z';mau='^[0-9A-Fa-f]{6}\z';chu='^[A-Z0-9]{2}\z';trinh_duyet='^(edge|firefox)\z'}
 foreach($h in $hs){
- $x=@($khuon.Keys|?{"$($h.$_)" -cnotmatch $khuon[$_]}); if($h.bieu_tuong -and "$($h.bieu_tuong)" -cnotmatch '^[0-9A-Fa-f]{4}\z'){$x+='bieu_tuong'}
+ $x=@($khuon.Keys|?{$h.$_ -isnot [string] -or $h.$_ -cnotmatch $khuon[$_]}); if($h.tai_khoan -isnot [string]){$x+='tai_khoan'}; if($h.bieu_tuong -and ($h.bieu_tuong -isnot [string] -or $h.bieu_tuong -cnotmatch '^[0-9A-Fa-f]{4}\z')){$x+='bieu_tuong'}
  if($x){"LOI: ho so '$($h.ma)' sai khuon o: $($x -join ', ') (ten khong dau)";exit 2} }
 # Hai ho so trung ten, mau, chu hay thu muc thi khong phan biet duoc shortcut, hoac ghi de nhau
 foreach($k in 'ma','ten','mau','chu'){ $t=@($hs|group {"$($_.$k)".ToLower()}|?{$_.Count -gt 1}); if($t){"LOI: trung $k giua cac ho so: $(@($t[0].Group|%{$_.ma}) -join ', ')";exit 2} }
