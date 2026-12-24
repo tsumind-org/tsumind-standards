@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0254
 - **Từ**: phiên kênh LM trên máy chính, chuyển tiếp phiếu LM-113 - **Đến**: tsumind-standards (phiên điều phối)
 - **Thời điểm**: 24/12/2026
-- **Trạng thái**: MỞ - mục 2 đã chốt và viết ADR-0049; còn mục 3 và việc dời thư mục từng máy
+- **Trạng thái**: MỞ - mục 2 xong trên laptop DELL và LM; còn `TSUMIND-DEV` và mục 3
 - **Ưu tiên / hạn**: vừa
 - **AKB**: -
 
@@ -52,5 +52,11 @@ Bản gốc nằm trên kênh LM và ở máy chính (`~/tsumind-lien-may/kenh/`
 
 ## 6. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm (laptop DELL, mục 2)**: dời đủ 44/44 repo, mỗi repo đối chiếu nhánh, trạng thái, symlink và `fetch` trước sau. Gốc `~/projects` chỉ còn thư mục owner,
+  `AGENTS.md` + `CLAUDE.md` (tầng L1, theo mẫu) và symlink tạm tới khoảng 23/01/2027. Tài liệu, công cụ điều phối cũ để rời ở gốc chuyển vào
+  `~/.local/share/tsumind/luu-tru-projects-20261224/` (nằm trong phạm vi sao lưu, còn `~/archive` thì không).
+- **Hai thư mục `tsugamelabs` và `TsuGameLabs`**: thư mục sau là thật, thư mục trước là vỏ của bố cục cũ, chỉ chứa symlink. Linux phân biệt hoa thường nên hai tên cùng tồn tại.
+  `danh-muc.json` của `tsumind-game-kit` còn trỏ tên cũ; đã sửa (PR #22), thử công cụ chạy đúng rồi mới gỡ vỏ. Máy khác làm cùng thứ tự: kéo #22 trước, gỡ vỏ sau.
+- **Dự án ngoài đưa vào hệ**: `reclip` (tải tay, không có git) thành repo Private `tsumind-org/tsureclip` theo `PROJECTS_LAYOUT.md` 7.1; mã gốc của bên thứ ba không vào git.
+- **Còn lại**: `TSUMIND-DEV` dời theo G1 riêng; mục 3 (cấu hình máy bắt buộc, công cụ mẫu của LM); quyết định có nâng cổng 5t từ `LƯU Ý` lên chặn khi ba máy đã dời xong hay không.
+- **Ngày**: 24/12/2026
