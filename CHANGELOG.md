@@ -8,6 +8,12 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.152.0 - 25/12/2026
+
+- `check-install-update.sh` luật J (`APP_INTEGRITY.md` 2.17.0): app chưa có test "bản cũ thấy yêu cầu cập nhật" thì cổng nhắc ở PR và chặn khi chạy theo thẻ phát hành.
+- Năm cổng chạy bằng `python3 -I` nay truyền `-X utf8`: trên máy Windows (cp1252) cổng cài đặt vỡ khi in tiếng Việt, làm hỏng mọi lượt phát hành chạy cổng ở `windows-latest` (gặp thật ở `tsucontact`).
+- HD-0253: cập nhật bảng tiến độ theo lượt chạy thật.
+
 ## 13.151.0 - 25/12/2026
 
 - `APP_INTEGRITY.md` 2.16.0 (HD-0261): có bản mới là khoá, cấm "Để sau" kể cả khi bản đang dùng chưa dưới mức tối thiểu; modal "Phiên bản không chính thức" khoá như modal cập nhật.
