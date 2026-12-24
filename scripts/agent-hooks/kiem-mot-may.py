@@ -1,0 +1,213 @@
+#!/usr/bin/env python3
+"""kiem-mot-may.py - trước khi sửa tệp đầu tiên: bản trên máy có cũ hơn GitHub không, máy khác có đang làm repo này không (ADR-0055).
+
+  kiem-mot-may.py [--repo DIR] [--mot-dong] [--khong-fetch] [--han GIÂY]
+Chỉ đọc: `git fetch --prune` cập nhật ref theo dõi, không chạm tệp, nhánh cục bộ hay commit nào. `--mot-dong` dùng cho hook SessionStart.
+Nhãn máy (dell, lm, vp): `git config --global tsumind.may <nhãn>`; TSUMIND-DEV tự nhận là vp.
+Không thấy được phiên ở máy khác chưa đẩy gì: vì vậy ADR-0055 bắt đẩy nhánh và mở PR nháp ngay sau khi khoá tệp.
+Mã thoát: 0 được sửa, 1 DỪNG (in lý do), 2 không kiểm được (không phải repo git, chưa fetch được).
+"""
+import argparse
+import os
+import signal
+import socket
+import subprocess
+import sys
+import time
+
+MAY = ("dell", "lm", "vp")
+MAY_THEO_TEN = {"tsumind-dev": "vp"}
+GAN_DAY = 24 * 3600
+CHI_PHIEU = "logs/handover/"
+
+
+class Loi(Exception):
+    pass
+
+
+class LoiFetch(Loi):
+    pass
+
+
+def git(root, *ts, han=20, ma_duoc=(0,)):
+    env = {**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_OPTIONAL_LOCKS": "0", "LC_ALL": "C.UTF-8",
+           "GIT_SSH_COMMAND": os.environ.get("GIT_SSH_COMMAND", "ssh -o BatchMode=yes -o ConnectTimeout=5")}
+    p = subprocess.Popen(["git", "-C", root, *ts], stdout=subprocess.PIPE, stderr=subprocess.PIPE, stdin=subprocess.DEVNULL, env=env,
+                         start_new_session=True)
+    try:
+        ra, _ = p.communicate(timeout=han)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(p.pid, signal.SIGKILL)  # cả tiến trình ssh con
+        except OSError:
+            pass
+        p.communicate()
+        raise Loi(f"git {ts[0]} quá {han} giây")
+    if p.returncode not in ma_duoc:
+        raise Loi(f"git {ts[0]} lỗi (mã {p.returncode})")
+    return ra.decode("utf-8", "surrogateescape")
+
+
+def co_ref(root, ref):
+    return git(root, "rev-parse", "--verify", "--quiet", ref + "^{commit}", ma_duoc=(0, 1)).strip()
+
+
+def nhan_may(root):
+    v = git(root, "config", "--get", "tsumind.may", ma_duoc=(0, 1)).strip().lower()
+    if v:
+        return v if v in MAY else ""
+    return MAY_THEO_TEN.get(socket.gethostname().split(".")[0].lower(), "")
+
+
+def nhanh_chinh(root):
+    r = git(root, "symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD", ma_duoc=(0, 1)).strip()
+    for ten in ([r[len("origin/"):]] if r.startswith("origin/") else []) + ["main", "master"]:
+        if co_ref(root, f"refs/remotes/origin/{ten}"):
+            return ten
+    raise Loi("không thấy nhánh chính trên origin")
+
+
+def lech(root, a, b):
+    """(số commit chỉ có ở a, số commit chỉ có ở b)"""
+    x, y = git(root, "rev-list", "--left-right", "--count", f"{a}...{b}").split()
+    return int(x), int(y)
+
+
+def tach0(ra):
+    return [t for t in ra.split("\0") if t]
+
+
+def tep_ban(root):
+    """Đường dẫn chưa commit (kể cả chưa theo dõi). --no-renames: mỗi mục đúng một đường dẫn."""
+    return [m[3:] for m in tach0(git(root, "status", "--porcelain", "-z", "--no-renames", "--untracked-files=all"))]
+
+
+def trung_duong(ban, moi):
+    """Trùng hẳn, hoặc một bên là thư mục của bên kia."""
+    moi = set(moi)
+    cha = {t[:i] for t in moi for i, c in enumerate(t) if c == "/"}
+    return sorted(t for t in ban if t in moi or t in cha or any(t[:i] in moi for i, c in enumerate(t) if c == "/"))
+
+
+def duoi(root, sha, khoa):
+    """Giá trị trailer cuối cùng tên `khoa` của một commit."""
+    ra = git(root, "log", "-1", f"--format=%(trailers:key={khoa},valueonly)", sha).split()
+    return ra[-1].lower() if ra else ""
+
+
+def nhanh_may_khac(root, chinh, minh, bay_gio):
+    """[(nhánh, máy, số giờ, đã giao cho máy này)]: nhánh trên GitHub của máy khác, chưa gộp, commit cuối trong 24 giờ."""
+    goc = f"refs/remotes/origin/{chinh}"
+    cay = git(root, "rev-parse", goc + "^{tree}").strip()
+    ra = []
+    for dong in git(root, "for-each-ref", "--format=%(objectname) %(committerdate:unix) %(refname)", "refs/remotes/origin").splitlines():
+        sha, gio, ref = dong.split(" ", 2)
+        ten = ref[len("refs/remotes/origin/"):]
+        if ten in ("HEAD", chinh) or bay_gio - int(gio) > GAN_DAY:
+            continue
+        dau = ten.split("/", 1)[0].lower()
+        may = dau if dau in MAY and "/" in ten else duoi(root, sha, "Machine")
+        if may not in MAY or may == minh:
+            continue
+        if lech(root, sha, goc)[0] == 0:
+            continue  # đã gộp
+        # Gộp squash mà nhánh còn sót: gộp thử không đổi gì so với nhánh chính.
+        if git(root, "merge-tree", "--write-tree", goc, sha, ma_duoc=(0, 1)).split("\n", 1)[0].strip() == cay:
+            continue
+        tep = tach0(git(root, "diff", "--name-only", "--no-renames", "-z", f"{goc}...{sha}"))
+        if tep and all(t.startswith(CHI_PHIEU) for t in tep):
+            continue  # nhánh chỉ gửi phiếu: được phép (ADR-0055 điểm 2)
+        ra.append((ten, may, max(0, int((bay_gio - int(gio)) // 3600)), bool(minh) and duoi(root, sha, "Giao-may") == minh))
+    return ra
+
+
+def kiem(root, fetch=True, han=30, bay_gio=None):
+    """Trả (dừng, lưu ý, tóm tắt). Ném Loi khi không kiểm được."""
+    bay_gio = bay_gio or time.time()
+    dung, y, tom = [], [], []
+    if fetch:
+        try:
+            git(root, "fetch", "--prune", "--quiet", "origin", han=han)
+        except Loi as e:
+            raise LoiFetch(str(e))
+    chinh = nhanh_chinh(root)
+    xa = f"refs/remotes/origin/{chinh}"
+    ban = tep_ban(root)
+    dang = git(root, "branch", "--show-current").strip()
+    if co_ref(root, f"refs/heads/{chinh}"):
+        rieng, cham = lech(root, f"refs/heads/{chinh}", xa)
+        tom.append(f"`{chinh}` chậm {cham}, riêng {rieng}")
+        if rieng:
+            dung.append(f"`{chinh}` có {rieng} commit riêng: đưa sang nhánh riêng rồi mới làm, không ép đẩy")
+        elif cham and dang == chinh:
+            trung = trung_duong(ban, tach0(git(root, "diff", "--name-only", "--no-renames", "-z", "HEAD", xa)))
+            if trung:
+                dung.append(f"{len(trung)} tệp chưa commit trùng đường dẫn với commit mới ({', '.join(trung[:3])}"
+                            f"{', ...' if len(trung) > 3 else ''}): đối chiếu từng tệp, không reset, không stash, không xoá")
+            else:
+                dung.append(f"`{chinh}` chậm {cham} commit: chạy `git merge --ff-only origin/{chinh}` rồi kiểm lại"
+                            + (" (tệp chưa commit không trùng, được giữ nguyên)" if ban else ""))
+        elif cham:
+            y.append(f"`{chinh}` cục bộ chậm {cham} commit: tạo nhánh mới từ `origin/{chinh}`")
+    tom.append(f"{len(ban)} tệp chưa commit")
+    if dang and dang != chinh:
+        cham = lech(root, "HEAD", xa)[1]
+        da_day = co_ref(root, f"refs/remotes/origin/{dang}")
+        if da_day:
+            rieng, thieu = lech(root, "HEAD", f"refs/remotes/origin/{dang}")
+            if thieu:
+                dung.append(f"nhánh `{dang}` thiếu {thieu} commit đã có trên GitHub"
+                            + (f" và có {rieng} commit riêng: đối chiếu, không ép đẩy" if rieng else f": `git merge --ff-only origin/{dang}`"))
+        if cham:
+            y.append(f"nhánh `{dang}` chậm {cham} commit so với `origin/{chinh}`: "
+                     + (f"merge `origin/{chinh}` vào (đã đẩy)" if da_day else f"rebase lên `origin/{chinh}` (chưa đẩy)"))
+    minh = nhan_may(root)
+    if not minh:
+        dung.append("chưa khai nhãn máy: `git config --global tsumind.may dell|lm|vp`")
+    for ten, may, gio, giao in nhanh_may_khac(root, chinh, minh, bay_gio):
+        if giao:
+            y.append(f"nhánh `{ten[:80]}` máy `{may}` đã giao cho máy này")
+        else:
+            dung.append(f"máy `{may}` vừa làm nhánh `{ten[:80]}` ({gio} giờ trước): hỏi chủ dự án, không tự đoán phiên kia đã nghỉ")
+    tom.append(f"máy này `{minh or '?'}`")
+    return dung, y, ", ".join(tom)
+
+
+def main(ts=None):
+    ap = argparse.ArgumentParser(description="Kiểm bản cũ và máy khác đang làm (ADR-0055).")
+    ap.add_argument("--repo", default=".")
+    ap.add_argument("--mot-dong", action="store_true")
+    ap.add_argument("--khong-fetch", action="store_true")
+    ap.add_argument("--han", type=int, default=30)
+    a = ap.parse_args(ts)
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+    chua_moi = ""
+    try:
+        root = git(a.repo, "rev-parse", "--show-toplevel").rstrip("\n")
+        if not git(root, "config", "--get", "remote.origin.url", ma_duoc=(0, 1)).strip():
+            if not a.mot_dong:
+                print("Repo không có remote origin: không cần kiểm")
+            return 0
+        try:
+            dung, y, tom = kiem(root, not a.khong_fetch, a.han)
+        except LoiFetch as e:
+            chua_moi = str(e)
+            dung, y, tom = kiem(root, False)
+    except (Loi, ValueError, OSError) as e:
+        print(f"[ADR-0055] KHÔNG KIỂM ĐƯỢC: {e}")
+        return 2
+    if chua_moi:
+        dung.insert(0, f"chưa lấy được bản mới từ GitHub ({chua_moi}), số liệu có thể cũ: chạy lại khi có mạng")
+    kq = "DỪNG" if dung else "ĐƯỢC SỬA"
+    if a.mot_dong:
+        print(f"[ADR-0055] {kq}: " + "; ".join([tom] + dung + y))
+    else:
+        print("\n".join([f"{kq} - {tom}"] + ["  DỪNG: " + d for d in dung] + ["  LƯU Ý: " + d for d in y]))
+    return 2 if chua_moi else 1 if dung else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

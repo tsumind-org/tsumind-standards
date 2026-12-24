@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""Kiểm thử kiem-mot-may.py và phần nối vào phase-context.py (ADR-0055, HD-0263). Repo giả trong thư mục tạm, không mạng."""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+O = os.path.dirname(os.path.abspath(__file__))
+CC = os.path.join(O, "kiem-mot-may.py")
+T = tempfile.mkdtemp(prefix="mot-may-")
+NHA = os.path.join(T, "nha")
+os.makedirs(NHA)
+CFG = os.path.join(NHA, ".gitconfig")
+ENV = {**{k: v for k, v in os.environ.items() if not k.startswith("GIT_")}, "HOME": NHA, "GIT_CONFIG_GLOBAL": CFG, "GIT_CONFIG_SYSTEM": "/dev/null"}
+dat = tong = 0
+
+
+def ca(ten, dk, them=""):
+    global dat, tong
+    tong += 1
+    dat += bool(dk)
+    print(("ĐẠT   " if dk else "TRƯỢT ") + ten + ("" if dk else f"\n      {them}"))
+
+
+def g(d, *ts, gio=None):
+    e = dict(ENV)
+    if gio:
+        e["GIT_COMMITTER_DATE"] = e["GIT_AUTHOR_DATE"] = f"@{int(time.time() - gio * 3600)} +0000"
+    return subprocess.run(["git", "-C", d, *ts], check=True, capture_output=True, text=True, env=e).stdout
+
+
+def ghi(d, tep, nd):
+    p = os.path.join(d, tep)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w", encoding="utf-8") as f:
+        f.write(nd)
+
+
+def cm(d, tep, nd, tin="sửa", gio=None):
+    ghi(d, tep, nd)
+    g(d, "add", "-A")
+    g(d, "commit", "-qm", tin, gio=gio)
+
+
+def chay(d, *ts):
+    r = subprocess.run([sys.executable, "-I", CC, "--repo", d, *ts], capture_output=True, text=True, env=ENV)
+    return r.returncode, r.stdout + r.stderr
+
+
+def nhan(v):
+    g(NHA, "config", "--global", "tsumind.may", v)
+
+
+g(NHA, "init", "-q")
+for k, v in (("user.name", "t"), ("user.email", "t@example.invalid"), ("init.defaultBranch", "main"), ("commit.gpgsign", "false")):
+    g(NHA, "config", "--global", k, v)
+nhan("vp")
+
+
+def dung():
+    """(kho, máy này, máy kia) mới tinh."""
+    d = tempfile.mkdtemp(dir=T)
+    kho, a, b = (os.path.join(d, x) for x in ("kho.git", "a", "b"))
+    g(T, "init", "-q", "--bare", "-b", "main", kho)
+    g(T, "clone", "-q", kho, b)
+    g(b, "checkout", "-q", "-b", "main")
+    cm(b, "goc.txt", "1\n")
+    g(b, "push", "-q", "origin", "main")
+    g(T, "clone", "-q", kho, a)
+    return kho, a, b
+
+
+try:
+    kho, a, b = dung()
+    ma, ra = chay(a)
+    ca("khớp GitHub: được sửa", ma == 0 and "ĐƯỢC SỬA" in ra and "chậm 0, riêng 0" in ra, ra)
+
+    # 1. main chậm, không commit riêng
+    cm(b, "moi.txt", "2\n")
+    g(b, "push", "-q", "origin", "main")
+    truoc = g(a, "rev-parse", "HEAD")
+    ca("chưa fetch thì `git status` vẫn tưởng khớp (lý do phải fetch)", "behind" not in g(a, "status", "-sb"))
+    ma, ra = chay(a)
+    ca("main chậm: DỪNG, đưa lệnh ff-only", ma == 1 and "chậm 1 commit" in ra and "--ff-only origin/main" in ra, ra)
+    ca("chỉ đọc: không dời HEAD", g(a, "rev-parse", "HEAD") == truoc)
+
+    # 2. tệp chưa commit
+    ghi(a, "nhap/ghi chú.md", "x\n")
+    ma, ra = chay(a)
+    ca("tệp chưa commit không trùng: vẫn hướng dẫn ff-only, giữ tệp", ma == 1 and "được giữ nguyên" in ra and "1 tệp chưa commit" in ra, ra)
+    ghi(a, "moi.txt", "của máy này\n")
+    ma, ra = chay(a)
+    ca("tệp chưa commit trùng đường dẫn: đối chiếu, không ff", ma == 1 and "trùng đường dẫn" in ra and "moi.txt" in ra and "ff-only" not in ra, ra)
+    ca("không xoá, không sửa tệp chưa commit", open(os.path.join(a, "moi.txt"), encoding="utf-8").read() == "của máy này\n")
+    os.remove(os.path.join(a, "moi.txt"))
+    ghi(a, "moi.txt/con.txt", "x\n")
+    ma, ra = chay(a)
+    ca("thư mục chưa commit trùng tên tệp mới: đối chiếu", ma == 1 and "trùng đường dẫn" in ra, ra)
+    shutil.rmtree(os.path.join(a, "moi.txt"))
+    g(a, "merge", "-q", "--ff-only", "origin/main")
+    ma, ra = chay(a)
+    ca("sau ff-only: được sửa, tệp chưa commit còn nguyên", ma == 0 and os.path.isfile(os.path.join(a, "nhap/ghi chú.md")), ra)
+
+    # 3. main có commit riêng
+    cm(a, "rieng.txt", "x\n")
+    ma, ra = chay(a)
+    ca("main có commit riêng: DỪNG, đưa sang nhánh riêng", ma == 1 and "commit riêng" in ra and "không ép đẩy" in ra, ra)
+
+    # 4. nhánh đang làm chậm
+    kho, a, b = dung()
+    g(a, "checkout", "-q", "-b", "vp/feat/x")
+    cm(a, "x.txt", "x\n")
+    cm(b, "moi.txt", "2\n")
+    g(b, "push", "-q", "origin", "main")
+    ma, ra = chay(a)
+    ca("nhánh chưa đẩy, chậm: rebase, không DỪNG", ma == 0 and "rebase lên `origin/main`" in ra, ra)
+    g(a, "push", "-q", "origin", "vp/feat/x")
+    ma, ra = chay(a)
+    ca("nhánh đã đẩy, chậm: merge, không DỪNG", ma == 0 and "merge `origin/main` vào" in ra, ra)
+    g(b, "fetch", "-q")
+    g(b, "checkout", "-q", "vp/feat/x")
+    cm(b, "y.txt", "y\n")
+    g(b, "push", "-q", "origin", "vp/feat/x")
+    ma, ra = chay(a)
+    ca("nhánh thiếu commit đã có trên GitHub: DỪNG", ma == 1 and "thiếu 1 commit" in ra, ra)
+
+    # Máy khác đang làm
+    kho, a, b = dung()
+    g(b, "checkout", "-q", "-b", "dell/feat/z")
+    cm(b, "z.txt", "z\n", gio=2)
+    g(b, "push", "-q", "origin", "dell/feat/z")
+    ma, ra = chay(a)
+    ca("nhánh dell/ 2 giờ trước: DỪNG, hỏi chủ dự án", ma == 1 and "máy `dell`" in ra and "2 giờ trước" in ra and "hỏi chủ dự án" in ra, ra)
+    nhan("dell")
+    ma, ra = chay(a)
+    ca("chính máy dell: không tự chặn mình", ma == 0, ra)
+    nhan("vp")
+    cm(b, "logs/STATE.md", "giao\n", "docs: giao máy\n\nMachine: dell\nGiao-may: vp")
+    g(b, "push", "-q", "origin", "dell/feat/z")
+    ma, ra = chay(a)
+    ca("commit cuối có `Giao-may: vp`: được làm, có lưu ý", ma == 0 and "đã giao cho máy này" in ra, ra)
+    nhan("lm")
+    ma, ra = chay(a)
+    ca("giao cho vp thì lm vẫn DỪNG", ma == 1 and "máy `dell`" in ra, ra)
+    nhan("vp")
+    g(b, "checkout", "-q", "main")
+    g(b, "merge", "-q", "--squash", "dell/feat/z")
+    g(b, "commit", "-qm", "gộp squash")
+    g(b, "push", "-q", "origin", "main")
+    g(a, "pull", "-q", "--ff-only")
+    nhan("lm")
+    ma, ra = chay(a)
+    ca("nhánh đã gộp squash còn sót: không chặn", ma == 0, ra)
+    nhan("vp")
+
+    kho, a, b = dung()
+    g(b, "checkout", "-q", "-b", "dell/feat/cu")
+    cm(b, "z.txt", "z\n", gio=30)
+    g(b, "push", "-q", "origin", "dell/feat/cu")
+    ma, ra = chay(a)
+    ca("nhánh dell/ quá 24 giờ: không chặn", ma == 0, ra)
+    g(b, "checkout", "-q", "-b", "phieu/gui", "main")
+    cm(b, "logs/handover/20261225_HD-0001_x.md", "phiếu\n", "docs: phiếu\n\nMachine: dell")
+    g(b, "push", "-q", "origin", "phieu/gui")
+    ma, ra = chay(a)
+    ca("nhánh chỉ gửi phiếu: không chặn", ma == 0, ra)
+    cm(b, "AGENTS.md", "sửa mã\n", "docs: thêm\n\nMachine: dell")
+    g(b, "push", "-q", "origin", "phieu/gui")
+    ma, ra = chay(a)
+    ca("nhánh gửi phiếu mà sửa tệp khác: DỪNG (nhận máy theo trailer)", ma == 1 and "phieu/gui" in ra, ra)
+    g(b, "push", "-q", "origin", "--delete", "phieu/gui")
+    ma, ra = chay(a)
+    ca("nhánh đã xoá trên GitHub: ref cũ bị dọn, không chặn", ma == 0, ra)
+
+    # Nhãn máy, mất mạng, ngoài repo
+    nhan("may-la")
+    ma, ra = chay(a)
+    ca("nhãn máy sai: DỪNG, chỉ cách khai", ma == 1 and "tsumind.may" in ra, ra)
+    nhan("vp")
+    os.rename(kho, kho + ".mat")
+    ma, ra = chay(a)
+    ca("không fetch được: mã 2, không báo được sửa", ma == 2 and "chưa lấy được bản mới" in ra and "ĐƯỢC SỬA" not in ra, ra)
+    os.rename(kho + ".mat", kho)
+    ma, ra = chay(NHA + "/..")
+    ca("ngoài repo git: mã 2", ma == 2 and "KHÔNG KIỂM ĐƯỢC" in ra, ra)
+    ma, ra = chay(a, "--mot-dong")
+    ca("--mot-dong: đúng một dòng", ma == 0 and ra.count("\n") == 1 and ra.startswith("[ADR-0055] ĐƯỢC SỬA: "), ra)
+
+    # Hook SessionStart: remote dạng github.com, chuyển hướng về kho giả bằng insteadOf
+    g(a, "remote", "set-url", "origin", "https://github.com/o/r.git")
+    g(NHA, "config", "--global", f"url.{kho}.insteadOf", "https://github.com/o/r.git")
+    HOOK = os.path.join(O, "phase-context.py")
+
+    def hook(tep=HOOK):
+        return subprocess.run([sys.executable, tep], input=json.dumps({"cwd": a, "source": "startup"}), capture_output=True, text=True,
+                              env={**ENV, "PYTHONDONTWRITEBYTECODE": "1"}).stdout
+
+    # `git remote get-url` áp insteadOf nên trả đường dẫn cục bộ: đặt kho giả trong thư mục tên github.com.
+    gh = os.path.join(T, "github.com")
+    os.makedirs(gh)
+    shutil.copytree(kho, os.path.join(gh, "r.git"))
+    g(NHA, "config", "--global", "--unset", f"url.{kho}.insteadOf")
+    g(a, "remote", "set-url", "origin", os.path.join(gh, "r.git"))
+    ra = hook()
+    ca("hook in một dòng [ADR-0055]", ra.count("[ADR-0055]") == 1 and "ĐƯỢC SỬA" in ra, ra)
+    cm(b, "them.txt", "x\n")
+    g(b, "push", "-q", os.path.join(gh, "r.git"), "HEAD:main", "--force")
+    ra = hook()
+    ca("hook báo DỪNG khi GitHub có bản mới hơn", "[ADR-0055] DỪNG" in ra and "chậm" in ra, ra)
+    gia = os.path.join(T, "hook-gia")
+    os.makedirs(gia)
+    shutil.copy(HOOK, gia)
+    ghi(gia, "kiem-mot-may.py", "import time\ntime.sleep(60)\n")
+    t0 = time.monotonic()
+    ra = hook(os.path.join(gia, "phase-context.py"))
+    ca("công cụ treo: hook vẫn xong dưới 10 giây và nhắc chạy tay", time.monotonic() - t0 < 10 and "CHUA KIEM duoc" in ra, ra)
+finally:
+    shutil.rmtree(T, ignore_errors=True)
+
+print(f"{dat}/{tong} đạt")
+sys.exit(dat != tong)

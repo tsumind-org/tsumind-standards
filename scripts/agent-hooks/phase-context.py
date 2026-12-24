@@ -334,7 +334,37 @@ LENH_AP_MAU = (
 )
 
 
+def bat_kiem_mot_may(root):
+    """ADR-0055 (HD-0263): chay `kiem-mot-may.py --mot-dong` SONG SONG voi phan con lai cua hook (co `git fetch`, tran 5 giay)."""
+    tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kiem-mot-may.py")
+    try:
+        if not os.path.isfile(tool) or not re.search(r"(^|[@/.])github\.com[/:]", git(root, "remote", "get-url", "origin")):
+            return None
+        return subprocess.Popen([sys.executable, "-I", tool, "--repo", root, "--mot-dong", "--han", "5"], stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
+    except Exception:
+        return None
+
+
+def ket_qua_mot_may(p, con_lai):
+    """Mot dong ket qua; loi hoac qua han thi nhac chay tay, khong im lang (im lang se bi hieu la da kiem dat)."""
+    if p is None:
+        return []
+    try:
+        ra, _ = p.communicate(timeout=max(0.2, con_lai))
+        dong = ra.decode("utf-8", "replace").strip().splitlines()
+        if not dong and p.returncode == 0:
+            return []
+        if dong and dong[0].startswith("[ADR-0055] "):
+            return ["- " + dong[0][:900]]
+    except Exception:
+        p.kill()
+    return ["- [ADR-0055] CHUA KIEM duoc ban cu va may khac: chay `python3 ~/.claude/hooks/kiem-mot-may.py` TRUOC khi sua tep dau tien"]
+
+
 def main():
+    import time
+    bat_dau = time.monotonic()
     try:
         data = json.load(sys.stdin)
     except Exception:
@@ -342,6 +372,7 @@ def main():
     cwd = data.get("cwd") or os.getcwd()
     source = data.get("source", "")
     root = git(cwd, "rev-parse", "--show-toplevel") or cwd
+    mot_may = bat_kiem_mot_may(root)
     out = []
 
     plans = sorted(glob.glob(os.path.join(root, "docs", "PLAN*.md")))
@@ -372,6 +403,7 @@ def main():
     out += danh_tinh_git(root)
     out += khoa_ky_commit(root)
     out += may_lech_mau()
+    out += ket_qua_mot_may(mot_may, bat_dau + 8 - time.monotonic())  # hook co tran 10 giay
 
     if not out and source == "startup":
         return  # repo khong theo quy trinh Phase: khong chen gi khi mo phien

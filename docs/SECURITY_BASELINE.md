@@ -1,4 +1,4 @@
-# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.39.0)
+# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.40.0)
 
 > **Bất khả xâm phạm.** File này là chuẩn tối thiểu, không phải danh sách gợi ý.
 >
@@ -893,6 +893,15 @@ Sự cố 05/12/2026: deploy key của bot excavator (scoop-bucket) và bot cậ
 5. **Thải bỏ ổ**: ổ hỏng hoặc ngừng dùng phá vật lý hoặc xoá an toàn trước khi rời tay; `MUST NOT` bán hay gửi bảo hành khi chưa xoá.
 
 ---
+
+### 12.14. Hồ sơ trình duyệt có đăng nhập thật (MUST - KN-0076, 25/12/2026, v3.40.0)
+
+1. `MUST NOT` mở hồ sơ Edge/Chrome có đăng nhập thật bằng `--user-data-dir`. Ở thư mục không chuẩn, trình duyệt nhân Chromium tắt mã hoá gắn với ứng dụng: cookie và mật khẩu
+   chuyển từ dạng `v20` về `v10`, dễ bị mã độc lấy hơn, và mất phần lớn phiên đăng nhập. Tách tài khoản bằng `--profile-directory` trong thư mục chuẩn (`MACHINE_REBUILD.md` mục 20).
+2. `--user-data-dir` chỉ dùng cho kiểm thử, với thư mục mới và dữ liệu bỏ được. `MUST NOT` sao chép hồ sơ thật sang thư mục kiểm thử hay sang máy khác.
+3. Ngoại lệ duy nhất: phiên nộp duyệt (`STORE_SUBMISSION.md` mục 2), vì trình duyệt nhân Chromium không mở cổng gỡ lỗi từ xa trên thư mục chuẩn. Thư mục dùng riêng cho
+   việc đó, chỉ đăng nhập trang đang nộp, cổng gỡ lỗi chỉ nghe `127.0.0.1`; nộp xong 👤 đăng xuất, agent đóng trình duyệt và xoá thư mục.
+4. Đổi cách lưu hồ sơ thì đo trước và sau: số cookie và ba ký tự đầu (`v10`/`v20`), không đọc giá trị. Giữ bản gốc tới khi đối chiếu xong.
 
 ## 13. Tài liệu liên quan
 
