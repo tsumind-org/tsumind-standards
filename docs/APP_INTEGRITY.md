@@ -545,6 +545,7 @@ dùng chung: `tsumind_ui` (modal + kiểm bản kê + Key Attestation), `@tsumin
 
 ## 8. Nghiệm thu (DoD từng repo)
 
+- [ ] Cấu hình phát hành trên GitHub: `<bộ quy ước>/scripts/cau-hinh-phat-hanh.py --kiem <owner/repo>` ĐẠT trước khi báo sẵn sàng phát hành (`MUST`, ADR-0050).
 - [ ] Kiểm bản kê có chữ ký + modal khoá đúng mục 2, có test.
 - [ ] Không tài khoản, không chứng thực gửi máy chủ, không API nhận dữ liệu từ app (ADR-0008); mọi dữ liệu nhận vào kiểm chữ ký/lược đồ (I1).
 - [ ] `network-egress.json` + `check-network-egress.sh` đạt; test chế độ máy bay đạt; không SDK bên thứ ba có mạng (I5).

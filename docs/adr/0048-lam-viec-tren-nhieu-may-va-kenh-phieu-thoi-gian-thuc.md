@@ -37,6 +37,9 @@ bộ canh chỉ hiện thông báo, không gọi agent dậy. LM-102 bị LM-103
 
 ### 2.2. Kênh phiếu máy chính - LM
 
+**Tên gọi** (chủ dự án, 24/12/2026, LM-117): máy chính là **laptop DELL**, không gọi là "PC". Phiếu của máy này mang tiền tố `DELL-` nối tiếp từ `DELL-075`;
+phiếu cũ `PC-001` tới `PC-074` giữ nguyên tên. Tệp trạng thái `*_DELL.md` thay `*_PC.md` (ghi song song tới hết 31/12/2026).
+
 Giữ hai ranh giới: LM không kết nối tới máy chính; máy chính không chạy agent tự trị theo nội dung phiếu.
 
 1. **Nghe liên tục**: máy chính chạy dịch vụ liệt kê kênh mỗi 5 giây qua một kết nối giữ sẵn. Phiên agent đang mở theo dõi nhật ký sự kiện để được gọi dậy.

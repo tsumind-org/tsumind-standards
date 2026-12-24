@@ -254,7 +254,7 @@ Phiên điều phối điền sau khi chủ dự án báo xong và agent đã đ
    (`--max-size`) và chính sách giữ tại chỗ.
 7. **Nhắc khi LM vắng**: `scripts/trang-thai-sao-luu.sh` (quá 26 giờ CẦN XEM, quá 72 giờ KHẨN); chỉ phiên điều phối nhắc, một lần mỗi ngày từ 21 giờ, theo `AGENT_PROTOCOL.md` mục 7.4.
 8. Bảo mật: kho mã hoá, khoá trong `tsu-kv`; công cụ trạng thái không đọc, không in bí mật; đường tới LM chỉ cáp LAN riêng hoặc Tailscale (khoá host ghim).
-9. **Sức khoẻ ổ** (ADR-0042 mục 2.1, `SECURITY_BASELINE.md` 12.13): SMART hằng ngày vào tệp trạng thái (máy chính: dòng `SMART` của `SAOLUU_PC.md`); ngưỡng 70% / 90% / lỗi tăng.
+9. **Sức khoẻ ổ** (ADR-0042 mục 2.1, `SECURITY_BASELINE.md` 12.13): SMART hằng ngày vào tệp trạng thái (máy chính: dòng `SMART` của `SAOLUU_DELL.md`); ngưỡng 70% / 90% / lỗi tăng.
 10. **Ngân sách ghi** (ADR-0042 mục 2.3): mỗi tháng tính (TBW hãng công bố - đã ghi) / tốc độ ghi đo được; dưới 6 tháng ⇒ phiếu cho chủ dự án. Bản build, `node_modules`,
     cache toolchain nằm trong `loai-tru.txt` và dọn theo mục 6. Máy có swap: build qua `nang` (trần RAM, không swap - LM-079).
 11. **Khôi phục nguyên máy** (ADR-0042 mục 2.5): máy một khe ổ dùng ổ USB ngoài cho ảnh hệ thống hằng tuần; diễn tập hằng tháng khôi phục thử một thư mục ngoài git.

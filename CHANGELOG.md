@@ -8,6 +8,12 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.139.0 - 24/12/2026
+
+- ADR-0050 (phiếu HD-0256, chủ dự án duyệt): `scripts/cau-hinh-phat-hanh.py` rà ruleset thẻ, Environment ký và tên secret; `--ghi` chỉ tạo mới hoặc siết. `MUST` chạy trước khi báo sẵn sàng phát hành.
+- `scripts/tao-khoa-cap-nhat.sh`: chủ dự án tạo khoá ký gói cập nhật bằng một dòng lệnh điền sẵn; từ chối khi agent chạy hoặc khi đã có khoá.
+- Máy chính gọi là laptop DELL, phiếu mang tiền tố `DELL-` từ số 075 (LM-117, ADR-0048 mục 2.2); `SAOLUU_PC.md` đổi thành `SAOLUU_DELL.md`.
+
 ## 13.137.1 - 24/12/2026
 
 - `scripts/nang-phien-ban.py`: dừng khi thẻ mới nhất nằm ở nhánh khác, khi tệp đang ghi bản thử `-beta.N`, `-rc.N`, hoặc khi khai nhầm CHANGELOG; ghi hỏng giữa chừng thì trả lại nội dung cũ; báo số build
