@@ -1173,7 +1173,7 @@ Nghiệm thu: deploy cũ còn phục vụ ⇒ script đỏ; deploy mới ⇒ xan
 Nội dung, tiêu chí xong và kết quả chỉ ở phiếu `XD-0096`, repo riêng tư `tsumind-infra`. `MUST NOT` chép tên khoá, nơi đặt hay tình trạng vào repo này.
 Mỗi tin nhắn một bước, chờ chủ dự án xác nhận. Việc thuộc repo khác do phiên của repo đó làm (ADR-0055).
 
-- [ ] Giai đoạn 0
+- [x] Giai đoạn 0 (25/12/2026)
 - [ ] Giai đoạn 1
 - [ ] Giai đoạn 2
 - [ ] Giai đoạn 3
