@@ -8,6 +8,10 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.146.1 - 24/12/2026
+
+- `nap-cloudflare-website.sh` kiểm Account API token, đúng loại `API_ACCESS.md` mục 5 yêu cầu; bản trước chỉ nhận token người dùng.
+
 ## 13.146.0 - 24/12/2026
 
 - `scripts/nap-cloudflare-website.sh`: chủ dự án chạy một lệnh để nạp token Cloudflare cho các repo deploy website qua CI; kiểm hạn, tài khoản và Environment trước khi ghi. Test:

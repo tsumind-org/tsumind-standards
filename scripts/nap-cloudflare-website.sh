@@ -4,7 +4,7 @@
 #
 #   scripts/nap-cloudflare-website.sh <owner/repo> [<owner/repo> ...]
 #
-# Tạo token trước ở Cloudflare Dashboard (My Profile > API Tokens > Create Custom Token): Account > Workers Scripts > Edit,
+# Tạo token trước ở Cloudflare Dashboard (Manage Account > Account API Tokens > Create Custom Token): Account > Workers Scripts > Edit,
 # Zone > Workers Routes > Edit, hạn tối đa 30 ngày. Dán token MỘT lần, màn hình không hiện. Chạy lại được, kể cả khi thay token.
 #
 # Kiểm hết mọi repo và token trước, đạt mới ghi: Environment `production` chỉ cho nhánh `main`; workflow deploy-website.yml có khai tài khoản
@@ -43,7 +43,7 @@ token="${token//[[:space:]]/}"
 [[ "$token" =~ ^[A-Za-z0-9_-]{30,200}$ ]] || dung "token sai khuôn, hãy chép lại từ Cloudflare"
 # Token vào curl qua stdin (--config -), không nằm trong dòng lệnh.
 cf() { printf 'header = "Authorization: Bearer %s"\n' "$token" | curl -sS --max-time 20 --config - "https://api.cloudflare.com/client/v4/$1"; }
-cf user/tokens/verify | python3 -I -c '
+cf "accounts/$TK/tokens/verify" | python3 -I -c '
 import datetime as d, json, sys
 try: k = json.load(sys.stdin)
 except ValueError: sys.exit("DỪNG: Cloudflare không trả lời đúng, thử lại sau")
