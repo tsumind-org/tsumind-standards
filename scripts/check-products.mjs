@@ -3,12 +3,12 @@
  * check-products.mjs - cổng kiểm LỚP BẢN SẮC (tokens/products/*.json),
  * DESIGN_SYSTEM.md mục 1.2.
  *
- * Từ ADR-0033 (chủ dự án 10/12/2026) màu ĐƯỢC trùng giữa các sản phẩm; chỉ bố cục website phải khác. Cổng bắt:
+ * Màu và giao diện website ĐƯỢC trùng giữa các sản phẩm (ADR-0033, ADR-0051); trường website không khai lấy ở
+ * tokens/web-default.json. Cổng bắt:
  *   1. Khai thiếu/sai trường (bố cục, bo góc, hoạ tiết, font ngoài danh sách).
  *   2. Bảng nhấn trượt WCAG trên lớp nền chung, kể cả chữ trên mọi điểm của nút gradient.
- *   3. Hai website cùng chữ ký bố cục (layout + motif).
- *   4. Màu chính trông như nút "Xoá" (quá gần sắc độ danger).
- *   5. Bảng màu dùng chung (tokens/color-presets.json, mục 1.2.0): mỗi mục sinh được bảng đạt WCAG, cách danger; sản phẩm khai
+ *   3. Màu chính trông như nút "Xoá" (quá gần sắc độ danger).
+ *   4. Bảng màu dùng chung (tokens/color-presets.json, mục 1.2.0): mỗi mục sinh được bảng đạt WCAG, cách danger; sản phẩm khai
  *      seed.preset thì hue/chroma đúng bảng. KHÔNG bắt trùng màu giữa các sản phẩm.
  */
 import { readFileSync, readdirSync } from 'node:fs';
@@ -35,17 +35,22 @@ const STABLE_BGS = ['bg-base', 'bg-surface', 'bg-subtle'];
 const errors = [];
 const err = (m) => errors.push(m);
 
+const { $comment: _, ...WEB } = JSON.parse(readFileSync(join(ROOT, 'tokens', 'web-default.json'), 'utf8'));
+const WEB_KEYS = ['layout', 'shape', 'motif', 'fontDisplay', 'fontMono'];
+for (const k of WEB_KEYS) if (!ENUM(k).includes(WEB[k])) err(`web-default.json ${k}="${WEB[k]}" ngoài danh sách: ${ENUM(k).join(', ')}`);
+for (const k of Object.keys(WEB)) if (!WEB_KEYS.includes(k)) err(`web-default.json có trường lạ "${k}"`);
+
 const products = readdirSync(DIR)
   .filter((f) => f.endsWith('.json') && !f.endsWith('.schema.json'))
-  .map((f) => ({ file: f, ...JSON.parse(readFileSync(join(DIR, f), 'utf8')) }));
+  .map((f) => ({ file: f, ...WEB, ...JSON.parse(readFileSync(join(DIR, f), 'utf8')) }));
 
 for (const p of products) {
   const at = `${p.file}:`;
   if (p.file !== `${p.id}.json`) err(`${at} tên tệp phải là ${p.id}.json`);
   if (!/^[a-z][a-z0-9-]*$/.test(p.id || '')) err(`${at} id "${p.id}" phải chữ thường a-z0-9-`);
   for (const k of schema.required) if (p[k] === undefined) err(`${at} thiếu trường ${k}`);
-  for (const k of ['layout', 'shape', 'motif', 'fontDisplay', 'fontMono']) {
-    if (p[k] !== undefined && !ENUM(k).includes(p[k])) err(`${at} ${k}="${p[k]}" ngoài danh sách: ${ENUM(k).join(', ')}`);
+  for (const k of WEB_KEYS) {
+    if (!ENUM(k).includes(p[k])) err(`${at} ${k}="${p[k]}" ngoài danh sách: ${ENUM(k).join(', ')}`);
   }
   if (p.chroma !== undefined && (typeof p.chroma !== 'number' || !(p.chroma >= MIN_CHROMA))) err(`${at} chroma ${JSON.stringify(p.chroma)} phải là số >= ${MIN_CHROMA} (sàn ADR-0016 mục 5)`);
   for (const theme of ['light', 'dark']) {
@@ -111,15 +116,6 @@ for (const p of products) {
   if (p.supersededBy && !products.some((q) => q.id === p.supersededBy)) err(`${p.file}: supersededBy "${p.supersededBy}" không có tệp kế nhiệm`);
 }
 
-// Chữ ký bố cục website: cặp layout + motif. Lớp đã có kế nhiệm (supersededBy) sắp gỡ nên không giữ chỗ.
-const seen = new Map();
-for (const p of products) {
-  if (p.supersededBy) continue;
-  const sig = `${p.layout} + ${p.motif}`;
-  if (seen.has(sig)) err(`${p.file}: bố cục website "${sig}" đã thuộc ${seen.get(sig)} - màu được trùng, bố cục website thì không (ADR-0033)`);
-  else seen.set(sig, p.id);
-}
-
 // Danh bạ ở DESIGN_SYSTEM.md mục 1.2 là bản người đọc - lệch JSON là tài liệu nói sai.
 const doc = readFileSync(join(ROOT, 'docs', 'DESIGN_SYSTEM.md'), 'utf8');
 for (const p of products) {
@@ -133,4 +129,4 @@ if (errors.length) {
   console.error(`\n${errors.length} lỗi ở lớp bản sắc sản phẩm (DESIGN_SYSTEM.md mục 1.2).`);
   process.exit(1);
 }
-console.log(`OK: ${products.length} sản phẩm - đạt WCAG (kể cả nút gradient), không trùng bố cục website.`);
+console.log(`OK: ${products.length} sản phẩm - đạt WCAG (kể cả nút gradient), khai đúng danh mục.`);

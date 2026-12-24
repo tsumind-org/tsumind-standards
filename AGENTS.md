@@ -318,8 +318,8 @@ git grep -lP '\x{2014}' -- . | grep -v '^migrations/'
 
 - Mọi thay đổi giao diện phải dùng token trong `tokens/` - **cấm hard-code màu,
   cỡ chữ, radius**. Chi tiết: [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md).
-- **Màu được trùng, chỉ bố cục website phải khác** (từ `v13.77.0`, [ADR-0033](docs/adr/0033-mau-duoc-trung-chuan-app-chung.md), chủ dự án
-  10/12/2026): sản phẩm chọn màu tự do (đạt WCAG, không giống nút Xoá), khai ở `tokens/products/<id>.json`, dùng qua
+- **Màu và giao diện website được trùng** (từ `v13.143.0`, [ADR-0051](docs/adr/0051-giao-dien-website-dung-chung.md), chủ dự án 24/12/2026): website dùng chung
+  giao diện `tokens/web-default.json`, muốn khác thì khai riêng; logo và tên sản phẩm vẫn phải đúng. Sản phẩm chọn màu tự do (đạt WCAG, không giống nút Xoá), khai ở `tokens/products/<id>.json`, dùng qua
   `<html data-product="<id>">`. Chi tiết: [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) mục 1.2.
 - **Một chuẩn giao diện cho mọi app** máy tính/di động/tool (từ `v13.77.0`): tối giản, nút chính gradient cùng tông, bóng mềm, kính mờ chỉ ở
   thanh đầu, menu, hộp thoại; giữa hai app chỉ khác màu chính, logo, nội dung. Chi tiết: `docs/DESIGN_SYSTEM.md` mục 5.1, mẫu `templates/app-ui/`.
@@ -334,7 +334,7 @@ git grep -lP '\x{2014}' -- . | grep -v '^migrations/'
   trang quản trị riêng ([ADR-0037](docs/adr/0037-danh-ba-ky-so-va-may-chu-quan-tri-rieng.md)). Repo sản phẩm khai `network-egress.json`, cổng `.standards/scripts/check-network-egress.sh` phải đạt. Quy tắc
   "một cổng đăng nhập" `v9.0.0` (`check-central-login.sh`) chỉ còn dùng khi gỡ đăng nhập cũ.
 - **Thứ tự nền tảng tuyệt đối** (từ `v12.0.0`, [ADR-0009](docs/adr/0009-thu-tu-nen-tang-website-windows-android.md)): website giới thiệu
-  riêng (tối giản, không trùng bố cục) → Windows hoàn thiện (`.exe` + `winget`/`scoop`) → Android. Linux/macOS/iOS **dừng**, không job
+  riêng (tối giản) → Windows hoàn thiện (`.exe` + `winget`/`scoop`) → Android. Linux/macOS/iOS **dừng**, không job
   CI `macos-*`; tới lúc cần ⇒ hỏi chủ dự án ngày rồi ghi Phase `⏰` vào PLAN. Riêng Lotus Share làm Linux song song.
   **Giao diện không hiện nền tảng đã dừng** (từ `v13.79.0`, chủ dự án 10/12/2026, HD-0151): website, app, README, cửa hàng chỉ liệt kê nền
   tảng đang phát triển - không thẻ/modal/ghi chú "Tạm dừng phát triển" của Linux/macOS/iOS; cổng `check-nen-tang-dung.py`

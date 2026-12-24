@@ -8,6 +8,12 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.143.0 - 24/12/2026
+
+- **Website các sản phẩm được dùng chung một giao diện** (chủ dự án, ADR-0051, thay ADR-0033 mục 2 điểm 2). Bỏ luật và cổng cấm trùng bố cục. Giao diện chung ở
+  `tokens/web-default.json`; `layout`, `shape`, `motif`, `fontDisplay`, `fontMono` trong `tokens/products/<id>.json` thành tuỳ chọn, khai khi muốn khác.
+- Giữ cổng WCAG, cách màu `danger`, logo, tên sản phẩm. Website đang chạy không đổi: `tokens/products.css` y nguyên.
+
 ## 13.142.1 - 24/12/2026
 
 - Hệ đã có tài khoản Microsoft Partner Center chung (KN-0074): `STORE_SUBMISSION.md` mục 1.1 ghi giá trị gói MSIX dùng chung và khuôn `Identity Name` đúng; `DISTRIBUTION_TRUST.md`,
