@@ -152,7 +152,8 @@ quyền truy cập cho người duyệt) sai với bản mới - gom một đợ
    "không thu thập, không chia sẻ"). Đọc trang trợ giúp chính thức của Google cho mỗi mục khai trong chính phiên đó, ghi ngày đọc
    vào cột "Ngày đối chiếu chính sách". Khai báo `MUST` khớp hành vi thật của đúng bản gửi, không theo trí nhớ hay hồ sơ cũ.
    **Câu hỏi chung: tải bản kê phiên bản từ `tsumind.com` có để lại dữ liệu người dùng không?** (đọc mã `main` của `tsumind` ngày 24/12/2026,
-   DP-0010). App chỉ gửi yêu cầu `GET` tới bản kê, không kèm định danh. Mã phục vụ (`pages/api/versions`, `content-service`) không đọc, không ghi và
+   DP-0010). App chỉ gửi yêu cầu `GET` tới bản kê, không kèm định danh; app có gửi header
+   `X-Tsu-App` (`APP_INTEGRITY.md` I5) thì header đó chỉ gồm sản phẩm, phiên bản, kênh, nền tảng. Mã phục vụ (`pages/api/versions`, `content-service`) không đọc, không ghi và
    không chuyển tiếp địa chỉ IP hay định danh; cấu hình Worker `tsumind` không bật ghi log hay đẩy log. Cloudflare vẫn thấy địa chỉ IP khi truyền dữ
    liệu, như mọi dịch vụ mạng. Trước khi khai: đọc lại định nghĩa "thu thập" trên trang của Google, và xem trên trang quản trị Cloudflare rằng Workers Logs
    của `tsumind` đang tắt (mã không cho biết thiết lập bật tay).

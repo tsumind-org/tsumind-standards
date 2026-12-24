@@ -1136,7 +1136,7 @@ Nghiệm thu: rà quét báo đúng một repo trễ quá 7 ngày và im với r
 ## Phase UB1 - Điều phối nhiều máy qua bảng chung (KN-0067 ứng viên 1, nguồn `xanuicam/ubnd` `agents.sh dp`)
 
 - [x] Thiết kế: không dựng bảng riêng. PR nháp trên GitHub là bảng chung (ADR-0048 mục 2.1 điểm 4), nên không có dữ liệu thứ hai phải giữ cho khớp
-- [x] (`v13.145.0`) `scripts/viec-trung.py`: báo PR đang mở nào chạm cùng vùng tệp, máy sau dừng lại có lý do; test 14 ca
+- [x] (`v13.145.0`) `scripts/viec-trung.py`: báo PR đang mở nào chạm cùng vùng tệp, máy sau dừng lại có lý do; test 19 ca
 
 Nghiệm thu: hai máy nhận cùng vùng tệp ⇒ máy sau bị từ chối có lý do; ADR-0048 điểm 12 ghi cách dùng.
 
