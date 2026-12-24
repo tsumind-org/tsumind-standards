@@ -95,6 +95,9 @@ jobs:
       - name: Tính bản kế và nâng số phiên bản (VERSIONING 2.8, HD-0252)
         run: python3 -I scripts/test-nang-phien-ban.py
 
+      - name: Kiểm deploy website theo nội dung (TESTING_QUALITY 6.2, UB4)
+        run: python3 -I scripts/test-kiem-deploy.py
+
       - name: Kiểm kê ~/projects chỉ đọc, không lộ thông tin đăng nhập (ADR-0049)
         run: ./scripts/test-projects-inventory.sh
 

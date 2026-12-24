@@ -1156,8 +1156,9 @@ Nghiệm thu: lỗ hổng biết trước trong cây thử được báo; CI th�
 
 ## Phase UB4 - Kiểm deploy theo hành vi, không theo mã trạng thái (KN-0067 ứng viên 7, nguồn `verify-pages-deploy.mjs`)
 
-- [ ] Script đối chiếu dấu phiên bản (meta/tệp `version.json`) của bản vừa deploy với commit; bài học "200/uptime không chứng minh phiên bản" vào
+- [x] (`v13.136.0`) `scripts/kiem-deploy.py` so mọi tệp đang chạy với bản vừa dựng, kèm dấu `version.json`; bài học "200/uptime không chứng minh phiên bản" vào
       `TESTING_QUALITY.md`
-- [ ] Thử trên website chính `tsumind.com` rồi các website sản phẩm
+- [x] Thử thật 24/12/2026: `scan.tsumind.com` khớp 97/97 tệp; `disk.tsumind.com` mọi trang đều khác, đúng vì chưa deploy bản mới
+- [ ] Gắn vào workflow deploy từng website khi repo đồng bộ bản này; website chính dựng động nên dùng `version.json` (phiên `tsumind`)
 
 Nghiệm thu: deploy cũ còn phục vụ ⇒ script đỏ; deploy mới ⇒ xanh.
