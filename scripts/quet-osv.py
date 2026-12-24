@@ -10,21 +10,26 @@ Dùng (đứng trong repo, chỉ cần Python >= 3.11, không cài gì):
   python3 quet-osv.py --sbom sbom.cdx.json  # ghi thêm SBOM CycloneDX 1.6
   python3 quet-osv.py --khong-mang --sbom F # chỉ ghi SBOM
 
-Mã thoát: 0 đạt, 1 bị chặn (--chan), 2 sai cách dùng hoặc tệp khoá hỏng, 3 không hỏi được OSV (KHÔNG có nghĩa là sạch).
+Gói và tệp không quét được luôn in ở dòng LƯU Ý.
+
+Mã thoát: 0 đạt, 1 bị chặn (--chan), 2 sai cách dùng, tệp hỏng hoặc lỗi của script, 3 không hỏi được OSV (KHÔNG có nghĩa là sạch).
 
 Quyền riêng tư: chỉ gửi hệ gói + tên + phiên bản của gói lấy từ kho công khai tới api.osv.dev; không gửi tên repo, đường dẫn hay gói nội bộ.
 
-Miễn trừ: tệp `.osv-mien-tru.tsv` ở gốc repo, mỗi dòng `<mã OSV><TAB><hạn YYYY-MM-DD><TAB><lý do>`. Quá hạn hoặc thiếu lý do thì không còn tác dụng.
+Miễn trừ: tệp `.osv-mien-tru.tsv` ở gốc repo, mỗi dòng `<mã><TAB><tên gói><TAB><hạn YYYY-MM-DD><TAB><lý do>`, hạn không quá 180 ngày.
+Quá hạn, thiếu lý do thì không còn tác dụng. Gói độc hại (MAL-) không miễn được. Cảnh báo gộp nhiều CVE hoặc nhiều GHSA thì phải miễn đủ từng mã.
 """
 import sys; sys.dont_write_bytecode = True  # noqa: E702
 import argparse
 import datetime as dt
+import http.client
 import json
 import os
 import re
 import subprocess
 import time
 import tomllib
+import traceback
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -32,7 +37,12 @@ import urllib.request
 API = "https://api.osv.dev/v1/"
 KHOI = 1000  # giới hạn của querybatch
 PURL = {"npm": "npm", "crates.io": "cargo", "Pub": "pub", "NuGet": "nuget", "PyPI": "pypi"}
-CHUA_DOC = re.compile(r"(^|/)(pnpm-lock\.yaml|yarn\.lock|uv\.lock|poetry\.lock|go\.sum|Gemfile\.lock|gradle\.lockfile|bun\.lockb?|composer\.lock)$")
+CHUA_DOC = re.compile(r"(^|/)(pnpm-lock\.yaml|yarn\.lock|uv\.lock|poetry\.lock|pdm\.lock|Pipfile\.lock|pylock[\w.-]*\.toml|go\.sum|Gemfile\.lock"
+                      r"|gradle\.lockfile|bun\.lockb?|composer\.lock|deno\.lock|Podfile\.lock|Package\.resolved|packages\.config)$")
+BO = "BO"  # nhãn gói không quét được
+KHO_NPM = ("https://registry.npmjs.org/", "https://registry.yarnpkg.com/", "https://registry.npmmirror.com/")
+KHO_PUB = ("https://pub.dev", "https://pub.dartlang.org", "https://pub.flutter-io.cn")
+MIEN_TOI_DA = 180  # ngày
 CHAN = {"DOC HAI", "CRITICAL", "HIGH", "CHUA RO"}
 THU_TU = ["DOC HAI", "CRITICAL", "HIGH", "CHUA RO", "MODERATE", "LOW"]
 
@@ -46,67 +56,139 @@ def doc_npm(nd):
     if "packages" not in d:
         raise ValueError("lockfileVersion 1 không có mục packages")
     for k, v in d["packages"].items():
-        if "node_modules/" not in k or v.get("link") or not v.get("version"):
-            continue
+        if "node_modules/" not in k or v.get("link"):
+            continue  # gốc và workspace nội bộ
+        ten = v.get("name") or k.rsplit("node_modules/", 1)[1]
         nguon = v.get("resolved", "")
-        if nguon and not nguon.startswith("https://registry.npmjs.org/"):
-            continue
-        if not nguon and not v.get("inBundle"):
-            continue
-        yield "npm", v.get("name") or k.rsplit("node_modules/", 1)[1], v["version"]
+        if not v.get("version"):
+            yield BO, ten, "thiếu phiên bản"
+        elif nguon and not nguon.startswith(KHO_NPM):
+            yield BO, ten, "nguồn ngoài kho npm công khai"
+        else:  # thiếu `resolved` vẫn hỏi: npm bỏ trường này ở vài gói công khai
+            yield "npm", ten, v["version"]
 
 
 def doc_cargo(nd):
     for p in tomllib.loads(nd).get("package", []):
-        if p.get("source", "") in ("registry+https://github.com/rust-lang/crates.io-index", "sparse+https://index.crates.io/"):
+        nguon = p.get("source")
+        if nguon in ("registry+https://github.com/rust-lang/crates.io-index", "sparse+https://index.crates.io/"):
             yield "crates.io", p["name"], p["version"]
+        elif nguon:
+            yield BO, p["name"], "nguồn ngoài crates.io"
 
 
 def doc_pub(nd):
     # pubspec.lock do công cụ sinh, khuôn cố định: không cần thư viện YAML
     if not re.search(r"^packages:", nd, re.M):
         raise ValueError("không có mục packages")
-    for m in re.finditer(r"^  (\w+):\n((?:    .*\n?)+)", nd, re.M):
-        ten, than = m.groups()
-        pb = re.search(r'^    version: "?([^"\n]+)"?$', than, re.M)
-        if pb and re.search(r'^    source: "?hosted"?$', than, re.M) and re.search(r'^      url: "?https://pub\.(?:dev|dartlang\.org)/?"?$', than, re.M):
-            yield "Pub", ten, pb.group(1)
+    for m in re.finditer(r"^  ([\w\"'-]+):[ \t]*\n((?:    .*\n?)+)", nd, re.M):
+        ten, than = m.group(1).strip("\"'"), m.group(2)
+
+        def lay(khoa, thut):
+            x = re.search(r"^ {%d}%s:[ \t]*(.+?)[ \t]*$" % (thut, khoa), than, re.M)
+            return x.group(1).strip("\"'") if x else ""
+        if lay("source", 4) in ("path", "sdk"):
+            continue  # gói nội bộ, gói của Flutter SDK
+        if lay("source", 4) == "hosted" and lay("url", 6).rstrip("/") in KHO_PUB and lay("version", 4):
+            yield "Pub", ten, lay("version", 4)
+        else:
+            yield BO, ten, "nguồn ngoài pub.dev"
 
 
 def doc_nuget(nd):
     for nhom in (json.loads(nd).get("dependencies") or {}).values():
         for ten, v in nhom.items():
-            if v.get("type") != "Project" and v.get("resolved"):
+            if v.get("type") == "Project":
+                continue
+            if v.get("resolved"):
                 yield "NuGet", ten, v["resolved"]
+            else:
+                yield BO, ten, "thiếu phiên bản"
 
 
 def doc_pip(nd):
+    nd = re.sub(r"\\\r?\n", " ", nd)
+    rieng = any(not u.startswith("https://pypi.org/") for u in re.findall(r"^\s*(?:-i|--index-url|--extra-index-url|-f|--find-links)[ =]+(\S+)", nd, re.M))
     for d in nd.splitlines():
-        m = re.match(r"\s*([A-Za-z0-9][\w.-]*)(?:\[[^\]]*\])?\s*==\s*([\w.!+-]+)", d)
-        if m:
-            yield "PyPI", re.sub(r"[-_.]+", "-", m.group(1)).lower(), m.group(2)
+        d = re.split(r"(?:^|\s)#", d, maxsplit=1)[0].split(";", 1)[0].strip()
+        if not d or d.startswith("-"):
+            continue
+        d = re.split(r"\s--", d, maxsplit=1)[0].strip()
+        m = re.match(r"([A-Za-z0-9][\w.-]*)\s*(?:\[[^\]]*\])?\s*(.*)$", d)
+        ten = re.sub(r"[-_.]+", "-", m.group(1)).lower() if m else d[:40]
+        g = re.fullmatch(r"\(?\s*={2,3}\s*([\w.!+-]+)\s*\)?", m.group(2)) if m else None
+        if rieng:
+            yield BO, ten, "tệp dùng kho gói riêng"
+        elif g:
+            yield "PyPI", ten, g.group(1)
+        else:
+            yield BO, ten, "không ghim đúng một phiên bản bằng =="
 
 
-BO_DOC = [(re.compile(r"(^|/)package-lock\.json$"), doc_npm), (re.compile(r"(^|/)Cargo\.lock$"), doc_cargo),
+BO_DOC = [(re.compile(r"(^|/)(package-lock|npm-shrinkwrap)\.json$"), doc_npm), (re.compile(r"(^|/)Cargo\.lock$"), doc_cargo),
           (re.compile(r"(^|/)pubspec\.lock$"), doc_pub), (re.compile(r"(^|/)packages\.lock\.json$"), doc_nuget),
-          (re.compile(r"(^|/)requirements[\w.-]*\.txt$"), doc_pip)]
+          (re.compile(r"(^|/)([\w.-]*requirements[\w.-]*|constraints[\w.-]*|requirements/[\w.-]+)\.txt$"), doc_pip)]
+# Tệp khai báo cần tệp khoá: (mẫu tệp, dấu hiệu có phụ thuộc, các tệp khoá chấp nhận, có tìm ở thư mục cha không)
+KHAI_BAO = [(re.compile(r"(^|/)package\.json$"), r'"(?:dev|optional)?[dD]ependencies"\s*:\s*\{\s*"', ("package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock", "bun.lockb"), True),
+            (re.compile(r"(^|/)Cargo\.toml$"), r"dependencies(?:\.|\])", ("Cargo.lock",), True),
+            (re.compile(r"(^|/)pubspec\.yaml$"), r"^(?:dev_)?dependencies:", ("pubspec.lock",), True),
+            (re.compile(r"\.(cs|fs|vb)proj$"), r"<PackageReference", ("packages.lock.json",), False),
+            (re.compile(r"(^|/)build\.gradle(\.kts)?$"), r"(?:implementation|api|classpath)\s*[( ]\s*[\"']", ("gradle.lockfile",), False)]
+
+
+def thieu_khoa(goc, ds):
+    """Tệp khai báo có phụ thuộc mà không thấy tệp khoá đi kèm."""
+    co, ra = set(ds), []
+    for t in ds:
+        for mau, dau, khoa, len_cha in KHAI_BAO:
+            if not mau.search(t):
+                continue
+            thu_muc, thay = os.path.dirname(t), False
+            while True:
+                thay = thay or any((thu_muc + "/" + k if thu_muc else k) in co for k in khoa)
+                if thay or not thu_muc or not len_cha:
+                    break
+                thu_muc = os.path.dirname(thu_muc)
+            if not thay:
+                with open(os.path.join(goc, t), encoding="utf-8", errors="replace") as f:
+                    if re.search(dau, f.read(), re.M):
+                        ra.append(t)
+    return ra
 
 
 def thu_thap(goc, ds):
-    """{(hệ, tên, phiên bản): {tệp khoá}} và danh sách tệp khoá chưa biết đọc."""
-    goi, bo_qua = {}, []
+    """({(hệ, tên, phiên bản): {tệp khoá}}, [lưu ý]). Gói hay tệp không quét được đều phải thành một lưu ý, không bỏ trong im lặng."""
+    goi, luu_y = {}, []
+    nuget_rieng = False
+    for t in ds:
+        if os.path.basename(t).lower() == "nuget.config":
+            with open(os.path.join(goc, t), encoding="utf-8-sig", errors="replace") as f:
+                nuget_rieng |= any("api.nuget.org" not in u for u in re.findall(r'<add\s[^>]*value="([^"]+)"', f.read()) if u.startswith("http"))
     for t in ds:
         if CHUA_DOC.search(t):
-            bo_qua.append(t)
+            luu_y.append(f"{t}: chưa hỗ trợ loại tệp khoá này, KHÔNG được quét")
         for mau, doc in BO_DOC:
-            if mau.search(t):
-                try:
-                    with open(os.path.join(goc, t), encoding="utf-8") as f:
-                        for g in doc(f.read()):
+            if not mau.search(t):
+                continue
+            bo = {}
+            try:
+                with open(os.path.join(goc, t), encoding="utf-8-sig") as f:
+                    for g in doc(f.read()):
+                        if g[0] == "NuGet" and nuget_rieng:
+                            g = (BO, g[1], "nuget.config có kho gói riêng")
+                        if g[0] == BO:
+                            bo.setdefault(g[2], set()).add(g[1])
+                        else:
                             goi.setdefault(g, set()).add(t)
-                except (OSError, ValueError, KeyError, AttributeError, TypeError) as e:
-                    raise LoiKhoa(f"{t}: {type(e).__name__} {e}") from e
-    return goi, bo_qua
+            except (OSError, ValueError, KeyError, AttributeError, TypeError) as e:
+                raise LoiKhoa(f"{t}: {type(e).__name__} {e}") from e
+            for ly_do, ten in sorted(bo.items()):
+                luu_y.append(f"{t}: {len(ten)} gói KHÔNG được quét, {ly_do}: {', '.join(sorted(ten)[:5])}{'...' if len(ten) > 5 else ''}")
+            break
+    thieu = thieu_khoa(goc, ds)
+    if thieu:
+        luu_y.append(f"{len(thieu)} tệp khai báo phụ thuộc không có tệp khoá, KHÔNG được quét: {', '.join(thieu[:5])}{'...' if len(thieu) > 5 else ''}")
+    return goi, luu_y
 
 
 def goi_mang(duong, than=None):
@@ -177,7 +259,8 @@ def muc(ma, goi_api, dem):
 
 
 def mien_tru(goc, hom_nay):
-    con, het = {}, []
+    """({(mã, tên gói)}, [mã không còn tác dụng])"""
+    con, het = set(), []
     try:
         with open(os.path.join(goc, ".osv-mien-tru.tsv"), encoding="utf-8") as f:
             for d in f:
@@ -185,8 +268,8 @@ def mien_tru(goc, hom_nay):
                     continue
                 o = [x.strip() for x in d.rstrip("\n").split("\t")]
                 try:
-                    if len(o) >= 3 and o[2] and dt.date.fromisoformat(o[1]) >= hom_nay:
-                        con[o[0]] = o[2]
+                    if len(o) >= 4 and o[1] and o[3] and 0 <= (dt.date.fromisoformat(o[2]) - hom_nay).days <= MIEN_TOI_DA:
+                        con.add((o[0], o[1]))
                         continue
                 except ValueError:
                     pass
@@ -194,6 +277,17 @@ def mien_tru(goc, hom_nay):
     except FileNotFoundError:
         pass
     return con, het
+
+
+def duoc_mien(ten, goi, con):
+    da = {m for m, g in con if g == goi} & ten
+    if not da or any(x.startswith("MAL-") for x in ten):
+        return False
+    for loai in ("CVE-", "GHSA-"):
+        cung = {x for x in ten if x.startswith(loai)}
+        if len(cung) > 1 and not cung <= da:
+            return False
+    return True
 
 
 def purl(g):
@@ -227,7 +321,11 @@ def quet(goi, goi_api, con_mien):
                     break
             else:
                 nhom.append({"ma": ma, "ten": ten, "muc": m, "tom": tom})
-        ra += [(n["muc"], g, n["ma"], n["tom"], bool(n["ten"] & set(con_mien))) for n in nhom]
+        for n in nhom:
+            if any(x.startswith("MAL-") for x in n["ten"]):
+                n["muc"] = "DOC HAI"
+            khac = sorted(n["ten"] - {n["ma"]})
+            ra.append((n["muc"], g, n["ma"] + (f" ({', '.join(khac)})" if khac else ""), n["tom"], duoc_mien(n["ten"], g[1], con_mien)))
     return sorted(ra, key=lambda x: (THU_TU.index(x[0]), x[1], x[2]))
 
 
@@ -246,7 +344,7 @@ def main(argv=None, goi_api=goi_mang):
     goc = r.stdout.strip()
     ds = subprocess.run(["git", "-C", goc, "ls-files", "-z"], capture_output=True, text=True, check=True).stdout.split("\0")
     try:
-        goi, bo_qua = thu_thap(goc, [t for t in ds if t and not t.startswith(".standards/")])
+        goi, luu_y = thu_thap(goc, [t for t in ds if t and not t.startswith(".standards/")])
     except LoiKhoa as e:
         print(f"quet-osv: tệp khoá hỏng, chưa quét gì: {e}", file=sys.stderr)
         return 2
@@ -254,8 +352,8 @@ def main(argv=None, goi_api=goi_mang):
     for g in goi:
         he[g[0]] = he.get(g[0], 0) + 1
     print("Gói từ kho công khai: %d (%s)" % (len(goi), ", ".join(f"{k} {v}" for k, v in sorted(he.items())) or "không có"))
-    for t in bo_qua:
-        print(f"LƯU Ý  {t}: chưa hỗ trợ loại tệp khoá này, KHÔNG được quét")
+    for x in luu_y:
+        print("LƯU Ý  " + x)
     if a.sbom:
         with open(a.sbom, "w", encoding="utf-8") as f:
             json.dump(sbom(goi, os.path.basename(goc), dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")), f, ensure_ascii=False, indent=1)
@@ -263,21 +361,29 @@ def main(argv=None, goi_api=goi_mang):
         print(f"Đã ghi SBOM CycloneDX: {a.sbom}")
     if a.khong_mang:
         return 0
-    con, het = mien_tru(goc, dt.date.today())
+    try:
+        con, het = mien_tru(goc, dt.date.today())
+    except (OSError, UnicodeDecodeError) as e:
+        print(f"quet-osv: không đọc được .osv-mien-tru.tsv ({type(e).__name__})", file=sys.stderr)
+        return 2
     for m in het:
-        print(f"LƯU Ý  miễn trừ {m} quá hạn, sai khuôn hoặc thiếu lý do: không còn tác dụng")
+        print(f"LƯU Ý  miễn trừ {m} quá hạn, quá {MIEN_TOI_DA} ngày, sai khuôn hoặc thiếu lý do: không còn tác dụng")
     try:
         kq = quet(goi, goi_api, con)
-    except (OSError, ValueError, KeyError) as e:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, http.client.HTTPException) as e:
         print(f"quet-osv: KHÔNG hỏi được OSV ({type(e).__name__}): chưa biết sạch hay không", file=sys.stderr)
         return 3
     chan = 0
     for m, g, ma, tom, mien in kq:
         chan += m in CHAN and not mien
         print(f"{'MIEN' if mien else m:<9} {g[0]} {g[1]} {g[2]}  {ma}  {tom}\n          ở {', '.join(sorted(goi[g]))}")
-    print(f"KẾT QUẢ: {len(kq)} cảnh báo, {chan} thuộc diện chặn.")
+    print(f"KẾT QUẢ: {len(kq)} cảnh báo, {chan} thuộc diện chặn, {len(luu_y)} chỗ không quét được.")
     return 1 if a.chan and chan else 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception:  # traceback mặc định trả mã 1, trùng với "có lỗ hổng"
+        traceback.print_exc()
+        sys.exit(2)

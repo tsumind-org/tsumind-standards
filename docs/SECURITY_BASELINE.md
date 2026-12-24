@@ -177,9 +177,10 @@ git config core.hooksPath .githooks
 | Cổng kiểm quy ước | `scripts/check-standards.sh` | Có |
 | Lint + test | Theo ngôn ngữ | Có |
 
-`python3 -I .standards/scripts/quet-osv.py` (từ v3.38.0, KN-0067) đọc mọi tệp khoá npm, Cargo, pub, NuGet, pip của repo, gồm gói gián tiếp, rồi đối chiếu OSV; không cần cài gì.
+`python3 -I .standards/scripts/quet-osv.py` (từ v3.38.0, KN-0067) đọc `package-lock.json`, `Cargo.lock`, `pubspec.lock`, `packages.lock.json`, `requirements*.txt` của repo, gồm gói gián tiếp, rồi đối chiếu OSV; không cần cài gì.
 Repo nhiều ngôn ngữ `SHOULD` chạy trên CI ở mỗi PR và hằng tuần: đầu tiên chỉ cảnh báo, sạch rồi thì thêm `--chan`. Mã 3 là chưa hỏi được OSV, `MUST NOT` coi là sạch.
-Miễn trừ một mã ở `.osv-mien-tru.tsv`, bắt buộc có hạn và lý do.
+Dòng `LƯU Ý` nêu gói, tệp không quét được (nguồn ngoài kho công khai, không ghim, thiếu tệp khoá): `MUST` đọc, đó là phần chưa kiểm.
+Miễn trừ ở `.osv-mien-tru.tsv` theo mã và tên gói, có lý do, hạn không quá 180 ngày; gói độc hại không miễn được.
 
 ### 4.4. Lớp 4 - giám sát liên tục
 

@@ -2,6 +2,8 @@
 """Kiểm thử quet-osv.py bằng tệp khoá và API giả, không mạng. In "N/N đạt"."""
 import sys; sys.dont_write_bytecode = True  # noqa: E702
 import contextlib
+import datetime as dt
+import http.client
 import importlib.util
 import io
 import json
@@ -75,12 +77,27 @@ sdks:
 NUGET = json.dumps({"version": 1, "dependencies": {"net10.0": {"X.Y": {"type": "Transitive", "resolved": "4.0.0"}, "NoiBo": {"type": "Project"}}}})
 PIP = "# ghi chú\nPillow_X[extra]==13.0.0 \\\n    --hash=sha256:00\nkhong-ghim>=1\n-r khac.txt\n"
 
-ca("npm: gói kho công khai, bí danh, gói kèm; bỏ workspace và kho riêng",
-   set(m.doc_npm(NPM)) == {("npm", "a", "1.0.0"), ("npm", "@s/b", "2.0.0"), ("npm", "that", "3.0.0"), ("npm", "kem", "0.1.0")})
-ca("cargo: chỉ crates.io", list(m.doc_cargo(CARGO)) == [("crates.io", "serde", "1.0.0")])
-ca("pub: chỉ pub.dev", list(m.doc_pub(PUB)) == [("Pub", "http", "1.2.0")])
+def that(ds):
+    return {x for x in ds if x[0] != m.BO}
+
+
+def bo(ds):
+    return {x[1] for x in ds if x[0] == m.BO}
+
+
+ca("npm: gói kho công khai, bí danh, gói kèm; bỏ workspace, báo kho riêng",
+   that(m.doc_npm(NPM)) == {("npm", "a", "1.0.0"), ("npm", "@s/b", "2.0.0"), ("npm", "that", "3.0.0"), ("npm", "kem", "0.1.0")}
+   and bo(m.doc_npm(NPM)) == {"rieng"})
+L = json.dumps({"packages": {"node_modules/x": {"version": "1.0.0"}, "node_modules/y": {"version": "1.0.0", "resolved": "https://registry.yarnpkg.com/y.tgz"}}})
+ca("npm: thiếu resolved hoặc kho soi gương vẫn hỏi", len(that(m.doc_npm(L))) == 2)
+ca("cargo: chỉ crates.io, báo gói git", that(m.doc_cargo(CARGO)) == {("crates.io", "serde", "1.0.0")} and bo(m.doc_cargo(CARGO)) == {"tu-git"})
+ca("pub: chỉ pub.dev, báo kho riêng, bỏ gói path", that(m.doc_pub(PUB)) == {("Pub", "http", "1.2.0")} and bo(m.doc_pub(PUB)) == {"rieng"})
+ca("pub: nháy đơn, kho soi gương", len(that(m.doc_pub(PUB.replace('"https://pub.dev"', "'https://pub.flutter-io.cn'")))) == 1)
 ca("nuget: bỏ project nội bộ", list(m.doc_nuget(NUGET)) == [("NuGet", "X.Y", "4.0.0")])
-ca("pip: tên chuẩn hoá, chỉ dòng ghim ==", list(m.doc_pip(PIP)) == [("PyPI", "pillow-x", "13.0.0")])
+ca("pip: tên chuẩn hoá, bỏ hash, báo dòng không ghim", that(m.doc_pip(PIP)) == {("PyPI", "pillow-x", "13.0.0")} and bo(m.doc_pip(PIP)) == {"khong-ghim"})
+ca("pip: ===, ngoặc, marker", len(that(m.doc_pip('a===2.0\nb (==2.0)\nc==1.0 ; python_version < "3.12"  # x\n'))) == 3)
+ca("pip: ~=, không ghim, nhiều điều kiện, ==2.* đều báo", bo(m.doc_pip("a~=2.0\nb\nc>=2.0,==2.0\nd==2.*\n")) == {"a", "b", "c", "d"})
+ca("pip: kho riêng => báo, không gửi tên", not that(m.doc_pip("--extra-index-url https://vi-du.test/simple\na==1.0\n")))
 ca("purl có phạm vi", m.purl(("npm", "@s/b", "2.0.0")) == "pkg:npm/%40s/b@2.0.0")
 
 VULN = {
@@ -116,8 +133,16 @@ def api(ban_do, trang2=None, ghi=None):
 
 
 G = ("crates.io", "serde", "1.0.0")
+HAN = (dt.date.today() + dt.timedelta(days=30)).isoformat()
+for ten, nhom, mien, mong in (("mã độc không miễn được qua bí danh", {"GHSA-a", "MAL-1"}, {"GHSA-a", "MAL-1"}, False),
+                              ("nhiều CVE, miễn một => không", {"RUSTSEC-9", "CVE-1", "CVE-2"}, {"CVE-1"}, False),
+                              ("nhiều CVE, miễn qua mã RustSec => không", {"RUSTSEC-9", "CVE-1", "CVE-2"}, {"RUSTSEC-9"}, False),
+                              ("nhiều CVE, miễn đủ => được", {"RUSTSEC-9", "CVE-1", "CVE-2"}, {"CVE-1", "CVE-2"}, True),
+                              ("một lỗ hổng nhiều tên => được", {"RUSTSEC-9", "CVE-1", "GHSA-a"}, {"GHSA-a"}, True)):
+    ca("miễn trừ: " + ten, m.duoc_mien(nhom, "serde", {(x, "serde") for x in mien}) == mong)
+ca("miễn trừ gói này không áp cho gói khác", not m.duoc_mien({"CVE-1"}, "khac", {("CVE-1", "serde")}))
 kq = m.quet({G: {"x"}}, api({"serde": ["RUSTSEC-1", "GHSA-cao", "RUSTSEC-2", "GHSA-rut"]}), {})
-ca("gộp bí danh, bỏ cảnh báo đã rút, 'ngừng bảo trì' là LOW", [(k[0], k[2]) for k in kq] == [("HIGH", "GHSA-cao"), ("LOW", "RUSTSEC-2")])
+ca("gộp bí danh, bỏ cảnh báo đã rút, 'ngừng bảo trì' là LOW", [(k[0], k[2]) for k in kq] == [("HIGH", "GHSA-cao (CVE-1, RUSTSEC-1)"), ("LOW", "RUSTSEC-2")])
 ca("mức của RustSec lấy từ bản GitHub", m.quet({G: {"x"}}, api({"serde": ["RUSTSEC-1"]}), {})[0][0] == "HIGH")
 ca("đi hết các trang", len(m.quet({G: {"x"}}, api({"serde": ["GHSA-vua"]}, {"serde": ["MAL-1"]}), {})) == 2)
 cu, m.KHOI = m.KHOI, 2
@@ -165,10 +190,17 @@ with tempfile.TemporaryDirectory() as d:
     ca("không --chan => mã 0 nhưng vẫn in, có tên tệp khoá", ma == 0 and "GHSA-cao" in ra and "Cargo.lock" in ra)
     ca("mất mạng => mã 3, không báo sạch", (lambda x: x[0] == 3 and "KẾT QUẢ" not in x[1])(chay(d, "--chan", goi=hong)))
     ca("OSV trả thiếu => mã 3", chay(d, goi=lambda *_: {"results": []})[0] == 3)
-    ghi(".osv-mien-tru.tsv", "# mã\thạn\tlý do\nCVE-1\t2999-01-01\tkhông dùng tới hàm lỗi\n")
+    ca("OSV trả null => mã 3", chay(d, goi=lambda *_: None)[0] == 3 and chay(d, goi=lambda *_: {"results": None})[0] == 3)
+
+    def dut(*_):
+        raise http.client.IncompleteRead(b"")
+    ca("đứt giữa chừng => mã 3", chay(d, goi=dut)[0] == 3)
+    ca("có lưu ý gói không quét được", "rieng" in ra and "tu-git" in ra and "KHÔNG được quét" in ra)
+    ghi(".osv-mien-tru.tsv", f"# mã\tgói\thạn\tlý do\nCVE-1\tserde\t{HAN}\tkhông dùng tới hàm lỗi\n")
     ma, ra = chay(d, "--chan", goi=api({"serde": ["GHSA-cao"]}))
     ca("miễn trừ còn hạn (theo bí danh CVE) => mã 0, vẫn in MIEN", ma == 0 and "MIEN" in ra)
-    for ten, dong in (("quá hạn", "GHSA-cao\t2020-01-01\tcũ"), ("thiếu lý do", "GHSA-cao\t2999-01-01\t"), ("hạn sai khuôn", "GHSA-cao\t01/01/2999\tx")):
+    for ten, dong in (("quá hạn", "GHSA-cao\tserde\t2020-01-01\tcũ"), ("thiếu lý do", f"GHSA-cao\tserde\t{HAN}\t"), ("hạn sai khuôn", "GHSA-cao\tserde\t01/01/2027\tx"),
+                      ("quá 180 ngày", "GHSA-cao\tserde\t9999-12-31\tx")):
         ghi(".osv-mien-tru.tsv", dong + "\n")
         ma, ra = chay(d, "--chan", goi=api({"serde": ["GHSA-cao"]}))
         ca(f"miễn trừ {ten} => vẫn chặn, có báo", ma == 1 and "không còn tác dụng" in ra)
@@ -178,6 +210,19 @@ with tempfile.TemporaryDirectory() as d:
         s = json.load(fh)
     ca("--khong-mang --sbom: không gọi mạng, đủ thành phần", ma == 0 and s["bomFormat"] == "CycloneDX" and len(s["components"]) == 5
        and any(c["purl"] == "pkg:cargo/serde@1.0.0" for c in s["components"]))
+    with open(os.path.join(d, ".osv-mien-tru.tsv"), "wb") as fh:
+        fh.write(b"\xff\n")
+    ca("tệp miễn trừ hỏng mã hoá => mã 2", chay(d, "--chan")[0] == 2)
+    ghi(".osv-mien-tru.tsv", "")
+    ghi("app/A.csproj", '<Project><ItemGroup><PackageReference Include="X" Version="1.0.0" /></ItemGroup></Project>')
+    ghi("web/con/package.json", '{"dependencies": {"a": "1"}}')
+    ra = chay(d)[1]
+    ca("csproj không có tệp khoá => báo; package.json có khoá ở thư mục cha => không", "1 tệp khai báo" in ra and "app/A.csproj" in ra)
+    ghi("nuget.config", '<add key="r" value="https://vi-du.test/v3/index.json" />')
+    ghi("app/packages.lock.json", NUGET)
+    da_gui = []
+    ra = chay(d, goi=api({}, ghi=da_gui))[1]
+    ca("NuGet có kho riêng => báo, không gửi tên", "kho gói riêng" in ra and "X.Y" not in json.dumps(da_gui))
     ghi("pnpm-lock.yaml", "x")
     ca("tệp khoá chưa hỗ trợ => báo rõ", "KHÔNG được quét" in chay(d)[1])
     for ten, nd in (("JSON hỏng", "{"), ("lockfileVersion 1", '{"lockfileVersion": 1, "dependencies": {}}')):

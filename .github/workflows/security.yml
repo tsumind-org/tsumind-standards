@@ -66,7 +66,15 @@ jobs:
           persist-credentials: false
 
       - name: Quét toàn cây phụ thuộc
-        run: python3 -I scripts/quet-osv.py --chan || echo "::warning::quet-osv trả mã $?, xem nhật ký bước này"
+        run: |
+          ma=0
+          python3 -I scripts/quet-osv.py --chan || ma=$?
+          case "$ma" in
+            0) ;;
+            1) echo "::warning::Có lỗ hổng phụ thuộc thuộc diện chặn, xem nhật ký bước này" ;;
+            3) echo "::warning::CHƯA QUÉT ĐƯỢC: không hỏi được OSV" ;;
+            *) exit "$ma" ;;
+          esac
 
   codeql:
     name: Phân tích tĩnh (CodeQL)
