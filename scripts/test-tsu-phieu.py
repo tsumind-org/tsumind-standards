@@ -227,7 +227,10 @@ def main() -> int:
 
         # 11. phiếu LO-0001: --repo theo tên (origin), thư mục máy còn tên cũ; --xem-truoc không ghi sổ
         g = repo_moi(proj / "nhom-cu", "tsudev-x")
-        git(g, "remote", "add", "origin", "https://github.com/o/tsumind-x.git")
+        kho = base / "kho" / "tsumind-x.git"
+        kho.mkdir(parents=True)
+        git(kho, "init", "-q", "--bare", "-b", "main")
+        git(g, "remote", "add", "origin", str(kho))
         x1 = run(env, "moi", "BG", "xem-thu", "--repo", "tsumind-x", "--xem-truoc", cwd=proj)
         x2 = run(env, "moi", "BG", "xem-thu", "--repo", "tsumind-x", "--xem-truoc", cwd=proj)
         ma_x = x1.stdout.splitlines()[:1]
@@ -246,6 +249,66 @@ def main() -> int:
            rk3.stdout + rk3.stderr)
         rw = run(env, "moi", "BG", "chua-tao", "--repo", str(g))
         ca("moi không --tao ⇒ cảnh báo đã ghi sổ", "LƯU Ý: đã GHI SỔ" in rw.stderr, rw.stderr)
+
+        # 12. HD-0263: máy khác đã đẩy phiếu lên GitHub, máy này chưa fetch ⇒ không cấp lại số đó
+        def may_khac_day(kho_xa: Path, ten: str, nhanh: str) -> None:
+            m = base / "may-khac" / nhanh
+            subprocess.run(["git", "clone", "-q", str(kho_xa), str(m)], check=True, capture_output=True, env=env)
+            (m / "logs/handover").mkdir(parents=True, exist_ok=True)
+            phieu(m, ten, None)
+            git(m, "checkout", "-q", "-b", nhanh, env=env)
+            git(m, "add", "-A", env=env)
+            git(m, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "phiếu", env=env)
+            git(m, "push", "-q", "origin", nhanh, env=env)
+
+        may_khac_day(kho, "20261225_HD-0500_may-kia.md", "phieu-hd")
+        r12 = run(env, "moi", "HD", "sau-may-kia", "--repo", str(g), "--tao")
+        ca("mã máy khác vừa đẩy ở repo nhận ⇒ lấy số kế tiếp", r12.stdout.splitlines()[:1] == ["HD-0501"], r12.stdout + r12.stderr)
+        ca("nhắc đẩy phiếu ngay", "ĐẨY NGAY" in r12.stderr, r12.stderr)
+        may_khac_day(kho, "20261225_XD-0950_repo-khac.md", "phieu-xd")
+        r12b = run(env, "moi", "XD", "o-repo-khac", "--repo", str(a), "--tao")
+        ca("mã máy khác đẩy ở repo KHÁC cũng thấy", r12b.stdout.splitlines()[:1] == ["XD-0951"], r12b.stdout + r12b.stderr)
+        may_khac_day(kho, "20261225_KN-0800_doi-ma.md", "phieu-kn")
+        tam = phieu(a, "20261225_KN-TAB12_tam-thu.md", "KN-TAB12")
+        r12c = run(env, "chinh-thuc", str(tam))
+        ca("chinh-thuc cũng thấy mã máy khác", "KN-0801" in r12c.stdout, r12c.stdout + r12c.stderr)
+
+        # 13. mất mạng: repo nhận ⇒ mã tạm; repo khác ⇒ cảnh báo, vẫn cấp số; chinh-thuc ⇒ dừng mã 2, không đổi tên tệp
+        kho.rename(kho.with_name("mat-mang"))
+        r13 = run(env, "moi", "HD", "khi-mat-mang", "--repo", str(g), "--tao")
+        ma13 = r13.stdout.splitlines()[0]
+        ca("mất mạng ⇒ mã tạm", r13.returncode == 0 and ma13.startswith("HD-T") and "MÃ TẠM" in r13.stderr, r13.stdout + r13.stderr)
+        t13 = next((g / "logs/handover").glob("*_khi-mat-mang.md"))
+        r13b = run(env, "chinh-thuc", str(t13))
+        ca("chinh-thuc mất mạng ⇒ mã 2, giữ tệp", r13b.returncode == 2 and t13.is_file(), r13b.stdout + r13b.stderr)
+        r13c = run(env, "moi", "HD", "repo-khac-hong", "--repo", str(a), "--tao")
+        ca("repo khác hỏng ⇒ cảnh báo, vẫn cấp số", r13c.stdout.splitlines()[:1] == ["HD-0502"] and "tsumind-x" in r13c.stderr,
+           r13c.stdout + r13c.stderr)
+        r13e = run(env, "moi", "RS", "cha-con", "--repo", str(g), "--con", "con1", "--tao")
+        ma_cha = r13e.stdout.splitlines()[0]
+        kho.with_name("mat-mang").rename(kho)
+        con = phieu(a, f"20261225_{ma_cha}.con1_cha-con.md", f"{ma_cha}.con1")
+        r_cha = run(env, "chinh-thuc", str(next((g / "logs/handover").glob("*_cha-con.md"))))
+        r_con = run(env, "chinh-thuc", str(con))
+        so_cha = r_cha.stdout.split("⇒ ")[-1].split(":")[0]
+        ca("mã tạm cha và con đổi sang CÙNG số", so_cha.startswith("RS-0") and f"⇒ {so_cha}.con1:" in r_con.stdout, r_cha.stdout + r_con.stdout)
+        r13d = run(env, "chinh-thuc", str(t13))
+        ca("có mạng lại ⇒ chinh-thuc nhận số", "HD-0503" in r13d.stdout, r13d.stdout + r13d.stderr)
+
+        # 14. chạy từ worktree khi bản clone chính cũng nằm trong gốc quét: một kho fetch một lần, không tự tranh khoá
+        git(g, "-c", "commit.gpgsign=false", "commit", "-q", "--allow-empty", "-m", "gốc", env=env)
+        wt = base / "worktrees" / "x"
+        git(g, "worktree", "add", "-q", "-b", "thu", str(wt), env=env)
+        sai = []
+        for i in range(4):
+            m = base / "may-khac" / f"nhieu{i}"
+            subprocess.run(["git", "clone", "-q", str(kho), str(m)], check=True, capture_output=True, env=env)
+            git(m, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "x", env=env)
+            git(m, "push", "-q", "origin", *[f"HEAD:refs/heads/n{i}-{j}" for j in range(8)], env=env)
+            r = run(env, "moi", "DP", f"tu-worktree-{i}", "--repo", str(wt))
+            if not r.stdout.startswith("DP-0"):
+                sai.append(r.stdout + r.stderr)
+        ca("cấp mã từ worktree luôn ra số chính", not sai, "".join(sai))
 
     print(f"tsu-phieu: {OK} ca đạt, {FAIL} ca trượt")
     return 1 if FAIL else 0

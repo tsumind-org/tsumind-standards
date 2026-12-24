@@ -8,6 +8,19 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.150.1 - 25/12/2026
+
+- ADR-0011 mục 2.8: khoá deploy của bot ở riêng `scoop-bucket` được đẩy thẳng `main`. `ruleset-mau.py` giữ bypass này khi repo có đúng một khoá ghi được của bot, mọi bypass khác vẫn bị gỡ.
+
+## 13.150.0 - 25/12/2026
+
+- [ADR-0055](docs/adr/0055-mot-repo-mot-may-co-phien-ghi.md): mỗi repo một lúc chỉ một máy có phiên ghi; máy khác chỉ đọc hoặc gửi phiếu (HD-0263).
+- `kiem-mot-may.py`: đầu phiên báo bản cũ hơn GitHub, commit riêng trên `main`, tệp chưa commit trùng, máy khác đang làm. Chạy `ap-mau-quyen.py --ghi` trên từng máy để hook dùng được.
+- `tsu-phieu` tự `fetch` trước khi cấp mã, mất mạng thì cấp mã tạm; nhắc đẩy phiếu ngay.
+- `MACHINE_REBUILD.md` mục 20 và `scripts/trinh-duyet-may.ps1`: cấu hình trình duyệt theo tài khoản khi dựng máy, quy tắc biểu tượng (HD-0260, HD-0262).
+- `DISK_AND_WSL_SAFETY.md` mục 8: quy trình rà và gỡ phần mềm Windows (KN-0075).
+- `SECURITY_BASELINE.md` mục 12.14: không mở hồ sơ Edge/Chrome có đăng nhập thật bằng `--user-data-dir` (KN-0076).
+
 ## 13.149.0 - 24/12/2026
 
 - [ADR-0054](docs/adr/0054-duong-mang-website-chinh-hub-web.md): `network-egress.json` có loại `hub-web` cho website chính, duyệt từng máy chủ; báo động ra Telegram phải có kiểm thử lọc dữ liệu cá nhân (XD-0094).

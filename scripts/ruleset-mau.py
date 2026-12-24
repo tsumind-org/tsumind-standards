@@ -3,7 +3,7 @@
 
 Chỉ SIẾT, không bao giờ nới: với mỗi ruleset nhánh có luật `pull_request` - `required_approving_review_count` = max(1, hiện tại),
 `dismiss_stale_reviews_on_push` = true, `require_last_push_approval` = true, `bypass_actors` = [] (0 bypass). Repo ở `MOT_NGUOI` (ADR-0011
-mục 2.7) giữ nguyên số người duyệt đang có, chỉ gỡ bypass. Luật khác (check bắt buộc,
+mục 2.7) giữ nguyên số người duyệt đang có, chỉ gỡ bypass. Repo ở `KHOA_BOT` (mục 2.8) giữ đúng bypass `DeployKey` đang có của bot, gỡ mọi bypass khác. Luật khác (check bắt buộc,
 chặn xoá/force-push, tên check) giữ nguyên. Hook `quyen-guard.py` chặn agent ghi ruleset (ADR-0011 2.5 điểm 4) ⇒ agent chạy `--kiem`
 (chỉ đọc), chủ dự án chạy `--ghi`. Trước khi ghi công cụ chép ruleset cũ vào `~/.local/share/tsumind/ruleset-sao-luu/` (đảo lại được).
 
@@ -42,6 +42,8 @@ import urllib.parse
 NGUOI_DUYET = "nguyentrangtinhsu"
 # ADR-0011 mục 2.7: chủ dự án chọn 0 người duyệt, từng repo một. Thêm repo ở đây `MUST` có quyết định của chủ dự án.
 MOT_NGUOI = frozenset({"tsumind-org/tsu2015"})
+# ADR-0011 mục 2.8: repo -> tiền tố tên deploy key DUY NHẤT được đẩy thẳng nhánh chính. Thêm repo cần chủ dự án quyết định cho đúng repo đó.
+KHOA_BOT = {"tsumind-org/scoop-bucket": "tsumind-bot excavator"}
 SAO_LUU = os.path.expanduser("~/.local/share/tsumind/ruleset-sao-luu")
 GIU_KHOA = ("name", "target", "enforcement", "conditions", "rules", "bypass_actors")
 KIEM_TOAN = os.path.join(SAO_LUU, "kiem-toan.tsv")
@@ -86,8 +88,18 @@ def gh_json(path: str, trang: bool = False):
     return json.loads(out or "null")
 
 
+def khoa_bot_dung(khoa: list[dict], tien_to: str) -> str:
+    """"" khi repo có đúng một deploy key ghi được và đó là khoá bot đã duyệt; ngược lại trả lý do. Bypass `DeployKey` của GitHub áp cho
+    MỌI deploy key của repo, nên thừa một khoá ghi được là thừa một đường vào nhánh chính."""
+    ghi = [k for k in khoa if k.get("read_only") is not True]
+    if len(ghi) != 1:
+        return f"có {len(ghi)} deploy key ghi được (cần đúng 1)"
+    return "" if str(ghi[0].get("title", "")).startswith(tien_to) else f"deploy key ghi được không phải `{tien_to}`"
+
+
 def bien_doi(rs: dict, doi_check: dict[str, str] | None = None,
-             bo_check: set[str] | None = None, mot_nguoi: bool = False) -> tuple[dict, list[str]]:
+             bo_check: set[str] | None = None, mot_nguoi: bool = False,
+             giu_khoa_bot: bool = False, repo_bot: bool = False) -> tuple[dict, list[str]]:
     """Trả (ruleset mới chỉ gồm khoá PUT nhận, danh sách thay đổi). Không có luật pull_request và không đổi tên check ⇒ rỗng.
     `bo_check` phải đã qua `hop_le_bo_check` + kiểm workflow; ở đây chỉ còn rào: luật phải giữ ít nhất một check."""
     moi = {k: copy.deepcopy(rs[k]) for k in GIU_KHOA if k in rs}
@@ -133,11 +145,13 @@ def bien_doi(rs: dict, doi_check: dict[str, str] | None = None,
             if p.get(k) is not True:
                 p[k] = True
                 doi.append(f"{k} -> true")
-    if not co_pr:
+    if not co_pr and not repo_bot:  # repo có khoá bot (2.8): bypass phải đúng ở MỌI ruleset nhánh, kể cả ruleset chỉ có check
         return moi, doi
-    if moi.get("bypass_actors"):
-        doi.append("bỏ bypass " + ",".join(sorted({str(b.get("actor_type")) for b in moi["bypass_actors"]})))
-        moi["bypass_actors"] = []
+    giu = [b for b in moi.get("bypass_actors") or [] if giu_khoa_bot and b.get("actor_type") == "DeployKey" and b.get("bypass_mode") == "always"]
+    bo = [b for b in moi.get("bypass_actors") or [] if b not in giu]
+    if bo:
+        doi.append("bỏ bypass " + ",".join(sorted({str(b.get("actor_type")) for b in bo})))
+        moi["bypass_actors"] = giu
     return moi, doi
 
 
@@ -228,6 +242,27 @@ def tu_kiem() -> int:
     ok = moi["rules"][0]["parameters"]["required_approving_review_count"] == 0 and moi["bypass_actors"] == [] and len(doi) == 1
     print(("ĐẠT " if ok else "TRƯỢT ") + json.dumps(doi, ensure_ascii=False))
     hong += not ok
+    # Khoá bot (ADR-0011 2.8): chỉ giữ DeployKey/always, gỡ mọi actor khác, không tự thêm bypass, vẫn siết phần PR.
+    dk = {"actor_id": None, "actor_type": "DeployKey", "bypass_mode": "always"}
+    chuan = {"type": "pull_request", "parameters": {"required_approving_review_count": 1, "dismiss_stale_reviews_on_push": True,
+                                                    "require_last_push_approval": True}}
+    bot = "tsumind-bot excavator"
+    k1 = {"title": bot + " 1", "read_only": False}
+    ok = (bien_doi({"rules": [chuan], "bypass_actors": [dk]}, giu_khoa_bot=True)[1] == []
+          and bien_doi({"rules": [chuan], "bypass_actors": [dk]})[0]["bypass_actors"] == []
+          and bien_doi({"rules": [chuan], "bypass_actors": [dk, {"actor_type": "OrganizationAdmin", "bypass_mode": "always"}]},
+                       giu_khoa_bot=True) == ({"rules": [chuan], "bypass_actors": [dk]}, ["bỏ bypass OrganizationAdmin"])
+          and bien_doi({"rules": [chuan], "bypass_actors": [{**dk, "bypass_mode": "exempt"}]}, giu_khoa_bot=True)[0]["bypass_actors"] == []
+          and bien_doi({"rules": [chuan], "bypass_actors": []}, giu_khoa_bot=True) == ({"rules": [chuan], "bypass_actors": []}, [])
+          and len(bien_doi(ca[0][0], giu_khoa_bot=True)[1]) == 4
+          and bien_doi({"rules": [], "bypass_actors": [dk, {"actor_type": "OrganizationAdmin"}]}, repo_bot=True)[0]["bypass_actors"] == []
+          and bien_doi({"rules": [], "bypass_actors": [dk]}, giu_khoa_bot=True, repo_bot=True)[1] == []
+          and khoa_bot_dung([k1], bot) == "" and khoa_bot_dung([k1, {"title": "đọc", "read_only": True}], bot) == ""
+          and khoa_bot_dung([], bot) and khoa_bot_dung([k1, {"title": "lạ", "read_only": False}], bot)
+          and khoa_bot_dung([{"title": "lạ", "read_only": False}], bot) and khoa_bot_dung([k1, {"title": "thiếu trường"}], bot)
+          and set(KHOA_BOT) == {"tsumind-org/scoop-bucket"})
+    print(("ĐẠT " if ok else "TRƯỢT ") + "khoá bot scoop-bucket")
+    hong += not ok
     # Đổi tên check: giữ integration_id, không bớt check, không chạm ruleset không có check đó.
     rs = {"name": "c", "rules": [{"type": "required_status_checks", "parameters": {"required_status_checks": [
         {"context": "Quy ước tsudev", "integration_id": 15368}, {"context": "CodeQL"}]}}]}
@@ -266,7 +301,7 @@ def tu_kiem() -> int:
           and hop_le_bo_check("Windows (vios-test)", "x") is not None)
     print(("ĐẠT " if ok else "TRƯỢT ") + json.dumps(doi + doi2, ensure_ascii=False))
     hong += not ok
-    print(f"{len(ca) + 3 - hong}/{len(ca) + 3} đạt")
+    print(f"{len(ca) + 4 - hong}/{len(ca) + 4} đạt")
     return 1 if hong else 0
 
 
@@ -362,6 +397,17 @@ def main(argv: list[str] | None = None) -> int:
             quyen = gh_json(f"repos/{repo}/collaborators/{NGUOI_DUYET}/permission").get("permission")
         except RuntimeError:
             quyen = None
+        giu_khoa_bot = False
+        if repo in KHOA_BOT:
+            try:
+                sai = khoa_bot_dung(gh_json(f"repos/{repo}/keys?per_page=100"), KHOA_BOT[repo])
+            except RuntimeError as e:
+                print(f"{repo}: BỎ QUA - không đọc được deploy key nên không xét được ADR-0011 2.8 ({str(e)[:80]})")
+                lech += 1
+                loi += 1
+                continue
+            giu_khoa_bot = not sai
+            print(f"{repo}: " + (f"ngoại lệ ADR-0011 2.8 KHÔNG áp dụng - {sai}" if sai else "giữ bypass DeployKey cho bot (ADR-0011 2.8)"))
         bao_ve = False
         for tom in ds:
             if tom.get("target") != "branch":
@@ -375,7 +421,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"{repo} #{tom['id']}: LỖI ĐỌC ({str(e)[:80]})")
                 loi += 1
                 continue
-            moi, doi = bien_doi(rs, doi_check, bo_check, repo in MOT_NGUOI)
+            moi, doi = bien_doi(rs, doi_check, bo_check, repo in MOT_NGUOI, giu_khoa_bot, repo in KHOA_BOT)
             if any(d.startswith("TỪ CHỐI") for d in doi):
                 print(f"{repo} #{tom['id']}: " + "; ".join(doi) + " - không ghi ruleset này")
                 loi += 1

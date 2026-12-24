@@ -5,7 +5,7 @@
 
 <!-- LUU-Y:DAU -->
 - Hàng đợi hiện hành: `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` mục 2 và 7; việc chờ chủ dự án ở mục 3. Phiếu riêng tư BG-0027 nằm ở `tsumind-infra`, không chép ra ngoài.
-- Phiên khác cũng phát hành repo này: `git fetch` rồi mới chọn số bản và số ADR.
+- Từ `v13.150.0` (ADR-0055) mỗi repo một lúc chỉ một máy có phiên ghi: chạy `kiem-mot-may.py` trước khi sửa. Phiên khác cùng máy vẫn phát hành repo này: `git fetch` rồi mới chọn số bản, số ADR.
 - Environment ký chỉ `nguyentrangtinhsu` duyệt, bằng tay (`v13.141.0`). Agent không duyệt thay.
 - Kho Bitwarden đã nối ở TSUMIND-DEV; laptop DELL và LM nối theo ADR-0052. Bó `cloudflare-tsumind-workers` trong kho trả 401: tạo token con tạm từ bó `tao-token`, thay bó khi chủ dự án rảnh.
 - Website được dùng chung giao diện `tokens/web-default.json` (ADR-0051). Trước khi bỏ trường nào trong `tokens/products/<id>.json`, repo đó phải biết gộp giá trị mặc định.
@@ -16,6 +16,10 @@
 > `logs/STATE_LUU_TRU.md`; tìm mọi nơi bằng `python3 scripts/luu-y.py --tim <chữ>`.
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
+>
+> **25/12/2026 - `13.150.0`**: xử lý HD-0263 (ADR-0055 một repo một máy), HD-0260, HD-0262, KN-0075, KN-0076. HD-0263 còn mở: ba mã phiếu trùng nằm trên máy DELL, các bước ở mục 7 của phiếu.
+> [OWNER] mỗi máy chạy một lần `/usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi` để hook mới có hiệu lực. Kế tiếp: ngoại lệ DeployKey của scoop-bucket trong `ruleset-mau.py`.
+> Dọn build: 0 GB (không build).
 >
 > **25/12/2026 (0 giờ) - `13.149.0`**: loại khai `hub-web` cho website chính (ADR-0054, XD-0094); website #806 đã gộp: báo động che dữ liệu cá nhân trước khi gửi, có
 > `network-egress.json`. Phiên tsumind deploy console, id, frontend, cron. Còn `contact.tsudev.com` chờ tsucontact có DNS mới, xong mới bỏ `tsudev.com` (cổng chặn từ 01/02/2027).
