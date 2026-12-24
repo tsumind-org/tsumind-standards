@@ -5,6 +5,9 @@
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
+> **24/12/2026 - `13.140.0` NHẮC HẠN TOKEN** (HD-0257, HD-0247): chỉ phiên điều phối, từ 3 ngày trước hạn, mỗi ngày một lần; hook `nhac-han.py`; sổ hạn dựng lại 15 dòng.
+> 👤 Chạy lại lệnh áp mẫu một lần để cài hook. **Bước tiếp**: BG-0026 mục 7. Dọn build: 0.
+>
 > **24/12/2026 - `13.130.0` tới `13.138.0`**: trần trễ phát hành và `nang-phien-ban.py` (HD-0252), ba địa chỉ email (XD-0089), Android 13 (KN-0072), `kiem-deploy.py` (UB4), `thu-muc-tam.py`
 > (KN-0073), gỡ luật hỏi còn sót khi gộp PR (HD-0255). **Bước tiếp**: BG-0026 mục 7 (bảng việc còn lại từng repo), rồi Phase UB2, UB3; gắn `kiem-deploy.py` vào workflow deploy khi repo đồng bộ `v13.136.0`.
 > Dọn build: ~7,5 GB (41 worktree đã gộp).
@@ -20,7 +23,7 @@
 >
 > **24/12/2026 - `13.129.0` NODE 26.15.1**: mức chuẩn 26.15.1, N-1 26.15.0, tối thiểu bảo mật 26.15.0 (4 CVE mức High). `ci-cho.sh` xử lý xong LO-0066, mã thoát mới 6.
 > **Bước tiếp**: phiếu con HD-0241 của từng repo đổi số Node cần ghim; hạn 23/01/2027. Hàng đợi kế: `KN-0072` + điểm cuối XD-0044 (`APP_INTEGRITY.md` 2.7.2 và 2.1.3),
-> Phase HD-0252 (tự phát hành). `HD-0247` (mốc nhắc xoay khoá 3 ngày; hạ mức nhắc bảo mật nên hỏi chủ dự án một câu trước khi sửa). Dọn build: 0.
+> Phase HD-0252 (tự phát hành). Dọn build: 0.
 >
 > **23/12/2026 - `13.125.0` BẢN QUYỀN CHỈ GHI TsuMIND**: ADR-0043 mục 2 sửa theo HD-0246 (chủ dự án xác nhận). **Bước tiếp**: 25 repo làm phiếu con HD-0243 bản đính chính.
 > Dọn build: 0.
@@ -1459,7 +1462,7 @@
 - [x] **Token hết hạn `~/.config/tsudev/cloudflare.env` ĐÃ XOÁ** (`shred` 19:2x 01/12) sau khi game-kit #19, nuicam3d #149, tsumind #447 gỡ tham chiếu.
   👤 `~/.config/tsudev/cloudflare-access.env` cũng hết hiệu lực: khi cần sửa Access, chủ dự án tạo token (Access: Organizations/IdP/Groups Edit + Access: Apps and
   Policies Edit) vào `~/.config/tsumind/cloudflare-access.env`, rồi xoá tệp cũ.
-- [ ] **HT1 sổ hạn token** (phiếu `~/projects/logs/handover/20261201-HT1_*`, phiên tsudev): công cụ `scripts/agent-hooks/so-han.py`
+- [x] (thay bằng HD-0257, `v13.140.0`) **HT1 sổ hạn token** (phiếu `~/projects/logs/handover/20261201-HT1_*`, phiên tsudev): công cụ `scripts/agent-hooks/so-han.py`
   + nhắc ở `phase-context.py` (<= 14 ngày/đã hết/không hạn, mọi phiên) ĐÃ CÀI. Sổ máy `~/.local/share/tsumind/so-han.tsv` (9 dòng; hạn
   Cloudflare đo bằng API verify chỉ đọc). Lịch gộp `Downloads/tsumind-lich-han-khoa-nen-tang.ics`. Gần nhất: `tsu2015-cloudflare`
   30/12 (nhắc 16/12), `cloudflare-tsumind-pages` 31/12 (nhắc 17/12). 02/12 (chủ dự án ủy quyền): đã xoá sổ cũ
