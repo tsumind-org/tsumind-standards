@@ -8,6 +8,12 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.146.0 - 24/12/2026
+
+- `scripts/nap-cloudflare-website.sh`: chủ dự án chạy một lệnh để nạp token Cloudflare cho các repo deploy website qua CI; kiểm hạn, tài khoản và Environment trước khi ghi. Test:
+  `scripts/test-nap-cloudflare-website.sh`.
+- ADR-0011 mục 2.7: `tsu2015` được giữ 0 người duyệt (XD-0092); `ruleset-mau.py` không tự nâng repo này. Mọi rào khác giữ nguyên.
+
 ## 13.145.2 - 24/12/2026
 
 - `projects-move.py`: hoàn tác gặp lỗi thì nêu từng bước còn thiếu thay vì in traceback, và chạy lại được để làm nốt.

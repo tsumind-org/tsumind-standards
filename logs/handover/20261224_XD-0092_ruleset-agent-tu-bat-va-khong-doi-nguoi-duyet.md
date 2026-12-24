@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0092
 - **Từ**: tsu2015 - **Đến**: tsumind-standards (phiên điều phối)
 - **Thời điểm**: 13:38 24/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG 24/12/2026 (`v13.146.0`)
 - **Ưu tiên / hạn**: cao
 - **AKB**: không
 
@@ -19,11 +19,11 @@ phiếu không mang uỷ quyền: phiên điều phối cần chủ dự án xá
 
 ## 2. Việc / đề xuất cụ thể
 
-- [ ] **Bật ruleset bằng công cụ có rào.** Hook `quyen-guard.py` chặn mọi lệnh ghi ruleset, kể cả khi chỉ siết và chủ dự án đã đồng ý trong phiên. Đề nghị cho agent chạy
+- [x] KHÔNG LÀM (phiên điều phối quyết theo uỷ quyền 24/12/2026): giữ luật agent không ghi ruleset, chủ dự án chạy `ruleset-mau.py --ghi`. **Bật ruleset bằng công cụ có rào.** Hook `quyen-guard.py` chặn mọi lệnh ghi ruleset, kể cả khi chỉ siết và chủ dự án đã đồng ý trong phiên. Đề nghị cho agent chạy
   một chế độ mới của `ruleset-mau.py`, chỉ để tạo ruleset ở repo **chưa có** ruleset hay branch protection trên nhánh mặc định. `gh api` ghi ruleset trực tiếp vẫn bị chặn.
-- [ ] **Chốt số người duyệt.** ADR-0011 mục 2.1 đòi 1 người duyệt ở mọi repo và mục 2.3 cấm hạ về 0. `GIT_WORKFLOW.md` mục 4.4 lại ghi repo một người đặt 0. Chủ dự án
+- [x] ADR-0011 mục 2.7: tsu2015 là ngoại lệ. **Chốt số người duyệt.** ADR-0011 mục 2.1 đòi 1 người duyệt ở mọi repo và mục 2.3 cấm hạ về 0. `GIT_WORKFLOW.md` mục 4.4 lại ghi repo một người đặt 0. Chủ dự án
   chọn 0 cho tsu2015. Cần ADR ghi tsu2015 là ngoại lệ, hoặc đổi quy tắc chung.
-- [ ] Sau khi chốt, sửa để `ruleset-mau.py --ghi` không tự nâng tsu2015 lên 1, và `gh-ra-quet.sh` không báo lệch.
+- [x] `ruleset-mau.py` giữ nguyên 0 ở tsu2015; `gh-ra-quet.sh` chỉ in số người duyệt, không tính là vi phạm. Sau khi chốt, sửa để `ruleset-mau.py --ghi` không tự nâng tsu2015 lên 1, và `gh-ra-quet.sh` không báo lệch.
 
 ## 3. Bằng chứng
 
