@@ -72,7 +72,7 @@ Phiên nhận quyết câu chữ và số phiên bản. Nội dung đề xuất:
 
 - **Đã làm**:
   - Quy tắc: ADR-0055 (thay ADR-0048 mục 2.1 điểm 4), `AGENT_PROTOCOL.md` mục 2 và 7.6, `AGENTS.md` mục 3.
-  - Công cụ: `scripts/agent-hooks/kiem-mot-may.py`, hook `SessionStart` gọi và in một dòng `[ADR-0055]`. Test 29 ca, gồm đủ bốn tình trạng trong bảng, mất mạng, công cụ treo.
+  - Công cụ: `scripts/agent-hooks/kiem-mot-may.py`, hook `SessionStart` gọi và in một dòng `[ADR-0055]`. Test 37 ca, gồm đủ bốn tình trạng trong bảng, mất mạng, công cụ treo.
   - Dấu giữ repo: commit khoá `logs/LOCKS.md` đầu tiên, đẩy nhánh, mở PR nháp ngay. Chuyển máy bằng dòng cuối commit `Giao-may: <nhãn>`.
   - `tsu-phieu` `fetch` mọi repo trên máy trước khi cấp mã; repo nhận không `fetch` được thì cấp mã tạm; nhắc đẩy phiếu ngay. Có test mã máy khác vừa đẩy.
 - **Ngày**: 25/12/2026

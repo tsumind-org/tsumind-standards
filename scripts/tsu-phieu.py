@@ -39,6 +39,7 @@ import secrets
 import socket
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 LOAI = {
@@ -223,18 +224,32 @@ def lay_moi(root: Path) -> bool:
         return True
     env = {**os.environ, "GIT_TERMINAL_PROMPT": "0",
            "GIT_SSH_COMMAND": os.environ.get("GIT_SSH_COMMAND", "ssh -o BatchMode=yes -o ConnectTimeout=5")}
-    try:
-        return subprocess.run(["git", "-C", str(root), "fetch", "--quiet", "origin"], capture_output=True, stdin=subprocess.DEVNULL,
-                              env=env, timeout=30).returncode == 0
-    except (subprocess.TimeoutExpired, OSError):
-        return False
+    for lan in (1, 2):  # phiên khác cùng máy có thể đang fetch kho này (`cannot lock ref`): thử lại một lần
+        try:
+            if subprocess.run(["git", "-C", str(root), "fetch", "--quiet", "origin"], capture_output=True, stdin=subprocess.DEVNULL,
+                              env=env, timeout=20).returncode == 0:
+                return True
+        except (subprocess.TimeoutExpired, OSError):
+            return False
+        if lan == 1:
+            time.sleep(1)
+    return False
+
+
+def kho_git(r: Path) -> str:
+    """Thư mục .git chung: worktree và bản clone chính là MỘT kho, fetch song song sẽ tranh khoá ref của nhau."""
+    d = git(r, "rev-parse", "--git-common-dir").strip()
+    return str((r / d).resolve()) if d else str(r)
 
 
 def so_tren_github(root: Path, loai: str) -> tuple[int, bool]:
     """(số lớn nhất của LOAI trên mọi ref của MỌI repo ở máy sau khi fetch, repo nhận đã fetch được chưa). Mã duy nhất toàn hệ nên phiếu
     máy khác đẩy ở repo khác cũng phải thấy. Repo khác không fetch được thì chỉ cảnh báo."""
     root = root.resolve()
-    ds = list(dict.fromkeys([root, *cac_repo_may()]))
+    theo_kho: dict[str, Path] = {}
+    for r in [root, *cac_repo_may()]:
+        theo_kho.setdefault(kho_git(r), r)
+    ds = list(theo_kho.values())
     with concurrent.futures.ThreadPoolExecutor(8) as nhom:
         kq = list(nhom.map(lambda r: (lay_moi(r), so_lon_nhat_git(r, loai)), ds))
     dat = {r: ok for r, (ok, _) in zip(ds, kq)}
@@ -366,7 +381,8 @@ def lenh_moi(a: argparse.Namespace) -> int:
             ma = cap_so(so, loai, root, xa)
         print(ma)
         print(f"{root}/logs/handover/{ngay}_{ma}_{a.chu_de}.md")
-        print("XEM TRƯỚC - chưa ghi sổ; mã có thể đổi nếu phiên khác cấp trước.", file=sys.stderr)
+        print("XEM TRƯỚC - chưa ghi sổ; " + ("mã có thể đổi nếu phiên khác cấp trước." if moi else "chạy thật lúc này sẽ nhận MÃ TẠM."),
+              file=sys.stderr)
         return 0
     with So() as so:
         ma = cap_so(so, loai, root, xa) if moi else ma_tam(loai)
@@ -425,6 +441,17 @@ def doi_ten(root: Path, cu: Path, moi: Path) -> None:
         cu.rename(moi)
 
 
+def ma_ho_hang(so: So, cu_ma: str) -> str:
+    """Mã tạm cấp cho phiếu cha và phiếu con (`HD-T36Q6`, `HD-T36Q6.repo`): bên nào đổi sau thì dùng lại số bên đổi trước đã nhận."""
+    goc = cu_ma.split(".", 1)[0]
+    if not re.fullmatch(rf"[A-Z]{{2,4}}-T[{CROCKFORD}]{{4}}", goc):
+        return ""
+    for r in so.dong():
+        if r["kieu"] == "bidanh" and r["ghi_chu"].startswith("thay ") and r["ghi_chu"][5:].split(".", 1)[0] == goc and r["ghi_chu"][5:] != cu_ma:
+            return r["ma"].split(".", 1)[0]
+    return ""
+
+
 def lenh_chinh_thuc(a: argparse.Namespace) -> int:
     f = Path(a.tep).resolve()
     if not f.is_file():
@@ -453,7 +480,8 @@ def lenh_chinh_thuc(a: argparse.Namespace) -> int:
     ngay = dt.date.today().strftime("%Y%m%d")
     xa = so_hoac_dung(root, loai)
     with So() as so:
-        ma = cap_so(so, loai, root, xa) + (f".{con}" if con else "")
+        goc = ma_ho_hang(so, cu_ma) or cap_so(so, loai, root, xa)
+        ma = goc + (f".{con}" if con else "")
         moi = f.with_name(f"{ngay}_{ma}_{cd}.md")
         so.ghi(kieu="cap", ma=ma, ngay=dt.date.today().isoformat(), repo=ten_repo(root),
                duong_dan=str(moi.relative_to(root)), chu_de=cd)
@@ -709,6 +737,8 @@ def lenh_don(a: argparse.Namespace) -> int:
 
 def lenh_adr_so(a: argparse.Namespace) -> int:
     root = goc_repo(a.root)
+    if not lay_moi(root):
+        print("LƯU Ý: không lấy được bản mới từ GitHub, số này có thể đã có ADR khác dùng.", file=sys.stderr)
     best = 0
     refs = [r for r in git(root, "for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes").split()
             if not r.endswith("/HEAD")]

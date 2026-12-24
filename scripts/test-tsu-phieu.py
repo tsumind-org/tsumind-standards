@@ -284,9 +284,31 @@ def main() -> int:
         r13c = run(env, "moi", "HD", "repo-khac-hong", "--repo", str(a), "--tao")
         ca("repo khác hỏng ⇒ cảnh báo, vẫn cấp số", r13c.stdout.splitlines()[:1] == ["HD-0502"] and "tsumind-x" in r13c.stderr,
            r13c.stdout + r13c.stderr)
+        r13e = run(env, "moi", "RS", "cha-con", "--repo", str(g), "--con", "con1", "--tao")
+        ma_cha = r13e.stdout.splitlines()[0]
         kho.with_name("mat-mang").rename(kho)
+        con = phieu(a, f"20261225_{ma_cha}.con1_cha-con.md", f"{ma_cha}.con1")
+        r_cha = run(env, "chinh-thuc", str(next((g / "logs/handover").glob("*_cha-con.md"))))
+        r_con = run(env, "chinh-thuc", str(con))
+        so_cha = r_cha.stdout.split("⇒ ")[-1].split(":")[0]
+        ca("mã tạm cha và con đổi sang CÙNG số", so_cha.startswith("RS-0") and f"⇒ {so_cha}.con1:" in r_con.stdout, r_cha.stdout + r_con.stdout)
         r13d = run(env, "chinh-thuc", str(t13))
         ca("có mạng lại ⇒ chinh-thuc nhận số", "HD-0503" in r13d.stdout, r13d.stdout + r13d.stderr)
+
+        # 14. chạy từ worktree khi bản clone chính cũng nằm trong gốc quét: một kho fetch một lần, không tự tranh khoá
+        git(g, "-c", "commit.gpgsign=false", "commit", "-q", "--allow-empty", "-m", "gốc", env=env)
+        wt = base / "worktrees" / "x"
+        git(g, "worktree", "add", "-q", "-b", "thu", str(wt), env=env)
+        sai = []
+        for i in range(4):
+            m = base / "may-khac" / f"nhieu{i}"
+            subprocess.run(["git", "clone", "-q", str(kho), str(m)], check=True, capture_output=True, env=env)
+            git(m, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "x", env=env)
+            git(m, "push", "-q", "origin", *[f"HEAD:refs/heads/n{i}-{j}" for j in range(8)], env=env)
+            r = run(env, "moi", "DP", f"tu-worktree-{i}", "--repo", str(wt))
+            if not r.stdout.startswith("DP-0"):
+                sai.append(r.stdout + r.stderr)
+        ca("cấp mã từ worktree luôn ra số chính", not sai, "".join(sai))
 
     print(f"tsu-phieu: {OK} ca đạt, {FAIL} ca trượt")
     return 1 if FAIL else 0

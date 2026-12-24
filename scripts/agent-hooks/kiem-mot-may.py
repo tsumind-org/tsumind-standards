@@ -2,13 +2,14 @@
 """kiem-mot-may.py - trước khi sửa tệp đầu tiên: bản trên máy có cũ hơn GitHub không, máy khác có đang làm repo này không (ADR-0055).
 
   kiem-mot-may.py [--repo DIR] [--mot-dong] [--khong-fetch] [--han GIÂY]
-Chỉ đọc: `git fetch --prune` cập nhật ref theo dõi, không chạm tệp, nhánh cục bộ hay commit nào. `--mot-dong` dùng cho hook SessionStart.
+Chỉ đọc: `git fetch --prune` cập nhật ref theo dõi (và thẻ, FETCH_HEAD), không chạm tệp, nhánh cục bộ hay commit nào. `--mot-dong` dùng cho hook SessionStart.
 Nhãn máy (dell, lm, vp): `git config --global tsumind.may <nhãn>`; TSUMIND-DEV tự nhận là vp.
 Không thấy được phiên ở máy khác chưa đẩy gì: vì vậy ADR-0055 bắt đẩy nhánh và mở PR nháp ngay sau khi khoá tệp.
 Mã thoát: 0 được sửa, 1 DỪNG (in lý do), 2 không kiểm được (không phải repo git, chưa fetch được).
 """
 import argparse
 import os
+import re
 import signal
 import socket
 import subprocess
@@ -82,6 +83,11 @@ def tep_ban(root):
     return [m[3:] for m in tach0(git(root, "status", "--porcelain", "-z", "--no-renames", "--untracked-files=all"))]
 
 
+def sach(x):
+    """Tên nhánh, đường dẫn là chữ do nơi khác đặt và đi vào ngữ cảnh đầu phiên của agent: chỉ giữ ký tự tên thường."""
+    return re.sub(r"[^A-Za-z0-9._/@+-]", "?", x)[:80]
+
+
 def trung_duong(ban, moi):
     """Trùng hẳn, hoặc một bên là thư mục của bên kia."""
     moi = set(moi)
@@ -95,28 +101,41 @@ def duoi(root, sha, khoa):
     return ra[-1].lower() if ra else ""
 
 
+def may_cua_nhanh(root, goc, sha, ten):
+    """Máy làm nhánh này gần nhất: `Machine:` mới nhất trong các commit chưa gộp (nhánh có thể đã giao sang máy khác), không có thì tiền tố."""
+    for v in git(root, "log", "-200", "--format=%(trailers:key=Machine,valueonly,separator=%x2C)", f"{goc}..{sha}").split("\n"):
+        v = v.split(",")[-1].strip().lower()
+        if v in MAY:
+            return v
+    dau = ten.split("/", 1)[0].lower()
+    return dau if dau in MAY and "/" in ten else ""
+
+
 def nhanh_may_khac(root, chinh, minh, bay_gio):
-    """[(nhánh, máy, số giờ, đã giao cho máy này)]: nhánh trên GitHub của máy khác, chưa gộp, commit cuối trong 24 giờ."""
+    """[(nhánh, máy hoặc "" nếu không rõ, số giờ, đã giao cho máy này)]: nhánh trên GitHub chưa gộp, commit cuối trong 24 giờ, không phải của
+    máy này. Nhánh không rõ máy mà bản clone này cũng có thì coi là của mình."""
     goc = f"refs/remotes/origin/{chinh}"
     cay = git(root, "rev-parse", goc + "^{tree}").strip()
     ra = []
-    for dong in git(root, "for-each-ref", "--format=%(objectname) %(committerdate:unix) %(refname)", "refs/remotes/origin").splitlines():
+    for dong in git(root, "for-each-ref", "--format=%(objectname) %(committerdate:unix) %(refname)", "refs/remotes/origin").split("\n"):
+        if not dong:
+            continue
         sha, gio, ref = dong.split(" ", 2)
         ten = ref[len("refs/remotes/origin/"):]
-        if ten in ("HEAD", chinh) or bay_gio - int(gio) > GAN_DAY:
+        if ten in ("HEAD", chinh) or ten.startswith("dependabot/") or bay_gio - int(gio) > GAN_DAY:
             continue
-        dau = ten.split("/", 1)[0].lower()
-        may = dau if dau in MAY and "/" in ten else duoi(root, sha, "Machine")
-        if may not in MAY or may == minh:
+        may = may_cua_nhanh(root, goc, sha, ten)
+        if (may and may == minh) or (not may and co_ref(root, f"refs/heads/{ten}")):
             continue
         if lech(root, sha, goc)[0] == 0:
             continue  # đã gộp
         # Gộp squash mà nhánh còn sót: gộp thử không đổi gì so với nhánh chính.
         if git(root, "merge-tree", "--write-tree", goc, sha, ma_duoc=(0, 1)).split("\n", 1)[0].strip() == cay:
             continue
-        tep = tach0(git(root, "diff", "--name-only", "--no-renames", "-z", f"{goc}...{sha}"))
-        if tep and all(t.startswith(CHI_PHIEU) for t in tep):
-            continue  # nhánh chỉ gửi phiếu: được phép (ADR-0055 điểm 2)
+        so = ("diff", "--name-only", "--no-renames", "-z")
+        tep = tach0(git(root, *so, f"{goc}...{sha}"))
+        if tep and all(t.startswith(CHI_PHIEU) for t in tep) and not tach0(git(root, *so, "--diff-filter=a", f"{goc}...{sha}")):
+            continue  # nhánh chỉ THÊM phiếu: được phép (ADR-0055 điểm 2); sửa hay xoá phiếu thì không
         ra.append((ten, may, max(0, int((bay_gio - int(gio)) // 3600)), bool(minh) and duoi(root, sha, "Giao-may") == minh))
     return ra
 
@@ -142,7 +161,7 @@ def kiem(root, fetch=True, han=30, bay_gio=None):
         elif cham and dang == chinh:
             trung = trung_duong(ban, tach0(git(root, "diff", "--name-only", "--no-renames", "-z", "HEAD", xa)))
             if trung:
-                dung.append(f"{len(trung)} tệp chưa commit trùng đường dẫn với commit mới ({', '.join(trung[:3])}"
+                dung.append(f"{len(trung)} tệp chưa commit trùng đường dẫn với commit mới ({', '.join(map(sach, trung[:3]))}"
                             f"{', ...' if len(trung) > 3 else ''}): đối chiếu từng tệp, không reset, không stash, không xoá")
             else:
                 dung.append(f"`{chinh}` chậm {cham} commit: chạy `git merge --ff-only origin/{chinh}` rồi kiểm lại"
@@ -150,25 +169,31 @@ def kiem(root, fetch=True, han=30, bay_gio=None):
         elif cham:
             y.append(f"`{chinh}` cục bộ chậm {cham} commit: tạo nhánh mới từ `origin/{chinh}`")
     tom.append(f"{len(ban)} tệp chưa commit")
-    if dang and dang != chinh:
+    if not dang:
+        cham = lech(root, "HEAD", xa)[1]
+        if cham:
+            dung.append(f"đang ở commit rời, chậm {cham} commit: tạo nhánh từ `origin/{chinh}` rồi mới sửa")
+    elif dang != chinh:
         cham = lech(root, "HEAD", xa)[1]
         da_day = co_ref(root, f"refs/remotes/origin/{dang}")
         if da_day:
             rieng, thieu = lech(root, "HEAD", f"refs/remotes/origin/{dang}")
             if thieu:
-                dung.append(f"nhánh `{dang}` thiếu {thieu} commit đã có trên GitHub"
-                            + (f" và có {rieng} commit riêng: đối chiếu, không ép đẩy" if rieng else f": `git merge --ff-only origin/{dang}`"))
+                dung.append(f"nhánh `{sach(dang)}` thiếu {thieu} commit đã có trên GitHub"
+                            + (f" và có {rieng} commit riêng: đối chiếu, không ép đẩy" if rieng else f": `git merge --ff-only origin/{sach(dang)}`"))
         if cham:
-            y.append(f"nhánh `{dang}` chậm {cham} commit so với `origin/{chinh}`: "
+            y.append(f"nhánh `{sach(dang)}` chậm {cham} commit so với `origin/{chinh}`: "
                      + (f"merge `origin/{chinh}` vào (đã đẩy)" if da_day else f"rebase lên `origin/{chinh}` (chưa đẩy)"))
     minh = nhan_may(root)
     if not minh:
         dung.append("chưa khai nhãn máy: `git config --global tsumind.may dell|lm|vp`")
     for ten, may, gio, giao in nhanh_may_khac(root, chinh, minh, bay_gio):
         if giao:
-            y.append(f"nhánh `{ten[:80]}` máy `{may}` đã giao cho máy này")
+            y.append(f"nhánh `{sach(ten)}` máy `{may}` đã giao cho máy này")
+        elif not may:
+            y.append(f"nhánh `{sach(ten)}` ({gio} giờ trước) không rõ máy nào làm: xem `git log` trước khi nhận việc cùng chỗ")
         else:
-            dung.append(f"máy `{may}` vừa làm nhánh `{ten[:80]}` ({gio} giờ trước): hỏi chủ dự án, không tự đoán phiên kia đã nghỉ")
+            dung.append(f"máy `{may}` vừa làm nhánh `{sach(ten)}` ({gio} giờ trước): hỏi chủ dự án, không tự đoán phiên kia đã nghỉ")
     tom.append(f"máy này `{minh or '?'}`")
     return dung, y, ", ".join(tom)
 
@@ -201,6 +226,8 @@ def main(ts=None):
         return 2
     if chua_moi:
         dung.insert(0, f"chưa lấy được bản mới từ GitHub ({chua_moi}), số liệu có thể cũ: chạy lại khi có mạng")
+    elif a.khong_fetch:
+        y.insert(0, "chưa fetch, số liệu có thể cũ")
     kq = "DỪNG" if dung else "ĐƯỢC SỬA"
     if a.mot_dong:
         print(f"[ADR-0055] {kq}: " + "; ".join([tom] + dung + y))

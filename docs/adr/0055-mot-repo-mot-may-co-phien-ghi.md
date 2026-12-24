@@ -20,6 +20,8 @@ phần dùng chung: số phiên bản, số ADR, `STATE.md`, và ba mã phiếu 
 4. **Mở phiên**: chạy `python3 ~/.claude/hooks/kiem-mot-may.py` trước khi sửa tệp đầu tiên (hook `SessionStart` tự chạy và in một dòng). Báo `DỪNG` thì xử lý hết lý do rồi mới sửa.
    Thấy máy khác đang làm thì hỏi chủ dự án, không tự đoán phiên kia đã nghỉ.
 5. **Chuyển máy**: máy cũ ghi `STATE.md`, commit với dòng cuối `Giao-may: <dell|lm|vp>`, đẩy nhánh, đóng phiên. Máy mới `fetch`, kiểm rồi mới mở. Việc chưa đẩy ở máy cũ là chưa chuyển.
+   Mọi commit mang dòng `Machine: <nhãn>`: công cụ lấy nhãn mới nhất trong các commit chưa gộp, nên nhánh đã giao được tính cho máy nhận.
+6. PR đồng bộ bộ quy ước không phải ngoại lệ: máy đang giữ repo tự chạy `sync-standards.sh`; máy khác gửi phiếu.
 
 ### 2.2. Kiểm bản cũ
 

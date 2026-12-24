@@ -403,7 +403,7 @@ def main():
     out += danh_tinh_git(root)
     out += khoa_ky_commit(root)
     out += may_lech_mau()
-    out += ket_qua_mot_may(mot_may, bat_dau + 8 - time.monotonic())  # hook co tran 10 giay
+    out += ket_qua_mot_may(mot_may, bat_dau + 7 - time.monotonic())  # hook co tran 10 giay
 
     if not out and source == "startup":
         return  # repo khong theo quy trinh Phase: khong chen gi khi mo phien
