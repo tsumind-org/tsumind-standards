@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Kiểm thử check-products.mjs + check-contrast.mjs (ADR-0033): màu được trùng, bố cục website không trùng,
+# Kiểm thử check-products.mjs + check-contrast.mjs (ADR-0033, ADR-0051): màu và giao diện website được trùng,
 # chữ trên nút gradient và trên kính mờ đạt WCAG. Mỗi ca chạy trên bản sao tạm, không đụng repo.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -43,9 +43,21 @@ ca "hai sản phẩm trùng hẳn màu" check-products.mjs dat "OK:" "
 ca "trùng hoạ tiết nhưng khác bố cục" check-products.mjs dat "OK:" "
   bang('| tai-lieu | chuan | song-cheo |', '| tai-lieu | chuan | tia-quet |');
   ghi('products/tmylink', { ...doc('products/tmylink'), motif: 'tia-quet' });"
-ca "trùng cả bố cục lẫn hoạ tiết" check-products.mjs chan "bố cục website" "
+ca "trùng cả bố cục lẫn hoạ tiết (ADR-0051)" check-products.mjs dat "OK:" "
   bang('| tai-lieu | chuan | song-cheo |', '| so-sanh | chuan | tia-quet |');
   ghi('products/tmylink', { ...doc('products/tmylink'), layout: 'so-sanh', motif: 'tia-quet' });"
+ca "không khai gì về website thì dùng giao diện chung" check-products.mjs dat "OK:" "
+  bang('| tai-lieu | chuan | song-cheo | Inter | Chivo Mono |', '| trinh-dien | mem | quang-sang | Be Vietnam Pro | JetBrains Mono |');
+  const { layout, shape, motif, fontDisplay, fontMono, ...p } = doc('products/tmylink'); ghi('products/tmylink', p);"
+ca "chỉ khai bố cục thì phần còn lại vẫn là giao diện chung" check-products.mjs dat "OK:" "
+  bang('| tai-lieu | chuan | song-cheo | Inter | Chivo Mono |', '| tai-lieu | mem | quang-sang | Be Vietnam Pro | JetBrains Mono |');
+  const { shape, motif, fontDisplay, fontMono, ...p } = doc('products/tmylink'); ghi('products/tmylink', p);"
+ca "không khai mà tài liệu còn ghi giá trị cũ" check-products.mjs chan "thiếu hoặc lệch dòng của tmylink" "
+  const { layout, ...p } = doc('products/tmylink'); ghi('products/tmylink', p);"
+ca "bố cục ngoài danh mục" check-products.mjs chan "ngoài danh sách" "
+  ghi('products/tmylink', { ...doc('products/tmylink'), layout: 'tu-che' });"
+ca "giao diện chung sai danh mục" check-products.mjs chan "web-default.json layout" "
+  ghi('web-default', { ...doc('web-default'), layout: 'tu-che' });"
 ca "nút gradient quá sáng cho chữ trắng" check-products.mjs chan "nút gradient" "
   const p = doc('products/tmylink'); p.colors.light['primary-from'] = '#7FAAFF'; ghi('products/tmylink', p);"
 ca "màu chính giống nút Xoá" check-products.mjs chan "nút Xoá" "
