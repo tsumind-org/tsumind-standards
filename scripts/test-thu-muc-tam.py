@@ -66,6 +66,8 @@ def main():
         rc.write_text("exit 0\n")
         ma, ra = chay("--kiem")
         xem(".bashrc tự thoát: báo không đo được", ma == 1 and "không đo được" in ra, ra)
+        ma, ra = chay("--cai")
+        xem(".bashrc tự thoát: --cai dừng, không chen dòng", ma == 1 and rc.read_text() == "exit 0\n", ra)
         (nha / ".bash_history").write_text("a\n" * 50)
         rc.write_text("HISTFILESIZE=5\necho rac\nsleep 12 &\n" + mot)
         cf.unlink(missing_ok=True)

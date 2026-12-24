@@ -136,7 +136,10 @@ def cai():
         CONF.parent.mkdir(parents=True, exist_ok=True)
         CONF.write_text(CONF_ND, "utf-8")
     # Đo giá trị thật: biến có thể đặt trong tệp mà .bashrc nạp vào (~/.bash_aliases).
-    that = gia_tri_that() or {}
+    that = gia_tri_that()
+    if that is None:
+        print("LỖI: không đo được biến của terminal mới (~/.bashrc chạy quá 20 giây hoặc tự thoát): chưa sửa ~/.bashrc, sửa nó rồi chạy lại --cai", file=sys.stderr)
+        return 1
     da_co = {b for b, _ in MUC if that.get(b) or nhac_toi(b)}
     them = ['export %s="$HOME/.cache/%s"' % (b, t) for b, t in MUC if b not in da_co]
     for b, _ in MUC:
