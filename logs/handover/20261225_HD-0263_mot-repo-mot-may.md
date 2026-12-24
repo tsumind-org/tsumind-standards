@@ -32,9 +32,13 @@ Phiên nhận quyết câu chữ và số phiên bản. Nội dung đề xuất:
 
 - [ ] **Công cụ**: thêm script chỉ đọc (gợi ý `scripts/kiem-mot-may.sh`) cho hook `SessionStart` in một dòng: số commit chậm/riêng, tệp chưa commit, và nhánh hoặc PR mở mang tiền tố máy khác vừa có commit gần đây. Có test.
   Script không thấy được phiên chưa đẩy gì, nên cần thêm dấu giữ repo mà máy khác đọc được (ví dụ PR nháp mở ngay đầu phiên như điểm 4, ghi rõ máy).
-- [ ] **Số phiếu trùng giữa hai máy**: `tsu-phieu moi` có quét mọi ref (`so_lon_nhat_git`) nhưng không tự `fetch`, nên chỉ thấy phiếu tính tới lần `fetch` gần nhất; phiếu máy kia chưa đẩy thì không thấy.
-  Đề xuất: `fetch` ngay trước khi cấp, mất mạng thì cấp mã tạm; và đẩy phiếu lên GitHub ngay sau khi tạo.
-- [ ] **Xử lý ba mã đã trùng** (mục 3): đổi số bản chưa lên GitHub. Các bản này nằm trên máy DELL, chưa commit, phiên này không đụng vào.
+- [ ] **Số phiếu trùng giữa hai máy**: `tsu-phieu moi` có quét mọi ref (`so_lon_nhat_git`) nhưng còn hai lỗ:
+  - không tự `fetch`, nên chỉ thấy phiếu tính tới lần `fetch` gần nhất;
+  - chỉ quét ref của **repo nhận**, còn repo khác chỉ xem tệp trong cây làm việc. Mã cấp toàn hệ nên vẫn trùng: ngày 25/12/2026 công cụ trên máy DELL định cấp `LO-0067`, trong khi `LO-0067`, `LO-0068`, `LO-0069`
+    đã có trên GitHub ở `tsumind-nuicam3d`, `tsumind`, `tsudisk`.
+
+  Đề xuất: `fetch` rồi quét ref của mọi repo trong `~/projects`; mất mạng thì cấp mã tạm; đẩy phiếu lên GitHub ngay sau khi tạo.
+- [x] **Ba mã đã trùng** (mục 3): phiên gửi xử lý 25/12/2026 ở nhánh `dell/docs/phieu-ton-20261225`. `HD-0251` thành `HD-0264`, `LO-0066` thành `LO-0070`; `LO-0064` đã có trên GitHub là `LO-0065`.
 - [ ] Gửi phiếu con cho các repo sau khi phát hành bản mới, và cập nhật khối quy tắc chung trong `CLAUDE.md` của từng máy.
 
 ## 3. Bằng chứng
@@ -49,7 +53,7 @@ Phiên nhận quyết câu chữ và số phiên bản. Nội dung đề xuất:
   | `LO-0064` | `mau-node-va-script-dong-bo` | `sync-thieu-don-ban-build-trang-thai-sao-luu` |
   | `LO-0066` | `ci-cho-con-bao-xanh-nham` | `cong-loi-keu-goi-bat-nham-script-cua-no` |
 
-  `LO-0064` bản DELL có vẻ cùng nội dung với `LO-0065` trên GitHub: đối chiếu trước khi đổi số.
+  Hai phiếu khác trên máy DELL cũng là bản cũ của phiếu đã đổi số trên GitHub: `HD-0242` (nay `HD-0243`), `HD-0243` (nay `HD-0252`).
 
 ## 4. Bài học rút ra
 
