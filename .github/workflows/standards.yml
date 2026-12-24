@@ -73,7 +73,9 @@ jobs:
         run: python3 -I scripts/test-kiem-advisory-goc.py
 
       - name: Danh sách đồng bộ script phủ mọi tham chiếu (LO-0033)
-        run: ./scripts/test-sync-scripts-list.sh
+        run: |
+          ./scripts/test-sync-scripts-list.sh
+          ./scripts/test-sync-ma-thoat.sh
 
       - name: Script nâng bản kê + thiết lập Environment versions (KN-0050, APP_INTEGRITY 2.1.3)
         run: |
