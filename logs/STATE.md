@@ -17,6 +17,9 @@
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
+> **24/12/2026 (khuya) - `13.148.0`**: ADR-0053 lọc IP cho token trên máy. TSUMIND-DEV theo dõi IP từ 24/12, xem lại **31/12/2026** rồi bật cho token DNS trước, token gốc sau. Chờ chủ dự án nhập
+> bó `ip-tsumind-hop-le`; laptop DELL và LM chạy `theo-doi-ip.py cai` khi có phiên.
+>
 > **24/12/2026 (khuya) - `13.147.0`**: `tsuswico` hết kẹt (#132, #134, gồm bản vá bảo mật). Website tsudisk và tsucwico deploy qua CI (token `tsudisk-ci-workers-20261224`,
 > `tsucwico-ci-workers-20261224`, hạn 23/01/2027). XD-0093 xong. Đã xoá `KHOA_QUYEN_LOI`, `KHOA_QUYEN_LOI_CU` ở hai Worker La bàn (0 dòng người mua). Quly Thu Chi thẻ `v26.12.2401-beta.1`
 > chờ duyệt Environment. **Chờ chủ dự án**: GitGuardian rồi gộp tsucwico #195, ba script khoá, thanh toán GitHub (tsumind-infra #33 đang chờ), Play Console. Dọn build: 0.

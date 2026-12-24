@@ -8,6 +8,11 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.148.0 - 24/12/2026
+
+- [ADR-0053](docs/adr/0053-loc-ip-cho-token-dung-tren-may.md): token dùng trên máy phải lọc IP khi nền tảng hỗ trợ; IP thật chỉ nằm trong kho; theo dõi 7 ngày trước khi bật.
+- Thêm `scripts/theo-doi-ip.py`: ghi IP mỗi giờ trên máy, kiểm danh sách trong kho, không in IP cho agent.
+
 ## 13.147.0 - 24/12/2026
 
 - [ADR-0052](docs/adr/0052-ba-may-agent-cung-quyen.md): TSUMIND-DEV, laptop DELL, laptop LM có quyền như nhau cho agent, mỗi máy access token riêng (chủ dự án quyết định).
