@@ -114,13 +114,15 @@ ADR-0008: sản phẩm dữ liệu-ở-thiết-bị KHÔNG có tài khoản/đă
 
 ## 8. Token gốc theo nền tảng (ADR-0031, 10/12/2026)
 
+Máy TSUMIND-DEV, laptop DELL và laptop LM nối kho với quyền như nhau, mỗi máy access token riêng ([ADR-0052](adr/0052-ba-may-agent-cung-quyen.md)).
+
 Chủ dự án tạo một token gốc cho mỗi nền tảng và dán vào kho, project `tsumind-ghi`, bó `<nen-tang>-<tai-khoan>-tao-token`, ghi chú
 `quyền tóm tắt; han=YYYY-MM-DD`. Hạn <= 30 ngày, lọc IP máy khi nền tảng hỗ trợ. Agent ghi sổ hạn `so-han.py them kho:<bo> ...` rồi tự làm
 mọi việc còn lại. Mẫu tạo token con không lộ giá trị: `scripts/kv/README.md` mục 4.
 
 | Nền tảng | Token gốc (phạm vi nhỏ nhất) | Bó | Trạng thái |
 | --- | --- | --- | --- |
-| Cloudflare | Account API token, đúng một quyền `Account API Tokens: Edit` | `cloudflare-tsumind-tao-token` | Có, hạn 09/01/2027 |
+| Cloudflare | Account API token, đúng một quyền `Account API Tokens: Edit` | `cloudflare-tsumind-tao-token` | Có, hạn 16/01/2027 (đọc từ Cloudflare 24/12/2026) |
 | GitHub | Fine-grained PAT, Resource owner `tsumind-org`, mọi repo; Secrets, Environments, Variables: Read and write (Administration CHỈ thêm khi cần ruleset/cài đặt repo) | `github-tsumind-tao-token` | Chưa - 👤 khi cần |
 | Vercel | Team token phạm vi đúng team TsuMIND (Vercel không có quyền hẹp hơn) | `vercel-tsumind-tao-token` | Chưa - 👤 khi cần |
 | Render | API key (phủ cả tài khoản - Render không có phạm vi hẹp, không đặt được hạn) | `render-tsumind-tao-token` | Chưa - 👤 khi cần |

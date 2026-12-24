@@ -8,6 +8,10 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.147.0 - 24/12/2026
+
+- [ADR-0052](docs/adr/0052-ba-may-agent-cung-quyen.md): TSUMIND-DEV, laptop DELL, laptop LM có quyền như nhau cho agent, mỗi máy access token riêng (chủ dự án quyết định).
+
 ## 13.146.1 - 24/12/2026
 
 - `nap-cloudflare-website.sh` kiểm Account API token, đúng loại `API_ACCESS.md` mục 5 yêu cầu; bản trước chỉ nhận token người dùng.

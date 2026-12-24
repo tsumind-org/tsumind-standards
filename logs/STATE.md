@@ -7,7 +7,7 @@
 - Hàng đợi hiện hành: `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` mục 2 và 7; việc chờ chủ dự án ở mục 3. Phiếu riêng tư BG-0027 nằm ở `tsumind-infra`, không chép ra ngoài.
 - Phiên khác cũng phát hành repo này: `git fetch` rồi mới chọn số bản và số ADR.
 - Environment ký chỉ `nguyentrangtinhsu` duyệt, bằng tay (`v13.141.0`). Agent không duyệt thay.
-- `tsuswico`: PR #132 gỡ kẹt cổng cài đặt (nguyên nhân là chưa khai cài theo máy, không phải thiếu khoá updater). Sau đó gộp bản vá bảo mật #131.
+- Kho Bitwarden đã nối ở TSUMIND-DEV; laptop DELL và LM nối theo ADR-0052. Bó `cloudflare-tsumind-workers` trong kho trả 401: tạo token con tạm từ bó `tao-token`, thay bó khi chủ dự án rảnh.
 - Website được dùng chung giao diện `tokens/web-default.json` (ADR-0051). Trước khi bỏ trường nào trong `tokens/products/<id>.json`, repo đó phải biết gộp giá trị mặc định.
 - Repo UBND thuộc phiên khác: chỉ gửi phiếu. Nhắc hạn token chỉ ở phiên này; gần nhất 04/01/2027.
 <!-- LUU-Y:CUOI -->
@@ -16,6 +16,10 @@
 > `logs/STATE_LUU_TRU.md`; tìm mọi nơi bằng `python3 scripts/luu-y.py --tim <chữ>`.
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
+>
+> **24/12/2026 (khuya) - `13.147.0`**: `tsuswico` hết kẹt (#132, #134, gồm bản vá bảo mật). Website tsudisk và tsucwico deploy qua CI (token `tsudisk-ci-workers-20261224`,
+> `tsucwico-ci-workers-20261224`, hạn 23/01/2027). XD-0093 xong. Đã xoá `KHOA_QUYEN_LOI`, `KHOA_QUYEN_LOI_CU` ở hai Worker La bàn (0 dòng người mua). Quly Thu Chi thẻ `v26.12.2401-beta.1`
+> chờ duyệt Environment. **Chờ chủ dự án**: GitGuardian rồi gộp tsucwico #195, ba script khoá, thanh toán GitHub (tsumind-infra #33 đang chờ), Play Console. Dọn build: 0.
 >
 > **24/12/2026 (tối) - `13.145.2`, NÂNG CÔNG CỤ VÀ GỠ ỦNG HỘ GẦN XONG** (HD-0241, HD-0251): chi tiết và việc chờ chủ dự án ở BG-0026 mục 7. **Bước tiếp**: gộp tsuscan #94, rồi đồng bộ các repo thiếu tính năng thật. Dọn build: ~21 GB.
 >
