@@ -40,7 +40,7 @@ KHUON = {
     "release-tags-admin-only": {"luat": ["creation"], "vuot": [QUAN_TRI]},
 }
 GIU_KHOA = ("name", "target", "enforcement", "conditions", "rules", "bypass_actors")
-SECRET_KY = re.compile(r"(UPDATER|SIGN|KEYSTORE|PRIVATE_KEY|KEY_ALIAS|KEY_PASSWORD|GPG|MINISIGN|P12|PFX)")
+SECRET_KY = re.compile(r"(UPDATER|(?<!DE)SIGN|_STORE(_|$)|KEYSTORE|CERT|PRIVATE_KEY|KEY_ALIAS|KEY_PASSWORD|GPG|MINISIGN|P12|PFX)")
 MOI_TRUONG_HOP_LE = re.compile(r"^(release|packages|[a-z0-9-]*(sign|updater|release)[a-z0-9-]*)$")
 
 
@@ -101,11 +101,15 @@ def siet(ten: str, cu: dict) -> tuple[dict, list[str]]:
             doi.append(f"thêm luật {t}")
     if "bypass_actors" not in cu:  # GitHub ẩn trường này khi token thiếu quyền: không được coi là "không ai vượt"
         raise LoiGitHub(ten, "không đọc được danh sách người vượt, token cần quyền quản trị repo")
-    khoa = lambda a: (a.get("actor_type"), a.get("actor_id"), a.get("bypass_mode", "always") in ("always", "pull_request"))
+    khoa = lambda a: (a.get("actor_type"), a.get("actor_id"))
     duoc = {khoa(a) for a in KHUON[ten]["vuot"]}
     giu = [a for a in moi.get("bypass_actors") or [] if khoa(a) in duoc]
     if len(giu) != len(moi.get("bypass_actors") or []):
         doi.append("bỏ người vượt ngoài khuôn")
+    for a in giu:
+        if a.get("bypass_mode") not in (None, "always", "pull_request"):  # `exempt` vượt mà không hỏi, không để lại dấu
+            a["bypass_mode"] = "always"
+            doi.append("đổi kiểu vượt của quản trị về always")
     moi["bypass_actors"] = giu
     return moi, doi
 
@@ -134,8 +138,8 @@ def lech_moi_truong(repo: str, mt: str) -> list[str]:
     nguoi = ten_nguoi_duyet(e)
     if not nguoi:
         lech.append("chưa có người duyệt")
-    elif not NGUOI_HOP_LE & set(nguoi):
-        lech.append(f"người duyệt lạ: {', '.join(nguoi)}")
+    elif la := sorted(set(nguoi) - NGUOI_HOP_LE):  # GitHub chỉ cần MỘT người trong danh sách bấm duyệt
+        lech.append(f"người duyệt lạ: {', '.join(la)}")
     if e.get("can_admins_bypass") is not False:
         lech.append("quản trị vượt được bước duyệt (Settings > Environments, tắt \"Allow administrators to bypass\")")
     if not (e.get("deployment_branch_policy") or {}).get("custom_branch_policies"):

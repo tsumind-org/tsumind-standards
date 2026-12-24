@@ -110,10 +110,14 @@ g = Gia(DU, ENV, [THE], secret=("A_UPDATER_KEY",), wf=KY); ma, o = chay(g, "--ki
 g = Gia(DU, ENV, [THE], secret=(), secret_mt=("A_UPDATER_KEY",), wf=KY); ma, o = chay(g, "--kiem", R); ktra("secret ký ở đúng Environment: đạt", ma == 0)
 la = copy.deepcopy(ENV); la["protection_rules"][0]["reviewers"] = [{"reviewer": {"login": "nguoi-la"}}]
 g = Gia(DU, la, [THE]); ma, o = chay(g, "--kiem", R); ktra("người duyệt lạ: trượt, nêu tên", ma == 1 and "nguoi-la" in o)
+la["protection_rules"][0]["reviewers"].append({"reviewer": {"login": c.NGUOI_DUYET}})
+g = Gia(DU, la, [THE]); ma, o = chay(g, "--kiem", R); ktra("người lạ đứng cùng chủ dự án: vẫn trượt", ma == 1 and "nguoi-la" in o)
+ktra("nhận đúng tên secret ký", all(c.SECRET_KY.search(t) for t in ("A_APK_STORE", "A_PLAY_UPLOAD_STORE", "A_STORE_PASSWORD", "WINDOWS_CERTIFICATE", "MAC_SIGNING"))
+     and not any(c.SECRET_KY.search(t) for t in ("DESIGN_TOKEN", "VT_API_KEY", "TSU_VERSIONS_TOKEN")))
 an = copy.deepcopy(DU[0]); del an["bypass_actors"]
 g = Gia([an, DU[1]], ENV, [THE]); ma, _ = chay(g, "--kiem", R); ktra("không đọc được người vượt: mã 2", ma == 2)
 mien = copy.deepcopy(DU[1]); mien["bypass_actors"][0]["bypass_mode"] = "exempt"
-g = Gia([DU[0], mien], ENV, [THE]); ma, _ = chay(g, "--ghi", R); ktra("quản trị kiểu exempt: bị siết", ma == 0 and g.rs[2]["bypass_actors"] == [])
+g = Gia([DU[0], mien], ENV, [THE]); ma, _ = chay(g, "--ghi", R); ktra("quản trị kiểu exempt: đổi về always", ma == 0 and g.rs[2]["bypass_actors"] == [c.QUAN_TRI])
 g = Gia(DU, hong="POST environments"); ma, _ = chay(g, "--ghi", R); g.hong = None; dau = ma; ma, _ = chay(g, "--ghi", R)
 ktra("tạo Environment dở dang: chạy lại thì xong", dau == 1 and ma == 0 and g.cs == [THE])
 giu = c.SAO_LUU; c.SAO_LUU = os.path.join(TAM, "tep", "x"); open(os.path.join(TAM, "tep"), "w").close()
