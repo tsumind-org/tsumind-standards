@@ -42,6 +42,8 @@ class Gia:
             if s.env is None:
                 raise c.LoiGitHub(d, "Not Found (HTTP 404)")
             return s.env
+        if d.startswith("environments/") and (k := [e for e in s.khac if d == "environments/" + e["name"]]):
+            return k[0]
         if d.endswith("deployment-branch-policies"):
             if pt == "POST":
                 s.cs.append(than)
@@ -116,12 +118,16 @@ la["protection_rules"][0]["reviewers"].append({"reviewer": {"login": c.NGUOI_DUY
 g = Gia(DU, la, [THE]); ma, o = chay(g, "--kiem", R); ktra("người lạ đứng cùng chủ dự án: vẫn trượt", ma == 1 and "nguoi-la" in o)
 ktra("nhận đúng tên secret ký", all(c.SECRET_KY.search(t) for t in ("A_APK_STORE", "A_PLAY_UPLOAD_STORE", "A_STORE_PASSWORD", "WINDOWS_CERTIFICATE", "MAC_SIGNING"))
      and not any(c.SECRET_KY.search(t) for t in ("DESIGN_TOKEN", "VT_API_KEY", "TSU_VERSIONS_TOKEN")))
-def khac(ten, nguoi):
-    g = Gia(DU, ENV, [THE]); g.khac = [{"name": ten, "protection_rules": [{"type": "required_reviewers", "reviewers": [{"reviewer": {"login": n}} for n in nguoi]}] if nguoi else []}]
+def khac(ten, nguoi, **them):
+    g = Gia(DU, ENV, [THE]); g.khac = [{**ENV, **them, "name": ten, "protection_rules": [{"type": "required_reviewers", "reviewers": [{"reviewer": {"login": n}} for n in nguoi]}] if nguoi else []}]
     return chay(g, "--kiem", R)[0]
 ktra("nơi khác: agent là người duyệt thì trượt", khac("production", ["tsumind-dev"]) == 1 and khac("production", [c.NGUOI_DUYET, "tsumind-dev"]) == 1)
 ktra("nơi khác: nơi ký không ai duyệt thì trượt", khac("ky-android", []) == 1 and khac("kho", []) == 1)
 ktra("nơi khác: deploy không cần người duyệt", khac("production", []) == 0 and khac("versions", []) == 0 and khac("ky-android", [c.NGUOI_DUYET]) == 0)
+ktra("nơi ký khác: quản trị vượt được hoặc không giới hạn nhánh thì trượt", khac("ky-android", [c.NGUOI_DUYET], can_admins_bypass=True) == 1
+     and khac("kho", [c.NGUOI_DUYET], deployment_branch_policy=None) == 1 and khac("production", [c.NGUOI_DUYET], can_admins_bypass=True) == 0)
+tu = copy.deepcopy(ENV); tu["protection_rules"][0]["prevent_self_review"] = True
+ktra("bật prevent_self_review là chặt hơn: vẫn đạt", chay(Gia(DU, tu, [THE]), "--kiem", R)[0] == 0)
 an = copy.deepcopy(DU[0]); del an["bypass_actors"]
 g = Gia([an, DU[1]], ENV, [THE]); ma, _ = chay(g, "--kiem", R); ktra("không đọc được người vượt: mã 2", ma == 2)
 mien = copy.deepcopy(DU[1]); mien["bypass_actors"][0]["bypass_mode"] = "exempt"

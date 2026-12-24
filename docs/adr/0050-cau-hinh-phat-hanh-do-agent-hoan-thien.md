@@ -26,7 +26,7 @@ Chỉ qua `cau-hinh-phat-hanh.py --ghi`, chỉ repo của `tsumind-org`, `TsuGam
 
 1. Tạo hai ruleset thẻ `release-tags`, `release-tags-admin-only`; ruleset cùng tên đã có thì chỉ thêm luật, thêm phạm vi thẻ, bật lại, bỏ người vượt.
 2. Tạo Environment ký khi CHƯA có: người duyệt là chủ dự án, chỉ thẻ `v*`, quản trị không vượt được bước duyệt. Lần tạo trước dở dang (đúng khuôn, chưa
-   nhận thẻ nào) thì thêm nốt thẻ `v*`.
+   nhận thẻ nào) thì thêm nốt thẻ `v*`. Environment ký đã có được phép nhận nhánh `main` thay cho thẻ (repo ký theo lượt chạy trên `main`).
 
 Environment tạo ra chỉ có `nguyentrangtinhsu` duyệt, nên `duyet-moi-truong.py` của agent sẽ trượt: chủ dự án tự bấm duyệt mỗi lượt ký. Để agent duyệt hộ
 là trái ADR-0022 mục 2.2.1.

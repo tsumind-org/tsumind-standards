@@ -18,8 +18,8 @@ Rào chắn (thiếu một ⇒ KHÔNG duyệt):
   6. Workflow khai `workflow_dispatch` có `inputs:` ⇒ bắt buộc `--input-da-chot "<giá trị đã chốt + nguồn: phiếu/STATE>"` (>= 20 ký tự).
      REST API không trả input của lượt chạy, nên rào chắn này là cam kết có ghi nhật ký, không phải đối chiếu máy.
   7. Mọi Environment đang chờ có `current_user_can_approve`; `--ly-do` (>= 20 ký tự) luôn bắt buộc. Trượt ở đây ⇒ in người duyệt hiện có +
-     `prevent_self_review` và điều kiện cấu hình (ADR-0022 mục 2.2, KN-0038) - chỉ đọc, không tự sửa cấu hình Environment.
-  8. Environment KÝ (tên khớp `packages|sign|ky|updater|release|publish`, hoặc khai thêm bằng `--moi-truong-ky <tên>`) ⇒ LUÔN từ chối: chỉ chủ dự án duyệt
+     `prevent_self_review` (KN-0038) - chỉ đọc, không tự sửa cấu hình Environment.
+  8. Environment KÝ (tên khớp `packages|sign|ky|updater|release|publish`, hoặc có secret mang tên khoá ký, hoặc khai thêm bằng `--moi-truong-ky <tên>`) ⇒ LUÔN từ chối: chỉ chủ dự án duyệt
      bằng tay (ADR-0022 mục 2.2.1, 24/12/2026).
 Duyệt bằng tài khoản `agent` (`POST .../pending_deployments`, `state=approved`), chỉ các Environment đã kiểm. Không bao giờ chạm khoá
 riêng, không tạo/xoay khoá. Nhật ký kiểm toán: `~/.local/share/tsumind/duyet-moi-truong.log` (TSV, không bí mật); phiên gọi ghi thêm một
@@ -52,6 +52,9 @@ SU_KIEN_DUOC = {"push", "schedule", "workflow_dispatch", "release"}
 VAI_MAY = {"agent", "nguoi-duyet"}
 KHUON_THE = re.compile(r"v(?:[0-9]{2}\.[1-9][0-9]?\.[0-3][0-9][0-9]{2}|[0-9]+\.[0-9]+\.[0-9]+)(?:-(?:beta|rc)\.[0-9]+)?")
 MOI_TRUONG_KY = re.compile(r"packages|sign|(^|[-_])ky($|[-_])|updater|release|publish", re.I)
+
+# Cùng khuôn với SECRET_KY của scripts/cau-hinh-phat-hanh.py (test so hai bản): nơi chứa secret ký là nơi ký dù tên Environment là gì.
+SECRET_KY = re.compile(r"(UPDATER|(?<!DE)SIGN|_STORE(_|$)|KEYSTORE|CERT|PRIVATE_KEY|KEY_ALIAS|KEY_PASSWORD|GPG|MINISIGN|P12|PFX)")
 
 
 class TruotRaoChan(Exception):
@@ -104,6 +107,15 @@ def gh_json(path: str):
     return json.loads(out or "null")
 
 
+def la_noi_ky(repo: str, ten: str, them_ky: tuple = ()) -> bool:
+    if not ten or ten in them_ky or MOI_TRUONG_KY.search(ten):
+        return True
+    d = gh_json(f"repos/{repo}/environments/{urllib.parse.quote(ten, safe='')}/secrets?per_page=100")
+    if not isinstance(d, dict) or not isinstance(d.get("secrets"), list) or d.get("total_count", 0) > len(d["secrets"]):
+        raise TruotRaoChan(f"không đọc được đủ tên secret của Environment `{ten}` - không duyệt", 2)
+    return any(SECRET_KY.search(s.get("name") or "") for s in d["secrets"])
+
+
 def goi_y_quyen_duyet(repo: str, ten: str, run: dict) -> str:
     """KN-0038: chỉ ĐỌC cấu hình Environment để gợi ý cách sửa khi trượt `current_user_can_approve` (không bao giờ tự sửa cấu hình).
     Mọi lỗi (mạng, JSON lạ) ⇒ chuỗi "không đọc được", để lượt trượt vẫn ghi nhật ký với mã 1."""
@@ -130,9 +142,8 @@ def goi_y_quyen_duyet(repo: str, ten: str, run: dict) -> str:
              f"{'true' if tu_duyet else 'false'}")
     if van_de:
         goi_y += ". Vướng: " + "; ".join(van_de)
-    return goi_y + (f". Điều kiện cấu hình: ADR-0022 mục 2.2, đoạn 'Điều kiện cấu hình Environment' (KN-0038): thêm `{LOGIN_AGENT}` "
-                    "(hoặc team chứa nó) vào Required reviewers + tắt prevent_self_review - đổi người duyệt Environment ký là quyết định "
-                    "chủ dự án, ghi ADR repo; kiểm ngay bằng --thu khi tạo Environment")
+    return goi_y + (". Environment đã đặt người duyệt thì chỉ chủ dự án duyệt, bằng tay (ADR-0022 mục 2.2.1): báo chủ dự án, KHÔNG thêm tài "
+                    "khoản khác vào Required reviewers")
 
 
 def vai_tro(login: str) -> str:
@@ -266,16 +277,17 @@ def kiem(repo: str, run_id: int, ly_do: str, input_da_chot: str,
     if not cho:
         raise TruotRaoChan("không có Environment nào đang chờ duyệt")
     moi = []
+    # Kiểm nơi ký TRƯỚC quyền duyệt (ADR-0022 2.2.1). Không đọc được tên secret ⇒ gh_json ném lỗi, không duyệt.
+    ky = [t for t in ((d.get("environment") or {}).get("name") or "" for d in cho) if la_noi_ky(repo, t, them_ky)]
+    if ky:
+        raise TruotRaoChan(f"Environment KÝ ({', '.join(ky)}) - chỉ chủ dự án duyệt, bằng tay (ADR-0022 mục 2.2.1). Báo chủ dự án mở "
+                           f"https://github.com/{repo}/actions/runs/{run_id} rồi bấm Review deployments")
     for d in cho:
         env = d.get("environment") or {}
         if not d.get("current_user_can_approve"):
             raise TruotRaoChan(f"tài khoản agent không có quyền duyệt Environment `{env.get('name')}`"
                                + goi_y_quyen_duyet(repo, env.get("name") or "", run))
         moi.append(env)
-    ky = [e["name"] for e in moi if MOI_TRUONG_KY.search(e.get("name") or "") or (e.get("name") or "") in them_ky]
-    if ky:
-        raise TruotRaoChan(f"Environment KÝ ({', '.join(ky)}) - chỉ chủ dự án duyệt, bằng tay (ADR-0022 mục 2.2.1). Báo chủ dự án mở "
-                           f"https://github.com/{repo}/actions/runs/{run_id} rồi bấm Review deployments")
     noi_dung = (f"Duyệt qua duyet-moi-truong.py (ADR-0022): run {run_id}, {su_kien}"
                 + (f" thẻ {theo_the} (commit thuộc {mac_dinh})" if theo_the else f" trên {mac_dinh}") + f" @ {sha[:12]} (PR #{pr_duyet} đã "
                 f"Approve), workflow {path} không đổi. Lý do: {ly_do.strip()}"

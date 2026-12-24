@@ -5,7 +5,7 @@ f659a62b933dd057a34e2ebaabe3ed6ac25e6ceb91b1ff492e0e7e600bfda291  AGENTS.md
 9bf4221cefb81bad94e90605319cc2de6290a0b52daa3b408c1933caa62591f2  VERSION
 c5e946565378f83618df997598bb09f7d710011954ab5f1c77bab77029136753  docs/00-INDEX.md
 b326fa485f54996d2e9247f324869b7d8040c6f54dde4773c046eb5bbf22c19d  docs/ACCESSIBILITY.md
-987dcc25a3bef5400d39333ea90111a188c0d3fc2f0c3426c8227a695f1d7afc  docs/AGENT_PROTOCOL.md
+a40644eccd8c511370e37147fec3f868f0c1b23d40f8f711ad52920b06ab22de  docs/AGENT_PROTOCOL.md
 4cd9da2902d8eef2a24398800ca483477dbf3d9fe8c6c3626e76f03c32bdee4d  docs/API_ACCESS.md
 9ba738f7d467bd5cacf7da56d42c82a877c21c6930df4c2f19898462e0910721  docs/APPLE_CICD.md
 ef79922c3bdd2bfabdc33806603f17f9000119bcaab0889164360932799f0225  docs/APP_INTEGRITY.md
@@ -40,7 +40,7 @@ f4383de40aa01d08e7b4ecdee6e002a1067078ab5c3831f9a6aabe4e983c6468  docs/PROJECTS_
 e2cf91dc9b64b6221353c5d7d0a9e4ea75c67516ed7a43cbba546b8cc403d0e3  docs/PROJECT_STRUCTURE.md
 f22191c787ab29943616d897a2d6e8e218ef86f1a2261a0986955268a49a38ad  docs/RICH_TEXT_EDITOR.md
 d4ed31613c1304c393e3ab8ea5dbbe3bcf1d2a424fdf4f70007c1a6de99c241d  docs/SEARCH_AND_FILTER.md
-f78f67b9fe22ce3ff407d3c7a44144fe1c8fc5daa6e85dbbec6513b846d47745  docs/SECURITY_BASELINE.md
+df5c0278151f563ebfa0eacd6005baeed56d73c9db4be53a089dbe2282cfe080  docs/SECURITY_BASELINE.md
 6b5007cd12a6c59727cf9b4928e8f7d09db6f1cf9dfd8ae13138a0cb2ea88c3e  docs/STORE_SUBMISSION.md
 d5a4031c367d7076d2f90262c43cf0829e7d1f4b68c8e5add43472b3cc2ae990  docs/SYNC.md
 fa596e8f0b191df8b7875ba928a9556ffe5b9fd41e004f5f17a37c7fd3ebf2d4  docs/TESTING_QUALITY.md
@@ -50,7 +50,7 @@ e68530d97a01cbea3c3405bcd87fb862962e3e3764fac3a4e079cca1565aac8e  docs/URL_AND_U
 60b0de85e44a0c9d6f93839e15985211f28cd8b22ba8d957938cf143f51db1de  docs/VERSIONING.md
 b635c254aab6b19473167e9f86c3904df289123d31c29ad83436f2e29a42b53e  docs/adr/0001-cong-ban-quyen-mien-tru-doi-ten.md
 a3b36d86de2333b2f0275e6f9dbe0417570d9383a200bf698294f0764145b10f  docs/adr/0002-agent-tu-merge-pr-cua-may.md
-39b99f01e18d4b7df88a8bac1988e94498fd9d2098dbc9b0b4e8707ca65341d7  docs/adr/0003-pham-vi-token-theo-tai-khoan-nhom-quyen.md
+6da40de50ea910bc0c116619bbf806e81ab2878b387d9f310a675fa7fd636bfe  docs/adr/0003-pham-vi-token-theo-tai-khoan-nhom-quyen.md
 821815e0dc3ec026481d22f2173065839ac434696f056fc6ab397ad8609d777a  docs/adr/0004-uy-quyen-tai-khoan-may-va-dependabot.md
 f42d9f3574e6ed5dbe842f4aacf026495f5d2d87a068364dc74607be97bca96e  docs/adr/0005-nguoi-duyet-tren-may-agent-duyet-code-owner.md
 af6ee3935b7a4107bdaa2eaf5467ac9cb5d247a887d7d18499137130c7fc436e  docs/adr/0006-goi-github-free-va-lop-bu-repo-private.md
@@ -67,10 +67,10 @@ e9b85e5a4c46877d8741ff51927cea6f7024d4cd10048a9e6d5567c75f86dc50  docs/adr/0016-
 696ee160745a965daf5e04dcf8df865687f7d52f831e2a5f41fca629d62e4299  docs/adr/0017-so-dang-ky-dinh-danh.md
 d4554d959b3ba31dfd441f7271bb872646f3050bcf5c32017d0b80dd53b534e5  docs/adr/0018-agent-tu-chon-phuong-an-toi-uu.md
 f947fc3a0ee25eb3be48d408ee481d0de33d9ccf74a4bdc18fef3499e1e746ea  docs/adr/0019-agent-tu-xoay-bi-mat.md
-dafd67c757cc7b721e43810bbfaef233decfa298ff4d316d8e13fefd2cafe51b  docs/adr/0020-agent-tu-duyet-gop-ca-lan-c.md
+9981e644975c363e3c9003b5cf59c44d519b26c90a85aa5e5983cd345e4a4959  docs/adr/0020-agent-tu-duyet-gop-ca-lan-c.md
 d2971a039a99fca5a30db3d7578bcb9f95fb3b3cb3e5631682502464a02fce33  docs/adr/0021-chi-tieng-viet-uu-tien-toc-do.md
-c5a0ba6e7e7cca6e58509e1456ae9771aa00c6eca2ea77c1916ef46002355e08  docs/adr/0022-quyen-agent-toan-phan-co-rao-chan.md
-37ecb173db17fa942840ee370b1d550db0fd578d941d6029a6b9164b6705fea8  docs/adr/0023-lan-ban-quyen-agent-duyet-co-rao.md
+e569df8f0c09bf9149e1b0926bccd3c39461ade6b3584f64cb1af4ab5a6c158c  docs/adr/0022-quyen-agent-toan-phan-co-rao-chan.md
+769266cb9ffab4f1380806a4b7309d97b8407a83f4890bddd2f57fe5ab736fa3  docs/adr/0023-lan-ban-quyen-agent-duyet-co-rao.md
 5bd4a66f317089bff2f8c4b8dd36c53dbf1723e2c64483d0a9f94c8888dffa8a  docs/adr/0024-toan-quyen-agent-giu-4-rao-chan.md
 839d7157a0707b13caad5101a2e8ad3435e60b85b3bfc8a9813763414d66bb19  docs/adr/0025-thu-nho-vhdx-tai-cho-khi-co-ban-xuat-ngoai-may.md
 913ac5613b90fb299e1bcaf71acfb09dde9bd2e8947dda713356495331393433  docs/adr/0026-bo-ask-d1-production-theo-uy-quyen.md
@@ -97,7 +97,7 @@ a7be6f4d3e4bc2c51c0edff397ac92d2afe0b7de69bc80878e4f02eb312abde9  docs/adr/0046-
 959cbbfb50da0266c96771b075db96526421f8122166ab202a59c237d5212c23  docs/adr/0047-khong-nhan-tien-ung-ho.md
 a183d7fabe03389d9d5323e200dd1169581d22983e06a73d8ba5553ba8538e4f  docs/adr/0048-lam-viec-tren-nhieu-may-va-kenh-phieu-thoi-gian-thuc.md
 c6b348ae6bc6706976c6e36dfb89d443342d369333833c61f37d8dcc0cd700b8  docs/adr/0049-bo-cuc-owner-repo-cho-moi-may.md
-21e7352123a62ad7d59c04e48404c2369809ec97d234b08f22060d7cf14800b2  docs/adr/0050-cau-hinh-phat-hanh-do-agent-hoan-thien.md
+38f2ebdd1e474fc9868a58ba76e4a1f902c4459546e133c296744fa79bae917f  docs/adr/0050-cau-hinh-phat-hanh-do-agent-hoan-thien.md
 a589f6cd0347d029b35b2176b9a445d53ecabe765d7930e6216b9f0fd33f9384  docs/certification/openssf-best-practices.json
 5fb03bb2e195388e6b9797594964f9c71b7b96aa5188073acb45c059b4eef95e  docs/certification/openssf-best-practices.md
 5376f33d31e172bbd94134043d03aa6f3257c9a5360a83f0561cb639df53547f  docs/templates/ADR.md
@@ -113,10 +113,10 @@ c5c81cc9709b3043884d279dc8fdc97f689d30eb228a19d85c40aa54a841f8fa  docs/templates
 ee437a6df5471d0b2a7d21c86d3d08ac5ea9eb3ce61a8d106f6a035c71c3b86e  docs/templates/TRUST_TICKET.md
 4058fbe20833d4df2c4a7d15da4b6b9b4a122e55fc4b65d9893d2b7920c4df10  docs/templates/XOAY_KHOA.md
 c317af73cc65206c11d01ada99ef1e2560dcfcba1276a826de49f661fb40634a  docs/toolchains.json
-eb5a51b951c15fdd0c8b8dc4c012b34b64b2e3a57b625019e660152d15e3af49  scripts/agent-hooks/README.md
-12e26bb2786bdc6455317b2fdf7027cd95b1856c4a840a8b5d9a03a05d1442ec  scripts/agent-hooks/ap-mau-quyen.py
+61661a4a3c7d7d17d9e1d03dfc4946448a49b03b38ed491cff82e278e4db950e  scripts/agent-hooks/README.md
+422a65186c61a53c068bd44caf9e84b6e3535302577dc3d8bd4c2e9b0d6a34ec  scripts/agent-hooks/ap-mau-quyen.py
 ce19a9ad31f8c8f11755329f41ebd21941a741c6578d3cabef3a2afed253ce74  scripts/agent-hooks/dau-vet-ai-guard.py
-3cf1db6d7a744fcc4fc1df09d1e4842bbd9d6700e30d9d1bc19d19f7b02b17c7  scripts/agent-hooks/duyet-moi-truong.py
+0fa140c175ad1564e941527579b0a3e633f2a2aeff4a956520523147339d38dd  scripts/agent-hooks/duyet-moi-truong.py
 91255aa67ca4ee5afbbe3c12c57439610e06e03cc7b5861b3d125543d9f03f4d  scripts/agent-hooks/duyet-pr.py
 5b5af4f4fc2f4e50979b590d13b02d16b6c26c2abd4d29e2d537dd6d78d40e2f  scripts/agent-hooks/ghi-github-guard.py
 ed183d42cf4cd518da63971d36906936fda0de5573e96962854a2c6f67ce36d2  scripts/agent-hooks/lich-do.py
@@ -127,9 +127,9 @@ b4ea995062eafc3c57717dbd22cd89026518e17bc22918d11e34a4f70a551c95  scripts/agent-
 fb6a555eb1d0d57f3444c9bf619d338e326d5065463448ed42ff2f4bdc2d7b12  scripts/agent-hooks/quyen-guard.py
 af85e46294903507e0a42ade72c3597752b020cb7d901d230479c5618e438f23  scripts/agent-hooks/so-han.py
 185a53fbf32b15202b2aee34647989611adb44aeb0663f87a269b0e02f162311  scripts/agent-hooks/statusline.py
-be960bb107e91e6161ee6b6feea98e68993e658aa89f34bf7f36646e4077519f  scripts/agent-hooks/test-ap-mau-quyen.py
+c5a457492b2a0b27f27515c3900740dbb639f2eb0e1c58ea833f34a138380fea  scripts/agent-hooks/test-ap-mau-quyen.py
 543ada04014612f824dcf3fec45d3ba5a02e083696bb15933b9a37f3af180895  scripts/agent-hooks/test-dau-vet-ai-guard.py
-6421c5c82a465c0b57dc4199f4e9917ac0dc93d3e8406aa3cd37fc94643931b5  scripts/agent-hooks/test-duyet-moi-truong.py
+8512e60a5e6666d56ecdee1e66d61931f6d4cbf11413a89e3b46aa5295c0d0a6  scripts/agent-hooks/test-duyet-moi-truong.py
 539c6de532484fe1cf4a0ba8b45468297b769ab524885c28530d26b189c6d013  scripts/agent-hooks/test-duyet-pr.py
 77dd8366a23b0af77e9aae34544bb650852a0b7391fc5c7cf15f6a70021eed94  scripts/agent-hooks/test-ghi-github-guard.py
 baf5ccdaad97b1827bf9aac7cf62c817eda45993c1bcf1dc69ae4a7e0c8baef0  scripts/agent-hooks/test-lich-do.py
@@ -151,7 +151,7 @@ c0fc7ee63ed2ce866fa0185332f786ab6fb035822182dd0ed607ac4d40c16977  scripts/b11/ru
 c04d7620f6e03a99b9eefc5b8d8ee9c3fcd5ca857e4a2c547d2c82b6b4bb3140  scripts/build-tokens.mjs
 33abc60edbd60065ee51f7468bc869724a939d3e22e8d34832fb458968e6a9eb  scripts/build-update-badge.mjs
 65039903e61301c76013248a1ccfb83331678345f22c3086f93dcfbe50bb24d0  scripts/cap-quyen-agent-may.py
-3055705adbed3a18a86e47b82e166d4e92f5c29f3fd53a2167d964fb42b5a3b4  scripts/cau-hinh-phat-hanh.py
+101d64f9411ddc6600fb5b44f1c18e337beab4f1c65b5d81f1a7d9f22adc0b4d  scripts/cau-hinh-phat-hanh.py
 5d7836c40f0658b7165b54dd70d28588dd02b2e7f8aa547f47f3459d277d1e2d  scripts/check-action-pins.py
 d74ccad19b7f5a4fae1748eb9895f4f6cf4521c6b539c72be2fc706a76028f4a  scripts/check-central-login.sh
 0bc606d7ec007de074821503104f9b353d686cdbb2617be3af21b2831c6d800d  scripts/check-chu-github-la.py
@@ -214,7 +214,7 @@ f5089c3a5798b40f13041f12ef078229fa36b9a2d5da5333fbc7f79cb890e9b7  scripts/sao-lu
 958cdddeffb20a0d6511a67271d1297a574a9cfb2c0898762ac1d945390b6cdd  scripts/sao-luu/test-sao-luu-github.sh
 f615ca2518232445cab994b3846410ba4ec9614d212005150322d2a0c25504d8  scripts/sync-scripts.list
 d9107dad77d7e971442ce808fcb14d8420a84ecc47f70ba60dbec622c3621c27  scripts/sync-standards.sh
-0e5ce24019e0a1eb818804ec6af1dfa6a784c433169a7725ec76000ccddaacfe  scripts/tao-khoa-cap-nhat.sh
+06bf73145d1a21786a54e17ca20db47e14d57eb53111bcbe9ce8d9ddda5c6703  scripts/tao-khoa-cap-nhat.sh
 d69f40b96d5260a3a6131f66a018f315b441aea31a2225ce0f94dfeec8135405  scripts/terminal/README.md
 c541324c372387070ef9667a5049defadb5efc85752756fd815b48b60ad2ea4c  scripts/terminal/cai-may.sh
 fb5e882c8dfba5a8aba58b86aab431af2cdbaf04af022cbf761476687bb07a82  scripts/terminal/can-xem
@@ -227,7 +227,7 @@ ce6f8c4c15571ec21f401250e07aa5903fa776d3adfe6b1992d849042ba742ca  scripts/termin
 973f300fdfab99fa747df60e0eddf25ecaa04429d5aaa7baf0716181addbb27a  scripts/terminal/test-tmux.sh
 0445e861da65fcdec0a30850308033c950deb089ffa60cf311c6d890b89400a4  scripts/terminal/tmux.conf
 b1dba40e380fe7dafab286a2d7debdb2e61dadd87254c568d5f33ac8dbe27a6e  scripts/test-ban-quyen-5d.sh
-057e24ea7b7a395af413e2962160b539756820d41770666ce18c48457a2f2dc9  scripts/test-cau-hinh-phat-hanh.py
+1df2f73c55e40e768b9b0f4d3fa95e239d0dd6d478e9f27a61914d06a6e4d6b0  scripts/test-cau-hinh-phat-hanh.py
 03a67f1196e393889209c0c2d4e909521df342b7a840482df7b9b285115d31bb  scripts/test-check-app-integrity.sh
 2eb9202ccb8f4216afe7b42074f82f79e20444bc0418e80fe3217f435c70b31b  scripts/test-check-central-login.sh
 a61d71855d3a2e23aafe5977362a820f4ce29e8c4afb1e5745a27b1fdfaa9270  scripts/test-check-chu-github-la.py

@@ -78,7 +78,7 @@ RA = "đã rà workflow + diff đã gộp: không đổi bước ký, không bí
 
 
 def ca(ten, mong, *, may=0, run=None, ss="identical", prs=None, reviews=None, wf_cu=WF, wf_moi=None, cho=None, ly_do=LY,
-       ra_doc_lap="", input_da_chot="", post_rc=0, thu=False, them_ky=(), the=None, nhanh=(), the_tag=None, refs_loi=False, env_cfg=None, loi_ra=None):
+       ra_doc_lap="", input_da_chot="", post_rc=0, thu=False, them_ky=(), the=None, nhanh=(), the_tag=None, refs_loi=False, env_cfg=None, loi_ra=None, secret=("CLOUDFLARE_API_TOKEN",)):
     r = {"status": "waiting", "event": "push", "head_branch": "main", "head_sha": SHA, "path": ".github/workflows/deploy.yml",
          "actor": {"login": "tsumind-tsudev"}, "triggering_actor": {"login": "tsumind-tsudev"},
          "head_repository": {"full_name": REPO}}
@@ -113,6 +113,8 @@ def ca(ten, mong, *, may=0, run=None, ss="identical", prs=None, reviews=None, wf
                 return 0, json.dumps(the_tag or {})
             if p.endswith("/pending_deployments"):
                 return 0, json.dumps(cho)
+            if p.endswith("/secrets?per_page=100"):
+                return (1, "") if secret is None else (0, json.dumps({"total_count": len(secret), "secrets": [{"name": n} for n in secret]}))
             if "/environments/" in p:
                 if env_cfg is None:
                     return 1, ""
@@ -170,7 +172,7 @@ THE_DUNG = [{"ref": f"refs/tags/{THE}", "object": {"type": "commit", "sha": SHA}
 THE_ANN = [{"ref": f"refs/tags/{THE}", "object": {"type": "tag", "sha": "b" * 40}}]
 PUSH_THE = {"head_branch": THE, "path": ".github/workflows/release.yml"}
 KY = [{"environment": {"id": 12, "name": "packages"}, "current_user_can_approve": True}]
-KHONG_QUYEN = [{"environment": {"id": 12, "name": "release"}, "current_user_can_approve": False}]
+KHONG_QUYEN = [{"environment": {"id": 12, "name": "production"}, "current_user_can_approve": False}]
 CAC_CA = [
     ca("push trên main, PR đã Approve ⇒ duyệt", 0),
     ca("--thu ⇒ đạt, không duyệt", 0, thu=True),
@@ -215,6 +217,11 @@ CAC_CA = [
        env_cfg={"protection_rules": [{"type": "required_reviewers", "prevent_self_review": False,
                                       "reviewers": [{"type": "Team", "reviewer": {"slug": "maintainers"}}]}]},
        loi_ra=["team:maintainers", "chưa kiểm thành viên team"]),
+    ca("Environment tên thường nhưng chứa khoá ký ⇒ trượt", 1, secret=("ANDROID_KEYSTORE_BASE64",), loi_ra=["Environment KÝ (production)"]),
+    ca("không đọc được tên secret ⇒ 2, không duyệt", 2, secret=None),
+    ca("Environment ký, agent không có quyền ⇒ báo chủ dự án, không gợi ý thêm người duyệt", 1,
+       cho=[{"environment": {"id": 12, "name": "release"}, "current_user_can_approve": False}],
+       loi_ra=["Environment KÝ (release)", "actions/runs/9", "!Required reviewers"]),
     ca("Environment ký thiếu rà độc lập ⇒ trượt", 1, cho=KY),
     ca("Environment ký rà độc lập quá ngắn ⇒ trượt", 1, cho=KY, ra_doc_lap="ok"),
     ca("Environment ký dù có rà độc lập ⇒ vẫn trượt", 1, cho=KY, ra_doc_lap=RA),
@@ -261,6 +268,9 @@ open(_tep, "w").close()
 m.NHAT_KY = os.path.join(_tep, "khong-the", "log")
 CAC_CA.append(ca("nhật ký không ghi được ⇒ 2, không duyệt", 2))
 m.NHAT_KY = _cu
+
+_nguon = open(os.path.join(HERE, "..", "cau-hinh-phat-hanh.py"), encoding="utf-8").read()
+CAC_CA.append(("SECRET_KY trùng cau-hinh-phat-hanh.py", f'SECRET_KY = re.compile(r"{m.SECRET_KY.pattern}")' in _nguon, "lệch", "trùng"))
 
 dat = sum(1 for c in CAC_CA if c[1])
 for ten, ok, rc, mong in CAC_CA:

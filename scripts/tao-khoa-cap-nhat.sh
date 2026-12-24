@@ -52,7 +52,7 @@ nhan=""
 for n in tsumind-dev tsumind-tsudev; do command gh auth token --user "$n" >/dev/null 2>&1 && { nhan=$n; break; }; done
 [ -n "$nhan" ] || dung "gh chưa đăng nhập tài khoản quản trị org"
 gh() { GH_TOKEN="$(command gh auth token --user "$nhan")" command gh "$@"; }
-# Khoá chỉ được nạp vào Environment đã đúng khuôn: có người duyệt, chỉ thẻ v*, quản trị không vượt được.
+# Khoá chỉ được nạp vào Environment đã đúng khuôn: có người duyệt, chỉ thẻ v* hoặc nhánh main, quản trị không vượt được.
 kiem=$(GH_TOKEN="$(command gh auth token --user "$nhan")" python3 -I "$DAY/cau-hinh-phat-hanh.py" --kiem --moi-truong "$MOI_TRUONG" "$REPO" 2>&1 || true)
 for muc in "ruleset release-tags" "ruleset release-tags-admin-only" "Environment $MOI_TRUONG"; do
   grep -qxF "  ĐẠT   $muc" <<<"$kiem" || { printf '%s\n' "$kiem" >&2; dung "chưa đạt mục \"$muc\", nhờ agent sửa trước"; }

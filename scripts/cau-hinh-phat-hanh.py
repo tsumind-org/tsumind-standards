@@ -132,7 +132,8 @@ def ten_nguoi_duyet(e: dict) -> list[str]:
 
 
 def lech_moi_truong(repo: str, mt: str) -> list[str]:
-    e = doc(f"repos/{repo}/environments/{mt}")
+    q = urllib.parse.quote(mt, safe="")
+    e = doc(f"repos/{repo}/environments/{q}")
     if e is None:
         return ["chưa có Environment"]
     lech = []
@@ -146,7 +147,7 @@ def lech_moi_truong(repo: str, mt: str) -> list[str]:
     if not (e.get("deployment_branch_policy") or {}).get("custom_branch_policies"):
         lech.append("chưa giới hạn nhánh/thẻ được dùng")
     else:
-        cs = gh(f"repos/{repo}/environments/{mt}/deployment-branch-policies?per_page=100")
+        cs = gh(f"repos/{repo}/environments/{q}/deployment-branch-policies?per_page=100")
         ten = sorted(f"{p.get('type', 'branch')}:{p['name']}" for p in cs["branch_policies"])
         if not ten or set(ten) - {"branch:main", "tag:v*", "tag:V*"}:
             lech.append("phải chỉ nhận thẻ v* hoặc nhánh main, đang có: " + ", ".join(ten) if ten else CHUA_CO_THE)
@@ -154,18 +155,16 @@ def lech_moi_truong(repo: str, mt: str) -> list[str]:
 
 
 def lech_noi_khac(repo: str, mt: str) -> list[str]:
-    """Mọi Environment còn lại: nơi ký phải có người duyệt; đã đặt người duyệt thì chỉ là NGUOI_DUYET (ADR-0022 mục 2.2.1)."""
+    """Mọi Environment còn lại: nơi ký phải đạt khuôn như Environment chính; đã đặt người duyệt thì chỉ là NGUOI_DUYET (ADR-0022 mục 2.2.1)."""
     lech = []
     for e in (doc(f"repos/{repo}/environments?per_page=100") or {}).get("environments", []):
         if e["name"] == mt:
             continue
-        nguoi = ten_nguoi_duyet(e)
-        if la := sorted(set(nguoi) - {NGUOI_DUYET}):
+        s = (doc(f"repos/{repo}/environments/{urllib.parse.quote(e['name'], safe='')}/secrets?per_page=100") or {}).get("secrets", [])
+        if TEN_KY.search(e["name"]) or any(SECRET_KY.search(x["name"]) for x in s):
+            lech += [f"{e['name']} (nơi ký): {x}" for x in lech_moi_truong(repo, e["name"])]
+        elif la := sorted(set(ten_nguoi_duyet(e)) - {NGUOI_DUYET}):
             lech.append(f"{e['name']} có người duyệt khác: {', '.join(la)}")
-        if not nguoi:
-            s = (doc(f"repos/{repo}/environments/{urllib.parse.quote(e['name'], safe='')}/secrets?per_page=100") or {}).get("secrets", [])
-            if TEN_KY.search(e["name"]) or any(SECRET_KY.search(x["name"]) for x in s):
-                lech.append(f"{e['name']} là nơi ký mà chưa có người duyệt")
     return lech
 
 
