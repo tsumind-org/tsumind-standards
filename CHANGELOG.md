@@ -8,6 +8,10 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.148.1 - 24/12/2026
+
+- Gỡ số liệu từng repo ngoài hệ sinh thái khỏi phiếu GH1, cập nhật STATE.
+
 ## 13.148.0 - 24/12/2026
 
 - [ADR-0053](docs/adr/0053-loc-ip-cho-token-dung-tren-may.md): token dùng trên máy phải lọc IP khi nền tảng hỗ trợ; IP thật chỉ nằm trong kho; theo dõi 7 ngày trước khi bật.

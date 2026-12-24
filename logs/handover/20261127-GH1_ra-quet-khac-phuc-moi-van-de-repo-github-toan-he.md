@@ -52,17 +52,6 @@ workflow ĐỎ ở lượt gần nhất trên nhánh mặc định. `-` = không
 | tsudev-org/tsucontact | tsucontact | 3 | 0/0 | 0 | 0 | 0 | - |
 | tsudev-org/tsusync | tsusync | archive | - | 0 | 0 | 0 | - (⚪ BỎ, chỉ đọc) |
 | tsudev-tsudev/app-la-ban | app-la-ban, app-la-ban-a9 | 7 | 0/0 | 0 | 4 | 0 | - |
-| tsudev-tsudev/sumy-wedding | wedding-sumy | - | **1/2** | tắt | 5 | 0 | - |
-| TsuGameLabs/tsudev-nuicam3d | ban-do-3d, tsugamelabs/tsudev-ban-do-3d, tsugamelabs/tsudev-nuicam3d | - | **8/28** | tắt | 9 | 0 | - |
-| TsuGameLabs/tsudev-luyen-go-phim | tsugamelabs/tsudev-luyen-go-phim | - | 0/0 | tắt | 6 | 0 | - |
-| TsuGameLabs/tsudev-game-kit, -chu-chim-vo-canh, -lat-manh-ghep, -noi-hinh-giong-nhau, -xin-chao-nui-cam | tsugamelabs/* | - | 0/0 | tắt | 0 | 0 | - |
-| xanuicam/ubnd-app | ubnd-app, ubnd-app-tong | - | **2/6** | 0 | 0 | 0 | **Dependabot Updates** |
-| xanuicam/ubnd | ubnd, ubnd-wt-* | - | 0/0 | - | 0 | 0 | - |
-| dieuhanhcongviecxanuicam/ubnd-ttpvhcc-qr | ubnd-ttpvhcc-qr | 0 | 0/1 | - | 4 | 0 | **Canh nội dung trên sản xuất, Triển khai GitHub Pages** |
-| dieuhanhcongviecxanuicam/ubnd-ap-an-hoa | ubnd-ap-an-hoa | - | - (tắt) | - | 7 | 0 | - |
-| dieuhanhcongviecxanuicam/quansu-xanuicam | quansu-xanuicam | - | 0/2 | - | 9 | 0 | - |
-| lichsuhomnay/mieubathuong | mieubathuong | - | **1/1** | - | 6 | 0 | **Dependabot Updates, Quét bảo mật** |
-| b4djl1h/b4djl1h-cmdb | b4djl1h-cmdb | - | 0/0 | - | 3 | 0 | - |
 
 Không phải repo git: `reclip` (dự án cục bộ, không có remote - chỉ rà mã cục bộ nếu chủ dự án muốn đưa lên GitHub),
 `luu-tru` (kho lưu trữ), `logs` (phiên điều phối).
@@ -122,14 +111,8 @@ gh api repos/$R --jq '.security_and_analysis'
 
 | Mức | Repo | Lý do |
 | --- | --- | --- |
-| 🔴 Cao | TsuGameLabs/tsudev-nuicam3d | 8 Dependabot High/Critical, 9 PR |
-| 🔴 Cao | xanuicam/ubnd-app | 2 Dependabot High/Critical, workflow Dependabot đỏ |
-| 🔴 Cao | lichsuhomnay/mieubathuong | 1 High/Critical, workflow "Quét bảo mật" đỏ |
-| 🔴 Cao | tsudev-tsudev/sumy-wedding | 1 High/Critical, secret scanning tắt |
 | 🔴 Cao | tsudev-org/tsufiles | CI đỏ trên `main`, 6 PR, 4 issue |
-| 🟠 Trung bình | dieuhanhcongviecxanuicam/ubnd-ttpvhcc-qr | "Canh nội dung trên sản xuất" + "Triển khai GitHub Pages" đỏ (site production) |
 | 🟠 Trung bình | tsulink, linux-packages, lotus-share, scoop-bucket | workflow đỏ trên nhánh mặc định |
-| 🟠 Trung bình | quansu-xanuicam (9 PR), ubnd-ap-an-hoa (7 PR), luyen-go-phim (6 PR), app-la-ban (4 PR), b4djl1h-cmdb (3 PR) | dọn PR |
 | 🟢 Thấp | các repo org còn lại | chỉ cảnh báo tư thế Scorecard + PR/issue lẻ (tiếp SEC3) |
 | ⚪ Bỏ | tsusync | archive |
 
@@ -155,3 +138,5 @@ akb close + akb sync, báo điều phối qua SendMessage. Trả lời tôi bằ
 
 - 27/11/2026 - phiên tsudev CP4a: mở phiếu theo yêu cầu chủ dự án; đo mục 1; rải bản sao vào `logs/handover/` của mọi
   thư mục dự án có repo git; nhắn hai phiên đang chạy (`ubnd-c1`, `remove-hwp-hwpx-support`).
+
+> 24/12/2026: đã gỡ số liệu từng repo ngoài hệ sinh thái khỏi phiếu này.
