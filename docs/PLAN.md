@@ -58,6 +58,7 @@ Gõ **"tiếp hàng đợi"** = lấy mục đầu tiên chưa xong và không b
 
 ### Danh sách chờ chủ dự án (agent không làm thay được - nhắc ở đầu phiên, không chặn hàng đợi)
 
+- ADR-0056: chọn phương án A, B (đề xuất) hoặc C cho việc chặn dùng khi app bị can thiệp (HD-0261).
 - ID1: sửa 2 câu CLAUDE.md máy (dọn phiếu theo ADR-0017 2.4; tên phiếu XK khuôn mới); cài lại hook `phase-context.py`.
 - KN9/AG1/KN10: cài `quyen-guard.py`, `kiem-tai-khoan-may.sh` vào thư mục hook máy; chạy `ap-mau-quyen.py` rồi `--ghi`.
 - ACC1: duyệt PR CODEOWNERS còn mở; gỡ quyền ghi của `tsudev-tsudev` (agent chuẩn bị danh sách + lệnh); duyệt câu CLAUDE.md cấp tài khoản.

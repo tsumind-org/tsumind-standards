@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0261
 - **Từ**: `tsumind-org/lotus-share` - **Đến**: `tsumind-org/tsumind-standards` (phiên điều phối)
 - **Thời điểm**: 21:30 24/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐANG XỬ LÝ - phần bắt buộc cập nhật xong ở `v13.151.0`; phần chặn can thiệp chờ chủ dự án chốt ADR-0056
 - **Ưu tiên / hạn**: cao - chủ dự án yêu cầu trực tiếp 24/12/2026, không nêu ngày hạn
 - **AKB**: không
 
@@ -70,4 +70,15 @@ Phiên lotus-share đọc nhanh `docs/APP_INTEGRITY.md` v2.15.0 để phiếu c�
 
 ## 5. Kết quả (bên nhận điền)
 
--
+Rà 25/12/2026, `v13.151.0`:
+
+| Yêu cầu | Kết luận | Xử lý |
+| --- | --- | --- |
+| Có bản mới ⇒ bắt buộc cập nhật | Đủ chữ, **thiếu cổng** | `APP_INTEGRITY.md` I2, 2.2 nêu rõ cấm "Để sau"; luật I đòi đúng ca test (`no_skip_test`), hạn 01/03/2027 |
+| App bị sửa ⇒ chặn dùng | Có modal, **chưa nói rõ khoá** | Mục 2.3: khoá như mục 2.2 |
+| Công cụ thứ ba ⇒ chặn | **Mâu thuẫn** với mục 0.1, 3 | ADR-0056, ba phương án, chờ chủ dự án |
+| Chế độ nhà phát triển ⇒ chặn | **Không làm được**: Android luôn trả 0 cho app bên thứ ba | Ghi nguồn ở ADR-0056 mục 2. Nhận định "đọc được cục bộ" ở mục 2 của phiếu này không còn đúng |
+
+- Đo mã trên `main`: `lotus-share` đã sửa; `app-la-ban` còn nút "Để sau" (`packages/app_shell/lib/src/cap_nhat.dart`), gửi phiếu riêng.
+- Chưa có `app-integrity.json`: `app-la-ban`, `qulythuchi`, `tsucontact`, `tsudisk`, `tsulink`. `sound-db`, `tsuswico` có tệp mà thiếu `update_gate.test`.
+- Không gửi phiếu con hàng loạt: repo nhận luật I qua lần đồng bộ quy ước, cổng tự nhắc.

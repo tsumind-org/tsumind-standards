@@ -17,6 +17,8 @@
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
+> **25/12/2026 - `13.151.0`**: HD-0261: cấm "Để sau" khi có bản mới, luật I `no_skip_test` của `check-install-update.sh` (hạn 01/03/2027), ADR-0056 chờ chủ dự án chốt. Dọn build: 0 GB (không build).
+>
 > **25/12/2026 - `13.150.0`**: xử lý HD-0263 (ADR-0055 một repo một máy), HD-0260, HD-0262, KN-0075, KN-0076. HD-0263 đã đóng 25/12/2026, máy DELL xong mục 7 (PR #555).
 > [OWNER] mỗi máy chạy một lần `/usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi` để hook mới có hiệu lực. Kế tiếp: ngoại lệ DeployKey của scoop-bucket trong `ruleset-mau.py`.
 > Dọn build: 0 GB (không build).
