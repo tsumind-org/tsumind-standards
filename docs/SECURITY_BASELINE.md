@@ -1,4 +1,4 @@
-# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.37.0)
+# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.38.0)
 
 > **Bất khả xâm phạm.** File này là chuẩn tối thiểu, không phải danh sách gợi ý.
 >
@@ -173,9 +173,13 @@ git config core.hooksPath .githooks
 | --- | --- | --- |
 | Quét secret trên toàn diễn biến PR | gitleaks | Có |
 | Phân tích tĩnh tìm lỗ hổng | CodeQL (Public) hoặc Semgrep OSS | Có với mức Cao trở lên |
-| Lỗ hổng phụ thuộc | `npm audit` / `pip-audit` / `dotnet list package --vulnerable` / OSV-Scanner | Có với mức Cao trở lên |
+| Lỗ hổng phụ thuộc | `npm audit` / `pip-audit` / `dotnet list package --vulnerable` / `quet-osv.py` | Có với mức Cao trở lên |
 | Cổng kiểm quy ước | `scripts/check-standards.sh` | Có |
 | Lint + test | Theo ngôn ngữ | Có |
+
+`python3 -I .standards/scripts/quet-osv.py` (từ v3.38.0, KN-0067) đọc mọi tệp khoá npm, Cargo, pub, NuGet, pip của repo, gồm gói gián tiếp, rồi đối chiếu OSV; không cần cài gì.
+Repo nhiều ngôn ngữ `SHOULD` chạy trên CI ở mỗi PR và hằng tuần: đầu tiên chỉ cảnh báo, sạch rồi thì thêm `--chan`. Mã 3 là chưa hỏi được OSV, `MUST NOT` coi là sạch.
+Miễn trừ một mã ở `.osv-mien-tru.tsv`, bắt buộc có hạn và lý do.
 
 ### 4.4. Lớp 4 - giám sát liên tục
 
@@ -310,7 +314,7 @@ Phần lớn mã chạy trong sản phẩm là mã của người khác. Đối 
   - Bản vá mang thuộc tính bảo mật (mã hoá kho) thì ứng dụng `MUST` kiểm lúc chạy và từ chối mở khi không đạt (ví dụ `PRAGMA cipher` khác thuật toán đã chọn).
   - `MUST NOT` gộp PR Dependabot nâng crate đang vá hay crate kéo theo nó: thay bằng PR riêng chép lại bản vá. Nâng thư viện C đi kèm (`sqlite3mc-src`) thì so
     danh sách `#ifndef HAVE_CIPHER_*` để tắt thuật toán mới bật mặc định, và giữ bindings cùng bản SQLite thật.
-- `SHOULD` sinh SBOM (`syft`, hoặc `npm sbom`) cho mỗi bản phát hành.
+- `SHOULD` sinh SBOM (`quet-osv.py --khong-mang --sbom <tệp>`, hoặc `syft`) cho mỗi bản phát hành.
 - **Repo fork/hard fork theo dõi bảo mật của dự án gốc** (`MUST`, từ v3.30.0, phiếu KN-0064, 16/12/2026): mọi repo còn giữ mã của
   dự án khác (có `.standards-upstream`, ADR "fork", hoặc NOTICE ghi bản phái sinh) - kể cả repo đã thôi gộp mã gốc và tự vá - `MUST` có
   workflow theo lịch (>= 1 lần/tuần + `workflow_dispatch`) đọc advisory đã công bố (`/repos/<gốc>/security-advisories?state=published`)

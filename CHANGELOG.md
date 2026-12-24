@@ -8,6 +8,12 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.141.0 - 24/12/2026
+
+- `scripts/quet-osv.py` và test (KN-0067, Phase UB3): đọc mọi tệp khoá npm, Cargo, pub, NuGet, pip của repo, xuất SBOM CycloneDX, đối chiếu lỗ hổng và gói độc hại ở OSV. Không cài gì,
+  chỉ gửi tên và phiên bản gói công khai. Miễn trừ phải có hạn và lý do; không hỏi được OSV thì báo mã riêng, không coi là sạch.
+- `SECURITY_BASELINE.md` v3.38.0 mục 4.3. CI của bộ quy ước chạy ở mức cảnh báo.
+
 ## 13.140.0 - 24/12/2026
 
 - Nhắc tạo lại token chỉ ở phiên điều phối, từ 3 ngày trước hạn, mỗi ngày một lần kể cả khi phiên mở qua đêm; quá hạn vẫn nhắc tới khi thay (chủ dự án 24/12/2026, HD-0247, HD-0257).
