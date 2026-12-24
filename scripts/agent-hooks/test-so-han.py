@@ -79,6 +79,14 @@ with open(path, "a", encoding="utf-8") as f:
     f.write("dong hong khong tab\n")
 check("dong hong => khong nem loi", isinstance(m.can_nhac(m.doc(path), hom_nay=today), list))
 
+hong = os.path.join(d, "hong.tsv")
+m.them(hong, ["giu.env", "A", "p", "d", "q", "2026-12-01", "2027-01-01"])
+with open(hong, "ab") as f:
+    f.write(b"\xff\n")
+truoc = open(hong, "rb").read()
+check("them: so hong ma hoa => tu choi, khong mat dong cu",
+      m.them(hong, ["moi.env", "B", "p", "d", "q", "2026-12-01", "2027-01-01"]) == 2 and open(hong, "rb").read() == truoc)
+
 # HD-0257: phase-context KHONG con nhac han o bat ky repo nao.
 hook_so = os.path.join(d, "hook.tsv")
 m.them(hook_so, ["cu.env", "OLD", "cloudflare", "d", "q", "2020-01-01", "2020-01-02"])

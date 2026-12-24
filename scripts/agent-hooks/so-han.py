@@ -166,6 +166,14 @@ def them(path, vals):
         print("   ngay khong hop le (YYYY-MM-DD hoac DD/MM/YYYY; ngay tao co the la khong-ro, het han co the la "
               "khong-han/khong-ro)")
         return 2
+    try:
+        with open(path, encoding="utf-8") as f:
+            f.read()
+    except FileNotFoundError:
+        pass
+    except (OSError, UnicodeDecodeError):  # doc() tra rong cho so hong: ghi tiep la xoa het dong cu
+        print(f"   tu choi: khong doc duoc so cu {path} - sua hoac doi ten tep do truoc, khong ghi de")
+        return 2
     rows = [r for r in doc(path) if not (r["tep"] == tep and r["bien"] == bien)]
     rows.append(dict(zip(COLS, [tep, bien, nen_tang, du_an, quyen, tao, het, "", ghi_chu,
                                 ten_hien_thi, trang])))
