@@ -159,7 +159,7 @@ def main():
         r = Repo(goc)
         r.commit("fix: sửa")
         truoc = r.doc("pubspec.yaml")
-        os.chmod(r.d / "win.rc", 0o444)
+        os.chmod(r.d / "win.rc", 0o400)
         ma, ra = r.chay("--ghi")
         if os.getuid():  # root ghi được cả tệp chỉ đọc
             xem("ghi hỏng giữa chừng: trả lại mọi tệp", ma == 1 and "Traceback" not in ra and r.doc("pubspec.yaml") == truoc, ra)
