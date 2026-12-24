@@ -99,6 +99,12 @@ BO_AUTOMODE = [
     "Owner standing authorization 04/12/2026 (ADR-0022): dismissing Dependabot, code-scanning and secret-scanning alerts with `gh api -X "
     "PATCH` and a real reason recorded in the repo's THREAT_MODEL.md or PR; secret-scanning alerts only after the leaked credential has "
     "been revoked (SECURITY_BASELINE 9.2).",
+    # ADR-0022 mục 2.2.1 (24/12/2026): agent không còn duyệt Environment ký - câu cũ cho phép phải được gỡ khỏi máy.
+    "Owner standing authorization 04/12/2026 (ADR-0022, XD-0003): approving GitHub Actions pending deployments of "
+    "any Environment (deploy and release-signing) only through `python3 ~/.claude/hooks/duyet-moi-truong.py` "
+    "(deterministic guard: run triggered by a machine account on the default branch, head commit merged through an "
+    "approved PR, workflow file unchanged, independent opus review required for signing Environments, audit log). "
+    "Never touching private keys or creating/rotating signing keys.",
     # ADR-0024 (BG-0004) thay dòng ADR-0023 (thoát 3 cho phần của chủ dự án đã bỏ).
     "Owner decision 05/12/2026 (tsumind-standards ADR-0023, XD-0009 option B): `python3 ~/.claude/hooks/duyet-pr.py --gop` may approve "
     "and merge a machine-account PR whose only red check is the copyright gate `Bảo vệ bản quyền` (copyright-gate lane: --da-ra plus "

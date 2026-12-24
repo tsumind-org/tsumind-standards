@@ -8,11 +8,17 @@ Mới nhất trên cùng.
 
 ---
 
-## 13.141.0 - 24/12/2026
+## 13.142.0 - 24/12/2026
 
 - `scripts/quet-osv.py` và test (KN-0067, Phase UB3): đọc mọi tệp khoá npm, Cargo, pub, NuGet, pip của repo, xuất SBOM CycloneDX, đối chiếu lỗ hổng và gói độc hại ở OSV. Không cài gì,
   chỉ gửi tên và phiên bản gói công khai. Miễn trừ phải có hạn và lý do; không hỏi được OSV thì báo mã riêng, không coi là sạch.
 - `SECURITY_BASELINE.md` v3.38.0 mục 4.3. CI của bộ quy ước chạy ở mức cảnh báo.
+
+## 13.141.0 - 24/12/2026
+
+- ADR-0022 mục 2.2.1 (chủ dự án duyệt): **Environment ký chỉ `nguyentrangtinhsu` duyệt, bằng tay**. `duyet-moi-truong.py` luôn từ chối Environment ký; mẫu quyền sửa theo. Deploy không đặt người duyệt vẫn tự động.
+  Mỗi máy: chủ dự án chạy lại lệnh áp mẫu một lần.
+- `cau-hinh-phat-hanh.py --kiem` rà người duyệt ở mọi Environment; nơi ký (nhận theo tên hoặc tên secret) phải có người duyệt, giới hạn nhánh/thẻ, tắt quyền quản trị bỏ qua. Nhận nhánh `main` ngoài thẻ `v*`.
 
 ## 13.140.0 - 24/12/2026
 

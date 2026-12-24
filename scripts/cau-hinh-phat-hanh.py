@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import concurrent.futures
 import copy
 import json
 import os
@@ -30,7 +31,7 @@ import urllib.parse
 
 CHU_DUOC_GHI = {"tsumind-org", "TsuGameLabs", "TsuTmyLINK"}
 NGUOI_DUYET = "nguyentrangtinhsu"
-NGUOI_HOP_LE = {NGUOI_DUYET, "tsumind-dev"}  # tài khoản agent được duyệt hộ khi chủ dự án đã thêm (ADR-0022 mục 2.2)
+TEN_KY = re.compile(r"sign|(^|[-_])ky($|[-_])|updater|release", re.I)
 SAO_LUU = os.path.expanduser("~/.local/share/tsumind/ruleset-sao-luu")
 KHUON_THE = ["refs/tags/v*", "refs/tags/V*"]
 CHUA_CO_THE = "chưa nhận thẻ nào, cần v*"
@@ -41,7 +42,7 @@ KHUON = {
 }
 GIU_KHOA = ("name", "target", "enforcement", "conditions", "rules", "bypass_actors")
 SECRET_KY = re.compile(r"(UPDATER|(?<!DE)SIGN|_STORE(_|$)|KEYSTORE|CERT|PRIVATE_KEY|KEY_ALIAS|KEY_PASSWORD|GPG|MINISIGN|P12|PFX)")
-MOI_TRUONG_HOP_LE = re.compile(r"^(release|packages|[a-z0-9-]*(sign|updater|release)[a-z0-9-]*)$")
+MOI_TRUONG_HOP_LE = re.compile(r"^(release|packages|ky-[a-z0-9-]+|[a-z0-9-]*(sign|updater|release)[a-z0-9-]*)$")
 
 
 class LoiGitHub(Exception):
@@ -131,24 +132,39 @@ def ten_nguoi_duyet(e: dict) -> list[str]:
 
 
 def lech_moi_truong(repo: str, mt: str) -> list[str]:
-    e = doc(f"repos/{repo}/environments/{mt}")
+    q = urllib.parse.quote(mt, safe="")
+    e = doc(f"repos/{repo}/environments/{q}")
     if e is None:
         return ["chưa có Environment"]
     lech = []
     nguoi = ten_nguoi_duyet(e)
     if not nguoi:
         lech.append("chưa có người duyệt")
-    elif la := sorted(set(nguoi) - NGUOI_HOP_LE):  # GitHub chỉ cần MỘT người trong danh sách bấm duyệt
-        lech.append(f"người duyệt lạ: {', '.join(la)}")
+    elif la := sorted(set(nguoi) - {NGUOI_DUYET}):  # GitHub chỉ cần MỘT người trong danh sách bấm duyệt
+        lech.append(f"người duyệt phải chỉ là {NGUOI_DUYET}, đang có thêm: {', '.join(la)}")
     if e.get("can_admins_bypass") is not False:
         lech.append("quản trị vượt được bước duyệt (Settings > Environments, tắt \"Allow administrators to bypass\")")
     if not (e.get("deployment_branch_policy") or {}).get("custom_branch_policies"):
         lech.append("chưa giới hạn nhánh/thẻ được dùng")
     else:
-        cs = gh(f"repos/{repo}/environments/{mt}/deployment-branch-policies?per_page=100")
+        cs = gh(f"repos/{repo}/environments/{q}/deployment-branch-policies?per_page=100")
         ten = sorted(f"{p.get('type', 'branch')}:{p['name']}" for p in cs["branch_policies"])
-        if "tag:v*" not in ten or set(ten) - {"tag:v*", "tag:V*"}:
-            lech.append("phải chỉ nhận thẻ v*, đang có: " + ", ".join(ten) if ten else CHUA_CO_THE)
+        if not ten or set(ten) - {"branch:main", "tag:v*", "tag:V*"}:
+            lech.append("phải chỉ nhận thẻ v* hoặc nhánh main, đang có: " + ", ".join(ten) if ten else CHUA_CO_THE)
+    return lech
+
+
+def lech_noi_khac(repo: str, mt: str) -> list[str]:
+    """Mọi Environment còn lại: nơi ký phải đạt khuôn như Environment chính; đã đặt người duyệt thì chỉ là NGUOI_DUYET (ADR-0022 mục 2.2.1)."""
+    lech = []
+    for e in (doc(f"repos/{repo}/environments?per_page=100") or {}).get("environments", []):
+        if e["name"] == mt:
+            continue
+        s = (doc(f"repos/{repo}/environments/{urllib.parse.quote(e['name'], safe='')}/secrets?per_page=100") or {}).get("secrets", [])
+        if TEN_KY.search(e["name"]) or any(SECRET_KY.search(x["name"]) for x in s):
+            lech += [f"{e['name']} (nơi ký): {x}" for x in lech_moi_truong(repo, e["name"])]
+        elif la := sorted(set(ten_nguoi_duyet(e)) - {NGUOI_DUYET}):
+            lech.append(f"{e['name']} có người duyệt khác: {', '.join(la)}")
     return lech
 
 
@@ -156,9 +172,10 @@ def lech_secret(repo: str, mt: str) -> tuple[list[str], int]:
     """So TÊN secret mà workflow có `environment: <mt>` tham chiếu với tên đang có. Không đọc giá trị.
     Secret ký (nhận theo tên) chỉ được nằm ở Environment: ở cấp repo hoặc org thì workflow trên nhánh bất kỳ đọc được, không qua người duyệt."""
     can = set()
-    for t in doc(f"repos/{repo}/contents/.github/workflows") or []:
-        if t["name"].endswith((".yml", ".yaml")):
-            nd = base64.b64decode(gh(f"repos/{repo}/contents/{t['path']}")["content"]).decode("utf-8", "replace")
+    tep = [t["path"] for t in doc(f"repos/{repo}/contents/.github/workflows") or [] if t["name"].endswith((".yml", ".yaml"))]
+    with concurrent.futures.ThreadPoolExecutor(6) as nhom:
+        for d in nhom.map(lambda t: gh(f"repos/{repo}/contents/{t}"), tep):
+            nd = base64.b64decode(d["content"]).decode("utf-8", "replace")
             if re.search(r"(?m)^\s+(environment|name):\s*['\"]?%s['\"]?\s*(#.*)?$" % re.escape(mt), nd) and "environment:" in nd:
                 can |= set(re.findall(r"secrets(?:\.|\[['\"])([A-Za-z_][A-Za-z0-9_]*)", nd))
     can.discard("GITHUB_TOKEN")
@@ -189,6 +206,7 @@ def kiem(repo: str, mt: str) -> bool:
     for ten in KHUON:
         dong(f"ruleset {ten}", siet(ten, co[ten])[1] if ten in co else ["chưa có"])
     dong(f"Environment {mt}", lech_moi_truong(repo, mt))
+    dong("người duyệt ở các Environment khác", lech_noi_khac(repo, mt))
     lech, so = lech_secret(repo, mt)
     dong(f"tên secret của workflow phát hành ({so})",
          lech if so else [f"chưa có workflow nào dùng Environment {mt}"])

@@ -5,7 +5,7 @@
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
-> **24/12/2026 - `13.141.0` QUÉT OSV** (Phase UB3): `scripts/quet-osv.py`. Quét `main` của 18 repo: `qulythuchi`, `sound-db` (domutils), `tsuswico` (domutils, ws; PR vá kẹt RI2), `tsusync`
+> **24/12/2026 - `13.142.0` QUÉT OSV** (Phase UB3): `scripts/quet-osv.py`. Quét `main` của 18 repo: `qulythuchi`, `sound-db` (domutils), `tsuswico` (domutils, ws; PR vá kẹt RI2), `tsusync`
 > (cross-spawn, ws, 2 gói NuGet, 2 crate), `lotus-share` (2 crate) có cảnh báo diện chặn. **Bước tiếp**: vá từng repo, rồi Phase UB2. Dọn build: 0.
 >
 > **24/12/2026 - `13.140.0` NHẮC HẠN TOKEN** (HD-0257, HD-0247): chỉ phiên điều phối, từ 3 ngày trước hạn, mỗi ngày một lần; hook `nhac-han.py`; sổ hạn dựng lại 15 dòng.

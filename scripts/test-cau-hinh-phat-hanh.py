@@ -18,7 +18,7 @@ class Gia:
     """Mô phỏng phần REST mà công cụ dùng; ghi lại mọi lệnh ghi."""
     def __init__(s, rs=(), env=None, cs=(), secret=("K",), secret_mt=(), wf="    environment: release\n x: ${{ secrets.K }}\n", hong=None):
         s.rs = {i + 1: dict(copy.deepcopy(r), id=i + 1) for i, r in enumerate(rs)}
-        s.secret_mt = secret_mt; s.env, s.cs, s.secret, s.wf, s.hong, s.ghi = env, list(cs), secret, wf, hong, []
+        s.secret_mt = secret_mt; s.khac = []; s.env, s.cs, s.secret, s.wf, s.hong, s.ghi = env, list(cs), secret, wf, hong, []
 
     def __call__(s, d, pt="GET", than=None):
         d = d.split("?")[0].replace(f"repos/{R}/", "")
@@ -42,16 +42,20 @@ class Gia:
             if s.env is None:
                 raise c.LoiGitHub(d, "Not Found (HTTP 404)")
             return s.env
+        if d.startswith("environments/") and (k := [e for e in s.khac if d == "environments/" + e["name"]]):
+            return k[0]
         if d.endswith("deployment-branch-policies"):
             if pt == "POST":
                 s.cs.append(than)
             return {"branch_policies": s.cs}
         if d == "environments":
-            return {"environments": [{"name": "release"}] if s.env else []}
+            return {"environments": ([dict(s.env, name="release")] if s.env else []) + s.khac}
         if d == "actions/secrets":
             return {"secrets": [{"name": n} for n in s.secret]}
         if d == "environments/release/secrets":
             return {"secrets": [{"name": n} for n in s.secret_mt]}
+        if d == "environments/kho/secrets":
+            return {"secrets": [{"name": "KHO_GPG_KEY"}]}
         if d.endswith("secrets"):
             return {"secrets": []}
         if d == "contents/.github/workflows":
@@ -101,7 +105,7 @@ g = Gia([nhanh, *DU], ENV, [THE]); ma, _ = chay(g, "--ghi", R); ktra("ruleset nh
 g = Gia([DU[0], DU[0], DU[1]], ENV, [THE]); ma, _ = chay(g, "--ghi", R); ktra("hai ruleset cùng tên: dừng, không ghi", ma == 1 and not g.ghi)
 
 for ten, env, cs in [("quản trị vượt được", dict(ENV, can_admins_bypass=True), [THE]), ("không có người duyệt", dict(ENV, protection_rules=[]), [THE]),
-                     ("nhận cả nhánh main", ENV, [THE, {"name": "main", "type": "branch"}]), ("không giới hạn nhánh", dict(ENV, deployment_branch_policy=None), [])]:
+                     ("nhận nhánh lạ", ENV, [THE, {"name": "dev", "type": "branch"}]), ("không giới hạn nhánh", dict(ENV, deployment_branch_policy=None), [])]:
     g = Gia(DU, env, cs); ma, _ = chay(g, "--ghi", R); ktra(f"Environment {ten}: báo trượt, không sửa", ma == 1 and not g.ghi)
 g = Gia(DU, ENV, [THE], secret=()); ma, o = chay(g, "--kiem", R); ktra("thiếu secret: nêu tên", ma == 1 and "thiếu K" in o)
 g = Gia(DU, ENV, [THE], wf="on: push\n"); ma, _ = chay(g, "--kiem", R); ktra("không workflow nào dùng Environment: trượt", ma == 1)
@@ -114,6 +118,16 @@ la["protection_rules"][0]["reviewers"].append({"reviewer": {"login": c.NGUOI_DUY
 g = Gia(DU, la, [THE]); ma, o = chay(g, "--kiem", R); ktra("người lạ đứng cùng chủ dự án: vẫn trượt", ma == 1 and "nguoi-la" in o)
 ktra("nhận đúng tên secret ký", all(c.SECRET_KY.search(t) for t in ("A_APK_STORE", "A_PLAY_UPLOAD_STORE", "A_STORE_PASSWORD", "WINDOWS_CERTIFICATE", "MAC_SIGNING"))
      and not any(c.SECRET_KY.search(t) for t in ("DESIGN_TOKEN", "VT_API_KEY", "TSU_VERSIONS_TOKEN")))
+def khac(ten, nguoi, **them):
+    g = Gia(DU, ENV, [THE]); g.khac = [{**ENV, **them, "name": ten, "protection_rules": [{"type": "required_reviewers", "reviewers": [{"reviewer": {"login": n}} for n in nguoi]}] if nguoi else []}]
+    return chay(g, "--kiem", R)[0]
+ktra("nơi khác: agent là người duyệt thì trượt", khac("production", ["tsumind-dev"]) == 1 and khac("production", [c.NGUOI_DUYET, "tsumind-dev"]) == 1)
+ktra("nơi khác: nơi ký không ai duyệt thì trượt", khac("ky-android", []) == 1 and khac("kho", []) == 1)
+ktra("nơi khác: deploy không cần người duyệt", khac("production", []) == 0 and khac("versions", []) == 0 and khac("ky-android", [c.NGUOI_DUYET]) == 0)
+ktra("nơi ký khác: quản trị vượt được hoặc không giới hạn nhánh thì trượt", khac("ky-android", [c.NGUOI_DUYET], can_admins_bypass=True) == 1
+     and khac("kho", [c.NGUOI_DUYET], deployment_branch_policy=None) == 1 and khac("production", [c.NGUOI_DUYET], can_admins_bypass=True) == 0)
+tu = copy.deepcopy(ENV); tu["protection_rules"][0]["prevent_self_review"] = True
+ktra("bật prevent_self_review là chặt hơn: vẫn đạt", chay(Gia(DU, tu, [THE]), "--kiem", R)[0] == 0)
 an = copy.deepcopy(DU[0]); del an["bypass_actors"]
 g = Gia([an, DU[1]], ENV, [THE]); ma, _ = chay(g, "--kiem", R); ktra("không đọc được người vượt: mã 2", ma == 2)
 mien = copy.deepcopy(DU[1]); mien["bypass_actors"][0]["bypass_mode"] = "exempt"
