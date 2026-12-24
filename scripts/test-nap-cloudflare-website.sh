@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Kiểm thử nap-cloudflare-website.sh với gh và curl giả trong terminal giả (không mạng, token giả).
 set -uo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 exec python3 -I - "$PWD/scripts/nap-cloudflare-website.sh" <<'PY'
 import datetime, json, os, pathlib, pty, sys, tempfile
 
