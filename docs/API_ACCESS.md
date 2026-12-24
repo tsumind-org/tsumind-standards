@@ -1,4 +1,4 @@
-# API_ACCESS.md - Cấp quyền API để agent tự động thao tác nền tảng (v1.1.1)
+# API_ACCESS.md - Cấp quyền API để agent tự động thao tác nền tảng (v1.2.0)
 
 > Phiếu KN-0044 (tsutmylink, chủ dự án giao 09/12/2026). Bổ sung, không thay thế:
 > [ADR-0003](adr/0003-pham-vi-token-theo-tai-khoan-nhom-quyen.md) (token theo tài khoản × nhóm quyền, `SECURITY_BASELINE.md` mục 12.6) và
@@ -19,6 +19,8 @@
 3. `MUST NOT` dùng token quyền rộng (Global API Key, PAT classic `repo`+`admin:org`, Owner) hay đăng nhập trình duyệt bằng tài khoản chủ dự án
    để agent làm thay: lộ một khoá = mất cả hệ (12.4).
 4. Production deploy ưu tiên CI tầng 0 (Environment secret từng repo, OIDC khi nền tảng có). Token máy agent là tầng 1-3.
+5. Tạo hoặc hướng dẫn tạo token dùng trên máy: `MUST` nhắc điền IP hợp lệ khi nền tảng hỗ trợ; IP thật chỉ nằm trong kho, `MUST NOT` ghi vào repo hay hội thoại
+   ([ADR-0053](adr/0053-loc-ip-cho-token-dung-tren-may.md)).
 
 ## 1. Quy trình chung (chủ dự án)
 

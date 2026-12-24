@@ -80,6 +80,15 @@ Không có terminal riêng: báo agent chạy `tsu-nhan-bi-mat` (clipboard, tự
 Agent repo `xanuicam/ubnd` dùng: `tsu-kv --tai-khoan may-ubnd chay ubnd-cloudflare-ten-mien -- node scripts/cloudflare-chuan-hoa-ten-mien.mjs`.
 `may-ubnd` gọi từ repo khác bị từ chối trước khi đọc access token.
 
+**1.5 Danh sách IP hợp lệ** (ADR-0053) - chủ dự án nhập trên web, không gửi IP qua chat:
+
+1. Lấy IP: đang ở mạng nào thì mở `https://www.cloudflare.com/cdn-cgi/trace` bằng trình duyệt ở mạng đó (tắt VPN/WARP), chép giá trị sau `ip=`.
+2. Secrets Manager › **Secrets** › New secret, project `tsumind-dieu-phoi`, tạo hai mục:
+   - Name `IP_TSUMIND_HOP_LE__IP_NHA`, Value: IP ở nhà
+   - Name `IP_TSUMIND_HOP_LE__IP_CO_QUAN`, Value: các IP ở cơ quan, cách nhau bằng dấu phẩy
+3. Không nhập IP mạng di động, IP nội bộ (`192.168.`, `10.`, `172.16.`-`172.31.`), hay dải rộng hơn `/24`.
+4. Agent kiểm, không in IP: `tsu-kv --tai-khoan may-dieu-phoi chay ip-tsumind-hop-le -- python3 -I scripts/theo-doi-ip.py kiem`.
+
 ## 2. Agent cài và dùng
 
 ```bash
