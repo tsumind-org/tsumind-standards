@@ -17,7 +17,7 @@
 #   đích máy chủ/trình duyệt khai ở "server_egress": [{"hosts": [...], "from": "server|browser|server+browser", "purpose": "..."}];
 #   "update_hosts" (nguồn chính của trang) được rỗng. "server_egress" bị từ chối ở mọi kind khác.
 # "kind": "hub-web" (website chính, ADR-0054, phiếu XD-0094): "server_egress" như event-web, nhưng từng máy chủ và "from" phải khớp bảng mục 4
-#   ADR-0054; "update_hosts" chỉ tsumind.com/tsudev.com; "exceptions" rỗng; mục có api.telegram.org phải có "redaction_test": tệp kiểm thử.
+#   ADR-0054 (so đúng tên, không tính tên miền con); "update_hosts" chỉ tsumind.com/tsudev.com; mọi danh sách mở khác rỗng; "scan_exclude" chỉ công cụ dựng; mục có api.telegram.org phải có "redaction_test": tệp kiểm thử.
 # "org_identity" (app công vụ dùng định danh đơn vị chủ quản, ADR-0035, phiếu XD-0068; chỉ "kind": "app"): {"adr": tệp của repo nhắc
 #   ADR-0035, "issuer": máy chủ OIDC, "egress": [{"hosts": [...], "purpose": "..."}]}; product + miền đơn vị phải có ở bảng mục 4 ADR-0035.
 # "signed_feed" (dữ liệu dùng chung có chữ ký, sửa từ trang quản trị riêng, ADR-0037, phiếu XD-0075; chỉ "kind": "app"): {"adr": tệp
@@ -135,16 +135,26 @@ if kind == "hub-web":
     for h in update_hosts:
         if not any(h == d or h.endswith("." + d) for d in ("tsumind.com", "tsudev.com")):
             die(f'"update_hosts" của hub-web chỉ nhận tsumind.com, tsudev.com và tên miền con: {h!r} (ADR-0054 mục 2)')
-    if m.get("exceptions"):
-        die('hub-web không dùng "exceptions" - đích mới phải có dòng ở bảng mục 4 ADR-0054')
+    for ten in ("exceptions", "allow_open_in_browser", "neutral_hosts", "local_network"):  # mọi cửa khác đều vòng qua bảng duyệt
+        if m.get(ten):
+            die(f'hub-web không dùng "{ten}" - đích mới phải có dòng ở bảng mục 4 ADR-0054')
+    # fnmatch: '*' khớp cả '/'. Chỉ nhận mẫu bắt đầu bằng đúng thư mục công cụ dựng, không phải mã chạy ở production.
+    for g in m.get("scan_exclude") or []:
+        if not isinstance(g, str) or not g.startswith(("scripts/", "packages/brand/build-", "packages/ui/.storybook/")):
+            die(f'"scan_exclude" của hub-web chỉ nhận scripts/, packages/brand/build-*, packages/ui/.storybook/: {g!r} (ADR-0054 mục 2)')
 
 def kiem_tep_test(p, nhan):
     root_real = os.path.realpath(root)
     real = os.path.realpath(os.path.join(root, p)) if isinstance(p, str) and p and "\0" not in p and not os.path.isabs(p) else ""
     if not real or os.path.commonpath([real, root_real]) != root_real or not os.path.isfile(real) or not TEST_FILE.search(os.path.basename(real)):
         die(f'{nhan} phải trỏ tệp kiểm thử có thật trong repo (ADR-0054 mục 2 điểm 3)')
+    if ".standards" in os.path.relpath(real, root_real).split(os.sep):
+        die(f'{nhan} phải là kiểm thử của repo, không phải bản sao bộ quy ước')
+    with open(real, encoding="utf-8", errors="replace") as f:
+        if not re.search(r"(?i)telegram", f.read()):
+            die(f'{nhan} phải kiểm chính lượt gửi Telegram (tệp không nhắc Telegram)')
 
-TEST_FILE = re.compile(r"(?i)(?:^|[._-])(?:test|spec)[._-]")
+TEST_FILE = re.compile(r"(?i)(?:^|[._-])(?:test|spec)[._-](?:.*\.)?(?:[cm]?[jt]sx?|py|sh)$")
 server_egress = m.get("server_egress", [])
 if not isinstance(server_egress, list):
     die('"server_egress" phải là danh sách')
@@ -439,7 +449,9 @@ def host_ok(h):
         return True
     if is_private_ip(h):
         return local_network
-    return any(h == a or h.endswith("." + a) for a in allowed)
+    if kind == "hub-web" and h in srv_hosts:
+        return True
+    return any(h == a or h.endswith("." + a) for a in (update_hosts if kind == "hub-web" else allowed))
 
 SKIP_DIRS = {".git", "node_modules", "vendor", "build", "dist", "target", ".dart_tool", ".gradle", "Pods", ".standards",
              "third_party", "docs", "logs", ".github", "test", "tests", "__tests__", "testdata", "fixtures", "bin", "obj",
@@ -600,6 +612,9 @@ for rel in files():
                     continue
                 if push_fcm and rel.startswith("server/") and h.lower() in FCM_HOSTS and not KHONG_MA_HOA.match(mt.group(0)):
                     continue
+                if kind == "hub-web" and h.lower() in srv_hosts and KHONG_MA_HOA.match(mt.group(0)):
+                    viol.append(f"{rel}:{n}: '{mt.group(0)}' không mã hoá - phải https/wss (ADR-0054)")
+                    continue
                 if not host_ok(h):
                     viol.append(f"{rel}:{n}: máy chủ '{h}' ngoài network-egress.json (E1-E5)")
 
@@ -635,6 +650,9 @@ for rel in files():
                     viol.append(f"{rel}:{line}: CSP connect-src '{t}' phủ cả máy chủ API của tổ chức - liệt kê đúng máy chủ cần (ADR-0044 mục 3)")
                     continue
                 if thuoc(h, may_qt) or rel.startswith("admin/") and thuoc(h, admin_hosts):  # máy chủ quản trị: loi_0037 đã báo theo dòng
+                    continue
+                if kind == "hub-web" and h.lower() in srv_hosts and ("*." in t or KHONG_MA_HOA.match(t)):
+                    viol.append(f"{rel}:{line}: CSP connect-src '{t}' rộng hơn máy chủ đã duyệt - viết đúng tên, https/wss (ADR-0054)")
                     continue
                 if h and not host_ok(h):
                     viol.append(f"{rel}:{line}: CSP connect-src '{t}' ngoài network-egress.json")

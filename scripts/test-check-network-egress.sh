@@ -221,7 +221,7 @@ ev() { # ev <tên> <server_egress JSON> [kind] [adr]
 SE='[{"hosts":["api.resend.com"],"from":"server","purpose":"gửi mã đăng nhập quản trị"}]'
 d=$(ev ev-dat "$SE"); expect 0 "event-web: đích server_egress có mục đích được phép" "$d"
 echo 'fetch("https://api.la.io/x")' > "$d/src/b.ts"; expect 1 "event-web: máy chủ chưa khai vẫn trượt" "$d"
-d=$(ev ev-app "$SE" app); expect 2 "server_egress ở kind app bị từ chối" "$d"
+d=$(ev ev-app "$SE" app); sed -i 's/"update_hosts":\[\]/"update_hosts":["tsumind.com"]/' "$d/network-egress.json"; expect 2 "server_egress ở kind app bị từ chối" "$d" '"server_egress" chỉ hợp lệ'
 d=$(ev ev-khong-adr "$SE" event-web docs/khong-co.md); expect 2 "event-web thiếu tệp adr" "$d"
 d=$(ev ev-adr-khac "$SE"); echo "Kiến trúc chung." > "$d/docs/ARCHITECTURE.md"; expect 2 "event-web: adr không nhắc ADR-0028" "$d"
 d=$(ev ev-thoat "$SE" event-web ../ngoai.md); expect 2 "event-web: adr ra ngoài repo" "$d"
@@ -248,7 +248,7 @@ d=$(ev ev-sdk "$SE"); echo '{"dependencies":{"@sentry/nextjs":"8.0.0"}}' > "$d/p
 
 # kind "hub-web" (ADR-0054, phiếu XD-0094): duyệt từng máy chủ
 hw() { # hw <tên> <server_egress JSON> [product] [update_hosts JSON] [trường thêm]
-  local d upd='["tsumind.com"]'; d=$(mk "$1"); echo "Đường mạng theo ADR-0054." > "$d/docs/ARCHITECTURE.md"; mkdir -p "$d/test"; echo "//" > "$d/test/notify.test.ts"
+  local d upd='["tsumind.com"]'; d=$(mk "$1"); echo "Đường mạng theo ADR-0054." > "$d/docs/ARCHITECTURE.md"; mkdir -p "$d/test"; echo "// Telegram" > "$d/test/notify.test.ts"; echo "// Telegram" > "$d/test/test-ghi-chu.md"; echo "//" > "$d/test/rong.test.ts"
   printf '{"v":1,"product":"%s","kind":"hub-web","adr":"docs/ARCHITECTURE.md","update_hosts":%s,"allow_open_in_browser":[],"server_egress":%s%s}\n' \
     "${3:-tsumind}" "${4:-$upd}" "$2" "${5:-}" > "$d/network-egress.json"
   echo 'await fetch("https://api.resend.com/emails")' > "$d/src/mail.ts"; echo "$d"
@@ -269,6 +269,24 @@ d=$(hw hw-tg-thieu "$(tg '')"); expect 2 "hub-web: Telegram thiếu redaction_te
 d=$(hw hw-tg-khong "$(tg ',"redaction_test":"test/khong.test.ts"')"); expect 2 "hub-web: redaction_test không tồn tại" "$d"
 d=$(hw hw-tg-sai "$(tg ',"redaction_test":"src/mail.ts"')"); expect 2 "hub-web: redaction_test không phải tệp kiểm thử" "$d"
 d=$(hw hw-tg-dat "$(tg ',"redaction_test":"test/notify.test.ts"')"); expect 0 "hub-web: Telegram có redaction_test" "$d"
+d=$(hw hw-tg-md "$(tg ',"redaction_test":"test/test-ghi-chu.md"')"); expect 2 "hub-web: redaction_test không phải mã nguồn" "$d"
+d=$(hw hw-tg-rong "$(tg ',"redaction_test":"test/rong.test.ts"')"); expect 2 "hub-web: redaction_test không nhắc Telegram" "$d" "không nhắc Telegram"
+d=$(hw hw-tg-std "$(tg ',"redaction_test":".standards/a.test.ts"')"); mkdir -p "$d/.standards"; echo "// Telegram" > "$d/.standards/a.test.ts"; expect 2 "hub-web: redaction_test trong .standards bị từ chối" "$d" "bản sao bộ quy ước"
+for k in allow_open_in_browser neutral_hosts; do
+  d=$(hw "hw-$k" "[$HR]"); sed -i "s/\"allow_open_in_browser\":\[\]/\"$k\":[\"api.telegram.org\"]/" "$d/network-egress.json"; expect 2 "hub-web: $k không mở được đích" "$d" "không dùng"
+done
+d=$(hw hw-lan "[$HR]" tsumind '["tsumind.com"]' ',"local_network":true'); expect 2 "hub-web: không nhận local_network" "$d" "không dùng"
+for g in '*' 'apps/*' 'services/x.ts' 'packages/*'; do
+  d=$(hw hw-loai "[$HR]" tsumind '["tsumind.com"]' ",\"scan_exclude\":[\"$g\"]"); expect 2 "hub-web: scan_exclude $g bị từ chối" "$d" "scan_exclude"
+done
+d=$(hw hw-loai-ok "[$HR]" tsumind '["tsumind.com"]' ',"scan_exclude":["scripts/*"]'); mkdir -p "$d/scripts"; echo 'fetch("https://api.la.io/x")' > "$d/scripts/a.js"; expect 0 "hub-web: loại được công cụ dựng" "$d"
+d=$(hw hw-quet-con "[$HR]"); echo 'fetch("https://x.api.resend.com/a")' > "$d/src/b.ts"; expect 1 "hub-web: tên miền con trong mã vẫn trượt" "$d" "x.api.resend.com"
+d=$(hw hw-quet-nha "[$HR]"); echo 'fetch("https://id.tsumind.com/a")' > "$d/src/b.ts"; expect 0 "hub-web: tên miền con của hệ được phép" "$d"
+d=$(hw hw-http "[$HR]"); echo 'fetch("http://api.resend.com/a")' > "$d/src/b.ts"; expect 1 "hub-web: http tới máy chủ duyệt vẫn trượt" "$d" "không mã hoá"
+d=$(hw hw-csp-sao "[$HR]"); echo "const c = \"connect-src 'self' https://*.api.resend.com\";" > "$d/src/csp.ts"; expect 1 "hub-web: CSP ký tự đại diện quanh máy chủ duyệt" "$d" "rộng hơn"
+for k in org_identity signed_feed org_workspace; do
+  d=$(hw "hw-$k" "[$HR]" tsumind '["tsumind.com"]' ",\"$k\":{}"); expect 2 "hub-web: không nhận $k" "$d" "chỉ hợp lệ"
+done
 d=$(hw hw-sdk "[$HR]"); echo '{"dependencies":{"@sentry/nextjs":"8.0.0"}}' > "$d/package.json"; expect 1 "hub-web vẫn cấm SDK telemetry" "$d"
 d=$(hw hw-csp "[$HR]"); echo "const c = \"connect-src 'self' https:\";" > "$d/src/csp.ts"; expect 1 "hub-web vẫn cấm nguồn CSP trần" "$d"
 

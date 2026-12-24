@@ -12,7 +12,9 @@ thì không cổng nào báo khi website kết nối tới nơi mới.
 
 1. Thêm `"kind": "hub-web"`, chỉ cho `product` có trong bảng mục 4. Khuôn `server_egress` dùng lại của `event-web`.
 2. **Duyệt từng máy chủ, không duyệt cả sản phẩm.** Mỗi máy chủ trong `server_egress` phải khớp đúng một dòng của bảng, kể cả cột "Từ". Thêm đích mới `MUST` có
-   chủ dự án duyệt và thêm dòng ở đây trước. `update_hosts` chỉ nhận `tsumind.com`, `tsudev.com` và tên miền con. `exceptions` phải rỗng.
+   chủ dự án duyệt và thêm dòng ở đây trước. So đúng tên máy chủ, không tính tên miền con; kết nối phải mã hoá. `update_hosts` chỉ nhận `tsumind.com`, `tsudev.com`
+   và tên miền con. `exceptions`, `allow_open_in_browser`, `neutral_hosts`, `local_network` không dùng. `scan_exclude` chỉ nhận công cụ dựng: `scripts/`,
+   `packages/brand/build-*`, `packages/ui/.storybook/`.
 3. **Báo động gửi ra ngoài phải lọc dữ liệu cá nhân.** Mục có `api.telegram.org` `MUST` có `"redaction_test"` trỏ tệp kiểm thử của repo, chứng minh email, IP, mã phiên,
    token và số điện thoại bị che trước khi gửi, ở mọi nơi gửi. Áp cho cả kênh thư báo động.
 4. Kiểm 1-4 của ADR-0008 giữ nguyên, kể cả cấm SDK telemetry. Ghép chuỗi tên gói để cổng không thấy là vi phạm.
@@ -22,14 +24,19 @@ thì không cổng nào báo khi website kết nối tới nơi mới.
 
 ## 3. Giới hạn
 
-Cổng quét mã tĩnh: không thấy đích lấy từ biến môi trường, và không chặn được `img-src https:`. Repo `MUST` liệt kê đích từ biến môi trường và có bảng kiểm kê
+- Cổng quét mã tĩnh, không thấy đích lấy từ biến môi trường: máy chủ cơ sở dữ liệu Neon (`DATABASE_URL`) và địa chỉ nhận thư báo động (`ALERT_EMAIL_WEBHOOK`).
+- Cổng không chặn được `img-src https:`.
+- Cột "Từ" chỉ so với tệp khai, không biết đoạn mã nào chạy ở trình duyệt.
+- `redaction_test`: cổng chỉ kiểm tệp có thật và có nhắc Telegram. Test có phủ mọi nơi gửi, gồm cả thư, là việc của người rà và CI của repo.
+
+Repo `MUST` liệt kê đích từ biến môi trường và có bảng kiểm kê
 riêng (website chính: `docs/adr/0010-duong-mang-cua-website-chinh.md`). Người rà PR đổi `network-egress.json` sang `hub-web` `MUST` đối chiếu repo với cột 1.
 
 ## 4. Máy chủ được duyệt
 
 | Repo | `product` | Máy chủ | Từ | Dùng cho | Duyệt |
 | --- | --- | --- | --- | --- | --- |
-| `tsumind-org/tsumind` | `tsumind` | `neon.tech` | server | cơ sở dữ liệu tài khoản và nội dung; cổng hạn mức | 24/12/2026 |
+| `tsumind-org/tsumind` | `tsumind` | `console.neon.tech` | server | đọc hạn mức cơ sở dữ liệu | 24/12/2026 |
 | `tsumind-org/tsumind` | `tsumind` | `9541f44e84433a32b013ec31bae14848.r2.cloudflarestorage.com` | server+browser | lưu và tải tệp cài đặt, tệp tải lên | 24/12/2026 |
 | `tsumind-org/tsumind` | `tsumind` | `api.resend.com` | server | thư xác minh, đặt lại mật khẩu, thư hợp tác | 24/12/2026 |
 | `tsumind-org/tsumind` | `tsumind` | `challenges.cloudflare.com` | server+browser | chống bot (Turnstile) | 24/12/2026 |
