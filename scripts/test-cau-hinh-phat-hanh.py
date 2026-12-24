@@ -140,7 +140,7 @@ case "$1 $2" in
 esac''')
 open(B + "/age", "w").write('#!/usr/bin/env bash\nwhile [ $# -gt 0 ]; do [ "$1" = -o ] && o=$2; shift; done; cat > "$o"\n')
 for f in ("gh", "age"):
-    os.chmod(f"{B}/{f}", 0o755)
+    os.chmod(f"{B}/{f}", 0o700)
 S = os.path.join(TAM, "s"); os.mkdir(S); shutil.copy(os.path.join(DAY, "tao-khoa-cap-nhat.sh"), S)
 SL = tempfile.mkdtemp(dir=DAY)  # ngoài tmpfs; có .git của repo nên dùng để thử ca bị từ chối
 NN = os.path.join(TAM, "nn"); open(NN, "w").write("age1" + "q" * 58 + "\n")
