@@ -17,6 +17,8 @@
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
+> **24/12/2026 (tối) - `13.145.2`, NÂNG CÔNG CỤ VÀ GỠ ỦNG HỘ GẦN XONG** (HD-0241, HD-0251): chi tiết và việc chờ chủ dự án ở BG-0026 mục 7. **Bước tiếp**: gộp tsuscan #94, rồi đồng bộ các repo thiếu tính năng thật. Dọn build: ~21 GB.
+>
 > **24/12/2026 - LAPTOP DELL DỜI XONG 44/44 REPO** (HD-0254 mục 6, Phase CT5). Việc còn lại của phiên này: `logs/handover/20261224_BG-TE1AV_ban-giao-phien-laptop-dell.md`. Dọn build: ~3,04 GB.
 >
 > **24/12/2026 - `13.145.0` KIỂM VIỆC TRÙNG** (Phase UB1 xong, `viec-trung.py`). **Bước tiếp**: đồng bộ bộ quy ước xuống từng repo (BG-0026 mục 2.0a). Dọn build: 0.
