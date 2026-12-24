@@ -28,6 +28,7 @@ Mục đích: tiết kiệm thời gian và tránh người dùng bấm nhầm.
 | 4 | Dòng cho phép deploy bằng script cục bộ mâu thuẫn hướng deploy qua CI | Khi repo xong `HD-0253`: gộp `main` là CI tự deploy, agent duyệt Environment bằng công cụ. Thu hẹp dòng cục bộ theo từng repo |
 | 5 | Environment `production` nhiều repo chưa có tài khoản agent trong người duyệt, hoặc bật `prevent_self_review` | Rà bằng `duyet-moi-truong.py --thu`, lập danh sách. Environment ký vẫn theo ADR-0022: chủ dự án chốt từng repo |
 | 6 | Agent dừng vì không biết đường đúng (lệnh ghép, `gh pr merge` trần) | Khi bị chặn, hook in đúng lệnh thay thế. Thêm ca test cho từng lần chặn nhầm. Ca gặp 24/12: hook nhầm cờ `--ghi` của `projects-move.py` với công cụ áp quyền khi hai tên nằm chung một lệnh; ống dẫn có nhắc tên tệp cấu hình trong **nội dung tài liệu** cũng bị chặn |
+| 7 | Phiên mở trên máy chưa cấu hình thư mục tạm mà không ai biết (KN-0073) | Hook SessionStart gọi `thu-muc-tam.py --kiem`, chỉ in khi thoát 1 |
 
 ## 4. Không nới
 
