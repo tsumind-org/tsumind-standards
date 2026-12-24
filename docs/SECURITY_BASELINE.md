@@ -162,8 +162,8 @@ git config core.hooksPath .githooks
   bắt buộc cổng kiểm CI xanh, cấm force-push, cấm xóa nhánh.
 - `MUST` (ADR-0011, chủ dự án chốt 03/12/2026) ruleset nhánh mặc định MỌI repo đòi **1 người duyệt**
   (`required_approving_review_count: 1`, `dismiss_stale_reviews_on_push: true`, `require_last_push_approval: true`,
-  `required_review_thread_resolution: true`), `bypass_actors` rỗng (kể cả admin, DeployKey). `MUST NOT` hạ hay
-  thêm ngoại lệ, kể cả tạm thời. Ruleset mẫu và ai duyệt: [ADR-0011](adr/0011-bat-buoc-nguoi-duyet-tren-main-moi-repo.md).
+  `required_review_thread_resolution: true`), `bypass_actors` rỗng (kể cả admin, DeployKey; ngoại lệ có tên ở ADR-0011 mục 2.8).
+  `MUST NOT` tự hạ hay thêm ngoại lệ, kể cả tạm thời. Ruleset mẫu và ai duyệt: [ADR-0011](adr/0011-bat-buoc-nguoi-duyet-tren-main-moi-repo.md).
 
 ### 4.3. Lớp 3 - kiểm trên CI (mỗi PR)
 
