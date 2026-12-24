@@ -87,6 +87,7 @@ Agent repo `xanuicam/ubnd` dùng: `tsu-kv --tai-khoan may-ubnd chay ubnd-cloudfl
    - Name `IP_TSUMIND_HOP_LE__IP_NHA`, Value: IP ở nhà
    - Name `IP_TSUMIND_HOP_LE__IP_CO_QUAN`, Value: các IP ở cơ quan, cách nhau bằng dấu phẩy
 3. Không nhập IP mạng di động, IP nội bộ (`192.168.`, `10.`, `172.16.`-`172.31.`), hay dải rộng hơn `/24`.
+   IP có dấu `:` là IPv6: giữ bốn nhóm đầu rồi thêm `::/64`, vd. `2606:4700:1:2::/64`.
 4. Agent kiểm, không in IP: `tsu-kv --tai-khoan may-dieu-phoi chay ip-tsumind-hop-le -- python3 -I scripts/theo-doi-ip.py kiem`.
 
 ## 2. Agent cài và dùng
