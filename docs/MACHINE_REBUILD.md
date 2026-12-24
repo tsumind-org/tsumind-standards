@@ -40,7 +40,7 @@ Trong lúc vẫn chạy trên ổ cũ/tạm: tối đa 2 phiên agent, không bu
 3. `~/.ssh/config`: `Host tsumind-lm`, `HostName <IP-may-sao-luu>` (script `trang-thai-sao-luu.sh` lấy địa chỉ LM từ đây), `HostKeyAlias`, `IdentitiesOnly yes`, `UserKnownHostsFile ~/.ssh/known_hosts_lm`, `StrictHostKeyChecking yes`.
    Vân tay khoá host LM phải được LM xác nhận qua phiếu trước khi ghim.
 4. Đăng phiếu nguyên tử: `put .<ten>.tmp` → `chmod 644 .<ten>.tmp` → `rename`. **`sftp put` giữ quyền tệp nguồn**: tệp 600 cục bộ lên kênh vẫn 600 và lượt tự động
-   LM không đọc được. Tệp trạng thái (`SAOLUU_PC.md`) cũng vậy.
+   LM không đọc được. Tệp trạng thái (`SAOLUU_DELL.md`) cũng vậy.
 5. Bộ canh phiếu: timer `tsumind-canh-phieu-lm` (5 phút) báo Windows khi có phiếu LM mới.
 
 ## 3. Khôi phục snapshot
@@ -80,7 +80,7 @@ Trong lúc vẫn chạy trên ổ cũ/tạm: tối đa 2 phiên agent, không bu
 
 1. Lượt đầu: `backup $HOME` với hostname cũ, thẻ `cai-lai-<ngay>`, loại thư mục khôi phục tạm.
 2. Ghi lại tệp mốc mà script đọc (`trang-thai-hang-ngay/dat-cuoi`, `snapshot-moi-nhat`) theo snapshot mới - mốc cũ làm timer báo trượt nhầm.
-3. Ghi `SAOLUU_PC.md` (kèm dòng SMART, `chmod 644` trên kênh). Bật `tsumind-saoluu-lm.timer`; bí mật lấy qua `tsu-kv chay saoluu-lm -- ...` (không `bws` trực tiếp).
+3. Ghi `SAOLUU_DELL.md` (kèm dòng SMART, `chmod 644` trên kênh). Bật `tsumind-saoluu-lm.timer`; bí mật lấy qua `tsu-kv chay saoluu-lm -- ...` (không `bws` trực tiếp).
 4. Đạt khi `trang-thai-sao-luu --ngan` mã 0 và LM thấy `POST /maychinh/snapshots/<id>` trong nhật ký rest-server.
 
 ## 8. Gỡ đường vào dựng lúc cứu máy
