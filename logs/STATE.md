@@ -7,7 +7,7 @@
 >
 > **24/12/2026 - `13.130.0` tới `13.138.0`**: trần trễ phát hành và `nang-phien-ban.py` (HD-0252), ba địa chỉ email (XD-0089), Android 13 (KN-0072), `kiem-deploy.py` (UB4), `thu-muc-tam.py`
 > (KN-0073), gỡ luật hỏi còn sót khi gộp PR (HD-0255). **Bước tiếp**: BG-0026 mục 7 (bảng việc còn lại từng repo), rồi Phase UB2, UB3; gắn `kiem-deploy.py` vào workflow deploy khi repo đồng bộ `v13.136.0`.
-> Dọn build: ~0 GB ở repo này.
+> Dọn build: ~7,5 GB (41 worktree đã gộp).
 >
 > **23/12/2026 - `13.128.0` KHÔNG DONATE** (HD-0251, ADR-0047): cổng 5s `check-ung-ho.py`, bãi bỏ ADR-0038. **Bước tiếp**: BG-0026 mục 2.0a, mỗi repo con đồng bộ và sửa
 > giao diện một lượt; PR Node #501 nay lấy số `13.129.0`. Dọn build: 0.
