@@ -204,6 +204,14 @@ def dau_vet(d):
     return git(d, "rev-parse", "HEAD", check=True), git(d, "status", "--porcelain", check=True)
 
 
+def worktree_chay(w):
+    try:
+        dau_vet(w)
+        return True
+    except (OSError, RuntimeError):
+        return False
+
+
 def lui(repo_cu, repo_moi, da_doi, da_lien, wts_cu):
     """Lùi từng bước; một bước lỗi vẫn làm tiếp bước sau. Trả danh sách bước không lùi được."""
     loi = []
@@ -276,6 +284,10 @@ def hoan_tac(tep):
     # Lần hoàn tác trước dở dang: bước đã về chỗ cũ thì bỏ qua; mọi bước đều đã về thì coi là chạy lần hai, vẫn chặn.
     da_ve = [c for c in doi if c[0].is_dir() and not c[0].is_symlink() and not os.path.lexists(c[1])]
     con_lai = [c for c in doi if c not in da_ve] or doi
+    if not ly and len(da_ve) == len(doi) and any(not worktree_chay(w) for w in wts):
+        hong = lui(cu_repo, moi_repo, [], [], wts) + [str(w) for w in wts if not worktree_chay(w)]
+        print("HOÀN TÁC THIẾU, worktree còn gãy: " + ", ".join(hong) if hong else f"ĐÃ SỬA WORKTREE: {cu_repo}")
+        return 1 if hong else 0
     for cu, m in con_lai:
         if m.is_symlink() or not m.is_dir():
             ly.append(f"không còn ở chỗ mới: {m}")

@@ -116,14 +116,15 @@ la = copy.deepcopy(ENV); la["protection_rules"][0]["reviewers"] = [{"reviewer": 
 g = Gia(DU, la, [THE]); ma, o = chay(g, "--kiem", R); ktra("người duyệt lạ: trượt, nêu tên", ma == 1 and "nguoi-la" in o)
 la["protection_rules"][0]["reviewers"].append({"reviewer": {"login": c.NGUOI_DUYET}})
 g = Gia(DU, la, [THE]); ma, o = chay(g, "--kiem", R); ktra("người lạ đứng cùng chủ dự án: vẫn trượt", ma == 1 and "nguoi-la" in o)
-ktra("nhận đúng tên secret ký", all(c.SECRET_KY.search(t) for t in ("A_APK_STORE", "A_PLAY_UPLOAD_STORE", "A_STORE_PASSWORD", "WINDOWS_CERTIFICATE", "MAC_SIGNING"))
+ktra("nhận đúng tên secret ký", all(c.SECRET_KY.search(t) for t in ("A_APK_STORE", "A_PLAY_UPLOAD_STORE", "A_STORE_PASSWORD", "WINDOWS_CERTIFICATE", "MAC_SIGNING", "CODESIGN_TOKEN", "WINDOWS_CODESIGN_PASSWORD"))
      and not any(c.SECRET_KY.search(t) for t in ("DESIGN_TOKEN", "VT_API_KEY", "TSU_VERSIONS_TOKEN")))
 def khac(ten, nguoi, **them):
     g = Gia(DU, ENV, [THE]); g.khac = [{**ENV, **them, "name": ten, "protection_rules": [{"type": "required_reviewers", "reviewers": [{"reviewer": {"login": n}} for n in nguoi]}] if nguoi else []}]
     return chay(g, "--kiem", R)[0]
 ktra("nơi khác: agent là người duyệt thì trượt", khac("production", ["tsumind-dev"]) == 1 and khac("production", [c.NGUOI_DUYET, "tsumind-dev"]) == 1)
 ktra("nơi khác: nơi ký không ai duyệt thì trượt", khac("ky-android", []) == 1 and khac("kho", []) == 1)
-ktra("nơi khác: design-* không phải nơi ký, *-signing thì phải", khac("design-preview", []) == 0 and khac("win-signing", []) == 1 and khac("design-signing", []) == 1)
+ktra("nơi khác: design-* không phải nơi ký, *-signing thì phải", khac("design-preview", []) == 0 and khac("win-signing", []) == 1 and khac("design-signing", []) == 1
+     and khac("windows-codesign", []) == 1 and khac("codesign", []) == 1 and khac("web_design", []) == 0)
 ktra("nơi khác: deploy không cần người duyệt", khac("production", []) == 0 and khac("versions", []) == 0 and khac("ky-android", [c.NGUOI_DUYET]) == 0)
 ktra("nơi ký khác: quản trị vượt được hoặc không giới hạn nhánh thì trượt", khac("ky-android", [c.NGUOI_DUYET], can_admins_bypass=True) == 1
      and khac("kho", [c.NGUOI_DUYET], deployment_branch_policy=None) == 1 and khac("production", [c.NGUOI_DUYET], can_admins_bypass=True) == 0)

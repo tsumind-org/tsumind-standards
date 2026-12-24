@@ -1152,6 +1152,8 @@ Nghiệm thu: số token đầu phiên đo trước/sau giảm, không mất lư
 
 - [x] (`v13.142.0`) `scripts/quet-osv.py`: Python thuần, không tải binary; thêm NuGet và pip; CI của repo này chạy ở mức cảnh báo
 - [x] Thử thật 24/12/2026: `tsuscan` 1073 gói trong 5 giây, 0 cảnh báo mức chặn; bản `tsucwico` trước #198 bị báo đúng hai lỗi High của `domutils`
+- [x] Quét `main` của 27 repo TsuMIND, TsuGameLabs, TsuTmyLINK (24/12/2026): 23 repo không có lỗ hổng mức chặn. Đã mở PR vá `tsumind-nuicam3d` #157 (12 mục), `tsumind-luyen-go-phim` #36 (3 mục).
+      `lotus-share` 2 mục chỉ đi qua webrtc đang tắt, đã khai ở `deny.toml`, rà lại 31/03/2027. `tsuswico` 3 mục: bản vá #131 kẹt ở RI2
 - [ ] Repo con thêm bước chạy khi đồng bộ; đổi sang `--chan` khi đã sạch
 
 Nghiệm thu: lỗ hổng biết trước trong cây thử được báo; CI thêm < 1 phút.

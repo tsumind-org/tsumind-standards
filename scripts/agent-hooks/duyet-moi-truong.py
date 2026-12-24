@@ -54,7 +54,7 @@ KHUON_THE = re.compile(r"v(?:[0-9]{2}\.[1-9][0-9]?\.[0-3][0-9][0-9]{2}|[0-9]+\.[
 MOI_TRUONG_KY = re.compile(r"packages|sign|(^|[-_])ky($|[-_])|updater|release|publish", re.I)
 
 # Cùng khuôn với SECRET_KY của scripts/cau-hinh-phat-hanh.py (test so hai bản): nơi chứa secret ký là nơi ký dù tên Environment là gì.
-SECRET_KY = re.compile(r"(UPDATER|(?<!DE)SIGN|_STORE(_|$)|KEYSTORE|CERT|PRIVATE_KEY|KEY_ALIAS|KEY_PASSWORD|GPG|MINISIGN|P12|PFX)")
+SECRET_KY = re.compile(r"(UPDATER|(?<!(?<![A-Z])DE)SIGN|_STORE(_|$)|KEYSTORE|CERT|PRIVATE_KEY|KEY_ALIAS|KEY_PASSWORD|GPG|MINISIGN|P12|PFX)")
 
 
 class TruotRaoChan(Exception):

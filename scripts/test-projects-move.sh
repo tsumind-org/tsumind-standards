@@ -111,6 +111,12 @@ if [[ $EUID != 0 ]]; then
 fi
 kiem "hoàn tác dở dang, symlink đã gỡ: chạy lại xong nốt" chay --hoan-tac "$nk"
 kiem "worktree chạy sau hoàn tác" git -C "$R/demo-wt" status
+# Lần trước sửa worktree lỗi: .git của worktree còn trỏ chỗ mới đã không còn
+sed -i "s#$R/demo-cu/#$R/Chu-So/Demo.Moi/#" "$R/demo-wt/.git"
+kiem "dựng ca: worktree đang gãy" khong git -C "$R/demo-wt" status
+kiem "thư mục đã về, worktree gãy: chạy lại sửa được" chay --hoan-tac "$nk"
+kiem "worktree chạy sau lần sửa" git -C "$R/demo-wt" status
+kiem "mọi thứ đã xong thì vẫn bị chặn" khong chay --hoan-tac "$nk"
 
 # 8. Đích chồng nhau và submodule ở worktree phụ
 tao Long Long/Long; kiem "chặn đích nằm trong nguồn" khong chay --doi "$R/Long"
