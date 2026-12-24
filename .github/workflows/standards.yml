@@ -104,6 +104,11 @@ jobs:
       - name: Quét OSV đọc đúng tệp khoá, không báo sạch nhầm (SECURITY_BASELINE 4.3)
         run: python3 -I scripts/test-quet-osv.py
 
+      - name: Bảng lưu ý đầu phiên (UB2)
+        run: |
+          python3 -I scripts/test-luu-y.py
+          python3 -I scripts/luu-y.py --kiem
+
       - name: Thư mục tạm của phiên (DISK_AND_WSL_SAFETY 6.5, KN-0073)
         run: python3 -I scripts/test-thu-muc-tam.py
 

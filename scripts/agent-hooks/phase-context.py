@@ -117,6 +117,24 @@ def lich_do(root):
         return []
 
 
+def luu_y(tep, ten):
+    """Phase UB2: chen bang "Luu y dang hieu luc" (toi da 6 dong x 300 ky tu) thay cho viec doc ca STATE. Khuon phai khop scripts/luu-y.py."""
+    dau, cuoi = "<!-- LUU-Y:DAU -->", "<!-- LUU-Y:CUOI -->"
+    try:
+        with open(tep, encoding="utf-8", errors="replace") as f:
+            nd = f.read()
+    except OSError:
+        return [f"- Trang thai: `{ten}`"]
+    if dau not in nd and cuoi not in nd:
+        return [f"- Trang thai: `{ten}`"]
+    than = [d.strip() for d in nd.partition(dau)[2].partition(cuoi)[0].splitlines() if d.strip()]
+    if nd.count(dau) != 1 or nd.count(cuoi) != 1 or nd.index(dau) > nd.index(cuoi) or len(than) > 6 \
+            or any(not d.startswith("- ") or len(d) > 300 for d in than):
+        return [f"- Trang thai: `{ten}` (bang luu y sai khuon: chay `luu-y.py --kiem`)"]
+    return [f"- Luu y dang hieu luc (tu `{ten}`; KHONG doc ca tep, can chi tiet thi `luu-y.py --tim <chu>` trong scripts/ hoac .standards/scripts/):"] \
+        + ["  " + d for d in than]
+
+
 NGAY_RQ = 3  # HD-0061 (SECURITY_BASELINE 4.5.1): rà sâu repo mỗi 3 ngày
 DONG_RQ = re.compile(r"^\| (\d{2}):(\d{2}) (\d{2})/(\d{2})/(\d{4}) \| (\d+) \|", re.M)
 
@@ -342,7 +360,7 @@ def main():
 
     for s in ("logs/STATE.md", "STATE.md"):
         if os.path.isfile(os.path.join(root, s)):
-            out.append(f"- Trang thai: `{s}`")
+            out += luu_y(os.path.join(root, s), s)
             break
     ho = sorted(glob.glob(os.path.join(root, "logs", "handover", "*.md")))
     if ho:
