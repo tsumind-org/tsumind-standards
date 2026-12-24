@@ -8,6 +8,13 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.138.0 - 24/12/2026
+
+MINOR: ngoại lệ đích danh, trang quản trị riêng cho website `tsu2015` (phiếu WEB-0048, chủ dự án duyệt).
+
+- ADR-0037 mục 7: website `tsu2015` có trang quản trị ở `quantri-2015.tsumind.com`, sau hai ứng dụng Cloudflare Access. Bảng mục 4 và cổng kiểm mạng không đổi.
+- `CONTROL_PLANE.md` v2.2.0, `AUTH_AND_ACCOUNT.md`: dẫn tới mục 7. Repo khác không phải sửa gì.
+
 ## 13.136.0 - 24/12/2026
 
 - `scripts/kiem-deploy.py` và test (KN-0067, Phase UB4): sau khi deploy website tĩnh, so mọi tệp đang chạy với bản vừa dựng, kèm dấu `version.json`. Bản cũ còn phục vụ với mã 200 thì báo đỏ. Đồng bộ xuống repo con.

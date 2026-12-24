@@ -6,6 +6,8 @@
 - **Cập nhật**: 17/12/2026 - thêm mục 2.3.1 (phương án thay thế L3-A/L6-A: xác thực chỉ bằng Cloudflare Access), chủ dự án duyệt trực tiếp
   ở phiên bộ quy ước, phiếu `XD-0077`, bộ quy ước `v13.105.0`; cùng ngày chủ dự án chốt `tsutmylink` chỉ giữ một tài khoản quản trị ⇒ thêm
   đoạn "Một quản trị viên duy nhất" ở mục 2.3.1, bộ quy ước `v13.106.0`
+- **Cập nhật**: 24/12/2026 - thêm mục 7 (website công khai có trang quản trị riêng: `tsu2015`), chủ dự án chọn phương án B của phiếu `WEB-0048`,
+  bộ quy ước `v13.138.0`
 - **Thay**: dòng `tsutmylink` ở bảng mục 4 [ADR-0035](0035-app-cong-vu-dung-dinh-danh-don-vi.md) (hết hiệu lực)
 - **Liên quan**: [ADR-0008](0008-du-lieu-tuyet-doi-o-thiet-bi.md), [`CONTROL_PLANE.md`](../CONTROL_PLANE.md) mục 1, 2, 3, 5,
   [`PRODUCT_POLICY.md`](../PRODUCT_POLICY.md) mục 3.9, 7; repo `tsutmylink` ADR-0019 của repo đó
@@ -165,3 +167,23 @@ hai máy chủ trước khi ra mắt, vẫn dưới `tsumind.com`, thì sửa b�
 - Nhà cung cấp hạ tầng (Cloudflare) vẫn thấy địa chỉ IP của lượt tải, như với E1 và E2.
 - Đây là ngoại lệ đích danh, không thêm đường vào danh sách đóng E1-E5, nên bộ quy ước tăng MINOR như ADR-0035.
 - Sản phẩm khác vẫn bị ADR-0008 và `CONTROL_PLANE.md` cấm. Ngoại lệ này không tạo tiền lệ.
+
+## 7. Website công khai có trang quản trị riêng (từ `v13.138.0`)
+
+Chủ dự án 24/12/2026, phiếu `WEB-0048`: website `tsu2015` nhận lời lưu bút của khách và cần nơi duyệt. Chủ dự án chọn trang quản trị riêng thay vì làm
+màn hình duyệt trong `console.`. Website không có app và không có bản phát đã ký, nên không vào bảng mục 4 (cổng `check-network-egress.sh` đọc
+bảng đó cho app). Đây là ngoại lệ đích danh của `CONTROL_PLANE.md` mục 1, mục 2 điểm 6 và mục 5 điểm 1, chỉ cho tên miền quản trị ở bảng dưới.
+
+| Repo | Website | Máy chủ quản trị | Chủ dự án duyệt | Xét lại |
+| --- | --- | --- | --- | --- |
+| `tsumind-org/tsu2015` | `2015.tsumind.com` | `quantri-2015.tsumind.com` | 24/12/2026 | khi có tài khoản cho khách, hoặc có vai trò quản trị thứ hai |
+
+Agent không tự thêm dòng. Đổi tên máy chủ quản trị trước khi ra mắt, vẫn dưới `tsumind.com`, thì sửa bằng bản PATCH.
+
+- Áp nguyên: mục 2.3 (L1, L2, L4, L5, L7 và đoạn "Thêm"), mục 2.3.1 (L3-A, L6-A, CSRF, một quản trị viên duy nhất), mục 2.4. Không áp: mục 2.1, 2.2 và
+  khối `signed_feed` ở mục 3, vì không có app và không có bản phát.
+- **Khác 1, tài khoản**: khi chỉ có đúng một vai trò, danh sách email là bí mật của Worker, thay cho bảng tài khoản ở L3-A. Email không có trong danh
+  sách ⇒ `403`. Thu quyền là sửa bí mật và có hiệu lực từ yêu cầu kế. Thêm vai trò thứ hai ⇒ `MUST` có bảng tài khoản.
+- **Khác 2, thư mục**: mã quản trị được nằm ngoài `admin/` nếu bản dựng của nó riêng và lượt dựng HỎNG khi mã đó lọt vào bản dựng công khai.
+- Worker quản trị đóng mặc định: thiếu cấu hình Access hoặc danh sách email ⇒ `503` cho mọi yêu cầu, kể cả tệp tĩnh. Hai ứng dụng Access tạo TRƯỚC khi gắn tên
+  miền; bước triển khai kiểm yêu cầu không có JWT bị chuyển sang trang đăng nhập Access.

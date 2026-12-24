@@ -1,7 +1,10 @@
-# TRẠM ĐIỀU HÀNH VÀ CỔNG XÁC THỰC TẬP TRUNG (v2.1.0)
+# TRẠM ĐIỀU HÀNH VÀ CỔNG XÁC THỰC TẬP TRUNG (v2.2.0)
+
+> **v2.2.0** (24/12/2026, bộ quy ước v13.138.0, phiếu `WEB-0048`, chủ dự án duyệt): thêm ngoại lệ đích danh cho website `tsu2015` ở mục 7
+> [ADR-0037](adr/0037-danh-ba-ky-so-va-may-chu-quan-tri-rieng.md).
 
 > **v2.1.0** (16/12/2026, bộ quy ước v13.101.0, phiếu `XD-0075`, chủ dự án duyệt): ngoại lệ đích danh cho mục 1, mục 2 điểm 6 và mục 5
-> điểm 1 - sản phẩm có tên ở mục 4 [ADR-0037](adr/0037-danh-ba-ky-so-va-may-chu-quan-tri-rieng.md) (hiện chỉ `tsutmylink`) có trang quản trị
+> điểm 1 - sản phẩm có tên ở mục 4 [ADR-0037](adr/0037-danh-ba-ky-so-va-may-chu-quan-tri-rieng.md) (`tsutmylink`) có trang quản trị
 > riêng, sau Cloudflare Access, đủ bảy lớp khoá tương đương mục 3. Website và sản phẩm khác không đổi.
 
 > **v12.0.0 ([ADR-0008](adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md))**: cổng `id.`/OIDC KHÔNG phục vụ người dùng sản phẩm; `console.` và
@@ -47,7 +50,7 @@
 - Mỗi vùng là **một Worker riêng, một bản dựng riêng**: mã quản trị không có trong bundle công khai (cổng kiểm quét
   bundle, mục 9). Lộ mã nguồn bundle công khai không lộ được bề mặt quản trị.
 - Tên miền mới chỉ dưới `tsumind.com`; `MUST NOT` mở thêm vùng điều hành thứ hai (`admin.`, `quantri.`...) ở website
-  sản phẩm - website sản phẩm được điều hành TỪ `console.` theo mục 5. Ngoại lệ duy nhất: tên miền quản trị ở mục 4 ADR-0037.
+  sản phẩm - website sản phẩm được điều hành TỪ `console.` theo mục 5. Ngoại lệ duy nhất: tên miền quản trị ở mục 4 và mục 7 ADR-0037.
 
 ## 2. Cổng xác thực tập trung `id.tsumind.com`
 
@@ -101,7 +104,7 @@ từ máy đã đăng ký, mọi lượt dùng ghi nhật ký + cảnh báo cao)
 
 Website sản phẩm (trang giới thiệu, tài liệu, máy chủ API riêng) `MUST`:
 
-1. **Không có trang quản trị riêng** (trừ sản phẩm có tên ở mục 4 ADR-0037). Nội dung, cấu hình, cờ tính năng, thông báo bảo trì, công tắc tắt khẩn cấp do
+1. **Không có trang quản trị riêng** (trừ sản phẩm có tên ở mục 4 hoặc mục 7 ADR-0037). Nội dung, cấu hình, cờ tính năng, thông báo bảo trì, công tắc tắt khẩn cấp do
    `console.` ghi vào nguồn trung tâm; website đọc bản đã công bố (API công khai hoặc tệp tĩnh đã ký).
 2. **Đăng ký vào sổ website** của `console.` (tên miền, repo, nơi chạy, URL kiểm sức khoẻ, người phụ trách) và công bố
    `https://<tên miền>/.well-known/tsudev/site.json`: `{ "product", "version", "commit", "built_at" }` - không bí mật.
