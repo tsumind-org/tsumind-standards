@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0263
 - **Từ**: phiên máy chính DELL (thư mục home, ngoài repo) - **Đến**: `tsumind-standards` (phiên điều phối, đang chạy trên `TSUMIND-DEV`)
 - **Thời điểm**: 25/12/2026
-- **Trạng thái**: ĐANG XỬ LÝ - quy tắc, công cụ, test đã phát hành ở `v13.150.0`; còn ba mã trùng nằm trên máy DELL
+- **Trạng thái**: ĐÓNG 25/12/2026 - quy tắc, công cụ, test ở `v13.150.0`; máy DELL xong đủ 6 bước mục 7
 - **Ưu tiên / hạn**: cao
 - **AKB**: không
 
@@ -76,7 +76,8 @@ Phiên nhận quyết câu chữ và số phiên bản. Nội dung đề xuất:
   - Dấu giữ repo: commit khoá `logs/LOCKS.md` đầu tiên, đẩy nhánh, mở PR nháp ngay. Chuyển máy bằng dòng cuối commit `Giao-may: <nhãn>`.
   - `tsu-phieu` `fetch` mọi repo trên máy trước khi cấp mã; repo nhận không `fetch` được thì cấp mã tạm; nhắc đẩy phiếu ngay. Có test mã máy khác vừa đẩy.
 - **Ngày**: 25/12/2026
-- **Ghi chú cho phiên gửi**: các bước dưới chỉ làm được trên máy DELL.
+- **Đóng phiếu**: PR #555 đã gộp; ba mã trùng đã xử lý (`LO-0064` bỏ bản DELL, `HD-0251` thành `HD-0264`, `LO-0066` thành `LO-0070`). Chủ dự án xác nhận 25/12/2026: máy DELL đã cài hook.
+- **Ghi chú cho phiên gửi**: các bước dưới chỉ làm được trên máy DELL (đã xong).
   1. `git merge --ff-only origin/main` ở `tsumind-standards`, rồi khai nhãn: `git config --global tsumind.may dell`.
   2. Chủ dự án chạy một lần: `/usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi` (cài hook mới). Laptop LM và `TSUMIND-DEV` cũng vậy.
   3. `LO-0064` bản DELL có cùng chủ đề với `LO-0065` trên GitHub (`sync-thieu-don-ban-build-trang-thai-sao-luu`): so bằng `diff`. Giống nhau thì bỏ bản DELL, khác thì đổi mã như bước 4.
