@@ -102,18 +102,23 @@ def duoi(root, sha, khoa):
 
 
 def may_cua_nhanh(root, goc, sha, ten):
-    """Máy làm nhánh này gần nhất: `Machine:` mới nhất trong các commit chưa gộp (nhánh có thể đã giao sang máy khác), không có thì tiền tố."""
-    for v in git(root, "log", "-200", "--format=%(trailers:key=Machine,valueonly,separator=%x2C)", f"{goc}..{sha}").split("\n"):
-        v = v.split(",")[-1].strip().lower()
-        if v in MAY:
-            return v
+    """Máy đang làm nhánh này. Nhánh có tiền tố máy là của máy đó, trừ khi có commit `Giao-may:` giao cho máy ghi `Machine:` gần nhất (commit
+    của máy khác vào nhánh bằng merge hay cherry-pick không đổi chủ). Nhánh không tiền tố: lấy `Machine:` gần nhất."""
     dau = ten.split("/", 1)[0].lower()
-    return dau if dau in MAY and "/" in ten else ""
+    dau = dau if dau in MAY and "/" in ten else ""
+    cuoi, giao = "", set()
+    for d in git(root, "log", "-200", "--first-parent", "--format=%(trailers:key=Machine,valueonly,separator=%x2C)|"
+                 "%(trailers:key=Giao-may,valueonly,separator=%x2C)", f"{goc}..{sha}").split("\n"):
+        m, _, gm = d.lower().partition("|")
+        m = m.split(",")[-1].strip()
+        cuoi = cuoi or (m if m in MAY else "")
+        giao |= {x.strip() for x in gm.split(",")}
+    return cuoi if cuoi and (not dau or cuoi in giao) else dau
 
 
-def nhanh_may_khac(root, chinh, minh, bay_gio):
+def nhanh_may_khac(root, chinh, minh, bay_gio, dang=""):
     """[(nhánh, máy hoặc "" nếu không rõ, số giờ, đã giao cho máy này)]: nhánh trên GitHub chưa gộp, commit cuối trong 24 giờ, không phải của
-    máy này. Nhánh không rõ máy mà bản clone này cũng có thì coi là của mình."""
+    máy này. Nhánh không rõ máy mà đang đứng ở đó thì bỏ qua."""
     goc = f"refs/remotes/origin/{chinh}"
     cay = git(root, "rev-parse", goc + "^{tree}").strip()
     ra = []
@@ -125,10 +130,14 @@ def nhanh_may_khac(root, chinh, minh, bay_gio):
         if ten in ("HEAD", chinh) or ten.startswith("dependabot/") or bay_gio - int(gio) > GAN_DAY:
             continue
         may = may_cua_nhanh(root, goc, sha, ten)
-        if (may and may == minh) or (not may and co_ref(root, f"refs/heads/{ten}")):
+        if (may and may == minh) or (not may and ten == dang):
             continue
         if lech(root, sha, goc)[0] == 0:
             continue  # đã gộp
+        moi = (ten, may, max(0, int((bay_gio - int(gio)) // 3600)), bool(minh) and duoi(root, sha, "Giao-may") == minh)
+        if not git(root, "merge-base", goc, sha, ma_duoc=(0, 1)).strip():
+            ra.append(moi)  # nhánh mồ côi (gh-pages...): không có gốc chung để so
+            continue
         # Gộp squash mà nhánh còn sót: gộp thử không đổi gì so với nhánh chính.
         if git(root, "merge-tree", "--write-tree", goc, sha, ma_duoc=(0, 1)).split("\n", 1)[0].strip() == cay:
             continue
@@ -136,7 +145,7 @@ def nhanh_may_khac(root, chinh, minh, bay_gio):
         tep = tach0(git(root, *so, f"{goc}...{sha}"))
         if tep and all(t.startswith(CHI_PHIEU) for t in tep) and not tach0(git(root, *so, "--diff-filter=a", f"{goc}...{sha}")):
             continue  # nhánh chỉ THÊM phiếu: được phép (ADR-0055 điểm 2); sửa hay xoá phiếu thì không
-        ra.append((ten, may, max(0, int((bay_gio - int(gio)) // 3600)), bool(minh) and duoi(root, sha, "Giao-may") == minh))
+        ra.append(moi)
     return ra
 
 
@@ -187,7 +196,7 @@ def kiem(root, fetch=True, han=30, bay_gio=None):
     minh = nhan_may(root)
     if not minh:
         dung.append("chưa khai nhãn máy: `git config --global tsumind.may dell|lm|vp`")
-    for ten, may, gio, giao in nhanh_may_khac(root, chinh, minh, bay_gio):
+    for ten, may, gio, giao in nhanh_may_khac(root, chinh, minh, bay_gio, dang):
         if giao:
             y.append(f"nhánh `{sach(ten)}` máy `{may}` đã giao cho máy này")
         elif not may:

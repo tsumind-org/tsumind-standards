@@ -226,13 +226,15 @@ def lay_moi(root: Path) -> bool:
            "GIT_SSH_COMMAND": os.environ.get("GIT_SSH_COMMAND", "ssh -o BatchMode=yes -o ConnectTimeout=5")}
     for lan in (1, 2):  # phiên khác cùng máy có thể đang fetch kho này (`cannot lock ref`): thử lại một lần
         try:
-            if subprocess.run(["git", "-C", str(root), "fetch", "--quiet", "origin"], capture_output=True, stdin=subprocess.DEVNULL,
-                              env=env, timeout=20).returncode == 0:
-                return True
+            r = subprocess.run(["git", "-C", str(root), "fetch", "--quiet", "origin"], capture_output=True, stdin=subprocess.DEVNULL,
+                               env={**env, "LC_ALL": "C"}, timeout=20)
         except (subprocess.TimeoutExpired, OSError):
             return False
-        if lan == 1:
-            time.sleep(1)
+        if r.returncode == 0:
+            return True
+        if lan == 2 or b"lock" not in r.stderr:
+            return False
+        time.sleep(1)
     return False
 
 
