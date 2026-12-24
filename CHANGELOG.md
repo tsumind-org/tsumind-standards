@@ -8,6 +8,13 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.140.0 - 24/12/2026
+
+- Nhắc tạo lại token chỉ ở phiên điều phối, từ 3 ngày trước hạn, mỗi ngày một lần kể cả khi phiên mở qua đêm; quá hạn vẫn nhắc tới khi thay (chủ dự án 24/12/2026, HD-0247, HD-0257).
+  Hook mới `nhac-han.py` (`UserPromptSubmit`); `phase-context.py` thôi nhắc hạn ở mọi repo; mất sổ hạn thì báo thay vì im lặng.
+- `so-han.py`: mốc 14 ngày thành 3, luôn tính từ ngày hết hạn; bỏ nhắc token không có hạn; lịch `.ics` theo cùng mốc.
+- `AGENT_PROTOCOL.md` v2.54.0 mục 7.5, `SECURITY_BASELINE.md` v3.37.0 12.6, `API_ACCESS.md` v1.1.1, ADR-0031, `AGENTS.md`. Mỗi máy: chủ dự án chạy lại lệnh áp mẫu một lần.
+
 ## 13.139.0 - 24/12/2026
 
 - ADR-0050 (phiếu HD-0256, chủ dự án duyệt): `scripts/cau-hinh-phat-hanh.py` rà ruleset thẻ, Environment ký và tên secret; `--ghi` chỉ tạo mới hoặc siết. `MUST` chạy trước khi báo sẵn sàng phát hành.

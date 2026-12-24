@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Kiem thu so-han.py + nhac trong phase-context.py bang so GIA (thu muc tam). In "N/N dat"."""
+"""Kiem thu so-han.py bang so GIA (thu muc tam). In "N/N dat"."""
 import sys; sys.dont_write_bytecode = True  # noqa: E702
 import datetime as dt
 import importlib.util
@@ -23,7 +23,7 @@ def check(name, cond):
     print(("dat   " if cond else "TRUOT ") + name)
 
 
-today = dt.date(2027, 2, 20)
+today = dt.date(2027, 2, 26)
 d = tempfile.mkdtemp()
 path = os.path.join(d, "sub", "so-han.tsv")
 os.environ["TSU_SO_HAN"] = path
@@ -33,7 +33,8 @@ check("them: dong hop le", m.them(path, ["cloudflare.env", "CLOUDFLARE_API_TOKEN
                                         "Zone DNS Edit", "2026-12-01", "01/03/2027"]) == 0)
 check("them: quyen 600, thu muc 700", oct(os.stat(path).st_mode & 0o777) == "0o600"
       and oct(os.stat(os.path.dirname(path)).st_mode & 0o777) == "0o700")
-check("them: tu tinh nhac = het - 14", m.doc(path)[0]["nhac_tao_lai"] == "2027-02-15")
+check("nhac = het - 3, khong ghi cot nhac", m.doc(path)[0]["nhac_tao_lai"] == "" and str(m.ngay_nhac(m.doc(path)[0])) == "2027-02-26")
+check("cot nhac cu (het - 14) bi bo qua", str(m.ngay_nhac({"ngay_het_han": "2027-03-01", "nhac_tao_lai": "2027-02-15"})) == "2027-02-26")
 check("them: tu choi chuoi giong bi mat",
       m.them(path, ["x.env", "X", "p", "d", "q", "2026-12-01", "2027-01-01", "test-token-not-real-" + "a1" * 20]) == 2)
 check("them: duong dan dai khong bi coi la bi mat",
@@ -47,15 +48,17 @@ m.them(path, ["pages.env", "CLOUDFLARE_API_TOKEN", "cloudflare", "chung", "Pages
 rows = m.doc(path)
 check("them: cung tep+bien => thay dong, khong nhan doi", sum(r["tep"] == "pages.env" for r in rows) == 1)
 items = {r["tep"]: (muc, con) for muc, r, con in m.can_nhac(rows, hom_nay=today)}
-check("da het han", items.get("pages.env") == ("HET HAN", -20))
-check("sap het (qua ngay nhac)", items.get("cloudflare.env") == ("SAP HET", 9))
-check("khong han", items.get("github.env", ("",))[0] == "KHONG HAN")
+check("da het han", items.get("pages.env") == ("HET HAN", -26))
+check("sap het con 3 ngay", items.get("cloudflare.env") == ("SAP HET", 3))
+check("con 4 ngay => im", "cloudflare.env" not in {r["tep"] for _, r, _ in m.can_nhac(rows, hom_nay=dt.date(2027, 2, 25))})
+check("khong han => khong nhac", "github.env" not in items)
 check("con xa => khong nhac", "xa.env" not in items)
 lines = m.dong_nhac(m.can_nhac(rows, hom_nay=today))
-check("dong nhac khong chua ky tu gia tri/id", all(not m.GIONG_BI_MAT.search(x) for x in lines) and len(lines) == 3)
+check("dong nhac khong chua ky tu gia tri/id", all(not m.GIONG_BI_MAT.search(x) for x in lines) and len(lines) == 2)
 cal = m.ics(rows, now=dt.datetime(2026, 12, 1, tzinfo=dt.timezone.utc))
 check("ics: 2 su kien moi token co han (3 dong, bo khong-han)", cal.count("BEGIN:VEVENT") == 6 and cal.endswith("END:VCALENDAR\r\n"))
-check("ics: nhac 15/02/2027 + bao truoc 7 ngay", "DTSTART;VALUE=DATE:20270215" in cal and "TRIGGER:-P7D" in cal)
+check("ics: nhac tu 26/02/2027, 3 ngay lien, khong bao som hon", "DTSTART;VALUE=DATE:20270226" in cal
+      and "RRULE:FREQ=DAILY;COUNT=3" in cal and "TRIGGER:-P" not in cal)
 # Cot ten_hien_thi + trang_quan_ly (chu du an tim token tren dashboard theo ten, khong theo ten tep).
 check("them: ten hien thi + trang quan ly", m.them(path, ["pages.env", "CLOUDFLARE_API_TOKEN", "cloudflare", "chung",
                                                          "Pages Edit", "2026-12-01", "2027-02-25", "",
@@ -76,17 +79,20 @@ with open(path, "a", encoding="utf-8") as f:
     f.write("dong hong khong tab\n")
 check("dong hong => khong nem loi", isinstance(m.can_nhac(m.doc(path), hom_nay=today), list))
 
-# Hook phase-context: chen dong nhac (repo khong theo Phase, source=startup).
+hong = os.path.join(d, "hong.tsv")
+m.them(hong, ["giu.env", "A", "p", "d", "q", "2026-12-01", "2027-01-01"])
+with open(hong, "ab") as f:
+    f.write(b"\xff\n")
+truoc = open(hong, "rb").read()
+check("them: so hong ma hoa => tu choi, khong mat dong cu",
+      m.them(hong, ["moi.env", "B", "p", "d", "q", "2026-12-01", "2027-01-01"]) == 2 and open(hong, "rb").read() == truoc)
+
+# HD-0257: phase-context KHONG con nhac han o bat ky repo nao.
 hook_so = os.path.join(d, "hook.tsv")
 m.them(hook_so, ["cu.env", "OLD", "cloudflare", "d", "q", "2020-01-01", "2020-01-02"])
-env = dict(os.environ, TSU_SO_HAN=hook_so)
 r = subprocess.run([sys.executable, os.path.join(HERE, "phase-context.py")], input=json.dumps(
-    {"cwd": d, "source": "startup"}), capture_output=True, text=True, env=env, timeout=20)
-check("hook: in nhac token da het han", r.returncode == 0 and "TOKEN DA HET HAN" in r.stdout and "cu.env" in r.stdout)
-env["TSU_SO_HAN"] = os.path.join(d, "khong-co.tsv")
-r = subprocess.run([sys.executable, os.path.join(HERE, "phase-context.py")], input=json.dumps(
-    {"cwd": d, "source": "startup"}), capture_output=True, text=True, env=env, timeout=20)
-check("hook: khong co so => im lang, ma 0", r.returncode == 0 and "TOKEN" not in r.stdout)
+    {"cwd": d, "source": "startup"}), capture_output=True, text=True, env=dict(os.environ, TSU_SO_HAN=hook_so), timeout=20)
+check("phase-context: khong nhac han token", r.returncode == 0 and "TOKEN" not in r.stdout and "cu.env" not in r.stdout)
 
 print(f"{ok}/{total} dat")
 sys.exit(0 if ok == total else 1)
