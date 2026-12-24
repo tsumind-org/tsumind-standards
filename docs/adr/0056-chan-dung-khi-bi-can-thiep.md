@@ -20,7 +20,7 @@ gỡ lỗi. Hai bên mâu thuẫn nên cần quyết định mới.
 | **Chế độ nhà phát triển, gỡ lỗi USB** | **Không.** Tài liệu Android ghi `DEVELOPMENT_SETTINGS_ENABLED` và `ADB_ENABLED` "will always return 0 for all third-party apps" | - |
 | Quyền quản trị, trình gỡ lỗi có mặt trên Windows | Có, nhưng là chuyện bình thường của máy tính | Rất cao |
 
-- Nguồn dòng chế độ nhà phát triển: `https://developer.android.com/reference/android/provider/Settings.Global`, đọc 25/12/2026. Vượt giới hạn này phải dùng cách lách hệ điều hành, trái I7.
+- Nguồn dòng chế độ nhà phát triển: `https://developer.android.com/reference/android/provider/Settings.Global`, đọc 25/12/2026. Đây là tài liệu, chưa đo trên máy thật hay máy Android cũ. Vượt giới hạn này phải dùng cách lách hệ điều hành, trái I7.
 - App ngân hàng Việt Nam phải tự dừng khi gặp máy root, trình gỡ lỗi, giả lập (Thông tư 77/2025/TT-NHNN, theo báo chí, chưa đối chiếu bản gốc). Quy định này không áp cho sản phẩm TsuMIND.
 - Mọi phép kiểm trong app đều vượt được bởi người đã sửa app (`APP_INTEGRITY.md` mục 0). Không hứa "tuyệt đối".
 

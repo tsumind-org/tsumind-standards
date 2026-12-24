@@ -283,7 +283,27 @@ printf "test('có bản mới: khoá, không có Để sau', () {});\n" > "$R/k.
 STANDARDS_TEST=1 STANDARDS_TODAY=20270301 ca "I đủ test và tên ca: đạt" dat "install_scope + silent_update hợp lệ"
 ns '"no_skip_test":{"test":"t.dart","case":"x"},'; ca "I tên ca quá ngắn: TRƯỢT" truot "no_skip_test.case"
 ns '"no_skip_test":"t.dart",'; ca "I khai chuỗi thay vì object: TRƯỢT" truot "no_skip_test"
-ns '"no_skip_test":{"na":"chỉ cửa hàng"},'
+ns '"no_skip_test":{"na":"CLI, không có giao diện để khoá"},'
 STANDARDS_TEST=1 STANDARDS_TODAY=20270301 ca "I na có lý do: đạt" dat ""
+ns '"no_skip_test":{"na":"  "},'; ca "I na rỗng: TRƯỢT" truot "no_skip_test.test"
+# Tệp có thật mà ca sai: từng cách lọt phải TRƯỢT.
+T='có bản mới: khoá, không có Để sau'
+i_ca() { ns '"no_skip_test":{"test":"'"${4:-k.dart}"'","case":"'"${5:-$T}"'"},'; printf '%b' "$2" > "$R/${4:-k.dart}"; if [[ $3 == dat ]]; then ca "I $1" dat "install_scope + silent_update hợp lệ"; else ca "I $1" truot "$3"; fi; }
+i_ca "tệp có thật nhưng không chứa tên ca" "test('ca khác hẳn', () {});\n" "không thấy ca"
+i_ca "tên ca trong khối chú thích nhiều dòng" "/*\ntest('$T', () {});\n*/\n" "không thấy ca"
+i_ca "tên ca trong chú thích cuối dòng" "foo(); // '$T'\n" "không thấy ca"
+i_ca "tên ca không nằm trong nháy" "co $T day\n" "không thấy ca"
+i_ca "chỉ khớp một phần tên" "test('$T hay khong', () {});\n" "không thấy ca"
+i_ca "it.skip" "it.skip('$T', () => {});\n" "đang bị tắt" k.test.ts
+i_ca "skip: true cùng dòng" "test('$T', () {}, skip: true);\n" "đang bị tắt"
+i_ca "skip: false vẫn chạy" "test('$T', () {}, skip: false);\n" dat
+i_ca "Fact(Skip) dòng trên" "[Fact(Skip = \"x\")]\npublic void CoBanMoi_KhoaNgay() {}\n" "đang bị tắt" K.cs CoBanMoi_KhoaNgay
+i_ca "tên hàm C#" "[Fact]\npublic void CoBanMoi_KhoaNgay() {}\n" dat K.cs CoBanMoi_KhoaNgay
+i_ca "tên hàm Rust ignore" "#[test]\n#[ignore]\nfn co_ban_moi_thi_khoa() {}\n" "đang bị tắt" k.rs co_ban_moi_thi_khoa
+i_ca "tên hàm Kotlin trong nháy ngược" "@Test\nfun \`$T\`() {}\n" dat K.kt
+i_ca "một ca tắt, một ca chạy" "it.skip('$T', f);\nit('$T', f);\n" dat k.test.ts
+i_ca "tệp md không phải tệp test" "'$T'\n" "no_skip_test.test" k.md
+ns '"no_skip_test":{"test":"app-integrity.json","case":"no_skip_test"},'; ca "I tệp khai tự chứng minh" truot "no_skip_test.test"
+ns '"no_skip_test":{"test":"a\u0000.dart","case":"'"$T"'"},'; ca "I đường dẫn có ký tự NUL: báo gọn" truot "no_skip_test.test"
 
 if [[ $FAILED == 0 ]]; then echo "test-check-install-update: mọi ca đúng ($N ca)"; else echo "test-check-install-update: CÓ CA SAI" >&2; exit 1; fi

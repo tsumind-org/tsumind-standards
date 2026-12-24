@@ -33,7 +33,7 @@
 #      {"na": lý do} - app tự mở lại sau cập nhật (APP_INTEGRITY.md 2.7.2).
 #      Thiếu hẳn trường ⇒ LƯU Ý theo hạn; ĐÃ khai mà sai (relaunch.test không có thật) ⇒ TRƯỢT ngay (khai thì phải đúng).
 #   I. (HD-0261) "update_gate.no_skip_test" = {"test": tệp test có thật, "case": tên ca} - ca "có bản mới, chưa dưới mức tối thiểu ⇒ khoá,
-#      không có nút bỏ qua" (APP_INTEGRITY.md I2, 2.2). Tên ca phải có nguyên văn trong tệp test, ngoài dòng chú thích; hoặc {"na": lý do}.
+#      không có nút bỏ qua" (APP_INTEGRITY.md I2, 2.2). Tên ca đầy đủ trong nháy hoặc tên hàm, ngoài chú thích, không bị tắt; hoặc {"na": lý do} khi không có giao diện.
 #      LƯU Ý tới hết 28/02/2027, TRƯỢT từ 01/03/2027.
 #   F, G, H: LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027 (STANDARDS_TODAY chỉ nhận khi STANDARDS_TEST=1).
 # Ngoài phạm vi đọc (electron-builder, Velopack, MSIX, bộ cài tự viết khác): tự rà theo INSTALL_LOCATIONS.md mục 3.
@@ -149,6 +149,29 @@ def bo_chu_thich_ma(q, txt):
     txt = re.sub(r"/\*.*?\*/", " ", txt, flags=re.S)
     return "\n".join(re.sub(r"(^|[^:])//.*$", r"\1", d) for d in txt.splitlines())
 
+DUOI_TEST = (".dart", ".kt", ".java", ".cs", ".fs", ".vb", ".rs", ".go", ".swift", ".py", ".sh", ".ps1", ".c", ".cc", ".cpp",
+             ".js", ".mjs", ".cjs", ".ts", ".mts", ".cts", ".jsx", ".tsx")
+SKIP_RE = re.compile(r"(?i)\b(skip|xit|xtest|xdescribe|todo|fixme|ignore|disabled)\b(?!\s*[:=]\s*(false|null)\b)")
+
+def ca_test(q, ten):
+    """Ca test tên `ten` trong tệp q: "co", "bo-qua" (có mà bị tắt) hoặc "khong". Tên phải là chuỗi trong nháy hoặc tên hàm được khai báo, ngoài chú thích."""
+    e = re.escape(ten)
+    mau = re.compile(r"[\"'`]" + e + r"[\"'`]" + (r"|\b(?:fn|def|fun|func|function|void|Task)\s+" + e + r"\b" if re.fullmatch(r"\w+", ten) else ""))
+    ds = [x for x in bo_chu_thich_ma(q, doc(q)).splitlines() if x.strip()]
+    kq = "khong"
+    for i, x in enumerate(ds):
+        if not mau.search(x):
+            continue
+        # Dấu tắt ca nằm cùng dòng, hoặc ở các dòng thuộc tính ngay trên ([Fact(Skip=...)], #[ignore], @Disabled).
+        xet = [mau.sub("", x)]
+        j = i - 1
+        while j >= 0 and re.match(r"\s*(@|\[|#\[)", ds[j]):
+            xet.append(ds[j]); j -= 1
+        if not any(SKIP_RE.search(y) for y in xet):
+            return "co"
+        kq = "bo-qua"
+    return kq
+
 def co_loi_goi_runas(src):
     """Tệp mã có lời gọi nâng quyền runas thật (ngoài chú thích). Bằng chứng tĩnh - người duyệt vẫn đọc tệp source (đích runas)."""
     return RUNAS_RE.search(bo_chu_thich_ma(src, doc(src))) is not None
@@ -258,12 +281,16 @@ if os.path.isfile("app-integrity.json"):
             bao_han('app-integrity.json: thiếu "update_gate.no_skip_test" {"test", "case"} - ca "có bản mới, chưa dưới mức tối thiểu: khoá, không có nút bỏ qua" (APP_INTEGRITY.md I2, HD-0261)', "20270301")
         elif not isinstance(ns, dict):
             loi.append('app-integrity.json: "update_gate.no_skip_test" phải là {"test": <tệp>, "case": <tên ca>} hoặc {"na": lý do}')
-        elif not (isinstance(ns.get("test"), str) and ns["test"] and trong_repo(ns["test"]) and os.path.normpath(ns["test"]) in TEP):
-            loi.append(f'app-integrity.json: "update_gate.no_skip_test.test" = {ns.get("test")!r} - phải là tệp test có thật, do git theo dõi')
-        elif not (isinstance(ns.get("case"), str) and len(ns["case"].strip()) >= 10):
+        elif not (isinstance(ns.get("test"), str) and ns["test"].isprintable() and ns["test"].endswith(DUOI_TEST) and trong_repo(ns["test"]) and os.path.normpath(ns["test"]) in TEP):
+            loi.append(f'app-integrity.json: "update_gate.no_skip_test.test" = {ns.get("test")!a} - phải là tệp mã test có thật, do git theo dõi')
+        elif not (isinstance(ns.get("case"), str) and ns["case"].isprintable() and len(ns["case"].strip()) >= 10):
             loi.append('app-integrity.json: "update_gate.no_skip_test.case" phải là tên ca test (từ 10 ký tự)')
-        elif not any(ns["case"] in x and not re.match(r"\s*(//|#|\*|/\*|<!--)", x) for x in doc(ns["test"]).splitlines()):
-            loi.append(f'app-integrity.json: không thấy ca "{ns["case"]}" trong {ns["test"]} (ngoài chú thích)')
+        else:
+            kq = ca_test(ns["test"], ns["case"])
+            if kq == "khong":
+                loi.append(f'app-integrity.json: không thấy ca "{ns["case"]}" trong {ns["test"]} (tên đầy đủ, trong nháy trên một dòng hoặc là tên hàm, ngoài chú thích)')
+            elif kq == "bo-qua":
+                loi.append(f'app-integrity.json: ca "{ns["case"]}" trong {ns["test"]} đang bị tắt (skip/ignore)')
         # F. cổng "đã nối" trong workflow phát hành (HD-0211)
         vr = d.get("version_raise")
         if rel_wf and isinstance(vr, dict) and not isinstance(vr.get("na"), str):

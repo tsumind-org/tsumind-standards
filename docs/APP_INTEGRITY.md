@@ -21,8 +21,8 @@
 - Ví dụ hay gặp: app tài xế bị sửa để can thiệp điều phối là lỗi **thiết kế tin client** (máy chủ nhận vị trí, trạng
   thái, kết quả tính toán do app gửi mà không kiểm) hoặc **không kiểm chứng thực app** ở máy chủ. Chuẩn này chặn cả hai.
 - Dự án **OPEN** công khai mã trên GitHub: không giấu được thuật toán, và không cần giấu - an toàn dựa vào khoá và máy
-  chủ (nguyên lý Kerckhoffs). Giấy phép mã nguồn mở cho phép người dùng sửa và tự dựng bản của họ; ta không cấm việc đó,
-  ta **từ chối kết nối** bản đó với máy chủ TsuMIND.
+  chủ (nguyên lý Kerckhoffs). Giấy phép mã nguồn mở cho phép người dùng sửa và tự dựng bản của họ; ta không cấm việc đó.
+  Bản tự dựng dùng tên, định danh gói và khoá ghim của người dựng. Bản mang nhận diện TsuMIND mà chữ ký khác khoá ghim thì bị khoá (mục 2.3).
 - Bản tải từ nguồn chính thức (website TsuMIND, kênh gói, cửa hàng; tệp nằm trên GitHub Releases nhưng người dùng đi qua website - ADR-0036) luôn công khai: ai cũng tải được bản **gốc chưa
   sửa** - đó là điều mong muốn. Điều chuẩn này bảo đảm: **bản đã bị sửa** không nhận được cập nhật qua kênh trong app,
   không kết nối được tài khoản/tài nguyên của hệ thống.
@@ -242,6 +242,7 @@ mà hệ không có máy chủ giữ dữ liệu (ADR-0008). Không DRM, không 
 - Android: so chứng thư ký APK (`PackageManager`, `GET_SIGNING_CERTIFICATES`) với vân tay SHA-256 ghim lúc dựng. Windows: Authenticode của
   chính tệp chạy (`WinVerifyTrust`) + chủ thể chứng thư ghim. Nền tảng chưa có cơ chế (vd. bản Windows chưa ký Authenticode) ⇒
   `update_gate.unofficial_test` = `{"na": "<lý do>"}` và ghi Phase ký mã.
+- Chỉ áp cho **bản phát hành**: bản dựng thử, bản gỡ lỗi và CI không kiểm (cờ lúc dựng, không phải tuỳ chọn trong app).
 - Modal này **khoá như mục 2.2**: không dùng được chức năng nào ngoài hai nút, không có nút đóng để dùng tiếp; vẫn thu nhỏ và thoát được (từ v2.16.0).
 - Test bắt buộc: chữ ký khớp ⇒ không modal; khác ⇒ modal đúng câu chữ, hai nút; không đọc được chữ ký ⇒ modal (đóng an toàn). Khai
   `update_gate.unofficial_test` trong `app-integrity.json`; cổng 8.1 (luật G) LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027.
@@ -549,6 +550,7 @@ dùng chung: `tsumind_ui` (modal + kiểm bản kê + Key Attestation), `@tsumin
 
 - [ ] Cấu hình phát hành trên GitHub: `<bộ quy ước>/scripts/cau-hinh-phat-hanh.py --kiem <owner/repo>` ĐẠT trước khi báo sẵn sàng phát hành (`MUST`, ADR-0050).
 - [ ] Kiểm bản kê có chữ ký + modal khoá đúng mục 2, có test.
+- [ ] Ca test "có bản mới, chưa dưới mức tối thiểu: khoá, không có nút bỏ qua" khai ở `update_gate.no_skip_test` (8.1, luật I).
 - [ ] Không tài khoản, không chứng thực gửi máy chủ, không API nhận dữ liệu từ app (ADR-0008); mọi dữ liệu nhận vào kiểm chữ ký/lược đồ (I1).
 - [ ] `network-egress.json` + `check-network-egress.sh` đạt; test chế độ máy bay đạt; không SDK bên thứ ba có mạng (I5).
 - [ ] OPEN: gia cố mục 5.2. PRIVATE: làm rối mục 5.2 + cổng 5.4 đạt.
@@ -589,8 +591,9 @@ chưa đạt. Repo có sản phẩm phát hành khai tệp gốc `app-integrity.
 }
 ```
 
-`update_gate.no_skip_test` (từ v2.16.0, HD-0261, luật I của `check-install-update.sh`): cổng tìm nguyên văn `case` trong tệp test, ngoài dòng chú thích. Ca đó `MUST` dựng bản mới hơn bản đang dùng trong khi bản
-đang dùng vẫn trên mức tối thiểu, rồi khẳng định modal khoá hiện và không có nút bỏ qua. LƯU Ý tới hết 28/02/2027, TRƯỢT từ 01/03/2027. Chỉ có kênh do cửa hàng tự cập nhật ⇒ `{"na": "<lý do>"}`.
+`update_gate.no_skip_test` (từ v2.16.0, HD-0261, luật I của `check-install-update.sh`): `test` là tệp mã do git theo dõi; `case` là tên ca đầy đủ, viết liền trên một dòng trong nháy, hoặc là tên hàm test. Cổng bỏ qua chú thích và báo trượt ca bị tắt (`skip`, `ignore`).
+Cổng tĩnh không chạy test và không thấy `skip` ở cuối khối nhiều dòng: người duyệt PR đọc nội dung ca. Ca đó `MUST` dựng bản mới hơn bản đang dùng trong khi bản
+đang dùng vẫn trên mức tối thiểu, rồi khẳng định modal khoá hiện và không có nút bỏ qua. LƯU Ý tới hết 28/02/2027, TRƯỢT từ 01/03/2027. `{"na": "<lý do>"}` chỉ dành cho sản phẩm không có giao diện để khoá (ví dụ CLI). App chỉ ở cửa hàng vẫn phải khoá (mục 2.2) nên vẫn phải có ca này.
 
 `install_scope` + `silent_update` (từ v2.2.0, mục 2.7 + [`INSTALL_LOCATIONS.md`](INSTALL_LOCATIONS.md)): `install_scope` = `"per-user"`
 (bắt buộc khi `platforms` có `windows`/`linux`/`macos`) hoặc `"sandbox"` (chỉ Android/iOS/Web) hoặc `"per-machine"` kèm `"admin_required": {"reason", "manifest"}` (ngoại lệ tệp chạy `requireAdministrator`,
