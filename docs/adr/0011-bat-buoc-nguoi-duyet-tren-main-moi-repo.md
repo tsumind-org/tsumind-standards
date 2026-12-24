@@ -93,9 +93,10 @@ Agent vẫn không tự ghi ruleset: chủ dự án chạy `ruleset-mau.py --ghi
 Chủ dự án duyệt ngày 24/12/2026, xác nhận lại ngày 25/12/2026: khoá deploy của bot excavator ở riêng `tsumind-org/scoop-bucket` được đẩy thẳng `main`. Điều kiện:
 
 1. Repo có đúng **một** deploy key ghi được, tên bắt đầu bằng `tsumind-bot excavator`. GitHub áp bypass `DeployKey` cho mọi deploy key, nên thêm khoá ghi thứ hai là mất điều kiện;
-   `ruleset-mau.py` khi đó báo lệch và gỡ bypass ở lần `--ghi`.
+   `ruleset-mau.py` khi đó báo lệch và gỡ bypass ở mọi ruleset nhánh của repo trong lần `--ghi`. Tên khoá không phải bằng chứng: ai có quyền admin repo vẫn đặt được khoá cùng tên.
 2. Khoá riêng chỉ nằm ở environment `bot` (chỉ nhánh `main`), chỉ job đẩy dùng, job đó không chạy mã tải về và chỉ đổi phiên bản, mã băm theo hướng tăng (`docs/THREAT_MODEL.md` của repo đó).
-3. Admin, app, vai trò khác vẫn không được bypass. PR của người và agent vẫn cần duyệt như mục 2.1.
+3. Bypass của khoá bỏ qua cả check bắt buộc, không chỉ lượt duyệt; chặn ép đẩy và xoá nhánh vẫn áp cho khoá (ruleset riêng không có bypass).
+4. Admin, app, vai trò khác vẫn không được bypass. PR của người và agent vẫn cần duyệt như mục 2.1.
 
 Danh sách là `KHOA_BOT` trong `scripts/ruleset-mau.py`. Thêm repo cần quyết định của chủ dự án cho đúng repo đó.
 

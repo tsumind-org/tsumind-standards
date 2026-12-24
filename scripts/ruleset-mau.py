@@ -99,7 +99,7 @@ def khoa_bot_dung(khoa: list[dict], tien_to: str) -> str:
 
 def bien_doi(rs: dict, doi_check: dict[str, str] | None = None,
              bo_check: set[str] | None = None, mot_nguoi: bool = False,
-             giu_khoa_bot: bool = False) -> tuple[dict, list[str]]:
+             giu_khoa_bot: bool = False, repo_bot: bool = False) -> tuple[dict, list[str]]:
     """Trả (ruleset mới chỉ gồm khoá PUT nhận, danh sách thay đổi). Không có luật pull_request và không đổi tên check ⇒ rỗng.
     `bo_check` phải đã qua `hop_le_bo_check` + kiểm workflow; ở đây chỉ còn rào: luật phải giữ ít nhất một check."""
     moi = {k: copy.deepcopy(rs[k]) for k in GIU_KHOA if k in rs}
@@ -145,7 +145,7 @@ def bien_doi(rs: dict, doi_check: dict[str, str] | None = None,
             if p.get(k) is not True:
                 p[k] = True
                 doi.append(f"{k} -> true")
-    if not co_pr:
+    if not co_pr and not repo_bot:  # repo có khoá bot (2.8): bypass phải đúng ở MỌI ruleset nhánh, kể cả ruleset chỉ có check
         return moi, doi
     giu = [b for b in moi.get("bypass_actors") or [] if giu_khoa_bot and b.get("actor_type") == "DeployKey" and b.get("bypass_mode") == "always"]
     bo = [b for b in moi.get("bypass_actors") or [] if b not in giu]
@@ -255,6 +255,8 @@ def tu_kiem() -> int:
           and bien_doi({"rules": [chuan], "bypass_actors": [{**dk, "bypass_mode": "exempt"}]}, giu_khoa_bot=True)[0]["bypass_actors"] == []
           and bien_doi({"rules": [chuan], "bypass_actors": []}, giu_khoa_bot=True) == ({"rules": [chuan], "bypass_actors": []}, [])
           and len(bien_doi(ca[0][0], giu_khoa_bot=True)[1]) == 4
+          and bien_doi({"rules": [], "bypass_actors": [dk, {"actor_type": "OrganizationAdmin"}]}, repo_bot=True)[0]["bypass_actors"] == []
+          and bien_doi({"rules": [], "bypass_actors": [dk]}, giu_khoa_bot=True, repo_bot=True)[1] == []
           and khoa_bot_dung([k1], bot) == "" and khoa_bot_dung([k1, {"title": "đọc", "read_only": True}], bot) == ""
           and khoa_bot_dung([], bot) and khoa_bot_dung([k1, {"title": "lạ", "read_only": False}], bot)
           and khoa_bot_dung([{"title": "lạ", "read_only": False}], bot) and khoa_bot_dung([k1, {"title": "thiếu trường"}], bot)
@@ -400,7 +402,10 @@ def main(argv: list[str] | None = None) -> int:
             try:
                 sai = khoa_bot_dung(gh_json(f"repos/{repo}/keys?per_page=100"), KHOA_BOT[repo])
             except RuntimeError as e:
-                sai = f"không đọc được deploy key ({str(e)[:80]})"
+                print(f"{repo}: BỎ QUA - không đọc được deploy key nên không xét được ADR-0011 2.8 ({str(e)[:80]})")
+                lech += 1
+                loi += 1
+                continue
             giu_khoa_bot = not sai
             print(f"{repo}: " + (f"ngoại lệ ADR-0011 2.8 KHÔNG áp dụng - {sai}" if sai else "giữ bypass DeployKey cho bot (ADR-0011 2.8)"))
         bao_ve = False
@@ -416,7 +421,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"{repo} #{tom['id']}: LỖI ĐỌC ({str(e)[:80]})")
                 loi += 1
                 continue
-            moi, doi = bien_doi(rs, doi_check, bo_check, repo in MOT_NGUOI, giu_khoa_bot)
+            moi, doi = bien_doi(rs, doi_check, bo_check, repo in MOT_NGUOI, giu_khoa_bot, repo in KHOA_BOT)
             if any(d.startswith("TỪ CHỐI") for d in doi):
                 print(f"{repo} #{tom['id']}: " + "; ".join(doi) + " - không ghi ruleset này")
                 loi += 1
