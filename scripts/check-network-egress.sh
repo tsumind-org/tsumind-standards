@@ -603,7 +603,7 @@ for rel in files():
                     # https://sub.${DOMAIN}: phần trước nội suy chỉ là tiền tố, KHÔNG phải máy chủ (LES-20261204-2132-0ef3).
                     # Đạt khi có máy chủ đã khai bắt đầu bằng đúng tiền tố đó; còn lại báo - không nới cổng cho máy chủ động.
                     pre = mt.group(1).lower()
-                    if pre.endswith(".") and any(a.startswith(pre) for a in allowed):
+                    if kind != "hub-web" and pre.endswith(".") and any(a.startswith(pre) for a in allowed):  # hub-web: so đúng tên
                         continue
                     viol.append(f"{rel}:{n}: máy chủ động '{mt.group(1)}{ln[mt.end():mt.end() + 12]}...' không xác minh được - "
                                 "viết hằng chuỗi đầy đủ của miền đã khai trong network-egress.json")

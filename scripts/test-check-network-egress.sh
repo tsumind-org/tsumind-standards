@@ -282,6 +282,7 @@ done
 d=$(hw hw-loai-ok "[$HR]" tsumind '["tsumind.com"]' ',"scan_exclude":["scripts/*"]'); mkdir -p "$d/scripts"; echo 'fetch("https://api.la.io/x")' > "$d/scripts/a.js"; expect 0 "hub-web: loại được công cụ dựng" "$d"
 d=$(hw hw-quet-con "[$HR]"); echo 'fetch("https://x.api.resend.com/a")' > "$d/src/b.ts"; expect 1 "hub-web: tên miền con trong mã vẫn trượt" "$d" "x.api.resend.com"
 d=$(hw hw-quet-nha "[$HR]"); echo 'fetch("https://id.tsumind.com/a")' > "$d/src/b.ts"; expect 0 "hub-web: tên miền con của hệ được phép" "$d"
+d=$(hw hw-noi-suy "[$HR]"); echo 'const u = `https://api.${X}/a`;' > "$d/src/b.ts"; expect 1 "hub-web: tiền tố máy chủ rồi nội suy vẫn trượt" "$d" "máy chủ động"
 d=$(hw hw-http "[$HR]"); echo 'fetch("http://api.resend.com/a")' > "$d/src/b.ts"; expect 1 "hub-web: http tới máy chủ duyệt vẫn trượt" "$d" "không mã hoá"
 d=$(hw hw-csp-sao "[$HR]"); echo "const c = \"connect-src 'self' https://*.api.resend.com\";" > "$d/src/csp.ts"; expect 1 "hub-web: CSP ký tự đại diện quanh máy chủ duyệt" "$d" "rộng hơn"
 for k in org_identity signed_feed org_workspace; do

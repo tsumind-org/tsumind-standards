@@ -12,7 +12,7 @@ thì không cổng nào báo khi website kết nối tới nơi mới.
 
 1. Thêm `"kind": "hub-web"`, chỉ cho `product` có trong bảng mục 4. Khuôn `server_egress` dùng lại của `event-web`.
 2. **Duyệt từng máy chủ, không duyệt cả sản phẩm.** Mỗi máy chủ trong `server_egress` phải khớp đúng một dòng của bảng, kể cả cột "Từ". Thêm đích mới `MUST` có
-   chủ dự án duyệt và thêm dòng ở đây trước. So đúng tên máy chủ, không tính tên miền con; kết nối phải mã hoá. `update_hosts` chỉ nhận `tsumind.com`, `tsudev.com`
+   chủ dự án duyệt và thêm dòng ở đây trước. So đúng tên máy chủ, không tính tên miền con; kết nối tới các máy chủ này phải mã hoá. `update_hosts` chỉ nhận `tsumind.com`, `tsudev.com`
    và tên miền con. `exceptions`, `allow_open_in_browser`, `neutral_hosts`, `local_network` không dùng. `scan_exclude` chỉ nhận công cụ dựng: `scripts/`,
    `packages/brand/build-*`, `packages/ui/.storybook/`.
 3. **Báo động gửi ra ngoài phải lọc dữ liệu cá nhân.** Mục có `api.telegram.org` `MUST` có `"redaction_test"` trỏ tệp kiểm thử của repo, chứng minh email, IP, mã phiên,
@@ -25,7 +25,9 @@ thì không cổng nào báo khi website kết nối tới nơi mới.
 ## 3. Giới hạn
 
 - Cổng quét mã tĩnh, không thấy đích lấy từ biến môi trường: máy chủ cơ sở dữ liệu Neon (`DATABASE_URL`) và địa chỉ nhận thư báo động (`ALERT_EMAIL_WEBHOOK`).
-- Cổng không chặn được `img-src https:`.
+- Cổng không chặn được `img-src https:` và CSP viết `https://*.<đuôi>`.
+- Địa chỉ ghép từ biến ngay sau `https://`, tệp `.mts`, `.sh`, mã trong `vendor/`, `build/`, `test/` không được quét.
+- Ngoại lệ đã biết: CSP của `console.` cho cả tên miền con của máy chủ R2 trong bảng, vì URL tải lên đã ký đặt tên bucket ở đầu tên máy chủ.
 - Cột "Từ" chỉ so với tệp khai, không biết đoạn mã nào chạy ở trình duyệt.
 - `redaction_test`: cổng chỉ kiểm tệp có thật và có nhắc Telegram. Test có phủ mọi nơi gửi, gồm cả thư, là việc của người rà và CI của repo.
 
