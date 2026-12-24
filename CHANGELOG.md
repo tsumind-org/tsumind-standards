@@ -10,8 +10,8 @@ Mới nhất trên cùng.
 
 ## 13.138.0 - 24/12/2026
 
-- Công cụ áp mẫu quyền gỡ quy tắc `ask` còn sót nhắc tới công cụ duyệt PR và duyệt Environment, cùng hai quy tắc `ask` của `d1 migrations apply` (mẫu đã cho phép). `ask` thắng `allow` nên máy còn quy tắc
-  này vẫn bắt chủ dự án bấm Yes cho mỗi lượt gộp. Quy tắc `ask` khác thêm tay và mọi `deny` giữ nguyên (HD-0255, `SECURITY_BASELINE.md` 12.9). Mỗi máy: chủ dự án chạy lại lệnh áp mẫu một lần.
+- Công cụ áp mẫu quyền gỡ quy tắc `ask` còn sót cho lệnh gộp của công cụ duyệt PR (mẫu đã cho phép). `ask` thắng `allow` nên máy còn quy tắc này vẫn bắt chủ dự án bấm Yes cho mỗi lượt gộp.
+  Quy tắc `ask` khác thêm tay, kể cả cho công cụ duyệt Environment, và mọi `deny` giữ nguyên (HD-0255, `SECURITY_BASELINE.md` 12.9). Mỗi máy: chủ dự án chạy lại lệnh áp mẫu một lần.
 
 ## 13.137.1 - 24/12/2026
 

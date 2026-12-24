@@ -787,8 +787,8 @@ mạng ngoài danh sách ⇒ dừng, báo chủ dự án (thay đổi làm yếu
    (sửa email tác giả commit cho `kiem-tai-khoan-may.sh --pr`); bị chặn ⇒ đưa chủ dự án dòng `!`, không đổi cách viết.
    **Approve qua rào chắn** (v3.12.0, ADR-0015): `allow` duy nhất cho Approve là chạy công cụ `duyet-pr.py` đã cài ở thư mục hook máy
    (agent không ghi được); `deny` mọi lệnh dùng token người duyệt và mọi `gh pr review * --approve` - không còn Approve trần.
-   Máy còn quy tắc `ask` nhắc tới hai công cụ duyệt (PR, Environment) thì `ask` thắng `allow` và vẫn bắt bấm Yes: công cụ áp mẫu tự gỡ quy tắc đó
-   (HD-0255, chủ dự án 24/12/2026: duyệt và gộp không hỏi). Rào chắn nằm trong công cụ và ở `deny`, không ở bước hỏi.
+   Máy còn quy tắc `ask` cho lệnh gộp của công cụ duyệt PR thì `ask` thắng `allow` và vẫn bắt bấm Yes: công cụ áp mẫu tự gỡ quy tắc đó
+   (HD-0255, chủ dự án 24/12/2026: duyệt và gộp không hỏi). Quy tắc `ask` khác, kể cả cho công cụ duyệt Environment, giữ nguyên: chủ dự án tự quyết.
    Quy tắc `allow` rộng kiểu `gh pr merge:*` hay `gh pr review:*` `MUST` thu hẹp về mẫu. Mỗi quy tắc `allow` tắt lớp kiểm của bộ phân loại
    cho đúng lệnh đó trên MỌI phiên của máy - chỉ thêm lệnh đã có rào chắn tất định (hook) phía sau.
    **Ba mức cho lệnh hạ tầng** (v3.10.0, chủ dự án ủy quyền chọn 03/12/2026): `allow` cho việc đọc/liệt kê/tải lên/thay đổi CỤC BỘ

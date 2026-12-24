@@ -21,8 +21,7 @@ không cài gì.
 
 Làm gì:
   1. Thêm mọi quy tắc `allow`/`ask`/`deny` của `templates/claude-permissions.json` còn thiếu (không trùng lặp).
-  2. Gỡ quy tắc `allow` RỘNG đã được mẫu thay thế (danh sách BO bên dưới); gỡ khỏi `ask` các quy tắc trong BO_ASK (ADR-0026)
-     và mọi quy tắc hỏi khi chạy công cụ duyệt PR/Environment (HD-0255).
+  2. Gỡ quy tắc `allow` RỘNG đã được mẫu thay thế (danh sách BO bên dưới); gỡ khỏi `ask` các quy tắc trong BO_ASK (ADR-0026, HD-0255).
   3. Gỡ khỏi `allow` mọi quy tắc trùng y hệt một quy tắc `deny`/`ask` của mẫu (tránh mâu thuẫn).
   0. (KN-0028) Cài/cập nhật tệp hook: `scripts/agent-hooks/*.py` (trừ test) + `scripts/kiem-tai-khoan-may.sh` của bản `main` tải sạch
      (mục NGUỒN) -> ~/.claude/hooks/ khi thiếu hoặc khác byte; in sha256 + số dòng diff từng tệp; mkstemp rồi thay nguyên tử, 700.
@@ -281,17 +280,10 @@ BO_ASK = [
     "Bash(npx wrangler d1 execute --remote*)",
     "Bash(npx wrangler d1 time-travel*)",
     "Bash(npx wrangler d1 import*)",
-    "Bash(npx wrangler d1 migrations apply * --remote*)",
-    "Bash(npx wrangler d1 migrations apply --remote*)",
+    # HD-0255 (chủ dự án 23 và 24/12/2026): duyệt và gộp PR không hỏi. Chỉ gỡ đúng các chuỗi này; quy tắc khác nhắc tới công cụ giữ nguyên.
+    "Bash(*duyet-pr.py*--gop*)",
+    "Bash(python3 ~/.claude/hooks/duyet-pr.py *)",
 ]
-# HD-0255 (chủ dự án 23 và 24/12/2026): duyệt/gộp PR và duyệt Environment không hỏi. Máy có thể còn quy tắc `ask` thêm tay, viết nhiều cách,
-# nên nhận theo tên công cụ; rào chắn nằm trong chính công cụ và ở `deny`.
-CONG_CU_DUYET = ("duyet-pr.py", "duyet-moi-truong.py")
-
-
-def bo_ask(r):
-    """Quy tắc `ask` phải gỡ khỏi máy."""
-    return r in BO_ASK or any(t in r for t in CONG_CU_DUYET)
 
 
 def nap_kiem(nd):
@@ -396,8 +388,8 @@ def main():
     for k in ("ask", "deny"):
         ds = perm.get(k, [])
         if k == "ask":
-            doi += ["- ask    " + r for r in ds if bo_ask(r) and r not in mau.get("ask", [])]
-            ds = [r for r in ds if not bo_ask(r) or r in mau.get("ask", [])]
+            doi += ["- ask    " + r for r in ds if r in BO_ASK and r not in mau.get("ask", [])]
+            ds = [r for r in ds if r not in BO_ASK or r in mau.get("ask", [])]
         for r in mau.get(k, []):
             if r not in ds:
                 ds.append(r)
