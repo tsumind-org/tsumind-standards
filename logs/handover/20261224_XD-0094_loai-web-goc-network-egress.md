@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0094
 - **Từ**: tsumind (phiếu `20261202-NB1R`) - **Đến**: tsumind-standards (phiên điều phối)
 - **Thời điểm**: 24/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÃ XỬ LÝ ở bộ quy ước `v13.149.0`; phần mã website làm ở repo tsumind
 - **Ưu tiên / hạn**: trung bình
 - **AKB**: không
 
@@ -33,4 +33,6 @@ Tạo tệp khai mà cổng trượt thì `check-standards.sh` 5f chuyển từ 
 
 ## 4. Phản hồi
 
--
+- 24/12/2026, phiên điều phối. Chủ dự án đồng ý trực tiếp trong phiên.
+- Loại `hub-web`: ADR-0054, cổng duyệt từng máy chủ theo bảng mục 4.
+- Nguồn CSP chỉ dùng khi dev và địa chỉ ghép đường dẫn: sửa ở mã website, không nới cổng (ADR-0054 mục 2 điểm 5). Phiên điều phối mở PR ở repo tsumind.

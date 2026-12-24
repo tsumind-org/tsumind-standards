@@ -86,6 +86,7 @@
 - [ADR-0051](adr/0051-giao-dien-website-dung-chung.md) - **website các sản phẩm được dùng chung một giao diện** (`tokens/web-default.json`), muốn khác thì khai riêng
 - [ADR-0052](adr/0052-ba-may-agent-cung-quyen.md) - **ba máy (TSUMIND-DEV, laptop DELL, laptop LM) có quyền như nhau cho agent**, mỗi máy access token riêng
 - [ADR-0053](adr/0053-loc-ip-cho-token-dung-tren-may.md) - **lọc IP nguồn cho token dùng trên máy**, danh sách IP chỉ nằm trong kho
+- [ADR-0054](adr/0054-duong-mang-website-chinh-hub-web.md) - **website chính khai đường mạng loại `hub-web`**, chủ dự án duyệt từng máy chủ
 - Các ADR khác: [`adr/`](adr/) (0001-0007, 0013-0017).
 
 ## Đọc theo vai trò
