@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
  * build-tokens.mjs - sinh tokens/tokens.css TỪ tokens/design-tokens.json và
- * tokens/products.css TỪ tokens/products/*.json (DESIGN_SYSTEM.md mục 1.2).
+ * tokens/products.css TỪ tokens/products/*.json, trường website không khai lấy ở tokens/web-default.json
+ * (DESIGN_SYSTEM.md mục 1.2).
  *
- * Hai tệp JSON là nguồn chân lý. Hai tệp CSS là bản sinh ra, KHÔNG sửa tay. Chạy:
+ * Các tệp JSON là nguồn chân lý. Hai tệp CSS là bản sinh ra, KHÔNG sửa tay. Chạy:
  *   node scripts/build-tokens.mjs           # ghi lại tokens.css
  *   node scripts/build-tokens.mjs --check   # chỉ kiểm tra, không ghi (dùng cho CI)
  */
@@ -152,10 +153,11 @@ const SHAPES = {
   mem: { sm: '6px', md: '10px', lg: '14px', control: '10px' },
   tron: { sm: '8px', md: '14px', lg: '20px', control: '999px' },
 };
+const { $comment: _, ...WEB } = JSON.parse(readFileSync(join(ROOT, 'tokens', 'web-default.json'), 'utf8'));
 const products = readdirSync(PRODUCTS_DIR)
   .filter((f) => f.endsWith('.json') && !f.endsWith('.schema.json'))
   .sort()
-  .map((f) => JSON.parse(readFileSync(join(PRODUCTS_DIR, f), 'utf8')));
+  .map((f) => ({ ...WEB, ...JSON.parse(readFileSync(join(PRODUCTS_DIR, f), 'utf8')) }));
 const pl = [];
 pl.push('/* ============================================================');
 pl.push(`   tsudev-design-tokens v${t.meta.version} - LỚP BẢN SẮC SẢN PHẨM - SINH TỰ ĐỘNG, KHÔNG SỬA TAY`);

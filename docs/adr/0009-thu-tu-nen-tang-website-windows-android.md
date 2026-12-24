@@ -20,7 +20,7 @@ mọi dự án đang có định hướng macOS/iOS **dừng ngay** để tiết
 
 | Định hướng sản phẩm | Làm theo thứ tự | Ghi chú |
 | --- | --- | --- |
-| Mọi dự án phát hành cho người dùng | **Website giới thiệu riêng** - luôn có, làm đầu tiên hoặc cùng bản đầu | Bố cục chuyên nghiệp, hiện đại, ưu tiên gọn gàng/tối giản, không trùng giao diện/khối tính năng với sản phẩm khác (`PRODUCT_POLICY.md` 5.1) |
+| Mọi dự án phát hành cho người dùng | **Website giới thiệu riêng** - luôn có, làm đầu tiên hoặc cùng bản đầu | Bố cục chuyên nghiệp, hiện đại, ưu tiên gọn gàng/tối giản; được dùng chung giao diện (ADR-0051, `PRODUCT_POLICY.md` 5.1) |
 | Chỉ Windows | Website → **phần mềm Windows hoàn thiện** | Đủ mục 2.2 |
 | Windows + Android | Website → Windows (hoàn thiện, đạt cổng mục 2.3) → Android | Android bắt đầu dựng/phát hành sau cổng Windows |
 | Windows + Android + iOS/macOS/Linux | Website → Windows → Android → **DỪNG, hỏi chủ dự án** | iOS/macOS/Linux chỉ làm khi chủ dự án ấn định thời gian (mục 2.4) |
