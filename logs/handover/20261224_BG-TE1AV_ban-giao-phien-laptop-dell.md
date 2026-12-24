@@ -23,7 +23,6 @@
 - [ ] **Tsu Guard dòng lệnh trên laptop DELL** còn `0.1.0`: nâng lên bản phát hành khi chủ dự án đồng ý.
 - [ ] **Trước 23/01/2027**: sửa các nơi còn trỏ đường cũ rồi gỡ symlink. Đã biết: `tsumind-infra` (chú thích `scripts/nhap-*-token.sh`), `tsucwico` (`scripts/host-manifest.sh`), `lotus-share`
       (`scripts/nhap-token-cloudflare.sh`), `linux-packages` (`tools/tao-khoa-gpg-kho.sh`), tài liệu trỏ `~/projects/logs/`.
-- [ ] **`PROJECTS_MIGRATION.md` mục 1** còn ghi 39/44: sửa thành 44/44 ở lần phát hành kế (tệp thuộc MANIFEST).
 - [ ] **Lỗi nhỏ của công cụ**: mẫu tên `sign` trong `duyet-moi-truong.py` và `cau-hinh-phat-hanh.py` khớp nhầm `design-*`; `dat-versions-env.sh` tìm nhãn tài khoản không có trên laptop DELL;
       `projects-move.py` in traceback khi hoàn tác lỗi.
 
