@@ -8,6 +8,11 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.142.1 - 24/12/2026
+
+- Hệ đã có tài khoản Microsoft Partner Center chung (KN-0074): `STORE_SUBMISSION.md` mục 1.1 ghi giá trị gói MSIX dùng chung và khuôn `Identity Name` đúng; `DISTRIBUTION_TRUST.md`,
+  `CERTIFICATION.md` sửa trạng thái.
+
 ## 13.142.0 - 24/12/2026
 
 - `scripts/quet-osv.py` và test (KN-0067, Phase UB3): đọc mọi tệp khoá npm, Cargo, pub, NuGet, pip của repo, xuất SBOM CycloneDX, đối chiếu lỗ hổng và gói độc hại ở OSV. Không cài gì,
