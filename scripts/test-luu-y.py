@@ -44,6 +44,10 @@ with tempfile.TemporaryDirectory() as g:
     ca("in đúng bảng", chay() == (0, "- một\n- hai\n"))
     h = hook()
     ca("hook chèn bảng, không chèn phần còn lại", "- một" in h and "- hai" in h and "CHU-CU" not in h and "--tim" in h)
+    ghi("logs/STATE.md", f"{D}\n- khoá\n{C}\n")
+    r = subprocess.run([sys.executable, O + "/agent-hooks/phase-context.py"], capture_output=True, env={**os.environ, "PYTHONIOENCODING": "ascii"},
+                       input=json.dumps({"cwd": g, "source": "startup"}).encode())
+    ca("hook: đầu ra ASCII vẫn in đủ", "- khoá" in r.stdout.decode())
     ghi("logs/STATE.md", f"{D}\n" + "- x\n" * 7 + C)
     ca("quá 6 dòng => trượt", chay("--kiem")[0] == 1)
     ca("hook: bảng sai khuôn => báo, không chèn", "sai khuon" in hook() and "- x\n" not in hook())

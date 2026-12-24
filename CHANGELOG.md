@@ -8,6 +8,12 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.145.0 - 24/12/2026
+
+- `scripts/viec-trung.py` (Phase UB1, ADR-0048 mục 2.1 điểm 12): trước khi nhận việc, báo PR đang mở nào chạm cùng vùng tệp. Không dựng bảng điều phối riêng.
+- `STORE_SUBMISSION.md` mục 4.1.1: câu trả lời chung cho phần an toàn dữ liệu của Google Play về việc tải bản kê phiên bản (DP-0010).
+- Hook `phase-context.py` in được khối nhắc khi đầu ra bị ép ASCII.
+
 ## 13.144.0 - 24/12/2026
 
 - **Bảng lưu ý đầu phiên** (Phase UB2, KN-0067): `scripts/luu-y.py` in, kiểm và tìm; hook `phase-context.py` chèn bảng tối đa 6 dòng thay cho việc đọc cả `logs/STATE.md`.

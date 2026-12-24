@@ -1075,7 +1075,8 @@ Nghiệm thu: số mirror = số repo từng chủ sở hữu; khôi phục 2 re
 
 Kết quả 11/12/2026 (`13.81.0`): 35/35 mirror (tsumind-org 24, TsuGameLabs 8, tsumind-tsudev 3; 1,7 GB), ref mirror = ref GitHub;
 khôi phục `tsumind-standards` (cổng kiểm đạt) và `lotus-share` (gitlink submodule `flutter` đúng SHA, lõi Rust build đạt); lượt `--meta`
-đạt (tệp Release tsucwico, tsutramon, tsufiles; 12 repo Private gói Free không có ruleset). Chưa có repo dùng LFS. 👤 token chỉ đọc: xem STATE.
+đạt (tệp Release tsucwico, tsutramon, tsufiles; 12 repo Private gói Free không có ruleset). Chưa có repo dùng LFS.
+👤 token chỉ đọc cho sao lưu: chi tiết ở `logs/STATE_LUU_TRU.md`, mục `13.81.0`.
 
 ## Phase CL3 - Lớp 2 và lớp 3
 
@@ -1134,11 +1135,10 @@ Nghiệm thu: rà quét báo đúng một repo trễ quá 7 ngày và im với r
 
 ## Phase UB1 - Điều phối nhiều máy qua bảng chung (KN-0067 ứng viên 1, nguồn `xanuicam/ubnd` `agents.sh dp`)
 
-- [ ] Thiết kế: bảng chung trên GitHub (tệp trong repo hoặc issue ghim), lệnh `bat-dau` (fetch, kéo `main`, in pha đang nhận) và `nhan <pha> --lan`
-      (từ chối vùng tệp máy khác đang giữ); quan hệ với `logs/LOCKS.md` (một máy) và phiếu PC/LM - ADR mới nếu đổi giao thức
-- [ ] Viết lại theo khuôn bộ quy ước (không chép định danh UBND, ghi nguồn), test tự động, thử trên `app-lich` (máy chính + LM) trước
+- [x] Thiết kế: không dựng bảng riêng. PR nháp trên GitHub là bảng chung (ADR-0048 mục 2.1 điểm 4), nên không có dữ liệu thứ hai phải giữ cho khớp
+- [x] (`v13.145.0`) `scripts/viec-trung.py`: báo PR đang mở nào chạm cùng vùng tệp, máy sau dừng lại có lý do; test 19 ca
 
-Nghiệm thu: hai máy nhận cùng vùng tệp ⇒ máy sau bị từ chối có lý do; giao thức 4.x ghi cách dùng.
+Nghiệm thu: hai máy nhận cùng vùng tệp ⇒ máy sau bị từ chối có lý do; ADR-0048 điểm 12 ghi cách dùng.
 
 ## Phase UB2 - Bảng "Lưu ý đang hiệu lực" ngắn đầu phiên (KN-0067 ứng viên 3, nguồn `brief`)
 

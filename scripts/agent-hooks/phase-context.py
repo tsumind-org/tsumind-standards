@@ -383,6 +383,10 @@ def main():
             + (f", {len(dirty.splitlines())} tep chua commit" if dirty else "")]
     if source in ("clear", "compact"):
         head.append("- Ngu canh vua duoc lam sach/nen: KHONG dua vao lich su chat; doc lai cac tep duoi day (chi phan lien quan) roi lam tiep dung Phase dang mo.")
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # locale ASCII: chu co dau khong duoc lam mat ca khoi nhac
+    except Exception:
+        pass
     print("\n".join(head + out))
 
 
