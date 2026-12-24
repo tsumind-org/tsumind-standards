@@ -162,8 +162,8 @@ git config core.hooksPath .githooks
   bắt buộc cổng kiểm CI xanh, cấm force-push, cấm xóa nhánh.
 - `MUST` (ADR-0011, chủ dự án chốt 03/12/2026) ruleset nhánh mặc định MỌI repo đòi **1 người duyệt**
   (`required_approving_review_count: 1`, `dismiss_stale_reviews_on_push: true`, `require_last_push_approval: true`,
-  `required_review_thread_resolution: true`), `bypass_actors` rỗng (kể cả admin, DeployKey). `MUST NOT` hạ hay
-  thêm ngoại lệ, kể cả tạm thời. Ruleset mẫu và ai duyệt: [ADR-0011](adr/0011-bat-buoc-nguoi-duyet-tren-main-moi-repo.md).
+  `required_review_thread_resolution: true`), `bypass_actors` rỗng (kể cả admin, DeployKey; ngoại lệ có tên ở ADR-0011 mục 2.8).
+  `MUST NOT` tự hạ hay thêm ngoại lệ, kể cả tạm thời. Ruleset mẫu và ai duyệt: [ADR-0011](adr/0011-bat-buoc-nguoi-duyet-tren-main-moi-repo.md).
 
 ### 4.3. Lớp 3 - kiểm trên CI (mỗi PR)
 
@@ -215,7 +215,7 @@ mở quá 7 ngày; workflow nhánh mặc định xanh; ruleset đúng mẫu ADR-
    dismiss "won't fix" kèm trích dẫn mục đó. `MUST NOT` dismiss im lặng hay dismiss cảnh báo sửa được. Code-Review/Branch-Protection
    KHÔNG dismiss - sửa bằng ruleset ADR-0011. **Trần thiết kế (v3.23.0, phiếu XD-0034)**: Scorecard `BranchProtectionID` vẫn còn khi
    ruleset đã đúng ADR-0011 (1 người duyệt, không bật "up-to-date branches") - không sửa được ở repo. `gh-ra-quet.sh --cong` KHÔNG tính nó
-   là vi phạm khi ruleset nhánh mặc định đạt RQ1 (>= 1 người duyệt, `bypass_actors` đọc được và = 0) VÀ còn đủ luật mẫu ADR-0011 mục 2.1
+   là vi phạm khi ruleset nhánh mặc định đạt RQ1 (>= 1 người duyệt, `bypass_actors` đọc được và = 0; `scoop-bucket` có ngoại lệ ADR-0011 mục 2.8 nên vẫn bị báo, là chủ ý) VÀ còn đủ luật mẫu ADR-0011 mục 2.1
    (`deletion`, `non_fast_forward`, `pull_request`, check bắt buộc: luật ruleset có >= 1 check hoặc branch protection cổ điển `enforcement_level: everyone` - v3.24.0, phiếu KN-0041;
    thiếu luật nào thì in tên luật thiếu và vẫn tính vi phạm), in dòng "chỉ báo"; vẫn không
    dismiss. `CodeReviewID` vẫn tính (đo lịch sử commit thật - đẩy thẳng, gộp không duyệt - là vi phạm sửa được).

@@ -8,6 +8,10 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.150.1 - 25/12/2026
+
+- ADR-0011 mục 2.8: khoá deploy của bot ở riêng `scoop-bucket` được đẩy thẳng `main`. `ruleset-mau.py` giữ bypass này khi repo có đúng một khoá ghi được của bot, mọi bypass khác vẫn bị gỡ.
+
 ## 13.150.0 - 25/12/2026
 
 - [ADR-0055](docs/adr/0055-mot-repo-mot-may-co-phien-ghi.md): mỗi repo một lúc chỉ một máy có phiên ghi; máy khác chỉ đọc hoặc gửi phiếu (HD-0263).
