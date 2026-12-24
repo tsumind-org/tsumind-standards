@@ -17,6 +17,11 @@
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
+> **25/12/2026 (0 giờ) - `13.149.0`**: loại khai `hub-web` cho website chính (ADR-0054, XD-0094); website #806 đã gộp: báo động che dữ liệu cá nhân trước khi gửi, có
+> `network-egress.json`. Phiên tsumind deploy console, id, frontend, cron. Còn `contact.tsudev.com` chờ tsucontact có DNS mới, xong mới bỏ `tsudev.com` (cổng chặn từ 01/02/2027).
+> Token CI của lotus-share, tsufiles đã xoay, hạn 23/01/2027. Quly Thu Chi `26.12.2401-beta.1`: trang tải và ba tệp tải đều chạy.
+> Dọn build: ~1 GB (cây làm việc website, cơ sở dữ liệu tạm).
+>
 > **24/12/2026 (23 giờ) - `13.148.1`**: Tsu Cwico #195 đã gộp: chủ dự án chạy `scripts/sinh-khoa-updater-2026b.py` ở laptop DELL, tới khi có khoá mới thì không phát hành được bản Tsu Cwico.
 > Quly Thu Chi `26.12.2401-beta.1` đã công bố, website ở #157. Website sound, kho gói Linux chạy đạt. La bàn #148 thay #137. IP cơ quan đã có trong kho, còn thiếu IP nhà.
 > Thanh toán GitHub: ngân sách Actions của org đặt 0 đồng và chặn khi vượt (phiên tsutramon đo), nên CI repo private dừng; tsumind-infra #33 chờ chủ dự án.
