@@ -8,6 +8,12 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.144.0 - 24/12/2026
+
+- **Bảng lưu ý đầu phiên** (Phase UB2, KN-0067): `scripts/luu-y.py` in, kiểm và tìm; hook `phase-context.py` chèn bảng tối đa 6 dòng thay cho việc đọc cả `logs/STATE.md`.
+  Chưa có bảng thì hook chạy như cũ. Lịch sử của repo này chuyển nguyên văn sang `logs/STATE_LUU_TRU.md`. Mỗi máy: chủ dự án chạy lại lệnh áp mẫu một lần.
+- `check-products.mjs` chặn trường lạ trong `tokens/products/<id>.json` (gõ nhầm tên trường từng nhận giao diện chung mà không báo).
+
 ## 13.143.0 - 24/12/2026
 
 - **Website các sản phẩm được dùng chung một giao diện** (chủ dự án, ADR-0051, thay ADR-0033 mục 2 điểm 2). Bỏ luật và cổng cấm trùng bố cục. Giao diện chung ở

@@ -48,6 +48,7 @@ for (const p of products) {
   const at = `${p.file}:`;
   if (p.file !== `${p.id}.json`) err(`${at} tên tệp phải là ${p.id}.json`);
   if (!/^[a-z][a-z0-9-]*$/.test(p.id || '')) err(`${at} id "${p.id}" phải chữ thường a-z0-9-`);
+  for (const k of Object.keys(p)) if (k !== 'file' && !(k in schema.properties)) err(`${at} trường lạ "${k}" - gõ nhầm tên thì sản phẩm âm thầm nhận giao diện chung`);
   for (const k of schema.required) if (p[k] === undefined) err(`${at} thiếu trường ${k}`);
   for (const k of WEB_KEYS) {
     if (!ENUM(k).includes(p[k])) err(`${at} ${k}="${p[k]}" ngoài danh sách: ${ENUM(k).join(', ')}`);
