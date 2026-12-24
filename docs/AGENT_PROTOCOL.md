@@ -807,7 +807,8 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
    ở lượt nhắn đầu tiên trong ngày (giờ Việt Nam). Quá hạn mà chưa thay thì vẫn nhắc mỗi ngày một lần tới khi sửa sổ.
 2. Agent báo chủ dự án ngay trong câu trả lời đó, mỗi token một dòng: tên trên dashboard, ngày hết hạn, trang tạo lại, nơi thay, tài liệu hướng dẫn. Không lặp ở lượt sau hay ở phần tổng kết.
 3. Phiên khác `MUST NOT` nhắc, hỏi hay liệt kê việc xoay hoặc gia hạn khoá, kể cả trong STATE, phiếu, mô tả PR. Ngày hết hạn chỉ ghi ở sổ hạn; token không có hạn thì không nhắc.
-4. **Không phải nhắc hạn, vẫn báo NGAY ở phiên phát hiện**: dấu hiệu cụ thể của việc lộ khoá (`SECURITY_BASELINE.md` mục 12.3), và lỗi 401/403 hoặc thiếu quyền đang chặn việc.
+4. **Không phải nhắc hạn, vẫn báo NGAY ở phiên phát hiện**: dấu hiệu cụ thể của nguy cơ lộ hoặc mất an toàn (`SECURITY_BASELINE.md` mục 12.3), và lỗi 401/403 hoặc thiếu quyền đang chặn việc.
+   Phiếu `XK` còn MỞ thì mọi phiên của repo đó vẫn nhắc theo mục 12.3 điểm 2, không bị điểm 3 cấm.
 5. Tạo hoặc thay token ⇒ `so-han.py them` ngay, điền tên trên dashboard, trang quản lý và nơi thay (cột ghi chú). Hook báo sổ bị thiếu ⇒ dựng lại sổ từ tài liệu và API chỉ đọc, chỉ siêu dữ liệu.
 6. Mục này đổi lúc nhắc, không đổi chu kỳ xoay tối đa hay quy trình khi lộ khoá.
 

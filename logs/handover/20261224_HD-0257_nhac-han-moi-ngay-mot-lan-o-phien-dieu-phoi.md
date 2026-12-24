@@ -93,6 +93,6 @@ Token hiện tại có thể còn quyền R2, Turnstile, D1 từ lúc tạo. Cá
 - Quá hạn mà chưa thay: vẫn nhắc mỗi ngày một lần. Agent tự chọn theo uỷ quyền 24/12/2026, vì dừng hẳn thì người lỡ ba ngày sẽ không được nhắc nữa; chủ dự án đổi ý thì sửa một dòng.
 - Sổ hạn dựng lại 15 dòng từ tài liệu các repo, có dòng `tsu2015-ci`. Mọi ngày hạn lấy theo tài liệu, chưa kiểm qua API sau khi cài lại máy 22/12.
 - Mục 3 điểm 5: `cloudflare-tsumind-pages` hết hạn 02/03/2027 (đo API 02/12/2026, ghi ở STATE), không phải 31/12/2026. Hạn gần nhất trong sổ là 04/01/2027.
-- **Còn 👤**: chủ dự án chạy lại lệnh áp mẫu một lần để cài và đăng ký hook; trước lúc đó máy chưa nhắc.
+- **Còn 👤**: chủ dự án chạy lại lệnh áp mẫu một lần để cài và đăng ký hook; trước lúc đó bản hook cũ còn trên máy vẫn nhắc theo mốc 14 ngày ở mọi repo. Lịch `.ics` đã nhập trước đây cũng theo mốc cũ: xoá rồi nhập bản mới.
 - **Ngày**: 24/12/2026
 - **Ghi chú cho phiên gửi**: sổ hạn đã có dòng Tsu 2015; `tsu2015` gỡ được dòng hạn token khỏi `logs/STATE.md`.

@@ -64,7 +64,15 @@ with tempfile.TemporaryDirectory() as d:
     MAT = os.path.join(d, "khong.tsv")
     check("mat so o repo khac => im", chay(KHAC, "2027-01-01", MAT, "mat") == "")
     check("mat so => bao mot dong, mot lan moi ngay",
-          "thieu hoac rong" in chay(DP, "2027-01-01", MAT, "mat") and chay(DP, "2027-01-01", MAT, "mat") == "")
+          "thieu, rong hoac hong" in chay(DP, "2027-01-01", MAT, "mat") and chay(DP, "2027-01-01", MAT, "mat") == "")
+    with open(os.path.join(d, "nhi-phan.tsv"), "wb") as f:
+        f.write(b"tep\tbien\n\xff\xfe\t\n")
+    check("so khong phai UTF-8 => bao, khong im", "thieu, rong hoac hong" in chay(DP, "2027-01-01", os.path.join(d, "nhi-phan.tsv"), "np"))
+    H = ["kho:h", "", "x", "d", "q", "2026-12-24", "24-03-2027"]
+    check("ngay sai khuon => bao dung dong do", "kho:h" in chay(DP, "2027-01-01", so("h.tsv", H), "h"))
+    G = B[:7] + ["", "gia " + "a1" * 20]
+    r = chay(DP, "2027-03-21", so("g.tsv", G), "g")
+    check("ghi chu sua tay giong bi mat => che", "a1a1" not in r and "[da che]" in r)
     W = os.path.join(d, "wt")
     subprocess.run(["git", "-C", DP, "-c", "user.name=a", "-c", "user.email=a@vi-du.test", "commit", "-q", "--allow-empty", "-m", "x"], check=True)
     subprocess.run(["git", "-C", DP, "worktree", "add", "-q", W], check=True)

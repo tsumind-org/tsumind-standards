@@ -43,7 +43,7 @@ def noi_dung(ngay):
     m = so_han()
     rows = m.doc()
     if not rows:
-        return ["- So han token `%s` bi thieu hoac rong: khong token nao duoc nhac. Dung lai bang `so-han.py them`." % m.duong_dan()]
+        return ["- So han token `%s` bi thieu, rong hoac hong: khong token nao duoc nhac. Dung lai bang `so-han.py them`." % m.duong_dan()]
     return m.dong_nhac(m.can_nhac(rows, hom_nay=ngay))
 
 
@@ -56,9 +56,10 @@ def main():
     ngay = hom_nay()
     if not la_dieu_phoi(cwd):
         return
+    sys.stdout.reconfigure(encoding="utf-8")
     os.makedirs(os.path.dirname(tep), mode=0o700, exist_ok=True)
     with open(os.open(tep, os.O_RDWR | os.O_CREAT, 0o600), "r+", encoding="utf-8") as f:
-        fcntl.flock(f, fcntl.LOCK_EX)  # hai phien nhan cung luc: chi mot phien nhac
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)  # hai phien nhan cung luc: chi mot phien nhac, phien kia thoat ngay
         if f.read().strip() == ngay.isoformat():
             return
         dong = noi_dung(ngay)

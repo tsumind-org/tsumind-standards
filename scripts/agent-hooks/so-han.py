@@ -60,8 +60,8 @@ def doc(path=None):
                     continue
                 parts += [""] * (len(COLS) - len(parts))
                 rows.append(dict(zip(COLS, parts[:len(COLS)])))
-    except OSError:
-        pass
+    except (OSError, UnicodeDecodeError):
+        return []
     return rows
 
 
@@ -71,12 +71,14 @@ def ngay_nhac(r):
 
 
 def can_nhac(rows, hom_nay=None, ngay=NHAC_TRUOC):
-    """[(muc_do, dong, so_ngay_con)] - muc_do: 'HET HAN' | 'SAP HET'. Token khong han hay khong ro han: khong nhac."""
-    hom_nay = hom_nay or dt.date.today()
+    """[(muc_do, dong, so_ngay_con)] - muc_do: 'HET HAN' | 'SAP HET' | 'HONG' (han khong doc duoc). Token khong han hay khong ro han: khong nhac."""
+    hom_nay = hom_nay or dt.datetime.now(dt.timezone(dt.timedelta(hours=7))).date()  # gio Viet Nam, giong nhac-han.py
     out = []
     for r in rows:
         h = doc_ngay(r.get("ngay_het_han"))
         if not h:
+            if (r.get("ngay_het_han") or "").strip() not in ("khong-han", "khong-ro"):
+                out.append(("HONG", r, None))  # im lang vi so sai trong giong het im lang vi chua toi han
             continue
         con = (h - hom_nay).days
         if con < 0:
@@ -92,12 +94,20 @@ def dong_nhac(items):
     for muc, r, con in items:
         ten = f"`{r['tep']}`" + (f" ({r['bien']})" if r.get("bien") else "") + _noi_tim(r)
         ghi = f" - {r['ghi_chu']}" if r.get("ghi_chu") else ""
+        if muc == "HONG":
+            lines.append(f"- ⚠ So han co dong khong doc duoc ngay het han: {ten} - sua lai bang `so-han.py them`")
+            continue
         ngay = doc_ngay(r["ngay_het_han"]).strftime("%d/%m/%Y")
         if muc == "HET HAN":
             lines.append(f"- ⚠ TOKEN DA HET HAN {-con} ngay ({ngay}): {ten}{ghi}")
         else:
             lines.append(f"- ⚠ Token sap het han ({con} ngay, {ngay}): {ten}{ghi}")
-    return lines
+    return [_loc(x) for x in lines]
+
+
+def _loc(dong):
+    """So sua tay khong qua bo loc cua `them`: che chuoi giong bi mat truoc khi in."""
+    return GIONG_BI_MAT.sub("[da che]", dong)
 
 
 def _noi_tim(r):
