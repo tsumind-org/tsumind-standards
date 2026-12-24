@@ -47,7 +47,7 @@ def tao_nguon(thu_muc, dau=b""):
         if nd is not None:
             open(os.path.join(thu_muc, p), "wb").write(nd)
     for p in ("scripts/agent-hooks/ap-mau-quyen.py", "scripts/agent-hooks/dau-vet-ai-guard.py", "templates/claude-permissions.json",
-              "scripts/kiem-quyen-claude.py"):
+              "scripts/kiem-quyen-claude.py", "scripts/agent-hooks/nhac-han.py"):
         shutil.copy(os.path.join(GOC_REPO, p), os.path.join(thu_muc, p))
     with open(os.path.join(thu_muc, "scripts", "agent-hooks", "quyen-guard.py"), "ab") as f:
         f.write(dau)
@@ -112,6 +112,9 @@ with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as nd:
     ca("--ghi đăng ký dau-vet-ai-guard.py (DV1, HD-0017 mục 2.2) đúng matcher, một lần",
        [m for m, c in dk if "dau-vet-ai-guard.py" in c] == ["Bash|Write|Edit|MultiEdit"]
        and os.path.isfile(os.path.join(hk, "dau-vet-ai-guard.py")))
+    nh = [e for e in sau.get("hooks", {}).get("UserPromptSubmit", []) if "nhac-han.py" in str(e)]
+    ca("--ghi đăng ký nhac-han.py (HD-0257) một lần ở UserPromptSubmit, không matcher, không lọt sang PreToolUse",
+       len(nh) == 1 and "matcher" not in nh[0] and os.path.isfile(os.path.join(hk, "nhac-han.py")) and not any("nhac-han" in c for _, c in dk))
     r = chay(p, "--kiem")
     # Nguồn giả mang `ap-mau-quyen.py` của cây làm việc; trước khi gộp nó khác `origin/main` ⇒ chỉ được lệch đúng tệp đó.
     ap_khac = show_main("scripts/agent-hooks/ap-mau-quyen.py") != open(TOOL, "rb").read()

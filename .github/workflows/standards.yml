@@ -187,6 +187,7 @@ jobs:
           python3 scripts/agent-hooks/test-noleak-guard.py
           python3 scripts/agent-hooks/test-noleak-inspect.py
           python3 scripts/agent-hooks/test-so-han.py
+          python3 scripts/agent-hooks/test-nhac-han.py
           python3 scripts/agent-hooks/test-lich-do.py
           python3 scripts/agent-hooks/test-statusline.py
           bash scripts/terminal/test-cai-may.sh
