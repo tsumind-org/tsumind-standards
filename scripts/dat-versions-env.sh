@@ -37,7 +37,7 @@ done
 
 if [[ -z "${GH_TOKEN:-}" ]]; then
   GH_TOKEN="$(gh auth token --user tsumind-dev 2>/dev/null || true)"
-  [[ -n "$GH_TOKEN" ]] || { echo "thiếu GH_TOKEN và không lấy được token của tsumind-dev (gh auth login)" >&2; exit 2; }
+  [[ -n "$GH_TOKEN" ]] || { echo "thiếu GH_TOKEN và máy này không có nhãn tsumind-dev: chạy lại với GH_TOKEN=\$(gh auth token --user <nhãn quản trị org>), hoặc gh auth login" >&2; exit 2; }
 fi
 export GH_TOKEN
 

@@ -101,7 +101,15 @@ kiem "nhật ký thiếu khoá không văng traceback" khong grep -q Traceback <
 mkdir "$T/ngoai"; printf '{"ten":"a/b","repo_cu":"%s","repo_moi":"%s","worktree_cu":[],"doi":[["%s","%s"]],"lien":[]}' "$T/ngoai2" "$T/ngoai" "$T/ngoai2" "$T/ngoai" > "$T/la.json"
 kiem "nhật ký trỏ ngoài phạm vi" khong chay --hoan-tac "$T/la.json"
 kiem "ngoài phạm vi thì không đổi tên" test -d "$T/ngoai"
-kiem "symlink đã gỡ vẫn hoàn tác được" chay --hoan-tac "$nk"
+# Thư mục cha chỉ đọc: báo từng bước không lùi được, không văng traceback (bỏ qua khi chạy bằng root)
+if [[ $EUID != 0 ]]; then
+  chmod 500 "$R/Chu-So"; ra="$(chay --hoan-tac "$nk" 2>&1)" && ma_ra=0 || ma_ra=$?; chmod 700 "$R/Chu-So"
+  kiem "hoàn tác lỗi: mã khác 0" test "$ma_ra" != 0
+  kiem "hoàn tác lỗi: nêu bước còn thiếu" grep -q "HOÀN TÁC THIẾU" <<<"$ra"
+  kiem "hoàn tác lỗi: không văng traceback" khong grep -q Traceback <<<"$ra"
+  kiem "hoàn tác lỗi: repo còn ở chỗ mới" git -C "$R/Chu-So/Demo.Moi" status
+fi
+kiem "hoàn tác dở dang, symlink đã gỡ: chạy lại xong nốt" chay --hoan-tac "$nk"
 kiem "worktree chạy sau hoàn tác" git -C "$R/demo-wt" status
 
 # 8. Đích chồng nhau và submodule ở worktree phụ

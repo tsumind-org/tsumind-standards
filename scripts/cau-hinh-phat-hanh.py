@@ -31,7 +31,8 @@ import urllib.parse
 
 CHU_DUOC_GHI = {"tsumind-org", "TsuGameLabs", "TsuTmyLINK"}
 NGUOI_DUYET = "nguyentrangtinhsu"
-TEN_KY = re.compile(r"sign|(^|[-_])ky($|[-_])|updater|release", re.I)
+# (?<!de): Environment tên "design-..." không phải Environment ký.
+TEN_KY = re.compile(r"(?<!de)sign|(^|[-_])ky($|[-_])|updater|release", re.I)
 SAO_LUU = os.path.expanduser("~/.local/share/tsumind/ruleset-sao-luu")
 KHUON_THE = ["refs/tags/v*", "refs/tags/V*"]
 CHUA_CO_THE = "chưa nhận thẻ nào, cần v*"
@@ -42,7 +43,7 @@ KHUON = {
 }
 GIU_KHOA = ("name", "target", "enforcement", "conditions", "rules", "bypass_actors")
 SECRET_KY = re.compile(r"(UPDATER|(?<!DE)SIGN|_STORE(_|$)|KEYSTORE|CERT|PRIVATE_KEY|KEY_ALIAS|KEY_PASSWORD|GPG|MINISIGN|P12|PFX)")
-MOI_TRUONG_HOP_LE = re.compile(r"^(release|packages|ky-[a-z0-9-]+|[a-z0-9-]*(sign|updater|release)[a-z0-9-]*)$")
+MOI_TRUONG_HOP_LE = re.compile(r"^(release|packages|ky-[a-z0-9-]+|[a-z0-9-]*((?<!de)sign|updater|release)[a-z0-9-]*)$")
 
 
 class LoiGitHub(Exception):

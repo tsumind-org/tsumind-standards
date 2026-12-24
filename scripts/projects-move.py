@@ -205,14 +205,26 @@ def dau_vet(d):
 
 
 def lui(repo_cu, repo_moi, da_doi, da_lien, wts_cu):
+    """Lùi từng bước; một bước lỗi vẫn làm tiếp bước sau. Trả danh sách bước không lùi được."""
+    loi = []
     for lk, dich in reversed(da_lien):
-        if lk.is_symlink() and Path(os.readlink(lk)) == dich:
-            lk.unlink()
+        try:
+            if lk.is_symlink() and Path(os.readlink(lk)) == dich:
+                lk.unlink()
+        except OSError as e:
+            loi.append(f"gỡ symlink {lk}: {e.strerror}")
     for cu, m in reversed(da_doi):
-        if not cu.exists() and m.exists():
-            m.rename(cu)
-    if wts_cu:
-        git(repo_cu, "worktree", "repair", *map(str, wts_cu))
+        try:
+            if not cu.exists() and m.exists():
+                m.rename(cu)
+        except OSError as e:
+            loi.append(f"đưa {m} về {cu}: {e.strerror}")
+    if wts_cu and repo_cu.is_dir():
+        try:
+            git(repo_cu, "worktree", "repair", *map(str, wts_cu), check=True)
+        except (OSError, RuntimeError) as e:
+            loi.append(f"sửa worktree: {e}")
+    return loi
 
 
 def doi_that(repo, ten, da_ra=""):
@@ -238,8 +250,8 @@ def doi_that(repo, ten, da_ra=""):
                        "doi": [[str(a), str(b)] for a, b in da_doi], "lien": [[str(a), str(b)] for a, b in da_lien]},
                       f, ensure_ascii=False, indent=1)
     except (OSError, RuntimeError) as e:
-        lui(repo, moi, da_doi, da_lien, wts_cu)
-        print(f"LỖI, đã hoàn tác: {e}", file=sys.stderr)
+        con = lui(repo, moi, da_doi, da_lien, wts_cu)
+        print(f"LỖI, đã hoàn tác: {e}" if not con else f"LỖI: {e}\nHOÀN TÁC THIẾU, làm tay: " + "; ".join(con), file=sys.stderr)
         return 1
     print(f"ĐÃ DỜI: {repo} -> {moi}\nNhật ký: {nk}")
     return 0
@@ -261,7 +273,10 @@ def hoan_tac(tep):
             ly.append(f"đường dẫn ngoài phạm vi: {p}")
     if (cu_repo, moi_repo) not in doi or any(x not in doi for x in lien):
         ly.append("repo hoặc symlink không khớp danh sách bước")
-    for cu, m in doi:
+    # Lần hoàn tác trước dở dang: bước đã về chỗ cũ thì bỏ qua; mọi bước đều đã về thì coi là chạy lần hai, vẫn chặn.
+    da_ve = [c for c in doi if c[0].is_dir() and not c[0].is_symlink() and not os.path.lexists(c[1])]
+    con_lai = [c for c in doi if c not in da_ve] or doi
+    for cu, m in con_lai:
         if m.is_symlink() or not m.is_dir():
             ly.append(f"không còn ở chỗ mới: {m}")
         if cu.is_symlink():
@@ -269,15 +284,15 @@ def hoan_tac(tep):
                 ly.append(f"đường cũ là symlink lạ: {cu}")
         elif cu.exists():
             ly.append(f"đường cũ đã có thứ khác: {cu}")
-    pid = tien_trinh_dang_dung([m for _, m in doi if not trong(m, CLAUDE)])
+    pid = tien_trinh_dang_dung([m for _, m in con_lai if not trong(m, CLAUDE)])
     if pid:
         ly.append("tiến trình đang dùng thư mục: " + ", ".join(map(str, pid[:8])))
     if ly:
         for x in ly:
             print(f"BỊ CHẶN: {x}", file=sys.stderr)
         return 1
-    lui(cu_repo, moi_repo, doi, lien, wts)
-    hong = [str(cu) for cu, _ in doi if cu.is_symlink() or not cu.is_dir()]
+    hong = lui(cu_repo, moi_repo, doi, lien, wts)
+    hong += [str(cu) for cu, _ in doi if cu.is_symlink() or not cu.is_dir()]
     for d in [cu_repo, *(w for w in wts if w.is_dir())]:
         try:
             dau_vet(d)

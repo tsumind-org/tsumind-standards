@@ -123,6 +123,7 @@ def khac(ten, nguoi, **them):
     return chay(g, "--kiem", R)[0]
 ktra("nơi khác: agent là người duyệt thì trượt", khac("production", ["tsumind-dev"]) == 1 and khac("production", [c.NGUOI_DUYET, "tsumind-dev"]) == 1)
 ktra("nơi khác: nơi ký không ai duyệt thì trượt", khac("ky-android", []) == 1 and khac("kho", []) == 1)
+ktra("nơi khác: design-* không phải nơi ký, *-signing thì phải", khac("design-preview", []) == 0 and khac("win-signing", []) == 1 and khac("design-signing", []) == 1)
 ktra("nơi khác: deploy không cần người duyệt", khac("production", []) == 0 and khac("versions", []) == 0 and khac("ky-android", [c.NGUOI_DUYET]) == 0)
 ktra("nơi ký khác: quản trị vượt được hoặc không giới hạn nhánh thì trượt", khac("ky-android", [c.NGUOI_DUYET], can_admins_bypass=True) == 1
      and khac("kho", [c.NGUOI_DUYET], deployment_branch_policy=None) == 1 and khac("production", [c.NGUOI_DUYET], can_admins_bypass=True) == 0)

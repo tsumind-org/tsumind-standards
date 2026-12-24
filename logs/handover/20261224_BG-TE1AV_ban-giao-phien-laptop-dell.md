@@ -23,8 +23,8 @@
 - [ ] **Tsu Guard dòng lệnh trên laptop DELL** còn `0.1.0`: nâng lên bản phát hành khi chủ dự án đồng ý.
 - [ ] **Trước 23/01/2027**: sửa các nơi còn trỏ đường cũ rồi gỡ symlink. Đã biết: `tsumind-infra` (chú thích `scripts/nhap-*-token.sh`), `tsucwico` (`scripts/host-manifest.sh`), `lotus-share`
       (`scripts/nhap-token-cloudflare.sh`), `linux-packages` (`tools/tao-khoa-gpg-kho.sh`), tài liệu trỏ `~/projects/logs/`.
-- [ ] **Lỗi nhỏ của công cụ**: mẫu tên `sign` trong `duyet-moi-truong.py` và `cau-hinh-phat-hanh.py` khớp nhầm `design-*`; `dat-versions-env.sh` tìm nhãn tài khoản không có trên laptop DELL;
-      `projects-move.py` in traceback khi hoàn tác lỗi.
+- [x] **Lỗi nhỏ của công cụ** (`v13.145.2`, 24/12/2026): `cau-hinh-phat-hanh.py`, `projects-move.py`, `dat-versions-env.sh` đã sửa.
+- [ ] 👤 `duyet-moi-truong.py` vẫn coi `design-*` là nơi ký nên agent không duyệt được. Đây là rào chắn quyền của agent: chỉ nới khi chủ dự án đồng ý.
 
 ## 3. Cảnh báo
 

@@ -8,6 +8,12 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.145.2 - 24/12/2026
+
+- `projects-move.py`: hoàn tác gặp lỗi thì nêu từng bước còn thiếu thay vì in traceback, và chạy lại được để làm nốt.
+- `cau-hinh-phat-hanh.py`: Environment tên `design-...` không còn bị coi là nơi ký. `dat-versions-env.sh`: báo rõ cách chạy khi máy không có nhãn `tsumind-dev`.
+- `LANGUAGE_SELECTION.md` mục 7.1: các lỗi đã gặp khi nâng lên Flutter 3.50.
+
 ## 13.145.1 - 24/12/2026
 
 - `sync-standards.sh` không còn thoát mã 1 sau khi đồng bộ xong ở repo có `package.json` nhưng không có script token; bỏ tên cũ trong chú thích để cổng tên của
