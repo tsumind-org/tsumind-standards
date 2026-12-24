@@ -27,7 +27,7 @@ Lọc IP chặn được người lấy trộm token rồi dùng ở nơi khác;
 
 ## 3. Bật lọc
 
-1. Mỗi máy chạy `python3 -I scripts/theo-doi-ip.py cai`, ghi IP mỗi giờ vào tệp `600` trên máy, trong 7 ngày. Agent chỉ thấy mã che.
+1. Mỗi máy chạy `python3 -I scripts/theo-doi-ip.py cai`, ghi IP mỗi giờ vào tệp `600` trên máy, trong 7 ngày. Agent chỉ thấy `mạng 1`, `mạng 2`.
 2. Chủ dự án nhập danh sách vào kho (`scripts/kv/README.md` mục 1.5). Agent chạy `theo-doi-ip.py kiem` qua `tsu-kv`, phải đạt.
 3. Sau 7 ngày: IP ổn định thì bật cho token DNS trước, thử từ mạng nhà và cơ quan, đạt rồi mới bật cho token gốc. Bật token gốc trước là có thể tự khoá mình.
    IP đổi trong 7 ngày: báo số lần đổi cho chủ dự án quyết (IP tĩnh hay bỏ mạng đó khỏi danh sách), không nới dải để bao.

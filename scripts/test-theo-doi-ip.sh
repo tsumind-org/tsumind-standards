@@ -17,7 +17,9 @@ kt() { # <tên> <mã mong đợi> <chuỗi phải có> <lệnh...>; mọi đầu
 P=(python3 -I theo-doi-ip.py)
 kt "ghi không in IP" 0 "đã ghi" "${P[@]}" ghi
 kt "sổ quyền 600" 0 "600" stat -c %a "$T/.local/share/tsumind/ip-nguon.tsv"
-kt "xem không ở terminal thì che" 0 "ip-" "${P[@]}" xem
+kt "xem không ở terminal thì che" 0 "mạng 1" "${P[@]}" xem
+printf '8.8.8.8\n' >> "$T/.local/share/tsumind/ip-nguon.tsv"
+kt "dòng hỏng không lộ IP" 0 "bỏ qua 1 dòng" "${P[@]}" xem
 kt "mất mạng" 2 "không đo được" env THEO_DOI_IP_GIA= "${P[@]}" ghi
 kt "IP trong danh sách" 0 "HỢP LỆ, thuộc IP_NHA" env IP_NHA=8.8.8.8/32 IP_CO_QUAN="9.9.9.9, 1.1.1.0/24" "${P[@]}" kiem
 kt "IP ngoài danh sách" 1 "KHÔNG nằm" env IP_NHA=1.1.1.1 IP_CO_QUAN=9.9.9.9 "${P[@]}" kiem

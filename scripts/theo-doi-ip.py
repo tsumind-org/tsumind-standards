@@ -4,14 +4,13 @@
   theo-doi-ip.py ghi    ghi IP hiện tại vào ~/.local/share/tsumind/ip-nguon.tsv (600), không in IP
   theo-doi-ip.py cai    cài bộ hẹn giờ của người dùng, chạy `ghi` mỗi giờ khi máy bật
   theo-doi-ip.py go     gỡ bộ hẹn giờ (giữ sổ)
-  theo-doi-ip.py xem    bảng IP đã gặp; chỉ hiện IP đầy đủ khi CHỦ DỰ ÁN chạy ở terminal thật, còn lại hiện mã che
+  theo-doi-ip.py xem    bảng IP đã gặp; chỉ hiện IP đầy đủ khi CHỦ DỰ ÁN chạy ở terminal thật, còn lại hiện `mạng 1`, `mạng 2`...
   tsu-kv --tai-khoan may-dieu-phoi chay ip-tsumind-hop-le -- python3 -I theo-doi-ip.py kiem
                         kiểm cú pháp IP_NHA, IP_CO_QUAN trong kho và IP hiện tại có nằm trong đó không; không in IP
 
 Mã thoát: 0 đạt, 1 không đạt, 2 sai cách dùng hoặc không đo được IP.
 """
 import datetime
-import hashlib
 import ipaddress
 import os
 import pathlib
@@ -42,10 +41,6 @@ def do_ip():
         return None
 
 
-def che(ip):
-    return "ip-" + hashlib.sha256((str(HOME) + ip).encode()).hexdigest()[:6]
-
-
 def ghi():
     ip = do_ip()
     if not ip:
@@ -64,16 +59,23 @@ def xem():
     if not SO.is_file():
         print("chưa có số liệu, chạy `cai` trước", file=sys.stderr)
         return 2
-    gap, bay_gio = {}, do_ip()
+    gap, hong, bay_gio = {}, 0, do_ip()
     for d in SO.read_text(encoding="utf-8").splitlines():
         luc, _, ip = d.partition("\t")
-        gap.setdefault(ip, []).append(datetime.datetime.fromisoformat(luc))
+        try:
+            gap.setdefault(str(ipaddress.ip_address(ip)), []).append(datetime.datetime.fromisoformat(luc))
+        except ValueError:
+            hong += 1
     that = sys.stdout.isatty() and sys.stdin.isatty() and not os.environ.get("CLAUDECODE")
     print(f"{'IP':<40} {'Số lần':>6}  {'Lần đầu':<16}  {'Lần cuối':<16}  Khung giờ")
+    # Không băm IP: IPv4 chỉ có 2^32 giá trị nên dò ngược được. Số thứ tự theo lần gặp đầu.
+    so = {ip: f"mạng {i}" for i, ip in enumerate(gap, 1)}
     for ip, l in sorted(gap.items(), key=lambda x: -len(x[1])):
         gio = sorted({t.hour for t in l})
-        print(f"{ip if that else che(ip):<40} {len(l):>6}  {min(l):%H:%M %d/%m/%Y}  {max(l):%H:%M %d/%m/%Y}  {gio[0]}h-{gio[-1]}h"
+        print(f"{ip if that else so[ip]:<40} {len(l):>6}  {min(l):%H:%M %d/%m/%Y}  {max(l):%H:%M %d/%m/%Y}  {gio[0]}h-{gio[-1]}h"
               + ("  <- đang dùng" if ip == bay_gio else ""))
+    if hong:
+        print(f"bỏ qua {hong} dòng hỏng trong sổ", file=sys.stderr)
     return 0
 
 

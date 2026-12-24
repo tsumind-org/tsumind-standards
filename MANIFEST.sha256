@@ -100,7 +100,7 @@ c6b348ae6bc6706976c6e36dfb89d443342d369333833c61f37d8dcc0cd700b8  docs/adr/0049-
 38f2ebdd1e474fc9868a58ba76e4a1f902c4459546e133c296744fa79bae917f  docs/adr/0050-cau-hinh-phat-hanh-do-agent-hoan-thien.md
 d2f7f55859a8dcee28b792b0e894541a9cc360e27ee17ec4b54e762df7c0aac8  docs/adr/0051-giao-dien-website-dung-chung.md
 6c3cf3a9ad56d58bd56d9acde0ad8bbac805caf146b64f7e79d8e7c9ebc9021e  docs/adr/0052-ba-may-agent-cung-quyen.md
-fde229145b12e8e898a4585028e611dd401ac1151d934c14c48b71570cc24d8b  docs/adr/0053-loc-ip-cho-token-dung-tren-may.md
+d9cc17b826aae7d876e6661ea145d2ebb022eb43ba8405c4d00af24cd7b0c54d  docs/adr/0053-loc-ip-cho-token-dung-tren-may.md
 a589f6cd0347d029b35b2176b9a445d53ecabe765d7930e6216b9f0fd33f9384  docs/certification/openssf-best-practices.json
 5fb03bb2e195388e6b9797594964f9c71b7b96aa5188073acb45c059b4eef95e  docs/certification/openssf-best-practices.md
 5376f33d31e172bbd94134043d03aa6f3257c9a5360a83f0561cb639df53547f  docs/templates/ADR.md
@@ -281,14 +281,14 @@ d5dd6df0a06633fce9ae4f8308b381663f45de2c96c9320915e7ea2aa7313665  scripts/test-s
 bcd038964b946d154948158d43c347fbf6923c5d294f1fcaa1e38c37b904f5a2  scripts/test-sigstore-exempt.sh
 73b786f47c60d6c5f53961272933096680ac90a939df6ce5056574aa61ed99dc  scripts/test-sync-ma-thoat.sh
 3cd6b474805e10ffd61dd8013ca98780b36b8ca114db066fe123301f86fc3425  scripts/test-sync-scripts-list.sh
-21a9fb1b171efa33313aba76053aee0234a9468f0c2607b066e5592c1b08a026  scripts/test-theo-doi-ip.sh
+802598a07d60c3e2af8ba2db5d7d42e76d44975d86ba5fcadecfbcf414ee7dc5  scripts/test-theo-doi-ip.sh
 c3d50bb59a73e62136886ef3db2725dd5ce4fb5bcf4fa407dbb618cdb5022bfc  scripts/test-thu-muc-tam.py
 5826257393475a8a1c9e62d09961515bf59449677bb48624d5cc6e8998b3bf7c  scripts/test-trang-thai-sao-luu.sh
 283b66b5da19d43884a8da853c5aa64a6bb6d405fc62058a6c03b5b642e250de  scripts/test-tsu-phieu.py
 d34daa730e45b17d8f9e37e2677d3f023a92fe29ecf3d1196d10ea58b849222a  scripts/test-upstream-exempt.sh
 4f80b55bffe953d2de4bf72fcdea756c4752f0528e5f018943c9ee65b916688e  scripts/test-versioncode-5l.sh
 eba85db6d0b9df2d252a13598a594cfd599fa2cfe7d398427ec2ed49843697d4  scripts/test-viec-trung.py
-eb01fe1e2eb9de829fdc800a8a471d3ee6cd03f266fecdf43265457977c68035  scripts/theo-doi-ip.py
+fb32528e1b69b01d797508d194a373162321fb5c3c2161cc5b36b239b4c42728  scripts/theo-doi-ip.py
 c1682fae130c8db7812edbf0a3cc5e5491bc72796d77376ff1ba630fcbd16eee  scripts/thu-muc-tam.py
 1b54566aee21c4ae8d2c63a1bce43637fdb46db94e62124336e7b112a0f56e92  scripts/trang-thai-sao-luu.sh
 84ed459bf0d2dcbc7057954464d198422fc02546aaeeec6a82ca7cba2aab252f  scripts/tsu-phieu.py
