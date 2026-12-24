@@ -27,6 +27,8 @@ import re
 import subprocess
 import sys
 
+sys.dont_write_bytecode = True  # chạy từ .standards/scripts thì không để lại __pycache__
+
 THE = re.compile(r"^v(\d{2})\.([1-9]\d?)\.(\d{2})(\d{2})$")
 DUOI_THU = re.compile(r"-(beta|rc)\.\d+$")
 MUC_CHO = "## [Chưa phát hành]"
@@ -101,6 +103,11 @@ def tim_so(cu):
     return re.compile(r"(?<![\d.])%s(?!\d|\.(?!0(?!\d))\d)" % re.escape(cu))
 
 
+def tim_lien(cu):
+    """Dạng liền làm số build: không nằm trong một chuỗi chữ-số khác (mã băm, mã sản phẩm)."""
+    return re.compile(r"(?<![\w.])%s(?!\w)" % re.escape(cu))
+
+
 def tinh_sua(goc, tep, cu, moi):
     """{đường dẫn: nội dung mới}. Ném Loi trước khi ghi nếu có tệp không hợp lệ."""
     ra = {}
@@ -110,23 +117,66 @@ def tinh_sua(goc, tep, cu, moi):
             raise Loi("version_files ra ngoài repo: %s" % t)
         if not p.is_file():
             raise Loi("version_files không có: %s" % t)
+        if p.name.upper().startswith("CHANGELOG"):
+            raise Loi("version_files không được khai %s: số bản cũ trong nhật ký sẽ bị sửa" % t)
         s = p.read_bytes().decode("utf-8")
+        thu = re.search(r"(?<![\d.])(%s|%s)-(beta|rc)\.\d+" % (re.escape(ghep(cu)), re.escape(ghep_semver(cu))), s)
+        if thu:
+            raise Loi("%s đang ghi bản thử %s: đổi về bản chính thức trước, script không tự bỏ hậu tố" % (t, thu.group(0)))
         dang = ghep_semver if p.suffix in (".toml", ".json", ".lock") else ghep
         s2, n = tim_so(dang(cu)).subn(dang(moi), s)
         if not n:
             raise Loi("%s không chứa bản hiện tại %s" % (t, dang(cu)))
-        ra[p] = tim_so(lien(cu)).sub(lien(moi), s2)
+        s2 = tim_lien(lien(cu)).sub(lien(moi), s2)
+        if p.suffix.lower() == ".rc":  # FILEVERSION 26,12,2301,0
+            s2 = re.sub(r"(?<![\d,])%d(\s*,\s*)%d(\s*,\s*)0?%s(?!\d)" % (cu[0], cu[1], ghep_semver(cu).split(".")[2]),
+                        lambda m: "%d%s%d%s%s" % (moi[0], m.group(1), moi[1], m.group(2), ghep_semver(moi).split(".")[2]), s2)
+        # Ngày 01-09: tệp SemVer có thể ghi thêm dạng đủ bốn chữ số để hiển thị; giữ đúng dạng đó.
+        if dang(cu) != ghep(cu):
+            s2 = tim_so(ghep(cu)).sub(ghep(moi), s2)
+        ra[p] = s2
     return ra
+
+
+def so_build_la(goc, sua, moi):
+    """Dòng có `<bản mới>+<số build>` mà số build không theo ngày: script không biết số kế."""
+    ra = []
+    for p, s in sua.items():
+        for m in re.finditer(r"%s\+(\d+)" % re.escape(ghep(moi)), s):
+            if m.group(1) != lien(moi):
+                ra.append("%s: +%s" % (p.relative_to(goc), m.group(1)))
+        for m in re.finditer(r"\bversionCode\b\s*=?\s*(\d+)", s):
+            if m.group(1) != lien(moi):
+                ra.append("%s: versionCode %s" % (p.relative_to(goc), m.group(1)))
+    return ra
+
+
+def ghi_het(sua):
+    """Ghi mọi tệp; hỏng giữa chừng thì trả lại nội dung cũ."""
+    cu = {p: p.read_bytes() for p in sua}
+    da = []
+    try:
+        for p, s in sua.items():
+            da.append(p)
+            p.write_bytes(s.encode("utf-8"))
+    except OSError as e:
+        for p in da:
+            try:
+                p.write_bytes(cu[p])
+            except OSError:
+                pass
+        raise Loi("không ghi được %s (%s): đã trả lại các tệp vừa sửa" % (da[-1].name, type(e).__name__))
 
 
 def sua_nhat_ky(s, moi, nay):
     """CHANGELOG mới; None khi không có mục chờ."""
-    dong = s.split("\n")
+    nl = "\r\n" if "\r\n" in s else "\n"
+    dong = s.split(nl)
     vt = [i for i, d in enumerate(dong) if d.strip() == MUC_CHO]
     if len(vt) != 1:
         return None
     dong[vt[0]:vt[0] + 1] = [MUC_CHO, "", "## [%s] - %s" % (ghep(moi), nay.strftime("%d/%m/%Y"))]
-    return "\n".join(dong)
+    return nl.join(dong)
 
 
 def main():
@@ -156,6 +206,8 @@ def main():
             raise Loi("chưa có thẻ v<YY.M.DDNN> nào (thiếu git fetch --tags?)")
         cu = max(ds)
         the = "v" + ghep(cu)
+        if subprocess.run(["git", "merge-base", "--is-ancestor", the, "HEAD"], capture_output=True).returncode:
+            raise Loi("thẻ %s không nằm trên nhánh này: tách nhánh từ nhánh mặc định mới nhất" % the)
         env = os.environ.get("NPB_HOM_NAY")
         nay = dt.date.fromisoformat(env) if env else dt.datetime.now(dt.timezone(dt.timedelta(hours=7))).date()
         cho = dang_cho(the, nap_phan_loai())
@@ -176,9 +228,10 @@ def main():
             print("  tệp: %s" % p.relative_to(goc))
         if cl not in sua:
             print("LƯU Ý: CHANGELOG.md không có mục `%s`, tự viết mục bản kế." % MUC_CHO)
+        for d in so_build_la(goc, sua, moi):
+            print("LƯU Ý: số build không theo ngày, tự nâng tay - %s" % d)
         if a.ghi:
-            for p, s in sua.items():
-                p.write_bytes(s.encode("utf-8"))
+            ghi_het(sua)
             print("Đã sửa. Cập nhật tệp khoá nếu repo cần, chạy cổng kiểm, rồi mở PR `chore(release): nâng phiên bản %s`." % ghep(moi))
         return 0
     except (Loi, ValueError) as e:
