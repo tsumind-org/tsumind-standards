@@ -306,4 +306,21 @@ i_ca "tệp md không phải tệp test" "'$T'\n" "no_skip_test.test" k.md
 ns '"no_skip_test":{"test":"app-integrity.json","case":"no_skip_test"},'; ca "I tệp khai tự chứng minh" truot "no_skip_test.test"
 ns '"no_skip_test":{"test":"a\u0000.dart","case":"'"$T"'"},'; ca "I đường dẫn có ký tự NUL: báo gọn" truot "no_skip_test.test"
 
+# ---- Luật J: chưa có cổng cập nhật thì thẻ phát hành bị chặn, PR chỉ nhắc ----
+khong_cong() { moi; printf '%s\n' '{"v":1,"product":"x","platforms":["windows"],"install_scope":"per-user","silent_update":{"na":"chưa có cổng"},"update_gate":{'"$1"'}}' > "$R/app-integrity.json"; }
+khong_cong ''
+GITHUB_REF=refs/pull/1/merge ca "J thiếu test ở PR: LƯU Ý" dat "update_gate.test"
+GITHUB_REF=refs/tags/v26.1.0101 ca "J thiếu test ở thẻ: TRƯỢT" truot "không phát hành"
+khong_cong '"test":"khong-co.dart"'
+GITHUB_REF=refs/tags/v26.1.0101 ca "J test trỏ tệp không có ở thẻ: TRƯỢT" truot "không phát hành"
+khong_cong '"test":{"na":"chưa làm"}'
+GITHUB_REF=refs/tags/v26.1.0101 ca "J khai na để lách ở thẻ: TRƯỢT" truot "không phát hành"
+moi; printf '%s\n' "$AI_OK" > "$R/app-integrity.json"
+GITHUB_REF=refs/tags/v26.1.0101 ca "J có test thật ở thẻ: đạt" dat "install_scope + silent_update hợp lệ"
+
+# ---- Máy Windows mặc định cp1252: python -I bỏ qua PYTHONUTF8 nên mọi cổng bash phải truyền -X utf8 (dò tĩnh, Linux không tái hiện được) ----
+for f in "$(dirname "$GATE")"/check-*.sh; do
+  if grep -nE '^exec python3 ' "$f" | grep -vq -- '-X utf8'; then echo "  SAI $(basename "$f"): exec python3 thiếu -X utf8"; FAILED=1; fi
+done; N=$((N+1))
+
 if [[ $FAILED == 0 ]]; then echo "test-check-install-update: mọi ca đúng ($N ca)"; else echo "test-check-install-update: CÓ CA SAI" >&2; exit 1; fi

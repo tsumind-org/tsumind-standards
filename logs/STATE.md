@@ -17,6 +17,10 @@
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
+> **25/12/2026 (sáng) - `13.152.0`**: luật J chặn phát hành app chưa có cổng cập nhật; sửa cổng vỡ trên máy Windows. Đã đối chiếu phiếu ở 16 repo với kết quả đo;
+> `tsuswico` có workflow deploy (token `tsuswico-ci-workers-20261225`, hạn 23/01/2027). `tsucontact`, `qulythuchi` chưa có cổng cập nhật: Phase CN1 trong PLAN của repo đó.
+> Dọn build: 0 GB (không build).
+>
 > **25/12/2026 - `13.151.0`**: HD-0261: cấm "Để sau" khi có bản mới, luật I `no_skip_test` của `check-install-update.sh` (hạn 01/03/2027), ADR-0056 chờ chủ dự án chốt. Dọn build: 0 GB (không build).
 >
 > **25/12/2026 - `13.150.0`**: xử lý HD-0263 (ADR-0055 một repo một máy), HD-0260, HD-0262, KN-0075, KN-0076. HD-0263 đã đóng 25/12/2026, máy DELL xong mục 7 (PR #555).

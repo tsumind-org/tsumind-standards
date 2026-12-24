@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0253
 - **Từ**: phiên kênh LM trên máy chính - **Đến**: tsumind-standards (phiên điều phối)
 - **Thời điểm**: 23/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐANG LÀM - còn `app-la-ban`, `tsucontact`, `tsumind`, `tsuswico`; chưa chặn lệnh cục bộ
 - **Ưu tiên / hạn**: vừa; mỗi repo làm khi có phiên của repo đó
 - **AKB**: -
 
@@ -25,15 +25,15 @@ Repo chưa có workflow deploy chạy được thì vẫn deploy cục bộ như
 | Repo | Lệnh deploy cục bộ đang có | Workflow deploy | Đã cấm cục bộ |
 | --- | --- | --- | --- |
 | `app-la-ban` | `workers/api/package.json` | chưa thấy | - |
-| `lotus-share` | `scripts/deploy-website.sh` | chưa thấy | - |
+| `lotus-share` | `scripts/deploy-website.sh` (khẩn cấp) | `website-deploy.yml`, đạt 24/12/2026 | - |
 | `tsucontact` | `website/package.json` | chưa thấy | - |
-| `tsucwico` | `scripts/deploy-website.sh` | `deploy-website.yml` (#199, 24/12), đang tắt: 👤 đặt secret ở Environment `production` rồi biến `WEBSITE_DEPLOY` = `1` | - |
+| `tsucwico` | `scripts/deploy-website.sh` (khẩn cấp) | `deploy-website.yml`, đạt 24/12/2026 | - |
 | `tsumind` | `package.json`, `infrastructure/canh-site-cron` | chưa thấy | - |
-| `tsudisk` | `website/scripts/deploy.sh` | `deploy-website.yml` (#149, 24/12), đang tắt như `tsucwico` | - |
-| `tsuswico` | `scripts/deploy-website.sh` | chưa thấy | - |
-| `tsutramon` | `scripts/deploy-website.sh` | chưa thấy | - |
+| `tsudisk` | `website/scripts/deploy.sh` (khẩn cấp) | `deploy-website.yml`, đạt 24/12/2026 | - |
+| `tsuswico` | `scripts/deploy-website.sh` (khẩn cấp) | `deploy-website.yml` ở PR #140, Environment và token đã đặt | - |
+| `tsutramon` | `scripts/deploy-website.sh` (khẩn cấp) | `website.yml`, đạt 24/12/2026 | - |
 | `tsumind-nuicam3d` | `agents.sh` | chưa thấy | - |
-| `app-lich`, `qulythuchi`, `sound-db`, `tsufiles` | còn lệnh cục bộ | có dấu hiệu, cần kiểm chạy được | - |
+| `app-lich`, `qulythuchi`, `sound-db`, `tsufiles`, `tsuguard` | còn lệnh cục bộ | có, đạt gần nhất 23-24/12/2026 | - |
 | Repo ngoài TsuMIND | không liệt kê ở đây (ADR-0010: repo này công khai) | theo phiên của từng hệ | - |
 
 `linux-packages`, `tsuscan`, `tsusync`, `tsutmylink`: chỉ thấy đường CI.
