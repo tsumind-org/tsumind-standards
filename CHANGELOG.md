@@ -8,6 +8,12 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.141.0 - 24/12/2026
+
+- ADR-0022 mục 2.2.1 (chủ dự án duyệt): **Environment ký chỉ `nguyentrangtinhsu` duyệt, bằng tay**. `duyet-moi-truong.py` luôn từ chối Environment ký; mẫu quyền sửa theo. Deploy không đặt người duyệt vẫn tự động.
+  Mỗi máy: chủ dự án chạy lại lệnh áp mẫu một lần.
+- `cau-hinh-phat-hanh.py --kiem` rà người duyệt ở mọi Environment của repo; nơi ký được nhận nhánh `main` ngoài thẻ `v*`.
+
 ## 13.139.0 - 24/12/2026
 
 - ADR-0050 (phiếu HD-0256, chủ dự án duyệt): `scripts/cau-hinh-phat-hanh.py` rà ruleset thẻ, Environment ký và tên secret; `--ghi` chỉ tạo mới hoặc siết. `MUST` chạy trước khi báo sẵn sàng phát hành.

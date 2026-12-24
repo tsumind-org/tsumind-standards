@@ -580,10 +580,9 @@ lên GitHub, và chỉ phê duyệt những yêu cầu đó; yêu cầu từ tà
 4e. **PR xếp chồng** (v2.29.0, KN-0024): `duyet-pr.py --gop` từ chối PR có nhánh đích khác nhánh mặc định. Gộp PR gốc trước, chờ PR con tự
    đổi đích sang nhánh mặc định + CI chạy lại, rồi mới gộp PR con. `MERGED` không chứng minh mã đã lên `main` - công cụ kiểm commit gộp nằm
    trong nhánh mặc định; tự kiểm tay: `git merge-base --is-ancestor <commit gộp> origin/main`.
-4f. **Duyệt Environment** (v2.29.0, ADR-0022 2.2): lượt chạy chờ Environment (deploy, khoá ký) ⇒ agent tự duyệt CHỈ qua
-   `python3 <thư mục hook máy>/duyet-moi-truong.py --repo <o/r> --run <id> --ly-do "<lý do>" [--ra-doc-lap "<kết luận subagent opus>"]
-   [--input-da-chot "<giá trị + nguồn>"]` (lệnh riêng, `--thu` trước). Environment ký (`packages`, `sign`, `ky`, `updater`, `release`,
-   `publish`) bắt buộc rà độc lập bằng subagent `model: "opus"` đọc workflow + diff đã gộp. Thoát 4 ⇒ lượt chạy của tài khoản ngoài máy,
+4f. **Duyệt Environment** (v2.29.0, ADR-0022 2.2): lượt chạy chờ Environment deploy ⇒ agent tự duyệt CHỈ qua
+   `python3 <thư mục hook máy>/duyet-moi-truong.py --repo <o/r> --run <id> --ly-do "<lý do>" [--input-da-chot "<giá trị + nguồn>"]` (lệnh riêng, `--thu` trước). **Environment ký** (`packages`, `sign`, `ky`, `updater`,
+   `release`, `publish`): agent `MUST NOT` duyệt; báo chủ dự án kèm liên kết lượt chạy để bấm duyệt bằng `nguyentrangtinhsu` (ADR-0022 mục 2.2.1). Thoát 4 ⇒ lượt chạy của tài khoản ngoài máy,
    xử lý như điểm 5. Duyệt xong ghi một dòng STATE `Environment <tên>, run <id>, lý do`. Không thuộc ủy quyền: chạm khoá riêng, tạo/xoay
    khoá ký, sửa cấu hình Environment.
 5. **PR/deploy/push từ tài khoản ngoài máy** (`--pr` thoát 1, deployment/release/tag do login ngoài máy tạo, push lạ lên nhánh mặc

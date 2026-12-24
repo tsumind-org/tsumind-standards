@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""duyet-moi-truong.py - agent tự duyệt lượt chạy đang chờ Environment (deploy, khoá ký) qua rào chắn TẤT ĐỊNH (ADR-0022, XD-0003).
+"""duyet-moi-truong.py - agent tự duyệt lượt chạy đang chờ Environment deploy qua rào chắn TẤT ĐỊNH (ADR-0022, XD-0003).
 
-Chủ dự án 04/12/2026 ủy quyền agent tự duyệt MỌI Environment kể cả Environment chứa khoá ký phát hành, bù bằng rào chắn máy + rà độc
-lập (subagent opus) + nhật ký. Như `duyet-pr.py`: chủ dự án CÀI bản sao vào `~/.claude/hooks/` (agent không ghi được) và cho phép đúng
+Chủ dự án 04/12/2026 ủy quyền agent tự duyệt Environment, bù bằng rào chắn máy + nhật ký; 24/12/2026 thu lại phần Environment ký. Như `duyet-pr.py`: chủ dự án CÀI bản sao vào `~/.claude/hooks/` (agent không ghi được) và cho phép đúng
 một quy tắc `Bash(python3 ~/.claude/hooks/duyet-moi-truong.py *)`. Agent không sửa được rào chắn ⇒ không tự nới được.
 
 Rào chắn (thiếu một ⇒ KHÔNG duyệt):
@@ -20,13 +19,13 @@ Rào chắn (thiếu một ⇒ KHÔNG duyệt):
      REST API không trả input của lượt chạy, nên rào chắn này là cam kết có ghi nhật ký, không phải đối chiếu máy.
   7. Mọi Environment đang chờ có `current_user_can_approve`; `--ly-do` (>= 20 ký tự) luôn bắt buộc. Trượt ở đây ⇒ in người duyệt hiện có +
      `prevent_self_review` và điều kiện cấu hình (ADR-0022 mục 2.2, KN-0038) - chỉ đọc, không tự sửa cấu hình Environment.
-  8. Environment KÝ (tên khớp `packages|sign|ky|updater|release|publish`, hoặc khai thêm bằng `--moi-truong-ky <tên>`) ⇒ bắt buộc thêm `--ra-doc-lap "<kết luận subagent opus
-     rà độc lập workflow + diff đã gộp>"` (>= 40 ký tự).
+  8. Environment KÝ (tên khớp `packages|sign|ky|updater|release|publish`, hoặc khai thêm bằng `--moi-truong-ky <tên>`) ⇒ LUÔN từ chối: chỉ chủ dự án duyệt
+     bằng tay (ADR-0022 mục 2.2.1, 24/12/2026).
 Duyệt bằng tài khoản `agent` (`POST .../pending_deployments`, `state=approved`), chỉ các Environment đã kiểm. Không bao giờ chạm khoá
 riêng, không tạo/xoay khoá. Nhật ký kiểm toán: `~/.local/share/tsumind/duyet-moi-truong.log` (TSV, không bí mật); phiên gọi ghi thêm một
 dòng STATE `Environment <tên>, run <id>, lý do`.
 
-Chạy:  python3 ~/.claude/hooks/duyet-moi-truong.py --repo <o/r> --run <id> --ly-do "<lý do>" [--ra-doc-lap "<kết luận>"]
+Chạy:  python3 ~/.claude/hooks/duyet-moi-truong.py --repo <o/r> --run <id> --ly-do "<lý do>"
                 [--input-da-chot "<giá trị + nguồn>"] [--moi-truong-ky <tên> ...] [--thu]
        --thu: chỉ kiểm rào chắn, không duyệt.
 Mã thoát: 0 đã duyệt (hoặc --thu đạt), 1 trượt rào chắn, 2 lỗi dùng/mạng/GitHub từ chối, 4 lượt chạy do tài khoản ngoài máy - báo ngay.
@@ -208,7 +207,7 @@ def ghi_nhat_ky(repo: str, run: int, moi_truong: str, kq: str, ly_do: str) -> bo
         return False
 
 
-def kiem(repo: str, run_id: int, ly_do: str, ra_doc_lap: str, input_da_chot: str,
+def kiem(repo: str, run_id: int, ly_do: str, input_da_chot: str,
          them_ky: tuple[str, ...] = ()) -> tuple[list[dict], str]:
     """Kiểm mọi rào chắn. Trả (danh sách Environment sẽ duyệt, nội dung bình luận)."""
     if len(ly_do.strip()) < 20:
@@ -274,13 +273,13 @@ def kiem(repo: str, run_id: int, ly_do: str, ra_doc_lap: str, input_da_chot: str
                                + goi_y_quyen_duyet(repo, env.get("name") or "", run))
         moi.append(env)
     ky = [e["name"] for e in moi if MOI_TRUONG_KY.search(e.get("name") or "") or (e.get("name") or "") in them_ky]
-    if ky and len(ra_doc_lap.strip()) < 40:
-        raise TruotRaoChan(f"Environment KÝ ({', '.join(ky)}) - cần --ra-doc-lap \"<kết luận subagent opus rà độc lập, >= 40 ký tự>\"")
+    if ky:
+        raise TruotRaoChan(f"Environment KÝ ({', '.join(ky)}) - chỉ chủ dự án duyệt, bằng tay (ADR-0022 mục 2.2.1). Báo chủ dự án mở "
+                           f"https://github.com/{repo}/actions/runs/{run_id} rồi bấm Review deployments")
     noi_dung = (f"Duyệt qua duyet-moi-truong.py (ADR-0022): run {run_id}, {su_kien}"
                 + (f" thẻ {theo_the} (commit thuộc {mac_dinh})" if theo_the else f" trên {mac_dinh}") + f" @ {sha[:12]} (PR #{pr_duyet} đã "
                 f"Approve), workflow {path} không đổi. Lý do: {ly_do.strip()}"
-                + (f". Input đã chốt: {input_da_chot.strip()}" if input_da_chot.strip() else "")
-                + (f". Environment ký {', '.join(ky)} - rà độc lập: {ra_doc_lap.strip()}" if ky else ""))
+                + (f". Input đã chốt: {input_da_chot.strip()}" if input_da_chot.strip() else ""))
     return moi, noi_dung
 
 
@@ -289,7 +288,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--repo", required=True)
     ap.add_argument("--run", required=True, type=int)
     ap.add_argument("--ly-do", default="", help="lý do duyệt (bắt buộc, >= 20 ký tự)")
-    ap.add_argument("--ra-doc-lap", default="", help="kết luận rà độc lập của subagent opus (bắt buộc với Environment ký)")
+    ap.add_argument("--ra-doc-lap", default="", help="không còn tác dụng, giữ để lệnh cũ không lỗi cú pháp")
     ap.add_argument("--input-da-chot", default="", help="giá trị input workflow_dispatch đã chốt + nguồn")
     ap.add_argument("--moi-truong-ky", action="append", default=[], help="tên Environment ký thêm (chỉ siết, không nới)")
     ap.add_argument("--thu", action="store_true", help="chỉ kiểm rào chắn, không duyệt")
@@ -298,7 +297,7 @@ def main(argv: list[str] | None = None) -> int:
         print("LỖI: --repo phải dạng owner/repo", file=sys.stderr)
         return 2
     try:
-        moi, noi_dung = kiem(a.repo, a.run, a.ly_do, a.ra_doc_lap, a.input_da_chot, tuple(a.moi_truong_ky))
+        moi, noi_dung = kiem(a.repo, a.run, a.ly_do, a.input_da_chot, tuple(a.moi_truong_ky))
     except TruotRaoChan as e:
         nhan = {1: "TRƯỢT", 2: "LỖI", 4: "NGOÀI-MÁY"}.get(e.ma, "TRƯỢT")
         print(f"{nhan}: {e}", file=sys.stderr)

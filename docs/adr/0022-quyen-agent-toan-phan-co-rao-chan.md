@@ -4,6 +4,8 @@
   agent trên máy tính này có toàn quyền tự động thực hiện tất cả thao tác mà không cần tôi phải làm thủ công". Ban đầu chủ dự án chọn tách
   hai mức (deploy agent tự duyệt, Environment khoá ký chủ dự án duyệt); sau đó ĐỔI bằng văn bản trong phiên điều phối: agent **tự duyệt mọi
   Environment, kể cả khoá ký**. Bộ quy ước `v13.38.0`. Đây là thay đổi NỚI bảo mật (`SECURITY_BASELINE.md` 12.4) có chủ dự án duyệt rõ.
+- **Sửa đổi 24/12/2026** (chủ dự án duyệt trong phiên trên laptop DELL): **Environment ký không còn thuộc ủy quyền tự duyệt**, xem mục 2.2.1. Nguyên văn:
+  "chỉ để nguyentrangtinhsu duyệt ký bản phát hành ... đảm bảo mọi dự án/project/repo chỉ có một tài khoản duyệt là nguyentrangtinhsu (kể cả dự án UBND)"
 - **Ngày**: 04/12/2026
 - **Thay**: ADR-0020 mục 3 ("khoá ký nằm sau Environment có người duyệt"), ADR-0003 tầng 0 ("required reviewer là chủ dự án" cho repo có
   dữ liệu cá nhân production - nay là người duyệt Environment, agent duyệt hộ qua công cụ của mục 2.2).
@@ -56,7 +58,7 @@ Mọi agent được tự duyệt `pending_deployments` của MỌI Environment 
 5. `workflow_dispatch` có input ⇒ bắt buộc `--input-da-chot "<giá trị đã chốt + nguồn phiếu/STATE>"` (vd. SHA-256 tuyên bố). REST API
    không trả input của lượt chạy, nên đây là cam kết có ghi nhật ký (hậu kiểm được), không phải đối chiếu máy; agent kích hoạt lượt chạy
    bằng đúng giá trị đó.
-6. **Environment ký** (tên chứa `packages`, `sign`, `ky`, `updater`, `release`, hoặc khai trong `--moi-truong-ky`) ⇒ bắt buộc `--ra-doc-lap`:
+6. (Thay bởi mục 2.2.1 từ 24/12/2026) **Environment ký** (tên chứa `packages`, `sign`, `ky`, `updater`, `release`, hoặc khai trong `--moi-truong-ky`) ⇒ bắt buộc `--ra-doc-lap`:
    subagent `model: "opus"` đã đọc diff workflow + lượt chạy và kết luận không có bước ngoài mục đích (rò khoá, ký nội dung ngoài bản dựng).
 7. Ghi nhật ký `~/.local/share/tsumind/duyet-moi-truong.log` (giờ, repo, run, Environment, actor, sha, lý do) và một dòng STATE.
 
@@ -70,6 +72,20 @@ cho tài khoản agent, tức Environment phải (a) có `tsumind-tsudev` (hoặ
 "tắt ủy quyền" ở mục 3, không phải lỗi công cụ. Đổi người duyệt Environment ký vẫn **không thuộc ủy quyền agent**: chủ dự án chốt riêng từng
 repo, ghi ADR repo kèm đường lùi (tiền lệ ADR-0013 tsutmylink). Kiểm ngay bằng `duyet-moi-truong.py --thu` khi vừa tạo Environment, không đợi
 tới lượt phát hành. Khi trượt, công cụ CHỈ ĐỌC `GET /repos/<o/r>/environments/<tên>` và in người duyệt hiện có + `prevent_self_review` + điểm vướng.
+
+#### 2.2.1. Một tài khoản duyệt duy nhất: `nguyentrangtinhsu` (24/12/2026)
+
+Đo 24/12/2026: người duyệt mỗi repo một kiểu, hai nơi ký không có ai duyệt. Tài khoản agent vừa đẩy thẻ vừa duyệt thì bước duyệt không còn tác dụng.
+
+1. **Environment ký** `MUST` có người duyệt, và người duyệt chỉ là `nguyentrangtinhsu`. Chủ dự án tự bấm duyệt từng lượt ký trên GitHub (web hoặc
+   điện thoại). Agent `MUST NOT` duyệt hộ bằng bất cứ tài khoản nào; `duyet-moi-truong.py` luôn từ chối. Environment ký là nơi có tên chứa `sign`, `ky`, `updater`, `release`, hoặc
+   chứa secret ký (khoá updater, keystore, chứng thư, GPG).
+2. **Environment khác** có đặt người duyệt thì người duyệt cũng chỉ là `nguyentrangtinhsu`. Không đặt người duyệt thì deploy tự động như cũ.
+3. Không đặt `prevent_self_review: true`: chủ dự án tự kích hoạt lượt ký thì vẫn phải tự duyệt được.
+4. Áp dụng mọi repo, kể cả repo UBND. `cau-hinh-phat-hanh.py --kiem` báo TRƯỢT khi có tài khoản duyệt khác hoặc nơi ký thiếu người duyệt.
+
+Giới hạn còn lại: `nguyentrangtinhsu` cũng đăng nhập `gh` trên máy agent để duyệt PR (ADR-0005), nên máy agent bị chiếm thì vẫn duyệt được. Muốn chặn hẳn cần
+một tài khoản duyệt ký riêng không đăng nhập trên máy agent nào.
 
 ### 2.3. Cổng `pull_request_target` sau Approve
 
@@ -121,7 +137,7 @@ Dependabot và xử lý tất cả cảnh báo bảo mật", để không task/P
   cho Environment ký, tách ngữ cảnh khỏi phiên có thể đã bị chèn lệnh; (c) nhật ký append-only + hậu kiểm định kỳ bởi phiên điều phối;
   (d) tài khoản ngoài máy luôn thoát 4; (e) khoá riêng không bao giờ ở máy agent - bị lạm dụng thì xoay khoá ở tầng CI (`SECURITY_BASELINE`
   9.2) mà không mất khoá gốc ngoại tuyến; (f) bản phát hành có tuyên bố liên tục khoá + kiểm chữ ký phía updater.
-- **Phương án đã cân nhắc, chủ dự án không chọn**: giữ người duyệt cho riêng Environment chứa khoá ký (an toàn hơn, nhưng mọi bản phát hành
+- **Phương án đã cân nhắc, chủ dự án không chọn ngày 04/12/2026, chọn lại ngày 24/12/2026 (mục 2.2.1)**: giữ người duyệt cho riêng Environment chứa khoá ký (an toàn hơn, nhưng mọi bản phát hành
   dừng chờ người).
 - **Đường lùi**: thêm chủ dự án làm người duyệt bắt buộc của Environment ký (`prevent_self_review`) là tắt được ngay ủy quyền này mà không
   cần sửa công cụ; công cụ trượt (thoát 1) khi API báo `current_user_can_approve: false`.
