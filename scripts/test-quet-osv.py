@@ -97,7 +97,8 @@ ca("nuget: bỏ project nội bộ", list(m.doc_nuget(NUGET)) == [("NuGet", "X.Y
 ca("pip: tên chuẩn hoá, bỏ hash, báo dòng không ghim", that(m.doc_pip(PIP)) == {("PyPI", "pillow-x", "13.0.0")} and bo(m.doc_pip(PIP)) == {"khong-ghim"})
 ca("pip: ===, ngoặc, marker", len(that(m.doc_pip('a===2.0\nb (==2.0)\nc==1.0 ; python_version < "3.12"  # x\n'))) == 3)
 ca("pip: ~=, không ghim, nhiều điều kiện, ==2.* đều báo", bo(m.doc_pip("a~=2.0\nb\nc>=2.0,==2.0\nd==2.*\n")) == {"a", "b", "c", "d"})
-ca("pip: kho riêng => báo, không gửi tên", not that(m.doc_pip("--extra-index-url https://vi-du.test/simple\na==1.0\n")))
+ca("pip: kho riêng => báo, không gửi tên", not that(m.doc_pip("--extra-index-url https://vi-du.test/simple\na==1.0\n")) and not that(m.doc_pip("-ihttps://vi-du.test\na==1.0\n")))
+ca("pip: -e git+ => báo", bo(m.doc_pip("-e git+https://vi-du.test/x.git\n-e .\n")) == {"git+https://vi-du.test/x.git"})
 ca("purl có phạm vi", m.purl(("npm", "@s/b", "2.0.0")) == "pkg:npm/%40s/b@2.0.0")
 
 VULN = {
@@ -215,10 +216,24 @@ with tempfile.TemporaryDirectory() as d:
     ca("tệp miễn trừ hỏng mã hoá => mã 2", chay(d, "--chan")[0] == 2)
     ghi(".osv-mien-tru.tsv", "")
     ghi("app/A.csproj", '<Project><ItemGroup><PackageReference Include="X" Version="1.0.0" /></ItemGroup></Project>')
-    ghi("web/con/package.json", '{"dependencies": {"a": "1"}}')
+    ghi("web/apps/noi-bo/package.json", '{"dependencies": {"a": "1"}}')
     ra = chay(d)[1]
-    ca("csproj không có tệp khoá => báo; package.json có khoá ở thư mục cha => không", "1 tệp khai báo" in ra and "app/A.csproj" in ra)
-    ghi("nuget.config", '<add key="r" value="https://vi-du.test/v3/index.json" />')
+    ca("csproj không có tệp khoá => báo; package.json thuộc workspace của khoá cha => không", "1 tệp khai báo" in ra and "app/A.csproj" in ra)
+    ghi("web/e2e/package.json", '{"devDependencies": {"a": "1"}}')
+    ca("package.json ngoài workspace dù cha có khoá => báo", "web/e2e/package.json" in chay(d)[1])
+    ghi("con/Cargo.toml", '[package]\nname = "goc"\n[dependencies]\nserde = "1"\n')
+    ca("Cargo.toml là thành viên của khoá cha => không báo", "con/Cargo.toml" not in chay(d)[1])
+    ghi("con/Cargo.toml", '[package]\nname = "le"\n[target.x.dependencies]\nserde = "1"\n')
+    ca("Cargo.toml không có trong khoá cha => báo", "con/Cargo.toml" in chay(d)[1])
+    for t in ("con/Cargo.toml", "app/A.csproj", "web/e2e/package.json"):
+        ghi(t, "")
+    for dong in ('implementation(libs.androidx.core)', 'testImplementation("junit:junit:4.13.2")', "debugImplementation 'a:b:1'",
+                 'implementation(platform("a:b:1"))', "implementation group: 'a', name: 'b'"):
+        ghi("and/build.gradle.kts", "dependencies {\n    " + dong + "\n}\n")
+        ca("Gradle không khoá: " + dong, "and/build.gradle.kts" in chay(d)[1])
+    ghi("and/build.gradle.kts", 'android { namespace = "x" }\n')
+    ca("Gradle không có phụ thuộc => không báo", "and/build.gradle.kts" not in chay(d)[1])
+    ghi("nuget.config", "<packageSources><add key='r' value='./kho' /></packageSources>")
     ghi("app/packages.lock.json", NUGET)
     da_gui = []
     ra = chay(d, goi=api({}, ghi=da_gui))[1]

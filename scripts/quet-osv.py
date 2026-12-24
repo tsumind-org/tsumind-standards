@@ -28,11 +28,15 @@ import os
 import re
 import subprocess
 import time
-import tomllib
 import traceback
 import urllib.error
 import urllib.parse
 import urllib.request
+
+if sys.version_info < (3, 11):
+    print("quet-osv: cần Python >= 3.11", file=sys.stderr)
+    sys.exit(2)
+import tomllib  # noqa: E402
 
 API = "https://api.osv.dev/v1/"
 KHOI = 1000  # giới hạn của querybatch
@@ -108,9 +112,12 @@ def doc_nuget(nd):
 
 def doc_pip(nd):
     nd = re.sub(r"\\\r?\n", " ", nd)
-    rieng = any(not u.startswith("https://pypi.org/") for u in re.findall(r"^\s*(?:-i|--index-url|--extra-index-url|-f|--find-links)[ =]+(\S+)", nd, re.M))
+    rieng = any(not u.startswith("https://pypi.org/") for u in re.findall(r"^\s*(?:-i|--index-url|--extra-index-url|-f|--find-links)[ =]*(\S+)", nd, re.M))
     for d in nd.splitlines():
         d = re.split(r"(?:^|\s)#", d, maxsplit=1)[0].split(";", 1)[0].strip()
+        m = re.match(r"(?:-e|--editable)[ =]*(.+)", d)
+        if m and not m.group(1).startswith((".", "/")):
+            yield BO, m.group(1)[:60], "cài thẳng từ nguồn"
         if not d or d.startswith("-"):
             continue
         d = re.split(r"\s--", d, maxsplit=1)[0].strip()
@@ -128,32 +135,63 @@ def doc_pip(nd):
 BO_DOC = [(re.compile(r"(^|/)(package-lock|npm-shrinkwrap)\.json$"), doc_npm), (re.compile(r"(^|/)Cargo\.lock$"), doc_cargo),
           (re.compile(r"(^|/)pubspec\.lock$"), doc_pub), (re.compile(r"(^|/)packages\.lock\.json$"), doc_nuget),
           (re.compile(r"(^|/)([\w.-]*requirements[\w.-]*|constraints[\w.-]*|requirements/[\w.-]+)\.txt$"), doc_pip)]
-# Tệp khai báo cần tệp khoá: (mẫu tệp, dấu hiệu có phụ thuộc, các tệp khoá chấp nhận, có tìm ở thư mục cha không)
-KHAI_BAO = [(re.compile(r"(^|/)package\.json$"), r'"(?:dev|optional)?[dD]ependencies"\s*:\s*\{\s*"', ("package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock", "bun.lockb"), True),
-            (re.compile(r"(^|/)Cargo\.toml$"), r"dependencies(?:\.|\])", ("Cargo.lock",), True),
-            (re.compile(r"(^|/)pubspec\.yaml$"), r"^(?:dev_)?dependencies:", ("pubspec.lock",), True),
-            (re.compile(r"\.(cs|fs|vb)proj$"), r"<PackageReference", ("packages.lock.json",), False),
-            (re.compile(r"(^|/)build\.gradle(\.kts)?$"), r"(?:implementation|api|classpath)\s*[( ]\s*[\"']", ("gradle.lockfile",), False)]
+# Tệp khai báo cần tệp khoá: (mẫu tệp, dấu hiệu có phụ thuộc, các tệp khoá chấp nhận)
+KHAI_BAO = [(re.compile(r"(^|/)package\.json$"), r'"(?:dev|optional)?dependencies"\s*:\s*\{\s*"',
+             ("package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock", "bun.lockb")),
+            (re.compile(r"(^|/)Cargo\.toml$"), r"^\s*\[.*dependencies(?:\.|\])", ("Cargo.lock",)),
+            (re.compile(r"(^|/)pubspec\.yaml$"), r"^(?:dev_)?dependencies:", ("pubspec.lock",)),
+            (re.compile(r"(\.(cs|fs|vb)proj|(^|/)Directory\.(Build|Packages)\.props)$"), r"<(?:Global)?PackageReference", ("packages.lock.json",)),
+            (re.compile(r"(^|/)build\.gradle(\.kts)?$"),
+             r"(?:implementation|api|classpath|kapt|ksp|compileOnly|runtimeOnly|annotationProcessor)[ \t]*\(?[ \t]*"
+             r"(?:[\"']|libs\.|platform[ \t]*\(|enforcedPlatform|group[ \t]*[:=])", ("gradle.lockfile",)),
+            (re.compile(r"(^|/)pyproject\.toml$"), r"^\s*(?:dependencies|requires)\s*=\s*\[\s*[\"']|^\[tool\.poetry\.dependencies",
+             ("uv.lock", "poetry.lock", "pdm.lock", "pylock.toml")),
+            (re.compile(r"(^|/)go\.mod$"), r"^\s*require\b", ("go.sum",)), (re.compile(r"(^|/)Gemfile$"), r"^\s*gem\s", ("Gemfile.lock",))]
+
+
+def trong_khoa_cha(goc, khoa, thu_muc, noi_dung):
+    """Tệp khoá ở thư mục cha có thật sự khoá gói con này không (gói con ngoài workspace thì không)."""
+    ten = os.path.basename(khoa)
+    try:
+        with open(os.path.join(goc, khoa), encoding="utf-8-sig") as f:
+            nd = f.read()
+        if ten in ("package-lock.json", "npm-shrinkwrap.json"):
+            return os.path.relpath(thu_muc, os.path.dirname(khoa) or ".") in (json.loads(nd).get("packages") or {})
+        if ten == "Cargo.lock":
+            goi = tomllib.loads(noi_dung).get("package", {}).get("name")
+            return any(p["name"] == goi and not p.get("source") for p in tomllib.loads(nd).get("package", []))
+        if ten == "pubspec.lock":
+            return bool(re.search(r"^resolution:[ \t]*workspace", noi_dung, re.M))  # pub workspace: một khoá chung ở gốc
+    except (OSError, ValueError, KeyError, AttributeError, TypeError):
+        return False
+    return ten in ("pnpm-lock.yaml", "yarn.lock", "bun.lock", "bun.lockb", "uv.lock")  # đã có LƯU Ý riêng vì chưa đọc được
 
 
 def thieu_khoa(goc, ds):
-    """Tệp khai báo có phụ thuộc mà không thấy tệp khoá đi kèm."""
+    """Tệp khai báo có phụ thuộc mà không tệp khoá nào khoá cho nó."""
     co, ra = set(ds), []
     for t in ds:
-        for mau, dau, khoa, len_cha in KHAI_BAO:
+        for mau, dau, khoa in KHAI_BAO:
             if not mau.search(t):
                 continue
-            thu_muc, thay = os.path.dirname(t), False
-            while True:
-                thay = thay or any((thu_muc + "/" + k if thu_muc else k) in co for k in khoa)
-                if thay or not thu_muc or not len_cha:
-                    break
+            with open(os.path.join(goc, t), encoding="utf-8-sig", errors="replace") as f:
+                nd = f.read()
+            if not re.search(dau, nd, re.M | re.I):
+                continue
+            goc_con = os.path.dirname(t)
+            thu_muc, thay = goc_con, any(os.path.join(goc_con, k) in co for k in khoa)
+            while not thay and thu_muc:
                 thu_muc = os.path.dirname(thu_muc)
+                thay = any(os.path.join(thu_muc, k) in co and trong_khoa_cha(goc, os.path.join(thu_muc, k), goc_con, nd) for k in khoa)
             if not thay:
-                with open(os.path.join(goc, t), encoding="utf-8", errors="replace") as f:
-                    if re.search(dau, f.read(), re.M):
-                        ra.append(t)
+                ra.append(t)
     return ra
+
+
+def nguon_nuget(nd):
+    """Địa chỉ kho trong mục packageSources của nuget.config (kể cả thư mục, ổ mạng)."""
+    muc_nguon = "".join(re.findall(r"<packageSources>.*?</packageSources>", nd, re.S | re.I))
+    return re.findall(r"""<add\s[^>]*value\s*=\s*["']([^"']+)["']""", muc_nguon)
 
 
 def thu_thap(goc, ds):
@@ -163,7 +201,7 @@ def thu_thap(goc, ds):
     for t in ds:
         if os.path.basename(t).lower() == "nuget.config":
             with open(os.path.join(goc, t), encoding="utf-8-sig", errors="replace") as f:
-                nuget_rieng |= any("api.nuget.org" not in u for u in re.findall(r'<add\s[^>]*value="([^"]+)"', f.read()) if u.startswith("http"))
+                nuget_rieng |= any(not u.startswith("https://api.nuget.org/") for u in nguon_nuget(f.read()))
     for t in ds:
         if CHUA_DOC.search(t):
             luu_y.append(f"{t}: chưa hỗ trợ loại tệp khoá này, KHÔNG được quét")
