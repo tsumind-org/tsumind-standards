@@ -58,7 +58,7 @@ c38f30493cc0e190ab68681c07d1f7cecee192452bacd37e5f1ca929c4fb979c  docs/adr/0007-
 6e8c9ae39cba07d987f1ade347f531ec5440df2b58a56fcd24936e579c9ead87  docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md
 ad26cb5f3e951b85dd5cc5c2fbe67c5f07b5e31e9b3a40d2225e0df4d5190cb7  docs/adr/0009-thu-tu-nen-tang-website-windows-android.md
 550d3b3993bdd3aa2f270d52a9632e9f37d4d44ea413ad3a4e022d2abe74ea9d  docs/adr/0010-bo-cuc-projects-va-tang-dieu-huong-agent.md
-31d7cdb7f4cbacc82ba1640f469c282ef048098858751ea4ef14628387a8edab  docs/adr/0011-bat-buoc-nguoi-duyet-tren-main-moi-repo.md
+06f479c93a22da0c7c8dc21f3ce58a6e5f28f095486736f2dbdf2b128b05655c  docs/adr/0011-bat-buoc-nguoi-duyet-tren-main-moi-repo.md
 cd8961318cf6b42586d07464d6851ae48d63e3ccafde2e43beddb883967a8279  docs/adr/0012-chuong-trinh-huy-hieu-chung-nhan.md
 a33fa6bf460f4ef9828de0a431c967b21eb1e7e101b06e1ba965543615206677  docs/adr/0013-lan-tu-duyet-tep-nhay-cam-theo-noi-dung.md
 45cecf38a3d93ed0769eb6e9a09e92647c0d7f16f3a48488e000683c7bcd1c53  docs/adr/0014-uy-quyen-tu-duyet-gop-toan-phan-tren-may.md

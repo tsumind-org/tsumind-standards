@@ -83,7 +83,8 @@ Tính năng trả phí được thay bằng công cụ miễn phí theo bảng `
 
 ### 2.7. Ngoại lệ 0 người duyệt (từ `v13.146.0`, phiếu XD-0092)
 
-Chủ dự án chọn 0 người duyệt cho `tsumind-org/tsu2015` ngày 24/12/2026. Repo này vẫn `MUST` bắt buộc PR, check xanh, chặn force-push và xoá nhánh, 0 bypass.
+`tsumind-org/tsu2015` giữ 0 người duyệt như đang có. Căn cứ: phiếu XD-0092 ghi chủ dự án chọn mức này trong phiên tsu2015; ngày 24/12/2026 chủ dự án
+uỷ quyền phiên bộ quy ước tự chọn phương án cho phiếu, phiên chọn giữ. Repo này vẫn `MUST` bắt buộc PR, check xanh, chặn force-push và xoá nhánh, 0 bypass.
 Danh sách ngoại lệ là `MOT_NGUOI` trong `scripts/ruleset-mau.py`. Thêm repo cần quyết định của chủ dự án cho đúng repo đó. Mọi repo khác giữ mục 2.1 và 2.3.
 Agent vẫn không tự ghi ruleset: chủ dự án chạy `ruleset-mau.py --ghi`.
 
