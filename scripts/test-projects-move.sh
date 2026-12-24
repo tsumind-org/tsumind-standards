@@ -101,8 +101,22 @@ kiem "nhật ký thiếu khoá không văng traceback" khong grep -q Traceback <
 mkdir "$T/ngoai"; printf '{"ten":"a/b","repo_cu":"%s","repo_moi":"%s","worktree_cu":[],"doi":[["%s","%s"]],"lien":[]}' "$T/ngoai2" "$T/ngoai" "$T/ngoai2" "$T/ngoai" > "$T/la.json"
 kiem "nhật ký trỏ ngoài phạm vi" khong chay --hoan-tac "$T/la.json"
 kiem "ngoài phạm vi thì không đổi tên" test -d "$T/ngoai"
-kiem "symlink đã gỡ vẫn hoàn tác được" chay --hoan-tac "$nk"
+# Thư mục cha chỉ đọc: báo từng bước không lùi được, không văng traceback (bỏ qua khi chạy bằng root)
+if [[ $EUID != 0 ]]; then
+  chmod 500 "$R/Chu-So"; ra="$(chay --hoan-tac "$nk" 2>&1)" && ma_ra=0 || ma_ra=$?; chmod 700 "$R/Chu-So"
+  kiem "hoàn tác lỗi: mã khác 0" test "$ma_ra" != 0
+  kiem "hoàn tác lỗi: nêu bước còn thiếu" grep -q "HOÀN TÁC THIẾU" <<<"$ra"
+  kiem "hoàn tác lỗi: không văng traceback" khong grep -q Traceback <<<"$ra"
+  kiem "hoàn tác lỗi: repo còn ở chỗ mới" git -C "$R/Chu-So/Demo.Moi" status
+fi
+kiem "hoàn tác dở dang, symlink đã gỡ: chạy lại xong nốt" chay --hoan-tac "$nk"
 kiem "worktree chạy sau hoàn tác" git -C "$R/demo-wt" status
+# Lần trước sửa worktree lỗi: .git của worktree còn trỏ chỗ mới đã không còn
+sed -i "s#$R/demo-cu/#$R/Chu-So/Demo.Moi/#" "$R/demo-wt/.git"
+kiem "dựng ca: worktree đang gãy" khong git -C "$R/demo-wt" status
+kiem "thư mục đã về, worktree gãy: chạy lại sửa được" chay --hoan-tac "$nk"
+kiem "worktree chạy sau lần sửa" git -C "$R/demo-wt" status
+kiem "mọi thứ đã xong thì vẫn bị chặn" khong chay --hoan-tac "$nk"
 
 # 8. Đích chồng nhau và submodule ở worktree phụ
 tao Long Long/Long; kiem "chặn đích nằm trong nguồn" khong chay --doi "$R/Long"
