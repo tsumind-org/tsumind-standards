@@ -21,7 +21,7 @@ không cài gì.
 
 Làm gì:
   1. Thêm mọi quy tắc `allow`/`ask`/`deny` của `templates/claude-permissions.json` còn thiếu (không trùng lặp).
-  2. Gỡ quy tắc `allow` RỘNG đã được mẫu thay thế (danh sách BO bên dưới); gỡ khỏi `ask` các quy tắc trong BO_ASK (ADR-0026).
+  2. Gỡ quy tắc `allow` RỘNG đã được mẫu thay thế (danh sách BO bên dưới); gỡ khỏi `ask` các quy tắc trong BO_ASK (ADR-0026, HD-0255).
   3. Gỡ khỏi `allow` mọi quy tắc trùng y hệt một quy tắc `deny`/`ask` của mẫu (tránh mâu thuẫn).
   0. (KN-0028) Cài/cập nhật tệp hook: `scripts/agent-hooks/*.py` (trừ test) + `scripts/kiem-tai-khoan-may.sh` của bản `main` tải sạch
      (mục NGUỒN) -> ~/.claude/hooks/ khi thiếu hoặc khác byte; in sha256 + số dòng diff từng tệp; mkstemp rồi thay nguyên tử, 700.
@@ -280,6 +280,9 @@ BO_ASK = [
     "Bash(npx wrangler d1 execute --remote*)",
     "Bash(npx wrangler d1 time-travel*)",
     "Bash(npx wrangler d1 import*)",
+    # HD-0255 (chủ dự án 23 và 24/12/2026): duyệt và gộp PR không hỏi. Chỉ gỡ đúng các chuỗi này; quy tắc khác nhắc tới công cụ giữ nguyên.
+    "Bash(*duyet-pr.py*--gop*)",
+    "Bash(python3 ~/.claude/hooks/duyet-pr.py *)",
 ]
 
 
