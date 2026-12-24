@@ -8,6 +8,11 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.145.1 - 24/12/2026
+
+- `sync-standards.sh` không còn thoát mã 1 sau khi đồng bộ xong ở repo có `package.json` nhưng không có script token; bỏ tên cũ trong chú thích để cổng tên của
+  repo con đạt. Test: `scripts/test-sync-ma-thoat.sh`.
+
 ## 13.145.0 - 24/12/2026
 
 - `scripts/viec-trung.py` (Phase UB1, ADR-0048 mục 2.1 điểm 12): trước khi nhận việc, báo PR đang mở nào chạm cùng vùng tệp. Không dựng bảng điều phối riêng.
