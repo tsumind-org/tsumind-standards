@@ -20,6 +20,9 @@ MAU = os.path.join(GOC_REPO, "templates", "claude-permissions.json")
 NAP = ("import importlib.util,sys;s=importlib.util.spec_from_file_location('m',sys.argv[1]);m=importlib.util.module_from_spec(s);"
        "s.loader.exec_module(m);m.NGUON=sys.argv[2];sys.argv=[sys.argv[1]]+sys.argv[3:];sys.exit(m.main())")
 GIT = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-c", "init.defaultBranch=main", "-c", "core.hooksPath=/dev/null"]
+_sp = importlib.util.spec_from_file_location("ap_mau", TOOL)
+m_ap = importlib.util.module_from_spec(_sp)
+_sp.loader.exec_module(m_ap)
 fail = 0
 
 
@@ -204,6 +207,10 @@ with tempfile.TemporaryDirectory() as d:
     json.dump({"autoMode": {"allow": [cu]}}, open(p, "w"))
     r = chay(p)
     ca("dòng autoMode mẫu cũ (BO_AUTOMODE) được báo gỡ", "- autoMode.allow  Owner standing authorization 04/12/2026" in r.stdout)
+    ky = [x for x in m_ap.BO_AUTOMODE if "deploy and release-signing" in x]
+    json.dump({"autoMode": {"allow": ky}}, open(p, "w"))
+    r = chay(p)
+    ca("câu cho agent duyệt Environment ký được gỡ (ADR-0022 2.2.1)", len(ky) == 1 and "- autoMode.allow  Owner standing authorization 04/12/2026 (ADR-0022, XD-0003)" in r.stdout)
     xau = ["gh pr merge (optionally prefixed GH_TOKEN=$(gh auth token --user tsudev-tsudev), including x",
            "Creating new public repos inside the tsudev-org GitHub org only (never under tsudev-tsudev)"]
     giu = "Dòng hợp lệ thêm tay"

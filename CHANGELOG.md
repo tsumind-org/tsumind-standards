@@ -8,6 +8,12 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.141.0 - 24/12/2026
+
+- ADR-0022 mục 2.2.1 (chủ dự án duyệt): **Environment ký chỉ `nguyentrangtinhsu` duyệt, bằng tay**. `duyet-moi-truong.py` luôn từ chối Environment ký; mẫu quyền sửa theo. Deploy không đặt người duyệt vẫn tự động.
+  Mỗi máy: chủ dự án chạy lại lệnh áp mẫu một lần.
+- `cau-hinh-phat-hanh.py --kiem` rà người duyệt ở mọi Environment; nơi ký (nhận theo tên hoặc tên secret) phải có người duyệt, giới hạn nhánh/thẻ, tắt quyền quản trị bỏ qua. Nhận nhánh `main` ngoài thẻ `v*`.
+
 ## 13.140.0 - 24/12/2026
 
 - Nhắc tạo lại token chỉ ở phiên điều phối, từ 3 ngày trước hạn, mỗi ngày một lần kể cả khi phiên mở qua đêm; quá hạn vẫn nhắc tới khi thay (chủ dự án 24/12/2026, HD-0247, HD-0257).
