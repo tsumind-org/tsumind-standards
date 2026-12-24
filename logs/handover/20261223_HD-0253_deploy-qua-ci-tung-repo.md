@@ -27,9 +27,9 @@ Repo chưa có workflow deploy chạy được thì vẫn deploy cục bộ như
 | `app-la-ban` | `workers/api/package.json` | chưa thấy | - |
 | `lotus-share` | `scripts/deploy-website.sh` | chưa thấy | - |
 | `tsucontact` | `website/package.json` | chưa thấy | - |
-| `tsucwico` | `scripts/deploy-website.sh` | chưa thấy | - |
+| `tsucwico` | `scripts/deploy-website.sh` | `deploy-website.yml` (#199, 24/12), đang tắt: 👤 đặt secret ở Environment `production` rồi biến `WEBSITE_DEPLOY` = `1` | - |
 | `tsumind` | `package.json`, `infrastructure/canh-site-cron` | chưa thấy | - |
-| `tsudisk` | `website/scripts/deploy.sh` | chưa thấy | - |
+| `tsudisk` | `website/scripts/deploy.sh` | `deploy-website.yml` (#149, 24/12), đang tắt như `tsucwico` | - |
 | `tsuswico` | `scripts/deploy-website.sh` | chưa thấy | - |
 | `tsutramon` | `scripts/deploy-website.sh` | chưa thấy | - |
 | `tsumind-nuicam3d` | `agents.sh` | chưa thấy | - |
