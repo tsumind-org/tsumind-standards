@@ -2,7 +2,8 @@
 """ruleset-mau.py - đưa ruleset nhánh mặc định các repo về mẫu ADR-0011 mục 2.1 (ADR-0024 mục 2.5, phiếu XD-0013 mục 2 điểm 2).
 
 Chỉ SIẾT, không bao giờ nới: với mỗi ruleset nhánh có luật `pull_request` - `required_approving_review_count` = max(1, hiện tại),
-`dismiss_stale_reviews_on_push` = true, `require_last_push_approval` = true, `bypass_actors` = [] (0 bypass). Luật khác (check bắt buộc,
+`dismiss_stale_reviews_on_push` = true, `require_last_push_approval` = true, `bypass_actors` = [] (0 bypass). Repo ở `MOT_NGUOI` (ADR-0011
+mục 2.7) giữ nguyên số người duyệt đang có, chỉ gỡ bypass. Luật khác (check bắt buộc,
 chặn xoá/force-push, tên check) giữ nguyên. Hook `quyen-guard.py` chặn agent ghi ruleset (ADR-0011 2.5 điểm 4) ⇒ agent chạy `--kiem`
 (chỉ đọc), chủ dự án chạy `--ghi`. Trước khi ghi công cụ chép ruleset cũ vào `~/.local/share/tsumind/ruleset-sao-luu/` (đảo lại được).
 
@@ -39,6 +40,8 @@ import time
 import urllib.parse
 
 NGUOI_DUYET = "nguyentrangtinhsu"
+# ADR-0011 mục 2.7: chủ dự án chọn 0 người duyệt, từng repo một. Thêm repo ở đây `MUST` có quyết định của chủ dự án.
+MOT_NGUOI = frozenset({"tsumind-org/tsu2015"})
 SAO_LUU = os.path.expanduser("~/.local/share/tsumind/ruleset-sao-luu")
 GIU_KHOA = ("name", "target", "enforcement", "conditions", "rules", "bypass_actors")
 KIEM_TOAN = os.path.join(SAO_LUU, "kiem-toan.tsv")
@@ -84,7 +87,7 @@ def gh_json(path: str, trang: bool = False):
 
 
 def bien_doi(rs: dict, doi_check: dict[str, str] | None = None,
-             bo_check: set[str] | None = None) -> tuple[dict, list[str]]:
+             bo_check: set[str] | None = None, mot_nguoi: bool = False) -> tuple[dict, list[str]]:
     """Trả (ruleset mới chỉ gồm khoá PUT nhận, danh sách thay đổi). Không có luật pull_request và không đổi tên check ⇒ rỗng.
     `bo_check` phải đã qua `hop_le_bo_check` + kiểm workflow; ở đây chỉ còn rào: luật phải giữ ít nhất một check."""
     moi = {k: copy.deepcopy(rs[k]) for k in GIU_KHOA if k in rs}
@@ -119,6 +122,8 @@ def bien_doi(rs: dict, doi_check: dict[str, str] | None = None,
         if luat.get("type") != "pull_request":
             continue
         co_pr = True
+        if mot_nguoi:
+            continue
         p = luat.setdefault("parameters", {})
         cu = p.get("required_approving_review_count") or 0
         if cu < 1:
@@ -218,6 +223,11 @@ def tu_kiem() -> int:
             ok = ok and moi["rules"][0]["parameters"]["required_approving_review_count"] == 2  # không bao giờ hạ
         print(("ĐẠT " if ok else "TRƯỢT ") + json.dumps(doi, ensure_ascii=False))
         hong += not ok
+    # Repo một người (ADR-0011 2.7): giữ 0 người duyệt, vẫn gỡ bypass.
+    moi, doi = bien_doi(ca[0][0], mot_nguoi=True)
+    ok = moi["rules"][0]["parameters"]["required_approving_review_count"] == 0 and moi["bypass_actors"] == [] and len(doi) == 1
+    print(("ĐẠT " if ok else "TRƯỢT ") + json.dumps(doi, ensure_ascii=False))
+    hong += not ok
     # Đổi tên check: giữ integration_id, không bớt check, không chạm ruleset không có check đó.
     rs = {"name": "c", "rules": [{"type": "required_status_checks", "parameters": {"required_status_checks": [
         {"context": "Quy ước tsudev", "integration_id": 15368}, {"context": "CodeQL"}]}}]}
@@ -256,7 +266,7 @@ def tu_kiem() -> int:
           and hop_le_bo_check("Windows (vios-test)", "x") is not None)
     print(("ĐẠT " if ok else "TRƯỢT ") + json.dumps(doi + doi2, ensure_ascii=False))
     hong += not ok
-    print(f"{len(ca) + 2 - hong}/{len(ca) + 2} đạt")
+    print(f"{len(ca) + 3 - hong}/{len(ca) + 3} đạt")
     return 1 if hong else 0
 
 
@@ -365,7 +375,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"{repo} #{tom['id']}: LỖI ĐỌC ({str(e)[:80]})")
                 loi += 1
                 continue
-            moi, doi = bien_doi(rs, doi_check, bo_check)
+            moi, doi = bien_doi(rs, doi_check, bo_check, repo in MOT_NGUOI)
             if any(d.startswith("TỪ CHỐI") for d in doi):
                 print(f"{repo} #{tom['id']}: " + "; ".join(doi) + " - không ghi ruleset này")
                 loi += 1

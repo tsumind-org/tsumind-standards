@@ -7,7 +7,7 @@
 - Hàng đợi hiện hành: `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` mục 2 và 7; việc chờ chủ dự án ở mục 3. Phiếu riêng tư BG-0027 nằm ở `tsumind-infra`, không chép ra ngoài.
 - Phiên khác cũng phát hành repo này: `git fetch` rồi mới chọn số bản và số ADR.
 - Environment ký chỉ `nguyentrangtinhsu` duyệt, bằng tay (`v13.141.0`). Agent không duyệt thay.
-- `tsuswico`: mọi PR kẹt ở khoá updater (RI2), gồm bản vá bảo mật #131. Chờ chủ dự án chạy script khoá mới.
+- `tsuswico`: PR #132 gỡ kẹt cổng cài đặt (nguyên nhân là chưa khai cài theo máy, không phải thiếu khoá updater). Sau đó gộp bản vá bảo mật #131.
 - Website được dùng chung giao diện `tokens/web-default.json` (ADR-0051). Trước khi bỏ trường nào trong `tokens/products/<id>.json`, repo đó phải biết gộp giá trị mặc định.
 - Repo UBND thuộc phiên khác: chỉ gửi phiếu. Nhắc hạn token chỉ ở phiên này; gần nhất 04/01/2027.
 <!-- LUU-Y:CUOI -->
