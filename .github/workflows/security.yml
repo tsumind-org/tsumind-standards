@@ -54,6 +54,28 @@ jobs:
             --log-opts=HEAD \
             .
 
+  osv:
+    # Giai đoạn báo trước: chỉ cảnh báo. Đổi thành chặn khi các repo con đã sạch (Phase UB3).
+    name: Lỗ hổng phụ thuộc (OSV)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Lấy mã nguồn
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Quét toàn cây phụ thuộc
+        run: |
+          ma=0
+          python3 -I scripts/quet-osv.py --chan || ma=$?
+          case "$ma" in
+            0) ;;
+            1) echo "::warning::Có lỗ hổng phụ thuộc thuộc diện chặn, xem nhật ký bước này" ;;
+            3) echo "::warning::CHƯA QUÉT ĐƯỢC: không hỏi được OSV" ;;
+            *) exit "$ma" ;;
+          esac
+
   codeql:
     name: Phân tích tĩnh (CodeQL)
     runs-on: ubuntu-latest

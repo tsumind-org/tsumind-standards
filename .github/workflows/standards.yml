@@ -101,6 +101,9 @@ jobs:
       - name: Kiểm deploy website theo nội dung (TESTING_QUALITY 6.2, UB4)
         run: python3 -I scripts/test-kiem-deploy.py
 
+      - name: Quét OSV đọc đúng tệp khoá, không báo sạch nhầm (SECURITY_BASELINE 4.3)
+        run: python3 -I scripts/test-quet-osv.py
+
       - name: Thư mục tạm của phiên (DISK_AND_WSL_SAFETY 6.5, KN-0073)
         run: python3 -I scripts/test-thu-muc-tam.py
 
