@@ -8,6 +8,12 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.151.0 - 25/12/2026
+
+- `APP_INTEGRITY.md` 2.16.0 (HD-0261): có bản mới là khoá, cấm "Để sau" kể cả khi bản đang dùng chưa dưới mức tối thiểu; modal "Phiên bản không chính thức" khoá như modal cập nhật.
+- `check-install-update.sh` luật I: `update_gate.no_skip_test` phải trỏ đúng ca test không có nút bỏ qua. LƯU Ý tới hết 28/02/2027, sau đó chặn phát hành.
+- [ADR-0056](docs/adr/0056-chan-dung-khi-bi-can-thiep.md) (đề xuất, chờ chủ dự án): chặn dùng khi app bị can thiệp. Android không cho app đọc trạng thái chế độ nhà phát triển.
+
 ## 13.150.1 - 25/12/2026
 
 - ADR-0011 mục 2.8: khoá deploy của bot ở riêng `scoop-bucket` được đẩy thẳng `main`. `ruleset-mau.py` giữ bypass này khi repo có đúng một khoá ghi được của bot, mọi bypass khác vẫn bị gỡ.

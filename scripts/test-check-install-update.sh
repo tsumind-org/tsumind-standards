@@ -271,4 +271,19 @@ STANDARDS_TEST=1 STANDARDS_TODAY=20270201 ca "H relaunch na có lý do: đạt" 
 moi; printf '%s\n' "$AI_OK" | sed 's/"silent_update":true/"silent_update":{"na":"chỉ App Store"}/; s/"badge"/"unofficial_test":{"na":"x"},"badge"/' > "$R/app-integrity.json"
 STANDARDS_TEST=1 STANDARDS_TODAY=20270201 ca "H silent_update na: không đòi relaunch" dat ""
 
+# ---- HD-0261: luật I có bản mới thì khoá, không có nút bỏ qua ----
+ns() { moi; printf '%s\n' "$AI_OK" | sed 's/"badge"/'"$1"'"unofficial_test":{"na":"x"},"relaunch":{"na":"x"},"badge"/' > "$R/app-integrity.json"; }
+ns ''
+STANDARDS_TEST=1 STANDARDS_TODAY=20270228 ca "I thiếu no_skip_test trước hạn: LƯU Ý" dat "update_gate.no_skip_test"
+STANDARDS_TEST=1 STANDARDS_TODAY=20270301 ca "I thiếu no_skip_test từ hạn: TRƯỢT" truot "update_gate.no_skip_test"
+ns '"no_skip_test":{"test":"k.dart","case":"có bản mới: khoá, không có Để sau"},'
+ca "I tệp test không có: TRƯỢT ngay" truot "no_skip_test.test"
+printf "// test('có bản mới: khoá, không có Để sau')\n" > "$R/k.dart"; ca "I tên ca chỉ nằm trong chú thích: TRƯỢT" truot "không thấy ca"
+printf "test('có bản mới: khoá, không có Để sau', () {});\n" > "$R/k.dart"
+STANDARDS_TEST=1 STANDARDS_TODAY=20270301 ca "I đủ test và tên ca: đạt" dat "install_scope + silent_update hợp lệ"
+ns '"no_skip_test":{"test":"t.dart","case":"x"},'; ca "I tên ca quá ngắn: TRƯỢT" truot "no_skip_test.case"
+ns '"no_skip_test":"t.dart",'; ca "I khai chuỗi thay vì object: TRƯỢT" truot "no_skip_test"
+ns '"no_skip_test":{"na":"chỉ cửa hàng"},'
+STANDARDS_TEST=1 STANDARDS_TODAY=20270301 ca "I na có lý do: đạt" dat ""
+
 if [[ $FAILED == 0 ]]; then echo "test-check-install-update: mọi ca đúng ($N ca)"; else echo "test-check-install-update: CÓ CA SAI" >&2; exit 1; fi

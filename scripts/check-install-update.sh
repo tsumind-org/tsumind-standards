@@ -32,6 +32,9 @@
 #   H. (HD-0214) "silent_update": true ⇒ "update_gate.relaunch" = {"test": tệp có thật, "device_check": ngày + máy thử thật} hoặc
 #      {"na": lý do} - app tự mở lại sau cập nhật (APP_INTEGRITY.md 2.7.2).
 #      Thiếu hẳn trường ⇒ LƯU Ý theo hạn; ĐÃ khai mà sai (relaunch.test không có thật) ⇒ TRƯỢT ngay (khai thì phải đúng).
+#   I. (HD-0261) "update_gate.no_skip_test" = {"test": tệp test có thật, "case": tên ca} - ca "có bản mới, chưa dưới mức tối thiểu ⇒ khoá,
+#      không có nút bỏ qua" (APP_INTEGRITY.md I2, 2.2). Tên ca phải có nguyên văn trong tệp test, ngoài dòng chú thích; hoặc {"na": lý do}.
+#      LƯU Ý tới hết 28/02/2027, TRƯỢT từ 01/03/2027.
 #   F, G, H: LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027 (STANDARDS_TODAY chỉ nhận khi STANDARDS_TEST=1).
 # Ngoài phạm vi đọc (electron-builder, Velopack, MSIX, bộ cài tự viết khác): tự rà theo INSTALL_LOCATIONS.md mục 3.
 # Macro (#define X "..."/#define X = "..." của Inno, !define X "..."/!define X giá_trị của NSIS) được thế trước khi kiểm.
@@ -247,6 +250,20 @@ if os.path.isfile("app-integrity.json"):
                 loi.append(f'app-integrity.json: "update_gate.relaunch.test" = {rl.get("test")!r} - phải là tệp test có thật trong repo')
             elif not (isinstance(rl.get("device_check"), str) and re.search(r"[0-9]{2}/[0-9]{2}/[0-9]{4}", rl["device_check"])):
                 bao_han('app-integrity.json: "update_gate.relaunch.device_check" phải ghi ngày DD/MM/YYYY + máy đã thử thật cập nhật từ bản N-1 (APP_INTEGRITY.md 2.7.2)')
+        # I. có bản mới thì khoá, không có nút bỏ qua (HD-0261)
+        ns = g.get("no_skip_test")
+        if isinstance(ns, dict) and isinstance(ns.get("na"), str) and ns["na"].strip():
+            pass
+        elif ns is None:
+            bao_han('app-integrity.json: thiếu "update_gate.no_skip_test" {"test", "case"} - ca "có bản mới, chưa dưới mức tối thiểu: khoá, không có nút bỏ qua" (APP_INTEGRITY.md I2, HD-0261)', "20270301")
+        elif not isinstance(ns, dict):
+            loi.append('app-integrity.json: "update_gate.no_skip_test" phải là {"test": <tệp>, "case": <tên ca>} hoặc {"na": lý do}')
+        elif not (isinstance(ns.get("test"), str) and ns["test"] and trong_repo(ns["test"]) and os.path.normpath(ns["test"]) in TEP):
+            loi.append(f'app-integrity.json: "update_gate.no_skip_test.test" = {ns.get("test")!r} - phải là tệp test có thật, do git theo dõi')
+        elif not (isinstance(ns.get("case"), str) and len(ns["case"].strip()) >= 10):
+            loi.append('app-integrity.json: "update_gate.no_skip_test.case" phải là tên ca test (từ 10 ký tự)')
+        elif not any(ns["case"] in x and not re.match(r"\s*(//|#|\*|/\*|<!--)", x) for x in doc(ns["test"]).splitlines()):
+            loi.append(f'app-integrity.json: không thấy ca "{ns["case"]}" trong {ns["test"]} (ngoài chú thích)')
         # F. cổng "đã nối" trong workflow phát hành (HD-0211)
         vr = d.get("version_raise")
         if rel_wf and isinstance(vr, dict) and not isinstance(vr.get("na"), str):
