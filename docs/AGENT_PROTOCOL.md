@@ -1,9 +1,11 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.55.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.56.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
 >
+> **v2.56.0** (25/12/2026, bộ quy ước v13.159.0, HD-0281): mục 4.5 mới - làm liên tục, đủ điều kiện thì làm ngay, không chờ ngày tự đặt; mục 4.2 điểm 2 và 4.3.1:
+> xong Phase hoặc ngữ cảnh đầy thì chốt vào tệp rồi làm tiếp, không dừng chờ `/clear`.
 > **v2.55.0** (25/12/2026, bộ quy ước v13.150.0, [ADR-0055](adr/0055-mot-repo-mot-may-co-phien-ghi.md), HD-0263): mục 2 kiểm bản cũ và máy khác trước khi sửa;
 > mục 7.6 mỗi repo một máy có phiên ghi; mục 7.2 điểm 1a đẩy phiếu ngay sau khi tạo.
 > **v2.54.0** (24/12/2026, bộ quy ước v13.140.0, HD-0247, HD-0257): mục 7.5 - nhắc tạo lại token mỗi ngày một lần, chỉ ở phiên điều phối, từ 3 ngày trước hạn.
@@ -254,10 +256,9 @@ Nguồn sự thật của tiến độ là **tệp**, không phải lịch sử 
    `## Phase <id> - <tên>` + checklist `- [ ]` + tiêu chí nghiệm thu đo được. Kế hoạch do Opus lập (mục 4.1).
    `<id>` duy nhất trong PLAN; Phase xử lý một phiếu dùng luôn mã phiếu (`Phase HD-0042`), còn lại `P<n>` tăng dần; id cũ giữ
    nguyên (`NAMING_CONVENTION.md` mục 19.1).
-2. Một ngữ cảnh làm **một** Phase. Xong Phase = đạt tiêu chí nghiệm thu (build, test, cổng kiểm) -> đánh `[x]` ->
-   cập nhật `logs/STATE.md` kèm bước tiếp -> commit -> AKB nếu có -> **dừng** và báo đúng một dòng:
-   `✅ Phase <id> xong. Gõ /clear rồi "tiếp" để sang Phase <id kế>.`
-   `MUST NOT` tự bắt đầu Phase kế trong cùng ngữ cảnh.
+2. Làm **từng Phase một**, trọn vẹn. Xong Phase = đạt tiêu chí nghiệm thu (build, test, cổng kiểm) -> đánh `[x]` ->
+   cập nhật `logs/STATE.md` kèm bước tiếp -> commit -> AKB nếu có -> báo một dòng `✅ Phase <id> xong, sang Phase <id kế>.`
+   -> **làm tiếp Phase kế ngay** (mục 4.5), không chờ `/clear`. `MUST NOT` mở Phase kế khi Phase hiện tại chưa đạt nghiệm thu hoặc chưa ghi vào tệp.
    2b. **Dọn bản build là điều kiện ĐÓNG Phase** (từ v2.44.0, chủ dự án 18/12/2026, HD-0237): trước khi đánh `[x]` Phase và báo `✅ Phase ... xong`,
    chạy `./scripts/don-ban-build.sh --kiem` ở repo mình, xoá thư mục build tạo lại được không còn dùng (`--ap-dung --yes`, hoặc từng lệnh
    `--kiem` in ra), rồi ghi MỘT dòng STATE: `Dọn build: ~<X> GB` (không có gì để dọn thì `Dọn build: 0`). Chưa có dòng này = chưa xong Phase.
@@ -278,8 +279,8 @@ Kế hoạch cũ dạng bảng hoặc emoji vẫn dùng được; khi sửa kế
   toàn bộ ngữ cảnh, ngữ cảnh lớn nhân chi phí của mọi lượt sau và làm giảm mức tuân thủ quy ước. 300K = chi phí cố
   định của phiên (prompt hệ thống, công cụ, `CLAUDE.md`/`AGENTS.md`, khoảng 30-60K) + đủ chỗ cho một Phase lớn.
 - Status line hiện `ctx %` theo ngưỡng tự nén: **vàng >= 70%**, **đỏ >= 90%**, trên 100% = phiên mở trước khi đổi cấu hình. Vàng/đỏ giữa Phase: chốt tiến độ vào tệp
-  rồi đề nghị `/compact giữ Phase <id>, tệp đang sửa, lỗi chưa xử lý`. Xong Phase: `/clear` (không tốn token).
-- Việc không liên quan tới việc đang làm: `/clear` trước.
+  rồi đề nghị `/compact giữ Phase <id>, tệp đang sửa, lỗi chưa xử lý`. Xong Phase: chủ dự án muốn tiết kiệm token thì `/clear`; không có thì agent làm tiếp, máy tự nén.
+- Việc không liên quan tới việc đang làm: chủ dự án nên `/clear` trước.
 - Đọc tệp theo đoạn cần thiết; lọc output dài (`tail`, `grep`); tìm kiếm rộng giao subagent để chỉ kết luận vào ngữ
   cảnh chính.
 - `CLAUDE.md`/`AGENTS.md` của repo nạp vào **mọi** lượt của **mọi** phiên: `SHOULD` dưới 200 dòng; phần chỉ cần cho
@@ -287,10 +288,10 @@ Kế hoạch cũ dạng bảng hoặc emoji vẫn dùng được; khi sửa kế
   cho người bảo trì đặt trong `<!-- -->` (không tốn token).
 - `CLAUDE.md` có mục `# Compact instructions` nói rõ cần giữ gì khi nén.
 - **Tiết kiệm chỉ cắt lãng phí, không cắt mục tiêu**: `MUST NOT` bỏ bớt phạm vi, mục checklist, tiêu chí nghiệm thu,
-  test, cổng kiểm hay bước bảo mật của task/Phase để đỡ token. Ngữ cảnh sắp đầy thì chốt tiến độ vào tệp và đề nghị
-  `/compact`, không vội kết thúc Phase.
+  test, cổng kiểm hay bước bảo mật của task/Phase để đỡ token. Ngữ cảnh sắp đầy thì chốt tiến độ vào tệp rồi làm tiếp,
+  không vội kết thúc Phase.
 
-#### 4.3.1. Ngưỡng ngữ cảnh: chốt bàn giao rồi dừng (MUST - chủ dự án 02/12/2026, phiếu `PH1`)
+#### 4.3.1. Ngưỡng ngữ cảnh: chốt bàn giao rồi làm tiếp (MUST - chủ dự án 02/12/2026, phiếu `PH1`)
 
 Mục tiêu: phiên **không bị cắt giữa chừng mà mất việc**, và chủ dự án `/clear` hoặc mở phiên mới đúng lúc để tiết kiệm
 token/hạn mức. Agent đo bằng `ctx %` (status line, khối nhắc của hook) hoặc ước lượng khi không thấy (nhiều tệp lớn đã
@@ -300,7 +301,7 @@ token/hạn mức. Agent đo bằng `ctx %` (status line, khối nhắc của ho
 | --- | --- |
 | **>= 60%** | Không mở bước lớn mới (refactor rộng, đọc cả thư mục, vòng CI mới không cần thiết) nếu không chắc làm xong dưới 85%. Ghi tiến độ vào `docs/PLAN.md` (`[x]` mục xong) + `logs/STATE.md` sau mỗi mốc. |
 | **>= 75%** | Làm nốt bước nguyên tử đang dở (commit được, test chạy được) rồi **chuẩn bị bàn giao**: cập nhật PLAN/STATE, viết/điền phiếu `logs/handover/<ngày>-<mã>_*.md` (việc dở, tệp đang sửa, nhánh/PR, lỗi chưa xử lý kèm dòng output then chốt, lệnh kiểm, bước kế), commit + đẩy nhánh, ghi AKB (`SES` + `issue`/`lesson`). |
-| **>= 85%** (hoặc đỏ) | **DỪNG**: không gọi thêm công cụ ngoài việc lưu bàn giao; báo đúng một dòng `⏸ Dừng ở ngưỡng ngữ cảnh - đã bàn giao <phiếu>. Gõ /clear rồi "tiếp <Phase/mã phiếu>".` (hoặc giao phần còn lại cho phiên phù hợp qua phiếu + tin nhắn mục 7.1). |
+| **>= 85%** (hoặc đỏ) | Lưu xong bàn giao **trước**, rồi làm tiếp: máy tự nén, sau khi nén đọc lại PLAN/STATE và phiếu (mục 4.2 điểm 4). Chỉ dừng khi máy không tự nén được; khi đó báo một dòng `⏸ Dừng ở ngưỡng ngữ cảnh - đã bàn giao <phiếu>.` |
 
 - Bàn giao `MUST` đủ để phiên mới chỉ đọc STATE + phiếu là làm tiếp, không cần lịch sử chat.
 - Việc dở thuộc repo khác ⇒ phiếu vào `logs/handover/` của repo đó + nhắn phiên đang giữ nó (mục 7.1), không mang sang
@@ -375,6 +376,24 @@ không mất ngữ cảnh làm việc**, không phải tăng hạn mức bằng 
    `⏸ Hết hạn mức tài khoản này. Tiến độ đã ghi STATE.md. Gõ ccx <số khác> rồi "tiếp".`); không thử lại dồn dập.
 5. Nhiều phiên song song ở các profile khác nhau vẫn tuân thủ mục 3 và 7 (khóa file, nhánh riêng, một nhiệm vụ mỗi
    phiên); tài khoản khác nhau **không** làm hai phiên được phép sửa cùng một tệp.
+
+### 4.5. Làm liên tục: đủ điều kiện thì làm ngay (MUST - chủ dự án 25/12/2026, HD-0281)
+
+Áp cho mọi dự án của hệ, kể cả UBND. Mục tiêu: sản phẩm được xây dựng và phát triển không gián đoạn.
+
+1. **Xong sớm thì sang việc kế ngay.** Task hoặc Phase xong trước hạn thì làm tiếp mục kế trong PLAN/hàng đợi, không chờ tới ngày đã ghi.
+2. **Ngày trong kế hoạch là hạn chót, không phải giờ mở cửa.** Gặp dòng hẹn ngày thì đo điều kiện của nó; đạt là làm ngay.
+3. **Chỉ được chờ tới đúng ngày** khi có một trong bốn lý do:
+   - đã hứa công khai với người dùng (trang website, trong app, thông báo);
+   - hạn pháp lý, hoặc hết hạn thật (token, chứng chỉ, hợp đồng);
+   - chờ bên ngoài: kho ứng dụng, winget, DNS, hạn mức nền tảng, người khác duyệt;
+   - cần thời gian theo dõi để có số đo, nhất là trước khi xoá dữ liệu không lấy lại được.
+4. **Dòng hẹn ngày `MUST` ghi đủ**: `⏰ <ngày> - điều kiện: <đo được> - lý do: <một trong bốn lý do>`. Dòng cũ thiếu lý do thì phiên đầu tiên gặp nó tìm lý do trong phiếu/ADR rồi
+   ghi thêm; không tìm thấy thì coi là ngày tự đặt.
+5. **Bị chặn thì làm việc khác.** Việc phải chờ (ngày, chủ dự án, phiên khác) ghi vào STATE kèm mã phiếu, rồi làm Phase kế không phụ thuộc nó. Chỉ dừng phiên khi mọi việc còn
+   lại đều đang chờ; khi đó báo chủ dự án danh sách đang chờ ai, chờ gì.
+6. **Không đổi**: tiêu chí nghiệm thu, cổng kiểm, CI xanh, rà độc lập làn C, duyệt PR và Environment, bốn rào chắn ADR-0024, và xác nhận của chủ dự án trước việc không hoàn tác
+   được. Làm liên tục không phải lý do bỏ bước nào.
 
 ## 5. Đóng phiên và bàn giao
 

@@ -90,9 +90,12 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
 - Task lớn phải chia nhỏ; làm xong phần nào chốt phần đó vào log ngay, để mất
   phiên không mất công.
 - **Mô hình + Phase + ngữ cảnh** (từ `v8.1.0`): Sonnet thực thi, lên Opus khi việc khó
-  (`EnterPlanMode` hoặc subagent `model: "opus"`); một ngữ cảnh một Phase của
-  `docs/PLAN.md`, xong Phase thì đánh `[x]`, cập nhật STATE, commit rồi dừng chờ `/clear`.
+  (`EnterPlanMode` hoặc subagent `model: "opus"`); làm từng Phase của
+  `docs/PLAN.md`, xong Phase thì đánh `[x]`, cập nhật STATE, commit rồi làm tiếp Phase kế.
   Chi tiết: [`docs/AGENT_PROTOCOL.md`](docs/AGENT_PROTOCOL.md) mục 4.1-4.3.
+- **Làm liên tục, đủ điều kiện thì làm ngay** (từ `v13.159.0`, chủ dự án 25/12/2026, HD-0281): mọi dự án của hệ, kể cả UBND. Ngày trong kế hoạch là hạn chót, không phải
+  ngày bắt đầu; xong sớm thì sang việc kế. Chỉ chờ đúng ngày khi đã hứa công khai, có hạn thật, chờ bên ngoài, hoặc cần theo dõi trước khi xoá dữ liệu. Bị chặn thì làm Phase
+  khác. Cổng kiểm, duyệt và xác nhận trước việc không hoàn tác được giữ nguyên. Chi tiết: `docs/AGENT_PROTOCOL.md` mục 4.5.
 - **Nhiều tài khoản Claude** (từ `v9.1.0`): máy chủ dự án có lệnh `ccx <số|tên>` đổi tài khoản tức thì, chủ dự án
   tự chạy khi hết hạn mức. Agent không tự đổi/xoay tài khoản, không đụng `~/.claude-*`; phiên có thể bị cắt ngang
   bất cứ lúc nào nên chốt tiến độ vào `PLAN.md`/`STATE.md` ngay mỗi mốc. Chi tiết: `docs/AGENT_PROTOCOL.md` mục 4.4.
