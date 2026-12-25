@@ -8,6 +8,11 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.159.3 - 25/12/2026
+
+- `AGENT_PROTOCOL.md`: Dependabot không phản hồi `@dependabot recreate` quá 30 phút thì mở PR riêng mang nguyên bản vá, không tạo lại tệp khoá bằng `npm install`
+  (gặp ở tsucwico #227, #228, thay bằng #234).
+
 ## 13.159.2 - 25/12/2026
 
 - `AGENT_PROTOCOL.md`: PR Dependabot chậm `main` thì bình luận `@dependabot recreate`, không dùng `gh pr update-branch`. Commit gộp do máy tạo làm `duyet-pr.py` từ chối
