@@ -17,6 +17,12 @@
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
+> **25/12/2026 (11 giờ 30) - sau `13.154.0`**: năm repo dùng chung đã đồng bộ `v13.154.0` (`tsulink`, `linux-packages`, `homebrew-tap`, `scoop-bucket`, `tsumind-ui-flutter`).
+> `tsucwico` #209, #210, #221, #223: sao lưu registry hỏng thì giữ khoá, fuzz, ảnh tiếng Việt, đóng HD-0007 và DP-0005. `qulythuchi` #162: bản Google Play mở Google Play.
+> `sound-db` #130 gỡ đăng nhập khỏi website và máy chủ, đang rà; nhánh gỡ công tắc ngoại tuyến không tác dụng chờ sau đó. `tsutramon` #201: Phase CN2, hai công tắc đang cho bỏ
+> qua cập nhật bắt buộc. LO-0044: thư tới `contact@`, `privacy@` đã `delivered`, chờ chủ dự án thấy thư. Website La bàn vẫn CHƯA deploy. Kho AKB đã có ở TSUMIND-DEV.
+> Dọn build: ~1 GB (bản kiểm Windows và corpus fuzz trong thư mục tạm).
+>
 > **25/12/2026 (10 giờ) - `13.154.0`**: mỗi máy một dãy số phiếu (XD-0100 xong); hồ sơ Play Console bổ sung theo HD-0269, còn phạm vi "tự gửi" chờ chủ dự án và công cụ
 > `tsb` ở máy `dell`. Đã gộp `tsudisk` #160, `tsucontact` #83, `app-la-ban` #155, `tsucwico` #208, `app-lich` #76. XK-DP giai đoạn 3 xong.
 >
