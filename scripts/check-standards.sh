@@ -1305,6 +1305,16 @@ if [[ $IS_CENTRAL == 1 ]]; then
       fail "sao-luu-github.sh trượt kiểm thử - chạy: bash scripts/sao-luu/test-sao-luu-github.sh"
     fi
   fi
+  if [[ -f scripts/sao-luu/test-sao-luu-khoa-ky.sh ]]; then
+    slk_ra="$(bash scripts/sao-luu/test-sao-luu-khoa-ky.sh 2>&1)" && slk_ma=0 || slk_ma=$?
+    if [[ $slk_ma != 0 ]]; then
+      fail "sao-luu-khoa-ky.sh trượt kiểm thử - chạy: bash scripts/sao-luu/test-sao-luu-khoa-ky.sh"
+    elif [[ "$slk_ra" == *"BỎ QUA"* ]]; then
+      warn "sao-luu-khoa-ky.sh: máy chưa có age nên bỏ qua kiểm thử"
+    else
+      pass "sao-luu-khoa-ky.sh: mã hoá, giải mã thử, khôi phục, dọn bản cũ - mọi ca đạt (KN-0079)"
+    fi
+  fi
 
   echo
   echo "6e. Phân tích tĩnh script shell, 0 cảnh báo (shellcheck -S warning; OpenSSF Best Practices 'warnings', ADR-0012)"

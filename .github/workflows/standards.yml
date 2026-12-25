@@ -63,6 +63,11 @@ jobs:
           bash ./scripts/test-don-ban-build.sh
           bash ./scripts/test-trang-thai-sao-luu.sh
 
+      - name: Sao lưu mã hoá khoá ký của máy (KN-0079)
+        run: |
+          sudo apt-get install -y -qq age >/dev/null
+          bash ./scripts/sao-luu/test-sao-luu-khoa-ky.sh | tee /dev/stderr | grep -q 'ĐẠT hết'
+
       - name: Script kiểm máy agent mới dựng (KN-0071)
         run: bash ./scripts/test-kiem-may.sh
 

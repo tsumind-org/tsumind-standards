@@ -1,4 +1,4 @@
-# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.44.0)
+# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.45.0)
 
 > **Bất khả xâm phạm.** File này là chuẩn tối thiểu, không phải danh sách gợi ý.
 >
@@ -899,6 +899,7 @@ Sự cố 05/12/2026: deploy key của bot excavator (scoop-bucket) và bot cậ
    cần lấy: thiếu một dòng thì không có gì báo lỗi. Mẫu loại trừ như `**/build`, `**/dist` phải thử với tệp được git theo dõi, vì có repo để mã nguồn ở đó.
 6. **Kiểm theo nơi tạo, không theo vai trò máy** (KN-0079): máy nào tạo hoặc giữ khoá ký, khoá sao lưu thì máy đó `MUST` có bản mã hoá ở nơi khác. Tạo khoá ký mới thì có bản
    sao lưu **trước** khi dùng khoá để phát hành. Khoá giải mã `MUST NOT` chỉ nằm trên máy được sao lưu.
+   Công cụ: `scripts/sao-luu/sao-luu-khoa-ky.sh`. 👤 chạy `--cai-dat` một lần ở terminal riêng rồi cất khoá giải mã và bản `.age` ngoài máy, ở **hai nơi khác nhau**; agent chỉ chạy `--kiem`.
 7. **Khoá ngoài repo** để trong `~/.config/tsumind/`. Repo để ở thư mục khác thì khai đường dẫn trong `AGENTS.md` của repo.
 8. Khôi phục thử `MUST` có ít nhất một tệp trong `~/.config`, so mã băm và không in nội dung. Chỉ lấy mẫu ngẫu nhiên thì không chứng minh được khoá đã được sao lưu.
 
