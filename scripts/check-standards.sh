@@ -945,7 +945,7 @@ elif [[ ! -f "$SD_GATE" ]]; then
 elif sd_out="$(python3 -I -X utf8 "$SD_GATE" --root "$ROOT" 2>&1)"; then
   pass "$sd_out"
 else
-  sd_tom="$(printf '%s\n' "$sd_out" | head -4 | cut -c1-160 | paste -sd ';' -)"
+  sd_tom="$(printf '%s\n' "$sd_out" | head -4 | paste -sd ';' -)"
   if [[ "$(date +%Y%m%d)" -lt 20270201 ]]; then
     warn "hồ sơ cửa hàng (hạn 01/02/2027, sau đó chặn merge): $sd_tom"
   else

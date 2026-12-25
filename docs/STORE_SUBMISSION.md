@@ -138,14 +138,16 @@ Bị từ chối, hoặc tự phát hiện khai sai: sửa ngay, chép nguyên v
 
 **Cổng máy kiểm** cho hồ sơ Google Play: `.standards/scripts/check-store-declarations.py`.
 
-- Mỗi lượt CI (mục 5u của `check-standards.sh`): tên gói và quyền trong mã phải có trong hồ sơ, tên và mô tả đúng giới hạn ký tự. LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027.
-- Ngay trước khi gửi, chạy thêm trên manifest đã gộp của gói (dạng XML: `bundletool dump manifest` với `.aab`, `apkanalyzer manifest print` với `.apk`):
+- Mỗi lượt CI (mục 5u của `check-standards.sh`): tên gói và mọi quyền trong mã phải được khai trong hồ sơ, tên và mô tả đúng giới hạn ký tự. Nhắc quyền ở câu
+  phủ định ("đã gỡ", "không xin") không tính là khai. LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027.
+- Ngay trước khi gửi, chạy thêm trên manifest đã gộp của gói (dạng XML: `bundletool dump manifest --bundle=<tệp.aab>` với `.aab`, `apkanalyzer manifest print` với `.apk`):
 
   ```bash
   python3 -I .standards/scripts/check-store-declarations.py --truoc-khi-gui --manifest <manifest-da-gop.xml>
   ```
 
-  Lệnh này còn chặn ô giá trị trống, ngày đối chiếu chính sách quá 7 ngày, trang quyền riêng tư không trả 200.
+  Lệnh này bắt buộc có manifest của gói, `IDENTITY.md` và bảng đúng mẫu mục 2; còn chặn ô giá trị trống, trang quyền riêng tư không trả 200, ngày đối chiếu
+  quá 7 ngày. 7 ngày chỉ là mức chặn của máy: điều 2 vẫn đòi đọc lại chính sách trong chính phiên gửi.
 - Cổng chỉ thấy chỗ lệch máy đọc được. Đạt cổng không thay cho điều 1 tới 7.
 
 **Ưu tiên API** cho bản cập nhật định kỳ: Google Play Developer API, winget, Scoop chạy trong CI. Trình duyệt chỉ dùng cho việc API không làm được: tạo app, tải gói đầu tiên,

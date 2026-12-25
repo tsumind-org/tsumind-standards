@@ -35,7 +35,7 @@ Chủ dự án yêu cầu ngày 25/12/2026, gồm hai phần:
       `MUST NOT` khai lệch sự thật để dễ được duyệt.
 - [x] Bị từ chối hoặc phát hiện khai sai: sửa ngay, chép nguyên văn lý do, ghi AKB, gửi phiếu `KN` để mọi repo tránh. Khai sai đã công khai thì báo
       chủ dự án trong ngày.
-- [x] Cổng máy kiểm (đề xuất `scripts/check-store-declarations.sh`, chạy trong CI và trước bước ký): so `docs/store/*.md` với `IDENTITY.md`, quyền trong
+- [~] Cổng máy kiểm (đề xuất `scripts/check-store-declarations.sh`, chạy trong CI và trước bước ký): so `docs/store/*.md` với `IDENTITY.md`, quyền trong
       manifest của gói, `network-egress.json`; bắt ô trống, giới hạn ký tự, URL không trả 200, ngày đối chiếu chính sách quá hạn. Quy tắc chỉ
       viết trong tài liệu thì vẫn bị bỏ sót.
 - [x] Bản cập nhật định kỳ ưu tiên đi bằng **API của nền tảng** trong CI (Google Play Developer API, winget, Scoop), trình duyệt chỉ cho phần API không làm
@@ -100,9 +100,10 @@ Chủ dự án yêu cầu ngày 25/12/2026, gồm hai phần:
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**: phần A ở `v13.155.0`: `STORE_SUBMISSION.md` mục 3.1, cổng `check-store-declarations.py` kèm test, chạy thử trên năm app (TsuLich đạt cả
-  phần trước khi gửi; Quly Thu Chi và TsuScan còn thiếu ngày đối chiếu chính sách). `CERTIFICATION.md` đã nói rõ phạm vi của Chromium. TSUMIND-DEV không có
+- **Đã làm**: phần A ở `v13.155.0`: `STORE_SUBMISSION.md` mục 3.1, cổng `check-store-declarations.py` kèm test, chạy thử trên năm app (phần chạy trong CI: ba hồ sơ hiện
+  có đều đạt; phần trước khi gửi: chưa app nào đủ, TsuLich thiếu `IDENTITY.md` và bảng đúng mẫu, Quly Thu Chi và TsuScan thiếu ngày đối chiếu). `CERTIFICATION.md` đã nói rõ phạm vi của Chromium. TSUMIND-DEV không có
   bộ công cụ `~/projects/logs/tools`, nên chưa có gì phải chuyển ở máy này.
+- **Còn lại phần A**: cổng chưa so `network-egress.json` với tờ khai dữ liệu và chưa gắn vào trước bước ký của workflow phát hành.
 - **Còn lại**: phần B nới `SECURITY_BASELINE.md` mục 12.14 (giữ hồ sơ đăng nhập giữa các lần dùng). Phiên điều phối cần 👤 xác nhận trực tiếp trước khi sửa.
   Phiếu con cho các repo có phát hành gửi sau khi chốt phần B.
 - **Ngày**: 25/12/2026 (phần A)

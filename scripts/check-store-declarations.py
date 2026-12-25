@@ -4,15 +4,17 @@ r"""check-store-declarations.py - hồ sơ cửa hàng docs/store/*.md khớp m�
 Mặc định (chạy trong check-standards.sh, không mạng):
   - applicationId trong Gradle có mặt ở google-play.md và IDENTITY.md;
   - tên ứng dụng <= 30, mô tả ngắn <= 80, mô tả đầy đủ <= 4000 ký tự;
-  - mọi quyền app xin ở src/main/AndroidManifest.xml (trừ dòng tools:node="remove") được nhắc trong hồ sơ.
-Thêm --truoc-khi-gui (chạy ngay trước lần gửi, có mạng):
-  - bảng có cột "Ngày đối chiếu chính sách": không ô giá trị trống, mỗi dòng có ngày; hồ sơ không có cột đó phải ghi ngày ở đâu đó trong tệp;
+  - mọi quyền app xin ở src/main/AndroidManifest.xml (trừ dòng tools:node="remove") được KHAI trong hồ sơ. Nhắc ở vế phủ định ("đã gỡ", "không có",
+    "không xin"...) hoặc ở dòng bảng có ô "Không" thì không tính là khai.
+  - Không trích được tên gói hoặc không thấy manifest nào thì TRƯỢT, không coi là đạt.
+Thêm --truoc-khi-gui (chạy ngay trước lần gửi, có mạng; BẮT BUỘC kèm --manifest):
+  - có IDENTITY.md; google-play.md có bảng đúng mẫu mục 2 (cột "Giá trị" và "Ngày đối chiếu chính sách"), không ô giá trị trống hay "chưa có";
   - ngày đối chiếu không quá --so-ngay (mặc định 7) và không ở tương lai;
   - có địa chỉ chính sách quyền riêng tư, mọi địa chỉ đó là https và trả 200;
   - --manifest <tệp>: manifest ĐÃ GỘP dạng XML của đúng gói sắp gửi; mọi quyền trong đó phải có trong hồ sơ, tên gói phải khớp.
 Cổng này bắt chỗ lệch máy thấy được. Nó KHÔNG chứng minh tờ khai đúng: từng câu khai vẫn phải có nguồn (mục 3.1).
 
-Dùng: python3 -I check-store-declarations.py [--root THƯ_MỤC] [--truoc-khi-gui] [--manifest TỆP] [--so-ngay N]
+Dùng: python3 -I check-store-declarations.py [--root THƯ_MỤC] [--truoc-khi-gui --manifest TỆP] [--so-ngay N]
 Mã thoát: 0 đạt hoặc repo không có hồ sơ Google Play; 1 lệch; 2 lỗi dùng.
 """
 from __future__ import annotations
@@ -31,7 +33,7 @@ NS = "{http://schemas.android.com/apk/res/android}"
 TOOLS = "{http://schemas.android.com/tools}"
 APP_ID = re.compile(r"""^\s*applicationId\s*(?:=\s*)?["']([A-Za-z0-9_.]+)["']""", re.M)
 NGAY = re.compile(r"\b(\d{2})/(\d{2})/(\d{4})\b")
-GIOI_HAN = ((re.compile(r"^tên (ứng dụng|sản phẩm|app)\b", re.I), 30), (re.compile(r"^mô tả ngắn\b", re.I), 80))
+GIOI_HAN = ((re.compile(r"^tên (ứng dụng|sản phẩm|app|hiển thị)\b", re.I), 30), (re.compile(r"^mô tả ngắn\b", re.I), 80))
 
 
 def o_bang(dong: str) -> list[str]:
@@ -54,13 +56,33 @@ def bang(s: str):
             yield dau, o_bang(d), n
 
 
-def trong_ngoac(o: str) -> str | None:
+PHU_DINH = re.compile(r"\b(không|đã gỡ|gỡ|đã bỏ|bỏ|chưa)\b", re.I)
+TRONG = re.compile(r"(?i)^[\s*`_-]*(chưa có|chưa điền|todo|tbd|\.{3}|…)?[\s*`_-]*$")
+
+
+def gia_tri(o: str) -> str:
+    """Chữ trong `...` hoặc **...**; không có dấu bao thì cả ô, bỏ phần ngoặc ghi chú ở cuối."""
     m = re.search(r"`([^`]+)`", o) or re.search(r"\*\*([^*]+)\*\*", o)
-    return m[1].strip() if m else None
+    return m[1].strip() if m else re.sub(r"(\s*\([^()]*\))+\s*$", "", o).strip()
+
+
+def da_khai(q: str, s: str) -> bool:
+    """Có ít nhất một chỗ nêu quyền mà không nằm sau chữ phủ định trong cùng vế, và dòng bảng đó không trả lời "Không"."""
+    ten = re.compile(rf"(?<!\w){re.escape(q.rsplit('.', 1)[-1])}(?!\w)")
+    for d in s.splitlines():
+        for m in ten.finditer(d):
+            if PHU_DINH.search(re.split(r"[;|()]|\.\s|:\s", d[:m.start()])[-1]):
+                continue
+            sau = o_bang(d[m.end():])[1:] if d.lstrip().startswith("|") else []
+            if not any(re.fullmatch(r"[*\s]*không[*\s.]*", x, re.I) for x in sau):
+                return True
+    return False
 
 
 def quyen(tep: Path) -> tuple[str, set[str]]:
     goc = ET.parse(tep).getroot()
+    if goc.tag != "manifest":
+        raise ValueError(f"thẻ gốc là <{goc.tag}>, không phải <manifest>")
     q = set()
     for the in ("uses-permission", "uses-permission-sdk-23"):
         for x in goc.iter(the):
@@ -95,7 +117,13 @@ def main() -> int:
     ap.add_argument("--manifest")
     ap.add_argument("--so-ngay", type=int, default=7)
     a = ap.parse_args()
+    if a.truoc_khi_gui and not a.manifest:
+        print("LỖI: --truoc-khi-gui cần --manifest <manifest đã gộp của gói sắp gửi, dạng XML>")
+        return 2
     goc = Path(a.root).resolve()
+    if not goc.is_dir():
+        print(f"LỖI: không có thư mục {goc}")
+        return 2
     play = goc / "docs/store/google-play.md"
     if not play.is_file():
         if a.truoc_khi_gui:
@@ -113,6 +141,8 @@ def main() -> int:
     for f in ds:
         if re.search(r"(^|/)build\.gradle(\.kts)?$", f) and not vendor.search(f):
             ma_app |= set(APP_ID.findall((goc / f).read_text(encoding="utf-8", errors="replace")))
+    if not ma_app:
+        loi.append("không trích được applicationId nào từ build.gradle (viết thẳng chuỗi, không qua biến)")
     for m in sorted(ma_app):
         for ten, s in hs.items():
             if not re.search(rf"(?<![\w.]){re.escape(m)}(?![\w.])", s):
@@ -124,8 +154,8 @@ def main() -> int:
                 nhan = x.replace("*", "")
                 for mau, han in GIOI_HAN:
                     if mau.search(nhan) and i + 1 < len(o):
-                        v = trong_ngoac(o[i + 1])
-                        if v and len(v) > han:
+                        v = gia_tri(o[i + 1])
+                        if len(v) > han:
                             loi.append(f"{ten}:{n}: {nhan} dài {len(v)} ký tự, giới hạn {han}")
         for m in re.finditer(r"\*\*Mô tả ngắn\*\*[^\n]*\n+- vi: `([^`]+)`", s):
             if len(m[1]) > 80:
@@ -135,17 +165,21 @@ def main() -> int:
                 loi.append(f"{ten}: mô tả đầy đủ dài {len(m[1])} ký tự, giới hạn 4000")
 
     xin: dict[str, str] = {}
+    thay = 0
     for f in ds:
         if f.endswith("src/main/AndroidManifest.xml") and not vendor.search(f):
+            thay += 1
             try:
                 for q in quyen(goc / f)[1]:
                     xin.setdefault(q, f)
-            except ET.ParseError as e:
+            except (OSError, ValueError, ET.ParseError) as e:
                 loi.append(f"{f}: không đọc được ({e})")
+    if not thay:
+        loi.append("không thấy src/main/AndroidManifest.xml nào được git theo dõi")
     if a.manifest:
         try:
             goi, q = quyen(Path(a.manifest))
-        except (OSError, ET.ParseError) as e:
+        except (OSError, ValueError, ET.ParseError) as e:
             print(f"LỖI: --manifest không đọc được: {e}")
             return 2
         if not goi:
@@ -154,11 +188,15 @@ def main() -> int:
             loi.append(f"hồ sơ không nhắc tên gói `{goi}` của gói sắp gửi")
         xin = {x: "gói sắp gửi" for x in q}  # gói thật thắng tệp nguồn
     for q, f in sorted(xin.items()):
-        if not re.search(rf"(?<!\w){re.escape(q.rsplit('.', 1)[-1])}(?!\w)", gop):
-            loi.append(f"hồ sơ không nhắc quyền `{q}` ({f})")
+        if any(q.startswith(m + ".") for m in ma_app):
+            continue  # quyền tự khai của chính app, AndroidX thêm vào
+        if not da_khai(q, gop):
+            loi.append(f"hồ sơ không khai quyền `{q}` ({f})")
 
     if a.truoc_khi_gui:
         s = hs[play.name]
+        if "IDENTITY.md" not in hs:
+            loi.append("chưa có docs/store/IDENTITY.md (STORE_SUBMISSION.md mục 1.1)")
         nay, co_cot = date.today(), False
 
         def xet_ngay(chu: str, cho: str) -> None:
@@ -180,13 +218,15 @@ def main() -> int:
             cot = next((i for i, x in enumerate(dau) if "ngày đối chiếu" in x), None)
             if cot is None:
                 continue
-            co_cot = True
             gt = next((i for i, x in enumerate(dau) if x.startswith("giá trị")), None)
-            if gt is not None and (gt >= len(o) or not o[gt]):
-                loi.append(f"google-play.md:{n}: ô giá trị trống")
+            if gt is None:
+                continue
+            co_cot = True
+            if gt >= len(o) or TRONG.match(o[gt]):
+                loi.append(f"google-play.md:{n}: ô giá trị trống hoặc chưa có")
             xet_ngay(o[cot] if cot < len(o) else "", f"google-play.md:{n}")
         if not co_cot:
-            xet_ngay("\n".join(d for d in s.splitlines() if "ngày đối chiếu" in d.lower()), "google-play.md")
+            loi.append('google-play.md: không có bảng đúng mẫu mục 2 (cột "Giá trị" và "Ngày đối chiếu chính sách")')
         url = set()
         for ten, t in hs.items():
             for _, o, _ in bang(t):
@@ -209,4 +249,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (OSError, UnicodeDecodeError) as e:
+        print(f"LỖI: không đọc được tệp: {e}")
+        sys.exit(2)

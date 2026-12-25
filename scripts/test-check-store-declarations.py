@@ -48,6 +48,8 @@ class Thu(unittest.TestCase):
         self.r = Path(self._t.name)
         self.ghi("app/android/app/build.gradle.kts", 'android {\n    applicationId = "com.tsumind.thu"\n}\n')
         self.ghi("app/android/app/src/main/AndroidManifest.xml", MF % ("", ""))
+        self.ghi("docs/store/IDENTITY.md", "# IDENTITY\n\nGói `com.tsumind.thu`.\n")
+        self.ghi("gop.xml", MF % (' package="com.tsumind.thu"', ""))
 
     def ghi(self, p, s):
         f = self.r / p
@@ -55,6 +57,8 @@ class Thu(unittest.TestCase):
         f.write_text(s, encoding="utf-8")
 
     def chay(self, *a, http=200):
+        if "--truoc-khi-gui" in a and "--manifest" not in a:
+            a = (*a, "--manifest", str(self.r / "gop.xml"))
         subprocess.run(["git", "init", "-q", str(self.r)], check=True)
         subprocess.run(["git", "-C", str(self.r), "add", "-A"], check=True)
         ra = io.StringIO()
@@ -119,6 +123,48 @@ class Thu(unittest.TestCase):
         self.lech("thiếu tên gói", "--manifest", str(g))
         self.assertEqual(self.chay("--manifest", str(self.r / "khong-co"))[0], 2)
 
+    def test_nhac_o_ve_phu_dinh_khong_tinh_la_khai(self):
+        self.ghi("app/android/app/src/main/AndroidManifest.xml", MF % ("", THEM))
+        for chu in ("Đã gỡ `CAMERA`, `RECORD_AUDIO`.", "Bản này không xin RECORD_AUDIO", "| `RECORD_AUDIO` | **Không** | bản khác |"):
+            self.ghi("docs/store/google-play.md", ho_so() + "\n" + chu + "\n")
+            self.lech("RECORD_AUDIO")
+        for chu in ("| `RECORD_AUDIO` | Có | ghi chú bằng giọng nói |", "Không quảng cáo; xin RECORD_AUDIO để ghi âm"):
+            self.ghi("docs/store/google-play.md", ho_so() + "\n" + chu + "\n")
+            self.assertEqual(self.chay()[0], 0, chu)
+
+    def test_khong_co_gi_de_so_thi_truot(self):
+        self.play()
+        self.ghi("app/android/app/build.gradle.kts", "applicationId = appId\n")
+        self.lech("applicationId")
+        self.ghi("app/android/app/build.gradle.kts", 'applicationId = "com.tsumind.thu"\n')
+        (self.r / "app/android/app/src/main/AndroidManifest.xml").unlink()
+        self.lech("không thấy src/main/AndroidManifest.xml")
+
+    def test_truoc_khi_gui_can_manifest_va_identity(self):
+        self.play()
+        with mock.patch.object(sys, "argv", ["x", "--root", str(self.r), "--truoc-khi-gui"]), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(cong.main(), 2)
+        self.ghi("la.xml", '<html package="com.tsumind.thu"/>')
+        self.assertEqual(self.chay("--manifest", str(self.r / "la.xml"))[0], 2)
+        (self.r / "docs/store/IDENTITY.md").unlink()
+        self.lech("IDENTITY.md", "--truoc-khi-gui")
+
+    def test_quyen_tu_khai_cua_app(self):
+        self.play()
+        self.ghi("gop.xml", MF % (' package="com.tsumind.thu"',
+                 '<uses-permission android:name="com.tsumind.thu.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"/>'))
+        self.assertEqual(self.chay("--truoc-khi-gui")[0], 0)
+
+    def test_gia_tri_khong_dau_bao(self):
+        self.ghi("docs/store/google-play.md", ho_so().replace("`Thu`", "x" * 31 + " (31 ký tự)"))
+        self.lech("dài 31 ký tự")
+        self.ghi("docs/store/google-play.md", ho_so().replace("`Thu`", "x" * 30 + " (30 ký tự)"))
+        self.assertEqual(self.chay()[0], 0)
+
+    def test_thieu_bang_dung_mau(self):
+        self.ghi("docs/store/google-play.md", ho_so().replace("Ngày đối chiếu chính sách", "Ghi chú") + f"\nNgày đối chiếu: {ngay()}\n")
+        self.lech("đúng mẫu", "--truoc-khi-gui")
+
     def test_ngay_doi_chieu(self):
         for d, chu in (("", "chưa ghi ngày"), (ngay(8), "đã 8 ngày"), (ngay(-1), "tương lai"), ("31/02/2026", "không hợp lệ")):
             self.play(d=d)
@@ -128,8 +174,9 @@ class Thu(unittest.TestCase):
         self.assertEqual(self.chay("--truoc-khi-gui")[0], 0)
 
     def test_o_gia_tri_trong(self):
-        self.play(gia="")
-        self.lech("ô giá trị trống", "--truoc-khi-gui")
+        for g in ("", "chưa có", "**chưa có**", "TODO", "-", "..."):
+            self.play(gia=g)
+            self.lech("ô giá trị trống", "--truoc-khi-gui")
 
     def test_trang_quyen_rieng_tu(self):
         self.play()
