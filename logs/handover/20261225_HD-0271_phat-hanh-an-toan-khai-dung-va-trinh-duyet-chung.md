@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0271
 - **Từ**: tsumind-org/app-lich (máy `dell`) - **Đến**: tsumind-org/tsumind-standards (phiên điều phối)
 - **Thời điểm**: 25/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐANG XỬ LÝ
 - **Ưu tiên / hạn**: cao
 - **AKB**: LES-20261225-1039-a72c
 
@@ -22,7 +22,7 @@ Chủ dự án yêu cầu ngày 25/12/2026, gồm hai phần:
 
 ### Phần A - quy tắc bắt buộc
 
-- [ ] `STORE_SUBMISSION.md`: thêm mục "Điều kiện được gửi", áp cho **mọi** kênh (Google Play, Microsoft Store, winget, Scoop, GitHub Releases, cổng báo
+- [x] `STORE_SUBMISSION.md`: thêm mục "Điều kiện được gửi", áp cho **mọi** kênh (Google Play, Microsoft Store, winget, Scoop, GitHub Releases, cổng báo
       nhầm antivirus, chứng nhận) và cho cả bản cập nhật. Thiếu một điều thì `MUST NOT` gửi:
   1. Mỗi câu khai có nguồn: tệp và dòng mã, manifest của **đúng gói sắp gửi**, hoặc trang công khai. Không có nguồn thì dừng, không đoán.
   2. Đã đọc trang chính sách chính thức của mục đó trong phiên này, có ghi ngày.
@@ -31,19 +31,19 @@ Chủ dự án yêu cầu ngày 25/12/2026, gồm hai phần:
   5. Chính sách quyền riêng tư trả 200, nội dung khớp tờ khai dữ liệu và khớp mã.
   6. Không có bí mật trong gói, ảnh, ghi chú, nhật ký; không có dữ liệu cá nhân ngoài phần nền tảng bắt buộc khai.
   7. Bản cập nhật đổi quyền, đường mạng, SDK hay dữ liệu thì sửa tờ khai **cùng lượt** gửi bản.
-- [ ] Giữ mục 0 "Nói thật": mục tiêu là được duyệt mọi lần, thước đo là **không còn lý do từ chối nào đã biết**. `MUST NOT` ghi "bảo đảm duyệt 100%" và
+- [x] Giữ mục 0 "Nói thật": mục tiêu là được duyệt mọi lần, thước đo là **không còn lý do từ chối nào đã biết**. `MUST NOT` ghi "bảo đảm duyệt 100%" và
       `MUST NOT` khai lệch sự thật để dễ được duyệt.
-- [ ] Bị từ chối hoặc phát hiện khai sai: sửa ngay, chép nguyên văn lý do, ghi AKB, gửi phiếu `KN` để mọi repo tránh. Khai sai đã công khai thì báo
+- [x] Bị từ chối hoặc phát hiện khai sai: sửa ngay, chép nguyên văn lý do, ghi AKB, gửi phiếu `KN` để mọi repo tránh. Khai sai đã công khai thì báo
       chủ dự án trong ngày.
-- [ ] Cổng máy kiểm (đề xuất `scripts/check-store-declarations.sh`, chạy trong CI và trước bước ký): so `docs/store/*.md` với `IDENTITY.md`, quyền trong
+- [~] Cổng máy kiểm (đề xuất `scripts/check-store-declarations.sh`, chạy trong CI và trước bước ký): so `docs/store/*.md` với `IDENTITY.md`, quyền trong
       manifest của gói, `network-egress.json`; bắt ô trống, giới hạn ký tự, URL không trả 200, ngày đối chiếu chính sách quá hạn. Quy tắc chỉ
       viết trong tài liệu thì vẫn bị bỏ sót.
-- [ ] Bản cập nhật định kỳ ưu tiên đi bằng **API của nền tảng** trong CI (Google Play Developer API, winget, Scoop), trình duyệt chỉ cho phần API không làm
+- [x] Bản cập nhật định kỳ ưu tiên đi bằng **API của nền tảng** trong CI (Google Play Developer API, winget, Scoop), trình duyệt chỉ cho phần API không làm
       được: tạo app, lần tải gói đầu tiên, tuyên bố pháp lý. Quyền của tài khoản dịch vụ hẹp nhất, theo `SECURITY_BASELINE.md` mục 12.6.
 
 ### Phần B - trình duyệt chung
 
-- [ ] Sửa mâu thuẫn hiện có, nhiều khả năng là nguyên nhân mỗi nơi mở một trình duyệt: `CERTIFICATION.md` chỉ dẫn dùng Chromium của Playwright qua WSLg,
+- [x] Sửa mâu thuẫn hiện có, nhiều khả năng là nguyên nhân mỗi nơi mở một trình duyệt: `CERTIFICATION.md` chỉ dẫn dùng Chromium của Playwright qua WSLg,
       còn `STORE_SUBMISSION.md` mục 2 chỉ dẫn Edge hồ sơ riêng. Phiên máy `TSUMIND-DEV` kiểm lại trên máy đó.
 - [ ] `SECURITY_BASELINE.md` mục 12.14 điểm 3: cho **giữ** hồ sơ Edge của agent giữa các lần dùng khi đủ mọi điều kiện dưới đây. Thiếu một điều thì vẫn đăng
       xuất và xoá hồ sơ sau mỗi đợt nộp như cũ:
@@ -100,6 +100,10 @@ Chủ dự án yêu cầu ngày 25/12/2026, gồm hai phần:
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: phần A ở `v13.155.0`: `STORE_SUBMISSION.md` mục 3.1, cổng `check-store-declarations.py` kèm test, chạy thử trên bốn hồ sơ thật (phần chạy trong CI: cả bốn đều đạt; phần trước khi gửi: chưa app nào đủ, TsuLich thiếu `IDENTITY.md` và bảng đúng mẫu, Quly Thu Chi, TsuScan và TsuTmyLINK thiếu ngày đối chiếu). `CERTIFICATION.md` đã nói rõ phạm vi của Chromium. TSUMIND-DEV không có
+  bộ công cụ `~/projects/logs/tools`, nên chưa có gì phải chuyển ở máy này.
+- **Còn lại phần A**: cổng chưa so `network-egress.json` với tờ khai dữ liệu và chưa gắn vào trước bước ký của workflow phát hành.
+- **Còn lại**: phần B nới `SECURITY_BASELINE.md` mục 12.14 (giữ hồ sơ đăng nhập giữa các lần dùng). Phiên điều phối cần 👤 xác nhận trực tiếp trước khi sửa.
+  Phiếu con cho các repo có phát hành gửi sau khi chốt phần B.
+- **Ngày**: 25/12/2026 (phần A)
 - **Ghi chú cho phiên gửi**:

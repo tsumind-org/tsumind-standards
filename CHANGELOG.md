@@ -8,6 +8,13 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.155.0 - 25/12/2026
+
+- **Điều kiện được gửi lên cửa hàng** (phiếu HD-0271 phần A): `STORE_SUBMISSION.md` mục 3.1, bảy điều bắt buộc cho mọi kênh và cả bản cập nhật.
+- **Cổng 5u** `check-store-declarations.py`: hồ sơ Google Play phải khai đúng tên gói và mọi quyền trong mã, đúng giới hạn ký tự. Thêm `--truoc-khi-gui` để kiểm ô trống,
+  ngày đối chiếu chính sách, trang quyền riêng tư. LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027.
+- `CERTIFICATION.md`: chỉ bộ công cụ OpenSSF còn dùng Chromium của Playwright, các biểu mẫu khác theo một cách mở.
+
 ## 13.154.0 - 25/12/2026
 
 - **Mã phiếu không trùng giữa các máy** (phiếu XD-0100): `tsu-phieu` cho mỗi máy một dãy số riêng theo nhãn `tsumind.may`. Mã `PRJ-NNNN` cấp bằng
