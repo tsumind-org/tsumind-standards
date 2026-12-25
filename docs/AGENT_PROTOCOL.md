@@ -293,7 +293,7 @@ Kế hoạch cũ dạng bảng hoặc emoji vẫn dùng được; khi sửa kế
 
 #### 4.3.1. Ngưỡng ngữ cảnh: chốt bàn giao rồi làm tiếp (MUST - chủ dự án 02/12/2026, phiếu `PH1`)
 
-Mục tiêu: phiên **không bị cắt giữa chừng mà mất việc**, và chủ dự án `/clear` hoặc mở phiên mới đúng lúc để tiết kiệm
+Mục tiêu: phiên **không bị cắt giữa chừng mà mất việc**, kể cả khi máy tự nén hoặc chủ dự án `/clear` để tiết kiệm
 token/hạn mức. Agent đo bằng `ctx %` (status line, khối nhắc của hook) hoặc ước lượng khi không thấy (nhiều tệp lớn đã
 đọc, nhiều vòng CI, output dài); không chắc ⇒ coi như đã tới ngưỡng kế tiếp.
 
@@ -383,22 +383,25 @@ không mất ngữ cảnh làm việc**, không phải tăng hạn mức bằng 
 
 1. **Xong sớm thì sang việc kế ngay.** Task hoặc Phase xong trước hạn thì làm tiếp mục kế trong PLAN/hàng đợi, không chờ tới ngày đã ghi.
 2. **Ngày trong kế hoạch là hạn chót, không phải giờ mở cửa.** Gặp dòng hẹn ngày thì đo điều kiện của nó; đạt là làm ngay.
-3. **Chỉ được chờ tới đúng ngày** khi có một trong bốn lý do:
+3. **Chỉ được chờ tới đúng ngày** khi có một trong năm lý do:
+   - chủ dự án ấn định ngày, hoặc quy ước/ADR cấm làm trước ngày (ví dụ Google Play Console, `STORE_SUBMISSION.md`; nền tảng đang dừng, ADR-0009);
    - đã hứa công khai với người dùng (trang website, trong app, thông báo);
    - hạn pháp lý, hoặc hết hạn thật (token, chứng chỉ, hợp đồng);
    - chờ bên ngoài: kho ứng dụng, winget, DNS, hạn mức nền tảng, người khác duyệt;
    - cần thời gian theo dõi để có số đo, nhất là trước khi xoá dữ liệu không lấy lại được.
-4. **Dòng hẹn ngày `MUST` ghi đủ**: `⏰ <ngày> - điều kiện: <đo được> - lý do: <một trong bốn lý do>`. Dòng cũ thiếu lý do thì phiên đầu tiên gặp nó tìm lý do trong phiếu/ADR rồi
+4. **Dòng hẹn ngày `MUST` ghi đủ**: `⏰ <ngày> - điều kiện: <đo được> - lý do: <một trong năm lý do>`. Dòng cũ thiếu lý do thì phiên đầu tiên gặp nó tìm lý do trong phiếu/ADR rồi
    ghi thêm; không tìm thấy thì coi là ngày tự đặt.
 5. **Bị chặn thì làm việc khác.** Việc phải chờ (ngày, chủ dự án, phiên khác) ghi vào STATE kèm mã phiếu, rồi làm Phase kế không phụ thuộc nó. Chỉ dừng phiên khi mọi việc còn
    lại đều đang chờ; khi đó báo chủ dự án danh sách đang chờ ai, chờ gì.
 6. **Không đổi**: tiêu chí nghiệm thu, cổng kiểm, CI xanh, rà độc lập làn C, duyệt PR và Environment, bốn rào chắn ADR-0024, và xác nhận của chủ dự án trước việc không hoàn tác
-   được. Làm liên tục không phải lý do bỏ bước nào.
+   được; mọi việc phải hỏi ở mục 6.2 và 6.5 (giao diện, tốn tiền, pháp lý, hạ bảo mật, phạm vi sản phẩm, công khai lần đầu); HARD STOP về bí mật (`SECURITY_BASELINE.md` mục 12.1)
+   và phiếu `XK` còn mở; rà quét định kỳ trước khi mở Phase mới (`SECURITY_BASELINE.md` mục 4.5.1); dọn bản build trước khi đóng Phase (mục 4.2). "Làm việc khác" ở điểm 5 là để
+   nguyên phần bị chặn, không phải đi vòng qua nó. Làm liên tục không phải lý do bỏ bước nào.
 
 ## 5. Đóng phiên và bàn giao
 
 Kích hoạt khi: (a) hàng đợi trong `STATE.md` cạn, (b) được yêu cầu bàn giao,
-hoặc (c) ngữ cảnh sắp cạn.
+hoặc (c) ngữ cảnh sắp cạn mà máy không tự nén được (mục 4.3.1).
 
 1. Ghi vào `logs/STATE.md`: việc đã làm, việc dang dở **kèm bước tiếp theo cụ
    thể**, quyết định quan trọng.
@@ -413,7 +416,7 @@ hoặc (c) ngữ cảnh sắp cạn.
    chép lại tri thức.
 6. **Phiếu trao đổi bắt buộc** (mục 7.2): phiên có sự kiện ở bảng mục 7.2 (website, kinh nghiệm, xung đột, hợp đồng
    dùng chung, lỗi ở repo khác) đã tạo phiếu ở repo nhận + tin nhắn; phiếu gửi tới mình đã điền "Kết quả".
-7. Đề xuất chủ project đóng terminal và mở phiên mới cho task kế tiếp.
+7. Mọi việc còn lại đều đang chờ, hoặc chủ dự án yêu cầu đóng phiên: đề xuất chủ project đóng terminal. Còn việc làm được thì làm tiếp (mục 4.5).
 
 ## 6. Ranh giới của agent AI
 

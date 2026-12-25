@@ -11,7 +11,7 @@ Mới nhất trên cùng.
 ## 13.159.0 - 25/12/2026
 
 - **Làm liên tục, không chờ ngày tự đặt** (phiếu HD-0281, chủ dự án đồng ý): `AGENT_PROTOCOL.md` mục 4.5. Ngày trong kế hoạch là hạn chót; đủ điều kiện thì làm ngay. Chỉ chờ
-  khi đã hứa công khai, có hạn thật, chờ bên ngoài, hoặc cần theo dõi trước khi xoá dữ liệu. Dòng hẹn ngày phải ghi điều kiện và lý do.
+  khi chủ dự án hoặc quy ước ấn định ngày, đã hứa công khai, có hạn thật, chờ bên ngoài, hoặc cần theo dõi trước khi xoá dữ liệu. Dòng hẹn ngày phải ghi điều kiện và lý do.
 - **Không còn dừng chờ `/clear` sau mỗi Phase** hay khi ngữ cảnh đầy: chốt tiến độ vào tệp rồi làm tiếp (mục 4.2, 4.3.1). Cổng kiểm, duyệt, rào chắn giữ nguyên.
 
 ## 13.158.0 - 25/12/2026

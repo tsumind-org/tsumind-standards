@@ -18,7 +18,7 @@
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
 > **25/12/2026 (19 giờ) - `13.159.0`**: làm liên tục, không chờ ngày tự đặt (HD-0281). Tsu Link v0.13.2 đã phát hành (LO-0025). **Bước tiếp**: đồng bộ bản này cùng phiếu con
-> `HD-0281.<repo>` xuống mọi repo, UBND nhận phiếu; MTA1 phần A chờ 👤 xác nhận báo cáo TLS.
+> `HD-0281.<repo>` xuống mọi repo, UBND nhận phiếu; MTA1 chờ báo cáo TLS đầu tiên (0 báo cáo trong 16 ngày).
 >
 > **25/12/2026 (18 giờ 30) - `13.158.0`**: `ruleset-mau.py` bắt ruleset chỉ có check mà còn quyền vượt; `gh-ra-quet.sh --sau` chạy trong worktree. Đã xoá dữ liệu tài khoản cũ
 > của Sound Db (run 51769404296) và gỡ hai secret Worker. Chủ dự án đã chạy `ruleset-mau.py --ghi`, bốn repo khớp mẫu.
