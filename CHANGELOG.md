@@ -8,6 +8,14 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.154.0 - 25/12/2026
+
+- **Mã phiếu không trùng giữa các máy** (phiếu XD-0100): `tsu-phieu` cho mỗi máy một dãy số riêng theo nhãn `tsumind.may`. Mã `PRJ-NNNN` cấp bằng
+  lệnh mới `tsu-phieu prj` theo cùng luật. ADR-0017 mục 2.1, `PROJECTS_LAYOUT.md` mục 4.
+- **Hồ sơ cửa hàng** (phiếu HD-0269): `STORE_SUBMISSION.md` thêm thứ tự chuẩn bị trước phiên điền Play Console, ô khai ảnh do AI tạo trả lời theo nguồn
+  gốc thật của ảnh, agent tự mở trình duyệt để chủ dự án đăng nhập.
+- **Máy `dell`, `lm`**: kéo bản này và cài lại `tsu-phieu` trước khi cấp mã phiếu tiếp theo.
+
 ## 13.153.0 - 25/12/2026
 
 - `APP_INTEGRITY.md` 2.18.0 mục 2.2.1: app bị khoá chờ cập nhật phải dừng cả việc chạy ngoài lớp phủ (liên kết sâu, tự nhập, micro, loa, cổng mạng nội bộ), có test. Gặp thật ở Quly Thu Chi và Sound Db.

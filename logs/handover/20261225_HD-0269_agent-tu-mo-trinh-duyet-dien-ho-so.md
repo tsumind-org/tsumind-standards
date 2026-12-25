@@ -1,9 +1,9 @@
 # PHIẾU TRAO ĐỔI LIÊN DỰ ÁN - agent tự mở trình duyệt, điền và gửi hồ sơ đăng ký app
 
-- **Mã phiếu**: HD-TT5K2 (mã tạm: sổ máy `dell` định cấp `HD-0266`, mã đó máy `vp` đã dùng, xem `XD-0100`)
+- **Mã phiếu**: HD-0269
 - **Từ**: tsumind-org/app-lich (máy `dell`) - **Đến**: tsumind-org/tsumind-standards
 - **Thời điểm**: 25/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐANG XỬ LÝ (mã tạm cũ HD-TT5K2; còn 2 mục)
 - **Ưu tiên / hạn**: cao
 - **AKB**: `DEC-20261120-2314-5649`, `LES-20261121-0044-1082`, `LES-20261121-0412-69a5`
 
@@ -19,16 +19,16 @@ Cùng phiên, chủ dự án cho phép điền Play Console của TsuLich trư�
 
 Sửa `STORE_SUBMISSION.md` mục 2 và 4.1.1:
 
-- [ ] Agent tự mở trình duyệt hồ sơ riêng; chủ dự án chỉ đăng nhập và nhập mã xác minh; agent điền mọi trường, lưu, đọc lại để đối chiếu.
+- [x] Agent tự mở trình duyệt hồ sơ riêng; chủ dự án chỉ đăng nhập và nhập mã xác minh; agent điền mọi trường, lưu, đọc lại để đối chiếu.
 - [ ] Mục 2 bước 5: chốt phạm vi "tự gửi". Đề xuất: agent tự gửi khi mọi trường đã đọc lại khớp hồ sơ, đã đối chiếu chính sách trong
       ngày, không còn ô trống hay điểm nghi ngờ. Vẫn hỏi trước: khoá ký, thanh toán, xoá app hay bản phát hành, đổi chủ sở hữu, và cam
       kết pháp lý mới mà chủ dự án chưa từng đồng ý.
 - [ ] Đưa công cụ `tsb` vào `scripts/` của bộ quy ước. Bản gốc chỉ còn trong kho lưu trữ của máy `dell`
       (`~/.local/share/tsumind/luu-tru-projects-20261224/logs/tools/browser/`) và ghi cứng tên người dùng Windows của máy cũ.
-- [ ] Mục 0.1: thêm câu trả lời cho ô "Khai báo các thành phần do AI tạo" ở trang cửa hàng Play (trang trợ giúp 17262077). Ô này hỏi về ảnh
+- [x] Mục 0.1: thêm câu trả lời cho ô "Khai báo các thành phần do AI tạo" ở trang cửa hàng Play (trang trợ giúp 17262077). Ô này hỏi về ảnh
       và video, phải trả lời đúng nguồn gốc từng ảnh: ảnh chụp app thật và ảnh script vẽ ra thì "Không gắn nhãn"; ảnh từ công cụ tạo ảnh
       AI thì phải gắn nhãn.
-- [ ] Mục 4.1: ghi thứ tự phụ thuộc ở mục 4 của phiếu này.
+- [x] Mục 4.1: ghi thứ tự phụ thuộc ở mục 4 của phiếu này.
 
 ## 3. Bằng chứng
 
@@ -60,5 +60,6 @@ từng trường: `docs/store/google-play.md` của app-lich.
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm** (`v13.154.0`): `STORE_SUBMISSION.md` 0.1, 4.1, 4.1.1. Còn: phạm vi "tự gửi" ở mục 2 bước 5 nới quyền nộp thay chủ dự án nên chờ chủ dự án
+  xác nhận ở phiên điều phối; công cụ `tsb` chỉ có ở máy `dell`, phiên máy đó mở PR đưa vào `scripts/` (bỏ tên người dùng Windows ghi cứng).
+- **Ngày**: 25/12/2026
