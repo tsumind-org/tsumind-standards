@@ -212,9 +212,9 @@ ngoai_do() { # ngoai_do <sha> <base>: check bắt buộc KHÔNG do github-action
   comm -12 <(printf '%s\n' "$can") <(printf '%s\n%s\n' "$co" "$x" | sed '/^$/d' | sort -u)
 }
 
-ngoai_moi() { # ngoai_moi <sha> <do|cho>: tên check ứng dụng ngoài và commit status, kể cả KHÔNG bắt buộc, đang đỏ hoặc chưa xong (LO-0071)
+ngoai_moi() { # ngoai_moi <sha> <hong|cho>: tên check ứng dụng ngoài và commit status, kể cả KHÔNG bắt buộc, đang đỏ hoặc chưa xong (LO-0071)
   local co x loc="$DO" tt='.state == "failure" or .state == "error"'
-  [[ "$2" == do ]] || { loc="$XONG | not"; tt='.state == "pending"'; }
+  [[ "$2" == hong ]] || { loc="$XONG | not"; tt='.state == "pending"'; }
   co=$(doc_api "repos/$REPO/commits/$1/check-runs?per_page=100" "$MOI_NHAT_MOI_APP | .[] | select(.app.slug != \"github-actions\") | select($loc) | .name") || return 1
   x=$(doc_api "repos/$REPO/commits/$1/status" ".statuses[] | select($tt) | .context") || return 1
   printf '%s\n%s\n' "$co" "$x" | sed '/^$/d' | sort -u
@@ -438,7 +438,7 @@ for d in "${DICH[@]}"; do
       echo "  ⇒ workflow tạo check đó chưa chạy (thiếu workflow_dispatch? paths-ignore?) - GIT_WORKFLOW 4.6"
       (( ma == 1 )) || ma=5
     else
-      canh=$(thu_lai ngoai_moi "$sha" do) || loi_api "đọc check của ứng dụng ngoài"
+      canh=$(thu_lai ngoai_moi "$sha" hong) || loi_api "đọc check của ứng dụng ngoài"
       cho=$(thu_lai ngoai_moi "$sha" cho) || loi_api "đọc check của ứng dụng ngoài"
       luong="" chua_xet=""
       if [[ "$base" != - && "$d" =~ ^[0-9]+$ ]]; then luong=$(luong_mo "$d" "$base"); else chua_xet=" (chưa xét luồng bình luận: đưa số PR để kiểm)"; fi
