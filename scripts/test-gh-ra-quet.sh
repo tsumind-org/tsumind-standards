@@ -29,6 +29,7 @@ if [[ "$1" == api ]]; then
     */contents/logs/RA_QUET.md*) f=raquet ;;
     */compare/*) if [[ -f "$FX/cmp.json" ]]; then f=cmp; else echo '{"total_commits":0,"commits":[]}'; exit 0; fi ;;
     */contents/app-integrity.json*) f=ai ;; */releases/latest) f=rel ;; */releases\?*) echo '[]'; exit 0 ;;
+    */git/matching-refs/tags/v) f=the ;;
     */rules/branches/*) f=rules ;; */rulesets/*) f="rs-${url##*/}" ;; */rulesets*) f=rulesets ;;
     */branches/*) f=nhanh ;;
     repos/*/*) f=repo ;;
@@ -91,6 +92,7 @@ lam_sach() {
   echo '[{"id":7,"target":"branch"},{"id":8,"target":"tag"}]' > "$T/fx/rulesets.json"
   echo '{"bypass_actors":[]}' > "$T/fx/rs-7.json"
   echo '{"report":{"findings":[]}}' > "$T/fx/tg.json"
+  echo '[]' > "$T/fx/the.json"
   raquet "$(date -d '2 days ago' +'%H:%M %d/%m/%Y')"
 }
 raquet() { # RA_QUET.md giả trên nhánh mặc định với các dòng thời điểm cho trước
@@ -387,6 +389,36 @@ jq -n --arg t "$(ISO 2)" '{total_commits:1,commits:[{sha:"0123456789a",commit:{m
 expect 0 "HD-0252: sửa lỗi 2 ngày ⇒ không vi phạm" "độ trễ phát hành .*ĐẠT" "QUÁ TRẦN" -- --cong
 touch "$T/fx/rel.502"
 expect 4 "HD-0252: không đọc được Release ⇒ chưa kết luận, không báo ĐẠT" "chưa kết luận.*do-tre-phat-hanh" "" -- --cong
+lam_sach
+
+# ---- HD-0277: thẻ phát hành v* phải được ruleset khoá ----
+DK='"conditions":{"ref_name":{"include":["refs/tags/v*","refs/tags/V*"],"exclude":[]}}'
+the_fx() { # $1 = trạng thái ruleset thẻ, $2 = bypass của ruleset cấm xoá
+  echo '[{"ref":"refs/tags/v26.12.0101"}]' > "$T/fx/the.json"
+  echo "[{\"id\":7,\"target\":\"branch\"},{\"id\":8,\"target\":\"tag\",\"enforcement\":\"$1\"},{\"id\":9,\"target\":\"tag\",\"enforcement\":\"$1\"}]" > "$T/fx/rulesets.json"
+  echo "{\"bypass_actors\":$2,$DK,\"rules\":[{\"type\":\"deletion\"},{\"type\":\"update\"}]}" > "$T/fx/rs-8.json"
+  echo "{\"bypass_actors\":[{\"actor_type\":\"RepositoryRole\",\"actor_id\":5}],$DK,\"rules\":[{\"type\":\"creation\"}]}" > "$T/fx/rs-9.json"
+}
+the_fx active '[]'
+expect 0 "HD-0277: đủ hai ruleset thẻ ⇒ không vi phạm" "Không vi phạm ngưỡng" "chưa được ruleset khoá" -- --cong
+the_fx disabled '[]'
+expect 4 "HD-0277: ruleset thẻ đang tắt ⇒ vi phạm" "thiếu luật: deletion update creation" "" -- --cong
+the_fx active '[{"actor_id":5}]'
+expect 4 "HD-0277: có người vượt được luật cấm xoá ⇒ vi phạm" "thiếu luật: deletion update \(" "" -- --cong
+the_fx active '[]'; sed -i 's#refs/tags/v\*#refs/tags/nightly*#' "$T/fx/rs-9.json"
+expect 4 "HD-0277: ruleset không áp cho v* ⇒ vi phạm" "thiếu luật: creation \(" "" -- --cong
+the_fx active '[]'; touch "$T/fx/rs-9.502"
+expect 4 "HD-0277: không đọc được ruleset ⇒ chưa kết luận" "chưa kết luận.*ruleset-the" "" -- --cong
+the_fx active '[]'; sed -i 's/"actor_id":5/"actor_id":4/' "$T/fx/rs-9.json"
+expect 4 "HD-0277: vai trò khác admin tạo được thẻ ⇒ vi phạm" "thiếu luật: creation \(" "" -- --cong
+the_fx active '[]'; sed -i 's/"bypass_actors":[^]]*],//' "$T/fx/rs-9.json"
+expect 4 "HD-0277: không thấy danh sách người vượt ⇒ vi phạm" "thiếu luật: creation \(" "" -- --cong
+the_fx active '[]'; touch "$T/fx/rulesets.403"
+expect 4 "HD-0277: repo Public không đọc được ruleset ⇒ chưa kết luận" "chưa kết luận.*ruleset-the" "" -- --cong
+echo '{"default_branch":"main","private":true}' > "$T/fx/repo.json"
+expect 0 "HD-0277: repo Private gói Free ⇒ chỉ báo" "chỉ báo \(HD-0277\)" "chưa kết luận" -- --cong
+lam_sach; echo '[{"ref":"refs/tags/vendor-1"}]' > "$T/fx/the.json"
+expect 0 "HD-0277: thẻ không phải bản phát hành ⇒ bỏ qua" "" "chưa được ruleset khoá" -- --cong
 lam_sach
 
 echo "---- $PASS đạt, $FAILN trượt"

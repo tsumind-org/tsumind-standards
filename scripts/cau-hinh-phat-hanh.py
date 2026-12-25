@@ -3,6 +3,7 @@
 
   cau-hinh-phat-hanh.py --kiem <owner/repo> [--moi-truong release]   CHỈ ĐỌC, in từng mục ĐẠT/TRƯỢT
   cau-hinh-phat-hanh.py --ghi  <owner/repo> [--moi-truong release]   tạo phần còn thiếu hoặc siết thêm, rồi kiểm lại
+  Thêm `--chi-the`: chỉ hai ruleset thẻ, cho repo có thẻ `v*` mà không có sản phẩm cài được hay Environment ký (HD-0277)
 
 `--ghi` có khuôn cứng, không nhận nội dung từ người gọi:
   1. Ruleset thẻ `release-tags` (chặn sửa, xoá, đẩy ép `v*`, không ai vượt) và `release-tags-admin-only` (chỉ quản trị tạo thẻ).
@@ -194,7 +195,7 @@ def lech_secret(repo: str, mt: str) -> tuple[list[str], int]:
     return lech, len(can)
 
 
-def kiem(repo: str, mt: str) -> bool:
+def kiem(repo: str, mt: str, chi_the: bool = False) -> bool:
     dat = True
 
     def dong(ten, lech):
@@ -206,6 +207,8 @@ def kiem(repo: str, mt: str) -> bool:
     co = lay_ruleset(repo)
     for ten in KHUON:
         dong(f"ruleset {ten}", siet(ten, co[ten])[1] if ten in co else ["chưa có"])
+    if chi_the:
+        return dat
     dong(f"Environment {mt}", lech_moi_truong(repo, mt))
     dong("người duyệt ở các Environment khác", lech_noi_khac(repo, mt))
     lech, so = lech_secret(repo, mt)
@@ -228,7 +231,7 @@ def ghi_nhat_ky(repo: str, viec: str):
     print(f"  ĐÃ GHI {viec}")
 
 
-def ghi(repo: str, mt: str):
+def ghi(repo: str, mt: str, chi_the: bool = False):
     os.makedirs(SAO_LUU, mode=0o700, exist_ok=True)
     with open(os.path.join(SAO_LUU, "kiem-toan.tsv"), "a", encoding="utf-8"):
         pass  # không ghi được nhật ký thì dừng trước khi đổi gì
@@ -243,6 +246,8 @@ def ghi(repo: str, mt: str):
             chep_ban_cu(repo, co[ten])
             gh(f"repos/{repo}/rulesets/{co[ten]['id']}", "PUT", moi)
             ghi_nhat_ky(repo, f"siết ruleset {ten}: " + "; ".join(doi))
+    if chi_the:
+        return
     d = f"repos/{repo}/environments/{mt}"
     if doc(d) is None:
         ma = gh(f"users/{NGUOI_DUYET}")["id"]
@@ -261,6 +266,7 @@ def main() -> int:
     che_do.add_argument("--kiem", action="store_true")
     che_do.add_argument("--ghi", action="store_true")
     p.add_argument("--moi-truong", default="release")
+    p.add_argument("--chi-the", action="store_true", help="chỉ hai ruleset thẻ, không xét Environment và secret")
     p.add_argument("repo", nargs="+")
     a = p.parse_args()
     if not MOI_TRUONG_HOP_LE.match(a.moi_truong):
@@ -274,8 +280,8 @@ def main() -> int:
     for r in a.repo:
         try:
             if a.ghi:
-                ghi(r, a.moi_truong)
-            dat = kiem(r, a.moi_truong) and dat
+                ghi(r, a.moi_truong, a.chi_the)
+            dat = kiem(r, a.moi_truong, a.chi_the) and dat
         except (LoiGitHub, OSError) as e:
             print(f"LỖI {e}", file=sys.stderr)
             return 1 if a.ghi else 2

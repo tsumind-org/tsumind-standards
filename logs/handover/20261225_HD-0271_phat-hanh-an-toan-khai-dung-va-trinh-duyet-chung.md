@@ -45,7 +45,7 @@ Chủ dự án yêu cầu ngày 25/12/2026, gồm hai phần:
 
 - [x] Sửa mâu thuẫn hiện có, nhiều khả năng là nguyên nhân mỗi nơi mở một trình duyệt: `CERTIFICATION.md` chỉ dẫn dùng Chromium của Playwright qua WSLg,
       còn `STORE_SUBMISSION.md` mục 2 chỉ dẫn Edge hồ sơ riêng. Phiên máy `TSUMIND-DEV` kiểm lại trên máy đó.
-- [ ] `SECURITY_BASELINE.md` mục 12.14 điểm 3: cho **giữ** hồ sơ Edge của agent giữa các lần dùng khi đủ mọi điều kiện dưới đây. Thiếu một điều thì vẫn đăng
+- [x] `SECURITY_BASELINE.md` mục 12.14 điểm 3: cho **giữ** hồ sơ Edge của agent giữa các lần dùng khi đủ mọi điều kiện dưới đây. Thiếu một điều thì vẫn đăng
       xuất và xoá hồ sơ sau mỗi đợt nộp như cũ:
   1. Mỗi máy đúng một "Edge của agent": thư mục riêng, shortcut, tên và màu riêng. Không dùng Chromium của Playwright, không dùng hồ sơ của chủ dự án.
   2. Chỉ đăng nhập **tài khoản dành riêng cho agent**: không phải chủ sở hữu nền tảng nào, không là địa chỉ khôi phục của tài khoản khác, không dùng cho thư cá
@@ -57,8 +57,8 @@ Chủ dự án yêu cầu ngày 25/12/2026, gồm hai phần:
   6. Cổng gỡ lỗi chỉ nghe `127.0.0.1` và chỉ mở trong lúc làm việc; xong việc thì đóng trình duyệt.
   7. Một phiên giữ khoá lượt; danh sách tên miền được vào; nút gửi duyệt, xoá, thanh toán bị chặn mặc định.
   8. Rà mỗi 30 ngày. Nghi lộ thì đăng xuất mọi phiên và gỡ quyền của tài khoản agent.
-- [ ] Phát hành công khai, xoá, thanh toán, khoá ký, mời người dùng: vẫn do tài khoản chủ sở hữu, chủ dự án xác nhận từng lần.
-- [ ] Nhật ký mỗi lượt ghi máy, repo và mã phiên Claude để truy vết. Đây là **nhật ký, không phải xác thực**: tiến trình khác trên cùng tài khoản Windows giả được.
+- [x] Phát hành công khai, xoá, thanh toán, khoá ký, mời người dùng: vẫn do tài khoản chủ sở hữu, chủ dự án xác nhận từng lần.
+- [x] Nhật ký mỗi lượt ghi máy, repo và mã phiên Claude để truy vết. Đây là **nhật ký, không phải xác thực**: tiến trình khác trên cùng tài khoản Windows giả được.
 - [ ] Lọc IP: bật ở nền tảng có hỗ trợ cho token API. Không mở thêm luật tường lửa cho cổng gỡ lỗi, vì cổng không nghe ra ngoài máy.
 - [ ] Thử điều khiển qua `--remote-debugging-pipe` thay cho cổng, để tiến trình khác trên máy không nối vào được. Chưa thử; đạt thì thay điểm 6.
 - [ ] Đưa công cụ `tsb` vào `scripts/` (việc còn lại của `HD-0269`) để hai máy dùng cùng một cách mở. Phiên máy `dell` mở PR riêng.
@@ -103,7 +103,7 @@ Chủ dự án yêu cầu ngày 25/12/2026, gồm hai phần:
 - **Đã làm**: phần A ở `v13.155.0`: `STORE_SUBMISSION.md` mục 3.1, cổng `check-store-declarations.py` kèm test, chạy thử trên bốn hồ sơ thật (phần chạy trong CI: cả bốn đều đạt; phần trước khi gửi: chưa app nào đủ, TsuLich thiếu `IDENTITY.md` và bảng đúng mẫu, Quly Thu Chi, TsuScan và TsuTmyLINK thiếu ngày đối chiếu). `CERTIFICATION.md` đã nói rõ phạm vi của Chromium. TSUMIND-DEV không có
   bộ công cụ `~/projects/logs/tools`, nên chưa có gì phải chuyển ở máy này.
 - **Còn lại phần A**: cổng chưa so `network-egress.json` với tờ khai dữ liệu và chưa gắn vào trước bước ký của workflow phát hành.
-- **Còn lại**: phần B nới `SECURITY_BASELINE.md` mục 12.14 (giữ hồ sơ đăng nhập giữa các lần dùng). Phiên điều phối cần 👤 xác nhận trực tiếp trước khi sửa.
-  Phiếu con cho các repo có phát hành gửi sau khi chốt phần B.
+- **Phần B**: chủ dự án đồng ý trong phiên điều phối ngày 25/12/2026, quy tắc ở `SECURITY_BASELINE.md` mục 12.14 điểm 3 (`v13.156.0`).
+- **Còn lại phần B**: 👤 tạo tài khoản riêng cho agent; máy `dell` đưa công cụ `tsb` vào `scripts/` và thử `--remote-debugging-pipe`; phiếu con cho các repo có phát hành.
 - **Ngày**: 25/12/2026 (phần A)
 - **Ghi chú cho phiên gửi**:

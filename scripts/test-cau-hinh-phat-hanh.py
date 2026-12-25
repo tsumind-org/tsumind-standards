@@ -89,7 +89,12 @@ g = Gia(); ma, o = chay(g, "--kiem", R); ktra("repo trống: kiểm trượt, kh
 g = Gia(); ma, _ = chay(g, "--ghi", R)
 ktra("repo trống: ghi tạo đủ và đạt", ma == 0 and sorted(x[1] for x in g.ghi) ==
      ["environments/release", "environments/release/deployment-branch-policies", "rulesets", "rulesets"])
-ktra("có nhật ký kiểm toán", len(open(os.path.join(c.SAO_LUU, "kiem-toan.tsv")).readlines()) == 4)
+g = Gia(); ma, o = chay(g, "--ghi", "--chi-the", R)
+ktra("--chi-the: chỉ tạo hai ruleset thẻ, không đụng Environment", ma == 0 and [x[1] for x in g.ghi] == ["rulesets", "rulesets"] and g.env is None and "Environment" not in o)
+g = Gia([DU[0]]); ma, o = chay(g, "--kiem", "--chi-the", R); ktra("--chi-the: thiếu một ruleset thì trượt, không ghi", ma == 1 and not g.ghi)
+rong = dict(copy.deepcopy(DU[0]), rules=[])
+g = Gia([rong, DU[1]]); ma, o = chay(g, "--kiem", "--chi-the", R); ktra("--chi-the: đúng tên mà thiếu luật thì trượt", ma == 1 and "thêm luật deletion" in o)
+ktra("có nhật ký kiểm toán", len(open(os.path.join(c.SAO_LUU, "kiem-toan.tsv")).readlines()) == 6)
 
 long = copy.deepcopy(DU[0]); long.update(enforcement="disabled", bypass_actors=[{"actor_type": "Team", "actor_id": 9}])
 long["rules"] = [{"type": "deletion"}, {"type": "required_signatures"}]; long["conditions"]["ref_name"] = {"include": ["refs/tags/v*", "refs/tags/x*"], "exclude": ["refs/tags/v0*"]}
