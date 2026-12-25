@@ -17,6 +17,9 @@
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
+> **25/12/2026 (12 giờ 15)**: LO-0044 ĐÓNG, `privacy@` nhận được thư (nằm ở Thư rác, chủ dự án nhập lại bộ lọc Gmail). HD-0277 (ruleset thẻ `v*` cho mọi repo) chờ 👤
+> quyết phần "agent tự tạo" vì trái ADR-0011. Dọn build: ~9 GB (`tsucwico`, `sound-db`, `qulythuchi`).
+>
 > **25/12/2026 (12 giờ) - `13.155.0`** (HD-0271 phần A): bảy điều kiện được gửi lên cửa hàng, cổng 5u. **Bước tiếp**: 👤 xác nhận phần B (giữ hồ sơ trình duyệt của agent).
 > `sound-db` #130, #131 đã gộp, website chờ 👤 duyệt triển khai. `tsutramon` #202: luôn kiểm bản mới.
 >
