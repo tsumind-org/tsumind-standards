@@ -18,6 +18,10 @@ case "$1 $2" in
   "auth status") exit 0 ;;
   "repo view") echo org/gia; exit 0 ;;
   "run list") [[ -f "$FX/run.hong" ]] && { echo "HTTP 502" >&2; exit 1; }; if [[ "$*" != *--branch* && -f "$FX/run_all.json" ]]; then cat "$FX/run_all.json"; else cat "$FX/run.json"; fi; exit 0 ;;
+  "release view")
+    [[ "$*" == *--json* ]] || exit 0
+    [[ -f "$FX/tgrel.hong" ]] && { echo "HTTP 502" >&2; exit 1; }
+    cat "$FX/tgrel.txt" 2>/dev/null; exit 0 ;;
   "pr list") [[ -f "$FX/pr.hong" ]] && { echo "error connecting to api.github.com" >&2; exit 1; }; cat "$FX/pr.json"; exit 0 ;;
 esac
 if [[ "$1" == api ]]; then
@@ -338,6 +342,30 @@ else FAILN=$((FAILN + 1)); echo "TRƯỢT worktree thật bị bỏ qua"; fi
 echo "khong-phai-json" > "$T/fx/tg.json"   # tsuguard không cho kết quả ⇒ TG = "-"
 expect 4 "--ghi-nhat-ky: tsuguard không cho kết quả ⇒ tính vi phạm 'chưa đủ công cụ'" "rà sâu chưa đủ công cụ" "" -- --sau --cong --ghi-nhat-ky
 expect 4 "--sau không --ghi-nhat-ky: tsuguard hỏng không thêm vi phạm đó" "" "chưa đủ công cụ" -- --sau --cong
+# XD-0082: máy không cài được tsuguard vì Release chưa có bản cho hệ điều hành này ⇒ LƯU Ý; mọi ca không chắc vẫn là vi phạm.
+printf 'SHA256SUMS.txt\ntsuguard_26.12.2401_windows-x64-setup.exe\n' > "$T/fx/tgrel.txt"
+if [[ "$(uname -s)" == Linux ]]; then
+  expect 4 "XD-0082: tsuguard có trên máy nhưng hỏng ⇒ vẫn vi phạm" "rà sâu chưa đủ công cụ" "chưa có bản cho hệ" -- --sau --cong --ghi-nhat-ky
+  mv "$T/bin/tsuguard" "$T/tsuguard.cat"
+  if command -v tsuguard >/dev/null; then echo "BỎ QUA XD-0082: máy này có tsuguard thật trong PATH"
+  else
+    TGTHIEU='rà sâu chưa đủ công cụ .tsuguard'
+    expect 4 "XD-0082: Release chỉ có bản Windows ⇒ LƯU Ý, không vi phạm" "chưa có bản cho hệ điều hành này" "$TGTHIEU" -- --sau --cong --ghi-nhat-ky
+    echo 'tsuguard_26.12.2401_linux-x64.tar.gz' >> "$T/fx/tgrel.txt"
+    expect 4 "XD-0082: Release có bản Linux ⇒ vi phạm" "$TGTHIEU" "chưa có bản cho hệ" -- --sau --cong --ghi-nhat-ky
+    printf 'tsuguard_1_windows-x64-setup.exe\ntsuguard_1_amd64.deb\n' > "$T/fx/tgrel.txt"
+    expect 4 "XD-0082: gói .deb không ghi linux trong tên ⇒ vẫn là có bản, vi phạm" "$TGTHIEU" "chưa có bản cho hệ" -- --sau --cong --ghi-nhat-ky
+    : > "$T/fx/tgrel.txt"
+    expect 4 "XD-0082: danh sách tệp rỗng ⇒ vi phạm" "$TGTHIEU" "chưa có bản cho hệ" -- --sau --cong --ghi-nhat-ky
+    echo 'SHA256SUMS.txt' > "$T/fx/tgrel.txt"
+    expect 4 "XD-0082: tên tệp không cho biết hệ điều hành ⇒ vi phạm" "$TGTHIEU" "chưa có bản cho hệ" -- --sau --cong --ghi-nhat-ky
+    touch "$T/fx/tgrel.hong"
+    expect 4 "XD-0082: không đọc được danh sách tệp ⇒ vi phạm" "$TGTHIEU" "chưa có bản cho hệ" -- --sau --cong --ghi-nhat-ky
+    rm -f "$T/fx/tgrel.hong"
+  fi
+  mv "$T/tsuguard.cat" "$T/bin/tsuguard"
+fi
+rm -f "$T/fx/tgrel.txt"
 echo '{"report":{"findings":[]}}' > "$T/fx/tg.json"
 rm -rf "$T/repo/logs" "$T/khonggit"
 
