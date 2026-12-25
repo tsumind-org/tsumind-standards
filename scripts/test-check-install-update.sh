@@ -19,7 +19,7 @@ AI_OK='{"v":1,"product":"x","channels":["github"],"platforms":["windows"],"updat
 moi() { N=$((N + 1)); R="$TMP/r$N"; mkdir -p "$R"; git -C "$R" init -q; : > "$R/t.dart"; }
 ca() {
   git -C "$R" add -A >/dev/null 2>&1 || true
-  local out rc=0; out="$(bash "$GATE" --root "$R" 2>&1)" || rc=$?
+  local out rc=0; out="$(bash "$GATE" --root "$R" ${THAM_SO:-} 2>&1)" || rc=$?
   local ok=1
   if [[ $2 == dat && $rc != 0 ]]; then ok=0; fi
   if [[ $2 == truot && $rc != 1 ]]; then ok=0; fi
@@ -311,6 +311,7 @@ khong_cong() { moi; printf '%s\n' '{"v":1,"product":"x","platforms":["windows"],
 khong_cong ''
 GITHUB_REF=refs/pull/1/merge ca "J thiếu test ở PR: LƯU Ý" dat "update_gate.test"
 GITHUB_REF=refs/tags/v26.1.0101 ca "J thiếu test ở thẻ: TRƯỢT" truot "không phát hành"
+GITHUB_REF=refs/heads/main THAM_SO=--phat-hanh ca "J chạy tay có xuất bản: TRƯỢT" truot "không phát hành"
 khong_cong '"test":"khong-co.dart"'
 GITHUB_REF=refs/tags/v26.1.0101 ca "J test trỏ tệp không có ở thẻ: TRƯỢT" truot "không phát hành"
 khong_cong '"test":{"na":"chưa làm"}'

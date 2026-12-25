@@ -17,6 +17,10 @@
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
+> **25/12/2026 (sáng) - `13.153.0`**: khoá chờ cập nhật phải dừng cả việc chạy ngoài lớp phủ (`APP_INTEGRITY.md` 2.2.1), cờ `--phat-hanh`. Cổng cập nhật đã nối ở
+> `qulythuchi` #159, `sound-db` #127, `tsucontact` #80; gói dùng chung `tsumind_update_gate` ở `tsumind-ui-flutter` v2.1.1. Bản kê chờ website chính cấp bí mật cho ba app
+> (phiếu `HD-0266` ở `tsumind`, chủ dự án quyết). 12 repo đã lên v13.152.0. Website La bàn gọi máy chủ bị chặn vì đổi tên miền: `app-la-ban` #152.
+>
 > **25/12/2026 (sáng) - `13.152.0`**: luật J chặn phát hành app chưa có cổng cập nhật; sửa cổng vỡ trên máy Windows. Đã đối chiếu phiếu ở 16 repo với kết quả đo;
 > `tsuswico` có workflow deploy (token `tsuswico-ci-workers-20261225`, hạn 23/01/2027). `tsucontact`, `qulythuchi` chưa có cổng cập nhật: Phase CN1 trong PLAN của repo đó.
 > Dọn build: 0 GB (không build).

@@ -8,6 +8,13 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.153.0 - 25/12/2026
+
+- `APP_INTEGRITY.md` 2.18.0 mục 2.2.1: app bị khoá chờ cập nhật phải dừng cả việc chạy ngoài lớp phủ (liên kết sâu, tự nhập, micro, loa, cổng mạng nội bộ), có test. Gặp thật ở Quly Thu Chi và Sound Db.
+- `APP_INTEGRITY.md` 2.1: `latest_pre` theo nền tảng được xét trước, nền tảng `paused` bỏ qua `latest_pre`.
+- `check-install-update.sh` thêm cờ `--phat-hanh` cho workflow xuất bản bằng cách chạy tay: trước đây luật J chỉ chặn khi chạy theo thẻ.
+- `check-standards.sh` và `nang-ban-ke.py` in được tiếng Việt trên máy Windows (cp1252).
+
 ## 13.152.0 - 25/12/2026
 
 - `check-install-update.sh` luật J (`APP_INTEGRITY.md` 2.17.0): app chưa có test "bản cũ thấy yêu cầu cập nhật" thì cổng nhắc ở PR và chặn khi chạy theo thẻ phát hành.
