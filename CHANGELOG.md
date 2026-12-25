@@ -8,6 +8,12 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.161.0 - 26/12/2026
+
+- **ADR-0057: ngoại lệ ô bản đồ từ máy chủ riêng của hệ** (chủ dự án duyệt 26/12/2026): La bàn được tải ô bản đồ từ `compass-map.tsumind.com`. Máy chủ chỉ phát bản đồ và không lưu nhật ký
+  yêu cầu; trang quyền riêng tư phải nói rõ máy chủ thấy địa chỉ IP và vùng đang xem. Sản phẩm khác vẫn bị cấm.
+- `check-network-egress.sh`: khối `map_tiles` trong `network-egress.json`, duyệt theo bảng mục 4 ADR-0057; thêm 23 ca test.
+
 ## 13.160.1 - 25/12/2026
 
 - `gh-ra-quet.sh`: thiếu `tsuguard` không còn là vi phạm khi Release của nó không có bản cho hệ điều hành đang chạy (hiện chỉ có bản Windows, phiếu XD-0082). Có công cụ mà

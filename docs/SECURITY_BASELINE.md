@@ -780,6 +780,7 @@ khoản, telemetry, báo lỗi qua mạng, chứng thực gửi máy chủ, SDK 
 `check-network-egress.sh` (cổng `check-standards.sh` 5f) + test chế độ máy bay + đo proxy trước phát hành. Agent thấy mã/PR thêm đường
 mạng ngoài danh sách ⇒ dừng, báo chủ dự án (thay đổi làm yếu bảo mật - mục 12.4). Ngoại lệ đích danh cho tài khoản và đẩy đánh thức FCM: app có tên ở mục 4
 [ADR-0044](adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md), theo đúng điều kiện W1-W8; telemetry và SDK khác vẫn cấm với app đó.
+Ngoại lệ đích danh cho ô bản đồ: app có tên ở mục 4 [ADR-0057](adr/0057-o-ban-do-tu-may-chu-rieng.md); máy chủ bản đồ không lưu nhật ký yêu cầu.
 
 ### 12.9. Quyền của agent: chỉ chủ dự án cấp, agent không tự sửa (MUST - chủ dự án 03/12/2026, ADR-0014, v3.9.0)
 
