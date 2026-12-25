@@ -8,6 +8,10 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.161.2 - 26/12/2026
+
+- `DISTRIBUTION_TRUST.md` mục 1.3: app mới trên Google Play có ba khoá ký, phải khai đủ ở phần tự kiểm chữ ký và `assetlinks.json` (gặp ở app-la-ban #166).
+
 ## 13.161.1 - 26/12/2026
 
 - `EMAIL.md` mục 3.1, `templates/email/gmail-filters.xml`: bỏ `support@tsumind.com` và `hello@tsumind.com`, hai địa chỉ đã gỡ ở Cloudflare (phiếu XD-0091 của tsumind-infra).
