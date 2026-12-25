@@ -8,6 +8,11 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.158.0 - 25/12/2026
+
+- **`ruleset-mau.py` bắt quyền vượt CI**: ruleset chỉ có check bắt buộc mà còn `bypass_actors` nay bị báo lệch, trước đây báo "khớp mẫu".
+- **`gh-ra-quet.sh --sau` chạy được trong worktree**: trước đây bỏ qua vì `.git` của worktree là tệp.
+
 ## 13.157.0 - 25/12/2026
 
 - **Liên kết đăng nhập không tự mở trình duyệt** (phiếu HD-0270): `scripts/mo-trinh-duyet` làm `BROWSER` trong WSL, chỉ hiện và chép liên kết. `MACHINE_REBUILD.md` mục 20.1.

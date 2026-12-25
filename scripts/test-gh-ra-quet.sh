@@ -323,6 +323,10 @@ mkdir -p "$T/khonggit"
 out=$(cd "$T/khonggit" && PATH="$T/bin:$PATH" FX_DIR="$T/fx" "$SCRIPT" --sau --ghi-nhat-ky --thu-muc "$T/khonggit" org/gia 2>&1)
 if grep -q "Không ghi nhật ký" <<<"$out" && [[ ! -e "$T/khonggit/logs" ]]; then PASS=$((PASS + 1)); echo "ĐẠT  không phải bản sao git ⇒ không ghi nhật ký, không tạo logs/"
 else FAILN=$((FAILN + 1)); echo "TRƯỢT thư mục không git vẫn ghi nhật ký"; fi
+echo "gitdir: $T/khonggit" > "$T/khonggit/.git"   # worktree: .git là tệp, không phải thư mục
+out=$(cd "$T/khonggit" && PATH="$T/bin:$PATH" FX_DIR="$T/fx" "$SCRIPT" --sau --ghi-nhat-ky --thu-muc "$T/khonggit" org/gia 2>&1)
+if ! grep -q "không phải bản sao git" <<<"$out" && [[ -s "$T/khonggit/logs/RA_QUET.md" ]]; then PASS=$((PASS + 1)); echo "ĐẠT  worktree ⇒ rà sâu chạy và ghi nhật ký"
+else FAILN=$((FAILN + 1)); echo "TRƯỢT worktree bị coi là không phải bản sao git"; fi
 echo "khong-phai-json" > "$T/fx/tg.json"   # tsuguard không cho kết quả ⇒ TG = "-"
 expect 4 "--ghi-nhat-ky: tsuguard không cho kết quả ⇒ tính vi phạm 'chưa đủ công cụ'" "rà sâu chưa đủ công cụ" "" -- --sau --cong --ghi-nhat-ky
 expect 4 "--sau không --ghi-nhat-ky: tsuguard hỏng không thêm vi phạm đó" "" "chưa đủ công cụ" -- --sau --cong

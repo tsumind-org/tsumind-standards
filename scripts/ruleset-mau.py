@@ -145,7 +145,9 @@ def bien_doi(rs: dict, doi_check: dict[str, str] | None = None,
             if p.get(k) is not True:
                 p[k] = True
                 doi.append(f"{k} -> true")
-    if not co_pr and not repo_bot:  # repo có khoá bot (2.8): bypass phải đúng ở MỌI ruleset nhánh, kể cả ruleset chỉ có check
+    # Ruleset chỉ có check bắt buộc mà còn bypass thì vượt được CI, dù phần PR ở ruleset khác không vượt được. Repo có khoá bot (2.8): mọi ruleset nhánh.
+    co_check = any(k.get("type") == "required_status_checks" for k in moi.get("rules", []))
+    if not co_pr and not co_check and not repo_bot:
         return moi, doi
     giu = [b for b in moi.get("bypass_actors") or [] if giu_khoa_bot and b.get("actor_type") == "DeployKey" and b.get("bypass_mode") == "always"]
     bo = [b for b in moi.get("bypass_actors") or [] if b not in giu]
@@ -237,6 +239,12 @@ def tu_kiem() -> int:
             ok = ok and moi["rules"][0]["parameters"]["required_approving_review_count"] == 2  # không bao giờ hạ
         print(("ĐẠT " if ok else "TRƯỢT ") + json.dumps(doi, ensure_ascii=False))
         hong += not ok
+    # Ruleset chỉ có check (phần PR ở ruleset khác): quản trị vượt được CI ⇒ phải gỡ bypass, không đụng luật.
+    rs = {"name": "c", "rules": [{"type": "required_status_checks", "parameters": {}}], "bypass_actors": [{"actor_type": "OrganizationAdmin"}]}
+    moi, doi = bien_doi(rs)
+    ok = doi == ["bỏ bypass OrganizationAdmin"] and moi["bypass_actors"] == [] and moi["rules"] == rs["rules"] and bien_doi(moi)[1] == []
+    print(("ĐẠT " if ok else "TRƯỢT ") + json.dumps(doi, ensure_ascii=False))
+    hong += not ok
     # Repo một người (ADR-0011 2.7): giữ 0 người duyệt, vẫn gỡ bypass.
     moi, doi = bien_doi(ca[0][0], mot_nguoi=True)
     ok = moi["rules"][0]["parameters"]["required_approving_review_count"] == 0 and moi["bypass_actors"] == [] and len(doi) == 1
