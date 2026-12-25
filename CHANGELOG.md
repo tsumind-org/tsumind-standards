@@ -8,6 +8,10 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.161.1 - 26/12/2026
+
+- `EMAIL.md` mục 3.1, `templates/email/gmail-filters.xml`: bỏ `support@tsumind.com` và `hello@tsumind.com`, hai địa chỉ đã gỡ ở Cloudflare (phiếu XD-0091 của tsumind-infra).
+
 ## 13.161.0 - 26/12/2026
 
 - **ADR-0057: ngoại lệ ô bản đồ từ máy chủ riêng của hệ** (chủ dự án duyệt 26/12/2026): La bàn được tải ô bản đồ từ `compass-map.tsumind.com`. Máy chủ chỉ phát bản đồ và không lưu nhật ký

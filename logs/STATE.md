@@ -17,6 +17,8 @@
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
+> **26/12/2026 - `13.161.1`**: bỏ `support@`, `hello@tsumind.com` khỏi tài liệu và bộ lọc Gmail (đã gỡ ở Cloudflare, XD-0091). 👤 Nhập lại bộ lọc Gmail khi tiện.
+>
 > **26/12/2026 - `13.161.0`**: ADR-0057, La bàn được tải ô bản đồ từ máy chủ riêng không lưu nhật ký (chủ dự án duyệt). Trang Quyền riêng tư và Điều khoản của Tsu Contact, Tsu Cwico đã đăng.
 > La bàn: đã gỡ giám sát thiết bị (#163) và chuyển chỉ tiếng Việt (#164), website đã lên; đang đổi mã gói sang `com.tsumind.laban`, bỏ màn chặn chế độ nhà phát triển (chủ dự án duyệt).
 > CodeQL của `app-la-ban` bỏ `c-cpp` vì repo hết mã C++. **Chưa duyệt**: dừng máy chủ giám sát và xoá dữ liệu của nó.
