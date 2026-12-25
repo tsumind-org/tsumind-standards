@@ -71,9 +71,9 @@ chay() {
   [ -r "$PUB" ] && [ -r "$KEY" ] || { ly_do=loi-chua-cai-dat; echo "Chưa cài, hoặc thiếu khoá giải mã trên máy: chạy --cai-dat." >&2; exit 2; }
 
   local sha so luu_y='' lien nn tep ngoai
-  so=$(find "$NGUON" -type f | wc -l)
+  so=$(find "$NGUON/." -type f | wc -l)
   # Liên kết trỏ ra ngoài: gói chỉ có đường dẫn, không có nội dung khoá.
-  ngoai=$(find "$NGUON" -type l -print0 | while IFS= read -r -d '' lien; do
+  ngoai=$(find "$NGUON/." -type l -print0 | while IFS= read -r -d '' lien; do
     case "$(realpath -m "$lien")/" in "$(realpath "$NGUON")"/*) ;; *) echo x ;; esac
   done | wc -l)
   [ "$ngoai" = 0 ] || { ly_do=loi-lien-ket-ra-ngoai; echo "$ngoai liên kết trỏ ra ngoài ~/.config/tsumind, khoá ở đó KHÔNG được sao lưu: chép tệp thật vào." >&2; exit 1; }
@@ -81,7 +81,8 @@ chay() {
   ly_do=loi-doc-nguon
   sha=$(dong_goi | bam)
   if doc_cuoi && [ "$C_NGUON" = "$sha" ]; then
-    ghi_tt dat-khong-doi "$C_TEP"; echo "Không có gì đổi, bản cuối còn nguyên: $C_TEP"; return 0
+    # Giữ lưu ý "số tệp giảm" tới lượt có thay đổi kế tiếp, không thì chủ dự án chỉ có một giờ để thấy.
+    ghi_tt dat-khong-doi "$C_TEP" "$(sed -n 's/^luu_y=//p' "$TT" 2>/dev/null || true)"; echo "Không có gì đổi, bản cuối còn nguyên: $C_TEP"; return 0
   fi
   ((so >= C_SO)) || luu_y="số tệp nguồn giảm từ $C_SO còn $so"
   nn=(-R "$PUB"); if [ -s "$THEM" ]; then nn+=(-R "$THEM"); fi

@@ -54,7 +54,12 @@ for td in "" 2099-01-01T00:00:00Z 2020-01-01T00:00:00Z linh-tinh; do
   sed -i "s/^thoi_diem=.*/thoi_diem=$td/" "$TT"; chk "--kiem từ chối thời điểm '${td:-trống}'" '! kiem'
 done
 cat_di "$N/ky-apk/doi.txt"; sleep 1; bash "$SC" >"$tmp/ra2"; chk "số tệp nguồn giảm thì có lưu ý" 'grep -q "LƯU Ý" "$tmp/ra2" && bash "$SC" --kiem >/dev/null'
-doi; truoc=$(dem); (flock 9; chay) 9>"$RA/.khoa" || true
+chay; chk "lưu ý còn nguyên sau lượt không đổi" 'bash "$SC" --kiem | grep -q "LƯU Ý"'
+sleep 1; doi; chay; chk "thêm tệp lại thì hết lưu ý" 'kiem && ! bash "$SC" --kiem | grep -q "LƯU Ý"'
+mv "$N" "$tmp/that"; ln -s "$tmp/that" "$N"; cat_di "$N/ky-apk/doi.txt"; sleep 1; chay
+chk "thư mục khoá là liên kết: vẫn đếm đúng số tệp" 'kiem && bash "$SC" --kiem | grep -q "LƯU Ý"'
+cat_di "$N"; mv "$tmp/that" "$N"
+sleep 1; doi; truoc=$(dem); (flock 9; chay) 9>"$RA/.khoa" || true
 chk "lượt khác đang chạy thì bỏ qua" '[ "$(dem)" = "$truoc" ]'
 
 # Dọn bản cũ

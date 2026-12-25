@@ -70,7 +70,7 @@ bash tools/sao-luu-khoa-ky.sh --cai-dat     # rồi: Bitwarden đính kèm khoá
 ## 7. Tiêu chí xong
 
 - [x] Quy tắc mục 3 vào bộ quy ước (ADR + SECURITY_BASELINE), công cụ ở `scripts/sao-luu/`.
-- [ ] LM: `sao-luu-khoa-ky.sh --kiem` mã 0; Bitwarden có khoá giải mã + bản `.age`.
+- [ ] LM: `sao-luu-khoa-ky.sh --kiem` mã 0; khoá giải mã và bản `.age` ở hai nơi khác nhau ngoài máy (có dùng Bitwarden hay không: chờ chủ dự án, ADR-0058 mục 5).
 - [ ] DELL kéo được, `sha256sum -c` đạt; diễn tập khôi phục một lần.
 
 ## Kết quả
