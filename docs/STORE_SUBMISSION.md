@@ -1,4 +1,4 @@
-# NỘP DUYỆT CỬA HÀNG VÀ NỀN TẢNG - QUY TRÌNH AGENT ĐIỀN BIỂU MẪU (v1.5.0)
+# NỘP DUYỆT CỬA HÀNG VÀ NỀN TẢNG - QUY TRÌNH AGENT ĐIỀN BIỂU MẪU (v1.6.0)
 
 > Quyết định chủ dự án 19/11/2026: agent của từng dự án `MUST` có quy trình **đề xuất chủ dự án mở một phiên riêng**
 > trong đó agent **tự mở trình duyệt và tự điền** từng trường của các biểu mẫu nộp duyệt (Google Play Console,
@@ -119,6 +119,39 @@ Lý do từ chối nhận được ⇒ chép nguyên văn vào `logs/store/<kenh
 - [ ] Ngôn ngữ hồ sơ: chỉ tiếng Việt, mặc định `vi-VN` (ADR-0021); trường bắt buộc tiếng Anh của cửa hàng điền tối thiểu.
 - [ ] Không có câu chữ/lựa chọn "do AI thực hiện"; người khai là chủ dự án; câu hỏi về tính năng AI của app trả lời
       đúng mã (mục 0.1).
+
+## 3.1. Điều kiện được gửi (MUST - chủ dự án 25/12/2026, HD-0271)
+
+Áp cho **mọi** kênh (Google Play, Microsoft Store, winget, Scoop, GitHub Releases, cổng báo nhầm antivirus, chứng nhận) và cho cả bản cập nhật.
+Thiếu một điều thì `MUST NOT` gửi:
+
+1. Mỗi câu khai có nguồn: tệp và dòng mã, manifest của **đúng gói sắp gửi**, hoặc trang công khai. Không có nguồn thì dừng, không đoán.
+2. Đã đọc trang chính sách chính thức của mục đó trong chính phiên này, có ghi ngày.
+3. Lưu xong thì tải lại trang và đọc lại từng giá trị; trang tổng quan không còn lỗi. Còn cảnh báo thì ghi lý do chấp nhận.
+4. Gói đúng bản: mã băm khớp bản workflow đã ký, vân tay chứng thư khớp tệp ghim, đúng tên gói và phiên bản.
+5. Trang chính sách quyền riêng tư trả 200, nội dung khớp tờ khai dữ liệu và khớp mã.
+6. Không có bí mật trong gói, ảnh, ghi chú, nhật ký; không có dữ liệu cá nhân ngoài phần nền tảng bắt buộc khai.
+7. Bản cập nhật đổi quyền, đường mạng, SDK hay dữ liệu thì sửa tờ khai **cùng lượt** gửi bản.
+
+Mục tiêu là được duyệt mọi lần; thước đo là không còn lý do từ chối nào đã biết (mục 0). `MUST NOT` khai lệch sự thật để dễ được duyệt.
+Bị từ chối, hoặc tự phát hiện khai sai: sửa ngay, chép nguyên văn lý do, ghi AKB, gửi phiếu `KN`. Khai sai đã công khai thì báo chủ dự án trong ngày.
+
+**Cổng máy kiểm** cho hồ sơ Google Play: `.standards/scripts/check-store-declarations.py`.
+
+- Mỗi lượt CI (mục 5u của `check-standards.sh`): tên gói và mọi quyền trong mã phải được khai trong hồ sơ, tên và mô tả đúng giới hạn ký tự. Nhắc quyền ở câu
+  phủ định ("đã gỡ", "không xin") không tính là khai. LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027.
+- Ngay trước khi gửi, chạy thêm trên manifest đã gộp của gói (dạng XML: `bundletool dump manifest --bundle=<tệp.aab>` với `.aab`, `apkanalyzer manifest print` với `.apk`):
+
+  ```bash
+  python3 -I .standards/scripts/check-store-declarations.py --truoc-khi-gui --manifest <manifest-da-gop.xml>
+  ```
+
+  Lệnh này bắt buộc có manifest của gói, `IDENTITY.md` và bảng đúng mẫu mục 2; còn chặn ô giá trị trống, trang quyền riêng tư không trả 200, ngày đối chiếu
+  quá 7 ngày. 7 ngày chỉ là mức chặn của máy: điều 2 vẫn đòi đọc lại chính sách trong chính phiên gửi.
+- Cổng chỉ thấy chỗ lệch máy đọc được. Đạt cổng không thay cho điều 1 tới 7.
+
+**Ưu tiên API** cho bản cập nhật định kỳ: Google Play Developer API, winget, Scoop chạy trong CI. Trình duyệt chỉ dùng cho việc API không làm được: tạo app, tải gói đầu tiên,
+tuyên bố pháp lý. Tài khoản dịch vụ có quyền hẹp nhất (`SECURITY_BASELINE.md` mục 12.6).
 
 ## 4. Từng kênh
 
