@@ -17,6 +17,8 @@
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
+> **26/12/2026 - `13.162.0`**: phiên nộp cửa hàng dùng hai tài khoản, agent tự chọn (`STORE_SUBMISSION.md` mục 2.1). La bàn: phiên nộp Google Play làm theo phiếu `BG-0037` ở `app-la-ban`.
+>
 > **26/12/2026 - `13.161.2`**: app mới trên Google Play có ba khoá ký (`DISTRIBUTION_TRUST.md` mục 1.3). La bàn đổi mã gói `com.tsumind.laban`, bỏ màn chặn, bản đồ ở máy chủ riêng
 > `compass-map.tsumind.com` (#165), website đã lên. **Chờ chủ dự án**: tạo mục app mới trên Google Play; sau khi phát hành mới xin duyệt dừng máy chủ giám sát cũ. Khoá upload không có ở máy `vp`.
 >

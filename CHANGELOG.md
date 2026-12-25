@@ -8,6 +8,11 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.162.0 - 26/12/2026
+
+- **Hai tài khoản trong phiên nộp cửa hàng** (chủ dự án 26/12/2026): agent tự mở hai hồ sơ Edge riêng, chủ dự án đăng nhập tài khoản chủ sở hữu và tài khoản agent, agent tự chọn tài khoản
+  theo loại việc. Tài khoản chủ sở hữu chỉ dùng để tạo app, cấp quyền, khoá ký và phát hành công khai; hồ sơ của nó xoá ngay sau phiên. `STORE_SUBMISSION.md` mục 2.1, `SECURITY_BASELINE.md` mục 12.14.
+
 ## 13.161.2 - 26/12/2026
 
 - `DISTRIBUTION_TRUST.md` mục 1.3: app mới trên Google Play có ba khoá ký, phải khai đủ ở phần tự kiểm chữ ký và `assetlinks.json` (gặp ở app-la-ban #166).
