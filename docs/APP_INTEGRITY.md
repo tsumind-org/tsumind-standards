@@ -241,9 +241,12 @@ Phủ hộp thoại chỉ chặn thao tác trên màn hình. Rà ngày 25/12/202
 - Lối vào từ ngoài: liên kết sâu, tiện ích màn hình chính, lối tắt, chia sẻ từ app khác, kéo thả tệp, phím tắt. Bỏ qua yêu cầu, không xếp hàng để chạy sau.
 - Việc tự chạy: đọc thông báo, nhập tự động, lịch nền. Dữ liệu đang chờ để nguyên trong hàng chờ, mở khoá xong mới xử lý.
 - Thiết bị đang giữ: micro, camera, loa, giữ sáng màn hình. Nhả ngay, và chặn cả lời gọi mở lại trong lúc khoá.
-- Cổng mạng nội bộ (`LOCAL_SYNC.md`): đóng ngay, không đợi người dùng rời màn.
+- Cổng mạng nội bộ (`LOCAL_SYNC.md`): đóng ngay, không đợi người dùng rời màn, và không tự mở lại khi app quay lại từ nền. Cách chắc nhất là gỡ hẳn màn
+  đang giữ cổng hay camera khỏi giao diện; chỉ gọi `close()` từ ngoài thì `TsuLinkSyncScreen` vẫn tự mở lại.
+- Hộp chọn tệp của hệ điều hành mở từ trước: chọn xong thì bỏ kết quả.
 
-Phiên đang làm dở (số đo, biểu mẫu) giữ nguyên trong bộ nhớ, không xoá. Mỗi loại có trong app `MUST` có ca test: đang chạy thì khoá, khẳng định đã dừng; mở khoá thì chạy lại được.
+Phiên đang làm dở (số đo, biểu mẫu) giữ nguyên trong bộ nhớ, không xoá. Mỗi loại có trong app `MUST` có ca test: đang chạy thì khoá, khẳng định đã dừng; xuống nền rồi quay lại vẫn dừng; mở khoá thì chạy lại được. Biết có bản mới
+từ bản kê đệm thì khoá ngay lúc mở app, không chờ mạng.
 Dùng chung, không tự viết lại: Flutter có gói `tsumind_update_gate` (repo `tsumind-ui-flutter`, từ v2.1.1), nghe `gate.isLocked`; Python/Qt theo
 `src/services/update_gate.py` của `tsucontact`.
 
