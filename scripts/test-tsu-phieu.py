@@ -52,7 +52,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as td:
         base = Path(td)
         env = dict(os.environ, TSU_SO_PHIEU=str(base / "so" / "so-phieu.tsv"), TSU_PHIEU_QUET=str(base / "projects"),
-                   GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_SYSTEM="/dev/null")
+                   GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_SYSTEM="/dev/null", TSU_PHIEU_MAY="")
         env.pop("GITHUB_HEAD_REF", None)
         proj = base / "projects"
         a = repo_moi(proj, "repo-a")
@@ -68,6 +68,19 @@ def main() -> int:
         l2 = r2.stdout.splitlines()[1:2]
         ca("moi in đường dẫn tuyệt đối thuộc repo nhận", bool(l2) and os.path.isabs(l2[0]) and l2[0].startswith(str(b)), r2.stdout)
         ca("sổ quyền 600", oct(os.stat(env["TSU_SO_PHIEU"]).st_mode & 0o777) == "0o600")
+
+        # 1b. XD-0100: mỗi máy một dãy số, hai máy cấp cùng lúc từ cùng một số lớn nhất không trùng
+        def may(nhan: str, *lenh: str) -> str:
+            em = dict(env, TSU_PHIEU_MAY=nhan, TSU_PROJECTS_MAP=str(base / "ban-do.tsv"), TSU_SO_PHIEU=str(base / "so" / f"{nhan}.tsv"))
+            return "".join(run(em, *lenh).stdout.splitlines()[:1])
+        (base / "ban-do.tsv").write_text("PRJ-0101\tapp\n")
+        for lenh, tien in ((("moi", "RS", "hai-may", "--repo", str(a), "--xem-truoc"), "RS"), (("prj",), "PRJ")):
+            ra_may = [may(m, *lenh) for m in ("vp", "dell", "lm")]
+            du = [int(x.rsplit("-", 1)[1]) % 4 if x.startswith(tien) else -1 for x in ra_may]
+            ca(f"ba máy cấp {tien} cùng lúc không trùng", du == [1, 2, 3], str(ra_may))
+        day = [may("dell", "moi", "RS", f"lien-tiep-{i}", "--repo", str(a)) for i in range(3)]
+        ca("cùng máy cấp liên tiếp: đúng dãy của máy, không lặp", day == ["RS-0002", "RS-0006", "RS-0010"], str(day))
+        ca("máy chưa khai nhãn ⇒ cảnh báo", "chưa khai nhãn" in r1.stderr, r1.stderr)
 
         # 2. đối chiếu đĩa: tệp KN-0040 có sẵn (máy khác cấp) ⇒ số kế là 41
         phieu(a, "20261204_KN-0040_tu-may-khac.md", "KN-0040")

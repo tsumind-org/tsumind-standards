@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0100
 - **Từ**: tsumind-org/app-lich (máy `dell`) - **Đến**: tsumind-org/tsumind-standards
 - **Thời điểm**: 25/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: HOÀN THÀNH
 - **Ưu tiên / hạn**: vừa
 - **AKB**: không
 
@@ -14,8 +14,8 @@ thì cấp ra cùng một mã. Phiếu `XD-TTEBS` của app-lich (11/12/2026) đ
 
 ## 2. Việc / đề xuất cụ thể
 
-- [ ] Chọn cách cấp mã không trùng giữa các máy, cho cả mã phiếu và `PRJ`.
-- [ ] Sửa `docs/PROJECTS_LAYOUT.md` dòng 95, nơi vẫn ghi cấp tuần tự từ bản đồ máy.
+- [x] Chọn cách cấp mã không trùng giữa các máy, cho cả mã phiếu và `PRJ`.
+- [x] Sửa `docs/PROJECTS_LAYOUT.md` dòng 95, nơi vẫn ghi cấp tuần tự từ bản đồ máy.
 - [ ] Sổ của máy `dell` còn dòng `XD-0098` cho phiếu đã đổi mã thành `XD-0099`: phiên điều phối dọn dòng đó.
 
 ## 3. Bằng chứng
@@ -41,5 +41,7 @@ thì cấp ra cùng một mã. Phiếu `XD-TTEBS` của app-lich (11/12/2026) đ
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm** (`v13.154.0`): mỗi máy một dãy số theo số dư khi chia 4 (`vp` 1, `dell` 2, `lm` 3), cho mã phiếu và `PRJ` (`tsu-phieu prj`); ADR-0017 mục 2.1,
+  `PROJECTS_LAYOUT.md` mục 4, test ba máy cấp cùng lúc. Máy `dell`, `lm` phải lấy `tsu-phieu` bản này thì luật mới có tác dụng.
+- **Còn ở máy `dell`**: dòng `XD-0098` thừa trong sổ máy đó không gây trùng nữa, phiên máy đó tự dọn; máy này không ghi vào sổ của máy khác.
+- **Ngày**: 25/12/2026

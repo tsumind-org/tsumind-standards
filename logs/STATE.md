@@ -17,6 +17,9 @@
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
+> **25/12/2026 (10 giờ) - `13.154.0`**: mỗi máy một dãy số phiếu (XD-0100 xong); hồ sơ Play Console bổ sung theo HD-0269, còn phạm vi "tự gửi" chờ chủ dự án và công cụ
+> `tsb` ở máy `dell`. Đã gộp `tsudisk` #160, `tsucontact` #83, `app-la-ban` #155, `tsucwico` #208, `app-lich` #76. XK-DP giai đoạn 3 xong.
+>
 > **25/12/2026 (9 giờ 30) - theo dõi sau `13.153.0`**: gói chung `tsumind_update_gate` v2.3.0 có huy hiệu bản cũ và khoá bản Android không ký bằng khoá chính thức
 > (APP_INTEGRITY 2.3, 2.6), đã vào `sound-db` #129, `qulythuchi` #161, `app-la-ban` #154. Huy hiệu ở `tsudisk` #160, `tsucontact` #83. `tsudisk` #158, #159: màn khoá không che phần
 > mềm khác. `tsuswico` #142: `--no-update-check` hết tác dụng. Bản kê đã có `sounddb`, `qulythuchi`, `tsuswico`; `compass` đã cấp bí mật, KHÔNG nâng tới khi bản đầu tiên có cổng xuất bản
