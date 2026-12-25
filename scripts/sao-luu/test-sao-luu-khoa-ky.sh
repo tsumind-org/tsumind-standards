@@ -59,8 +59,8 @@ sleep 1; doi; chay; chk "thêm tệp lại thì hết lưu ý" 'kiem && ! bash "
 mv "$N" "$tmp/that"; ln -s "$tmp/that" "$N"; cat_di "$N/ky-apk/doi.txt"; sleep 1; chay
 chk "thư mục khoá là liên kết: vẫn đếm đúng số tệp" 'kiem && bash "$SC" --kiem | grep -q "LƯU Ý"'
 cat_di "$N"; mv "$tmp/that" "$N"
-sleep 1; doi; truoc=$(dem); (flock 9; chay) 9>"$RA/.khoa" || true
-chk "lượt khác đang chạy thì bỏ qua" '[ "$(dem)" = "$truoc" ]'
+sleep 1; doi; so_truoc=$(dem); (flock 9; chay) 9>"$RA/.khoa" || true
+chk "lượt khác đang chạy thì bỏ qua" "[ \"\$(dem)\" = $so_truoc ]"
 
 # Dọn bản cũ
 for i in $(seq 10 75); do

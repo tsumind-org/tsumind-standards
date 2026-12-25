@@ -64,7 +64,7 @@ chay() {
   mkdir -p "$RA" && chmod 700 "$RA"
   exec 9>"$RA/.khoa"
   flock -n 9 || { echo "Một lượt khác đang chạy - bỏ qua."; return 0; }
-  tam="${RA:?}/.dang-ghi.tmp"; ly_do=loi
+  local ma=0; tam="${RA:?}/.dang-ghi.tmp"; ly_do=loi
   # Mọi đường thoát lỗi đều ghi "loi", để --kiem không giữ kết quả đạt của lượt trước.
   trap 'ma=$?; rm -f -- "${RA:?}/.dang-ghi.tmp"; if [ "$ma" != 0 ]; then ghi_tt "$ly_do" || true; echo "Sao lưu TRƯỢT ($ly_do), mã $ma." >&2; fi' EXIT
   trap 'exit 143' TERM HUP; trap 'exit 130' INT
