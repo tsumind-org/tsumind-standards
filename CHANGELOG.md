@@ -8,6 +8,11 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.159.1 - 25/12/2026
+
+- `check-naming.sh` bỏ qua tệp `.standards-ma-goi-bo-qua` ở gốc repo: tệp này buộc nêu tên cũ và đã có `check-ma-goi.py` soát (HD-0217). Repo con gỡ dòng miễn trừ tương ứng
+  khỏi `allowlist-legacy.txt` ở lần đồng bộ kế.
+
 ## 13.159.0 - 25/12/2026
 
 - **Làm liên tục, không chờ ngày tự đặt** (phiếu HD-0281, chủ dự án đồng ý): `AGENT_PROTOCOL.md` mục 4.5. Ngày trong kế hoạch là hạn chót; đủ điều kiện thì làm ngay. Chỉ chờ

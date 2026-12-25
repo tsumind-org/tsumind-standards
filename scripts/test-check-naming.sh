@@ -76,6 +76,13 @@ expect ten-cu-tep-rong             "$d" 2 'không có mẫu nào'
 printf 'filee(\n' > "$d/naming-old.txt"
 expect ten-cu-tep-sai-mau          "$d" 2 'naming-old.txt. sai cú pháp'
 
+# Tệp miễn trừ của cổng mã gói buộc nêu tên cũ: chỉ đúng tệp ở gốc được bỏ qua (HD-0217).
+d="$(mk ma-goi-bo-qua '^\(lib\|test\)/')"
+printf 'a.json :: %s  # ly do\n' "$bad" > "$d/.standards-ma-goi-bo-qua"
+expect ma-goi-o-goc   "$d"                       0 'OK'
+mkdir "$d/con"; cp "$d/.standards-ma-goi-bo-qua" "$d/con/"
+expect ma-goi-thu-muc-con "$d"                   1 '^con/.standards-ma-goi-bo-qua:1:'
+
 # NAMING_MAX (phiếu KN-0029): cắt bớt thì in số dòng còn lại + thống kê theo tệp; 0 = in hết; giá trị sai => thoát 2.
 d="$(mk gioi-han '')"
 NAMING_MAX=1 expect max-cat-bot   "$d"                       1 'còn 1 dòng không in'
