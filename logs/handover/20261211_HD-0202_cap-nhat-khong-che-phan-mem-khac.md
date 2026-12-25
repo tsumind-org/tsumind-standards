@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0202
 - **Từ**: tsumind-org/tsufiles (phiên TsuFiles) - **Đến**: tsumind-org/tsumind-standards (phiên điều phối)
 - **Thời điểm**: 11/12/2026
-- **Trạng thái**: ĐANG XỬ LÝ (12/12/2026: quy ước đã sửa ở v13.88.0; còn gửi phiếu HD tới các repo có modal khoá)
+- **Trạng thái**: ĐÓNG (25/12/2026)
 - **Ưu tiên / hạn**: cao - mọi sản phẩm đang có modal khoá toàn màn hình gây hại người dùng
 - **AKB**: không
 
@@ -25,11 +25,11 @@ làm theo quy ước đều mắc cùng lỗi.
      hoặc lần chạy thứ hai), "Thoát" ở khay đóng hẳn; hệ điều hành tắt máy/đóng app thì đóng thật.
   3. Vẫn nguyên: sản phẩm bản cũ không dùng được chức năng cho tới khi cập nhật (dừng dịch vụ nền, ẩn cửa sổ khác của sản phẩm),
      nội dung nguyên văn và hai nút, đọc được bằng trình đọc màn hình.
-- [ ] Thêm kiểm vào cổng `check-install-update.sh` (mục 8.1) / bản kê test (mục 6): modal không `Topmost`, không phóng to
+- [x] Thêm kiểm vào cổng `check-install-update.sh` (mục 8.1) / bản kê test (mục 6): modal không `Topmost`, không phóng to
   toàn màn, `CanMinimize` đúng, X ẩn chứ không bị chặn - mẫu test ở `tests/TsuFiles.App.Tests/VersionGateModalTests.cs` (TsuFiles).
-- [ ] Phát hành bộ quy ước mới và gửi phiếu `HD` tới mọi repo có modal khoá (tsulink, tsutmylink, lotus-share, tsucontact,
+- [x] Phát hành bộ quy ước mới và gửi phiếu `HD` tới mọi repo có modal khoá (tsulink, tsutmylink, lotus-share, tsucontact,
   tsuswico, tsucwico, tsutramon, sound-db...) kiểm và sửa; Android: dùng In-App Updates `IMMEDIATE`/màn trong app, không overlay.
-- [ ] Bản `docs/vi/CAP-NHAT-BAT-BUOC.md` các repo sửa cùng chữ.
+- [x] Bản `docs/vi/CAP-NHAT-BAT-BUOC.md` các repo sửa cùng chữ.
 
 ## 3. Bằng chứng
 
@@ -56,3 +56,5 @@ Không áp dụng (phiếu HD).
 - **Đã làm**: `APP_INTEGRITY.md` v2.8.0 (v13.88.0). Cổng `check-install-update.sh` chưa kiểm modal (không phân tích tĩnh được tin cậy); thay bằng test bắt buộc mục 6.
 - **Ngày**:
 - **Ghi chú cho phiên gửi**:
+- 25/12/2026: quét `main` 12 repo có cổng cập nhật, không màn khoá nào luôn trên cùng, phóng to toàn màn hay phủ hệ thống. Chỗ cuối là `tsudisk`, sửa ở #158 kèm ca E2E. Cổng
+  không kiểm tĩnh việc này; `APP_INTEGRITY.md` mục 6 đòi test ở từng repo.

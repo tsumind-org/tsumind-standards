@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0227
 - **Từ**: chủ dự án (yêu cầu trực tiếp ở phiên bộ quy ước, 16/12/2026) - **Đến**: tsumind-standards (phiên điều phối) + mọi repo có nút "Ủng hộ"
 - **Thời điểm**: 16/12/2026
-- **Trạng thái**: MỞ - phần bộ quy ước XONG ở `v13.102.0`; chờ phiếu con
+- **Trạng thái**: HUỶ (25/12/2026) - ADR-0047 bỏ hẳn nút góp tiền, thay ADR-0038
 - **Liên quan**: ADR-0038, ADR-0030, ADR-0036; gộp `HD-0225` (ngoại lệ GitHub Sponsors)
 
 ## 1. Bối cảnh
@@ -20,7 +20,7 @@ GitHub Sponsors) tại `tsumind.com/ung-ho`; tái cấu trúc trang đó (tiêu 
 - [x] Cổng `check-lien-ket-github.py` tự miễn đúng URL GitHub Sponsors ở repo `tsumind-org/tsumind` (test 18/18).
 - [x] Phiếu con `HD-0227.<repo>` ở 13 repo: tsudev (website chính, trang `/ung-ho`), app-la-ban, lotus-share, qulythuchi, sound-db, tsucontact,
       tsucwico, tsudisk, tsufiles, tsuguard, tsuswico, tsutramon, tsudev-ui-flutter (`tsumind-ui-flutter`, thành phần dùng chung).
-- [ ] Theo dõi phiếu con tới khi đóng.
+- [x] Theo dõi phiếu con tới khi đóng.
 
 ## 3. Quyết định agent tự chọn (ghi lý do)
 
@@ -39,3 +39,6 @@ GitHub Sponsors) tại `tsumind.com/ung-ho`; tái cấu trúc trang đó (tiêu 
 ## 5. Kết quả
 
 Bộ quy ước `v13.102.0`. Phần còn lại ở phiếu con.
+
+25/12/2026: ADR-0047 (23/12/2026) bỏ nút ủng hộ và đồng hành ở mọi sản phẩm nên việc đổi chữ không còn cần. Phiếu con đã đóng hoặc huỷ ở mọi repo; riêng `tsufiles`
+đã làm xong trong mã, chờ bản phát hành kế.

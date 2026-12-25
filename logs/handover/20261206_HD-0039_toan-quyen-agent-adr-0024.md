@@ -4,7 +4,7 @@
 - **Loại**: HD - đổi hợp đồng dùng chung
 - **Từ**: tsumind-standards (phiên điều phối) - **Đến**: các repo TsuMIND trong bảng mục 2 (phiếu con mỗi repo một mã)
 - **Thời điểm**: 06/12/2026
-- **Trạng thái**: MỞ (đóng khi mọi phiếu con có Kết quả)
+- **Trạng thái**: ĐÓNG (25/12/2026)
 - **Ưu tiên / hạn**: vừa
 - **AKB**: không
 
@@ -55,4 +55,4 @@ cần đồng bộ theo lịch thường - không có phần "chờ chủ dự �
 
 ## 4. Kết quả
 
-- 
+- 25/12/2026: phiếu con cuối (`HD-0052`, app-la-ban) xong ở app-la-ban #154. Mọi phiếu con đã đóng.
