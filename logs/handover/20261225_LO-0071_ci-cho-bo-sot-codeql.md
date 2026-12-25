@@ -31,5 +31,5 @@ Website tự chạy `gh pr checks <PR>` sau `ci:cho` trước khi xin duyệt.
 
 ## 5. Kết quả
 
-- **Đã làm**: cả ba đề xuất, bản `v13.157.0`. Mã thoát vẫn 0, dòng kết luận đổi từ "XANH" sang "CÒN VIỆC". Kèm 7 ca test.
+- **Đã làm**: cả ba đề xuất, bản `v13.157.0`. Mã thoát vẫn 0, dòng kết luận đổi từ "XANH" sang "CÒN VIỆC". Check ngoài còn chạy thì chờ thêm, quá hạn cũng là "CÒN VIỆC". Kèm 15 ca test.
 - **Ngày**: 25/12/2026

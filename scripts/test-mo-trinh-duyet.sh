@@ -14,7 +14,7 @@ U='https://example.com/login/device?a=1&b=2%20x#y'
 goi "$U"
 ca "liên kết có ? và & giữ nguyên trong clipboard" "$([ "$ma" = 0 ] && [ "$clip" = "$U" ] && echo 1)"
 ca "liên kết hiện nguyên vẹn ở stderr, stdout trống" "$(grep -qxF -- "$U" <<<"$loi" && [ -z "$ra" ] && echo 1)"
-for x in 'file:///etc/passwd' 'javascript:alert(1)' '' 'https://' '--help' 'https://a.vn/ x' $'https://a.vn/\nx' $'https://a.vn/\x1b[2J'; do
+for x in 'file:///etc/passwd' 'javascript:alert(1)' '' 'https://' '--help' 'https://a.vn/ x' $'https://a.vn/\nx' $'https://a.vn/\x1b[2J' $'https://a.vn/\xe2\x80\xaegpj' $'https://a.vn/\x9b2J' 'https://tsumínd.com/'; do
   goi "$x"; ca "từ chối $(printf '%q' "$x"), không chạm clipboard" "$([ "$ma" = 2 ] && [ ! -e "$T/clip" ] && echo 1)"
 done
 goi; ca "không tham số: từ chối" "$([ "$ma" = 2 ] && echo 1)"

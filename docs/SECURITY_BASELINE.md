@@ -678,7 +678,7 @@ không theo `KEY=VALUE`, cảnh báo tệp mang tên bí mật đang bị git th
    - Token Vercel giới hạn theo dự án trả 403, 404 ở `v2/teams`, `v2/user` nhưng `v9/projects` vẫn chạy.
    - Trang lỗi ngay sau khi thu hồi khoá: phân giải DNS trước khi kết luận tại khoá.
 6. **Dẫn chủ dự án thao tác khoá**: mỗi tin nhắn một bước, gồm mở gì, bằng tài khoản nào, bấm gì, thấy gì là đúng, khi nào dừng. Lệnh `!` chạy trên máy của phiên đang gõ.
-   Phiếu nêu khoá chưa xoay đặt ở repo riêng tư, repo công khai chỉ giữ phiếu trỏ.
+   Repo Public thì phiếu `XK` ở repo đó (điểm 2) chỉ là phiếu trỏ, vẫn mang mã `XK` và trạng thái `MỞ` để hook nhắc; chi tiết khoá chưa xoay ở repo riêng tư.
 
 ### 12.4. Kiến trúc bảo mật là ràng buộc của mọi task/phase (MUST)
 

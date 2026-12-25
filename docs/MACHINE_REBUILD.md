@@ -270,10 +270,11 @@ Bẫy: không tách hồ sơ bằng `--user-data-dir` (`SECURITY_BASELINE.md` m�
 
 ### 20.1. Liên kết đăng nhập: không tự mở trình duyệt (HD-0270)
 
-Windows chỉ có một trình duyệt mặc định, nên lệnh đăng nhập tự mở trình duyệt dễ vào nhầm tài khoản. Mỗi máy WSL cài một lần, trước lần `gh auth login` đầu tiên:
+Windows chỉ có một trình duyệt mặc định, nên lệnh đăng nhập tự mở trình duyệt dễ vào nhầm tài khoản. Mỗi máy WSL cài một lần, trước lần `gh auth login` đầu tiên. Máy mới chưa có
+bộ quy ước thì clone trước: `git clone https://github.com/tsumind-org/tsumind-standards ~/projects/tsumind-standards` (repo công khai, không cần đăng nhập). Chạy từ gốc repo:
 
 ```bash
-install -m 755 scripts/mo-trinh-duyet ~/.local/bin/mo-trinh-duyet
+install -Dm755 scripts/mo-trinh-duyet ~/.local/bin/mo-trinh-duyet
 echo 'export BROWSER="$HOME/.local/bin/mo-trinh-duyet"  # chỉ hiện và chép liên kết đăng nhập' >> ~/.bashrc
 ```
 

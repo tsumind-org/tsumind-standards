@@ -89,7 +89,7 @@ printf '\n%s\n%s\n\n' "$ghi" "$url" >&2
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**: `v13.157.0`, script kèm 13 ca test, mục 20.1. `TSUMIND-DEV` không đặt `BROWSER` nên không có gì phải đổi.
+- **Đã làm**: `v13.157.0`, script kèm 16 ca test, chỉ nhận ASCII in được (bản ở mục 3 để lọt U+202E, U+009B: máy `dell` cài lại từ `scripts/`), mục 20.1. `TSUMIND-DEV` không đặt `BROWSER` nên không có gì phải đổi.
 - **Còn lại**: laptop LM kiểm `BROWSER` và cài script.
 - **Ngày**: 25/12/2026
 - **Ghi chú cho phiên gửi**:
