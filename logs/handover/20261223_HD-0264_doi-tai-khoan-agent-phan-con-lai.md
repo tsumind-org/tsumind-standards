@@ -9,7 +9,8 @@
 - **Mã phiếu**: HD-0264
 - **Từ**: tsufiles (phiên `Phase URL1 tiếp tục`) - **Đến**: tsumind-standards (phiên điều phối)
 - **Thời điểm**: 20:00 23/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐANG XỬ LÝ - bước 1-3 xong ở máy `TSUMIND-DEV`, bước 4 xong (rà 25/12/2026: mã chỉ còn danh sách nhận diện tên cũ, trừ `tsumind` `scripts/bi-mat-nang-ban-ke.sh`). Còn: laptop DELL
+  đổi nhãn `gh`, `qlld` (phiên UBND), 👤 siết cài đặt tổ chức giữ tên `tsumind-tsudev`
 - **Ưu tiên / hạn**: cao - mọi phiên trên máy đang bị chặn ghi GitHub cho tới khi xong bước 1
 - **AKB**: SES-20261223-1859-716c (tsufiles)
 

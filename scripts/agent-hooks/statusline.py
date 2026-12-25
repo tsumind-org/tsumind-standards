@@ -173,7 +173,7 @@ def main():
         if pct > 100:
             txt += " VƯỢT NGƯỠNG: /compact ngay"
         elif pct >= 90:
-            txt += " sắp tự nén; xong Phase thì /clear"
+            txt += " sắp tự nén; chốt PLAN/STATE"
         parts.append(color(pct, txt))
     print(" | ".join(parts))
 
