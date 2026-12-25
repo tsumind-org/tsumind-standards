@@ -17,6 +17,9 @@
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
+> **26/12/2026 - `13.161.2`**: app mới trên Google Play có ba khoá ký (`DISTRIBUTION_TRUST.md` mục 1.3). La bàn đổi mã gói `com.tsumind.laban`, bỏ màn chặn, bản đồ ở máy chủ riêng
+> `compass-map.tsumind.com` (#165), website đã lên. **Chờ chủ dự án**: tạo mục app mới trên Google Play; sau khi phát hành mới xin duyệt dừng máy chủ giám sát cũ. Khoá upload không có ở máy `vp`.
+>
 > **26/12/2026 - `13.161.1`**: bỏ `support@`, `hello@tsumind.com` khỏi tài liệu và bộ lọc Gmail (đã gỡ ở Cloudflare, XD-0091). 👤 Nhập lại bộ lọc Gmail khi tiện.
 >
 > **26/12/2026 - `13.161.0`**: ADR-0057, La bàn được tải ô bản đồ từ máy chủ riêng không lưu nhật ký (chủ dự án duyệt). Trang Quyền riêng tư và Điều khoản của Tsu Contact, Tsu Cwico đã đăng.
