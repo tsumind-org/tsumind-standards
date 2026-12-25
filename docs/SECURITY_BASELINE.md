@@ -203,6 +203,7 @@ mở quá 7 ngày; workflow nhánh mặc định xanh; ruleset đúng mẫu ADR-
    PR mở, ruleset, cấu hình; cục bộ: `npm audit`/`cargo audit`/`dotnet list package --vulnerable --include-transitive`/`flutter pub
    outdated`, `gitleaks` binary ghim sha256 toàn lịch sử mọi ref, `tsuguard scan --history --all`). Ghi số "trước". Thiếu `gitleaks` ⇒ vi phạm;
    thiếu `tsuguard` chỉ là vi phạm khi `tsumind-org/tsuguard` đã có Release để cài binary ghim, trước đó in LƯU Ý (v3.31.0, phiếu XD-TR8NK).
+   Release không có bản cho hệ điều hành đang chạy thì cũng chỉ in LƯU Ý (phiếu XD-0082); không đọc được danh sách tệp thì vẫn là vi phạm.
 2. **PR Dependabot**: vá/minor đủ rào chắn ADR-0004 mục 2.3 ⇒ gom vào MỘT PR của máy (`git cherry-pick -x` từng commit bot, một
    vòng CI), duyệt theo ADR-0005/0011, gộp, đóng PR bot kèm liên kết. MAJOR ⇒ PR nâng cấp riêng + sửa mã.
 3. **Lỗ hổng phụ thuộc bắc cầu** gói cha chưa nâng (vd. `wrangler` → `miniflare` → `ws@8.21.0`, GHSA-37g9-w4hg-h9qr): `overrides`
