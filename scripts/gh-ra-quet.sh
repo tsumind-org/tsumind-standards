@@ -72,9 +72,9 @@ luu() { printf '%s' "$2" > "$TMP/$1" || het_dia; }  # $1=tên tệp $2=nội dun
 # Không đọc được, danh sách rỗng, không nhận ra hệ điều hành ⇒ 1: vẫn tính vi phạm, không mở cổng khi lỗi.
 tsuguard_khong_co_ban_cho_may() {
   local he tep
-  case "$(uname -s)" in Linux) he=linux ;; Darwin) he='macos|darwin' ;; MINGW*|MSYS*|CYGWIN*) he=windows ;; *) return 1 ;; esac
+  case "$(uname -s)" in Linux) he='linux|\.deb|\.rpm|appimage|\.apk' ;; Darwin) he='macos|darwin' ;; MINGW*|MSYS*|CYGWIN*) he=windows ;; *) return 1 ;; esac
   tep="$(gh release view -R tsumind-org/tsuguard --json assets --jq '.assets[].name' 2>/dev/null)" || return 1
-  grep -qiE 'windows|linux|macos|darwin' <<<"$tep" || return 1
+  grep -qiE 'windows|linux|macos|darwin|\.deb|\.rpm|appimage' <<<"$tep" || return 1
   ! grep -qiE "$he" <<<"$tep"
 }
 # Công cụ ngoài tự ghi báo cáo (gitleaks, tsuguard) hết chỗ thì không báo rõ: ghi thử 256 KB để biết đĩa còn chỗ.

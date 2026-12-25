@@ -11,7 +11,7 @@ Mới nhất trên cùng.
 ## 13.160.1 - 25/12/2026
 
 - `gh-ra-quet.sh`: thiếu `tsuguard` không còn là vi phạm khi Release của nó không có bản cho hệ điều hành đang chạy (hiện chỉ có bản Windows, phiếu XD-0082). Có công cụ mà
-  hỏng, hoặc không đọc được danh sách tệp, vẫn là vi phạm. Thêm sáu ca test.
+  hỏng, hoặc không đọc được danh sách tệp, vẫn là vi phạm. Thêm bảy ca test.
 - `CERTIFICATION.md` mục 4: cách điền hồ sơ OpenSSF ở máy không có bộ công cụ, kèm hai lỗi đã đo.
 - `DESIGN_SYSTEM.md` mục 1.2.4: ghi nhận nền thiên hà chuyển động của `tsumind.com` là ngoại lệ duy nhất của quy tắc hoạ tiết tĩnh.
 

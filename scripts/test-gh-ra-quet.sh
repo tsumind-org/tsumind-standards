@@ -353,6 +353,8 @@ if [[ "$(uname -s)" == Linux ]]; then
     expect 4 "XD-0082: Release chỉ có bản Windows ⇒ LƯU Ý, không vi phạm" "chưa có bản cho hệ điều hành này" "$TGTHIEU" -- --sau --cong --ghi-nhat-ky
     echo 'tsuguard_26.12.2401_linux-x64.tar.gz' >> "$T/fx/tgrel.txt"
     expect 4 "XD-0082: Release có bản Linux ⇒ vi phạm" "$TGTHIEU" "chưa có bản cho hệ" -- --sau --cong --ghi-nhat-ky
+    printf 'tsuguard_1_windows-x64-setup.exe\ntsuguard_1_amd64.deb\n' > "$T/fx/tgrel.txt"
+    expect 4 "XD-0082: gói .deb không ghi linux trong tên ⇒ vẫn là có bản, vi phạm" "$TGTHIEU" "chưa có bản cho hệ" -- --sau --cong --ghi-nhat-ky
     : > "$T/fx/tgrel.txt"
     expect 4 "XD-0082: danh sách tệp rỗng ⇒ vi phạm" "$TGTHIEU" "chưa có bản cho hệ" -- --sau --cong --ghi-nhat-ky
     echo 'SHA256SUMS.txt' > "$T/fx/tgrel.txt"
