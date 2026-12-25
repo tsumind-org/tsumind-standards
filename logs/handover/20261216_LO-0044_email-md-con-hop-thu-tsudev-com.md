@@ -49,4 +49,7 @@ Không áp dụng (phiếu LO).
 - **Đo lại 16/12/2026 chiều (BG-0010)**: nhật ký 7 ngày chỉ có một đợt 07:09Z 16/12, mỗi địa chỉ `contact@`, `privacy@`, `hello@`, `support@`,
   `security@` 3 dòng `error` "Address does not exist", `from` trống. Đó là dấu vết lượt dò MX (RCPT không kèm DATA) của phiên trước, KHÔNG phải
   thư thật hỏng - đừng đọc nhầm. Luật 9 địa chỉ đều bật, đích Gmail `verified`. Vẫn chưa có `delivered` cho `contact@`/`privacy@` - chờ 👤 thư thử.
+- **Đo lại 25/12/2026**: nhật ký chuyển tiếp ghi `delivered` cho `contact@` (22:08 24/12) và `privacy@` (09:56 25/12), SPF, DKIM, DMARC đạt, người gửi
+  ngoài miền. Chín luật đều bật, đích đã xác minh. Chủ dự án chưa thấy thư ở Hộp thư đến ⇒ còn 👤 tìm trong "Tất cả thư" và "Thư rác" của hộp Gmail
+  đích. Phiếu giữ MỞ, chưa nộp cửa hàng với `privacy@` tới khi thấy thư.
 - **Ngày**: 16/12/2026
