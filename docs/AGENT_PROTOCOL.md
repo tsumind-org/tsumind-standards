@@ -1,9 +1,10 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.56.1)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.56.2)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
 >
+> **v2.56.2** (25/12/2026, bộ quy ước v13.159.3): Dependabot không phản hồi thì mở PR riêng mang nguyên bản vá.
 > **v2.56.1** (25/12/2026, bộ quy ước v13.159.2): mục cập nhật nhánh PR - PR Dependabot chậm `main` thì nhờ bot dựng lại, không `update-branch`.
 > **v2.56.0** (25/12/2026, bộ quy ước v13.159.0, HD-0281): mục 4.5 mới - làm liên tục, đủ điều kiện thì làm ngay, không chờ ngày tự đặt; mục 4.2 điểm 2 và 4.3.1:
 > xong Phase hoặc ngữ cảnh đầy thì chốt vào tệp rồi làm tiếp, không dừng chờ `/clear`.
@@ -608,6 +609,8 @@ lên GitHub, và chỉ phê duyệt những yêu cầu đó; yêu cầu từ tà
      thường - KHÔNG rebase + `--force-with-lease`: bộ phân loại vẫn xét đẩy đè dù có quy tắc `allow` (`SECURITY_BASELINE.md` 12.9).
    - PR **Dependabot** chậm `main`: `MUST NOT` `gh pr update-branch`, vì commit gộp mang tên tài khoản máy và `duyet-pr.py` từ chối (thoát 4). Bình luận
      `@dependabot recreate` để bot dựng lại nhánh bằng commit nó ký, rồi chờ CI. Gộp các PR khác của repo trước để khỏi phải dựng lại nhiều lần.
+     Quá 30 phút bot không phản hồi: mở PR riêng của máy, áp nguyên bản vá bằng `gh pr diff <n>` rồi `git apply`, `npm ci`, dựng và kiểm thử. `MUST NOT` chạy `npm install`
+     để tạo lại tệp khoá (bản npm khác làm mất trường `libc`). PR riêng vẫn qua rà, CI và `duyet-pr.py` như mọi PR; Dependabot tự đóng PR cũ khi `main` đã có bản mới.
    - `gh pr merge <n> --match-head-commit <SHA>` cần SHA **đủ 40 ký tự** (SHA rút gọn ⇒ lỗi GraphQL `Could not coerce value ... to
      GitObjectID`): lấy bằng `gh pr view <n> --repo <o/r> --json headRefOid --jq .headRefOid`.
    - Tách bước kiểm chỉ đọc (`duyet-pr.py --thu`, `--kiem`) trước bước ghi để phân biệt lỗi rào chắn với lỗi lớp quyền.
