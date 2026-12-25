@@ -2,7 +2,8 @@
 """ruleset-mau.py - đưa ruleset nhánh mặc định các repo về mẫu ADR-0011 mục 2.1 (ADR-0024 mục 2.5, phiếu XD-0013 mục 2 điểm 2).
 
 Chỉ SIẾT, không bao giờ nới: với mỗi ruleset nhánh có luật `pull_request` - `required_approving_review_count` = max(1, hiện tại),
-`dismiss_stale_reviews_on_push` = true, `require_last_push_approval` = true, `bypass_actors` = [] (0 bypass). Repo ở `MOT_NGUOI` (ADR-0011
+`dismiss_stale_reviews_on_push` = true, `require_last_push_approval` = true, `bypass_actors` = [] (0 bypass). Ruleset nhánh chỉ có
+`required_status_checks` cũng phải 0 bypass (không thì vượt được CI); công cụ không xét `conditions`, nên áp cho mọi ruleset nhánh có một trong hai luật. Repo ở `MOT_NGUOI` (ADR-0011
 mục 2.7) giữ nguyên số người duyệt đang có, chỉ gỡ bypass. Repo ở `KHOA_BOT` (mục 2.8) giữ đúng bypass `DeployKey` đang có của bot, gỡ mọi bypass khác. Luật khác (check bắt buộc,
 chặn xoá/force-push, tên check) giữ nguyên. Hook `quyen-guard.py` chặn agent ghi ruleset (ADR-0011 2.5 điểm 4) ⇒ agent chạy `--kiem`
 (chỉ đọc), chủ dự án chạy `--ghi`. Trước khi ghi công cụ chép ruleset cũ vào `~/.local/share/tsumind/ruleset-sao-luu/` (đảo lại được).
@@ -100,7 +101,7 @@ def khoa_bot_dung(khoa: list[dict], tien_to: str) -> str:
 def bien_doi(rs: dict, doi_check: dict[str, str] | None = None,
              bo_check: set[str] | None = None, mot_nguoi: bool = False,
              giu_khoa_bot: bool = False, repo_bot: bool = False) -> tuple[dict, list[str]]:
-    """Trả (ruleset mới chỉ gồm khoá PUT nhận, danh sách thay đổi). Không có luật pull_request và không đổi tên check ⇒ rỗng.
+    """Trả (ruleset mới chỉ gồm khoá PUT nhận, danh sách thay đổi). Không có luật pull_request lẫn required_status_checks ⇒ rỗng.
     `bo_check` phải đã qua `hop_le_bo_check` + kiểm workflow; ở đây chỉ còn rào: luật phải giữ ít nhất một check."""
     moi = {k: copy.deepcopy(rs[k]) for k in GIU_KHOA if k in rs}
     doi: list[str] = []
@@ -145,7 +146,9 @@ def bien_doi(rs: dict, doi_check: dict[str, str] | None = None,
             if p.get(k) is not True:
                 p[k] = True
                 doi.append(f"{k} -> true")
-    if not co_pr and not repo_bot:  # repo có khoá bot (2.8): bypass phải đúng ở MỌI ruleset nhánh, kể cả ruleset chỉ có check
+    # Ruleset chỉ có check bắt buộc mà còn bypass thì vượt được CI, dù phần PR ở ruleset khác không vượt được. Repo có khoá bot (2.8): mọi ruleset nhánh.
+    co_check = any(k.get("type") == "required_status_checks" for k in moi.get("rules", []))
+    if not co_pr and not co_check and not repo_bot:
         return moi, doi
     giu = [b for b in moi.get("bypass_actors") or [] if giu_khoa_bot and b.get("actor_type") == "DeployKey" and b.get("bypass_mode") == "always"]
     bo = [b for b in moi.get("bypass_actors") or [] if b not in giu]
@@ -237,6 +240,12 @@ def tu_kiem() -> int:
             ok = ok and moi["rules"][0]["parameters"]["required_approving_review_count"] == 2  # không bao giờ hạ
         print(("ĐẠT " if ok else "TRƯỢT ") + json.dumps(doi, ensure_ascii=False))
         hong += not ok
+    # Ruleset chỉ có check (phần PR ở ruleset khác): quản trị vượt được CI ⇒ phải gỡ bypass, không đụng luật.
+    rs = {"name": "c", "rules": [{"type": "required_status_checks", "parameters": {}}], "bypass_actors": [{"actor_type": "OrganizationAdmin"}]}
+    moi, doi = bien_doi(rs)
+    ok = doi == ["bỏ bypass OrganizationAdmin"] and moi["bypass_actors"] == [] and moi["rules"] == rs["rules"] and bien_doi(moi)[1] == []
+    print(("ĐẠT " if ok else "TRƯỢT ") + json.dumps(doi, ensure_ascii=False))
+    hong += not ok
     # Repo một người (ADR-0011 2.7): giữ 0 người duyệt, vẫn gỡ bypass.
     moi, doi = bien_doi(ca[0][0], mot_nguoi=True)
     ok = moi["rules"][0]["parameters"]["required_approving_review_count"] == 0 and moi["bypass_actors"] == [] and len(doi) == 1
@@ -301,7 +310,7 @@ def tu_kiem() -> int:
           and hop_le_bo_check("Windows (vios-test)", "x") is not None)
     print(("ĐẠT " if ok else "TRƯỢT ") + json.dumps(doi + doi2, ensure_ascii=False))
     hong += not ok
-    print(f"{len(ca) + 4 - hong}/{len(ca) + 4} đạt")
+    print(f"{len(ca) + 5 - hong}/{len(ca) + 5} đạt")
     return 1 if hong else 0
 
 
@@ -419,6 +428,10 @@ def main(argv: list[str] | None = None) -> int:
                 rs = gh_json(f"repos/{repo}/rulesets/{tom['id']}")
             except RuntimeError as e:
                 print(f"{repo} #{tom['id']}: LỖI ĐỌC ({str(e)[:80]})")
+                loi += 1
+                continue
+            if "bypass_actors" not in rs:  # GitHub ẩn trường này khi token thiếu quyền: không được coi là "khớp mẫu"
+                print(f"{repo} #{tom['id']} `{rs.get('name')}`: LỖI ĐỌC - không đọc được danh sách người vượt (cần token admin)")
                 loi += 1
                 continue
             moi, doi = bien_doi(rs, doi_check, bo_check, repo in MOT_NGUOI, giu_khoa_bot, repo in KHOA_BOT)
