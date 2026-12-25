@@ -18,7 +18,7 @@ trước một vùng để dùng ngoại tuyến. Đường này không khớp m
 
 1. **Loại ngoại lệ mới**: sản phẩm mà bản đồ là một chức năng chính được tải ô bản đồ, kiểu vẽ và phông chữ của bản đồ từ máy chủ của hệ. Chỉ sản
    phẩm có dòng ở mục 4. Agent không tự thêm dòng; mỗi dòng `MUST` có chủ dự án duyệt.
-2. ADR-0008 vẫn áp nguyên cho mọi phần khác của app. Đây không phải tiền lệ cho dữ liệu khác hay cho máy chủ bản đồ của bên thứ ba.
+2. Phông chữ của bản đồ là ngoại lệ của dòng cấm tải phông lúc chạy ở ADR-0008 mục 2.2. ADR-0008 vẫn áp nguyên cho mọi phần khác của app. Đây không phải tiền lệ cho dữ liệu khác hay cho máy chủ bản đồ của bên thứ ba.
 
 ### 2.1. Phía app (`MUST`)
 
@@ -28,13 +28,15 @@ trước một vùng để dùng ngoại tuyến. Đường này không khớp m
 - Chỉ tải khi người dùng mở tab bản đồ hoặc bấm tải vùng. Không tải nền, không tải trước khi mở app.
 - Mất mạng hoặc máy chủ hỏng thì mọi chức năng khác `MUST` chạy đủ, và vùng đã tải vẫn xem được.
 - Dữ liệu nhận về chỉ để vẽ. `MUST NOT` dùng nó để đổi cấu hình, bật tính năng hay chạy mã.
-- Ghi nguồn dữ liệu (OpenStreetMap) theo giấy phép; mở liên kết nguồn phải qua hộp thoại rời app (`PRODUCT_POLICY.md` mục 3.9).
+- Ghi nguồn dữ liệu (OpenStreetMap) theo giấy phép; app không tự mở trang nguồn; nếu có mở thì phải theo `PRODUCT_POLICY.md` mục 3.9.
 
 ### 2.2. Phía máy chủ (`MUST`)
 
 - Máy chủ chỉ phát bản đồ, tách khỏi mọi API khác. Không cơ sở dữ liệu, không bí mật, không đường ghi.
-- **Không lưu nhật ký yêu cầu**: tắt nhật ký và phân tích lưu lượng của nền tảng cho máy chủ này; mã không ghi đường dẫn, IP hay tiêu đề, kể cả
-  khi lỗi. Giới hạn tốc độ theo IP được dùng nếu bộ đếm chỉ sống tạm trong nền tảng.
+- **Ta không bật và không lưu nhật ký yêu cầu**: tắt mọi nhật ký và phân tích tắt được của máy chủ này; mã không ghi đường dẫn, IP hay tiêu đề, kể cả
+  khi lỗi. Giới hạn tốc độ theo IP chỉ dùng bộ đếm tạm trong mã máy chủ, không dùng luật tường lửa (luật đó tạo sự kiện có IP và đường dẫn).
+- Nhà cung cấp hạ tầng có thể giữ dữ liệu vận hành và sự kiện bảo mật theo thời hạn của họ, ta không tắt được hết. Trang quyền riêng tư `MUST` nói cả điều này.
+- Mọi địa chỉ trong tệp kiểu vẽ (ô, phông, biểu tượng) chỉ trỏ về chính máy chủ này.
 - Không đặt cookie. Đường dẫn lạ hoặc có tham số trả 404.
 
 ## 3. Cổng kiểm
@@ -56,7 +58,7 @@ Cổng tĩnh không kiểm được việc máy chủ có ghi nhật ký hay kh�
 
 ## 5. Phương án đã loại
 
-- **Đóng gói bản đồ vào app**: hàng trăm MB, vượt giới hạn tải của cửa hàng.
+- **Đóng gói bản đồ vào app**: làm bộ cài tăng hàng trăm MB.
 - **Dùng máy chủ bản đồ của bên thứ ba**: bên đó thấy IP và vùng đang xem của mọi người dùng.
 - **Bỏ tab Bản đồ**: mất chức năng chính mà chủ dự án muốn giữ.
 - **Nới E5**: làm yếu khuôn chung của mọi sản phẩm để phục vụ một sản phẩm.
@@ -65,4 +67,5 @@ Cổng tĩnh không kiểm được việc máy chủ có ghi nhật ký hay kh�
 
 - (+) La bàn giữ bản đồ và có cổng kiểm chặn mọi đường mạng ngoài danh sách.
 - (-) Nhà cung cấp hạ tầng (Cloudflare) thấy địa chỉ IP và ô bản đồ được hỏi khi chuyển yêu cầu, dù ta không lưu. Trang quyền riêng tư phải nói điều này.
+- (-) Khác ADR-0037, ô bản đồ không có chữ ký riêng, chỉ dựa vào HTTPS. Chấp nhận vì dữ liệu chỉ để vẽ.
 - Ngoại lệ đích danh, không thêm mục vào E1-E5, nên bộ quy ước tăng MINOR.
