@@ -214,6 +214,8 @@ Chi tiết: [`docs/AGENT_PROTOCOL.md`](docs/AGENT_PROTOCOL.md).
 - **Bí mật lúc lưu trữ + xoay khoá** (từ `v8.3.0`): tệp bí mật `600`, thư mục `700`, không bản rõ trên ổ
   Windows/đám mây, sao lưu mã hoá `age`; thấy nguy cơ lộ -> báo ngay chủ dự án + phiếu `XK` (hook nhắc mọi phiên
   tới khi xoay); mọi task giữ hoặc nâng tư thế bảo mật. Chi tiết: `SECURITY_BASELINE.md` mục 12.2-12.4.
+- **Token chỉ lấy từ kho Bitwarden** (từ `v13.163.0`, [ADR-0058](docs/adr/0058-agent-chi-dung-token-tu-kho.md), HD-0286): agent và script trên máy dùng `tsu-kv chay <bó> -- <lệnh>`, `MUST NOT` đọc
+  thẳng `~/.config/tsumind/*.env` ngoài danh sách ngoại lệ. Kho hỏng thì dừng và báo. Chi tiết: `SECURITY_BASELINE.md` mục 12.7.
 - **Lọc IP cho token dùng trên máy** (từ `v13.148.0`, [ADR-0053](docs/adr/0053-loc-ip-cho-token-dung-tren-may.md), chủ dự án 24/12/2026): tạo hay hướng dẫn tạo token `MUST` nhắc
   điền IP hợp lệ khi nền tảng hỗ trợ; không lọc thì ghi lý do vào sổ hạn. IP thật chỉ nằm trong kho, `MUST NOT` ghi vào repo, PR, phiếu hay hội thoại.
 - **Tên repo GitHub cũ là bất khả xâm phạm.** Repo hệ sinh thái nằm trong Organization

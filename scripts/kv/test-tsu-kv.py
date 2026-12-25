@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Kiểm thử tsu-kv bằng bws GIẢ + dữ liệu GIẢ (không mạng, không bí mật thật). Chạy: python3 scripts/kv/test-tsu-kv.py"""
 import sys; sys.dont_write_bytecode = True  # noqa: E702
-import json, os, stat, subprocess, tempfile
+import json, os, signal, stat, subprocess, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); KV = os.path.join(HERE, "tsu-kv.py")
 H = tempfile.mkdtemp(); CFG = H + "/.config/tsumind"; os.makedirs(CFG + "/bws", mode=0o700); os.chmod(CFG, 0o700)
 TOK = "test-token-not-real-ACCESS"
@@ -122,6 +122,101 @@ os.chmod(H + "/la.env", 0o600)
 c, o = run("xoa-tep-nhap", P); chk("xoa-tep-nhap từ chối tệp không phải tệp nhập", c == 1 and os.path.isfile(P))
 c, o = run("xoa-tep-nhap", OUT); chk("xoa-tep-nhap ghi đè + xoá", c == 0 and not os.path.exists(OUT) and sach(o))
 chk("nhật ký có, 600, không giá trị", os.path.isfile(LOG) and stat.S_IMODE(os.stat(LOG).st_mode) == 0o600 and sach(open(LOG).read()))
+# chay --tep: tệp tạm trong bộ nhớ, tự xoá kể cả khi lệnh lỗi hoặc bị ngắt (ADR-0058)
+T = tempfile.mkdtemp(dir="/dev/shm"); ENV["TSU_KV_TAM"] = T
+MA = ("import os,stat,sys; p=os.environ['F']; print(p); d=open(p).read(); "
+      f"sys.exit(7 if stat.S_IMODE(os.stat(p).st_mode)==0o600 and 'CLOUDFLARE_API_TOKEN={V1}' in d and 'CLOUDFLARE_API_TOKEN' not in os.environ else 1)")
+c, o = run("chay", "cloudflare-tsumind-chi-doc", "--tep", "F", "--", "python3", "-c", MA)
+chk("chay --tep: đúng nội dung, 600, trả mã của lệnh", c == 7 and T in o and sach(o)); chk("chay --tep: xoá tệp khi xong", os.listdir(T) == [])
+c, o = run("chay", "la", "--tep", "F", "--", "lenh-khong-co"); chk("chay --tep: lệnh không có vẫn xoá tệp", c == 1 and os.listdir(T) == [])
+c, o = run("chay", "la", "--tep", "--", "true"); chk("chay --tep thiếu tên biến bị từ chối", c == 1 and os.listdir(T) == [])
+pr = subprocess.Popen(["python3", KV, "chay", "la", "--tep", "F", "--", "sh", "-c", "echo san; exec sleep 30"], env=ENV, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+pr.stdout.readline(); co = len(os.listdir(T)); pr.terminate(); ma = pr.wait(10)
+chk("chay --tep: bị ngắt vẫn xoá tệp", co == 1 and ma == 143 and os.listdir(T) == [])
+ENV["TSU_KV_TAM"] = H; ENV["XDG_RUNTIME_DIR"] = H
+loai = subprocess.run(["stat", "-f", "-c", "%T", H], capture_output=True, text=True).stdout.strip()
+MA2 = "import os,sys; sys.exit(0 if os.environ['F'].startswith('/dev/shm/') else 1)"
+c, o = run("chay", "la", "--tep", "F", "--", "python3", "-c", MA2); chk("chay --tep: bỏ qua thư mục trên đĩa", c == 0 or loai == "tmpfs")
+ENV["TSU_KV_TAM"] = T
+c, o = run("chay", "la", "--tep", "F", "--", "sh", "-c", 'mkdir "$(dirname "$F")/con"; exit 3'); chk("chay --tep: lệnh con tạo thư mục cạnh tệp", c == 3 and os.listdir(T) == [])
+c, o = run("chay", "la", "--tep", "F", "--", "sh", "-c", 'rm -r "$(dirname "$F")"'); chk("chay --tep: lệnh con tự xoá thư mục", c == 0 and os.listdir(T) == [])
+DEM = "import signal,sys,time; n=[]; signal.signal(signal.SIGINT, lambda *a: n.append(1)); print('san', flush=True); t=time.time()\nwhile time.time()-t<1.5: time.sleep(.1)\nsys.exit(len(n))"
+for so, mong in ((signal.SIGINT, 1), (signal.SIGQUIT, 131)):
+    pr = subprocess.Popen(["python3", KV, "chay", "la", "--tep", "F", "--", "python3", "-c", DEM], env=ENV, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, start_new_session=True)
+    pr.stdout.readline(); os.killpg(pr.pid, so); ma = pr.wait(10)
+    chk(f"chay --tep: {so.name} từ terminal tới lệnh con đúng một lần, xoá tệp", ma == mong and os.listdir(T) == [])
+os.mkdir(T + "/tsu-kv-99999999-abc"); open(T + "/tsu-kv-99999999-abc/bo.env", "w").close(); os.mkdir(T + f"/tsu-kv-{os.getpid()}-abc")
+run("chay", "la", "--tep", "F", "--", "true"); chk("chay --tep: dọn thư mục của tiến trình đã chết, giữ của tiến trình đang chạy", os.listdir(T) == [f"tsu-kv-{os.getpid()}-abc"])
+os.rmdir(T + f"/tsu-kv-{os.getpid()}-abc"); os.rmdir(T)
+# xac-minh: máy chủ giả ở 127.0.0.1 (không mạng)
+import http.server, threading
+NHAN = []; A, B = "a" * 32, "b" * 32
+class GIA(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def do_GET(self):
+        t = self.headers.get("Authorization", "").replace("Bearer ", "") or self.headers.get("x-apikey", "")
+        NHAN.append(self.path)
+        ma, d = 401, {}
+        if t.startswith("chet") and "cloudflare" in self.path: d = {"errors": [{"code": 1000, "message": "Invalid API Token"}]}
+        if t == "ip-not-real": ma, d = 403, {"errors": [{"code": 9109, "message": "Cannot use the access token from location"}]}
+        elif t == "la-not-real": ma, d = 200, {"result": ["la"]}
+        elif f"/accounts/{A}/tokens/verify" in self.path and t in ("song-not-real", "tat-not-real"):
+            ma, d = 200, {"result": {"status": "active" if t[0] == "s" else "disabled", "expires_on": "2027-03-02T00:00:00Z"}}
+        elif t == "loi-may-chu": ma = 503
+        elif "resend" in self.path: d = {"name": "restricted_api_key" if t == "gui-not-real" else "validation_error", "message": "API key is invalid"}
+        elif "vercel" in self.path and t == "chuyen-not-real": ma = 302
+        elif "virustotal" in self.path and t == "vt-not-real": ma = 200
+        self.send_response(ma)
+        if ma == 302: self.send_header("Location", f"http://127.0.0.1:{CONG}/bi-chuyen")
+        self.end_headers(); self.wfile.write(json.dumps(d).encode())
+MC = http.server.ThreadingHTTPServer(("127.0.0.1", 0), GIA); CONG = MC.server_address[1]
+threading.Thread(target=MC.serve_forever, daemon=True).start()
+def bi_mat(bo, note="han=2027-03-02", **v):
+    return [{"id": bo + k, "projectId": "p1", "key": f"{bo.upper().replace('-', '_')}__{k}", "value": x, "note": note} for k, x in v.items()]
+json.dump({"projects": [], "secrets":
+    bi_mat("cloudflare-a-tot", CLOUDFLARE_API_TOKEN="song-not-real", CLOUDFLARE_ACCOUNT_ID=A)
+    + bi_mat("cloudflare-a-thieu", CLOUDFLARE_API_TOKEN="song-not-real")
+    + bi_mat("cloudflare-a-lech", "quyen doc; han=2026-01-01", CLOUDFLARE_API_TOKEN="song-not-real", CLOUDFLARE_ACCOUNT_ID=A)
+    + bi_mat("cloudflare-a-tat", CLOUDFLARE_API_TOKEN="tat-not-real", CLOUDFLARE_ACCOUNT_ID=A)
+    + bi_mat("cloudflare-a-chet", CLOUDFLARE_API_TOKEN="chet-not-real", CLOUDFLARE_ACCOUNT_ID=A)
+    + bi_mat("cloudflare-b-le", CLOUDFLARE_API_TOKEN="chet-not-real")
+    + bi_mat("cloudflare-a-ip", CLOUDFLARE_API_TOKEN="ip-not-real", CLOUDFLARE_ACCOUNT_ID=A)
+    + bi_mat("cloudflare-a-muon", CLOUDFLARE_API_TOKEN="chet-not-real")
+    + bi_mat("cloudflare-a-dannham", CLOUDFLARE_API_TOKEN="song-not-real", CLOUDFLARE_ACCOUNT_ID="dan nham-not-real ")
+    + bi_mat("cloudflare-a-la", CLOUDFLARE_API_TOKEN="la-not-real", CLOUDFLARE_ACCOUNT_ID=A)
+    + bi_mat("cloudflare-c-mot", CLOUDFLARE_API_TOKEN="chet-not-real", CLOUDFLARE_ACCOUNT_ID=A) + bi_mat("cloudflare-c-hai", CLOUDFLARE_API_TOKEN="chet-not-real", CLOUDFLARE_ACCOUNT_ID=B)
+    + bi_mat("cloudflare-c-ba", CLOUDFLARE_API_TOKEN="song-not-real")
+    + bi_mat("hai-khoa", CLOUDFLARE_API_TOKEN="song-not-real", CLOUDFLARE_ACCOUNT_ID=A, RESEND_API_KEY="chet-not-real")
+    + bi_mat("resend-gui", RESEND_API_KEY="gui-not-real") + bi_mat("resend-chet", RESEND_API_KEY="chet-not-real")
+    + bi_mat("vercel-chuyen", VERCEL_TOKEN="chuyen-not-real") + bi_mat("vercel-loi", VERCEL_TOKEN="loi-may-chu")
+    + bi_mat("virustotal-x", VT_API_KEY="vt-not-real") + bi_mat("khac-khong-han", "", MAT_KHAU="mk-not-real")}, open(FX, "w"))
+SH = H + "/.local/share/tsumind"; os.makedirs(SH)
+open(SH + "/so-han.tsv", "w").write("tep\tbien\tngay_het_han\nkho:cloudflare-a-tot\t\t2027-03-02\nkho:cloudflare-a-thieu\t\t2027-02-02\n")
+ENV["TSU_KV_API_THU"] = f"http://127.0.0.1:{CONG}"
+c, o = run("xac-minh"); D = {x.split("\t")[0]: x.split("\t")[1:] for x in o.splitlines() if x.count("\t") == 3}
+def dong(b, tt, *chu): return D.get(b, [""])[0] == tt and all(x in D[b][2] for x in chu)
+chk("xac-minh: có bó hỏng ⇒ mã 1, không lộ giá trị", c == 1 and "not-real" not in o and A not in o)
+chk("xac-minh: bó tốt không cần sửa", D["cloudflare-a-tot"] == ["sống", "2027-03-02", "-"])
+chk("xac-minh: thiếu mã tài khoản vẫn kiểm được, báo thiếu + lệch sổ", dong("cloudflare-a-thieu", "sống", "thiếu biến", "sổ hạn ghi 2027-02-02"))
+chk("xac-minh: hạn ở ghi chú lệch", dong("cloudflare-a-lech", "sống", "ghi chú ghi hạn 2026-01-01"))
+chk("xac-minh: token bị tắt hoặc sai là BỊ TỪ CHỐI", dong("cloudflare-a-tat", "BỊ TỪ CHỐI") and dong("cloudflare-a-chet", "BỊ TỪ CHỐI"))
+chk("xac-minh: thiếu mã tài khoản, không mượn được ⇒ không rõ", dong("cloudflare-b-le", "không rõ"))
+chk("xac-minh: Resend khoá chỉ gửi vẫn sống, khoá sai là BỊ TỪ CHỐI", dong("resend-gui", "sống") and dong("resend-chet", "BỊ TỪ CHỐI"))
+chk("xac-minh: lỗi máy chủ không kết luận BỊ TỪ CHỐI", dong("vercel-loi", "không rõ"))
+chk("xac-minh: không theo chuyển hướng", dong("vercel-chuyen", "không rõ") and not any("bi-chuyen" in x for x in NHAN))
+chk("xac-minh: VirusTotal", dong("virustotal-x", "sống")); chk("xac-minh: bó không có API + thiếu hạn", dong("khac-khong-han", "không có API kiểm", "thiếu han="))
+chk("xac-minh: không giá trị nào trong URL", not any("not-real" in x for x in NHAN))
+chk("xac-minh: bị lọc IP không phải BỊ TỪ CHỐI", dong("cloudflare-a-ip", "không rõ", "KHÔNG xoay"))
+chk("xac-minh: mã tài khoản mượn không đủ để kết luận", dong("cloudflare-a-muon", "không rõ"))
+chk("xac-minh: tiền tố có hai tài khoản thì không mượn", dong("cloudflare-c-ba", "không rõ") and not any("/accounts/dan" in x for x in NHAN))
+chk("xac-minh: mã tài khoản sai khuôn không vào URL, không bị in", dong("cloudflare-a-dannham", "sống", "sai khuôn"))
+chk("xac-minh: phản hồi lạ không làm sập", dong("cloudflare-a-la", "không rõ"))
+chk("xac-minh: bó hai token lấy kết quả xấu nhất", dong("hai-khoa", "BỊ TỪ CHỐI"))
+c, o = run("xac-minh", "khac-khong-han"); chk("xac-minh: gọi đích danh bó không kiểm được ⇒ mã 1", c == 1 and "chưa kiểm" in o)
+c, o = run("xac-minh", "cloudflare-a-tot"); chk("xac-minh một bó đạt ⇒ mã 0", c == 0 and "1 báo sống" in o)
+c, o = run("xac-minh", "khong-co"); chk("xac-minh bó lạ ⇒ lỗi", c == 1 and "không đọc được" in o)
+ENV["TSU_KV_API_THU"] = "http://evil.example"; c, o = run("xac-minh", "cloudflare-a-tot"); chk("xac-minh: từ chối máy chủ thử ngoài 127.0.0.1", c == 1 and "127.0.0.1" in o)
+MC.shutdown()
 sai = [t for t, d in ok if not d]
 print(f"{len(ok) - len(sai)}/{len(ok)} dat"); print("SAI:", sai)
 sys.exit(1 if sai else 0)

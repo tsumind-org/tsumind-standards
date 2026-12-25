@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0286
 - **Từ**: tsumind-org/app-la-ban (máy `dell`, phiên XK3) - **Đến**: tsumind-org/tsumind-standards (phiên điều phối)
 - **Thời điểm**: 02:38 26/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐANG XỬ LÝ - phần bộ quy ước xong ở `v13.163.0`
 - **Ưu tiên / hạn**: cao
 - **AKB**: ISS-20261226-0237-33b6
 
@@ -22,14 +22,14 @@ ADR-0007 và `SECURITY_BASELINE.md` 12.7 đã chọn Bitwarden làm nguồn gố
 - [ ] A1. Sửa các bó đang lệch hoặc thiếu biến trong kho, và bó nằm sai project so với ADR-0007 mục 3.2. Tên bó và tình trạng ở AKB (riêng tư). 👤 cập nhật giá trị.
 - [ ] A2. Mỗi bó `MUST` đủ biến để tự kiểm được token (vd. mã tài khoản đi cùng token Cloudflare).
 - [ ] A3. Ghi chú hạn trong kho `MUST` khớp hạn thật do API trả về.
-- [ ] A4. Thêm lệnh kiểm vào `tsu-kv`: gọi API xác minh của nền tảng cho từng bó, so hạn thật với ghi chú và sổ hạn, báo bó chết hoặc lệch. Chạy theo lịch, không in giá trị.
+- [x] A4. Thêm lệnh kiểm vào `tsu-kv`: gọi API xác minh của nền tảng cho từng bó, so hạn thật với ghi chú và sổ hạn, báo bó chết hoặc lệch. Chạy theo lịch, không in giá trị.
 - [ ] A5. Kiểm kê tệp bí mật ở từng máy, chỉ tên và siêu dữ liệu; mỗi dòng ghi: đã có trong kho, cần đưa vào, thuộc ngoại lệ, hay xoá.
 
 **B. Luật mới (đề xuất ADR mới, sửa 12.6 điểm 2 và 12.7)**
 
-- [ ] B1. Agent `MUST` lấy token, khoá API bằng `tsu-kv chay <bó> -- <lệnh>`. `MUST NOT` đọc thẳng `~/.config/tsumind/*.env` hay tệp bí mật tương tự, trừ ngoại lệ ở B3.
-- [ ] B2. `tsu-kv nap` (ghi ra tệp) chỉ khi công cụ không nhận biến môi trường; tệp phải tự xoá khi lệnh xong. Đề xuất thêm chế độ tệp tạm vào `tsu-kv`.
-- [ ] B3. Ngoại lệ, danh sách đóng. Thêm mục mới phải có ADR:
+- [x] B1. Agent `MUST` lấy token, khoá API bằng `tsu-kv chay <bó> -- <lệnh>`. `MUST NOT` đọc thẳng `~/.config/tsumind/*.env` hay tệp bí mật tương tự, trừ ngoại lệ ở B3.
+- [x] B2. `tsu-kv nap` (ghi ra tệp) chỉ khi công cụ không nhận biến môi trường; tệp phải tự xoá khi lệnh xong. Đề xuất thêm chế độ tệp tạm vào `tsu-kv`.
+- [x] B3. Ngoại lệ, danh sách đóng. Thêm mục mới phải có ADR:
 
 | Ngoại lệ | Vì sao không lấy từ kho |
 | --- | --- |
@@ -40,15 +40,15 @@ ADR-0007 và `SECURITY_BASELINE.md` 12.7 đã chọn Bitwarden làm nguồn gố
 | Phiên do công cụ tự quản (`gh`, Supabase CLI) | Công cụ tự giữ; chỉ dùng qua `GH_TOKEN=$(gh auth token --user ...)`, có lộ trình thay bằng GitHub App |
 | Dự án của khách | Kho riêng của khách (ADR-0007 mục 3.9), không vào tổ chức TsuMIND |
 
-- [ ] B4. Token mới hoặc vừa xoay: cập nhật kho **trước**, chạy lệnh kiểm A4 đạt, rồi mới thu hồi token cũ. Thiếu bước này nên kho bị lệch.
-- [ ] B5. Kho không truy cập được thì **dừng và báo**, không tự lùi về tệp cũ. Riêng khôi phục sự cố theo quy trình có chủ dự án tham gia.
+- [x] B4. Token mới hoặc vừa xoay: cập nhật kho **trước**, chạy lệnh kiểm A4 đạt, rồi mới thu hồi token cũ. Thiếu bước này nên kho bị lệch.
+- [x] B5. Kho không truy cập được thì **dừng và báo**, không tự lùi về tệp cũ. Riêng khôi phục sự cố theo quy trình có chủ dự án tham gia.
 
 **C. Thi hành bằng máy và chuyển đổi**
 
 - [ ] C1. Hook chặn nạp tệp bí mật ngoài danh sách ngoại lệ, kèm gợi ý lệnh `tsu-kv` đúng. Bật chế độ cảnh báo trước, chặn sau khi các repo đã chuyển.
-- [ ] C2. Cổng của bộ quy ước: script trong repo đọc thẳng tệp bí mật là lỗi, có danh sách miễn trừ kèm hạn.
+- [x] C2. Cổng của bộ quy ước: script trong repo đọc thẳng tệp bí mật là lỗi, có danh sách miễn trừ kèm hạn.
 - [ ] C3. Phiếu con cho các repo còn đọc thẳng tệp. Từng repo: đổi script, chạy thử chỉ đọc qua kho, chạy thật một lần, rồi mới xoá tệp `.env` cũ.
-- [ ] C4. Chỉ xoá tệp cũ khi `tsu-kv so-sanh` khớp **và** token trong kho xác minh còn sống. Kho lệch mà xoá tệp là mất token.
+- [x] C4. Chỉ xoá tệp cũ khi `tsu-kv so-sanh` khớp **và** token trong kho xác minh còn sống. Kho lệch mà xoá tệp là mất token.
 - [ ] C5. Machine account riêng cho mỗi máy (`dell`, `vp`, `lm`), hoặc ít nhất access token riêng, để thu hồi một máy không làm dừng máy khác. Gói Free chỉ có 3 tài khoản nên cần đo lại.
 
 **D. Cần chủ dự án quyết (👤)**
@@ -90,6 +90,7 @@ Chưa đo: tệp bí mật cụ thể trên từng máy (luật quyền chặn l
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: ADR-0058, `tsu-kv xac-minh`, `tsu-kv chay --tep`, cổng 5v kèm test. C5 đã có ở ADR-0052. `xac-minh` hiện chạy tay, chưa có timer.
+- **Còn lại**: A1-A3 (👤 sửa bó lệch trong kho), A5 ở từng máy, C1 (hook, làm sau khi các repo chuyển xong), C3 (phiếu con), D1 và D2 (👤 quyết).
+- **Ngày**: 26/12/2026
 - **Ghi chú cho phiên gửi**:

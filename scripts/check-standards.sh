@@ -953,6 +953,25 @@ else
   fi
 fi
 
+# 5v. Script không đọc thẳng tệp token (SECURITY_BASELINE.md mục 12.7, ADR-0058, HD-0286). LƯU Ý tới hết 28/02/2027, TRƯỢT từ 01/03/2027.
+echo
+echo "5v. Token lấy từ kho, không đọc thẳng tệp (SECURITY_BASELINE.md mục 12.7)"
+TK_GATE="$STD_DIR/scripts/check-doc-tep-bi-mat.py"
+if [[ $IS_CENTRAL == 1 ]]; then
+  pass "repo trung tâm giữ công cụ và ca kiểm thử"
+elif [[ ! -f "$TK_GATE" ]]; then
+  warn "thiếu $TK_GATE - nâng bộ quy ước lên >= 13.163.0 (./scripts/sync-standards.sh)"
+elif tk_out="$(python3 -I -X utf8 "$TK_GATE" --root "$ROOT" 2>&1)"; then
+  pass "$tk_out"
+else
+  tk_tom="$(printf '%s\n' "$tk_out" | head -4 | paste -sd ';' -)"
+  if [[ "$(date +%Y%m%d)" -lt 20270301 ]]; then
+    warn "đọc thẳng tệp token (hạn 01/03/2027, sau đó chặn merge): $tk_tom"
+  else
+    fail "đọc thẳng tệp token: $tk_tom"
+  fi
+fi
+
 # 5o. Không dấu vết AI ở commit mới, mô tả PR, tệp công khai (AGENT_PROTOCOL.md 6.1 lớp 3, HD-0017 mục 2.3, Phase DV1). Commit mới
 #     của nhánh/PR và mô tả PR: TRƯỢT ngay. Tệp công khai đã có từ trước: LƯU Ý tới hết 15/01/2027 (phiếu con sửa), TRƯỢT từ 16/01/2027.
 #     Lịch sử `main` KHÔNG kiểm (HD-0017 mục 2.5). CI: checkout `fetch-depth: 0` + GH_TOKEN chỉ đọc để kiểm mô tả PR.

@@ -4,7 +4,11 @@
   tsu-kv [--tai-khoan may-agent-doc|may-agent-ghi|may-dieu-phoi|may-ubnd] <lệnh>
     kiem                         đăng nhập thử: in tên + id project đọc được
     liet-ke [--bo <bo>]          tên bí mật, bó, biến, project, ghi chú, độ dài - không giá trị
+    xac-minh [<bo>...]           gọi API chỉ đọc của nền tảng xem token còn sống, so hạn thật với ghi chú và sổ hạn; mã 1 khi có bó
+                                 bị từ chối, lệch, thiếu biến, hoặc bó gọi đích danh mà không kiểm được (ADR-0058) - không giá trị
     chay <bo> [<bo>...] -- <lệnh>   tiêm biến của bó vào môi trường lệnh con (không ghi đĩa) - cách ưu tiên
+    chay <bo> --tep <BIEN> -- <lệnh>   cho công cụ chỉ đọc được tệp: ghi tệp KEY=VALUE (nháy kiểu shell) 600 trên tmpfs, đường dẫn nằm ở
+                                 biến <BIEN>, tự xoá khi lệnh xong
     nap <bo> [--luu <tệp>] [--ghi-de]   ghi tệp KEY=VALUE 600 nguyên tử (mặc định ~/.config/tsumind/<bo>.env), giữ biến khác trong tệp
     so-sanh <bo> <tệp>           khớp/khác/thiếu từng biến giữa kho và tệp - không giá trị
     dat-khoa <tai-khoan>         (CHỦ DỰ ÁN, terminal riêng) nhập access token ẩn ⇒ ~/.config/tsumind/bws-<tai-khoan>.env 600
@@ -19,13 +23,19 @@ Biến môi trường: TSU_KV_TAI_KHOAN (mặc định may-agent-doc), TSU_KV_BW
 import sys; sys.dont_write_bytecode = True  # noqa: E702
 import getpass
 import hmac
+import http.client
 import json
 import os
 import re
+import shutil
+import signal
 import stat
 import subprocess
 import tempfile
 import time
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 HOME = os.environ.get("TSU_KV_HOME") or os.path.expanduser("~")
 CFG_DIR = os.path.join(HOME, ".config", "tsumind")
@@ -250,11 +260,20 @@ def lenh_chay(tk, a):
         raise Loi("thiếu `--` trước lệnh: tsu-kv chay <bo>... -- <lệnh>")
     i = a.index("--")
     bos, cmd = a[:i], a[i + 1:]
+    bien_tep = None
+    if "--tep" in bos:
+        j = bos.index("--tep")
+        bien_tep = bos[j + 1] if j + 1 < len(bos) else ""
+        if not BIEN_RE.match(bien_tep):
+            raise Loi("--tep cần tên biến nhận đường dẫn tệp, vd. --tep ENV_FILE")
+        bos = bos[:j] + bos[j + 2:]
     if not bos or not cmd:
         raise Loi("cần ít nhất một bó và một lệnh")
     if os.path.basename(cmd[0]) in DUMP or (os.path.basename(cmd[0]) in ("sh", "bash", "zsh") and len(cmd) == 1):
         raise Loi(f"`{cmd[0]}` sẽ in/lộ toàn bộ môi trường - từ chối (12.1)")
     du_lieu = lay_bo(tk, bos)
+    if bien_tep:
+        return chay_voi_tep(tk, du_lieu, bien_tep, cmd)
     env = dict(os.environ)
     for v in du_lieu.values():
         env.update(v)
@@ -263,6 +282,241 @@ def lenh_chay(tk, a):
     ghi_nhat_ky(tk, "chay", list(du_lieu), f"exec {os.path.basename(cmd[0])}")
     sys.stdout.flush()
     os.execvpe(cmd[0], cmd, env)
+
+
+def thu_muc_tam():
+    """Thư mục tmpfs: tệp không ghi lên hệ tệp trên đĩa (vẫn có thể bị đẩy ra swap). Không có thì từ chối, không lùi về /tmp."""
+    for d in (os.environ.get("TSU_KV_TAM"), os.environ.get("XDG_RUNTIME_DIR"), "/dev/shm"):
+        if d and os.path.isdir(d) and os.access(d, os.W_OK):
+            loai = subprocess.run(["stat", "-f", "-c", "%T", d], capture_output=True, text=True).stdout.strip()
+            if loai in ("tmpfs", "ramfs"):
+                return d
+    raise Loi("không có thư mục tmpfs (XDG_RUNTIME_DIR, /dev/shm) cho tệp tạm - dùng `chay` không --tep")
+
+
+def don_tam_cu(goc):
+    """Xoá thư mục tạm của lượt trước bị SIGKILL: tên mang pid, tiến trình đó không còn, đúng chủ."""
+    for ten in os.listdir(goc):
+        m = re.fullmatch(r"tsu-kv-(\d+)-\w+", ten)
+        p = os.path.join(goc, ten)
+        try:
+            if m and not os.path.exists(f"/proc/{m.group(1)}") and not os.path.islink(p) and os.lstat(p).st_uid == os.getuid():
+                shutil.rmtree(p, ignore_errors=True)
+        except OSError:  # lượt khác vừa dọn xong
+            continue
+
+
+def chay_voi_tep(tk, du_lieu, bien_tep, cmd):
+    gop = {}
+    for v in du_lieu.values():
+        gop.update(v)
+    goc = thu_muc_tam()
+    don_tam_cu(goc)
+    con, cho = None, []
+
+    def nhan(so, _khung):
+        # Ctrl+C, Ctrl+\: terminal đã gửi cho cả nhóm tiến trình, gửi thêm là lần thứ hai (nhiều công cụ hiểu là buộc dừng).
+        if con is None:
+            cho.append(so)
+        elif so in (signal.SIGTERM, signal.SIGHUP) and con.poll() is None:
+            con.send_signal(so)
+
+    cu = {so: signal.signal(so, nhan) for so in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT, signal.SIGQUIT)
+          if signal.getsignal(so) != signal.SIG_IGN}  # nohup: giữ nguyên tín hiệu đang bị bỏ qua
+    d = tempfile.mkdtemp(prefix=f"tsu-kv-{os.getpid()}-", dir=goc)  # 700
+    tep = os.path.join(d, "bo.env")
+    try:
+        ghi_nguyen_tu(tep, "".join(dong_env(k, x) for k, x in gop.items()))
+        bao(f"ghi {len(gop)} biến ({', '.join(sorted(gop))}) vào tệp tạm trên tmpfs, đường dẫn ở ${bien_tep}")
+        ghi_nhat_ky(tk, "chay", list(du_lieu), f"tep {os.path.basename(cmd[0])}")
+        sys.stdout.flush()
+        if cho:
+            return 128 + cho[0]
+        con = subprocess.Popen(cmd, env=dict(os.environ, **{bien_tep: tep}))
+        for so in cho:  # tới đúng lúc đang tạo lệnh con
+            con.send_signal(so)
+        ma = con.wait()
+        return 128 - ma if ma < 0 else ma
+    finally:
+        try:
+            os.unlink(tep)
+        except OSError:
+            pass
+        shutil.rmtree(d, ignore_errors=True)
+        if os.path.exists(tep):
+            bao(f"KHÔNG xoá được tệp tạm {tep} - xoá tay ngay")
+        for so, xu_ly in cu.items():
+            signal.signal(so, xu_ly)
+
+
+# --- xac-minh (ADR-0058): mỗi nền tảng một lời gọi CHỈ ĐỌC tới đúng máy chủ của nó. Giá trị chỉ nằm trong header, không vào URL/argv/lỗi.
+API = {"cloudflare": "https://api.cloudflare.com/client/v4", "resend": "https://api.resend.com", "vercel": "https://api.vercel.com",
+       "virustotal": "https://www.virustotal.com/api/v3"}
+MA_BAM_THU = "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f"  # SHA-256 công khai của tệp thử EICAR
+SO_HAN = os.path.join(HOME, ".local", "share", "tsumind", "so-han.tsv")
+SONG, TU_CHOI, KHONG_RO, KHONG_KIEM = "sống", "BỊ TỪ CHỐI", "không rõ", "không có API kiểm"
+ACC_RE = re.compile(r"[0-9a-f]{32}")
+
+
+class _KhongChuyenHuong(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *_a, **_k):  # theo chuyển hướng là gửi header token sang máy chủ khác
+        return None
+
+
+def goi_api(url, header):
+    """-> (mã HTTP, JSON hoặc {}); mã 0 khi lỗi mạng."""
+    goc = os.environ.get("TSU_KV_API_THU")  # chỉ cho test (kèm TSU_KV_HOME): máy chủ giả ở 127.0.0.1
+    if goc and os.environ.get("TSU_KV_HOME"):
+        if not re.fullmatch(r"http://127\.0\.0\.1:\d+", goc):
+            raise Loi("TSU_KV_API_THU chỉ nhận http://127.0.0.1:<cổng>")
+        url = goc + "/" + url.split("://", 1)[1]
+    try:
+        rq = urllib.request.Request(url, headers={"User-Agent": "tsu-kv", **header})
+        with urllib.request.build_opener(_KhongChuyenHuong).open(rq, timeout=15) as r:
+            ma, than = r.status, r.read()
+    except urllib.error.HTTPError as e:
+        ma = e.code
+        try:
+            than = e.read(65536)
+        except (OSError, http.client.HTTPException):
+            than = b""
+    except (OSError, ValueError, http.client.HTTPException):
+        return 0, {}
+    try:
+        d = json.loads(than)
+        return ma, d if isinstance(d, dict) else {}
+    except ValueError:
+        return ma, {}
+
+
+def ma_loi_cloudflare(d):
+    ds = d.get("errors")
+    return {e.get("code") for e in ds if isinstance(e, dict)} if isinstance(ds, list) else set()
+
+
+def kiem_cloudflare(token, acc, muon):
+    """Chỉ nói BỊ TỪ CHỐI khi nền tảng nói token sai (mã 1000) hoặc đã tắt. 403 có thể do lọc IP (ADR-0053) nên là không rõ."""
+    h = {"Authorization": "Bearer " + token}
+    ds = ([f"{API['cloudflare']}/accounts/{acc}/tokens/verify"] if acc else []) + [f"{API['cloudflare']}/user/tokens/verify"]
+    sai = []
+    for url in ds:  # token của tài khoản và token cá nhân kiểm ở hai địa chỉ khác nhau
+        ma, d = goi_api(url, h)
+        kq = d.get("result")
+        if ma == 200 and isinstance(kq, dict) and kq.get("status"):
+            return (SONG if kq["status"] == "active" else TU_CHOI), str(kq.get("expires_on") or "")[:10] or "khong"
+        sai.append(ma == 401 and 1000 in ma_loi_cloudflare(d))
+    return (TU_CHOI if acc and not muon and all(sai) else KHONG_RO), ""
+
+
+def kiem_resend(token):
+    ma, d = goi_api(API["resend"] + "/domains", {"Authorization": "Bearer " + token})
+    if ma == 200 or d.get("name") == "restricted_api_key":  # khoá chỉ gửi thư: 401 nhưng còn sống
+        return SONG
+    return TU_CHOI if ma in (400, 401, 403) and "invalid" in str(d.get("message", "")).lower() else KHONG_RO
+
+
+def kiem_vercel(token):  # v2/user trả 403 với token giới hạn theo dự án (SECURITY_BASELINE 12.3 điểm 5)
+    ma, d = goi_api(API["vercel"] + "/v9/projects?limit=1", {"Authorization": "Bearer " + token})
+    e = d.get("error")
+    return SONG if ma == 200 else TU_CHOI if isinstance(e, dict) and e.get("invalidToken") is True else KHONG_RO
+
+
+def kiem_virustotal(token):
+    ma, d = goi_api(f"{API['virustotal']}/files/{MA_BAM_THU}", {"x-apikey": token})
+    e = d.get("error")
+    return SONG if ma == 200 else TU_CHOI if isinstance(e, dict) and e.get("code") == "WrongCredentialsError" else KHONG_RO
+
+
+KIEM = {"RESEND_API_KEY": kiem_resend, "VERCEL_TOKEN": kiem_vercel, "VT_API_KEY": kiem_virustotal}
+
+
+def kiem_mot_bo(v, acc, muon):
+    """-> (kết luận xấu nhất trong các token của bó, hạn thật 'YYYY-MM-DD' | 'khong' | '' khi nền tảng không trả)."""
+    kq, han = [], ""
+    if "CLOUDFLARE_API_TOKEN" in v:
+        tt, han = kiem_cloudflare(v["CLOUDFLARE_API_TOKEN"], acc, muon)
+        kq.append(tt)
+    kq += [ham(v[bien]) for bien, ham in KIEM.items() if bien in v]
+    return next((x for x in (TU_CHOI, KHONG_RO, SONG) if x in kq), KHONG_KIEM), han
+
+
+def han_so():
+    """Sổ hạn của máy -> {bó: hạn} cho các dòng `kho:<bo>`."""
+    out = {}
+    try:
+        with open(SO_HAN, encoding="utf-8") as f:
+            cot = f.readline().rstrip("\n").split("\t")
+            i, j = cot.index("tep"), cot.index("ngay_het_han")
+            for dong in f:
+                o = dong.rstrip("\n").split("\t")
+                if len(o) > max(i, j) and o[i].startswith("kho:"):
+                    out[o[i][4:].strip()] = o[j].strip()
+    except (OSError, ValueError):
+        pass
+    return out
+
+
+def lenh_xac_minh(tk, a):
+    chon = {chuan_bo(b)[0] for b in a}
+    bo, ghi_chu = {}, {}
+    for s in goi_bws(tk, "secret", "list"):
+        up, _, bien = s.get("key", "").partition("__")
+        if not bien:
+            continue
+        ten = up.lower().replace("_", "-")
+        bo.setdefault(ten, {})[bien] = s.get("value") or ""
+        m = re.search(r"\bhan=(\d{4}-\d{2}-\d{2}|khong)\b", s.get("note") or "")
+        ghi_chu.setdefault(ten, {})[bien] = m.group(1) if m else ""
+    thieu = chon - set(bo)
+    if thieu:
+        raise Loi(f"`{tk}` không đọc được bó: {', '.join(sorted(thieu))}")
+    acc_chung = {}  # cloudflare-<tài khoản>-*: mượn mã tài khoản của bó cùng tài khoản để vẫn kiểm được bó thiếu biến
+    for ten, v in bo.items():
+        if ACC_RE.fullmatch(v.get("CLOUDFLARE_ACCOUNT_ID", "")):
+            acc_chung.setdefault("-".join(ten.split("-")[:2]), set()).add(v["CLOUDFLARE_ACCOUNT_ID"])
+    ds = sorted(chon or bo)
+
+    def mot(ten):
+        acc = bo[ten].get("CLOUDFLARE_ACCOUNT_ID", "")
+        if ACC_RE.fullmatch(acc):
+            return kiem_mot_bo(bo[ten], acc, False)
+        chung = acc_chung.get("-".join(ten.split("-")[:2]), set())  # sai khuôn thì không đưa vào URL: có thể là token dán nhầm ô
+        return kiem_mot_bo(bo[ten], next(iter(chung)) if len(chung) == 1 else "", True)
+
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        kq = dict(zip(ds, ex.map(mot, ds)))
+    so, loi, chua = han_so(), 0, 0
+    print("bo\tket-qua\than-that\tcan-sua")
+    for ten in ds:
+        tt, han = kq[ten]
+        sua, luu_y = [], []
+        if tt == TU_CHOI:
+            sua.append("nền tảng nói token sai hoặc đã tắt: đối chiếu mã tài khoản, rồi xoay hoặc cập nhật kho")
+        if tt == KHONG_RO:
+            sua.append("chưa kết luận được (mạng, lọc IP, thiếu quyền hoặc thiếu mã tài khoản): KHÔNG xoay khi chưa rõ")
+        if tt == KHONG_KIEM:
+            chua += 1
+            (sua if chon else luu_y).append("chưa kiểm: thử bằng lệnh chỉ đọc của nền tảng")
+        if "CLOUDFLARE_API_TOKEN" in bo[ten]:
+            acc = bo[ten].get("CLOUDFLARE_ACCOUNT_ID", "")
+            if not acc:
+                sua.append("thiếu biến CLOUDFLARE_ACCOUNT_ID")
+            elif not ACC_RE.fullmatch(acc):
+                sua.append("CLOUDFLARE_ACCOUNT_ID sai khuôn (32 ký tự hex)")
+        note = {x for k, x in ghi_chu[ten].items() if k != "CLOUDFLARE_ACCOUNT_ID"}
+        if "" in note:
+            sua.append("ghi chú thiếu han=")
+        if han:
+            sua += [f"ghi chú ghi hạn {x}" for x in sorted(note - {han, ""})]
+            if ten not in so:
+                luu_y.append("sổ hạn máy này chưa có dòng")
+            elif so[ten] != han:
+                sua.append(f"sổ hạn ghi {so[ten] or 'trống'}")
+        loi += bool(sua)
+        print(f"{ten}\t{tt}\t{han or '-'}\t{'; '.join(sua + [f'(lưu ý) {x}' for x in luu_y]) or '-'}")
+    print(f"{len(ds)} bó: {sum(kq[t][0] == SONG for t in ds)} báo sống, {chua} chưa kiểm được bằng API, {loi} cần sửa")
+    ghi_nhat_ky(tk, "xac-minh", sorted(chon), f"{loi} bo can sua")
+    return 1 if loi else 0
 
 
 def lenh_nap(tk, a):
@@ -437,7 +691,7 @@ def lenh_xoa_tep_nhap(_tk, a):
     return 0
 
 
-LENH = {"kiem": lenh_kiem, "liet-ke": lenh_liet_ke, "chay": lenh_chay, "nap": lenh_nap, "so-sanh": lenh_so_sanh,
+LENH = {"kiem": lenh_kiem, "liet-ke": lenh_liet_ke, "xac-minh": lenh_xac_minh, "chay": lenh_chay, "nap": lenh_nap, "so-sanh": lenh_so_sanh,
         "dat-khoa": lenh_dat_khoa, "tao-tep-nhap": lenh_tao_tep_nhap, "xoa-tep-nhap": lenh_xoa_tep_nhap}
 
 
@@ -446,8 +700,11 @@ def bo_trong_lenh(argv):
     a = argv[1:]
     if argv[0] == "chay":
         a = a[:a.index("--")] if "--" in a else a
+        a = [x for j, x in enumerate(a) if "--tep" not in (x, a[j - 1] if j else "")]
     elif argv[0] in ("nap", "so-sanh"):
         a = a[:1]
+    elif argv[0] == "xac-minh":
+        pass
     else:
         return []
     out = []

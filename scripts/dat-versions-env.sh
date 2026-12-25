@@ -5,12 +5,12 @@
 #
 #   scripts/dat-versions-env.sh --chi-moi-truong tsumind-org/<repo>   # tạo Environment + 2 chính sách, KHÔNG đặt secret
 #     (mã thoát 1 với dòng "chưa có secret" là BÌNH THƯỜNG ở bước này - secret do tsumind đặt sau)
-#   ( set -a; . ~/.config/tsumind/versions-raise-<sp>.env; set +a; scripts/dat-versions-env.sh tsumind-org/<repo> )
+#   tsu-kv --tai-khoan may-agent-ghi chay versions-raise-<sp> -- scripts/dat-versions-env.sh tsumind-org/<repo>
 #   scripts/dat-versions-env.sh --kiem tsumind-org/<repo>     # chỉ đọc: Environment, chính sách nhánh/thẻ, TÊN secret
 #
 # Bí mật RIÊNG từng sản phẩm (HD-0210, VR1/HD-0065): phiên website chính `tsumind` cấp bằng `scripts/bi-mat-nang-ban-ke.sh --dat <sp>
 # <repo> <kênh,...>` (sinh, đặt secret repo, đăng ký băm ở máy chủ). Cách thường dùng: `--chi-moi-truong` rồi gửi phiếu cho tsumind.
-# Biến nhận token khi tự đặt: TSU_VERSIONS_TOKEN hoặc VERSIONS_RAISE_SECRET (tệp riêng sản phẩm). Máy chủ đòi >= 32 ký tự.
+# Biến nhận token khi tự đặt: TSU_VERSIONS_TOKEN hoặc VERSIONS_RAISE_SECRET (bó riêng sản phẩm). Máy chủ đòi >= 32 ký tự.
 # `VERSIONS_RAISE_TOKEN` (bí mật CHUNG cũ) bị TỪ CHỐI: bí mật chung không được rải thêm sang repo nào.
 # GH_TOKEN trống ⇒ lấy của tài khoản admin org `tsumind-dev` (không đổi tài khoản active, không in).
 # Làm gì: (1) PUT environments/versions với chính sách triển khai tuỳ chọn; (2) thêm chính sách nhánh `main` + thẻ `v*` còn thiếu;

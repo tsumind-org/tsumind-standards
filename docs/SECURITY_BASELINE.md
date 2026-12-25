@@ -1,4 +1,4 @@
-# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.43.0)
+# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.44.0)
 
 > **Bất khả xâm phạm.** File này là chuẩn tối thiểu, không phải danh sách gợi ý.
 >
@@ -639,7 +639,7 @@ thư mục dự án** (`~/.config/**`, `~/.ssh/**`, tệp token ở thư mục n
 | Hạng mục | Yêu cầu |
 | --- | --- |
 | Quyền | Tệp bí mật `600`, thư mục chứa bí mật `700`, chủ sở hữu là tài khoản người dùng. `MUST NOT` nới quyền (`644`, `755`, `777`) |
-| Vị trí | Ngoài repo: `~/.config/tsumind/<tên>.env` (thư mục cũ `~/.config/tsudev/` chỉ còn tới khi chuyển xong - TM-L), đặt tên theo tầng ở mục 12.6. Tệp `*.env` nằm NGAY ở gốc `~/.config/tsumind/`; thư mục con `~/.config/tsumind/<sp>/` là cấu hình sản phẩm (`INSTALL_LOCATIONS.md` mục 5, phiếu XD-0001) - không đặt bí mật máy agent trong thư mục con sản phẩm, sản phẩm không đụng gốc. Trong repo chỉ `.env*`, `.dev.vars*` đã gitignore. `MUST NOT` nằm trong mã nguồn, test, tài liệu, log, ảnh chụp màn hình, `artifacts` CI |
+| Vị trí | Token nền tảng: trong kho (mục 12.7). Phần được giữ ở tệp theo ADR-0058 mục 3: ngoài repo, `~/.config/tsumind/<tên>.env` (thư mục cũ `~/.config/tsudev/` chỉ còn tới khi chuyển xong - TM-L), đặt tên theo tầng ở mục 12.6. Tệp `*.env` nằm NGAY ở gốc `~/.config/tsumind/`; thư mục con `~/.config/tsumind/<sp>/` là cấu hình sản phẩm (`INSTALL_LOCATIONS.md` mục 5, phiếu XD-0001) - không đặt bí mật máy agent trong thư mục con sản phẩm, sản phẩm không đụng gốc. Trong repo chỉ `.env*`, `.dev.vars*` đã gitignore. `MUST NOT` nằm trong mã nguồn, test, tài liệu, log, ảnh chụp màn hình, `artifacts` CI |
 | Hệ tệp | Bí mật dạng rõ chỉ trên hệ tệp Linux. `MUST NOT` lưu bản rõ trên `/mnt/<ổ Windows>` (NTFS bỏ qua `chmod`, mọi tiến trình Windows đọc được), thư mục đồng bộ đám mây, ổ USB |
 | Định dạng | `KEY=VALUE`, một tệp một mục đích, tên biến nói rõ phạm vi (`CLOUDFLARE_DNS_TOKEN`, không `TOKEN`) |
 | Sao lưu | Ra ngoài máy `MUST` mã hoá trước (`age -p` -> `.age`; hoặc kho mật khẩu). Khoá ký phát hành (updater, keystore, code signing) `MUST` có ít nhất 1 bản sao lưu mã hoá ngoài máy |
@@ -723,13 +723,13 @@ check bắt buộc hay nhờ phiên khác duyệt/gộp hộ - kích lại bằn
 | Tầng | Dùng cho | Nơi giữ, đặt tên | Bắt buộc |
 | --- | --- | --- | --- |
 | 0 - CI (đích chuẩn) | Deploy production khi merge `main` | Environment secret `production` của TỪNG repo; `MUST NOT` org secret dùng chung cho token ghi | `environment: production` chỉ nhánh `main`; repo có dữ liệu cá nhân production thêm required reviewer (từ v3.16.0, ADR-0022: chỉ `nguyentrangtinhsu` duyệt, bằng tay, như mọi Environment khoá ký, ADR-0022 mục 2.2.1); action ghim SHA; OIDC/ngắn hạn khi nền tảng hỗ trợ; token CI tách khỏi token máy agent |
-| 1 - Máy agent | Việc thường ngày trên máy, deploy xem trước/khẩn cấp | `~/.config/tsumind/<nen-tang>-<tai-khoan>-<nhom-quyen>.env` (vd. `cloudflare-tsumind-pages.env`) | Token sở hữu bởi account khi nền tảng có (Cloudflare Account API token); ghi production <= 30 ngày, còn lại <= 90 ngày; lọc IP khi được; nhóm ghi/xoá hạ tầng nhạy (DNS, WAF, Access, ruleset) chỉ phiên điều phối dùng - trừ zone khách do agent repo khách vận hành (ADR-0003 mục 4.3, v3.18.0) |
-| 2 - Theo dự án | Chỉ khi: nền tảng cô lập được theo tài nguyên (R2 bucket, zone, repo GitHub, domain Resend, khoá dự án Supabase/Neon); HOẶC dự án ở tài khoản khác/khách (`ubnd*`...); HOẶC dữ liệu cá nhân production chưa lên tầng 0 | `~/.config/tsumind/<repo>-<nền tảng>.env`, ghi lý do trong `AGENTS.md` của repo | Không gộp token khách vào token TsuMIND; ghim tài khoản, `--kiem`, hạn ngắn như tầng 1 |
-| 3 - Chỉ đọc | `--kiem`, giám sát, kiểm kê | `~/.config/tsumind/<nen-tang>-<tai-khoan>-doc.env` | Chỉ quyền đọc; hạn <= 90 ngày |
+| 1 - Máy agent | Việc thường ngày trên máy, deploy xem trước/khẩn cấp | Bó `<nen-tang>-<tai-khoan>-<nhom-quyen>` trong kho (vd. `cloudflare-tsumind-pages`, mục 12.7) | Token sở hữu bởi account khi nền tảng có (Cloudflare Account API token); ghi production <= 30 ngày, còn lại <= 90 ngày; lọc IP khi được; nhóm ghi/xoá hạ tầng nhạy (DNS, WAF, Access, ruleset) chỉ phiên điều phối dùng - trừ zone khách do agent repo khách vận hành (ADR-0003 mục 4.3, v3.18.0) |
+| 2 - Theo dự án | Chỉ khi: nền tảng cô lập được theo tài nguyên (R2 bucket, zone, repo GitHub, domain Resend, khoá dự án Supabase/Neon); HOẶC dự án ở tài khoản khác/khách (`ubnd*`...); HOẶC dữ liệu cá nhân production chưa lên tầng 0 | Bó `<repo>-<nen-tang>` trong kho (khách: kho riêng của khách), ghi lý do trong `AGENTS.md` của repo | Không gộp token khách vào token TsuMIND; ghim tài khoản, `--kiem`, hạn ngắn như tầng 1 |
+| 3 - Chỉ đọc | `--kiem`, giám sát, kiểm kê | Bó `<nen-tang>-<tai-khoan>-chi-doc` trong kho | Chỉ quyền đọc; hạn <= 90 ngày |
 
 1. Nền tảng chỉ cấp quyền theo cả tài khoản (Cloudflare Pages/Workers/D1, Vercel, Render...) `MUST NOT` tạo token riêng dự án chỉ để
    "cô lập" - dùng tầng 1. Chưa đo được phạm vi cô lập của nền tảng ⇒ coi như không cô lập được (tầng 1), vẫn tách nhóm quyền.
-2. Script deploy `MUST` đọc theo thứ tự tầng 2 (nếu có lý do) → tầng 1, ghim `account_id`/`project_ref` trong repo, chạy `--kiem`
+2. Script deploy `MUST` nhận token qua biến môi trường do `tsu-kv chay` tiêm (mục 12.7), bó tầng 2 (nếu có lý do) → tầng 1, ghim `account_id`/`project_ref` trong repo, chạy `--kiem`
    chỉ đọc trước khi ghi và báo lỗi khi tài khoản của token khác giá trị ghim; `MUST NOT` dựa vào phiên đăng nhập chung
    (`wrangler login`, `vercel login`...); GitHub chọn tài khoản theo lệnh `GH_TOKEN=$(gh auth token --user <tk>) <lệnh>`.
 3. **Token gốc** (từ v3.27.0, [ADR-0031](adr/0031-token-goc-agent-tu-quan-ly-token-va-tai-nguyen.md), chủ dự án 10/12/2026): chủ dự án tạo
@@ -759,13 +759,16 @@ check bắt buộc hay nhờ phiên khác duyệt/gộp hộ - kích lại bằn
 > [ADR-0007](adr/0007-kho-bi-mat-cli-may-agent.md): Bitwarden Secrets Manager (gói Free, máy chủ US) là **nguồn gốc** của token nền tảng
 > tầng 1-3 (mục 12.6) - thêm tầng NẠP, không đổi cách phân tầng. Công cụ + hướng dẫn: `scripts/kv/README.md`.
 
-1. Agent `MUST` dùng kho chỉ qua `tsu-kv` (`kiem`, `liet-ke`, `chay`, `nap`, `so-sanh`); `MUST NOT` gọi `bws secret ...`/`bws run`
+1. Agent `MUST` dùng kho chỉ qua `tsu-kv` (`kiem`, `liet-ke`, `xac-minh`, `chay`, `nap`, `so-sanh`); `MUST NOT` gọi `bws secret ...`/`bws run`
    trực tiếp (`bws secret list` in CẢ giá trị), `MUST NOT` đặt access token vào argv (`bws -t`). Hook `noleak-guard` thi hành.
-2. Ưu tiên `tsu-kv chay <bo> -- <lệnh>` (biến chỉ sống trong tiến trình con); chỉ `tsu-kv nap` khi công cụ bắt buộc đọc tệp.
+2. **Token chỉ lấy từ kho** (từ v3.44.0, [ADR-0058](adr/0058-agent-chi-dung-token-tu-kho.md), HD-0286): dùng `tsu-kv chay <bo> -- <lệnh>`; công cụ bắt buộc đọc tệp thì
+   `tsu-kv chay <bo> --tep <BIEN> -- <lệnh>` (tệp trên tmpfs, tự xoá). `MUST NOT` đọc thẳng `~/.config/tsumind/*.env`, trừ danh sách đóng ở ADR-0058 mục 3. Kho không truy cập
+   được thì dừng và báo, không lùi về tệp cũ. Script cũ chuyển dần: cổng 5v LƯU Ý tới hết 28/02/2027, sau đó chặn. Chỉ xoá tệp cũ khi `so-sanh` khớp và `xac-minh` báo sống.
 3. Machine account `MUST` chỉ có quyền **đọc**, theo 3 nhóm (`may-agent-doc`, `may-agent-ghi`, `may-dieu-phoi`); access token hạn
    <= 90 ngày, tệp `~/.config/tsumind/bws-<tai-khoan>.env` 600 trên ổ Linux, có dòng sổ hạn. Chủ dự án nhập bằng `tsu-kv dat-khoa`
    (terminal riêng, nhập ẩn); agent `MUST NOT` nhập/tạo/sửa access token hay bí mật trong kho, `MUST NOT` giữ mật khẩu chính Bitwarden.
-4. Token mới tạo/xoay: chủ dự án dán thẳng vào kho (giao diện web); clipboard (`tsu-nhan-bi-mat`) chỉ là đường dự phòng.
+4. Token mới tạo/xoay: chủ dự án dán thẳng vào kho (giao diện web); clipboard (`tsu-nhan-bi-mat`) chỉ là đường dự phòng. Thứ tự `MUST`: cập nhật kho, `tsu-kv xac-minh <bo>` báo `sống` (nền tảng chưa có API kiểm: chạy một lệnh chỉ đọc bằng token mới),
+   chuyển nơi dùng, rồi mới thu hồi token cũ. Bó đủ biến để tự kiểm, ghi chú `han=` khớp hạn thật. Phiên điều phối chạy `xac-minh` cho mọi bó mỗi tuần.
 5. `MUST NOT` đưa lên kho: khoá ký phát hành (updater, keystore, code signing, GPG kho gói), token ghi production của CI tầng 0, bí
    mật dự án tài khoản khách. Nghi lộ access token ⇒ Revoke trên web + phiếu XK + xoay token nền tảng trong nhóm đó (mục 12.3).
 6. Mật khẩu chính Bitwarden + mã khôi phục 2FA của chủ dự án ở KeePassXC (kho của người, ngoại tuyến).
@@ -892,6 +895,12 @@ Sự cố 05/12/2026: deploy key của bot excavator (scoop-bucket) và bot cậ
    hoặc `lsblk` (Linux) trước khi coi một ổ là bản sao lưu.
 3. Khoá giải mã bản sao lưu `MUST NOT` nằm bản rõ cạnh bản sao hay trên ổ Windows; giữ một bản ngoài máy.
 4. Bản sao lưu trượt quá 26 giờ (kể cả chỉ trượt bước kiểm toàn vẹn) `MUST` báo chủ dự án. Khôi phục thử hằng tháng.
+5. **Phạm vi là "lấy hết, trừ danh sách loại trừ"** (từ v3.44.0, KN-0082): sao lưu cả thư mục nhà, danh sách loại trừ chỉ gồm thứ tải lại hoặc dựng lại được. `MUST NOT` liệt kê từng thư mục
+   cần lấy: thiếu một dòng thì không có gì báo lỗi. Mẫu loại trừ như `**/build`, `**/dist` phải thử với tệp được git theo dõi, vì có repo để mã nguồn ở đó.
+6. **Kiểm theo nơi tạo, không theo vai trò máy** (KN-0079): máy nào tạo hoặc giữ khoá ký, khoá sao lưu thì máy đó `MUST` có bản mã hoá ở nơi khác. Tạo khoá ký mới thì có bản
+   sao lưu **trước** khi dùng khoá để phát hành. Khoá giải mã `MUST NOT` chỉ nằm trên máy được sao lưu.
+7. **Khoá ngoài repo** để trong `~/.config/tsumind/`. Repo để ở thư mục khác thì khai đường dẫn trong `AGENTS.md` của repo.
+8. Khôi phục thử `MUST` có ít nhất một tệp trong `~/.config`, so mã băm và không in nội dung. Chỉ lấy mẫu ngẫu nhiên thì không chứng minh được khoá đã được sao lưu.
 
 ### 12.13. An toàn dữ liệu toàn máy agent (MUST - ADR-0042, LM-078, 22/12/2026, v3.32.0)
 
