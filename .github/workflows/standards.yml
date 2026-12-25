@@ -96,6 +96,9 @@ jobs:
       - name: Rà quét bảo mật chỉ đọc, chỉ đếm bí mật (RQ1)
         run: ./scripts/test-gh-ra-quet.sh
 
+      - name: Công cụ tạo ruleset thẻ chỉ tạo mới (ADR-0011 2.9, HD-0277)
+        run: python3 -I scripts/tao-ruleset-the.py --tu-kiem
+
       - name: Độ trễ phát hành so với main (VERSIONING 2.7, HD-0252)
         run: python3 -I scripts/test-check-do-tre-phat-hanh.py
 

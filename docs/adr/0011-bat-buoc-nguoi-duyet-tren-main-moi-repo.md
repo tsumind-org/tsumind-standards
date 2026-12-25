@@ -86,7 +86,7 @@ Tính năng trả phí được thay bằng công cụ miễn phí theo bảng `
 `tsumind-org/tsu2015` giữ 0 người duyệt như đang có. Căn cứ: phiếu XD-0092 ghi chủ dự án chọn mức này trong phiên tsu2015; ngày 24/12/2026 chủ dự án
 uỷ quyền phiên bộ quy ước tự chọn phương án cho phiếu, phiên chọn giữ. Repo này vẫn `MUST` bắt buộc PR, check xanh, chặn force-push và xoá nhánh, 0 bypass.
 Danh sách ngoại lệ là `MOT_NGUOI` trong `scripts/ruleset-mau.py`. Thêm repo cần quyết định của chủ dự án cho đúng repo đó. Mọi repo khác giữ mục 2.1 và 2.3.
-Agent vẫn không tự ghi ruleset: chủ dự án chạy `ruleset-mau.py --ghi`.
+Agent vẫn không tự ghi ruleset nhánh: chủ dự án chạy `ruleset-mau.py --ghi`. Ruleset thẻ theo mục 2.9.
 
 ### 2.8. Khoá deploy của bot ở `scoop-bucket` (từ `v13.150.1`)
 
@@ -99,6 +99,20 @@ Chủ dự án duyệt ngày 24/12/2026, xác nhận lại ngày 25/12/2026: kho
 4. Admin, app, vai trò khác vẫn không được bypass. PR của người và agent vẫn cần duyệt như mục 2.1.
 
 Danh sách là `KHOA_BOT` trong `scripts/ruleset-mau.py`. Thêm repo cần quyết định của chủ dự án cho đúng repo đó.
+
+### 2.9. Ruleset thẻ `v*`: agent tự tạo (từ `v13.156.0`, phiếu HD-0277)
+
+Chủ dự án đồng ý ngày 25/12/2026. Mọi repo trong `tsumind-org` `MUST` có hai ruleset thẻ trước thẻ `v*` đầu tiên, áp cho `refs/tags/v*` và `refs/tags/V*`:
+
+| Tên | Luật | Bypass |
+| --- | --- | --- |
+| `release-tags` | `deletion`, `update`, `non_fast_forward` | không |
+| `release-tags-admin-only` | `creation` | vai trò admin của repo |
+
+1. Agent tự tạo bằng `scripts/tao-ruleset-the.py --ghi <repo>`, và chỉ bằng công cụ này. Công cụ chỉ tạo mới: không có đường sửa, hạ, xoá, không đụng ruleset nhánh.
+   Hook vẫn chặn mọi lệnh `gh api`, `gh ruleset` ghi ruleset. Sửa, tắt hay xoá ruleset thẻ đã có: chủ dự án làm.
+2. Trước khi tạo, kiểm quy trình phát hành: thẻ phải do người hoặc agent đẩy bằng tài khoản admin. Workflow tạo thẻ bằng `GITHUB_TOKEN` sẽ bị chặn, nên sửa workflow trước.
+3. `gh-ra-quet.sh --cong` báo vi phạm khi repo có thẻ `v*` mà thiếu luật `deletion`, `update` (không ai vượt được) hoặc `creation`.
 
 ## 3. Hệ quả
 
