@@ -8,6 +8,11 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.159.2 - 25/12/2026
+
+- `AGENT_PROTOCOL.md`: PR Dependabot chậm `main` thì bình luận `@dependabot recreate`, không dùng `gh pr update-branch`. Commit gộp do máy tạo làm `duyet-pr.py` từ chối
+  đúng luật (gặp ở tsucwico #227, #228).
+
 ## 13.159.1 - 25/12/2026
 
 - `check-naming.sh` bỏ qua tệp `.standards-ma-goi-bo-qua` ở gốc repo: tệp này buộc nêu tên cũ và đã có `check-ma-goi.py` soát (HD-0217). Repo con gỡ dòng miễn trừ tương ứng
