@@ -123,12 +123,13 @@ Agent tự mở **hai hồ sơ Edge tách riêng**, 👤 đăng nhập vào từ
    hết hạn) thì dừng, báo 👤; `MUST NOT` dùng tài khoản chủ sở hữu để đi vòng.
 2. Trước mỗi lần ghi, đọc trên trang để chắc đang ở đúng tài khoản, đúng nhà phát triển, đúng app. Không chép email vào repo, nhật ký hay ảnh chụp.
 3. Tạo app là đăng ký luôn mã gói, không đổi được về sau, và có ô cam kết pháp lý: nêu tên app, mã gói, loại, miễn phí, quyền sẽ cấp cho tài khoản agent rồi chờ 👤 đồng ý một câu.
-   Một câu đồng ý dùng được cho cả tạo app và cấp quyền đã nêu. Mọi việc ghi khác bằng tài khoản chủ sở hữu, và các bước ở mục 2 bước 5, vẫn hỏi từng lần.
+   Một câu đồng ý dùng được cho cả tạo app và cấp quyền đã nêu. Mọi việc ghi khác bằng tài khoản chủ sở hữu (trừ lưu nháp ở điểm 6), và các bước ở mục 2 bước 5, vẫn hỏi từng lần.
 4. Quyền cấp cho tài khoản agent: chỉ theo app, tối đa 90 ngày, không quản trị, tài chính hay phát hành công khai (`SECURITY_BASELINE.md` mục 12.14).
 5. Làm hết phần việc của **chủ sở hữu** trước rồi mới điền bằng tài khoản agent; cần lại thì mở hồ sơ mới. Hồ sơ này chỉ sống trong phiên: xong phần việc thì 👤 đăng xuất, agent đóng Edge và xoá thư mục ngay, không giữ sang phiên sau. Hồ sơ của **agent** chỉ được giữ khi đủ
    mọi điều kiện ở mục 12.14.
 6. Chưa có tài khoản agent thì đề xuất 👤 tạo trước. Nền tảng không cho mời tài khoản phụ thì làm cả phiên bằng tài khoản chủ sở hữu theo điểm 5, giữ nguyên mọi bước phải hỏi, và ghi
-   lý do vào `logs/store/<kenh>.md`. Việc thuộc dòng "Agent" ở bảng trên thì điền và lưu nháp luôn, không hỏi từng lần, kể cả khi làm bằng tài khoản chủ sở hữu.
+   lý do vào `logs/store/<kenh>.md`. Trường thuộc dòng "Agent" ở bảng trên thì điền và **lưu nháp** không hỏi từng lần, kể cả khi làm bằng tài khoản
+   chủ sở hữu. Mời người thử, tải gói hay phát hành lên bất kỳ kênh nào, ô cam kết pháp lý và nút gửi vẫn hỏi từng lần.
 
 ## 3. Kiểm trước khi nộp (mọi kênh)
 

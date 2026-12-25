@@ -99,7 +99,7 @@ tsu-kv kiem                               # tài khoản mặc định may-agent
 tsu-kv liet-ke                            # tên bó, biến, project, độ dài, ghi chú - không giá trị
 tsu-kv chay cloudflare-tsumind-pages -- npx wrangler pages deploy dist     # ưu tiên: không ghi đĩa
 tsu-kv chay cloudflare-tsumind-chi-doc -- bash -c 'curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/user/tokens/verify -o /dev/null -w "%{http_code}\n"'
-tsu-kv chay cloudflare-tsumind-chi-doc --tep ENV_FILE -- bash -c 'cong-cu --env-file "$ENV_FILE"'   # công cụ chỉ đọc tệp: tệp trong bộ nhớ, tự xoá
+tsu-kv chay cloudflare-tsumind-chi-doc --tep ENV_FILE -- bash -c 'cong-cu --env-file "$ENV_FILE"'   # công cụ chỉ đọc tệp: tệp trên tmpfs, tự xoá
 tsu-kv --tai-khoan may-dieu-phoi xac-minh # token từng bó còn sống không, hạn có khớp ghi chú và sổ hạn không (mã 1 khi có bó cần sửa)
 tsu-kv nap cloudflare-tsumind-chi-doc     # chỉ khi chuyển đổi (ADR-0058); trước đây: khi công cụ chỉ đọc được tệp: ghi ~/.config/tsumind/<bo>.env (600), giữ biến khác
 tsu-kv so-sanh cloudflare-tsumind-chi-doc ~/.config/tsumind/cloudflare-tsumind-chi-doc.env

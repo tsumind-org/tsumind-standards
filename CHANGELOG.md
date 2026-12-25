@@ -11,7 +11,7 @@ Mới nhất trên cùng.
 ## 13.163.0 - 26/12/2026
 
 - **Agent chỉ dùng token lấy từ kho Bitwarden** ([ADR-0058](docs/adr/0058-agent-chi-dung-token-tu-kho.md), phiếu HD-0286): `SECURITY_BASELINE.md` mục 12.6, 12.7. Ngoại lệ là danh sách đóng.
-- `tsu-kv xac-minh`: hỏi nền tảng xem token của từng bó còn sống, so hạn thật với ghi chú và sổ hạn, không in giá trị. `tsu-kv chay --tep`: tệp tạm trong bộ nhớ, tự xoá.
+- `tsu-kv xac-minh`: hỏi nền tảng xem token của từng bó còn sống, so hạn thật với ghi chú và sổ hạn, không in giá trị. `tsu-kv chay --tep`: tệp tạm trên tmpfs, tự xoá; `noleak-guard.py` chặn lệnh đọc hoặc chép tệp đó.
 - Cổng 5v `check-doc-tep-bi-mat.py`: script đọc thẳng tệp token. LƯU Ý tới hết 28/02/2027, chặn từ 01/03/2027.
 - **Sao lưu** (KN-0079, KN-0082): `SECURITY_BASELINE.md` mục 12.12 điểm 5 tới 8, `MACHINE_REBUILD.md` mục 6. Lấy cả thư mục nhà trừ danh sách loại trừ; máy nào tạo khoá thì máy đó phải có bản mã hoá ở nơi khác.
 - `STORE_SUBMISSION.md`: một tên thư mục cho mỗi hồ sơ Edge; việc của tài khoản agent thì điền và lưu nháp không hỏi từng lần.

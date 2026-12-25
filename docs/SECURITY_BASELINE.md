@@ -639,7 +639,7 @@ thư mục dự án** (`~/.config/**`, `~/.ssh/**`, tệp token ở thư mục n
 | Hạng mục | Yêu cầu |
 | --- | --- |
 | Quyền | Tệp bí mật `600`, thư mục chứa bí mật `700`, chủ sở hữu là tài khoản người dùng. `MUST NOT` nới quyền (`644`, `755`, `777`) |
-| Vị trí | Ngoài repo: `~/.config/tsumind/<tên>.env` (thư mục cũ `~/.config/tsudev/` chỉ còn tới khi chuyển xong - TM-L), đặt tên theo tầng ở mục 12.6. Tệp `*.env` nằm NGAY ở gốc `~/.config/tsumind/`; thư mục con `~/.config/tsumind/<sp>/` là cấu hình sản phẩm (`INSTALL_LOCATIONS.md` mục 5, phiếu XD-0001) - không đặt bí mật máy agent trong thư mục con sản phẩm, sản phẩm không đụng gốc. Trong repo chỉ `.env*`, `.dev.vars*` đã gitignore. `MUST NOT` nằm trong mã nguồn, test, tài liệu, log, ảnh chụp màn hình, `artifacts` CI |
+| Vị trí | Token nền tảng: trong kho (mục 12.7). Phần được giữ ở tệp theo ADR-0058 mục 3: ngoài repo, `~/.config/tsumind/<tên>.env` (thư mục cũ `~/.config/tsudev/` chỉ còn tới khi chuyển xong - TM-L), đặt tên theo tầng ở mục 12.6. Tệp `*.env` nằm NGAY ở gốc `~/.config/tsumind/`; thư mục con `~/.config/tsumind/<sp>/` là cấu hình sản phẩm (`INSTALL_LOCATIONS.md` mục 5, phiếu XD-0001) - không đặt bí mật máy agent trong thư mục con sản phẩm, sản phẩm không đụng gốc. Trong repo chỉ `.env*`, `.dev.vars*` đã gitignore. `MUST NOT` nằm trong mã nguồn, test, tài liệu, log, ảnh chụp màn hình, `artifacts` CI |
 | Hệ tệp | Bí mật dạng rõ chỉ trên hệ tệp Linux. `MUST NOT` lưu bản rõ trên `/mnt/<ổ Windows>` (NTFS bỏ qua `chmod`, mọi tiến trình Windows đọc được), thư mục đồng bộ đám mây, ổ USB |
 | Định dạng | `KEY=VALUE`, một tệp một mục đích, tên biến nói rõ phạm vi (`CLOUDFLARE_DNS_TOKEN`, không `TOKEN`) |
 | Sao lưu | Ra ngoài máy `MUST` mã hoá trước (`age -p` -> `.age`; hoặc kho mật khẩu). Khoá ký phát hành (updater, keystore, code signing) `MUST` có ít nhất 1 bản sao lưu mã hoá ngoài máy |
@@ -759,15 +759,15 @@ check bắt buộc hay nhờ phiên khác duyệt/gộp hộ - kích lại bằn
 > [ADR-0007](adr/0007-kho-bi-mat-cli-may-agent.md): Bitwarden Secrets Manager (gói Free, máy chủ US) là **nguồn gốc** của token nền tảng
 > tầng 1-3 (mục 12.6) - thêm tầng NẠP, không đổi cách phân tầng. Công cụ + hướng dẫn: `scripts/kv/README.md`.
 
-1. Agent `MUST` dùng kho chỉ qua `tsu-kv` (`kiem`, `liet-ke`, `chay`, `nap`, `so-sanh`); `MUST NOT` gọi `bws secret ...`/`bws run`
+1. Agent `MUST` dùng kho chỉ qua `tsu-kv` (`kiem`, `liet-ke`, `xac-minh`, `chay`, `nap`, `so-sanh`); `MUST NOT` gọi `bws secret ...`/`bws run`
    trực tiếp (`bws secret list` in CẢ giá trị), `MUST NOT` đặt access token vào argv (`bws -t`). Hook `noleak-guard` thi hành.
 2. **Token chỉ lấy từ kho** (từ v3.44.0, [ADR-0058](adr/0058-agent-chi-dung-token-tu-kho.md), HD-0286): dùng `tsu-kv chay <bo> -- <lệnh>`; công cụ bắt buộc đọc tệp thì
-   `tsu-kv chay <bo> --tep <BIEN> -- <lệnh>` (tệp trong bộ nhớ, tự xoá). `MUST NOT` đọc thẳng `~/.config/tsumind/*.env`, trừ danh sách đóng ở ADR-0058 mục 3. Kho không truy cập
+   `tsu-kv chay <bo> --tep <BIEN> -- <lệnh>` (tệp trên tmpfs, tự xoá). `MUST NOT` đọc thẳng `~/.config/tsumind/*.env`, trừ danh sách đóng ở ADR-0058 mục 3. Kho không truy cập
    được thì dừng và báo, không lùi về tệp cũ. Script cũ chuyển dần: cổng 5v LƯU Ý tới hết 28/02/2027, sau đó chặn. Chỉ xoá tệp cũ khi `so-sanh` khớp và `xac-minh` báo sống.
 3. Machine account `MUST` chỉ có quyền **đọc**, theo 3 nhóm (`may-agent-doc`, `may-agent-ghi`, `may-dieu-phoi`); access token hạn
    <= 90 ngày, tệp `~/.config/tsumind/bws-<tai-khoan>.env` 600 trên ổ Linux, có dòng sổ hạn. Chủ dự án nhập bằng `tsu-kv dat-khoa`
    (terminal riêng, nhập ẩn); agent `MUST NOT` nhập/tạo/sửa access token hay bí mật trong kho, `MUST NOT` giữ mật khẩu chính Bitwarden.
-4. Token mới tạo/xoay: chủ dự án dán thẳng vào kho (giao diện web); clipboard (`tsu-nhan-bi-mat`) chỉ là đường dự phòng. Thứ tự `MUST`: cập nhật kho, `tsu-kv xac-minh <bo>` đạt,
+4. Token mới tạo/xoay: chủ dự án dán thẳng vào kho (giao diện web); clipboard (`tsu-nhan-bi-mat`) chỉ là đường dự phòng. Thứ tự `MUST`: cập nhật kho, `tsu-kv xac-minh <bo>` báo `sống` (nền tảng chưa có API kiểm: chạy một lệnh chỉ đọc bằng token mới),
    chuyển nơi dùng, rồi mới thu hồi token cũ. Bó đủ biến để tự kiểm, ghi chú `han=` khớp hạn thật. Phiên điều phối chạy `xac-minh` cho mọi bó mỗi tuần.
 5. `MUST NOT` đưa lên kho: khoá ký phát hành (updater, keystore, code signing, GPG kho gói), token ghi production của CI tầng 0, bí
    mật dự án tài khoản khách. Nghi lộ access token ⇒ Revoke trên web + phiếu XK + xoay token nền tảng trong nhóm đó (mục 12.3).

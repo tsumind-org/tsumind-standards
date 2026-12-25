@@ -236,6 +236,10 @@ def check_bash(cmd):
                         or any("/proc/" in x and "environ" in x for x in tail) \
                         or re.search(r"(^|[\s;|&'\"(])(echo|printf|printenv|declare\s+-p|export\s+-p|env\s*($|[;|&)]))|(curl|wget)\b[^;|&]*\s(-v|--verbose|--trace)", " ".join(tail[1:])):
                     deny(f"`tsu-kv chay ... -- {th}` se in bien vua tiem. Chi chay lenh dung bien, khong in.")
+                tk = ws.index("--tep") if "--tep" in ws[:ws.index("--")] else -1
+                if tk >= 0 and re.search(r"(^|[\s;|&'\"(])(cat|tac|nl|head|tail|less|more|bat|e?grep|rg|sed|awk|cut|sort|strings|xxd|od|hexdump|base64|cp|mv|ln|install|rsync|scp|tee|dd)\b[^;|&]*\$\{?"
+                                         + re.escape(ws[tk + 1]) + r"\b", " ".join(tail)):
+                    deny("`--tep`: lenh nay doc hoac chep tep tam chua bi mat. Chi dua duong dan cho cong cu can no (vd. `--env-file \"$BIEN\"`).")
             if "dat-khoa" in ws:
                 deny("`tsu-kv dat-khoa` danh cho CHU DU AN nhap access token trong terminal rieng (nhap an). Agent khong nhap.")
             continue  # tsu-kv tu bao ve: khong in gia tri, ghi tep 600 nguyen tu

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 r"""check-doc-tep-bi-mat.py - script trong repo không đọc thẳng tệp token `~/.config/tsumind/*.env` (ADR-0058, SECURITY_BASELINE.md mục 12.7).
 
-Token lấy từ kho bằng `tsu-kv chay <bó> -- <lệnh>`. Cổng dò đường dẫn `.config/tsumind/...env` (và `tsudev`) trong mã và workflow được git theo dõi.
-Bỏ qua: `.standards/`, dòng chỉ có chú thích, tệp chìa mở kho `bws-*.env` (ngoại lệ 1 của ADR-0058).
-Giới hạn: đường dẫn ghép từ nhiều biến không có chữ `.config/tsumind` cùng dòng với tên tệp thì không thấy.
+Token lấy từ kho bằng `tsu-kv chay <bó> -- <lệnh>`. Cổng dò đường dẫn tệp token trong mã, workflow và script có dòng `#!` được git theo dõi, kể cả ghép bằng
+`os.path.join`, `Path / ...` và biến thư mục của shell trong cùng tệp.
+Bỏ qua: `.standards/`, chú thích, dòng chỉ in hướng dẫn, lệnh `tsu-kv so-sanh|nap|tao-tep-nhap`, tệp chìa mở kho `bws-*.env` (ngoại lệ 1 của ADR-0058).
+Không thấy: đường dẫn ghép từ biến của Python/JS hay từ tệp khác. Cổng bắt lỗi vô ý, không phải rào chống cố tình lách.
 
+Dòng nhắc tới tệp mà không đọc: ghi `TEP-TOKEN-NGOAI-LE: <lý do>` ở cuối dòng đó.
 Miễn trừ tạm: tệp `.standards-tep-bi-mat-bo-qua` ở gốc repo, mỗi dòng `<đường dẫn> | <lý do> | <hạn YYYY-MM-DD>`, hạn tối đa 90 ngày kể từ hôm nay.
 Khoá ký, khoá sao lưu (ngoại lệ 2, 3 của ADR-0058): `<đường dẫn> | khoa-ky: <lý do> | khong-han`.
 
@@ -19,9 +21,19 @@ import subprocess
 
 BO_QUA = ".standards-tep-bi-mat-bo-qua"
 DUOI = re.compile(r"(\.(sh|bash|zsh|py|mjs|cjs|js|ts|mts|ps1|rb|ya?ml|toml)|(^|/)(package\.json|Makefile|justfile))$")
-MAU = re.compile(r"\.config[/\\]+(?:tsumind|tsudev)[/\\]+(?P<tep>[^\s\"'`;|&)<>]*?\.env)\b")
-GHEP = re.compile(r"\.config['\"]\s*,\s*['\"](?:tsumind|tsudev)['\"]\s*,\s*['\"`](?P<tep>[^'\"`]*?\.env)\b")  # path.join(HOME, ".config", "tsumind", "x.env")
-CHU_THICH = re.compile(r"^\s*(#|//|\*|/\*|<#|REM\b)")
+TEN = r"(?P<tep>[^\s\"'`;|&)<>]*?\.env)(?![\w.])"
+NOI = r"['\"`]\s*[,/]\s*['\"`]"  # os.path.join("a", "b"), Path("a") / "b"
+MAU = [
+    re.compile(r"\.config\}?[/\\]+(?:tsumind|tsudev)[/\\]+" + TEN),
+    re.compile(r"\.config(?:" + NOI + r"|[/\\]+)(?:tsumind|tsudev)" + NOI + TEN),
+]
+GAN_THU_MUC = re.compile(r"\b([A-Za-z_]\w*)=[\"']?[^\s\"']*\.config\}?/+(?:tsumind|tsudev)/?[\"']?\s*(?:$|;|&&)")  # D="$HOME/.config/tsumind"
+CHU_THICH = {"js": re.compile(r"^\s*(//|\*|/\*)"), "khac": re.compile(r"^\s*(#|<#|REM\b)")}
+CUOI_DONG = re.compile(r"\s#\s.*$")
+JS = re.compile(r"\.(mjs|cjs|js|ts|mts)$")
+HUONG_DAN = re.compile(r"^\s*(echo|printf)\s+(\"[^\"`$]*(\$HOME[^\"`$]*)?\"|'[^']*')\s*(>&2)?\s*$")  # chỉ in lời hướng dẫn
+QUA_KHO = re.compile(r"\btsu-kv(?:\.py)?\b[^;|&]*\b(so-sanh|nap|tao-tep-nhap)\b")
+MIEN_DONG = re.compile(r"TEP-TOKEN-NGOAI-LE:\s*\S.{8,}")
 CHIA_KHO = re.compile(r"(^|/)bws-[^/]*\.env$")
 HAN_TOI_DA = 90
 
@@ -71,19 +83,28 @@ def main():
     mien, loi = doc_mien_tru(a.root, a.hom_nay)
     dem = 0
     for tep in r.stdout.split("\0"):
-        if not tep or tep.startswith(".standards/") or not DUOI.search(tep) or tep in mien:
-            continue
         p = os.path.join(a.root, tep)
-        if os.path.islink(p) or not os.path.isfile(p):
+        if not tep or tep.startswith(".standards/") or tep in mien or os.path.islink(p) or not os.path.isfile(p):
             continue
-        with open(p, encoding="utf-8", errors="replace") as f:
-            for n, dong in enumerate(f, 1):
-                if ".config" not in dong or CHU_THICH.match(dong):
+        if not DUOI.search(tep):
+            if "." in os.path.basename(tep):
+                continue
+            with open(p, "rb") as f:
+                if f.read(2) != b"#!":
                     continue
-                for m in list(MAU.finditer(dong)) + list(GHEP.finditer(dong)):
-                    if not CHIA_KHO.search("/" + m.group("tep")):
-                        loi.append(f"{tep}:{n}: {m.group('tep')}")
-                        dem += 1
+        with open(p, encoding="utf-8", errors="replace") as f:
+            cac_dong = f.read().splitlines()
+        js = bool(JS.search(tep))
+        thu_muc = {m.group(1) for d in cac_dong for m in GAN_THU_MUC.finditer(d)}
+        mau = MAU + ([re.compile(r"\$\{?(?:" + "|".join(sorted(thu_muc)) + r")\}?/+" + TEN)] if thu_muc else [])
+        for n, dong in enumerate(cac_dong, 1):
+            if CHU_THICH["js" if js else "khac"].match(dong) or HUONG_DAN.match(dong) or QUA_KHO.search(dong) or MIEN_DONG.search(dong):
+                continue
+            ma = dong if js else CUOI_DONG.sub("", dong)
+            for ten in sorted({m.group("tep") for x in mau for m in x.finditer(ma)}):
+                if not CHIA_KHO.search("/" + ten):
+                    loi.append(f"{tep}:{n}: {ten}")
+                    dem += 1
     if loi:
         print(f"{len(loi)} chỗ cần sửa ({dem} chỗ đọc thẳng tệp token) - đổi sang `tsu-kv chay <bó> -- <lệnh>`")
         print("\n".join(loi))

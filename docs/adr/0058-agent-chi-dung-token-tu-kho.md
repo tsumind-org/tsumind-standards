@@ -14,9 +14,10 @@ Mỗi tệp còn là một chỗ lộ, không thu hồi tập trung được và
 ## 2. Quyết định
 
 1. Agent và script chạy trên máy `MUST` lấy token, khoá API bằng `tsu-kv chay <bó> -- <lệnh>`. `MUST NOT` đọc thẳng `~/.config/tsumind/*.env` hay tệp tương tự, trừ mục 3.
-2. Công cụ chỉ đọc được tệp: `tsu-kv chay <bó> --tep <BIEN> -- <lệnh>`. Tệp nằm trong bộ nhớ (tmpfs), quyền 600, tự xoá khi lệnh xong. `tsu-kv nap` chỉ còn dùng khi chuyển đổi.
+2. Công cụ chỉ đọc được tệp: `tsu-kv chay <bó> --tep <BIEN> -- <lệnh>`. Tệp nằm trên tmpfs (không ghi lên đĩa, vẫn có thể vào swap), quyền 600, tự xoá khi lệnh xong. `tsu-kv nap` chỉ còn dùng khi chuyển đổi.
 3. Mỗi bó `MUST` đủ biến để tự kiểm được token (vd. token Cloudflare đi kèm `CLOUDFLARE_ACCOUNT_ID`) và có ghi chú `han=YYYY-MM-DD` khớp hạn thật, hoặc `han=khong`.
-4. Token mới hay vừa xoay: cập nhật kho **trước**, `tsu-kv xac-minh <bó>` đạt, chuyển nơi dùng, rồi mới thu hồi token cũ.
+4. Token mới hay vừa xoay: cập nhật kho **trước**, `tsu-kv xac-minh <bó>` báo `sống`, chuyển nơi dùng, rồi mới thu hồi token cũ. Nền tảng chưa có API kiểm thì chạy một
+   lệnh chỉ đọc bằng token mới. Kết quả `không rõ` (mạng, lọc IP) không phải căn cứ để xoay hay thu hồi.
 5. Kho không truy cập được thì **dừng và báo**, không tự lùi về tệp cũ. Khôi phục sự cố có chủ dự án tham gia là trường hợp riêng.
 6. Phiên điều phối chạy `tsu-kv --tai-khoan may-dieu-phoi xac-minh` mỗi tuần và sau mỗi lần xoay; bó chết hoặc lệch thì sửa trong ngày.
 
@@ -34,7 +35,7 @@ Mỗi tệp còn là một chỗ lộ, không thu hồi tập trung được và
 ## 4. Thi hành và chuyển đổi
 
 1. **Cổng 5v** (`scripts/check-doc-tep-bi-mat.py`): script trong repo đọc thẳng tệp token là lỗi. LƯU Ý tới hết 28/02/2027, TRƯỢT từ 01/03/2027. Miễn trừ ở
-   `.standards-tep-bi-mat-bo-qua`: tối đa 90 ngày và có lý do; riêng ngoại lệ 2, 3 ghi `khoa-ky:` và `khong-han`.
+   `.standards-tep-bi-mat-bo-qua`: tối đa 90 ngày và có lý do; dòng chỉ nhắc tới tệp thì ghi `TEP-TOKEN-NGOAI-LE: <lý do>` ngay trên dòng; riêng ngoại lệ 2, 3 ghi `khoa-ky:` và `khong-han`.
 2. **Từng repo**: sửa bó trong kho nếu lệch, đổi script, chạy thử lệnh chỉ đọc qua kho, chạy thật một lần, rồi mới xoá tệp cũ.
 3. Chỉ xoá tệp cũ khi `tsu-kv so-sanh` khớp **và** `tsu-kv xac-minh` báo sống. Kho lệch mà xoá tệp là mất token.
 4. **Hook** chặn nạp tệp token: làm sau khi các repo đã chuyển, cảnh báo trước rồi mới chặn. Bật sớm sẽ làm hỏng đường triển khai đang chạy.
