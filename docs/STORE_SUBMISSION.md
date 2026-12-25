@@ -79,8 +79,8 @@ Lệch ⇒ sửa nguồn rồi mới điền.
 
 **Công cụ:** trình duyệt do agent điều khiển được (tiện ích Claude in Chrome, hoặc Playwright/Chrome DevTools MCP chạy
 hồ sơ trình duyệt riêng). Trên máy Windows + WSL của TsuMIND, trình duyệt mặc định cho phiên nộp là
-**Microsoft Edge** với **hồ sơ riêng** (hai tài khoản thì hai thư mục `edge-chu-so-huu`, `edge-agent`, hai cổng gỡ lỗi khác nhau, cùng chỉ nghe `127.0.0.1`; `--user-data-dir` trỏ thư mục `tsudev-edge-nop-duyet`, không dùng hồ sơ cá
-nhân của 👤; thư mục này là ngoại lệ có điều kiện của `SECURITY_BASELINE.md` mục 12.14 điểm 3: nộp xong thì đăng xuất và xoá, trừ khi dùng tài khoản riêng của agent và đủ mọi điều kiện ở đó): agent mở Edge có cổng gỡ lỗi từ xa và điều khiển bằng Playwright `connectOverCDP` (hoặc Playwright
+**Microsoft Edge** với **hồ sơ riêng** (`--user-data-dir` trỏ thư mục `edge-chu-so-huu` cho tài khoản chủ sở hữu, `edge-agent` cho tài khoản agent; hai cổng gỡ lỗi khác nhau, chỉ nghe `127.0.0.1`; không dùng hồ sơ cá
+nhân của 👤. Tên cũ `tsudev-edge-nop-duyet` không dùng nữa: máy còn thư mục này thì 👤 đăng xuất rồi xoá. Hai thư mục trên là ngoại lệ có điều kiện của `SECURITY_BASELINE.md` mục 12.14 điểm 3: nộp xong thì đăng xuất và xoá, trừ khi dùng tài khoản riêng của agent và đủ mọi điều kiện ở đó): agent mở Edge có cổng gỡ lỗi từ xa và điều khiển bằng Playwright `connectOverCDP` (hoặc Playwright
 `channel: "msedge"`). Cách nối đã kiểm chứng (cổng, chế độ mạng WSL) ghi vào AKB `dieu-phoi` ngay phiên đầu tiên làm
 được, các phiên sau `akb search "edge cdp"`. Phiên nộp chạy **một kênh, một sản phẩm** để vừa ngữ cảnh.
 
@@ -128,7 +128,7 @@ Agent tự mở **hai hồ sơ Edge tách riêng**, 👤 đăng nhập vào từ
 5. Làm hết phần việc của **chủ sở hữu** trước rồi mới điền bằng tài khoản agent; cần lại thì mở hồ sơ mới. Hồ sơ này chỉ sống trong phiên: xong phần việc thì 👤 đăng xuất, agent đóng Edge và xoá thư mục ngay, không giữ sang phiên sau. Hồ sơ của **agent** chỉ được giữ khi đủ
    mọi điều kiện ở mục 12.14.
 6. Chưa có tài khoản agent thì đề xuất 👤 tạo trước. Nền tảng không cho mời tài khoản phụ thì làm cả phiên bằng tài khoản chủ sở hữu theo điểm 5, giữ nguyên mọi bước phải hỏi, và ghi
-   lý do vào `logs/store/<kenh>.md`.
+   lý do vào `logs/store/<kenh>.md`. Việc thuộc dòng "Agent" ở bảng trên thì điền và lưu nháp luôn, không hỏi từng lần, kể cả khi làm bằng tài khoản chủ sở hữu.
 
 ## 3. Kiểm trước khi nộp (mọi kênh)
 
