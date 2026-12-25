@@ -100,8 +100,7 @@ Chủ dự án yêu cầu ngày 25/12/2026, gồm hai phần:
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**: phần A ở `v13.155.0`: `STORE_SUBMISSION.md` mục 3.1, cổng `check-store-declarations.py` kèm test, chạy thử trên năm app (phần chạy trong CI: ba hồ sơ hiện
-  có đều đạt; phần trước khi gửi: chưa app nào đủ, TsuLich thiếu `IDENTITY.md` và bảng đúng mẫu, Quly Thu Chi và TsuScan thiếu ngày đối chiếu). `CERTIFICATION.md` đã nói rõ phạm vi của Chromium. TSUMIND-DEV không có
+- **Đã làm**: phần A ở `v13.155.0`: `STORE_SUBMISSION.md` mục 3.1, cổng `check-store-declarations.py` kèm test, chạy thử trên bốn hồ sơ thật (phần chạy trong CI: cả bốn đều đạt; phần trước khi gửi: chưa app nào đủ, TsuLich thiếu `IDENTITY.md` và bảng đúng mẫu, Quly Thu Chi, TsuScan và TsuTmyLINK thiếu ngày đối chiếu). `CERTIFICATION.md` đã nói rõ phạm vi của Chromium. TSUMIND-DEV không có
   bộ công cụ `~/projects/logs/tools`, nên chưa có gì phải chuyển ở máy này.
 - **Còn lại phần A**: cổng chưa so `network-egress.json` với tờ khai dữ liệu và chưa gắn vào trước bước ký của workflow phát hành.
 - **Còn lại**: phần B nới `SECURITY_BASELINE.md` mục 12.14 (giữ hồ sơ đăng nhập giữa các lần dùng). Phiên điều phối cần 👤 xác nhận trực tiếp trước khi sửa.

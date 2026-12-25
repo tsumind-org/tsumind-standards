@@ -56,7 +56,7 @@ def bang(s: str):
             yield dau, o_bang(d), n
 
 
-PHU_DINH = re.compile(r"\b(không|đã gỡ|gỡ|đã bỏ|bỏ|chưa)\b", re.I)
+PHU_DINH = re.compile(r"\b(không|must not|đã gỡ|gỡ|đã bỏ|bỏ|chưa)\b", re.I)
 TRONG = re.compile(r"(?i)^[\s*`_-]*(chưa có|chưa điền|todo|tbd|\.{3}|…)?[\s*`_-]*$")
 
 
@@ -66,15 +66,33 @@ def gia_tri(o: str) -> str:
     return m[1].strip() if m else re.sub(r"(\s*\([^()]*\))+\s*$", "", o).strip()
 
 
+def doan(s: str):
+    """Từng dòng bảng, và từng đoạn văn hay gạch đầu dòng đã nối các dòng ngắt."""
+    gop: list[str] = []
+    for d in [*s.splitlines(), ""]:
+        t = re.sub(r"^[\s>]+", "", d)
+        if not t or t.startswith(("|", "#", "```")) or re.match(r"([-*+]|\d+\.)\s", t):
+            if gop:
+                yield " ".join(gop)
+            gop = []
+        if t.startswith("|"):
+            yield t
+        elif t:
+            gop.append(t)
+
+
 def da_khai(q: str, s: str) -> bool:
     """Có ít nhất một chỗ nêu quyền mà không nằm sau chữ phủ định trong cùng vế, và dòng bảng đó không trả lời "Không"."""
     ten = re.compile(rf"(?<!\w){re.escape(q.rsplit('.', 1)[-1])}(?!\w)")
-    for d in s.splitlines():
+    for d in doan(s):
         for m in ten.finditer(d):
-            if PHU_DINH.search(re.split(r"[;|()]|\.\s|:\s", d[:m.start()])[-1]):
+            truoc = d[:m.start()]
+            while (bot := re.sub(r"\([^()]*\)", "", truoc)) != truoc:
+                truoc = bot
+            if PHU_DINH.search(re.split(r"[;|)]|\.\s", truoc)[-1]):
                 continue
-            sau = o_bang(d[m.end():])[1:] if d.lstrip().startswith("|") else []
-            if not any(re.fullmatch(r"[*\s]*không[*\s.]*", x, re.I) for x in sau):
+            sau = o_bang(d[m.end():])[1:] if d.startswith("|") else []
+            if not any(re.match(r"[*\s]*không[*\s.]*(\(|$)", x, re.I) for x in sau):
                 return True
     return False
 

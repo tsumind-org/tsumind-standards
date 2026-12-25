@@ -125,10 +125,15 @@ class Thu(unittest.TestCase):
 
     def test_nhac_o_ve_phu_dinh_khong_tinh_la_khai(self):
         self.ghi("app/android/app/src/main/AndroidManifest.xml", MF % ("", THEM))
-        for chu in ("Đã gỡ `CAMERA`, `RECORD_AUDIO`.", "Bản này không xin RECORD_AUDIO", "| `RECORD_AUDIO` | **Không** | bản khác |"):
+        for chu in ("Đã gỡ `CAMERA`, `RECORD_AUDIO`.", "Bản này không xin RECORD_AUDIO", "| `RECORD_AUDIO` | **Không** | bản khác |",
+                    "Bản nộp Play `MUST NOT` có `RECORD_AUDIO`", "Không có quyền nhạy cảm nào (`CAMERA`, `RECORD_AUDIO`)",
+                    "- Đã gỡ: `CAMERA`, `RECORD_AUDIO`", "- Đã gỡ: `CAMERA`,\n  `RECORD_AUDIO`",
+                    "| `RECORD_AUDIO` | Có | **Không** (quyền bị Play giới hạn) |"):
             self.ghi("docs/store/google-play.md", ho_so() + "\n" + chu + "\n")
             self.lech("RECORD_AUDIO")
-        for chu in ("| `RECORD_AUDIO` | Có | ghi chú bằng giọng nói |", "Không quảng cáo; xin RECORD_AUDIO để ghi âm"):
+        for chu in ("| `RECORD_AUDIO` | Có | ghi chú bằng giọng nói |", "Không quảng cáo; xin RECORD_AUDIO để ghi âm",
+                    "Không quảng cáo.\n\nQuyền: `RECORD_AUDIO`", "| `RECORD_AUDIO` | Có | Không gửi âm thanh đi đâu |",
+                    "Quyền ghi âm (không bắt buộc) `RECORD_AUDIO`"):
             self.ghi("docs/store/google-play.md", ho_so() + "\n" + chu + "\n")
             self.assertEqual(self.chay()[0], 0, chu)
 
