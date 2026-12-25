@@ -4,7 +4,7 @@
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
 <!-- LUU-Y:DAU -->
-- Ưu tiên số một: Phase XK-DP trong `docs/PLAN.md` (phiếu `XD-0096` ở `tsumind-infra`), mỗi tin nhắn một bước. Hàng đợi khác: `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` mục 2 và 7; việc chờ chủ dự án ở mục 3. Phiếu riêng tư BG-0027 nằm ở `tsumind-infra`, không chép ra ngoài.
+- Hàng đợi: `logs/handover/20261226_BG-0041_phien-dieu-phoi-ke-tiep.md` mục 2, chờ chủ dự án ở mục 3; uỷ quyền ở BG-0026 mục 0. Phase XK-DP (`XD-0096` ở `tsumind-infra`): mỗi tin nhắn một bước. Phiếu riêng tư BG-0027 ở `tsumind-infra`, không chép ra ngoài.
 - Từ `v13.150.0` (ADR-0055) mỗi repo một lúc chỉ một máy có phiên ghi: chạy `kiem-mot-may.py` trước khi sửa. Phiên khác cùng máy vẫn phát hành repo này: `git fetch` rồi mới chọn số bản, số ADR.
 - Environment ký chỉ `nguyentrangtinhsu` duyệt, bằng tay (`v13.141.0`). Agent không duyệt thay.
 - Kho Bitwarden đã nối ở TSUMIND-DEV; laptop DELL và LM nối theo ADR-0052. Bó `cloudflare-tsumind-workers` trong kho trả 401: tạo token con tạm từ bó `tao-token`, thay bó khi chủ dự án rảnh.
@@ -16,6 +16,10 @@
 > `logs/STATE_LUU_TRU.md`; tìm mọi nơi bằng `python3 scripts/luu-y.py --tim <chữ>`.
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
+>
+> **BÀN GIAO 26/12/2026**: phiên điều phối kế tiếp làm theo `logs/handover/20261226_BG-0041_phien-dieu-phoi-ke-tiep.md`. La bàn do máy `dell` làm (`XD-0109`).
+>
+> **26/12/2026 - `13.162.0`**: phiên nộp cửa hàng dùng hai tài khoản, agent tự chọn (`STORE_SUBMISSION.md` mục 2.1). La bàn: phiên nộp Google Play làm theo phiếu `BG-0037` ở `app-la-ban`.
 >
 > **26/12/2026 - `13.161.2`**: app mới trên Google Play có ba khoá ký (`DISTRIBUTION_TRUST.md` mục 1.3). La bàn đổi mã gói `com.tsumind.laban`, bỏ màn chặn, bản đồ ở máy chủ riêng
 > `compass-map.tsumind.com` (#165), website đã lên. **Chờ chủ dự án**: tạo mục app mới trên Google Play; sau khi phát hành mới xin duyệt dừng máy chủ giám sát cũ. Khoá upload không có ở máy `vp`.
