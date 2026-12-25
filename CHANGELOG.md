@@ -10,8 +10,8 @@ Mới nhất trên cùng.
 
 ## 13.156.0 - 25/12/2026
 
-- **Ruleset thẻ `v*`** (phiếu HD-0277, chủ dự án đồng ý): ADR-0011 mục 2.9, mọi repo phải có hai ruleset thẻ trước thẻ phát hành đầu tiên. Agent tự tạo bằng công cụ mới
-  `tao-ruleset-the.py`, chỉ tạo mới, không sửa và không xoá. `gh-ra-quet.sh --cong` báo vi phạm khi thiếu.
+- **Ruleset thẻ `v*`** (phiếu HD-0277, chủ dự án đồng ý): ADR-0050 mục 2.1.1, mọi repo Public phải có hai ruleset thẻ trước thẻ phát hành đầu tiên. Agent tự tạo bằng
+  `cau-hinh-phat-hanh.py --ghi --chi-the`. `gh-ra-quet.sh --cong` báo vi phạm khi thiếu.
 - **Trình duyệt của agent** (phiếu HD-0271 phần B, chủ dự án đồng ý): `SECURITY_BASELINE.md` mục 12.14 cho giữ đăng nhập giữa các lần dùng khi là tài khoản riêng của
   agent, quyền hẹp, có hạn. Thiếu điều kiện thì vẫn đăng xuất và xoá hồ sơ sau mỗi lần nộp.
 

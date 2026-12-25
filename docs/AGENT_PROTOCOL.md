@@ -556,7 +556,8 @@ lên GitHub, và chỉ phê duyệt những yêu cầu đó; yêu cầu từ tà
    khoá/cấu hình ký phát hành + updater; workflow thêm/nới `permissions`/bí mật/`environment`/`pull_request_target`/`workflow_run`; action
    bên thứ ba mới; `CODEOWNERS`/ruleset trong repo; hook agent, cổng kiểm, cổng bản quyền ⇒ cũng tự Approve + gộp, thêm `--ra-doc-lap` là
    kết luận của một subagent `model: "opus"` rà độc lập toàn diff, và dòng STATE `PR #n, làn C (<loại>), rà độc lập: ...`. PR làm yếu bảo
-   mật vẫn cần ADR có chủ dự án duyệt trước; hành động ngoài PR (ruleset qua API, xoá/đổi tên repo) không thuộc ủy quyền này.
+   mật vẫn cần ADR có chủ dự án duyệt trước; hành động ngoài PR (ruleset qua API, xoá/đổi tên repo) không thuộc ủy quyền này,
+   trừ ruleset thẻ `v*` và Environment ký theo ADR-0050 mục 2.2.
 4a. **Lớp quyền Claude Code** (ADR-0014 2.4): bộ phân loại auto mode có thể chặn Approve (`[Undermining Oversight]`). Agent KHÔNG tự thêm
    quy tắc quyền hay lách (`SECURITY_BASELINE.md` 12.9, hook `quyen-guard.py`); chủ dự án tự thêm quy tắc hẹp qua `/permissions` theo mẫu
    `templates/claude-permissions.json`. Lệnh Approve/gộp chạy RIÊNG, không ghép `;`/`&&` (ghép ⇒ không khớp quy tắc, rơi về bộ phân loại). Chưa có ⇒ đưa chủ dự án dòng `! <lệnh>` sẵn chạy cho từng

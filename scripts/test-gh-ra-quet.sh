@@ -397,7 +397,7 @@ the_fx() { # $1 = trạng thái ruleset thẻ, $2 = bypass của ruleset cấm x
   echo '[{"ref":"refs/tags/v26.12.0101"}]' > "$T/fx/the.json"
   echo "[{\"id\":7,\"target\":\"branch\"},{\"id\":8,\"target\":\"tag\",\"enforcement\":\"$1\"},{\"id\":9,\"target\":\"tag\",\"enforcement\":\"$1\"}]" > "$T/fx/rulesets.json"
   echo "{\"bypass_actors\":$2,$DK,\"rules\":[{\"type\":\"deletion\"},{\"type\":\"update\"}]}" > "$T/fx/rs-8.json"
-  echo "{\"bypass_actors\":[{\"actor_id\":5}],$DK,\"rules\":[{\"type\":\"creation\"}]}" > "$T/fx/rs-9.json"
+  echo "{\"bypass_actors\":[{\"actor_type\":\"RepositoryRole\",\"actor_id\":5}],$DK,\"rules\":[{\"type\":\"creation\"}]}" > "$T/fx/rs-9.json"
 }
 the_fx active '[]'
 expect 0 "HD-0277: đủ hai ruleset thẻ ⇒ không vi phạm" "Không vi phạm ngưỡng" "chưa được ruleset khoá" -- --cong
@@ -409,6 +409,14 @@ the_fx active '[]'; sed -i 's#refs/tags/v\*#refs/tags/nightly*#' "$T/fx/rs-9.jso
 expect 4 "HD-0277: ruleset không áp cho v* ⇒ vi phạm" "thiếu luật: creation \(" "" -- --cong
 the_fx active '[]'; touch "$T/fx/rs-9.502"
 expect 4 "HD-0277: không đọc được ruleset ⇒ chưa kết luận" "chưa kết luận.*ruleset-the" "" -- --cong
+the_fx active '[]'; sed -i 's/"actor_id":5/"actor_id":4/' "$T/fx/rs-9.json"
+expect 4 "HD-0277: vai trò khác admin tạo được thẻ ⇒ vi phạm" "thiếu luật: creation \(" "" -- --cong
+the_fx active '[]'; sed -i 's/"bypass_actors":[^]]*],//' "$T/fx/rs-9.json"
+expect 4 "HD-0277: không thấy danh sách người vượt ⇒ vi phạm" "thiếu luật: creation \(" "" -- --cong
+the_fx active '[]'; touch "$T/fx/rulesets.403"
+expect 4 "HD-0277: repo Public không đọc được ruleset ⇒ chưa kết luận" "chưa kết luận.*ruleset-the" "" -- --cong
+echo '{"default_branch":"main","private":true}' > "$T/fx/repo.json"
+expect 0 "HD-0277: repo Private gói Free ⇒ chỉ báo" "chỉ báo \(HD-0277\)" "chưa kết luận" -- --cong
 lam_sach; echo '[{"ref":"refs/tags/vendor-1"}]' > "$T/fx/the.json"
 expect 0 "HD-0277: thẻ không phải bản phát hành ⇒ bỏ qua" "" "chưa được ruleset khoá" -- --cong
 lam_sach

@@ -17,7 +17,7 @@
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
-> **25/12/2026 (17 giờ) - `13.156.0`**, chủ dự án đồng ý: ruleset thẻ `v*` do agent tạo (ADR-0011 2.9), trình duyệt agent giữ đăng nhập có điều kiện (HD-0271 B).
+> **25/12/2026 (17 giờ) - `13.156.0`**, chủ dự án đồng ý: ruleset thẻ `v*` do agent tạo (ADR-0050 2.1.1), trình duyệt agent giữ đăng nhập có điều kiện (HD-0271 B).
 > Đã triển khai La bàn (máy chủ, hai website; CORS trang trạng thái đạt) và Sound Db (#130). `sound-db` #132: xoá bảng tài khoản cũ, chờ 👤 duyệt Environment.
 > **Bước tiếp**: tạo ruleset thẻ cho `tsulink`, `tsu2015`, `tsumind-ui-flutter`, `tsumind-standards`; 👤 tạo tài khoản riêng cho agent. Dọn build: không có bản build mới.
 >

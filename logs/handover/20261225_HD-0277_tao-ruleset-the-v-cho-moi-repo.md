@@ -113,8 +113,8 @@ sys.exit(thieu)
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**: chủ dự án đồng ý phương án A trong phiên điều phối. Bản `v13.156.0`: ADR-0011 mục 2.9, `SECURITY_BASELINE.md` 4.2, công cụ `scripts/tao-ruleset-the.py`
-  kèm tự kiểm, `gh-ra-quet.sh --cong` kiểm thẻ. Hook không đổi. `tsucontact`, `tsumind` đã có đủ. Bốn repo `tsulink`, `tsu2015`, `tsumind-ui-flutter`, `tsumind-standards`
+- **Đã làm**: chủ dự án đồng ý phương án A trong phiên điều phối. Bản `v13.156.0`: ADR-0050 mục 2.1.1, `SECURITY_BASELINE.md` 4.2, `gh-ra-quet.sh --cong` kiểm thẻ. Công cụ dùng lại
+  `cau-hinh-phat-hanh.py` (thêm `--chi-the`) vì ADR-0050 đã cho agent tạo đúng hai ruleset này. Hook không đổi. `tsucontact`, `tsumind` đã có đủ. Bốn repo `tsulink`, `tsu2015`, `tsumind-ui-flutter`, `tsumind-standards`
   không có workflow nào tự tạo thẻ nên áp được mẫu.
 - **Còn lại**: tạo cho bốn repo trên sau khi bản này gộp.
 - **Ngày**: 25/12/2026
