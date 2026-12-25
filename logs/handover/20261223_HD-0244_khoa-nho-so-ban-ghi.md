@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0244
 - **Từ**: tsumind-standards (phiên điều phối) - **Đến**: `sound-db`, `tsucwico`, `tsudisk`, `tsumind`, `tsuscan` (phiếu con cùng mã)
 - **Thời điểm**: 23/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG
 - **Ưu tiên / hạn**: thấp - làm ở lần phát hành kế tiếp
 - **AKB**: không
 
@@ -13,9 +13,9 @@
 
 ## 2. Việc cụ thể
 
-- [ ] Đọc khoá mới; không có thì đọc khoá cũ một lần, ghi sang khoá mới rồi xoá khoá cũ. Giá trị vẫn phải nằm trong bộ mốc chuẩn.
-- [ ] Bỏ dòng miễn trừ tên cũ (`TMNC-EXCEPTION`, `allowlist-legacy.txt`) của khoá này; dòng đọc khoá cũ để chuyển thì giữ miễn trừ.
-- [ ] Test: có khoá cũ, có khoá mới, có cả hai.
+- [x] Đọc khoá mới; không có thì đọc khoá cũ một lần, ghi sang khoá mới rồi xoá khoá cũ. Giá trị vẫn phải nằm trong bộ mốc chuẩn.
+- [x] Bỏ dòng miễn trừ tên cũ (`TMNC-EXCEPTION`, `allowlist-legacy.txt`) của khoá này; dòng đọc khoá cũ để chuyển thì giữ miễn trừ.
+- [x] Test: có khoá cũ, có khoá mới, có cả hai.
 
 ## 3. Bằng chứng (đo `origin/HEAD` 23/12/2026)
 
@@ -31,6 +31,6 @@
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: năm phiếu con đã đóng (`sound-db`, `tsucwico`, `tsudisk`, `tsumind`, `tsuscan`). `tsucwico` đọc khoá cũ khi khoá mới trống và không xoá khoá cũ; lựa chọn vẫn được giữ.
+- **Ngày**: 25/12/2026
 - **Ghi chú cho phiên gửi**:
