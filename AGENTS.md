@@ -342,7 +342,8 @@ git grep -lP '\x{2014}' -- . | grep -v '^migrations/'
   tải gói đã ký (E1-E5). Không sản phẩm nào được đăng nhập, trừ app có tên ở mục 4
   [ADR-0044](docs/adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md) (hiện chỉ TsuTmyLINK, tài khoản do đơn vị cấp) (khuôn
   [ADR-0035](docs/adr/0035-app-cong-vu-dung-dinh-danh-don-vi.md) hiện không ai dùng). Riêng TsuTmyLINK được tải danh bạ công khai có chữ ký, sửa từ
-  trang quản trị riêng ([ADR-0037](docs/adr/0037-danh-ba-ky-so-va-may-chu-quan-tri-rieng.md)). Repo sản phẩm khai `network-egress.json`, cổng `.standards/scripts/check-network-egress.sh` phải đạt. Quy tắc
+  trang quản trị riêng ([ADR-0037](docs/adr/0037-danh-ba-ky-so-va-may-chu-quan-tri-rieng.md)); La bàn được tải ô bản đồ từ máy chủ riêng không lưu nhật ký
+  ([ADR-0057](docs/adr/0057-o-ban-do-tu-may-chu-rieng.md)). Repo sản phẩm khai `network-egress.json`, cổng `.standards/scripts/check-network-egress.sh` phải đạt. Quy tắc
   "một cổng đăng nhập" `v9.0.0` (`check-central-login.sh`) chỉ còn dùng khi gỡ đăng nhập cũ.
 - **Thứ tự nền tảng tuyệt đối** (từ `v12.0.0`, [ADR-0009](docs/adr/0009-thu-tu-nen-tang-website-windows-android.md)): website giới thiệu
   riêng (tối giản) → Windows hoàn thiện (`.exe` + `winget`/`scoop`) → Android. Linux/macOS/iOS **dừng**, không job

@@ -285,7 +285,7 @@ d=$(hw hw-quet-nha "[$HR]"); echo 'fetch("https://id.tsumind.com/a")' > "$d/src/
 d=$(hw hw-noi-suy "[$HR]"); echo 'const u = `https://api.${X}/a`;' > "$d/src/b.ts"; expect 1 "hub-web: tiền tố máy chủ rồi nội suy vẫn trượt" "$d" "máy chủ động"
 d=$(hw hw-http "[$HR]"); echo 'fetch("http://api.resend.com/a")' > "$d/src/b.ts"; expect 1 "hub-web: http tới máy chủ duyệt vẫn trượt" "$d" "không mã hoá"
 d=$(hw hw-csp-sao "[$HR]"); echo "const c = \"connect-src 'self' https://*.api.resend.com\";" > "$d/src/csp.ts"; expect 1 "hub-web: CSP ký tự đại diện quanh máy chủ duyệt" "$d" "rộng hơn"
-for k in org_identity signed_feed org_workspace; do
+for k in org_identity signed_feed org_workspace map_tiles; do
   d=$(hw "hw-$k" "[$HR]" tsumind '["tsumind.com"]' ",\"$k\":{}"); expect 2 "hub-web: không nhận $k" "$d" "chỉ hợp lệ"
 done
 d=$(hw hw-sdk "[$HR]"); echo '{"dependencies":{"@sentry/nextjs":"8.0.0"}}' > "$d/package.json"; expect 1 "hub-web vẫn cấm SDK telemetry" "$d"
@@ -374,6 +374,36 @@ d=$(sf sf-up); sed -i 's/"update_hosts":\["tsumind.com"\]/"update_hosts":["tsumi
 d=$(mk sf-bro); sed -i 's/"gia.tsumind.com"/"quantri-tmylink.tsumind.com"/' "$d/network-egress.json"; expect 2 "sản phẩm khác khai máy chủ quản trị" "$d"
 d=$(mk sf-ngoai); echo 'fetch("https://danhba-tmylink.tsumind.com/x")' > "$d/src/a.ts"; expect 1 "sản phẩm khác tải từ máy chủ phát" "$d"
 d=$(mk sf-ten); echo 'fetch("https://danhba-tmylink2.tsumind.com/x")' > "$d/src/a.ts"; expect 0 "tên gần giống không bị bắt nhầm" "$d"
+
+# "map_tiles" - ô bản đồ từ máy chủ riêng (ADR-0057), bảng duyệt THẬT
+MT='{"adr":"docs/adr/0005-ban-do.md","hosts":["compass-map.tsumind.com"],"purpose":"tải ô bản đồ"}'
+bd() { # bd <tên> [map_tiles JSON] [product] [kind] [nội dung adr]
+  local d; d=$(mk "$1"); echo "${5:-Ngoại lệ theo ADR-0057 của bộ quy ước.}" > "$d/docs/adr/0005-ban-do.md"
+  printf '{"v":1,"product":"%s","kind":"%s","update_hosts":["tsumind.com"],"allow_open_in_browser":[],"map_tiles":%s}\n' \
+    "${3:-compass}" "${4:-app}" "${2:-$MT}" > "$d/network-egress.json"
+  echo "const goc = 'https://compass-map.tsumind.com';" > "$d/src/a.dart"; echo "$d"
+}
+d=$(bd bd-dat); expect 0 "map_tiles: sản phẩm + máy chủ đã duyệt" "$d"
+echo 'fetch("https://la.example-khac.io/x")' > "$d/src/b.ts"; expect 1 "map_tiles: máy chủ lạ vẫn trượt" "$d"
+d=$(bd bd-sp "$MT" gia); expect 2 "map_tiles: sản phẩm chưa duyệt" "$d" "ADR-0057"
+d=$(bd bd-lib "$MT" compass library); expect 2 "map_tiles: kind library" "$d" "chỉ hợp lệ"
+d=$(bd bd-may "${MT/compass-map/compass-khac}"); expect 2 "map_tiles: máy chủ chưa duyệt" "$d" "đã duyệt"
+d=$(bd bd-con "${MT/compass-map/x.compass-map}"); expect 2 "map_tiles: miền con" "$d" "đã duyệt"
+d=$(bd bd-cha "${MT/compass-map.tsumind.com/tsumind.com}"); expect 2 "map_tiles: khai miền cha" "$d" "đã duyệt"
+d=$(bd bd-rong "${MT/\"compass-map.tsumind.com\"/}"); expect 2 "map_tiles: hosts rỗng" "$d" "khác rỗng"
+d=$(bd bd-md "${MT/tải ô bản đồ/ }"); expect 2 "map_tiles: thiếu mục đích" "$d" "mục đích"
+d=$(bd bd-la "${MT/\{/\{\"methods\":[\"POST\"],}"); expect 2 "map_tiles: trường lạ" "$d" "trường lạ"
+d=$(bd bd-adr "$MT" compass app "Không nhắc ngoại lệ."); expect 2 "map_tiles: adr không nhắc ADR-0057" "$d" "phải nhắc"
+d=$(bd bd-null null); expect 2 "map_tiles: null" "$d" "đối tượng"
+d=$(bd bd-http); echo 'fetch("http://compass-map.tsumind.com/x")' > "$d/src/b.ts"; expect 1 "map_tiles: http:// tới máy chủ bản đồ" "$d" "không mã hoá"
+d=$(bd bd-uri); echo "final u = Uri.http('compass-map.tsumind.com', '/x');" > "$d/src/b.dart"; expect 1 "map_tiles: Uri.http" "$d" "không mã hoá"
+d=$(bd bd-xml); mkdir -p "$d/res"; echo '<a href="http://compass-map.tsumind.com/x"/>' > "$d/res/a.xml"; expect 1 "map_tiles: http:// trong tệp cấu hình" "$d" "không mã hoá"
+d=$(bd bd-msub); echo 'fetch("https://x.compass-map.tsumind.com/x")' > "$d/src/b.ts"; expect 1 "map_tiles: mã gọi miền con" "$d" "miền con"
+d=$(bd bd-up); sed -i 's/"update_hosts":\["tsumind.com"\]/"update_hosts":["tsumind.com","compass-map.tsumind.com"]/' "$d/network-egress.json"; expect 2 "máy chủ bản đồ khai ở update_hosts" "$d" "map_tiles"
+d=$(bd bd-br); sed -i 's/"allow_open_in_browser":\[\]/"allow_open_in_browser":["compass-map.tsumind.com"]/' "$d/network-egress.json"; expect 2 "máy chủ bản đồ khai ở allow_open_in_browser" "$d" "map_tiles"
+d=$(mk bd-ngoai); echo 'fetch("https://compass-map.tsumind.com/x")' > "$d/src/a.ts"; expect 1 "sản phẩm khác gọi máy chủ bản đồ" "$d" "chưa khai map_tiles"
+d=$(mk bd-ten); echo 'fetch("https://compass-map2.tsumind.com/x")' > "$d/src/a.ts"; expect 0 "tên gần giống máy chủ bản đồ không bị bắt nhầm" "$d"
+d=$(bd bd-sdk); printf 'dependencies:\n  firebase_core: ^3.0.0\n' > "$d/pubspec.yaml"; expect 1 "map_tiles vẫn cấm SDK mạng bên thứ ba" "$d" "SDK"
 
 # Rà độc lập XD-0075: miền đơn vị đã gỡ vẫn bị cấm (TB1)
 for k in update_hosts allow_open_in_browser neutral_hosts; do
@@ -473,6 +503,9 @@ d=$(mk dv-cha); sed -i 's/"github.com"/"gov.vn"/' "$d/network-egress.json"; expe
 printf '## 4. Duyệt\n\n| A | B | C | D |\n| - | - | - | - |\n| `x/gia` | `gia` | `phat.vidu.vn` | quantri.vidu.vn |\n\n## 5. X\n' > "$STDG/docs/adr/0037-x.md"
 d=$(mk b37); expect 2 "bảng ADR-0037 có dòng sai khuôn ⇒ từ chối" "$d" "sai khuôn"
 rm "$STDG/docs/adr/0037-x.md"
+printf '## 4. Duyệt\n\n| A | B | C | D |\n| - | - | - | - |\n| `x/gia` | `gia` | ban-do.vidu.vn | nay |\n\n## 5. X\n' > "$STDG/docs/adr/0057-x.md"
+d=$(mk b57); expect 2 "bảng ADR-0057 có dòng sai khuôn ⇒ từ chối" "$d" "sai khuôn"
+rm "$STDG/docs/adr/0057-x.md"
 WS4() { printf '## 4. Duyệt\n\n| A | B | C | D | E | F |\n| - | - | - | - | - | - |\n| `x/gia` | `tsutmylink` | `api-tmylink.tsumind.com` | `api-thu-tmylink.tsumind.com` | %s | nay |\n\n## 5. X\n' "$1" > "$STDG/docs/adr/0044-x.md"; }
 WS4 '`khong`'; d=$(ow ws-khong "$OWP"); expect 2 "push_wake khi bảng không cho đẩy" "$d" "chưa được duyệt đẩy"
 WS4 'co'; d=$(mk ws-sai); expect 2 "bảng ADR-0044 có dòng sai khuôn ⇒ từ chối" "$d" "sai khuôn"
