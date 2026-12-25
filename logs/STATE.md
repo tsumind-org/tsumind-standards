@@ -17,6 +17,9 @@
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
+> **25/12/2026 (21 giờ) - `13.159.1`**: cổng tên bỏ qua tệp miễn trừ mã gói. Đang gộp: đường dẫn website chuẩn (HD-0245) ở 8 repo, dọn mã gói (HD-0217) ở 4 repo,
+> đóng phiếu La bàn (#158). Tsu Contact chuyển sang `contact.tsumind.com` ngay sau #86. **Bước tiếp**: gộp theo CI, triển khai website, kiểm 301 trên bản thật rồi đóng phiếu.
+>
 > **25/12/2026 (19 giờ) - `13.159.0`**: làm liên tục, không chờ ngày tự đặt (HD-0281). Tsu Link v0.13.2 đã phát hành (LO-0025). Đã đồng bộ xuống 21 repo, UBND đã nhận phiếu.
 > RQ1 xong phần đo lại. **Bước tiếp**: MTA1 chờ báo cáo TLS đầu tiên (0 báo cáo trong 16 ngày).
 >
