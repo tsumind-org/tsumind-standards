@@ -17,11 +17,13 @@
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
+> **25/12/2026 (22 giờ) - `13.160.0`**: quy tắc gửi liên kết khi cần chủ dự án duyệt hay thao tác (`AGENT_PROTOCOL.md` mục 6.8).
+>
 > **25/12/2026 (22 giờ) - `13.159.3`**: đường dẫn website chuẩn (HD-0245) đã chạy thật ở Tsu Swico, Tsu Disk, Tsu Cwico, Quly Thu Chi, La bàn, Tsu Contact, Tsu Scan; mọi 301 kiểm đúng.
 > `contact.tsumind.com` hoạt động, SSL Labs và Observatory A+. Mã gói (HD-0217) xong ở 5 repo. KN5R, NN1 đóng ở 5 repo. Winget: đã nộp `tsumind.TsuContact` (winget-pkgs #517278), đóng #486443.
-> **Đang mở**: qulythuchi #168 (logo mẫu A, không nền), tsucwico #234 (thay #227, #228), tsumind #830 (phiếu WEB-0053), sound-db #138 (logo), #139 (bỏ liên kết GitHub);
+> Đã gộp: qulythuchi #168 (logo mẫu A, không nền), tsucwico #234 (thay #227, #228), tsumind #830 (phiếu WEB-0053). **Đang mở**: sound-db #138 (logo), #139 (bỏ liên kết GitHub);
 > `tsumind-infra` #37 (301 cho `contact`, `disk` tên miền cũ, chờ hạn mức CI 01/01/2027).
-> **Chờ chủ dự án**: duyệt deploy Sound Db (run 51793444567), sau đó gộp #138, #139 và kiểm 301 bản thật.
+> **Chờ chủ dự án**: duyệt deploy Sound Db (<https://github.com/tsumind-org/sound-db/actions/runs/51793444567>), sau đó gộp #138, #139 và kiểm 301 bản thật.
 >
 > **25/12/2026 (19 giờ) - `13.159.0`**: làm liên tục, không chờ ngày tự đặt (HD-0281). Tsu Link v0.13.2 đã phát hành (LO-0025). Đã đồng bộ xuống 21 repo, UBND đã nhận phiếu.
 > RQ1 xong phần đo lại. **Bước tiếp**: MTA1 chờ báo cáo TLS đầu tiên (0 báo cáo trong 16 ngày).

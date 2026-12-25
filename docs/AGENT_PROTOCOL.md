@@ -1,9 +1,10 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.56.2)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.57.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
 >
+> **v2.57.0** (25/12/2026, bộ quy ước v13.160.0): mục 6.8 mới - cần chủ dự án duyệt, cấp quyền hay thao tác thì gửi liên kết mở thẳng tới chỗ bấm.
 > **v2.56.2** (25/12/2026, bộ quy ước v13.159.3): Dependabot không phản hồi thì mở PR riêng mang nguyên bản vá.
 > **v2.56.1** (25/12/2026, bộ quy ước v13.159.2): mục cập nhật nhánh PR - PR Dependabot chậm `main` thì nhờ bot dựng lại, không `update-branch`.
 > **v2.56.0** (25/12/2026, bộ quy ước v13.159.0, HD-0281): mục 4.5 mới - làm liên tục, đủ điều kiện thì làm ngay, không chờ ngày tự đặt; mục 4.2 điểm 2 và 4.3.1:
@@ -736,6 +737,23 @@ Mục tiêu: mọi task/Phase hoàn thành không để sót lỗi, dù nhỏ nh
    dashboard, bó, quyền/hạn cần thêm, việc bị chặn; phiếu `XD` + dòng 👤 STATE; làm việc khác. Chủ dự án cập nhật xong ⇒ `verify`, sửa
    sổ hạn, làm tiếp.
 5. Khoá ký phát hành (nhóm D), tên repo/org bất khả xâm phạm, xoá/đổi tên repo, `--admin`/force-push `main` vẫn ngoài phạm vi.
+
+### 6.8. Cần chủ dự án duyệt hay thao tác thì gửi liên kết (MUST - chủ dự án 25/12/2026)
+
+Áp cho mọi agent, mọi repo, mỗi khi cần chủ dự án duyệt, chấp nhận, cấp quyền, đăng nhập, tạo khoá hay bấm một bước trên trang web.
+
+1. **Gửi liên kết mở thẳng tới chỗ bấm** trong chính tin nhắn đó: lượt chạy chờ duyệt, PR, trang cài đặt đúng repo, trang token, trang cửa hàng. `MUST NOT` chỉ nêu
+   tên trang ("vào Settings của repo"), và `MUST NOT` đợi chủ dự án hỏi mới gửi.
+2. **Đủ bốn thứ** cho mỗi việc: liên kết, tài khoản cần đăng nhập, nút cần bấm theo đúng chữ trên trang, và việc agent làm tiếp sau đó.
+3. **Kiểm trước khi gửi**: lấy địa chỉ từ công cụ hoặc API, không đoán; việc còn đang chờ (lượt chạy `waiting`, PR còn mở). Mỗi lần nhắc lại thì kiểm lại và gửi lại liên kết.
+4. **Nhiều việc** thì đánh số, mỗi việc một liên kết, việc chặn nhiều nhất đứng đầu. Hướng dẫn xoay khoá vẫn mỗi tin nhắn một bước.
+5. **Không có trang để mở** (lệnh trong terminal, thao tác trên máy khác) thì gửi lệnh đầy đủ để chép, dạng `! <lệnh>` khi chạy được trong phiên. Trang không có địa chỉ riêng
+   thì gửi trang gần nhất kèm các bước bấm.
+6. **An toàn**: chỉ dùng địa chỉ `https` chính thức của nền tảng, không rút gọn. `MUST NOT` gửi liên kết chứa token, mã đăng nhập, chữ ký tạm hay IP. `MUST NOT` tự mở trang duyệt
+   trên trình duyệt, và gửi liên kết không thay cho việc chờ chủ dự án bấm.
+7. Dòng `[OWNER]` hoặc 👤 trong STATE, PLAN, phiếu cũng ghi kèm liên kết khi có. Repo Public thì chỉ ghi liên kết không lộ thông tin riêng.
+
+Mẫu: "Duyệt triển khai Sound Db: <liên kết lượt chạy>. Đăng nhập `nguyentrangtinhsu`, bấm Review deployments, chọn `production`, bấm Approve and deploy. Xong tôi kiểm trang thật."
 
 ## 7. Nhiều agent làm song song
 
