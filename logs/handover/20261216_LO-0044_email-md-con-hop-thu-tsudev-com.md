@@ -3,7 +3,7 @@
 - **Mã phiếu**: LO-0044
 - **Từ**: tsumind-org/tsufiles (phiên `Hai mục HD-0211 và HD-0220`) - **Đến**: tsumind-org/tsumind-standards
 - **Thời điểm**: 16/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: HOÀN THÀNH
 - **Ưu tiên / hạn**: cao - từ HD-0220, email là kênh báo lỗ hổng DUY NHẤT công bố trên website
 - **AKB**: LES-20261216-1242-ebeb
 
@@ -52,4 +52,6 @@ Không áp dụng (phiếu LO).
 - **Đo lại 25/12/2026**: nhật ký chuyển tiếp ghi `delivered` cho `contact@` (22:08 24/12) và `privacy@` (09:56 25/12), SPF, DKIM, DMARC đạt, người gửi
   ngoài miền. Chín luật đều bật, đích đã xác minh. Chủ dự án chưa thấy thư ở Hộp thư đến ⇒ còn 👤 tìm trong "Tất cả thư" và "Thư rác" của hộp Gmail
   đích. Phiếu giữ MỞ, chưa nộp cửa hàng với `privacy@` tới khi thấy thư.
-- **Ngày**: 16/12/2026
+- **Đóng 25/12/2026**: chủ dự án đã thấy thư gửi `privacy@tsumind.com`, nằm ở Thư rác (phiên website chính báo lại). Địa chỉ dùng được, hết chặn việc nộp cửa
+  hàng. Chủ dự án nhập lại bộ lọc Gmail theo `EMAIL.md` mục 6.1 để thư sau vào Hộp thư đến.
+- **Ngày**: 25/12/2026
