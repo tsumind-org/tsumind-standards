@@ -77,4 +77,4 @@ bash tools/sao-luu-khoa-ky.sh --cai-dat     # rồi: Bitwarden đính kèm khoá
 
 - Quy tắc: `SECURITY_BASELINE.md` 12.12 điểm 5 tới 8 (`v13.163.0`). Công cụ: `scripts/sao-luu/sao-luu-khoa-ky.sh` kèm bộ thử (`v13.164.0`); không thêm ADR vì không đổi quyết định cũ.
 - Khác bản game-kit: lịch gọi bản cài ở `~/.local/bin` nên dời repo không làm dừng sao lưu; chỉ dọn bản cũ của chính máy đó.
-- Còn: game-kit chuyển sang gọi bản này; cặp khoá SSH kéo bản `.age` từ `lm` về `dell`; chủ dự án cất khoá giải mã; `age` >= 1.3 khi Ubuntu có.
+- Còn: game-kit chuyển sang gọi bản này (phiếu `LO-0077` ở repo đó, bản cũ có bốn lỗi báo đạt nhầm); cặp khoá SSH kéo bản `.age` từ `lm` về `dell`; chủ dự án cất khoá giải mã; `age` >= 1.3 khi Ubuntu có.

@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0253
 - **Từ**: phiên kênh LM trên máy chính - **Đến**: tsumind-standards (phiên điều phối)
 - **Thời điểm**: 23/12/2026
-- **Trạng thái**: ĐANG LÀM - còn `app-la-ban`, `tsucontact`, `tsumind`, `tsuswico`; chưa chặn lệnh cục bộ
+- **Trạng thái**: ĐANG LÀM - còn `app-la-ban` (máy `dell`), `tsumind`, `tsumind-nuicam3d`; chưa chặn lệnh cục bộ
 - **Ưu tiên / hạn**: vừa; mỗi repo làm khi có phiên của repo đó
 - **AKB**: -
 
@@ -26,11 +26,11 @@ Repo chưa có workflow deploy chạy được thì vẫn deploy cục bộ như
 | --- | --- | --- | --- |
 | `app-la-ban` | `workers/api/package.json` | chưa thấy | - |
 | `lotus-share` | `scripts/deploy-website.sh` (khẩn cấp) | `website-deploy.yml`, đạt 24/12/2026 | - |
-| `tsucontact` | `website/package.json` | chưa thấy | - |
+| `tsucontact` | `website/package.json` | `deploy-website.yml`, Environment và token đặt 26/12/2026 | - |
 | `tsucwico` | `scripts/deploy-website.sh` (khẩn cấp) | `deploy-website.yml`, đạt 24/12/2026 | - |
 | `tsumind` | `package.json`, `infrastructure/canh-site-cron` | chưa thấy | - |
 | `tsudisk` | `website/scripts/deploy.sh` (khẩn cấp) | `deploy-website.yml`, đạt 24/12/2026 | - |
-| `tsuswico` | `scripts/deploy-website.sh` (khẩn cấp) | `deploy-website.yml` ở PR #140, Environment và token đã đặt | - |
+| `tsuswico` | `scripts/deploy-website.sh` (khẩn cấp) | `deploy-website.yml`, đạt 25/12/2026 | - |
 | `tsutramon` | `scripts/deploy-website.sh` (khẩn cấp) | `website.yml`, đạt 24/12/2026 | - |
 | `tsumind-nuicam3d` | `agents.sh` | chưa thấy | - |
 | `app-lich`, `qulythuchi`, `sound-db`, `tsufiles`, `tsuguard` | còn lệnh cục bộ | có, đạt gần nhất 23-24/12/2026 | - |
