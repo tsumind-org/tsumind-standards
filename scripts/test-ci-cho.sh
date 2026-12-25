@@ -49,6 +49,7 @@ if [[ "$1" == api ]]; then
     */pulls/404) echo '{"message":"Not Found","status":"404"}'; echo "gh: Not Found (HTTP 404)" >&2; exit 1 ;;   # gh api 404 kèm --jq: in "  -" rồi thoát 1 (LO1)
     */pulls/*) n="${url##*/pulls/}"; echo "{\"head\":{\"sha\":\"sha$n\",\"ref\":\"nhanh$n\"},\"base\":{\"ref\":\"main\"},$(cat "$FX/pr-$n" 2>/dev/null)\"mergeable_state\":\"$(cat "$FX/ms" 2>/dev/null)\"}" | jq -r "$q" ;;
     */branches/*/protection/required_status_checks) f="$FX/protection.json"; [[ -f "$f" ]] || echo '{"contexts":[]}' > "$f"; jq -r "$q" "$f" ;;
+    graphql) [[ -f "$FX/luong.json" ]] || { echo "gh: Bad Gateway (HTTP 502)" >&2; exit 1; }; jq -r "$q" "$FX/luong.json" ;;
     */rules/branches/*) f="$FX/rules.json"; [[ -f "$f" ]] || echo '[]' > "$f"; jq -r "$q" "$f" ;;
     */commits/rutgon) echo '{"sha":"sha92"}' | jq -r "$q" ;;
     */commits/khong-co) echo '{"message":"No commit found","status":"422"}'; echo "gh: No commit found (HTTP 422)" >&2; exit 1 ;;
@@ -237,8 +238,20 @@ expect 0 "LO-0066: check bắt buộc của ứng dụng ngoài xanh ⇒ XANH" "
 echo '[{"type":"required_status_checks","parameters":{"required_status_checks":[{"context":"build"},{"context":"ci/ngoai"}]}}]' > "$T/fx/rules.json"
 echo '{"statuses":[{"context":"ci/ngoai","state":"error"}]}' > "$T/fx/statuses.json"
 expect 1 "LO-0066: commit status bắt buộc bị lỗi ⇒ ĐỎ" "- ci/ngoai" env HAN_CHO=20 "$SCRIPT" 90
-echo '[]' > "$T/fx/rules.json"; cr sha91 "$B,$(gg completed '"failure"')"
-expect 0 "LO-0066: ứng dụng ngoài đỏ nhưng không bắt buộc ⇒ vẫn XANH" "XANH 91" env HAN_CHO=20 "$SCRIPT" 91
+rm -f "$T/fx/statuses.json"; echo '[]' > "$T/fx/rules.json"; cr sha91 "$B,$(gg completed '"failure"')"
+expect 0 "LO-0071: ứng dụng ngoài đỏ nhưng không bắt buộc ⇒ mã 0, nêu tên, không gọi là XANH" "check đỏ .không bắt buộc.: GitGuardian" env HAN_CHO=20 "$SCRIPT" 91
+khong_xanh() { if run env HAN_CHO=20 NHIP=0.1 "$SCRIPT" "$1" 2>&1 | grep -q "XANH $1"; then FAILN=$((FAILN+1)); echo "  HỎNG $2"; else PASS=$((PASS+1)); echo "  ok   $2"; fi; }
+khong_xanh 91 "LO-0071: không in XANH khi check ngoài đỏ"
+echo '[{"type":"pull_request","parameters":{"required_review_thread_resolution":true}}]' > "$T/fx/rules.json"
+cp "$T/fx/sha90.json" "$T/fx/sha97.json"
+lg() { echo "{\"data\":{\"repository\":{\"pullRequest\":{\"reviewThreads\":{\"nodes\":[$1]}}}}}" > "$T/fx/luong.json"; }
+lg '{"isResolved":false},{"isResolved":true},{"isResolved":false}'
+expect 0 "LO-0071: còn luồng bình luận mở ⇒ nêu số luồng" "2 luồng bình luận chưa giải quyết" env HAN_CHO=20 "$SCRIPT" 97
+khong_xanh 97 "LO-0071: không in XANH khi còn luồng mở"
+lg '{"isResolved":true}'; expect 0 "LO-0071: mọi luồng đã giải quyết ⇒ XANH" "XANH 97" env HAN_CHO=20 "$SCRIPT" 97
+rm "$T/fx/luong.json"; expect 0 "LO-0071: không đọc được luồng ⇒ nói rõ" "không đọc được luồng bình luận" env HAN_CHO=20 "$SCRIPT" 97
+echo '[]' > "$T/fx/rules.json"
+expect 0 "LO-0071: ruleset không đòi giải quyết luồng ⇒ XANH" "XANH 97" env HAN_CHO=20 "$SCRIPT" 97
 
 # Rà độc lập PR #501: workflow hỏng với 0 job, kẹt + hỏng cùng lúc, lỗi API danh sách run, hơn 100 check.
 hongf='{"id":920,"workflow_id":5,"name":".github/workflows/ci.yml","status":"completed","conclusion":"failure","check_suite_id":5920}'

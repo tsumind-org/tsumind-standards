@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0270
 - **Từ**: phiên máy DELL (chủ dự án giao) - **Đến**: phiên điều phối `tsumind-org/tsumind-standards`
 - **Thời điểm**: 25/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐANG XỬ LÝ
 - **Ưu tiên / hạn**: vừa
 - **AKB**: không
 
@@ -15,10 +15,10 @@ trình duyệt mặc định của Windows chỉ có một, nên tự mở rất
 
 ## 2. Việc / đề xuất cụ thể
 
-- [ ] Thêm `scripts/mo-trinh-duyet` (mã ở mục 3) kèm test: liên kết có `?`/`&` giữ nguyên; từ chối `file:`, `javascript:`, chuỗi rỗng, khoảng trắng, xuống dòng; clipboard hỏng vẫn hiện liên kết.
-- [ ] `docs/MACHINE_REBUILD.md`: thêm bước cài script vào `~/.local/bin` (755) và đặt `BROWSER` trong `~/.bashrc` **trước** bước 4 (`gh auth login`); nhắc lại ở mục 14 và mục 20.
-- [ ] Quy ước: `MUST NOT` dùng `explorer.exe` làm `BROWSER` hoặc để mở liên kết. `scripts/mau-giao-dien.sh` dùng nó để mở **tệp** thì không bị lỗi này.
-- [ ] Quy ước: khi hướng dẫn chủ dự án đăng nhập, agent ghi rõ dán liên kết vào trình duyệt nào, theo danh sách hồ sơ trên máy.
+- [x] Thêm `scripts/mo-trinh-duyet` (mã ở mục 3) kèm test: liên kết có `?`/`&` giữ nguyên; từ chối `file:`, `javascript:`, chuỗi rỗng, khoảng trắng, xuống dòng; clipboard hỏng vẫn hiện liên kết.
+- [x] `docs/MACHINE_REBUILD.md`: thêm bước cài script vào `~/.local/bin` (755) và đặt `BROWSER` trong `~/.bashrc` **trước** bước 4 (`gh auth login`); nhắc lại ở mục 14 và mục 20.
+- [x] Quy ước: `MUST NOT` dùng `explorer.exe` làm `BROWSER` hoặc để mở liên kết. `scripts/mau-giao-dien.sh` dùng nó để mở **tệp** thì không bị lỗi này.
+- [x] Quy ước: khi hướng dẫn chủ dự án đăng nhập, agent ghi rõ dán liên kết vào trình duyệt nào, theo danh sách hồ sơ trên máy.
 - [ ] Kiểm `BROWSER` ở `TSUMIND-DEV` và laptop LM; máy nào đặt `explorer.exe` thì đổi như máy DELL.
 
 ## 3. Bằng chứng
@@ -89,6 +89,7 @@ printf '\n%s\n%s\n\n' "$ghi" "$url" >&2
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: `v13.157.0`, script kèm 13 ca test, mục 20.1. `TSUMIND-DEV` không đặt `BROWSER` nên không có gì phải đổi.
+- **Còn lại**: laptop LM kiểm `BROWSER` và cài script.
+- **Ngày**: 25/12/2026
 - **Ghi chú cho phiên gửi**:

@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# mo-trinh-duyet <liên kết> - dùng làm $BROWSER trong WSL (MACHINE_REBUILD.md mục 20.1, phiếu HD-0270).
+# KHÔNG tự mở trình duyệt: hiện liên kết và chép vào clipboard Windows, để người dùng dán vào đúng trình duyệt của tài khoản.
+# Không dùng explorer.exe làm $BROWSER: địa chỉ có "?a=b" làm nó mở thư mục Documents.
+# Thông báo ra stderr để không lẫn vào kết quả của lệnh gọi. Mã thoát: 0 đã hiện liên kết, 2 tham số không phải http(s).
+set -u
+CLIP=${TSU_CLIP:-/mnt/c/Windows/System32/clip.exe}
+url=${1:-}
+case "$url" in
+  http://?*|https://?*) ;;
+  *) echo "mo-trinh-duyet: chỉ nhận liên kết http:// hoặc https://" >&2; exit 2 ;;
+esac
+if [[ $# -ne 1 || $url =~ [[:space:][:cntrl:]] ]]; then
+  echo "mo-trinh-duyet: liên kết có khoảng trắng hoặc ký tự lạ, không nhận" >&2; exit 2
+fi
+if printf '%s' "$url" | timeout 5 "$CLIP" >/dev/null 2>&1; then
+  ghi="Đã chép liên kết. Dán vào trình duyệt của đúng tài khoản:"
+else
+  ghi="Chưa chép được vào clipboard. Tự sao chép liên kết này:"
+fi
+printf '\n%s\n%s\n\n' "$ghi" "$url" >&2

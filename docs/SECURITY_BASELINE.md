@@ -1,4 +1,4 @@
-# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.41.0)
+# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.42.0)
 
 > **Bất khả xâm phạm.** File này là chuẩn tối thiểu, không phải danh sách gợi ý.
 >
@@ -670,6 +670,15 @@ không theo `KEY=VALUE`, cảnh báo tệp mang tên bí mật đang bị git th
    chưa có token gốc.
 4. `MUST NOT` tự xoay khoá ký phát hành - nhóm D (updater, keystore APK, chứng chỉ ký mã): đổi khoá làm mọi bản đã cài không nhận
    cập nhật - chỉ chủ dự án quyết theo kế hoạch riêng.
+
+5. **Kiểm kê khoá, chỗ dễ kết luận sai** (KN-0078):
+   - `last_used_on` trống ở token R2 không có nghĩa là không ai dùng: gọi qua S3 không cập nhật trường này.
+   - Tên khoá giống mục đích chưa chắc là khoá đang dùng: so theo id, chỉ in tên khớp. Khoá không khớp danh sách của tài khoản thì xem cả token cá nhân.
+   - Ngày đặt secret trên GitHub không phải ngày tạo khoá. Bản trong kho và bản trong tệp trên máy có thể khác nhau: kiểm từng bản.
+   - Token Vercel giới hạn theo dự án trả 403, 404 ở `v2/teams`, `v2/user` nhưng `v9/projects` vẫn chạy.
+   - Trang lỗi ngay sau khi thu hồi khoá: phân giải DNS trước khi kết luận tại khoá.
+6. **Dẫn chủ dự án thao tác khoá**: mỗi tin nhắn một bước, gồm mở gì, bằng tài khoản nào, bấm gì, thấy gì là đúng, khi nào dừng. Lệnh `!` chạy trên máy của phiên đang gõ.
+   Phiếu nêu khoá chưa xoay đặt ở repo riêng tư, repo công khai chỉ giữ phiếu trỏ.
 
 ### 12.4. Kiến trúc bảo mật là ràng buộc của mọi task/phase (MUST)
 
