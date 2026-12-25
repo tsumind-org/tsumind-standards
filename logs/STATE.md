@@ -7,7 +7,7 @@
 - Hàng đợi: `logs/handover/20261226_BG-0041_phien-dieu-phoi-ke-tiep.md` mục 2, chờ chủ dự án ở mục 3; uỷ quyền ở BG-0026 mục 0. Phase XK-DP (`XD-0096` ở `tsumind-infra`): mỗi tin nhắn một bước. Phiếu riêng tư BG-0027 ở `tsumind-infra`, không chép ra ngoài.
 - Từ `v13.150.0` (ADR-0055) mỗi repo một lúc chỉ một máy có phiên ghi: chạy `kiem-mot-may.py` trước khi sửa. Phiên khác cùng máy vẫn phát hành repo này: `git fetch` rồi mới chọn số bản, số ADR.
 - Environment ký chỉ `nguyentrangtinhsu` duyệt, bằng tay (`v13.141.0`). Agent không duyệt thay.
-- Kho Bitwarden đã nối ở TSUMIND-DEV; laptop DELL và LM nối theo ADR-0052. Bó `cloudflare-tsumind-workers` trong kho trả 401: tạo token con tạm từ bó `tao-token`, thay bó khi chủ dự án rảnh.
+- Kho Bitwarden đã nối ở TSUMIND-DEV; laptop DELL và LM nối theo ADR-0052. Token chỉ lấy từ kho (ADR-0058): `tsu-kv xac-minh` xem bó nào sống; ngày 26/12 còn hai bó Cloudflare `canh-dns`, `dns` thiếu mã tài khoản (👤 sửa).
 - Website được dùng chung giao diện `tokens/web-default.json` (ADR-0051). Trước khi bỏ trường nào trong `tokens/products/<id>.json`, repo đó phải biết gộp giá trị mặc định.
 - Repo UBND thuộc phiên khác: chỉ gửi phiếu. Nhắc hạn token chỉ ở phiên này; gần nhất 04/01/2027.
 <!-- LUU-Y:CUOI -->
@@ -18,6 +18,9 @@
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
 > **BÀN GIAO 26/12/2026**: phiên điều phối kế tiếp làm theo `logs/handover/20261226_BG-0041_phien-dieu-phoi-ke-tiep.md`. La bàn do máy `dell` làm (`XD-0109`).
+>
+> **26/12/2026 - `13.164.0`**: `sao-luu-khoa-ky.sh` (KN-0079). HD-0286: script triển khai của qulythuchi #169, tsuswico #152, tsutramon #204, tsudisk #168 lấy token từ kho;
+> phiếu con ở tsumind, tsumind-infra #46, tsufiles #425. **Chờ chủ dự án**: chạy `--cai-dat` ở TSUMIND-DEV rồi cất khoá giải mã và bản `.age` ra ngoài máy.
 >
 > **26/12/2026 - `13.163.0`**: ADR-0058, agent chỉ dùng token lấy từ kho (HD-0286); `tsu-kv xac-minh`, `chay --tep`, cổng 5v; quy tắc sao lưu từ KN-0079, KN-0082.
 > **Bước tiếp**: phiếu con cho các repo còn đọc thẳng tệp token. **Chờ chủ dự án**: sửa ba bó lệch trong kho, hai điểm ở ADR-0058 mục 5, nơi sao lưu phần ngoài git của TSUMIND-DEV.

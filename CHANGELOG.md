@@ -8,6 +8,10 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.164.0 - 26/12/2026
+
+- `scripts/sao-luu/sao-luu-khoa-ky.sh` (KN-0079, từ tsumind-game-kit): sao lưu mã hoá `~/.config/tsumind` của từng máy bằng `age`, tự chạy mỗi giờ. Chủ dự án cài một lần, agent chỉ xem trạng thái.
+
 ## 13.163.0 - 26/12/2026
 
 - **Agent chỉ dùng token lấy từ kho Bitwarden** ([ADR-0058](docs/adr/0058-agent-chi-dung-token-tu-kho.md), phiếu HD-0286): `SECURITY_BASELINE.md` mục 12.6, 12.7. Ngoại lệ là danh sách đóng.

@@ -1,7 +1,7 @@
 # PHIẾU KN-0079 - sao-luu-khoa-ky-moi-may-hai-noi
 
 - **Mã phiếu**: KN-0079
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐANG XỬ LÝ - phần A xong ở `v13.164.0`; còn việc trên máy `lm`, `dell` và của chủ dự án
 - **Ngày**: 26/12/2026
 - **Gửi từ**: `TsuGameLabs/tsumind-game-kit`, máy `lm`
 - **Nhận**: phiên `tsumind-org/tsumind-standards` (máy đang giữ repo; 26/12/2026 là `vp`) + phiên hạ tầng trên máy DELL (phần B)
@@ -69,10 +69,12 @@ bash tools/sao-luu-khoa-ky.sh --cai-dat     # rồi: Bitwarden đính kèm khoá
 
 ## 7. Tiêu chí xong
 
-- [ ] Quy tắc mục 3 vào bộ quy ước (ADR + SECURITY_BASELINE), công cụ ở `scripts/sao-luu/`.
+- [x] Quy tắc mục 3 vào bộ quy ước (ADR + SECURITY_BASELINE), công cụ ở `scripts/sao-luu/`.
 - [ ] LM: `sao-luu-khoa-ky.sh --kiem` mã 0; Bitwarden có khoá giải mã + bản `.age`.
 - [ ] DELL kéo được, `sha256sum -c` đạt; diễn tập khôi phục một lần.
 
 ## Kết quả
 
-(phiên nhận điền)
+- Quy tắc: `SECURITY_BASELINE.md` 12.12 điểm 5 tới 8 (`v13.163.0`). Công cụ: `scripts/sao-luu/sao-luu-khoa-ky.sh` kèm bộ thử (`v13.164.0`); không thêm ADR vì không đổi quyết định cũ.
+- Khác bản game-kit: lịch gọi bản cài ở `~/.local/bin` nên dời repo không làm dừng sao lưu; chỉ dọn bản cũ của chính máy đó.
+- Còn: game-kit chuyển sang gọi bản này; cặp khoá SSH kéo bản `.age` từ `lm` về `dell`; chủ dự án cất khoá giải mã; `age` >= 1.3 khi Ubuntu có.
