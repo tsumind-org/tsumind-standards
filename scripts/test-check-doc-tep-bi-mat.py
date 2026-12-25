@@ -49,6 +49,8 @@ ca("echo rồi đọc vẫn bắt", {"a.sh": f'echo "a"; . {D}x.env\n', "b.sh": 
 ca("chú thích cuối dòng", {"a.sh": f"deploy  # trước đây: {D}x.env\n"}, 0)
 ca("so-sanh bằng tsu-kv", {"a.sh": f"tsu-kv so-sanh x {D}x.env\n"}, 0)
 ca("so-sanh rồi đọc vẫn bắt", {"a.sh": f"tsu-kv chay x -- y; . {D}x.env\n"}, 1)
+ca("nap rồi đọc tệp vẫn bắt", {"a.sh": f"tsu-kv nap x && . {D}x.env\n", "b.sh": f"tsu-kv nap x; set -a; . {D}x.env; set +a\n"}, 1, "b.sh:1")
+ca("dòng rất dài không làm treo", {"a.sh": "a=" * 200000 + "\n" + (".config/tsumind/" * 20000) + "\n"}, 0)
 ca("miễn theo dòng", {"a.py": f'T = "{D}x.env"  # TEP-TOKEN-NGOAI-LE: chỉ in trong lời hướng dẫn\n'}, 0)
 M = ".standards-tep-bi-mat-bo-qua"
 ca("miễn trừ còn hạn", {"a.sh": SH, M: "a.sh | chờ kho có bó này | 2027-01-31\n"}, 0, "miễn trừ 1")

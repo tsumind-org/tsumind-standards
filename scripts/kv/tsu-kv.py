@@ -299,8 +299,11 @@ def don_tam_cu(goc):
     for ten in os.listdir(goc):
         m = re.fullmatch(r"tsu-kv-(\d+)-\w+", ten)
         p = os.path.join(goc, ten)
-        if m and not os.path.exists(f"/proc/{m.group(1)}") and not os.path.islink(p) and os.lstat(p).st_uid == os.getuid():
-            shutil.rmtree(p, ignore_errors=True)
+        try:
+            if m and not os.path.exists(f"/proc/{m.group(1)}") and not os.path.islink(p) and os.lstat(p).st_uid == os.getuid():
+                shutil.rmtree(p, ignore_errors=True)
+        except OSError:  # lượt khác vừa dọn xong
+            continue
 
 
 def chay_voi_tep(tk, du_lieu, bien_tep, cmd):
@@ -318,7 +321,8 @@ def chay_voi_tep(tk, du_lieu, bien_tep, cmd):
         elif so in (signal.SIGTERM, signal.SIGHUP) and con.poll() is None:
             con.send_signal(so)
 
-    cu = {so: signal.signal(so, nhan) for so in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT, signal.SIGQUIT)}
+    cu = {so: signal.signal(so, nhan) for so in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT, signal.SIGQUIT)
+          if signal.getsignal(so) != signal.SIG_IGN}  # nohup: giữ nguyên tín hiệu đang bị bỏ qua
     d = tempfile.mkdtemp(prefix=f"tsu-kv-{os.getpid()}-", dir=goc)  # 700
     tep = os.path.join(d, "bo.env")
     try:

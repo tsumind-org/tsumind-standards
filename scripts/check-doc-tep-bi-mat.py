@@ -32,7 +32,8 @@ CHU_THICH = {"js": re.compile(r"^\s*(//|\*|/\*)"), "khac": re.compile(r"^\s*(#|<
 CUOI_DONG = re.compile(r"\s#\s.*$")
 JS = re.compile(r"\.(mjs|cjs|js|ts|mts)$")
 HUONG_DAN = re.compile(r"^\s*(echo|printf)\s+(\"[^\"`$]*(\$HOME[^\"`$]*)?\"|'[^']*')\s*(>&2)?\s*$")  # chỉ in lời hướng dẫn
-QUA_KHO = re.compile(r"\btsu-kv(?:\.py)?\b[^;|&]*\b(so-sanh|nap|tao-tep-nhap)\b")
+QUA_KHO = re.compile(r"\btsu-kv(?:\.py)?\s[^;|&]{0,200}?\b(?:so-sanh|nap|tao-tep-nhap)\b[^;|&]*")  # chỉ cắt đúng lệnh này, phần còn lại của dòng vẫn dò
+DAI_TOI_DA = 5000  # dòng dài hơn là mã đã nén, không dò
 MIEN_DONG = re.compile(r"TEP-TOKEN-NGOAI-LE:\s*\S.{8,}")
 CHIA_KHO = re.compile(r"(^|/)bws-[^/]*\.env$")
 HAN_TOI_DA = 90
@@ -93,14 +94,14 @@ def main():
                 if f.read(2) != b"#!":
                     continue
         with open(p, encoding="utf-8", errors="replace") as f:
-            cac_dong = f.read().splitlines()
+            cac_dong = [d if len(d) <= DAI_TOI_DA else "" for d in f.read().splitlines()]
         js = bool(JS.search(tep))
-        thu_muc = {m.group(1) for d in cac_dong for m in GAN_THU_MUC.finditer(d)}
+        thu_muc = {m.group(1) for d in cac_dong if not js and ".config" in d for m in GAN_THU_MUC.finditer(d)}
         mau = MAU + ([re.compile(r"\$\{?(?:" + "|".join(sorted(thu_muc)) + r")\}?/+" + TEN)] if thu_muc else [])
         for n, dong in enumerate(cac_dong, 1):
-            if CHU_THICH["js" if js else "khac"].match(dong) or HUONG_DAN.match(dong) or QUA_KHO.search(dong) or MIEN_DONG.search(dong):
+            if CHU_THICH["js" if js else "khac"].match(dong) or HUONG_DAN.match(dong) or MIEN_DONG.search(dong):
                 continue
-            ma = dong if js else CUOI_DONG.sub("", dong)
+            ma = QUA_KHO.sub("", dong if js else CUOI_DONG.sub("", dong))
             for ten in sorted({m.group("tep") for x in mau for m in x.finditer(ma)}):
                 if not CHIA_KHO.search("/" + ten):
                     loi.append(f"{tep}:{n}: {ten}")
