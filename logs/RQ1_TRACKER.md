@@ -74,4 +74,42 @@ PR Dependabot (> 7 ngày) · người duyệt · bypass · vi phạm. Nay tài k
 | `dieuhanhcongviecxanuicam/ubnd-ttpvhcc-qr` | 2 · 0 · 1 · - · 4(2) · 0 · 0 · 2 | code scanning/Dependabot nay đọc được |
 | 18 repo còn lại đọc được | như bảng trên | không đổi (bypass: app-la-ban 1, homebrew-tap 2, linux-packages 1, qulythuchi 2, scoop-bucket 2, sound-db 2, tsucontact 1, tsucwico 1, tsuswico 1, tsusync 2; còn lại 0) |
 
-Bước kế: sau 05/12 10:44 soạn JSON ruleset 1 duyệt/0 bypass cho repo chưa báo (ADR-0011 2.5) ⇒ chủ dự án áp bằng dòng `!`.
+Bước kế (đã xong, xem lần đo 25/12): soạn JSON ruleset 1 duyệt/0 bypass cho repo chưa báo (ADR-0011 2.5) ⇒ chủ dự án áp bằng dòng `!`.
+
+## Đo lại 25/12/2026 19:40 (`gh-ra-quet.sh --tom-tat`, `ruleset-mau.py --kiem`, chỉ đọc)
+
+Ruleset mọi repo đọc được khớp ADR-0011 (0 lệch). Không repo nào có bí mật lộ hay PR Dependabot quá 7 ngày. Cột: WF đỏ · code scanning · Dependabot ·
+secret · PR Dependabot (> 7 ngày) · người duyệt · bypass.
+
+| Repo | Đo 25/12 |
+| --- | --- |
+| `TsuTmyLINK/tsutmylink` | 0 · 1 · 0 · 0 · 0(0) · 1 · 0 |
+| `tsumind-org/.github` | 0 · 2 · 0 · 0 · 0(0) · 1 · 0 |
+| `tsumind-org/app-la-ban` | 0 · 5 · 0 · 0 · 0(0) · 1 · 0 |
+| `tsumind-org/app-lich` | 0 · 5 · 0 · 0 · 0(0) · 1 · 0 |
+| `tsumind-org/homebrew-tap` | 0 · 3 · 0 · 0 · 0(0) · 1 · 0 |
+| `tsumind-org/linux-packages` | 1 · 4 · 0 · 0 · 0(0) · 1 · 0 |
+| `tsumind-org/lotus-share` | 0 · 1 · 1 · 0 · 0(0) · 1 · 0 |
+| `tsumind-org/qulythuchi` | 0 · 3 · 0 · 0 · 0(0) · 1 · 0 |
+| `tsumind-org/scoop-bucket` | 0 · 2 · 0 · 0 · 0(0) · 1 · 2 |
+| `tsumind-org/sound-db` | 0 · 0 · 0 · 0 · 0(0) · 1 · 0 |
+| `tsumind-org/tsu2015` | 0 · 0 · 0 · 0 · 0(0) · 0 · 0 |
+| `tsumind-org/tsucontact` | 0 · 3 · 0 · 0 · 0(0) · 1 · 0 |
+| `tsumind-org/tsucwico` | 0 · 2 · 1 · 0 · 10(0) · 1 · 0 |
+| `tsumind-org/tsudisk` | 0 · 1 · 0 · 0 · 0(0) · 1 · 0 |
+| `tsumind-org/tsufiles` | 0 · 2 · 1 · 0 · 0(0) · 1 · 0 |
+| `tsumind-org/tsuguard` | 0 · 0 · 0 · 0 · 0(0) · 1 · 0 |
+| `tsumind-org/tsulink` | 0 · 2 · 0 · 0 · 0(0) · 1 · 0 |
+| `tsumind-org/tsumind-standards` | 0 · 2 · 1 · 0 · 0(0) · 1 · 0 |
+| `tsumind-org/tsumind-ui-flutter` | 0 · 1 · 0 · 0 · 0(0) · 1 · 0 |
+| `tsumind-org/tsumind` | 0 · 4 · 0 · 0 · 0(0) · 1 · 0 |
+| `tsumind-org/tsuscan` | 0 · 1 · 1 · 0 · 0(0) · 1 · 0 |
+| `tsumind-org/tsuswico` | 0 · 6 · 2 · 0 · 0(0) · 1 · 0 |
+| `tsumind-org/tsutramon` | 0 · 5 · 0 · 0 · 0(0) · 1 · 0 |
+
+- Dependabot còn mở: Pillow GHSA-rr9w-vmjp-9cg9 ở 6 repo, chưa có bản vá (THREAT_MODEL từng repo). Khi có bản vá thì nâng ngay.
+- Code scanning còn mở chủ yếu là điểm tư thế Scorecard (BranchProtection, CodeReview, Maintained, Fuzzing), không phải lỗ hổng trong mã.
+- `tsu2015` 0 người duyệt là chủ ý (ADR-0011, XD-0092). `scoop-bucket` giữ 2 bypass của bot (ADR-0011 2.8).
+- `linux-packages` đỏ mỗi ngày vì cask macOS đã dừng: homebrew-tap #40 đã gộp, linux-packages #68 sửa công cụ.
+- `tsucwico` 10 PR Dependabot: gom chín PR vào #225, nhóm `windows` ở #226.
+- Chưa đo được từ máy này: `agent-kb`, `tsumind-infra`, `tsureclip` (repo Private, ruleset không đọc được).

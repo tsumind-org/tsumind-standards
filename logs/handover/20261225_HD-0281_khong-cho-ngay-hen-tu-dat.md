@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0281
 - **Từ**: website chính `tsumind-org/tsumind` - **Đến**: phiên điều phối `tsumind-org/tsumind-standards`
 - **Thời điểm**: 25/12/2026
-- **Trạng thái**: ĐANG XỬ LÝ - quy ước xong ở `v13.159.0`, còn phiếu con
+- **Trạng thái**: HOÀN THÀNH
 - **Ưu tiên / hạn**: vừa
 - **AKB**: không
 
@@ -20,7 +20,7 @@ Chủ dự án yêu cầu trong phiên tsumind ngày 25/12/2026: các dự án p
       theo dõi để có số đo, nhất là trước khi xoá dữ liệu không lấy lại được.
 - [x] Còn việc phải chờ thì làm Phase kế tiếp không phụ thuộc nó, không dừng phiên.
 - [x] Không đổi: duyệt PR, xác nhận của chủ dự án trước việc không hoàn tác được, cổng kiểm.
-- [ ] Chuyển phiếu con cho các repo, gồm các dự án UBND.
+- [x] Chuyển phiếu con cho các repo, gồm các dự án UBND.
 
 ## 3. Bằng chứng
 
@@ -42,5 +42,6 @@ Không áp dụng (phiếu HD).
 ## 7. Kết quả (phiên nhận điền)
 
 - **Đã làm** (`v13.159.0`): chủ dự án xác nhận trực tiếp trong phiên điều phối ngày 25/12/2026. `AGENT_PROTOCOL.md` mục 4.5; bỏ luật dừng chờ `/clear` sau mỗi Phase (mục 4.2, 4.3.1).
-- **Còn**: phiếu con cho các repo, gồm UBND.
+- **Phiếu con**: 21 repo hệ TsuMIND nhận qua PR đồng bộ `v13.159.0`; `tsumind` do phiên của repo đó tự đồng bộ; 6 repo UBND nhận phiếu qua PR riêng.
+  `app-lich` nhận khi máy DELL xong việc ở repo đó.
 - **Ngày**: 25/12/2026
