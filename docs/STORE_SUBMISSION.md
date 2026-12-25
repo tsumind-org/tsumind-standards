@@ -46,8 +46,8 @@ Mẫu câu đề xuất (đặt trong phiếu bàn giao, mục việc 👤):
 
 ```
 👤 Mở phiên nộp duyệt <kênh> cho <sản phẩm> (khoảng <N> phút): mở phiên Claude mới trong repo <repo>, dán câu lệnh
-khởi động ở docs/store/<kenh>.md mục "Khởi động". Chuẩn bị: đăng nhập sẵn <trang> trên trình duyệt, điện thoại để
-nhận mã 2FA. Agent sẽ tự điền mọi trường; bạn chỉ đăng nhập và bấm nút gửi cuối cùng.
+khởi động ở docs/store/<kenh>.md mục "Khởi động". Chuẩn bị: điện thoại để nhận mã 2FA; agent tự mở
+trình duyệt cho bạn đăng nhập. Agent sẽ tự điền mọi trường; bạn chỉ đăng nhập và xác nhận các bước quan trọng.
 ```
 
 ## 1.1. Sổ định danh - một nguồn cho mọi biểu mẫu (MUST)
@@ -79,7 +79,7 @@ Lệch ⇒ sửa nguồn rồi mới điền.
 
 **Công cụ:** trình duyệt do agent điều khiển được (tiện ích Claude in Chrome, hoặc Playwright/Chrome DevTools MCP chạy
 hồ sơ trình duyệt riêng). Trên máy Windows + WSL của TsuMIND, trình duyệt mặc định cho phiên nộp là
-**Microsoft Edge** với **hồ sơ riêng** (`--user-data-dir` trỏ thư mục `tsudev-edge-nop-duyet`, không dùng hồ sơ cá
+**Microsoft Edge** với **hồ sơ riêng** (hai tài khoản thì hai thư mục `edge-chu-so-huu`, `edge-agent`, hai cổng gỡ lỗi khác nhau, cùng chỉ nghe `127.0.0.1`; `--user-data-dir` trỏ thư mục `tsudev-edge-nop-duyet`, không dùng hồ sơ cá
 nhân của 👤; thư mục này là ngoại lệ có điều kiện của `SECURITY_BASELINE.md` mục 12.14 điểm 3: nộp xong thì đăng xuất và xoá, trừ khi dùng tài khoản riêng của agent và đủ mọi điều kiện ở đó): agent mở Edge có cổng gỡ lỗi từ xa và điều khiển bằng Playwright `connectOverCDP` (hoặc Playwright
 `channel: "msedge"`). Cách nối đã kiểm chứng (cổng, chế độ mạng WSL) ghi vào AKB `dieu-phoi` ngay phiên đầu tiên làm
 được, các phiên sau `akb search "edge cdp"`. Phiên nộp chạy **một kênh, một sản phẩm** để vừa ngữ cảnh.
@@ -115,18 +115,20 @@ Agent tự mở **hai hồ sơ Edge tách riêng**, 👤 đăng nhập vào từ
 | Việc | Tài khoản |
 | --- | --- |
 | Tạo app ứng với sản phẩm của repo; mời tài khoản agent và cấp quyền trên riêng app đó | Chủ sở hữu |
-| Xem hoặc đặt khoá ký, tư cách người bán, hồ sơ nhà phát triển, xin phát hành công khai | Chủ sở hữu |
+| Chỉ xem vân tay khoá ký | Chủ sở hữu |
+| Đặt hay đổi khoá ký, tư cách người bán, hồ sơ nhà phát triển, xin phát hành công khai | Chủ sở hữu, 👤 đồng ý **từng lần** |
 | Trang cửa hàng, ảnh, danh mục, liên hệ, tờ khai nội dung, An toàn dữ liệu, kênh thử, người thử, tải gói lên kênh thử | Agent |
 
-1. Mặc định dùng tài khoản agent. Chỉ sang tài khoản chủ sở hữu cho việc thuộc hai dòng đầu, xong thì quay lại. Tài khoản agent bị từ chối quyền ở việc **không** có trong bảng thì dừng,
-   báo 👤; `MUST NOT` dùng tài khoản chủ sở hữu để đi vòng.
+1. Mặc định dùng tài khoản agent. Chỉ sang tài khoản chủ sở hữu cho các dòng ghi "Chủ sở hữu", xong thì quay lại. Tài khoản agent bị từ chối quyền ở **bất kỳ việc nào khác** (kể cả khi quyền
+   hết hạn) thì dừng, báo 👤; `MUST NOT` dùng tài khoản chủ sở hữu để đi vòng.
 2. Trước mỗi lần ghi, đọc trên trang để chắc đang ở đúng tài khoản, đúng nhà phát triển, đúng app. Không chép email vào repo, nhật ký hay ảnh chụp.
 3. Tạo app là đăng ký luôn mã gói, không đổi được về sau, và có ô cam kết pháp lý: nêu tên app, mã gói, loại, miễn phí, quyền sẽ cấp cho tài khoản agent rồi chờ 👤 đồng ý một câu.
-   Một câu đồng ý dùng được cho cả tạo app và cấp quyền đã nêu. Các bước khác ở mục 2 bước 5 vẫn hỏi từng lần.
+   Một câu đồng ý dùng được cho cả tạo app và cấp quyền đã nêu. Mọi việc ghi khác bằng tài khoản chủ sở hữu, và các bước ở mục 2 bước 5, vẫn hỏi từng lần.
 4. Quyền cấp cho tài khoản agent: chỉ theo app, tối đa 90 ngày, không quản trị, tài chính hay phát hành công khai (`SECURITY_BASELINE.md` mục 12.14).
-5. Hồ sơ của **chủ sở hữu** chỉ sống trong phiên: xong phần việc thì 👤 đăng xuất, agent đóng Edge và xoá thư mục ngay, không giữ sang phiên sau. Hồ sơ của **agent** chỉ được giữ khi đủ
+5. Làm hết phần việc của **chủ sở hữu** trước rồi mới điền bằng tài khoản agent; cần lại thì mở hồ sơ mới. Hồ sơ này chỉ sống trong phiên: xong phần việc thì 👤 đăng xuất, agent đóng Edge và xoá thư mục ngay, không giữ sang phiên sau. Hồ sơ của **agent** chỉ được giữ khi đủ
    mọi điều kiện ở mục 12.14.
-6. Nền tảng không cho mời tài khoản phụ hoặc chưa có tài khoản agent: làm cả phiên bằng tài khoản chủ sở hữu theo điểm 5, và ghi lý do vào `logs/store/<kenh>.md`.
+6. Chưa có tài khoản agent thì đề xuất 👤 tạo trước. Nền tảng không cho mời tài khoản phụ thì làm cả phiên bằng tài khoản chủ sở hữu theo điểm 5, giữ nguyên mọi bước phải hỏi, và ghi
+   lý do vào `logs/store/<kenh>.md`.
 
 ## 3. Kiểm trước khi nộp (mọi kênh)
 
