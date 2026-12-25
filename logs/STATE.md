@@ -17,9 +17,11 @@
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
-> **25/12/2026 (17 giờ) - `13.156.0`**, chủ dự án đồng ý: ruleset thẻ `v*` do agent tạo (ADR-0050 2.1.1), trình duyệt agent giữ đăng nhập có điều kiện (HD-0271 B).
-> Đã triển khai La bàn (máy chủ, hai website; CORS trang trạng thái đạt) và Sound Db (#130). `sound-db` #132: xoá bảng tài khoản cũ, chờ 👤 duyệt Environment.
-> **Bước tiếp**: tạo ruleset thẻ cho `tsulink`, `tsu2015`, `tsumind-ui-flutter`, `tsumind-standards`; 👤 tạo tài khoản riêng cho agent. Dọn build: không có bản build mới.
+> **25/12/2026 (18 giờ) - `13.157.0`**: liên kết đăng nhập không tự mở trình duyệt (HD-0270), kinh nghiệm xoay khoá (KN-0078), `ci-cho.sh` không báo XANH khi còn việc (LO-0071).
+> `13.156.0`, chủ dự án đồng ý: ruleset thẻ `v*` do agent tạo (ADR-0050 2.1.1, HD-0277 ĐÓNG, đã tạo cho 4 repo còn thiếu), trình duyệt agent giữ đăng nhập có điều kiện (HD-0271 B).
+> PR #570, làn C (cổng kiểm), rà độc lập: đạt ở lần hai. Đã triển khai La bàn (máy chủ, hai website, CORS đạt) và Sound Db (#130).
+> **Bước tiếp**: 👤 duyệt Environment `production` của `sound-db` run 51769404296 (xoá bảng tài khoản cũ, #132), rồi agent gỡ hai secret Worker; 👤 tạo tài khoản riêng cho agent.
+> Laptop LM, DELL: kéo bản mới; LM cài `mo-trinh-duyet`. Dọn build: không có bản build mới.
 >
 > **25/12/2026 (12 giờ 15)**: LO-0044 ĐÓNG, `privacy@` nhận được thư (nằm ở Thư rác, chủ dự án nhập lại bộ lọc Gmail). HD-0277 (ruleset thẻ `v*` cho mọi repo) chờ 👤
 > quyết phần "agent tự tạo" vì trái ADR-0011. Dọn build: ~9 GB (`tsucwico`, `sound-db`, `qulythuchi`).

@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0277
 - **Từ**: website chính `tsumind-org/tsumind` - **Đến**: phiên điều phối `tsumind-org/tsumind-standards`
 - **Thời điểm**: 25/12/2026
-- **Trạng thái**: ĐANG XỬ LÝ
+- **Trạng thái**: ĐÓNG
 - **Ưu tiên / hạn**: cao
 - **AKB**: không
 
@@ -19,7 +19,7 @@ phần mềm, tool, app hay repo, tự tạo quy tắc bảo vệ thẻ `v*` cho
       `APP_INTEGRITY.md` 2.1.3 nhắc tới, nên repo không có `app-integrity.json` bị bỏ sót.
 - [x] **Cổng**: `gh-ra-quet.sh --cong` TRƯỢT khi repo có thẻ `v*` mà không có ruleset thẻ đang bật. Hiện script chỉ đọc ruleset nhánh.
 - [x] **Quyền**: chọn A hoặc B ở mục 5. "Agent tự tạo" đang trái với ADR-0011 mục 2.7 và XD-0092 (agent không ghi ruleset, hook chặn).
-- [ ] **Áp cho repo còn thiếu** ở mục 3. Kiểm quy trình phát hành trước: thẻ do `GITHUB_TOKEN` tạo sẽ bị `release-tags-admin-only` chặn.
+- [x] **Áp cho repo còn thiếu** ở mục 3. Kiểm quy trình phát hành trước: thẻ do `GITHUB_TOKEN` tạo sẽ bị `release-tags-admin-only` chặn.
 
 Mẫu, lấy từ `app-la-ban` (ruleset 30440117 và 30440118), áp cho `refs/tags/v*` và `refs/tags/V*`:
 
@@ -116,5 +116,5 @@ sys.exit(thieu)
 - **Đã làm**: chủ dự án đồng ý phương án A trong phiên điều phối. Bản `v13.156.0`: ADR-0050 mục 2.1.1, `SECURITY_BASELINE.md` 4.2, `gh-ra-quet.sh --cong` kiểm thẻ. Công cụ dùng lại
   `cau-hinh-phat-hanh.py` (thêm `--chi-the`) vì ADR-0050 đã cho agent tạo đúng hai ruleset này. Hook không đổi. `tsucontact`, `tsumind` đã có đủ. Bốn repo `tsulink`, `tsu2015`, `tsumind-ui-flutter`, `tsumind-standards`
   không có workflow nào tự tạo thẻ nên áp được mẫu.
-- **Còn lại**: tạo cho bốn repo trên sau khi bản này gộp.
+- **Đã tạo** ngày 25/12/2026 cho cả bốn repo, công cụ kiểm lại đều ĐẠT.
 - **Ngày**: 25/12/2026
