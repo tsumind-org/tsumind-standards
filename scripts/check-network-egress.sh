@@ -414,6 +414,11 @@ RE_API_CON = re.compile(r"(?i)[\w}*-]\.(?:" + "|".join(re.escape(d) for d in sor
 FCM_HOSTS = {"fcm.googleapis.com", "oauth2.googleapis.com"}  # chỉ máy chủ của tổ chức gọi, chỉ khi đã khai push_wake
 RE_FCM = re_ten(FCM_HOSTS)
 RE_PHAT_CON = re.compile(r"(?i)[\w-]\.(?:" + "|".join(re.escape(d) for d in sorted(may_phat)) + r")(?![\w-]|\.\w)") if may_phat else None
+# Website chính phải kể tên máy chủ bản đồ trong trang quyền riêng tư của sản phẩm. Chỉ tha dòng thuần lời văn: chữ, số, dấu câu,
+# không nháy, ngoặc, gạch chéo, dấu bằng - nên không thể là lệnh gọi mạng hay liên kết.
+LOI_VAN = re.compile(r"[\w\s.,;:-]+")
+def la_loi_van_rieng_tu(rel, s):
+    return kind == "hub-web" and "/pages/privacy/" in "/" + rel and rel.endswith(".tsx") and LOI_VAN.fullmatch(s) is not None
 DART_HTTP = re.compile(r"\bUri\.http\s*\(|\bscheme\s*[:=]\s*[\"'](?:http|ws)[\"']")
 
 def loi_0037(rel, s):
@@ -424,7 +429,7 @@ def loi_0037(rel, s):
         return "nhắc máy chủ phát dữ liệu mà chưa khai signed_feed (ADR-0037 mục 3)"
     if RE_PHAT_CON and RE_PHAT_CON.search(s):
         return "nhắc miền con của máy chủ phát dữ liệu - chỉ đúng máy chủ đã duyệt (ADR-0037 mục 4)"
-    if RE_BD and any(x.group(0).lower() not in tile_hosts for x in RE_BD.finditer(s)):
+    if RE_BD and not la_loi_van_rieng_tu(rel, s) and any(x.group(0).lower() not in tile_hosts for x in RE_BD.finditer(s)):
         return "nhắc máy chủ bản đồ mà chưa khai map_tiles (ADR-0057 mục 3)"
     if RE_BD_CON and RE_BD_CON.search(s):
         return "nhắc miền con của máy chủ bản đồ - chỉ đúng máy chủ đã duyệt (ADR-0057 mục 4)"

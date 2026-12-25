@@ -8,6 +8,10 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.164.1 - 26/12/2026
+
+- `check-network-egress.sh`: website chính được kể tên máy chủ bản đồ trong lời văn trang quyền riêng tư của sản phẩm (ADR-0057 mục 3). Gọi mạng, chuỗi, liên kết và miền con vẫn trượt.
+
 ## 13.164.0 - 26/12/2026
 
 - `scripts/sao-luu/sao-luu-khoa-ky.sh` (KN-0079, từ tsumind-game-kit): sao lưu mã hoá `~/.config/tsumind` của từng máy bằng `age`, tự chạy mỗi giờ. Chủ dự án cài một lần, agent chỉ xem trạng thái.

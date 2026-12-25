@@ -257,6 +257,14 @@ HR='{"hosts":["api.resend.com"],"from":"server","purpose":"thư"}'
 tg() { printf '[%s,{"hosts":["api.telegram.org"],"from":"server","purpose":"báo động"%s}]' "$HR" "$1"; }
 d=$(hw hw-dat "[$HR]"); expect 0 "hub-web: máy chủ đã duyệt" "$d"
 echo 'fetch("https://api.la.io/x")' > "$d/src/b.ts"; expect 1 "hub-web: máy chủ chưa khai vẫn trượt" "$d"
+# Trang quyền riêng tư của website chính được kể tên máy chủ bản đồ, chỉ trong lời văn (ADR-0057 mục 3)
+VAN='            compass-map.tsumind.com.'
+rt() { d=$(hw "$1" "[$HR]"); mkdir -p "$d/$2"; printf '%s\n' "$3" > "$d/$2/compass.tsx"; }
+rt hw-rt web/pages/privacy "$VAN"; expect 0 "hub-web: lời văn trang riêng tư kể tên máy chủ bản đồ" "$d"
+rt hw-rt-ngoai web/pages "$VAN"; expect 1 "hub-web: ngoài trang riêng tư vẫn trượt" "$d"
+rt hw-rt-goi web/pages/privacy 'fetch("https://compass-map.tsumind.com/x")'; expect 1 "hub-web: gọi mạng trong trang riêng tư vẫn trượt" "$d"
+rt hw-rt-chuoi web/pages/privacy 'const h = "compass-map.tsumind.com"'; expect 1 "hub-web: chuỗi trong trang riêng tư vẫn trượt" "$d"
+rt hw-rt-con web/pages/privacy '            x.compass-map.tsumind.com.'; expect 1 "hub-web: miền con trong lời văn vẫn trượt" "$d"
 d=$(hw hw-sp "[$HR]" gia); expect 2 "hub-web: product chưa duyệt" "$d"
 d=$(hw hw-la '[{"hosts":["api.la.io"],"from":"server","purpose":"x"}]'); expect 2 "hub-web: khai máy chủ không có trong bảng duyệt" "$d"
 d=$(hw hw-from '[{"hosts":["api.resend.com"],"from":"browser","purpose":"x"}]'); expect 2 "hub-web: from khác bảng duyệt" "$d"

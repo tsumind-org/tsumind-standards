@@ -46,6 +46,7 @@ trước một vùng để dùng ngoại tuyến. Đường này không khớp m
 
 - sản phẩm và máy chủ `MUST` khớp một dòng ở mục 4; ADR của repo `MUST` nhắc ADR-0057;
 - máy chủ bản đồ không được khai ở danh sách khác, và sản phẩm khác nhắc tới nó thì trượt, kể cả khi đã khai miền cha;
+  riêng website chính được kể tên nó trong lời văn ở trang quyền riêng tư (`pages/privacy/`), không phải trong chuỗi hay liên kết;
 - `http://`, `Uri.http` và tên miền con của máy chủ bản đồ đều trượt.
 
 Cổng tĩnh không kiểm được việc máy chủ có ghi nhật ký hay không, app có gửi thêm gì hay không: cần test của repo và rà độc lập.
