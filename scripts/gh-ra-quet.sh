@@ -250,8 +250,11 @@ esac
 
 # ---------- Quét cục bộ (--sau) ----------
 AUDIT="-"; AUDIT_CAO=0; GL="-"; TG="-"; PHIEU_CU=0; NHANH_GOP=0
+la_ban_sao_git() { # .git của worktree là tệp ⇒ hỏi git; worktree hỏng liên kết hay repo rỗng ⇒ không, vì gitleaks sẽ quét 0 commit và báo sạch giả
+  [ -e "$THU_MUC/.git" ] && git -C "$THU_MUC" rev-parse --verify -q HEAD >/dev/null 2>&1
+}
 quet_sau() {
-  [ -d "$THU_MUC/.git" ] || { echo "(--sau: $THU_MUC không phải bản sao git - bỏ qua)"; return; }
+  la_ban_sao_git || { echo "(--sau: $THU_MUC không phải bản sao git - bỏ qua)"; VI_PHAM+=("rà sâu không chạy được: $THU_MUC không phải bản sao git dùng được"); return; }
   local tong=0 co=0 thieu=0 n m
   local -a hong=() net=()
   # npm/cargo audit thoát khác 0 cả khi CÓ lỗ hổng (phiếu LO4) nên mã thoát không phân biệt được với "hỏng": chỉ nhận khi đầu ra có đúng
@@ -410,7 +413,7 @@ else
 fi
 
 # ---------- Nhật ký rà sâu (--ghi-nhat-ky, HD-0061) ----------
-if [ "$GHI" = 1 ] && [ ! -d "$THU_MUC/.git" ]; then
+if [ "$GHI" = 1 ] && ! la_ban_sao_git; then
   echo "Không ghi nhật ký: $THU_MUC không phải bản sao git (rà sâu không chạy)" >&2
 elif [ "$GHI" = 1 ]; then
   NK="$THU_MUC/logs/RA_QUET.md"; mkdir -p "$THU_MUC/logs"

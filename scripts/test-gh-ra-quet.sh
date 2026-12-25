@@ -80,7 +80,8 @@ cat > "$T/bin/curl" <<'CU'
 cat "$FX_DIR/bk.json"
 CU
 chmod +x "$T/bin/"*
-git -C "$T/repo" init -q 2>/dev/null
+G=(git -c user.name=t -c user.email=t@example.invalid -c commit.gpgsign=false -c core.hooksPath=/dev/null)
+"${G[@]}" -C "$T/repo" init -q 2>/dev/null; "${G[@]}" -C "$T/repo" commit -q --allow-empty -m a   # repo không commit nào thì không được coi là đã rà
 
 ISO() { date -u -d "$1 days ago" +%Y-%m-%dT%H:%M:%SZ; }
 lam_sach() {
@@ -323,6 +324,17 @@ mkdir -p "$T/khonggit"
 out=$(cd "$T/khonggit" && PATH="$T/bin:$PATH" FX_DIR="$T/fx" "$SCRIPT" --sau --ghi-nhat-ky --thu-muc "$T/khonggit" org/gia 2>&1)
 if grep -q "Không ghi nhật ký" <<<"$out" && [[ ! -e "$T/khonggit/logs" ]]; then PASS=$((PASS + 1)); echo "ĐẠT  không phải bản sao git ⇒ không ghi nhật ký, không tạo logs/"
 else FAILN=$((FAILN + 1)); echo "TRƯỢT thư mục không git vẫn ghi nhật ký"; fi
+echo "gitdir: $T/khong-con" > "$T/khonggit/.git"   # worktree hỏng liên kết: gitleaks quét 0 commit ⇒ sạch giả
+out=$(cd "$T/khonggit" && PATH="$T/bin:$PATH" FX_DIR="$T/fx" "$SCRIPT" --sau --ghi-nhat-ky --thu-muc "$T/khonggit" org/gia 2>&1)
+if grep -q "Không ghi nhật ký" <<<"$out" && grep -q "không phải bản sao git - bỏ qua" <<<"$out" && [[ ! -e "$T/khonggit/logs" ]]; then PASS=$((PASS + 1)); echo "ĐẠT  worktree hỏng liên kết ⇒ không rà, không ghi nhật ký"
+else FAILN=$((FAILN + 1)); echo "TRƯỢT worktree hỏng liên kết vẫn được coi là đã rà"; fi
+out=$(cd "$T/khonggit" && PATH="$T/bin:$PATH" FX_DIR="$T/fx" "$SCRIPT" --sau --cong --thu-muc "$T/khonggit" org/gia 2>&1); ma=$?
+if [[ $ma == 4 ]] && grep -q "rà sâu không chạy được" <<<"$out"; then PASS=$((PASS + 1)); echo "ĐẠT  --sau --cong mà không rà được ⇒ vi phạm, không báo sạch"
+else FAILN=$((FAILN + 1)); echo "TRƯỢT --sau --cong không rà được mà thoát $ma"; fi
+"${G[@]}" init -q "$T/goc" && "${G[@]}" -C "$T/goc" commit -q --allow-empty -m a && "${G[@]}" -C "$T/goc" worktree add -q "$T/wt" 2>/dev/null
+out=$(cd "$T/wt" && PATH="$T/bin:$PATH" FX_DIR="$T/fx" "$SCRIPT" --sau --ghi-nhat-ky --thu-muc "$T/wt" org/gia 2>&1)
+if [[ -f "$T/wt/.git" && -s "$T/wt/logs/RA_QUET.md" ]] && ! grep -q "không phải bản sao git" <<<"$out"; then PASS=$((PASS + 1)); echo "ĐẠT  worktree thật ⇒ rà sâu chạy và ghi nhật ký"
+else FAILN=$((FAILN + 1)); echo "TRƯỢT worktree thật bị bỏ qua"; fi
 echo "khong-phai-json" > "$T/fx/tg.json"   # tsuguard không cho kết quả ⇒ TG = "-"
 expect 4 "--ghi-nhat-ky: tsuguard không cho kết quả ⇒ tính vi phạm 'chưa đủ công cụ'" "rà sâu chưa đủ công cụ" "" -- --sau --cong --ghi-nhat-ky
 expect 4 "--sau không --ghi-nhat-ky: tsuguard hỏng không thêm vi phạm đó" "" "chưa đủ công cụ" -- --sau --cong
