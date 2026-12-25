@@ -17,6 +17,12 @@
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
+> **25/12/2026 (9 giờ 30) - theo dõi sau `13.153.0`**: gói chung `tsumind_update_gate` v2.3.0 có huy hiệu bản cũ và khoá bản Android không ký bằng khoá chính thức
+> (APP_INTEGRITY 2.3, 2.6), đã vào `sound-db` #129, `qulythuchi` #161, `app-la-ban` #154. Huy hiệu ở `tsudisk` #160, `tsucontact` #83. `tsudisk` #158, #159: màn khoá không che phần
+> mềm khác. `tsuswico` #142: `--no-update-check` hết tác dụng. Bản kê đã có `sounddb`, `qulythuchi`, `tsuswico`; `compass` đã cấp bí mật, KHÔNG nâng tới khi bản đầu tiên có cổng xuất bản
+> (HD-0267). Chưa kiểm trên máy Android và Windows thật. Website La bàn: mã sẵn ở `main`, CHƯA deploy vì bộ kiểm quyền chặn, chờ chủ dự án duyệt; tới lúc đó trang gọi máy chủ vẫn lỗi.
+> Dọn build: ~1,4 GB.
+>
 > **25/12/2026 (sáng) - `13.153.0`**: khoá chờ cập nhật phải dừng cả việc chạy ngoài lớp phủ (`APP_INTEGRITY.md` 2.2.1), cờ `--phat-hanh`. Cổng cập nhật đã nối ở
 > `qulythuchi` #159, `sound-db` #127, `tsucontact` #80; gói dùng chung `tsumind_update_gate` ở `tsumind-ui-flutter` v2.1.1. Bản kê chờ website chính cấp bí mật cho ba app
 > (phiếu `HD-0266` ở `tsumind`, chủ dự án quyết). 12 repo đã lên v13.152.0. Website La bàn gọi máy chủ bị chặn vì đổi tên miền: `app-la-ban` #152.
