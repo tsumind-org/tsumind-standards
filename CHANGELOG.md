@@ -8,6 +8,12 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.157.0 - 25/12/2026
+
+- **Liên kết đăng nhập không tự mở trình duyệt** (phiếu HD-0270): `scripts/mo-trinh-duyet` làm `BROWSER` trong WSL, chỉ hiện và chép liên kết. `MACHINE_REBUILD.md` mục 20.1.
+- **`ci-cho.sh` không báo XANH khi còn việc** (phiếu LO-0071): check không bắt buộc bị đỏ (CodeQL có cảnh báo mới) hoặc còn luồng bình luận mở thì in "CÒN VIỆC", nêu rõ là gì.
+- **Kinh nghiệm xoay khoá và gọi Windows từ WSL** (phiếu KN-0078): `scripts/kv/README.md`, `SECURITY_BASELINE.md` mục 12.3 điểm 5-6, `MACHINE_REBUILD.md` mục 9.
+
 ## 13.156.0 - 25/12/2026
 
 - **Ruleset thẻ `v*`** (phiếu HD-0277, chủ dự án đồng ý): ADR-0050 mục 2.1.1, mọi repo Public phải có hai ruleset thẻ trước thẻ phát hành đầu tiên. Agent tự tạo bằng

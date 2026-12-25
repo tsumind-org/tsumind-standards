@@ -321,10 +321,11 @@ token/hạn mức. Agent đo bằng `ctx %` (status line, khối nhắc của ho
 - `MUST NOT`: commit rỗng, đóng/mở PR lặp lại (cũng đi qua hàng đợi sự kiện đang nghẽn), `gh pr merge --admin`, thêm `bypass_actors`,
   tắt/nới check bắt buộc, nhờ phiên khác duyệt/gộp hộ. Hết trần mà GitHub vẫn sự cố (`ci-cho.sh` thoát 3) ⇒ ghi một dòng STATE, làm
   việc khác, kích lại sau khi githubstatus hết sự cố.
-- Mã thoát `ci-cho.sh`: 0 xanh · 1 đỏ (in tên job + dòng lỗi/test hỏng) · 2 hết trần · 3 hết trần + GitHub sự cố · 4 lỗi dùng ·
+- Mã thoát `ci-cho.sh`: 0 mọi check github-actions và check bắt buộc đạt, **phải đọc dòng kết luận: chỉ `XANH` mới được báo xong**, `CÒN VIỆC` là còn check ngoài
+  đỏ hoặc chưa xong, hoặc còn luồng bình luận mở (LO-0071) · 1 đỏ (in tên job + dòng lỗi/test hỏng) · 2 hết trần · 3 hết trần + GitHub sự cố · 4 lỗi dùng ·
   5 xanh nhưng thiếu check bắt buộc của ruleset (workflow tạo check đó không chạy/không kích được) · 6 PR đã gộp hoặc đã đóng nên thôi chờ
   (không phải lỗi; `--tat-ca` có một PR vừa gộp cũng ra 6).
-- `ci-cho.sh` thoát 0 sau khi đã tự dispatch là kết luận **tin được**: script kết luận theo check-run mới nhất theo tên (như ruleset) và
+- `ci-cho.sh` in `XANH` sau khi đã tự dispatch là kết luận **tin được**: script kết luận theo check-run mới nhất theo tên (như ruleset) và
   đã chờ thêm `CI_CHO_SAU_KICH` (mặc định 300s) cho run trễ của sự kiện PR (đo 03/12/2026: trễ 8 phút 29 giây - phiếu KN4,
   `GIT_WORKFLOW.md` 4.6) - về **CI**. Gộp được hay chưa là chuyện khác: đích là PR mà GitHub vẫn `blocked` thì script in `LƯU Ý`
   (thiếu duyệt, hoặc bảng check phía PR chưa cập nhật lúc sự cố - đo ở #192 03/12: 4 check bắt buộc xanh, check suite gắn đúng PR, vẫn

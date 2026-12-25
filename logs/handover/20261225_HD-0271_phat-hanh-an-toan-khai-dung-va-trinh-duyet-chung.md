@@ -104,6 +104,6 @@ Chủ dự án yêu cầu ngày 25/12/2026, gồm hai phần:
   bộ công cụ `~/projects/logs/tools`, nên chưa có gì phải chuyển ở máy này.
 - **Còn lại phần A**: cổng chưa so `network-egress.json` với tờ khai dữ liệu và chưa gắn vào trước bước ký của workflow phát hành.
 - **Phần B**: chủ dự án đồng ý trong phiên điều phối ngày 25/12/2026, quy tắc ở `SECURITY_BASELINE.md` mục 12.14 điểm 3 (`v13.156.0`).
-- **Còn lại phần B**: 👤 tạo tài khoản riêng cho agent; máy `dell` đưa công cụ `tsb` vào `scripts/` và thử `--remote-debugging-pipe`; phiếu con cho các repo có phát hành.
+- **Còn lại phần B**: 👤 tạo tài khoản riêng cho agent; máy `dell` đưa công cụ `tsb` vào `scripts/`, chặn bằng máy các nút gửi duyệt, xoá, thanh toán, và thử `--remote-debugging-pipe`; phiếu con cho các repo có phát hành.
 - **Ngày**: 25/12/2026 (phần A)
 - **Ghi chú cho phiên gửi**:

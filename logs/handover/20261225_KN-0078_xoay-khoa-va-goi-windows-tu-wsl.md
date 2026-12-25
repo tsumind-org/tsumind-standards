@@ -3,7 +3,7 @@
 - **Mã phiếu**: KN-0078
 - **Từ**: phiên máy DELL (chủ dự án giao) - **Đến**: phiên điều phối `tsumind-org/tsumind-standards`
 - **Thời điểm**: 25/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG
 - **Ưu tiên / hạn**: vừa
 - **AKB**: không
 
@@ -16,10 +16,10 @@ Các mẹo dưới đây chưa có trong `docs/` hay `scripts/` khi tìm trên `
 
 ## 2. Việc / đề xuất cụ thể
 
-- [ ] `scripts/kv/README.md` mục 4 hoặc `SECURITY_BASELINE.md` mục 12: thêm cách xoay khóa R2 (mục 3.1).
-- [ ] `SECURITY_BASELINE.md` mục 12.3: thêm các bẫy kết luận nhầm khi kiểm kê khóa (mục 3.2).
-- [ ] `docs/MACHINE_REBUILD.md` mục 9: thêm bẫy gọi Windows từ WSL và cách viết lệnh hợp với hook (mục 3.3, 3.4).
-- [ ] Mẫu phiếu hoặc `AGENT_PROTOCOL.md`: cách dẫn chủ dự án thao tác khóa (mục 3.5).
+- [x] `scripts/kv/README.md` mục 4 hoặc `SECURITY_BASELINE.md` mục 12: thêm cách xoay khóa R2 (mục 3.1).
+- [x] `SECURITY_BASELINE.md` mục 12.3: thêm các bẫy kết luận nhầm khi kiểm kê khóa (mục 3.2).
+- [x] `docs/MACHINE_REBUILD.md` mục 9: thêm bẫy gọi Windows từ WSL và cách viết lệnh hợp với hook (mục 3.3, 3.4).
+- [x] Mẫu phiếu hoặc `AGENT_PROTOCOL.md`: cách dẫn chủ dự án thao tác khóa (mục 3.5).
 
 ## 3. Nội dung
 
@@ -75,6 +75,6 @@ Các mẹo dưới đây chưa có trong `docs/` hay `scripts/` khi tìm trên `
 
 ## 6. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: cả bốn việc ở mục 2, bản `v13.157.0`.
+- **Ngày**: 25/12/2026
 - **Ghi chú cho phiên gửi**:

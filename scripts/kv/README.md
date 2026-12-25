@@ -192,3 +192,12 @@ Nền tảng khác làm theo cùng khuôn:
 - Đưa giá trị qua stdin.
 - Chỉ in siêu dữ liệu.
 
+### Xoay khoá R2 (S3) bằng token gốc (KN-0078)
+
+Với token Cloudflare dùng cho S3, `Access Key ID` là id của token, `Secret Access Key` là SHA-256 (hex) của giá trị token. Vì vậy tạo được khoá mới qua API, không mở trang web:
+
+1. Tìm nơi đang dùng: so `ACCESS_KEY` ở nền tảng với id các token, trong bộ nhớ, chỉ in tên token khớp.
+2. Chép quyền từ token cũ, kiểm phạm vi đúng một bucket rồi mới tạo.
+3. Thử khoá mới trước khi đặt: liệt kê 200, ghi 200, xoá 204, bucket khác 403. Khoá mới có thể cần vài giây, thử lại có giới hạn.
+4. Đặt khoá, triển khai lại đúng commit đang chạy, kiểm trang sức khoẻ. Script giữ khoá cũ trong bộ nhớ để trả lại khi lỗi.
+5. Chỉ thu hồi khoá cũ khi nơi dùng đã chạy với khoá mới. Đối chiếu cả tên lẫn ngày tạo trước khi thu hồi.

@@ -49,6 +49,7 @@ if [[ "$1" == api ]]; then
     */pulls/404) echo '{"message":"Not Found","status":"404"}'; echo "gh: Not Found (HTTP 404)" >&2; exit 1 ;;   # gh api 404 kèm --jq: in "  -" rồi thoát 1 (LO1)
     */pulls/*) n="${url##*/pulls/}"; echo "{\"head\":{\"sha\":\"sha$n\",\"ref\":\"nhanh$n\"},\"base\":{\"ref\":\"main\"},$(cat "$FX/pr-$n" 2>/dev/null)\"mergeable_state\":\"$(cat "$FX/ms" 2>/dev/null)\"}" | jq -r "$q" ;;
     */branches/*/protection/required_status_checks) f="$FX/protection.json"; [[ -f "$f" ]] || echo '{"contexts":[]}' > "$f"; jq -r "$q" "$f" ;;
+    graphql) [[ -f "$FX/luong.json" ]] || { echo "gh: Bad Gateway (HTTP 502)" >&2; exit 1; }; jq -r "$q" "$FX/luong.json" ;;
     */rules/branches/*) f="$FX/rules.json"; [[ -f "$f" ]] || echo '[]' > "$f"; jq -r "$q" "$f" ;;
     */commits/rutgon) echo '{"sha":"sha92"}' | jq -r "$q" ;;
     */commits/khong-co) echo '{"message":"No commit found","status":"422"}'; echo "gh: No commit found (HTTP 422)" >&2; exit 1 ;;
@@ -187,7 +188,7 @@ echo '[{"type":"required_status_checks","parameters":{"required_status_checks":[
 loi; expect 4 "LO-0007: đọc ruleset lỗi mạng ⇒ mã 4, KHÔNG báo XANH" "check bắt buộc" env "LOI_HTTP=rules/branches|mang|99" TRE=0 NHIP=0.1 HAN_CHO=20 "$SCRIPT" 1
 loi; expect 5 "LO-0007: đọc ruleset lỗi 2 lần rồi được ⇒ vẫn bắt check thiếu" "BB" env "LOI_HTTP=rules/branches|502|2" TRE=0 NHIP=0.1 HAN_CHO=20 "$SCRIPT" 1
 loi; expect 5 "LO-0007: bảo vệ cổ điển 403 thiếu quyền ⇒ vẫn xét ruleset" "BB" env "LOI_HTTP=/protection/|403q|99" TRE=0 NHIP=0.1 HAN_CHO=20 "$SCRIPT" 1
-loi; expect 0 "ruleset 403 thiếu quyền ⇒ XANH kèm LƯU Ý" "không có quyền đọc ruleset" env "LOI_HTTP=rules/branches|403q|99" TRE=0 NHIP=0.1 HAN_CHO=20 "$SCRIPT" 1
+loi; expect 0 "ruleset 403 thiếu quyền ⇒ kèm LƯU Ý" "không có quyền đọc ruleset" env "LOI_HTTP=rules/branches|403q|99" TRE=0 NHIP=0.1 HAN_CHO=20 "$SCRIPT" 1
 loi; expect 5 "LO-0007: bảo vệ cổ điển 404 ⇒ vẫn xét ruleset" "BB" env "LOI_HTTP=/protection/|404|99" TRE=0 NHIP=0.1 HAN_CHO=20 "$SCRIPT" 1
 mv "$T/fx/rules.bak" "$T/fx/rules.json"
 sed 's/"conclusion": *"success"/"conclusion":"startup_failure"/g' "$T/fx/sha1.json" > "$T/fx/sha78.json"
@@ -237,8 +238,35 @@ expect 0 "LO-0066: check bắt buộc của ứng dụng ngoài xanh ⇒ XANH" "
 echo '[{"type":"required_status_checks","parameters":{"required_status_checks":[{"context":"build"},{"context":"ci/ngoai"}]}}]' > "$T/fx/rules.json"
 echo '{"statuses":[{"context":"ci/ngoai","state":"error"}]}' > "$T/fx/statuses.json"
 expect 1 "LO-0066: commit status bắt buộc bị lỗi ⇒ ĐỎ" "- ci/ngoai" env HAN_CHO=20 "$SCRIPT" 90
-echo '[]' > "$T/fx/rules.json"; cr sha91 "$B,$(gg completed '"failure"')"
-expect 0 "LO-0066: ứng dụng ngoài đỏ nhưng không bắt buộc ⇒ vẫn XANH" "XANH 91" env HAN_CHO=20 "$SCRIPT" 91
+rm -f "$T/fx/statuses.json"; echo '[]' > "$T/fx/rules.json"; cr sha91 "$B,$(gg completed '"failure"')"
+expect 0 "LO-0071: ứng dụng ngoài đỏ nhưng không bắt buộc ⇒ mã 0, nêu tên, không gọi là XANH" "check đỏ .không bắt buộc.: GitGuardian" env HAN_CHO=20 "$SCRIPT" 91
+khong_xanh() { if run env HAN_CHO=20 NHIP=0.1 TRE=0 "$SCRIPT" "$1" 2>&1 | grep -q "XANH $1"; then FAILN=$((FAILN+1)); echo "  HỎNG $2"; else PASS=$((PASS+1)); echo "  ok   $2"; fi; }
+khong_xanh 91 "LO-0071: không in XANH khi check ngoài đỏ"
+echo '[{"type":"pull_request","parameters":{"required_review_thread_resolution":true}}]' > "$T/fx/rules.json"
+cp "$T/fx/sha90.json" "$T/fx/sha97.json"
+lg() { echo "{\"data\":{\"repository\":{\"pullRequest\":{\"reviewThreads\":{\"pageInfo\":{\"hasNextPage\":${2:-false}},\"nodes\":[$1]}}}}}" > "$T/fx/luong.json"; }
+lg '{"isResolved":false},{"isResolved":true},{"isResolved":false}'
+expect 0 "LO-0071: còn luồng bình luận mở ⇒ nêu số luồng" "2 luồng bình luận chưa giải quyết" env HAN_CHO=20 "$SCRIPT" 97
+khong_xanh 97 "LO-0071: không in XANH khi còn luồng mở"
+lg '{"isResolved":true}'; expect 0 "LO-0071: mọi luồng đã giải quyết ⇒ XANH" "XANH 97" env HAN_CHO=20 "$SCRIPT" 97
+rm "$T/fx/luong.json"; expect 0 "LO-0071: không đọc được luồng ⇒ nói rõ" "không đọc đủ luồng bình luận" env HAN_CHO=20 "$SCRIPT" 97
+echo '[]' > "$T/fx/rules.json"
+expect 0 "LO-0071: ruleset không đòi giải quyết luồng ⇒ XANH" "XANH 97" env HAN_CHO=20 "$SCRIPT" 97
+lg '{"isResolved":false}'
+expect 0 "LO-0071: không đòi mà còn luồng mở ⇒ XANH kèm LƯU Ý" "LƯU Ý: còn 1 luồng" env HAN_CHO=20 "$SCRIPT" 97
+loi; expect 0 "LO-0071: repo Private không đọc được ruleset, còn luồng ⇒ CÒN VIỆC" "CÒN VIỆC 97" env "LOI_HTTP=rules/branches|403q|99" TRE=0 NHIP=0.1 HAN_CHO=20 "$SCRIPT" 97
+lg '{"isResolved":true}'
+loi; expect 0 "LO-0071: repo Private không đọc được ruleset, hết luồng ⇒ XANH" "XANH 97" env "LOI_HTTP=rules/branches|403q|99" TRE=0 NHIP=0.1 HAN_CHO=20 "$SCRIPT" 97
+echo '[{"type":"pull_request","parameters":{"required_review_thread_resolution":true}}]' > "$T/fx/rules.json"
+lg '{"isResolved":true}' true; expect 0 "LO-0071: hơn 100 luồng ⇒ không kết luận XANH" "CÒN VIỆC 97" env HAN_CHO=20 "$SCRIPT" 97
+echo '[]' > "$T/fx/rules.json"; rm "$T/fx/luong.json"
+cr sha98 "$B,$(gg in_progress null)"
+expect 0 "LO-0071: check ngoài chưa xong quá hạn ⇒ CÒN VIỆC, nêu tên" "check chưa xong: GitGuardian" env TRE=0 HAN_CHO=20 "$SCRIPT" 98
+khong_xanh 98 "LO-0071: không in XANH khi check ngoài còn chạy"
+( sleep 1; cr sha98 "$B,$(gg completed '"success"')" ) & expect 0 "LO-0071: check ngoài xong trong hạn ⇒ chờ rồi XANH" "XANH 98" env TRE=15 NHIP=0.2 HAN_CHO=20 "$SCRIPT" 98; wait
+cp "$T/fx/sha90.json" "$T/fx/sha99.json"; echo '{"statuses":[{"context":"ci/ngoai","state":"pending"}]}' > "$T/fx/statuses.json"
+expect 0 "LO-0071: commit status còn pending ⇒ CÒN VIỆC" "check chưa xong: ci/ngoai" env TRE=0 HAN_CHO=20 "$SCRIPT" 99
+rm "$T/fx/statuses.json"
 
 # Rà độc lập PR #501: workflow hỏng với 0 job, kẹt + hỏng cùng lúc, lỗi API danh sách run, hơn 100 check.
 hongf='{"id":920,"workflow_id":5,"name":".github/workflows/ci.yml","status":"completed","conclusion":"failure","check_suite_id":5920}'
