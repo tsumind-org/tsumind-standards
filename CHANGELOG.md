@@ -8,6 +8,11 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.160.0 - 25/12/2026
+
+- **Cần chủ dự án duyệt hay thao tác thì gửi liên kết** (chủ dự án yêu cầu): `AGENT_PROTOCOL.md` mục 6.8, `AGENTS.md` mục 2. Mọi agent gửi ngay liên kết mở thẳng tới chỗ bấm, kèm tài
+  khoản đăng nhập, tên nút và việc làm tiếp. Địa chỉ phải kiểm trước khi gửi, không chứa bí mật; không có trang để mở thì gửi lệnh để chép.
+
 ## 13.159.3 - 25/12/2026
 
 - `AGENT_PROTOCOL.md`: Dependabot không phản hồi `@dependabot recreate` quá 30 phút thì mở PR riêng mang nguyên bản vá, không tạo lại tệp khoá bằng `npm install`
