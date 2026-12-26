@@ -898,6 +898,7 @@ Phiên trên cùng máy dùng `SendMessage` (mục 7.1). Phiên ở máy khác d
 2. Tạo phiếu `logs/handover/` cho repo mà máy khác đang làm thì mở PR cho phiếu đó **và** gửi một phiếu kênh trỏ tới PR. Chỉ đẩy nhánh thì bên kia không thấy (HD-0282).
 3. Phiếu không mang uỷ quyền (mục 7.2 điểm 2a) và không chứa bí mật, dữ liệu cá nhân. Quyết định cần lưu lâu vẫn ghi vào phiếu, ADR hoặc STATE của repo.
 4. Bị công cụ từ chối vì còn phiếu chưa đọc thì đọc phiếu đó, không gửi bằng đường khác.
+5. `mo-coi` chạy `git fetch` ở mọi repo dưới `~/projects`. Vì vậy khi đẩy lại nhánh sau rebase phải dùng `--force-with-lease=<nhánh>:<SHA đã biết>`, không dùng dạng trống.
 
 ### 7.3. Phiên agent trên cloud (TẠM DỪNG từ 18/12/2026 - ADR-0034 mục 3.8)
 

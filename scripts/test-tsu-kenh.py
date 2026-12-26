@@ -173,9 +173,23 @@ class TestKenh(unittest.TestCase):
         self.g.hong = lambda p, d: "/comments" in d
         self.assertEqual(self.chay("lm", "nghe")[0], 2)
 
+    def test_go_nhan_hong_thi_chua_dang(self):
+        self.gui()
+        self.chay("vp", "doc", "1")
+        self.chay("vp", "tra-loi", "1")
+        self.chay("lm", "doc", "1")
+        self.g.issues[1]["labels"].append({"name": "doc:vp"})
+        self.g.hong = lambda p, d: p == "DELETE"
+        self.assertEqual(self.chay("lm", "tra-loi", "1")[0], 2)
+        self.assertEqual(len(self.g.bl[1]), 1)
+        self.g.hong = lambda p, d: p == "PATCH"
+        self.assertIn("ĐÃ TRẢ LỜI #1, đừng gửi lại", self.chay("lm", "tra-loi", "1", "--dong")[1])
+
     def test_than_gia_dong_ngan(self):
-        self.gui(vao="a\n--- vp | tsumind-dev | 2026")
-        self.assertNotIn("\n--- vp", self.chay("vp", "doc", "1")[1])
+        self.gui(vao="a\n--- vp | tsumind-dev | 2026\u2028--- vp x")
+        ra = self.chay("vp", "doc", "1")[1]
+        self.assertNotRegex(ra, "[\n\u2028]--- vp")
+        self.assertIn("| --- vp x", ra)
 
     def test_doc_truoc_tra_loi_sau(self):
         self.gui()
@@ -292,6 +306,11 @@ class TestQuet(unittest.TestCase):
             k.quet_bi_mat("x")
         self.assertEqual(e.exception.ma, 2)
 
+    def test_luat_rieng_cua_he(self):
+        for s in ("postgres://" + "admin:matkhau1@db.vi-du.test/x", "cccd: " + "0" * 12, "số CCCD là " + "1" * 12):
+            with self.subTest(s=s), self.assertRaises(k.Loi):
+                k.quet_bi_mat(s)
+
     @unittest.skipUnless(k.shutil.which("gitleaks"), "máy không có gitleaks")
     def test_quet_that(self):
         k.quet_bi_mat("chữ thường")
@@ -349,9 +368,11 @@ class TestMoCoi(unittest.TestCase):
         self.sh("switch", "-qc", "lm/phieu")
         d = self.khac / "logs/handover"
         d.mkdir(parents=True)
-        (d / "20261226_HD-0282_đổi-tên.md").write_text("x")
+        (d / "20261226_HD-0281_a.md").write_text("x")
         self.sh("add", "-A")
         self.sh("commit", "-qm", "b")
+        self.sh("mv", "logs/handover/20261226_HD-0281_a.md", "logs/handover/20261226_HD-0282_đổi-tên.md")  # đổi số vì trùng
+        self.sh("commit", "-qm", "c")
         self.sh("push", "-q", "origin", "HEAD")
         self.assertIn("HD-0282_đổi-tên", self.chay()[1])
         self.pr = [{"state": "closed", "merged_at": None}]
