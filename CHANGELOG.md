@@ -8,6 +8,13 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.173.0 - 27/12/2026
+
+- **Sao lưu khoá ký giữa hai máy** (KN-0091, KN-0095): công cụ kéo một chiều `scripts/sao-luu/keo-khoa-ky.sh`, địa chỉ máy đọc từ tệp cấu hình trên máy. Cách dựng, thu hồi, khôi phục: `MACHINE_REBUILD.md` mục 22.
+- Cả hai công cụ có bộ canh 30 phút hiện hộp báo khi trượt; `sao-luu-khoa-ky.sh --dien-tap` cho chủ dự án mở thử bằng khoá cất ngoài máy. Máy đã cài trước đây chạy lại `--cai-dat`.
+- `SECURITY_BASELINE.md` 12.12: thêm khoá SSH cho máy khác kéo phải có chủ dự án đồng ý ngay trên máy cho kéo; agent không chạy `--dien-tap`.
+- `cai-may.sh` báo locale làm tmux hiện sai chữ có dấu; `gh-ra-quet.sh` phân biệt mất mạng với hết đăng nhập (LM-124, LM-127).
+
 ## 13.172.0 - 27/12/2026
 
 - **Cập nhật luật dữ liệu cá nhân** (HD-0265), đối chiếu bản ký số trên Công báo: thêm Nghị định 392/2026 (hiệu lực 15/11/2026). Kết quả hồ sơ đánh giá tác động trả trong 11 ngày làm việc, Công an cấp tỉnh cùng đánh giá.

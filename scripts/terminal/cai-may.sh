@@ -40,6 +40,12 @@ for m in "${muc[@]}"; do
   elif cmp -s "$src" "$dst"; then du=$((du+1))
   else lech+=("$m"); echo "LỆCH   $dst  (khác bản gốc trong repo)"; fi
 done
+# tmux nhận UTF-8 theo TÊN locale, không theo bảng mã thật: `vi_VN` không đuôi thì chữ có dấu thành `_` (LM-124).
+ten_locale="${LC_ALL:-${LC_CTYPE:-${LANG:-}}}"
+case "$ten_locale" in
+  *[Uu][Tt][Ff]-8* | *[Uu][Tt][Ff]8*) ;;
+  *) echo "LƯU Ý  locale '${ten_locale:-trống}' thiếu đuôi UTF-8: tmux hiện chữ có dấu thành '_' (cách sửa: scripts/terminal/README.md)" ;;
+esac
 echo "--- ${du} đủ, ${#thieu[@]} thiếu, ${#lech[@]} lệch"
 
 [ "$mode" = kiem ] && { [ $((${#thieu[@]} + ${#lech[@]})) -eq 0 ]; exit $?; }

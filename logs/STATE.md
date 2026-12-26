@@ -17,6 +17,11 @@
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
+> **27/12/2026 - `13.171.0` đến `13.173.0`**: `LM-134` xong (nhắc kho đầu phiên, lịch kiểm token thứ Hai, đã cài trên `vp`), `HD-0265` xong, `KN-0095` và mục 2, 7 của `KN-0091` xong; mỗi bản đều rà độc lập.
+> Bộ quy ước đã dời sang `~/projects/tsumind-org/tsumind-standards`, đường cũ là symlink. #602 đã gộp. Bộ hook đã áp lại trên `vp`.
+> **Bước tiếp**: chạy lại `sao-luu-khoa-ky.sh --cai-dat` trên `vp`, `lm`; máy `dell` đổi sang `keo-khoa-ky.sh` chung (`MACHINE_REBUILD.md` mục 22); mục 4 và 8 của `KN-0091`; `XD-0110` nộp sitemap (hạn 07/01/2027).
+> 👤 Còn chờ: xác nhận mục 3 của `KN-0091` (thứ tự nền tảng và tên miền trò chơi), diễn tập khôi phục khoá lần đầu. Dọn build: 0 GB (không build).
+>
 > **27/12/2026 - rà phiếu từ DELL và LM** (chủ dự án yêu cầu): kênh phiếu trực tiếp của ADR-0048 mục 2.2 chỉ nối DELL và LM, `TSUMIND-DEV` không đọc được, nên `LM-133`, `LM-134`, `LM-135` chưa kiểm được từ máy này.
 > Hai phiếu gửi cho máy `vp` còn bỏ sót: `XD-0102` (ở `tsumind-infra`, cho `tsucwico`, đang chặn giai đoạn 2 của `XD-0096`) và `HD-0282` (chỉ có trên nhánh `lm/phieu/HD-0282` của `linux-packages`, chưa có PR).
 >

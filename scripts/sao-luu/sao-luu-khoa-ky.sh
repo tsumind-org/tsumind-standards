@@ -5,13 +5,15 @@
 # - Mã hoá bằng `age` tới khoá CÔNG KHAI, nên lịch tự chạy mà không ai phải gõ mật khẩu. Khoá GIẢI MÃ có hai bản: một ở máy này để giải mã thử mỗi
 #   lượt, một chủ dự án cất ngoài máy để khôi phục khi mất máy.
 # - Bản .age ở ~/sao-luu/khoa-ky (700) vẫn cùng máy: phải có máy khác giữ một bản thì mới tính là bản ngoài máy.
-# - Agent được chạy --cai-dat, lượt sao lưu và --kiem; --thay-khoa, --khoi-phuc và việc cất khoá giải mã do chủ dự án làm ở terminal riêng. Không in giá trị bí mật.
+# - Agent được chạy --cai-dat, lượt sao lưu và --kiem; --thay-khoa, --khoi-phuc, --dien-tap và việc cất khoá giải mã do chủ dự án làm ở terminal riêng. Không in giá trị bí mật.
 #
-#   sao-luu-khoa-ky.sh --cai-dat [--thay-khoa]          một lần: tạo cặp khoá sao lưu, cài lịch mỗi giờ, chạy lượt đầu
+#   sao-luu-khoa-ky.sh --cai-dat [--thay-khoa]          một lần: tạo cặp khoá sao lưu, cài lịch mỗi giờ và bộ canh, chạy lượt đầu
 #                                                       --thay-khoa: tạo cặp mới khi khoá giải mã cũ không còn (giữ khoá công khai cũ dưới tên khác)
 #   sao-luu-khoa-ky.sh                                  một lượt: không đổi và bản cuối còn nguyên thì bỏ qua; không thì mã hoá rồi giải mã thử
 #   sao-luu-khoa-ky.sh --kiem                           mã 0 khi lượt cuối đạt trong 26 giờ và bản cuối còn nguyên (không đọc khoá)
+#   sao-luu-khoa-ky.sh --canh                           như --kiem, trượt thì hiện hộp báo tối đa một lần mỗi ngày (lịch 30 phút gọi)
 #   sao-luu-khoa-ky.sh --khoi-phuc <tệp.age> <thư mục trống>
+#   sao-luu-khoa-ky.sh --dien-tap [<tệp.age>]           mở thử bằng khoá cất NGOÀI máy vào bộ nhớ tạm, so với nguồn, chỉ in tên tệp khác, tự dọn
 set -euo pipefail
 umask 077
 
@@ -112,6 +114,60 @@ kiem() {
   doc_cuoi || { echo "Bản sao lưu cuối không còn hoặc đã hỏng."; exit 1; }
 }
 
+MSG=$(command -v msg.exe || echo /mnt/c/Windows/System32/msg.exe)
+hien() {
+  if [ -x "$MSG" ] && "$MSG" '*' /TIME:0 "$1" </dev/null 2>/dev/null; then return 0; fi
+  command -v notify-send >/dev/null && notify-send -u critical TsuMIND "$1" 2>/dev/null
+}
+canh() { # chạy --kiem ở tiến trình con vì kiem tự thoát
+  local ra
+  ra=$(bash "$0" --kiem 2>&1) && { echo "$ra"; return 0; }
+  echo "$ra" >&2
+  if [ "$(cat "$TT.bao" 2>/dev/null)" != "$(date +%F)" ]; then
+    # Báo trước, báo được mới đánh dấu: ổ đầy không được làm mất lời báo.
+    if hien "TsuMIND: sao luu khoa ky tren may $MAY dang truot. Chay: sao-luu-khoa-ky.sh --kiem"; then
+      { mkdir -p "$TT_DIR" && date +%F >"$TT.bao"; } 2>/dev/null || true
+    else echo "Không hiện được hộp báo trên máy này." >&2; fi
+  fi
+  return 1
+}
+
+don_dt() { # nguồn có thư mục chỉ đọc thì phải mở quyền mới xoá được
+  local ma=$?
+  chmod -R u+rwX -- "${tam_dt:?}" 2>/dev/null || true
+  rm -rf -- "${tam_dt:?}" || { echo "CHƯA DỌN HẾT khoá đã giải mã: xoá tay $tam_dt" >&2; ma=1; }
+  exit "$ma"
+}
+dien_tap() {
+  local tep="${1:-}" k khoa khac
+  [ -z "${CLAUDECODE:-}${CLAUDE_CODE_SESSION_ID:-}" ] || { echo "Việc này cần khoá giải mã, chỉ chủ dự án chạy ở terminal riêng (SECURITY_BASELINE 12.12 điểm 6)." >&2; exit 2; }
+  can age
+  if [ -z "$tep" ]; then doc_cuoi || { echo "Bản sao lưu cuối không còn hoặc đã hỏng." >&2; exit 1; }; tep="$RA/$C_TEP"; fi
+  [ -r "$tep" ] || { echo "Không đọc được $tep" >&2; exit 2; }
+  [ "$(stat -f -c %T /dev/shm 2>/dev/null)" = tmpfs ] || { echo "/dev/shm không phải bộ nhớ tạm - dừng, không ghi khoá ra ổ." >&2; exit 2; }
+  tam_dt=$(mktemp -d /dev/shm/tsu-dien-tap.XXXXXX)
+  trap don_dt EXIT; trap 'exit 130' INT; trap 'exit 143' TERM HUP
+  echo "Dùng bản khoá cất NGOÀI máy (Bitwarden cá nhân hoặc bản giấy), không dùng bản chép từ máy này: lệnh chỉ nhận ra bản nằm trong $NGUON."
+  read -r -s -p "Dán khoá giải mã (không hiện), hoặc đường dẫn tệp khoá: " k || true; echo
+  case "$k" in
+    AGE-SECRET-KEY-1*) khoa=$k ;;
+    "") echo "Chưa nhập khoá." >&2; exit 2 ;;
+    *)
+      case "$(realpath -m "$k")" in "$(realpath "$NGUON")"/*) echo "Đó là bản khoá trên máy: diễn tập phải dùng bản cất ngoài máy." >&2; exit 2 ;; esac
+      khoa=$(cat -- "$k") || exit 2 ;;
+  esac
+  mkdir "$tam_dt/ra"
+  age -d -i <(printf '%s\n' "$khoa") "$tep" >"$tam_dt/goi.tar" 2>/dev/null || { echo "TRƯỢT: khoá này không mở được ${tep##*/}." >&2; exit 1; }
+  unset k khoa
+  tar -xpf "$tam_dt/goi.tar" -C "$tam_dt/ra"
+  # diff -q chỉ in tên tệp, không in nội dung.
+  khac=$(cd "$tam_dt/ra" && LC_ALL=C diff -rq --no-dereference --exclude="${KEY##*/}*" . "$NGUON/" 2>&1 | sed "s#$tam_dt/ra#bản sao#g") || true
+  echo "Mở được ${tep##*/}: $(find "$tam_dt/ra" -type f | wc -l) tệp."
+  mkdir -p "$TT_DIR"
+  if [ -n "$khac" ]; then echo "Khác với nguồn hiện tại (bình thường nếu nguồn vừa đổi):"; echo "$khac"; echo "dat-co-khac $(date +%F)" >"$TT.dien-tap"
+  else echo "ĐẠT: khớp hoàn toàn với $NGUON."; echo "dat $(date +%F)" >"$TT.dien-tap"; fi
+}
+
 cai_dat() {
   can age; can age-keygen
   mkdir -p "$KD" && chmod 700 "$KD"
@@ -169,8 +225,26 @@ Unit=tsumind-saoluu-khoa-ky.service
 [Install]
 WantedBy=default.target
 EOF
+  # Bộ canh tách khỏi lịch sao lưu: lịch sao lưu hỏng thì vẫn có người báo (12.12 điểm 4).
+  cat >"$dv/tsumind-canh-khoa-ky.service" <<'EOF'
+[Unit]
+Description=TsuMIND - canh sao lưu khoá ký
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/env bash %h/.local/bin/sao-luu-khoa-ky.sh --canh
+EOF
+  cat >"$dv/tsumind-canh-khoa-ky.timer" <<'EOF'
+[Unit]
+Description=TsuMIND - canh sao lưu khoá ký mỗi 30 phút
+[Timer]
+OnBootSec=20min
+OnUnitActiveSec=30min
+[Install]
+WantedBy=timers.target
+EOF
   systemctl --user daemon-reload
   systemctl --user enable --now tsumind-saoluu-khoa-ky.timer tsumind-saoluu-khoa-ky.path
+  [ -x "$MSG" ] || command -v notify-send >/dev/null || echo "LƯU Ý: máy này không có msg.exe hay notify-send, lỗi chỉ thấy ở --kiem và nhật ký systemd." >&2
   cat <<EOF
 
 VIỆC CỦA CHỦ DỰ ÁN SAU KHI LƯỢT ĐẦU ĐẠT:
@@ -178,9 +252,13 @@ VIỆC CỦA CHỦ DỰ ÁN SAU KHI LƯỢT ĐẦU ĐẠT:
   2. Để máy khác của hệ giữ bản .age trong $RA (kéo một chiều, chỉ đọc - ADR-0040).
   KHÔNG để khoá giải mã và bản .age ở cùng một nơi: ai mở được nơi đó là có toàn bộ khoá.
 Kiểm bất kỳ lúc nào: bash $BAN_CAI --kiem
+Diễn tập mỗi tháng, ở terminal riêng: bash $BAN_CAI --dien-tap
 
 EOF
-  chay
+  # Bật bộ canh sau lượt đầu để không báo nhầm "chưa có lượt nào"; lượt đầu trượt thì vẫn bật.
+  local ma=0; bash "$BAN_CAI" || ma=$?
+  systemctl --user enable --now tsumind-canh-khoa-ky.timer
+  return "$ma"
 }
 
 khoi_phuc() {
@@ -200,6 +278,8 @@ case "${1:-}" in
   "") chay ;;
   --cai-dat) cai_dat "${2:-}" ;;
   --kiem) kiem ;;
+  --canh) canh ;;
+  --dien-tap) dien_tap "${2:-}" ;;
   --khoi-phuc) shift; khoi_phuc "$@" ;;
   *) echo "Cờ lạ: $1 (xem đầu tệp)" >&2; exit 2 ;;
 esac

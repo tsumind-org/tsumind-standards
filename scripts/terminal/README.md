@@ -56,6 +56,13 @@ Chưa thêm hook thì vẫn có báo qua chuông: trong Claude Code `/config` �
 1. `sudo loginctl enable-linger "$USER"` - phiên tmux sống khi đóng mọi cửa sổ (máy không có polkit nên agent không tự bật được).
 2. Sửa `%UserProfile%\.wslconfig` theo `DISK_AND_WSL_SAFETY.md` mục 5.3 (`instanceIdleTimeout` ở `[general]`, `vmIdleTimeout` ở `[wsl2]`), rồi `wsl --shutdown` khi MỌI phiên đã bàn giao.
 
+**tmux hiện chữ có dấu thành `_`** (máy cài hệ điều hành bằng giao diện tiếng Việt, `LANG=vi_VN` không có đuôi): tmux nhận UTF-8 theo tên locale. Thêm vào cuối `~/.profile`
+và `~/.bashrc` dòng dưới, rồi mở lại tmux. `cai-may.sh --kiem` in LƯU Ý khi gặp ca này.
+
+```bash
+case "${LANG:-}" in *[Uu][Tt][Ff]-8*|*[Uu][Tt][Ff]8*) ;; *) export LANG=vi_VN.UTF-8 ;; esac
+```
+
 ## 2. Dùng
 
 ```bash

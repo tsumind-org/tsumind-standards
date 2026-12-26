@@ -24,7 +24,7 @@ Ngoài lịch sử đăng nhập và nhật ký hoạt động nêu dưới đâ
 Sản phẩm nào cần sẽ thông báo và xin đồng ý riêng, nêu rõ đó là dữ liệu nhạy cảm (NĐ 356 Điều 6 khoản 4).
 
 Lịch sử đăng nhập và nhật ký hoạt động của tài khoản có thể được coi là dữ liệu nhạy cảm (NĐ 356 Điều 4 khoản 1 điểm l). Chúng tôi chỉ dùng để
-bảo vệ tài khoản và xoá sau [OWNER: số ngày]. [OWNER: bỏ đoạn này nếu sản phẩm không có tài khoản.]
+bảo vệ tài khoản và xoá sau [OWNER: số ngày]. [OWNER: bỏ đoạn này nếu sản phẩm không có tài khoản; khi đó bỏ cả cụm "Ngoài lịch sử đăng nhập... nêu dưới đây," ở đầu mục]
 
 ## 3. Mục đích và cơ sở
 
