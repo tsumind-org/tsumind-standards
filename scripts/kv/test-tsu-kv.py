@@ -36,6 +36,17 @@ def chk(ten, dk): ok.append((ten, bool(dk)))
 def sach(out): return all(v not in out for v in (V1, V2, V3, TOK, "zzz-not-real"))
 
 c, o = run("kiem"); chk("kiem đạt + in project", c == 0 and "tsumind-doc" in o and sach(o))
+TT = H + "/.local/state/tsumind/kv-trang-thai.json"
+def tt(): return json.load(open(TT)) if os.path.isfile(TT) else {}
+chk("trạng thái: kiem đạt được ghi, 600, chỉ mốc giờ và kết luận", stat.S_IMODE(os.stat(TT).st_mode) == 0o600 and set(tt()) == {"may-agent-doc"}
+    and set(tt()["may-agent-doc"]) == {"kq", "luc"} and tt()["may-agent-doc"]["kq"] == "dat")
+c, o = run("--tai-khoan", "may-agent-ghi", "kiem")
+chk("chưa nối kho: câu lỗi chỉ đúng quy trình mỗi máy một token", c == 1 and "CHƯA NỐI KHO" in o and "may-agent-ghi-<máy>-YYYYMMDD" in o and "ADR-0058" in o and "KV1" not in o)
+chk("trạng thái: chưa nối được ghi riêng, giữ mục cũ", tt()["may-agent-ghi"]["kq"] == "chua-noi" and tt()["may-agent-doc"]["kq"] == "dat")
+c, o = run("--tai-khoan", "../la", "kiem"); chk("trạng thái: tài khoản lạ không được ghi", c == 1 and set(tt()) == {"may-agent-doc", "may-agent-ghi"})
+open(TT, "w").write("hong{"); c, o = run("kiem"); chk("trạng thái: tệp hỏng thì ghi lại, lệnh vẫn đạt", c == 0 and set(tt()) == {"may-agent-doc"})
+c, o = run("--tai-khoan", "may-dieu-phoi", "xac-minh"); chk("trạng thái: xac-minh không vào được kho ghi loi", c == 1 and tt()["xac-minh"]["kq"] == "loi")
+c, o = run("xac-minh", "khong-co"); chk("trạng thái: xac-minh gọi đích danh không tính là lượt tuần", c == 1 and tt()["xac-minh"]["kq"] == "loi")
 c, o = run("liet-ke"); chk("liet-ke không lộ giá trị", c == 0 and "CLOUDFLARE_API_TOKEN" in o and sach(o) and "\t26\t" in o)
 c, o = run("liet-ke", "--bo", "cloudflare-tsumind-chi-doc"); chk("liet-ke lọc bó", c == 0 and "\nla\t" not in o and sach(o))
 P = CFG + "/cloudflare-tsumind-chi-doc.env"

@@ -24,6 +24,7 @@ Bó = tệp ADR-0003 không đuôi (`cloudflare-tsumind-chi-doc`); bí mật tro
 Biến môi trường: TSU_KV_TAI_KHOAN (mặc định may-agent-doc), TSU_KV_BWS (đường dẫn bws), TSU_KV_HOME (thư mục gốc thay ~ - chỉ cho test).
 """
 import sys; sys.dont_write_bytecode = True  # noqa: E702
+import fcntl
 import getpass
 import hmac
 import http.client
@@ -44,6 +45,7 @@ HOME = os.environ.get("TSU_KV_HOME") or os.path.expanduser("~")
 CFG_DIR = os.path.join(HOME, ".config", "tsumind")
 BWS_CFG = os.path.join(CFG_DIR, "bws", "config")
 LOG = os.path.join(HOME, ".local", "state", "tsumind", "kv-nhat-ky.tsv")
+TRANG_THAI = os.path.join(HOME, ".local", "state", "tsumind", "kv-trang-thai.json")  # hook đầu phiên đọc tệp này, không gọi mạng (LM-134)
 TAI_KHOAN = ("may-agent-doc", "may-agent-ghi", "may-dieu-phoi", "may-ubnd")
 SERVER = "https://vault.bitwarden.com"  # ADR-0007 mục 3.1: vùng US
 BIEN_RE = re.compile(r"^[A-Z_][A-Z0-9_]*$")
@@ -73,6 +75,10 @@ class Loi(Exception):
     pass
 
 
+class ChuaNoi(Loi):
+    """Máy chưa có access token của tài khoản này."""
+
+
 def bao(msg):
     print(f"[tsu-kv] {msg}", file=sys.stderr)
 
@@ -84,6 +90,27 @@ def ghi_nhat_ky(tk, lenh, bo, ket_qua):
         dong = "\t".join([time.strftime("%Y-%m-%dT%H:%M:%S%z"), tk, lenh, ",".join(bo), os.getcwd(), ket_qua])
         os.write(fd, (dong.replace("\n", " ") + "\n").encode())
         os.close(fd)
+    except OSError:
+        pass
+
+
+def ghi_trang_thai(muc, gia_tri):
+    """Ghi kết quả `kiem`/`xac-minh` gần nhất: chỉ mốc giờ, kết luận, số đếm. Không tên bó, không giá trị. Lỗi ghi không làm hỏng lệnh chính."""
+    try:
+        os.makedirs(os.path.dirname(TRANG_THAI), mode=0o700, exist_ok=True)
+        khoa = os.open(TRANG_THAI + ".khoa", os.O_WRONLY | os.O_CREAT, 0o600)
+        try:
+            fcntl.flock(khoa, fcntl.LOCK_EX)
+            try:
+                with open(TRANG_THAI, encoding="utf-8") as f:
+                    tt = json.load(f)
+            except (OSError, ValueError):
+                tt = {}
+            tt = tt if isinstance(tt, dict) else {}
+            tt[muc] = dict(gia_tri, luc=int(time.time()))
+            ghi_nguyen_tu(TRANG_THAI, json.dumps(tt, ensure_ascii=False, sort_keys=True) + "\n")
+        finally:
+            os.close(khoa)
     except OSError:
         pass
 
@@ -132,7 +159,9 @@ def access_token(tk):
                       f" (thư mục hiện tại: {repo or 'không xác định'}; ADR-0007 mục 3 điểm 9, XD-0012)")
     p = os.path.join(CFG_DIR, f"bws-{tk}.env")
     if not os.path.isfile(p):
-        raise Loi(f"chưa có {p}. Chủ dự án chạy `tsu-kv dat-khoa {tk}` trong terminal riêng (hướng dẫn ADR-0007 / phiếu KV1 B4).")
+        raise ChuaNoi(f"chưa có {p} - máy này CHƯA NỐI KHO bằng `{tk}`. Dừng việc cần token và báo chủ dự án, không tìm token ở nơi khác (ADR-0058). "
+                      f"Chủ dự án tạo access token tên {tk}-<máy>-YYYYMMDD (mỗi máy một token, ADR-0052) rồi chạy `tsu-kv dat-khoa {tk}` "
+                      "trong terminal thật (scripts/kv/README.md mục 1.3)")
     if tren_o_windows(p):
         raise Loi(f"{p} nằm trên ổ Windows - NTFS bỏ qua chmod (12.2). Chuyển về ổ Linux.")
     kiem_quyen(CFG_DIR, "thư mục")
@@ -250,7 +279,14 @@ def ghi_nguyen_tu(path, noi_dung):
 
 
 def lenh_kiem(tk, _a):
-    ds = goi_bws(tk, "project", "list")
+    try:
+        ds = goi_bws(tk, "project", "list")
+    except Loi as e:
+        if tk in TAI_KHOAN and tk not in TK_KHACH:
+            ghi_trang_thai(tk, {"kq": "chua-noi" if isinstance(e, ChuaNoi) else "loi"})
+        raise
+    if tk not in TK_KHACH:
+        ghi_trang_thai(tk, {"kq": "dat"})
     print(f"{tk}: đăng nhập được, đọc {len(ds)} project")
     for p in ds:
         print(f"  - {p.get('name')} ({p.get('id')})")
@@ -486,7 +522,13 @@ def han_so():
 def lenh_xac_minh(tk, a):
     chon = {chuan_bo(b)[0] for b in a}
     bo, ghi_chu = {}, {}
-    for s in goi_bws(tk, "secret", "list"):
+    try:
+        ds_kho = goi_bws(tk, "secret", "list")
+    except Loi:
+        if not chon and tk == "may-dieu-phoi":  # lượt tuần không vào được kho thì phải nhắc ngay, không chờ quá hạn
+            ghi_trang_thai("xac-minh", {"kq": "loi"})
+        raise
+    for s in ds_kho:
         up, _, bien = s.get("key", "").partition("__")
         if not bien:
             continue
@@ -543,6 +585,8 @@ def lenh_xac_minh(tk, a):
         print(f"{ten}\t{tt}\t{han or '-'}\t{'; '.join(sua + [f'(lưu ý) {x}' for x in luu_y]) or '-'}")
     print(f"{len(ds)} bó: {sum(kq[t][0] == SONG for t in ds)} báo sống, {chua} chưa kiểm được bằng API, {loi} cần sửa")
     ghi_nhat_ky(tk, "xac-minh", sorted(chon), f"{loi} bo can sua")
+    if not chon and tk == "may-dieu-phoi":  # chỉ lượt kiểm mọi bó bằng tài khoản thấy đủ kho mới tính là lượt tuần
+        ghi_trang_thai("xac-minh", {"kq": "dat", "can_sua": loi})
     return 1 if loi else 0
 
 
