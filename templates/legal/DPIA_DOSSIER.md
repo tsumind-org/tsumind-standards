@@ -55,7 +55,8 @@ Dùng Mẫu 03a/03b, nộp qua Cổng dịch vụ công quốc gia, trực tiế
 ## Phần B. Hồ sơ đánh giá tác động chuyển DLCN xuyên biên giới (Mẫu 09; NĐ 356 Điều 17, 18)
 
 Chỉ lập nếu dữ liệu cá nhân của người dùng Việt Nam được chuyển, lưu hoặc xử lý ở nước ngoài. Nộp kèm Mẫu 01a/01b trong 60 ngày từ ngày bắt đầu
-chuyển; trả kết quả trong 11 ngày làm việc. Hộ kinh doanh, doanh nghiệp siêu nhỏ được miễn Phần A **không** được miễn Phần B.
+chuyển; trả kết quả trong 11 ngày làm việc. Hộ kinh doanh, doanh nghiệp siêu nhỏ chỉ được miễn Phần A khi không
+kinh doanh dịch vụ xử lý dữ liệu, không trực tiếp xử lý dữ liệu nhạy cảm và dưới 100 nghìn chủ thể (NĐ 356 Điều 41); được miễn Phần A cũng **không** được miễn Phần B.
 
 | Mục | Nội dung |
 | --- | --- |

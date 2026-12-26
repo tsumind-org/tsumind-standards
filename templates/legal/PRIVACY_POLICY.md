@@ -20,7 +20,7 @@
 **Dữ liệu trong ứng dụng ở lại trên thiết bị của bạn** và không đồng bộ lên đám mây của TsuMIND. Đồng bộ giữa thiết bị (nếu có) đi
 trực tiếp qua mạng nội bộ, Bluetooth hoặc mã QR. [OWNER: giữ nguyên nếu đúng với từng sản phẩm.]
 
-Chúng tôi **không chủ động thu thập dữ liệu cá nhân nhạy cảm** (sinh trắc học, vị trí chính xác, sức khoẻ, tài chính chi tiết...).
+Ngoài lịch sử đăng nhập và nhật ký hoạt động nêu dưới đây, chúng tôi **không chủ động thu thập dữ liệu cá nhân nhạy cảm** (sinh trắc học, vị trí chính xác, sức khoẻ, tài chính chi tiết...).
 Sản phẩm nào cần sẽ thông báo và xin đồng ý riêng, nêu rõ đó là dữ liệu nhạy cảm (NĐ 356 Điều 6 khoản 4).
 
 Lịch sử đăng nhập và nhật ký hoạt động của tài khoản có thể được coi là dữ liệu nhạy cảm (NĐ 356 Điều 4 khoản 1 điểm l). Chúng tôi chỉ dùng để
