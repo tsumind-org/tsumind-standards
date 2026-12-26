@@ -57,7 +57,7 @@ chưa có bản sao nào. Hỏng ổ cứng là mất khoá ký, tức mất kh�
 
 - **Agent bị lừa có thể ký bậy.** Trước đây agent không dùng khoá ký nên không làm được việc này. Đã giảm bằng: công cụ từ chối lệnh chỉ để xem nội dung, có nhật ký, bước duyệt Environment giữ nguyên.
   Đây là rào chống sơ ý; chương trình chạy cùng người dùng hệ thống vẫn đọc được khoá của máy.
-- **Mất một máy đã được tin** là lộ mọi mục máy đó mở được: chạy `tsu-kho go-may <tên>` ở các máy còn lại, cất lại các mục bằng `--ban-moi`, xoay token. Khoá ký đã phát hành thì theo kế hoạch riêng.
+- **Mất một máy đã được tin** là lộ mọi mục máy đó mở được: `cat-lai` các mục máy đó ghi, `go-may` ở các máy còn lại, xoay token (`scripts/kho/README.md` mục 3). Khoá ký đã phát hành thì theo kế hoạch riêng.
 - **Mất tài khoản OneDrive**: người khác chỉ có tệp mã hoá. Kho vẫn còn trên ổ của máy và ở máy khác.
 - **Tên thì không giấu**: owner, repo, tên mục và tên máy nằm ở tên tệp, ai vào được OneDrive đều đọc được.
 - **"Chỉ dùng mục của repo mình" là quy tắc**, công cụ không cưỡng chế: phiên nào trên máy cũng mở được mọi mục của máy đó.

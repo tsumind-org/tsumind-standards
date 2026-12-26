@@ -40,11 +40,6 @@ def chk(ten, dk):
     truot += not dk
 
 
-def env_tep(k):
-    (T / ".env").write_text(f"{k}=x\n")
-    return T / ".env"
-
-
 def sot():
     return [x for x in Path("/dev/shm").glob("tsu-kho.*") if x.stat().st_uid == os.getuid()]
 
@@ -82,8 +77,11 @@ try:
     chk("cất token từ stdin", goi("cat", TK, "--bien", "CF_API_TOKEN", vao=BM + "\n")[0] == 0)
     chk("dùng token qua biến môi trường", goi("chay", TK, "--", "sh", "-c", f'[ "$CF_API_TOKEN" = {BM} ]')[0] == 0)
     chk("không nhận biến điều khiển tiến trình", goi("cat", f"{A}/token/x", "--bien", "BASH_ENV", vao="x")[0] == 2)
-    (T / ".env").write_text("LD_PRELOAD=/x\n")
-    chk("tệp .env có LD_PRELOAD: từ chối", goi("cat", f"{A}/cau-hinh/x", str(T / ".env"))[0] == 2)
+    (T / ".env").write_text('LD_PRELOAD=/x\nAPI_BASE_URL=http://a\nhttps_proxy=http://b\nTOT=1\nMO_HO="a b" # chu thich\nNHAY=\'c d\'\n')
+    ma, ra = goi("cat", f"{A}/cau-hinh/env", str(T / ".env"))
+    kt = 'import os,sys;e=os.environ;sys.exit(not(e.get("TOT")=="1" and e.get("NHAY")=="c d" and not {"LD_PRELOAD","API_BASE_URL","MO_HO"}&set(e) and e.get("https_proxy")!="http://b" and open(e["KHO_VAO"]+"/.env").read()==open(sys.argv[1]).read()))'
+    ma2, ra2 = goi("chay", f"{A}/cau-hinh/env", "--", sys.executable, "-c", kt, str(T / ".env"))
+    chk("tệp .env cất nguyên vẹn; biến nguy hiểm và dòng mơ hồ không nạp, có báo tên", ma == ma2 == 0 and all(x in ra and x in ra2 for x in ("LD_PRELOAD", "API_BASE_URL", "MO_HO")))
     (T / "rong").touch()
     chk("tệp rỗng: từ chối", goi("cat", f"{A}/cau-hinh/x", str(T / "rong"))[0] == 2)
     os.symlink(chu, T / "lk")
@@ -152,12 +150,12 @@ try:
     for x in bo:
         (T / x.name).rename(x)
 
-    for g in ("'ab'", '"ab"', "a b=c#d", "$x`y`"):
+    for g in ("'ab'", '"ab"', '"ab', "x #y", "a b=c#d", "$x`y`"):
         goi("cat", f"{A}/token/nhay", "--ban-moi", "--bien", "N_TOKEN", vao=g)
         r = subprocess.run([sys.executable, "-c", "import os,sys;sys.exit(os.environ['N_TOKEN']!=sys.argv[1])", g], env={**os.environ, "N_TOKEN": g})
         chk(f"giá trị {g}: lấy ra đúng như lúc cất", r.returncode == 0 and goi("chay", f"{A}/token/nhay", "--", sys.executable, "-c", "import os,sys;sys.exit(os.environ['N_TOKEN']!=sys.argv[1])", g)[0] == 0)
     chk("giá trị có byte rỗng: từ chối", goi("cat", f"{A}/token/nul", "--bien", "N_TOKEN", vao="a\0b")[0] == 2)
-    chk("biến đổi đích gọi: từ chối cả chữ thường", all(goi("cat", f"{A}/cau-hinh/px", str(env_tep(k)))[0] == 2 for k in ("https_proxy", "ANTHROPIC_BASE_URL", "SSL_CERT_FILE", "NODE_OPTIONS")))
+    chk("--bien không nhận biến đổi đích gọi", all(goi("cat", f"{A}/token/px", "--bien", k, vao="x")[0] == 2 for k in ("HTTPS_PROXY", "ANTHROPIC_BASE_URL", "SSL_CERT_FILE", "NODE_OPTIONS")))
     v2 = [x for x in GOC.rglob("*v0002*")]
     for x in v2:
         x.rename(T / x.name)
@@ -185,8 +183,31 @@ try:
     shutil.copy(x, x.with_name(x.name.replace("__vp__", "__lm__")))
     chk("hai tệp cùng số bản: dừng, không tự chọn", "cùng lúc" in goi("chay", f"{A}/token/chung", "--", "true")[1])
 
-    chk("gỡ máy: không nhận mục máy đó nữa; không tự gỡ mình", goi("go-may", "lm", may="lm")[0] == 2 and goi("go-may", "vp", may="lm")[0] == 0
-        and "chưa được tin" in goi("chay", f"{A}/token/ss0", "--", "true", may="lm")[1])
+    ma, ra = goi("kiem", may="lm")
+    chk("máy tin sau chạy --kiem: bản cũ là LƯU Ý, không phải lỗi do không mở được", "không mã hoá cho máy này" in ra and not any("identity" in d or "không mã hoá" in d for d in ra.splitlines() if d.startswith("LỖI")))
+    chk("cat-lai: máy tin sau mở được mục cũ, đúng nội dung", goi("cat-lai", KY)[0] == 0
+        and goi("chay", KY, "--", "sh", "-c", f'[ "$(cat "$KHO_VAO/khoa.jks")" = {BM} ] && [ -f "$KHO_VAO/con/pw" ]', may="lm")[0] == 0)
+    for x in GOC.rglob("*chung*__lm__*"):
+        x.unlink()
+    LM = f"{A}/token/cua-lm"
+    goi("cat", LM, "--bien", "L_TOKEN", vao="1", may="lm")
+    chk("mục máy kia ghi: dùng được khi còn tin", goi("chay", LM, "--", "true")[0] == 0)
+    ma, ra = goi("go-may", "lm")
+    chk("gỡ máy: không tự gỡ mình; báo mục phải cất lại", ma == 0 and LM in ra and goi("go-may", "vp")[0] == 2)
+    chk("mục máy đã gỡ ghi: không dùng, --kiem chỉ LƯU Ý", goi("chay", LM, "--", "true")[0] == 2 and goi("kiem")[0] == 0 and goi("liet-ke")[0] == 0)
+    chk("cất bản mới sau khi gỡ: dùng được, số bản đi tiếp", goi("cat", LM, "--ban-moi", "--bien", "L_TOKEN", vao="2")[0] == 0
+        and goi("chay", LM, "--", "sh", "-c", '[ "$L_TOKEN" = 2 ]')[0] == 0 and "v0002" in goi("liet-ke")[1])
+    goi("cat", LM, "--ban-moi", "--bien", "L_TOKEN", vao="3", may="lm")
+    chk("máy đã gỡ ghi thêm: là LỖI", goi("kiem")[0] == 1 and goi("chay", LM, "--", "true")[0] == 2)
+    for x in GOC.rglob("*cua-lm*__lm__*"):
+        if "v0001" not in x.name:
+            x.unlink()
+    shutil.rmtree(T / "lm")
+    khoa_moi = goi("cai-dat", "--goc", str(GOC), "--chu", pub, may="lm")[1].strip().splitlines()[-1].split(": ")[1]
+    chk("dựng lại máy cùng tên, khoá mới: tin lại được, --kiem đạt", goi("them-may", "lm", khoa_moi)[0] == 0 and goi("kiem")[0] == 0)
+    kn = T / "vp/.config/tsumind-kho/may.key"
+    cu = kn.read_bytes(); kn.unlink(); subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(T / "khac")]); shutil.copy(T / "khac", kn)
+    chk("khoá máy bị thay: --kiem báo LỖI, không phải LƯU Ý", goi("kiem")[0] == 1); kn.write_bytes(cu)
 
     # Dọn bộ nhớ tạm
     env = {**os.environ, "HOME": str(T / "vp")}
@@ -212,6 +233,15 @@ try:
     for ten, ds in (("SIGTERM", [M]), ("SIGQUIT", [Q]), ("SIGHUP rồi SIGTERM", [H, M]), ("Ctrl-C ba lần", [I, I, I]), ("Ctrl-C giữ liên tục", [I] * 40)):
         chk(f"bị dừng bằng {ten}: dọn sạch bộ nhớ tạm", all(giet(*ds) and not sot() for _ in range(3)))
     chk("tiến trình cháu cũng dừng", giet(M, lenh=("sh", "-c", f'(sleep 3; touch "{T}/chau") & wait')) and (time.sleep(3.2) or not (T / "chau").exists()))
+    con = 0
+    for i in range(25):  # tín hiệu tới đúng lúc đang khởi chạy lệnh
+        dau = f"tsukhothu{os.getpid()}x{i}"
+        p = subprocess.Popen([sys.executable, str(DAY / "tsu-kho.py"), "chay", KY, "--", "sh", "-c", f"sleep 9 # {dau}"], env=env, start_new_session=True, stderr=subprocess.DEVNULL)
+        while p.poll() is None and not sot():
+            time.sleep(0.001)
+        time.sleep(i / 1000); p.terminate(); p.wait(20)
+        con += subprocess.run(["pgrep", "-f", f"sleep 9 # {dau}$"], stdout=subprocess.DEVNULL).returncode == 0
+    chk("dừng ngay lúc khởi chạy: không sót tiến trình con hay khoá", con == 0 and not sot())
     giet(signal.SIGKILL, lenh=("sleep", "1"))
     chk("bị SIGKILL: lượt sau tự dọn phần sót", bool(sot()) and "còn sót" in goi("kiem")[1] and not sot())
 finally:

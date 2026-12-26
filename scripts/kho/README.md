@@ -12,7 +12,7 @@ tsu-kho cai-dat --goc "/mnt/c/Users/<user>/OneDrive/TsuMIND-kho-khoa" --chu <age
 ```
 
 Máy thứ hai trở đi: lệnh trên in khoá công khai của máy. Ở **mỗi** máy kia chạy `tsu-kho them-may <tên> "<khoá công khai>"`, và ngược lại. Lấy khoá công khai từ chính phiên trên máy đó;
-`MUST NOT` lấy từ tệp để sẵn trên OneDrive. Mục cất trước khi tin nhau thì máy mới chưa mở được: cất lại bằng `--ban-moi`.
+`MUST NOT` lấy từ tệp để sẵn trên OneDrive. Mục cất trước khi tin nhau thì máy mới chưa mở được: ở máy mở được chạy `tsu-kho cat-lai <mục>`.
 
 ## 2. Dùng hằng ngày
 
@@ -37,12 +37,15 @@ tsu-kho chay tsumind-org/tsulich/ky-phat-hanh/android-upload -- bash tools/ky-ap
 
 - Lệnh sau `--` phải là công cụ thật (ký, dựng, triển khai). Lệnh chỉ để xem nội dung bị từ chối.
 - Mục đã có thì `tao` và `cat` từ chối, để không ai vô tình thay khoá. Thay thật thì thêm `--ban-moi`; khoá của sản phẩm đã phát hành thì chủ dự án quyết.
+- Tệp `.env` được cất nguyên vẹn. Khi `chay`, biến điều khiển tiến trình (`*_BASE_URL`, `*_PROXY`, `*PATH`, `*_OPTIONS`...) và dòng viết mơ hồ (chú thích cuối dòng, nháy lồng nhau) không được nạp vào môi trường, có báo tên;
+  công cụ cần các biến đó thì đọc `$KHO_VAO/.env`.
 - Ghi tên mục (không ghi giá trị) vào `AGENTS.md` của repo để phiên sau biết.
 
 ## 3. Kiểm và khôi phục
 
 - `tsu-kho kiem`: mọi bản còn chữ ký đúng, không mục nào mất, không có tệp rõ, tệp lạ hay liên kết trong kho. Dòng LƯU Ý là bản cất trước khi máy này được tin. Lệnh chỉ thấy thư mục trên máy; biểu tượng OneDrive cho biết tệp đã tải lên chưa.
-- Mất một máy: ở các máy còn lại chạy `tsu-kho go-may <tên>`, cất lại các mục bằng `--ban-moi`, xoay token.
+- Mất một máy: ở các máy còn lại chạy `tsu-kho cat-lai <mục>` cho mục có bản mới nhất do máy đó ghi (xem `liet-ke`), **rồi mới** `tsu-kho go-may <tên>`, và xoay token.
+  Gỡ trước thì các bản đó không dùng được nữa, phải cất lại từ nguồn khác bằng `--ban-moi`. Nghi khoá của máy đó đã bị dùng để ghi bậy thì gỡ trước.
 - 👤 Khôi phục khi không còn máy nào: ở máy mới, chủ dự án mở bằng khoá khôi phục, trong terminal riêng, không bung ra ổ Windows:
 
   ```bash

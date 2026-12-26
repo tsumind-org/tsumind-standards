@@ -245,12 +245,12 @@ def check_bash(cmd):
             deny("Kho khoa (ADR-0060) chi mo qua `tsu-kho chay <muc> -- <lenh>`, khong giai ma bang `age` voi khoa may.")
         if head in ("tsu-kv", "tsu-kv.py", "tsu-kho", "tsu-kho.py") or (head.startswith("python") and any(x.endswith(("tsu-kv.py", "tsu-kho.py")) for x in w[1:2])):
             ws = w[1:] if head.startswith("tsu-k") else w[2:]
-            kho = "tsu-kho" in (w[0] if head.startswith("tsu-k") else w[1])
+            kho = os.path.basename(head if head.startswith("tsu-k") else w[1]) in ("tsu-kho", "tsu-kho.py")
             if "chay" in ws and "--" in ws:
                 tail = ws[ws.index("--") + 1:]
                 th = os.path.basename(tail[0]) if tail else ""
                 if th in ("printenv", "env", "set", "export", "declare", "compgen", "typeset", "echo", "printf") \
-                        or (th in ("sh", "bash", "zsh", "dash") and "-c" not in tail and not (kho and any(not x.startswith("-") for x in tail[1:]))) \
+                        or (th in ("sh", "bash", "zsh", "dash") and "-c" not in tail and not (kho and tail[1:] and not re.match(r"-|/dev/(stdin|fd/)", tail[1]) and "KHO_VAO" not in " ".join(tail))) \
                         or any("/proc/" in x and "environ" in x for x in tail) \
                         or re.search(r"(^|[\s;|&'\"(])(echo|printf|printenv|declare\s+-p|export\s+-p|env\s*($|[;|&)]))|(curl|wget)\b[^;|&]*\s(-v|--verbose|--trace)", " ".join(tail[1:])):
                     deny(f"`{'tsu-kho' if kho else 'tsu-kv'} chay ... -- {th}` se in bien vua tiem. Chi chay lenh dung bien, khong in.")
