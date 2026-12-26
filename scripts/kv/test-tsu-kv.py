@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Kiểm thử tsu-kv bằng bws GIẢ + dữ liệu GIẢ (không mạng, không bí mật thật). Chạy: python3 scripts/kv/test-tsu-kv.py"""
-import sys; sys.dont_write_bytecode = True  # noqa: E702
+import base64, sys; sys.dont_write_bytecode = True  # noqa: E702
 import json, os, signal, stat, subprocess, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); KV = os.path.join(HERE, "tsu-kv.py")
 H = tempfile.mkdtemp(); CFG = H + "/.config/tsumind"; os.makedirs(CFG + "/bws", mode=0o700); os.chmod(CFG, 0o700)
@@ -216,7 +216,74 @@ c, o = run("xac-minh", "khac-khong-han"); chk("xac-minh: gọi đích danh bó k
 c, o = run("xac-minh", "cloudflare-a-tot"); chk("xac-minh một bó đạt ⇒ mã 0", c == 0 and "1 báo sống" in o)
 c, o = run("xac-minh", "khong-co"); chk("xac-minh bó lạ ⇒ lỗi", c == 1 and "không đọc được" in o)
 ENV["TSU_KV_API_THU"] = "http://evil.example"; c, o = run("xac-minh", "cloudflare-a-tot"); chk("xac-minh: từ chối máy chủ thử ngoài 127.0.0.1", c == 1 and "127.0.0.1" in o)
-MC.shutdown()
+MC.shutdown(); ENV.pop("TSU_KV_API_THU", None)
+# ghi (ADR-0007 mục 3 điểm 10): bws giả sửa thẳng FX_GHI.
+FG = H + "/ghi.json"; G = "gia-tri-moi-not-real-001"; NOTE = "Render; han=2027-03-23"
+json.dump({"projects": [{"id": "p1", "name": "tsumind-doc"}, {"id": "p2", "name": "tsumind-ghi"}], "secrets": [
+    {"id": "g1", "projectId": "p2", "key": "A_TAO_TOKEN__X_TOKEN", "value": V1, "note": "han=khong"},
+    {"id": "g2", "projectId": "p1", "key": "B__X_TOKEN", "value": V1, "note": "han=khong"}]}, open(FG, "w"))
+FAKE_G = H + "/bws-ghi"
+open(FAKE_G, "w").write(f"""#!/usr/bin/env python3
+import json, os, sys
+a = sys.argv[sys.argv.index("json") + 1:]
+fx = json.load(open({FG!r}))
+if a == ["project", "list"]: print(json.dumps(fx["projects"])); sys.exit()
+if a == ["secret", "list"]: print(json.dumps(fx["secrets"])); sys.exit()
+if os.path.exists({H + "/hong"!r}): print("loi", *a, file=sys.stderr); sys.exit(1)
+i = a.index("--"); o = dict(x[2:].split("=", 1) for x in a[2:i]); p = a[i + 1:]
+if a[1] == "create": s = dict(id="n%d" % len(fx["secrets"]), key=p[0], value=p[1], projectId=p[2]); fx["secrets"].append(s)
+else: s = next(x for x in fx["secrets"] if x["id"] == p[0])
+s.update(o)
+if os.path.exists({H + "/lech"!r}): s["value"] = "khac"
+json.dump(fx, open({FG!r}, "w")); print(json.dumps(s))
+""")
+os.chmod(FAKE_G, 0o700); ENV["TSU_KV_BWS"] = FAKE_G
+fd = os.open(CFG + "/bws-may-agent-ghi.env", os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600); os.write(fd, f"BWS_ACCESS_TOKEN={TOK}\n".encode()); os.close(fd)
+def ghi(*a, vao=G, tk="may-agent-ghi"):
+    r = subprocess.run(["python3", KV, "--tai-khoan", tk, "ghi", *a], env=ENV, capture_output=True, text=True, input=vao)
+    o = r.stdout + r.stderr
+    return r.returncode, o, G not in o and "-dau-gach" not in o and sach(o)
+def kho(k): return next((s for s in json.load(open(FG))["secrets"] if s["key"] == k), None)
+NC = ("--ghi-chu", NOTE)
+c, o, s = ghi("render-x", "RENDER_API_KEY", *NC); x = kho("RENDER_X__RENDER_API_KEY")
+chk("ghi: tạo mới, đúng project + ghi chú, không lộ", c == 0 and s and "tạo" in o and (x["value"], x["projectId"], x["note"]) == (G, "p2", NOTE))
+c, o, s = ghi("render-x", "RENDER_API_KEY", *NC); chk("ghi: lần hai khớp", c == 0 and "đã khớp" in o and s)
+c, o, s = ghi("render-x", "RENDER_API_KEY", *NC, vao="-dau-gach"); chk("ghi: khác giá trị cần --ghi-de", c == 1 and s and kho("RENDER_X__RENDER_API_KEY")["value"] == G)
+c, o, s = ghi("render-x", "RENDER_API_KEY", *NC, "--ghi-de", vao="-dau-gach"); chk("ghi: --ghi-de, giá trị bắt đầu bằng gạch", c == 0 and s and kho("RENDER_X__RENDER_API_KEY")["value"] == "-dau-gach")
+c, o, s = ghi("a-tao-token", "X_TOKEN", *NC, "--ghi-de"); chk("ghi: không thay giá trị token gốc", c == 1 and "token gốc" in o and kho("A_TAO_TOKEN__X_TOKEN")["value"] == V1)
+c, o, s = ghi("a-tao-token", "X_TOKEN", *NC, "--ghi-de", vao=V1); chk("ghi: không sửa ghi chú token gốc", c == 1 and kho("A_TAO_TOKEN__X_TOKEN")["note"] == "han=khong")
+c, o, s = ghi("a-tao-token", "Y_TOKEN", *NC); chk("ghi: không thêm biến vào bó token gốc", c == 1 and not kho("A_TAO_TOKEN__Y_TOKEN"))
+c, o, s = ghi("b", "Y_TOKEN", *NC); chk("ghi: không thêm biến vào bó ở project khác", c == 1 and not kho("B__Y_TOKEN"))
+for bien in ("BASH_ENV", "PATH", "NODE_OPTIONS", "HTTPS_PROXY", "CLOUDFLARE_API_BASE_URL", "LD_PRELOAD", "GIT_TOKEN", "JAVA_TOOL_OPTIONS", "XDG_CONFIG_HOME", "AGE_SECRET_KEY", "UPDATER_TOKEN", "GPG_TOKEN"):
+    c, o, s = ghi("c", bien, *NC); chk(f"ghi: từ chối biến {bien}", c == 1 and not kho(f"C__{bien}"))
+for bien in ("GITHUB_TOKEN", "NPM_TOKEN", "LDAP_SECRET"):
+    c, o, s = ghi("cho-phep", bien, *NC); c2, o2 = run("--tai-khoan", "may-agent-ghi", "chay", "cho-phep", "--", "true"); chk(f"ghi + chay: nhận {bien}", c == 0 and c2 == 0 and bien in o2)
+for bo in ("backup-age", "ubnd", "wedding-sumy", "vercel-wedding-sumy"):
+    c, o, s = ghi(bo, "X_TOKEN", *NC); chk(f"ghi: từ chối bó {bo}", c == 1 and "không vào kho" in o)
+for vao in ("AGE-SECRET-KEY-1NOTREAL", base64.b64encode(b"-----BEGIN X").decode(), base64.b64encode(b"untrusted comment: x").decode()):
+    c, o, s = ghi("c", "X_TOKEN", *NC, vao=vao); chk(f"ghi: từ chối nội dung {vao[:8]}", c == 1 and vao not in o and not kho("C__X_TOKEN"))
+for h_ in ("2027-99-99", "2020-01-01"):
+    c, o, s = ghi("c", "X_TOKEN", "--ghi-chu", f"x; han={h_}"); chk(f"ghi: từ chối han={h_}", c == 1 and not kho("C__X_TOKEN"))
+c, o, s = ghi("storage-x", "X_TOKEN", *NC, vao=f"  {G} \n"); chk("ghi: STORAGE không bị chặn nhầm, cắt khoảng trắng", c == 0 and kho("STORAGE_X__X_TOKEN")["value"] == G)
+c, o, s = ghi("b", "X_TOKEN", *NC, "--ghi-de"); chk("ghi: từ chối bí mật ở project khác", c == 1 and kho("B__X_TOKEN")["value"] == V1)
+for tk in ("may-agent-doc", "may-dieu-phoi"):
+    c, o, s = ghi("c", "X_TOKEN", *NC, tk=tk); chk(f"ghi: {tk} bị từ chối", c == 1 and not kho("C__X_TOKEN"))
+for ten, bo, bien, vao in (("khoá ký", "c", "RELEASE_SIGNING_SECRET", G), ("bó khách", "ubnd-x", "X_TOKEN", G), ("khoá riêng", "c", "X_TOKEN", "-----BEGIN PRIVATE KEY-----"),
+                           ("nhiều dòng", "c", "X_TOKEN", "a\nb"), ("rỗng", "c", "X_TOKEN", "")):
+    c, o, s = ghi(bo, bien, *NC, vao=vao); chk(f"ghi: từ chối {ten}", c == 1 and s and not kho(f"{bo.upper()}__{bien}"))
+c, o, s = ghi("c", "X_TOKEN", "--ghi-chu", "khong co han"); chk("ghi: bắt buộc han=", c == 1 and "han=" in o)
+c, o, s = ghi("c", "X_TOKEN", G, *NC); chk("ghi: giá trị trên dòng lệnh bị từ chối", c == 1 and s and not kho("C__X_TOKEN"))
+open(H + "/g.env", "w").write(f"KHAC=1\nX_TOKEN='{V3.replace(chr(39), '')}'\n"); os.chmod(H + "/g.env", 0o600)
+c, o, s = ghi("c", "X_TOKEN", *NC, "--tu-tep", H + "/g.env"); chk("ghi: --tu-tep lấy đúng biến", c == 0 and s and kho("C__X_TOKEN")["value"] == V3.replace("'", ""))
+os.chmod(H + "/g.env", 0o610); c, o, s = ghi("c2", "X_TOKEN", *NC, "--tu-tep", H + "/g.env"); chk("ghi: từ chối tệp 610", c == 1 and not kho("C2__X_TOKEN"))
+open(H + "/lech", "w").close(); c, o, s = ghi("d", "X_TOKEN", *NC); chk("ghi: đọc lại lệch ⇒ báo lỗi", c == 1 and "KHÔNG khớp" in o and s); os.unlink(H + "/lech")
+open(H + "/hong", "w").close(); c, o, s = ghi("e", "X_TOKEN", *NC); chk("ghi: bws lỗi không lộ giá trị", c == 1 and s and not kho("E__X_TOKEN")); os.unlink(H + "/hong")
+fx = json.load(open(FG))
+fx["secrets"] += [{"id": f"z{n}", "projectId": p, "key": k, "value": v, "note": ""} for n, (p, k, v) in enumerate((
+    ("p1", "HAI__X_TOKEN", V1), ("p2", "HAI__Y_TOKEN", V1), ("p2", "DOC__X_TOKEN", V1), ("p2", "DOC__BASH_ENV", "/x")))]
+json.dump(fx, open(FG, "w"))
+c, o = run("--tai-khoan", "may-agent-ghi", "chay", "hai", "--", "true"); chk("chay: từ chối bó ở nhiều project", c == 1 and "nhiều project" in o)
+c, o = run("--tai-khoan", "may-agent-ghi", "chay", "doc", "--", "true"); chk("chay: từ chối biến điều khiển", c == 1 and "BASH_ENV" in o)
 sai = [t for t, d in ok if not d]
 print(f"{len(ok) - len(sai)}/{len(ok)} dat"); print("SAI:", sai)
 sys.exit(1 if sai else 0)

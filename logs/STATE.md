@@ -22,6 +22,8 @@
 >
 > **BÀN GIAO 26/12/2026**: phiên điều phối kế tiếp làm theo `logs/handover/20261226_BG-0041_phien-dieu-phoi-ke-tiep.md`. La bàn do máy `dell` làm (`XD-0109`).
 >
+> **26/12/2026 - `13.166.0`**: chủ dự án cho `may-agent-ghi` ghi vào `tsumind-ghi`, qua `tsu-kv ghi` (HD-0286, ADR-0007 mục 3 điểm 10). Máy `dell`, `lm` cần chạy lại `scripts/kv/cai-kv.sh`.
+>
 > **26/12/2026 - đồng bộ `v13.164.0`** xuống 16 repo con. Chưa làm: `app-la-ban`, `app-lich`, `lotus-share`, `tsufiles`, `tsuguard`, `tsutmylink`, `sumy-wedding` (phiên khác đang làm),
 > `tsusync`, `tsumind-infra` và repo UBND. Trang quyền riêng tư của La bàn đã chạy. Website `tsucontact` deploy qua CI (HD-0253); website `qulythuchi` thêm nhật ký phiên bản và hỏi đáp.
 > Bẫy: đã thử nới cổng đường mạng cho lời văn trên website (PR #590) nhưng bỏ, vì xét từng dòng thì chuỗi nhiều dòng lách được. Trang web không nêu tên máy chủ bản đồ.

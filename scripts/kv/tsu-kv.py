@@ -11,6 +11,9 @@
                                  biến <BIEN>, tự xoá khi lệnh xong
     nap <bo> [--luu <tệp>] [--ghi-de]   ghi tệp KEY=VALUE 600 nguyên tử (mặc định ~/.config/tsumind/<bo>.env), giữ biến khác trong tệp
     so-sanh <bo> <tệp>           khớp/khác/thiếu từng biến giữa kho và tệp - không giá trị
+    ghi <bo> <BIEN> [--tu-tep <tệp>] --ghi-chu "<quyền>; han=YYYY-MM-DD|khong" [--ghi-de]
+                                 tạo hoặc cập nhật MỘT bí mật ở project tsumind-ghi (chỉ may-agent-ghi, ADR-0007 mục 3 điểm 10). Giá trị
+                                 từ stdin hoặc từ biến cùng tên trong tệp; ghi xong đọc lại đối chiếu. Không có lệnh xoá
     dat-khoa <tai-khoan>         (CHỦ DỰ ÁN, terminal riêng) nhập access token ẩn ⇒ ~/.config/tsumind/bws-<tai-khoan>.env 600
     tao-tep-nhap --ra <tệp.json> <bo>=<project> [...] [--ghi-de]
                                  tạo tệp JSON cho Secrets Manager › Settings › Import data từ tệp `.env` máy (600, không mạng,
@@ -53,6 +56,16 @@ KHACH = {  # khách -> tài khoản máy, project trong tổ chức riêng, ti�
 }
 TK_KHACH = {k["tai_khoan"]: k["repos"] for k in KHACH.values()}
 PJ_KHACH = {k["project"]: k["tien_to"] for k in KHACH.values()}
+TK_GHI, PJ_GHI = "may-agent-ghi", "tsumind-ghi"  # ADR-0007 mục 3 điểm 10: một tài khoản, một project được ghi
+# Chỉ nhận tên biến dạng token: chặn luôn biến điều khiển tiến trình (BASH_ENV, PATH...) và biến đổi đích gọi (*_BASE_URL, *_PROXY).
+BIEN_GHI = re.compile(r"[A-Z][A-Z0-9_]*_(API_KEY|TOKEN|SECRET|ACCOUNT_ID|PROJECT_ID|DATABASE_URL)")
+# Khoá ký, khoá sao lưu, khách: mục 3 điểm 5. Khớp theo từng đoạn tên để AGE không chặn nhầm STORAGE.
+CAM_GHI = re.compile(r"(^|_)(SIGN|SIGNING|SIGNER|CODESIGN|KEYSTORE|PASSPHRASE|MINISIGN|RESTIC|AGE|UPDATER|GPG|PGP|PFX|P12|JKS|UBND|WEDDING_SUMY)(_|$)|PRIVATE_KEY")
+KHOA_RIENG = re.compile(r"PRIVATE KEY|AGE-SECRET-KEY-|LS0tLS1CRUdJTi|dW50cnVzdGVkIGNvbW1lbnQ", re.I)  # hai đoạn cuối: base64 của "-----BEGIN" và minisign
+# Không bao giờ tiêm vào lệnh con, dù ai ghi vào kho: các biến này làm lệnh chạy mã khác cạnh token.
+BIEN_CAM = re.compile(r"(HOME|IFS|ENV|BASH_ENV|SHELL|SHELLOPTS|BASHOPTS|PS4|PROMPT_COMMAND|EDITOR|VISUAL|PAGER|LESSOPEN|LESSCLOSE|PERL5LIB|PERL5OPT|RUBYOPT|RUBYLIB"
+                      r"|(LD|DYLD|GIT|SSL|CURL|XDG|NPM_CONFIG|TSU_KV)_[A-Z0-9_]*|PYTHON[A-Z0-9_]*|NODE_EXTRA_CA_CERTS"
+                      r"|([A-Z0-9_]*_)?(OPTIONS|WRAPPER|PROXY|BASE_URL|ENDPOINT_URL)|[A-Z0-9_]*PATH)")  # KHÔNG chặn GITHUB_*, NPM_TOKEN, LDAP_*
 PROJECT = ("tsumind-doc", "tsumind-ghi", "tsumind-dieu-phoi") + tuple(PJ_KHACH)  # ADR-0007 mục 3 điểm 2 + 9
 
 
@@ -191,6 +204,7 @@ def lay_bo(tk, bos):
     ds = goi_bws(tk, "secret", "list")
     can = {chuan_bo(b)[1]: chuan_bo(b)[0] for b in bos}
     out = {chuan_bo(b)[0]: {} for b in bos}
+    noi = {}
     for s in ds:
         key = s.get("key", "")
         if "__" not in key:
@@ -199,8 +213,12 @@ def lay_bo(tk, bos):
         if up in can:
             if not BIEN_RE.match(bien):
                 raise Loi(f"bí mật `{key}`: tên biến `{bien}` không hợp lệ")
+            if BIEN_CAM.fullmatch(bien):
+                raise Loi(f"bí mật `{key}`: `{bien}` điều khiển cách lệnh chạy - từ chối, báo chủ dự án kiểm kho")
             if bien in out[can[up]]:
                 raise Loi(f"bí mật `{key}` trùng tên ở nhiều project - sửa trong kho")
+            if noi.setdefault(up, s.get("projectId")) != s.get("projectId"):
+                raise Loi(f"bó `{can[up]}` nằm ở nhiều project - từ chối, chủ dự án kiểm kho (biến lạ có thể do tài khoản khác thêm)")
             out[can[up]][bien] = s.get("value", "")
     for b, v in out.items():
         if not v:
@@ -351,7 +369,7 @@ def chay_voi_tep(tk, du_lieu, bien_tep, cmd):
 
 # --- xac-minh (ADR-0058): mỗi nền tảng một lời gọi CHỈ ĐỌC tới đúng máy chủ của nó. Giá trị chỉ nằm trong header, không vào URL/argv/lỗi.
 API = {"cloudflare": "https://api.cloudflare.com/client/v4", "resend": "https://api.resend.com", "vercel": "https://api.vercel.com",
-       "virustotal": "https://www.virustotal.com/api/v3"}
+       "virustotal": "https://www.virustotal.com/api/v3", "neon": "https://console.neon.tech/api/v2", "render": "https://api.render.com/v1"}
 MA_BAM_THU = "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f"  # SHA-256 công khai của tệp thử EICAR
 SO_HAN = os.path.join(HOME, ".local", "share", "tsumind", "so-han.tsv")
 SONG, TU_CHOI, KHONG_RO, KHONG_KIEM = "sống", "BỊ TỪ CHỐI", "không rõ", "không có API kiểm"
@@ -427,7 +445,16 @@ def kiem_virustotal(token):
     return SONG if ma == 200 else TU_CHOI if isinstance(e, dict) and e.get("code") == "WrongCredentialsError" else KHONG_RO
 
 
-KIEM = {"RESEND_API_KEY": kiem_resend, "VERCEL_TOKEN": kiem_vercel, "VT_API_KEY": kiem_virustotal}
+def kiem_401(url):
+    """Nền tảng trả 401 đúng khi khoá sai; mã khác (hạn mức, lỗi máy chủ) thì chưa kết luận."""
+    def kiem(token):
+        ma, _ = goi_api(url, {"Authorization": "Bearer " + token, "Accept": "application/json"})
+        return SONG if ma == 200 else TU_CHOI if ma == 401 else KHONG_RO
+    return kiem
+
+
+KIEM = {"NEON_API_KEY": kiem_401(API["neon"] + "/auth"), "RENDER_API_KEY": kiem_401(API["render"] + "/owners?limit=1"),
+        "RESEND_API_KEY": kiem_resend, "VERCEL_TOKEN": kiem_vercel, "VT_API_KEY": kiem_virustotal}
 
 
 def kiem_mot_bo(v, acc, muon):
@@ -573,6 +600,94 @@ def lenh_so_sanh(tk, a):
     return 0 if ok else 1
 
 
+def lenh_ghi(tk, a):
+    a = list(a)
+    if tk != TK_GHI:
+        raise Loi(f"chỉ `{TK_GHI}` được ghi, vào project `{PJ_GHI}` (ADR-0007 mục 3 điểm 10)")
+    ghi_de = "--ghi-de" in a
+    if ghi_de:
+        a.remove("--ghi-de")
+    chon = {}
+    for t in ("--tu-tep", "--ghi-chu"):
+        if t in a:
+            i = a.index(t)
+            chon[t] = a[i + 1]
+            del a[i:i + 2]
+    if len(a) != 2 or a[0].startswith("-"):
+        raise Loi('tsu-kv ghi <bo> <BIEN> [--tu-tep <tệp>] --ghi-chu "<quyền>; han=YYYY-MM-DD|khong" [--ghi-de] - giá trị KHÔNG đặt trên dòng lệnh')
+    (bo, up), bien, note = chuan_bo(a[0]), a[1], chon.get("--ghi-chu", "").strip()
+    if CAM_GHI.search(up) or CAM_GHI.search(bien) or any(bo.startswith(t) for t in PJ_KHACH.values()):
+        raise Loi("khoá ký, khoá sao lưu và bí mật của khách không vào kho này (ADR-0007 mục 3 điểm 5)")
+    if not BIEN_GHI.fullmatch(bien) or BIEN_CAM.fullmatch(bien):
+        raise Loi("tên biến phải là dạng token: <NỀN TẢNG>_API_KEY, _TOKEN, _SECRET, _ACCOUNT_ID, _PROJECT_ID, _DATABASE_URL")
+    han = re.search(r"(?:^|[;\s])han=(\d{4}-\d\d-\d\d|khong)$", note)
+    if not han:
+        raise Loi('--ghi-chu phải kết thúc bằng han=YYYY-MM-DD hoặc han=khong (ADR-0058 mục 2 điểm 3)')
+    if han[1] != "khong":
+        try:
+            time.strptime(han[1], "%Y-%m-%d")
+        except ValueError:
+            raise Loi("han= không phải ngày có thật") from None
+        if han[1] < time.strftime("%Y-%m-%d"):
+            raise Loi("han= đã qua")
+    if "--tu-tep" in chon:
+        p = os.path.abspath(os.path.expanduser(chon["--tu-tep"]))
+        kiem_duong_ra(p)
+        if not os.path.isfile(p):
+            raise Loi(f"không thấy tệp {p}")
+        kiem_quyen(p)
+        gt = doc_env(p)[0].get(bien, "")
+    elif sys.stdin.isatty():
+        raise Loi("giá trị phải đi qua stdin (ống) hoặc --tu-tep")
+    else:
+        gt = sys.stdin.read().strip()
+    if not gt or len(gt) > 8192 or re.search(r"[\x00-\x1f\x7f]", gt) or KHOA_RIENG.search(gt):
+        raise Loi("giá trị rỗng, quá dài, nhiều dòng hoặc là khoá riêng - không ghi")
+    key = f"{up}__{bien}"
+    pj = [p.get("id") for p in goi_bws(tk, "project", "list") if p.get("name") == PJ_GHI]
+    if len(pj) != 1:
+        raise Loi(f"không thấy đúng một project `{PJ_GHI}`")
+
+    def tim():
+        ds = goi_bws(tk, "secret", "list")
+        return [s for s in ds if s.get("key") == key], [s for s in ds if s.get("key", "").startswith(up + "__")]
+    cu, ca_bo = tim()
+    if any(s.get("projectId") != pj[0] for s in ca_bo):
+        raise Loi(f"bó `{bo}` đã có ở project khác - không thêm vào")
+    if len(cu) > 1 or (cu and cu[0].get("projectId") != pj[0]):
+        raise Loi(f"`{key}` trùng tên hoặc nằm ở project khác - chủ dự án sửa trong kho")
+    doi_gt = not cu or not hmac.compare_digest(cu[0].get("value", "").encode(), gt.encode())
+    if cu and not doi_gt and cu[0].get("note") == note:
+        print(f"đã khớp: {key} - không đổi")
+        ghi_nhat_ky(tk, "ghi", [key], "khop")
+        return 0
+    if ca_bo and bo.endswith("-tao-token"):
+        raise Loi(f"`{bo}` là token gốc đã có: chỉ chủ dự án sửa giá trị, ghi chú hoặc thêm biến (ADR-0031)")
+    if cu and not ghi_de:
+        raise Loi(f"`{key}` đã có và khác - thêm --ghi-de nếu đúng là bản mới (giá trị cũ mất hẳn)")
+    try:  # bws chỉ nhận giá trị qua đối số: lộ trong /proc của máy này khoảng một giây (ADR-0007 mục 3 điểm 10)
+        if cu:
+            goi_bws(tk, "secret", "edit", f"--note={note}", *([f"--value={gt}"] if doi_gt else []), "--", cu[0]["id"])
+        else:
+            goi_bws(tk, "secret", "create", f"--note={note}", "--", key, gt, pj[0])
+    except Loi:  # không chuyển tiếp thông báo của bws: có thể nhắc lại đối số
+        bao(f"bws báo lỗi khi ghi `{key}` - đọc lại kho để biết kết quả (quyền cần: Can read, write ở `{PJ_GHI}`)")
+    try:
+        moi = tim()[0]
+    except Loi:
+        ghi_nhat_ky(tk, "ghi", [key], "KHONG RO")
+        raise Loi(f"KHÔNG RÕ `{key}` đã ghi hay chưa: không đọc lại được kho - chạy lại đúng lệnh này") from None
+    if [(s.get("id"), s.get("value"), s.get("note")) for s in moi] == [(s.get("id"), s.get("value"), s.get("note")) for s in cu]:
+        raise Loi(f"CHƯA ghi `{key}`: kho không đổi")
+    if len(moi) != 1 or moi[0].get("note") != note or not hmac.compare_digest(moi[0].get("value", "").encode(), gt.encode()):
+        ghi_nhat_ky(tk, "ghi", [key], "LECH")
+        raise Loi(f"đã ghi `{key}` nhưng đọc lại KHÔNG khớp - kiểm ngay trong kho")
+    viec = "tạo" if not cu else "đổi giá trị" if doi_gt else "sửa ghi chú"
+    print(f"{viec}: {key} (dài {len(gt)}) ở {PJ_GHI}, đọc lại khớp")
+    ghi_nhat_ky(tk, "ghi", [key], viec)
+    return 0
+
+
 def lenh_dat_khoa(_tk, a):
     if not a or a[0] not in TAI_KHOAN:
         raise Loi(f"tsu-kv dat-khoa <{'|'.join(TAI_KHOAN)}>")
@@ -691,7 +806,7 @@ def lenh_xoa_tep_nhap(_tk, a):
     return 0
 
 
-LENH = {"kiem": lenh_kiem, "liet-ke": lenh_liet_ke, "xac-minh": lenh_xac_minh, "chay": lenh_chay, "nap": lenh_nap, "so-sanh": lenh_so_sanh,
+LENH = {"kiem": lenh_kiem, "liet-ke": lenh_liet_ke, "xac-minh": lenh_xac_minh, "chay": lenh_chay, "nap": lenh_nap, "so-sanh": lenh_so_sanh, "ghi": lenh_ghi,
         "dat-khoa": lenh_dat_khoa, "tao-tep-nhap": lenh_tao_tep_nhap, "xoa-tep-nhap": lenh_xoa_tep_nhap}
 
 
@@ -701,7 +816,7 @@ def bo_trong_lenh(argv):
     if argv[0] == "chay":
         a = a[:a.index("--")] if "--" in a else a
         a = [x for j, x in enumerate(a) if "--tep" not in (x, a[j - 1] if j else "")]
-    elif argv[0] in ("nap", "so-sanh"):
+    elif argv[0] in ("nap", "so-sanh", "ghi"):
         a = a[:1]
     elif argv[0] == "xac-minh":
         pass
