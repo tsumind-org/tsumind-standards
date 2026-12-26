@@ -8,6 +8,10 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.167.1 - 27/12/2026
+
+- ADR-0054 mục 4: chủ dự án duyệt thêm `token.actions.githubusercontent.com` cho website chính, để nhận token OIDC của GitHub Actions khi nâng bản kê (XD-0113).
+
 ## 13.167.0 - 27/12/2026
 
 - Cổng 5u (HD-0271 phần A): app có kênh gửi dữ liệu người dùng tới máy chủ (`map_tiles`, `org_workspace`, `org_identity` trong `network-egress.json`) mà bảng hồ sơ Google Play trả lời "không thu thập dữ liệu", hoặc không trả lời, thì bị báo.
