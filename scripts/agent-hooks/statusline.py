@@ -166,7 +166,10 @@ def main():
     cu = obj(cw.get("current_usage"))
     used = sum(int(num(cu.get(k)) or 0) for k in
                ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
-    budget = int(num(load(os.path.join(HOME, ".claude/settings.json")).get("autoCompactWindow")) or 300000)
+    budget = int(num(load(os.path.join(HOME, ".claude/settings.json")).get("autoCompactWindow")) or 0)
+    chua_dat = budget <= 0  # máy KHÔNG tự nén ở mốc mặc định dưới đây
+    if chua_dat:
+        budget = 200000
     pct = used * 100.0 / budget if used else num(cw.get("used_percentage"))
     if pct is not None:
         txt = f"ctx {pct:.0f}%" + (f" ({used // 1000}k/{budget // 1000}k)" if used else "")
@@ -174,6 +177,8 @@ def main():
             txt += " VƯỢT NGƯỠNG: /compact ngay"
         elif pct >= 90:
             txt += " sắp tự nén; chốt PLAN/STATE"
+        if chua_dat:
+            txt += " (chưa đặt autoCompactWindow)"
         parts.append(color(pct, txt))
     print(" | ".join(parts))
 
