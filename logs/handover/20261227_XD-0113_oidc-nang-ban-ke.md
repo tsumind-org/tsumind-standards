@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0113
 - **Từ**: tsumind-org/tsumind - **Đến**: tsumind-org/tsumind-standards
 - **Thời điểm**: 27/12/2026
-- **Trạng thái**: MỞ - bước 1 chờ chủ dự án duyệt
+- **Trạng thái**: MỞ
 - **Ưu tiên / hạn**: thấp, không có hạn. Đường cũ `x-versions-token` vẫn chạy, không repo nào bị chặn
 - **AKB**: không
 
@@ -14,7 +14,7 @@ bí mật này bỏ được. Mã máy chủ đã viết ở nhánh `feat/VR1-oi
 
 ## 2. Việc / đề xuất cụ thể
 
-- [ ] 👤 Chủ dự án duyệt thêm một dòng vào bảng mục 4 ADR-0054: `tsumind-org/tsumind`, `tsumind`, `token.actions.githubusercontent.com`, `server`,
+- [x] (duyệt 27/12/2026, `v13.167.1`) Chủ dự án duyệt thêm một dòng vào bảng mục 4 ADR-0054: `tsumind-org/tsumind`, `tsumind`, `token.actions.githubusercontent.com`, `server`,
       "khoá công khai để kiểm token nâng bản kê". Máy chủ chỉ tải khoá công khai, không gửi dữ liệu. Chưa duyệt thì không làm các bước sau.
 - [ ] Repo `tsumind` đồng bộ, gộp và đo ở production rồi báo lại ở phiếu này.
 - [ ] `scripts/nang-ban-ke.py`: khi có `ACTIONS_ID_TOKEN_REQUEST_URL` và `ACTIONS_ID_TOKEN_REQUEST_TOKEN` thì xin token với
