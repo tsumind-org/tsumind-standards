@@ -16,9 +16,9 @@ Bitwarden Secrets Manager (gói Free, máy chủ US) giữ token nền tảng; a
 **1.1 Tài khoản Bitwarden** (trình duyệt trên Windows)
 
 1. Mở `https://vault.bitwarden.com/#/register` (máy chủ US - chỉ dùng địa chỉ này). Email: email làm việc của chủ dự án.
-2. Mật khẩu chính: cụm >= 5 từ ngẫu nhiên, không dùng ở nơi khác. Lưu ngay vào **KeePassXC** (đã có trên máy) - không lưu ở đâu khác.
+2. Mật khẩu chính: cụm >= 5 từ ngẫu nhiên, không dùng ở nơi khác. Ghi ra **bản giấy** cất riêng - không lưu trong chính Bitwarden (ADR-0058 mục 5).
 3. Settings → Security → Two-step login: bật **Passkey/FIDO2** (khoá bảo mật hoặc Windows Hello) hoặc ứng dụng TOTP. Lưu **mã khôi phục
-   2FA** vào KeePassXC + một bản giấy cất riêng.
+   2FA** ra bản giấy cất riêng, không để trong chính Bitwarden.
 4. Settings → Preferences: Vault timeout 15 phút, hành động **Lock**.
 
 **1.2 Tổ chức + Secrets Manager**

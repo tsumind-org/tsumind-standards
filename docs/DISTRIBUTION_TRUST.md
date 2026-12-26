@@ -249,7 +249,7 @@ Mọi hồ sơ dưới đây có biểu mẫu trên web: agent đề xuất và 
 | Hồ sơ | Phạm vi | Ai làm | Chi phí | Ghi chú |
 | --- | --- | --- | --- | --- |
 | Microsoft Partner Center (Store, tài khoản cá nhân) | mọi app Windows | 👤 đăng ký, agent soạn mô tả/ảnh | 0 đồng | Xếp hạng tuổi IARC + URL chính sách quyền riêng tư |
-| winget-pkgs (PR theo từng bản) | app Windows | agent (komac/wingetcreate trong CI) | 0 đồng | Cần `WINGET_TOKEN` (👤 tạo) |
+| winget-pkgs (PR theo từng bản) | app Windows | agent (mở PR từ máy) | 0 đồng | Không đặt token trong secret của repo (LO-0053) |
 | SignPath Foundation | tệp Windows tải trực tiếp | 👤 | 0 đồng | Trang chính sách ký mã công khai; chứng thư có phí (Certum...) không áp dụng - nguyên tắc chi phí 0 (`CERTIFICATION.md` mục 1 điểm 5) |
 | Google Play Console + xác minh nhà phát triển | mọi app Android, mọi package name | 👤 (đã có tài khoản) | đã trả | An toàn dữ liệu, IARC, đối tượng, quyền truy cập app |
 | Apple Developer Program | macOS (notarize) + iOS (App Store) | 👤 | 99 USD/năm | **Đầu 2027** - một tài khoản cho cả hai nền tảng |

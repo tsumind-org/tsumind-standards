@@ -53,9 +53,9 @@ ADR-0007 và `SECURITY_BASELINE.md` 12.7 đã chọn Bitwarden làm nguồn gố
 
 **D. Cần chủ dự án quyết (👤)**
 
-- [ ] D1. Bản khôi phục của khoá ký, khoá sao lưu và passphrase được để ở đâu. ADR-0007 mục 3.5 và 3.6 cần nói rõ kho của người có được giữ bản khôi phục không. Đề xuất: được, trong kho
+- [x] (26/12/2026: được, ADR-0058 mục 5) D1. Bản khôi phục của khoá ký, khoá sao lưu và passphrase được để ở đâu. ADR-0007 mục 3.5 và 3.6 cần nói rõ kho của người có được giữ bản khôi phục không. Đề xuất: được, trong kho
   cá nhân của chủ dự án, không trong tổ chức; vẫn cấm đưa vào Secrets Manager.
-- [ ] D2. Kho gốc duy nhất cho người là Bitwarden Password Manager hay KeePassXC. Để cả hai thì phải ghi rõ mục nào nằm ở đâu.
+- [x] (26/12/2026: Bitwarden) D2. Kho gốc duy nhất cho người là Bitwarden Password Manager hay KeePassXC. Để cả hai thì phải ghi rõ mục nào nằm ở đâu.
 
 ## 3. Bằng chứng
 

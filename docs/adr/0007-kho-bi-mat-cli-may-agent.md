@@ -58,7 +58,7 @@ repo, nên 50+ repo vẫn chỉ cần 3 nhóm. Hạn mức kiểm lại lúc t�
    - Dự án tài khoản khách (`ubnd*`, `wedding-sumy`...) KHÔNG vào tổ chức TsuMIND - giữ tầng 2 tệp riêng hoặc tổ chức Free riêng của khách
      (điểm 9).
    - Agent KHÔNG giữ mật khẩu chính Bitwarden, KHÔNG dùng `bw` (kho của người), KHÔNG có quyền ghi kho.
-6. **Kho của NGƯỜI**: chủ dự án giữ mật khẩu chính Bitwarden, mã khôi phục 2FA, mật khẩu tài khoản trong **KeePassXC** đã có (tệp `.kdbx`
+6. **Kho của NGƯỜI** (từ 26/12/2026 thay bằng [ADR-0058](0058-agent-chi-dung-token-tu-kho.md) mục 5: Bitwarden Password Manager; đoạn sau là quyết định cũ): chủ dự án giữ mật khẩu chính Bitwarden, mã khôi phục 2FA, mật khẩu tài khoản trong **KeePassXC** đã có (tệp `.kdbx`
    + mật khẩu chính mạnh + tệp khoá/YubiKey nếu có; bản sao `.kdbx` lên ổ ngoài là đủ - tệp đã mã hoá). Không cần Bitwarden Password Manager.
 7. **Access token của machine account** là bí mật gốc duy nhất trên máy cho kho: hạn <= 90 ngày, ghi sổ hạn (`so-han.py them`), tệp 600 trong
    thư mục 700 trên ổ Linux. Nghi lộ ⇒ thu hồi trên web (toàn bộ agent mất quyền ngay) + phiếu XK.

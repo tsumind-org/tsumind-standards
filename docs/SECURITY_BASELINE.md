@@ -1,4 +1,4 @@
-# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.45.0)
+# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.46.0)
 
 > **Bất khả xâm phạm.** File này là chuẩn tối thiểu, không phải danh sách gợi ý.
 >
@@ -771,7 +771,7 @@ check bắt buộc hay nhờ phiên khác duyệt/gộp hộ - kích lại bằn
    chuyển nơi dùng, rồi mới thu hồi token cũ. Bó đủ biến để tự kiểm, ghi chú `han=` khớp hạn thật. Phiên điều phối chạy `xac-minh` cho mọi bó mỗi tuần.
 5. `MUST NOT` đưa lên kho: khoá ký phát hành (updater, keystore, code signing, GPG kho gói), token ghi production của CI tầng 0, bí
    mật dự án tài khoản khách. Nghi lộ access token ⇒ Revoke trên web + phiếu XK + xoay token nền tảng trong nhóm đó (mục 12.3).
-6. Mật khẩu chính Bitwarden + mã khôi phục 2FA của chủ dự án ở KeePassXC (kho của người, ngoại tuyến).
+6. Kho của người là Bitwarden Password Manager (ADR-0058 mục 5, chủ dự án 26/12/2026). Mật khẩu chính và mã khôi phục 2FA `MUST` có bản giấy ngoài Bitwarden.
 
 ---
 
@@ -899,7 +899,8 @@ Sự cố 05/12/2026: deploy key của bot excavator (scoop-bucket) và bot cậ
    cần lấy: thiếu một dòng thì không có gì báo lỗi. Mẫu loại trừ như `**/build`, `**/dist` phải thử với tệp được git theo dõi, vì có repo để mã nguồn ở đó.
 6. **Kiểm theo nơi tạo, không theo vai trò máy** (KN-0079): máy nào tạo hoặc giữ khoá ký, khoá sao lưu thì máy đó `MUST` có bản mã hoá ở nơi khác. Tạo khoá ký mới thì có bản
    sao lưu **trước** khi dùng khoá để phát hành. Khoá giải mã `MUST NOT` chỉ nằm trên máy được sao lưu.
-   Công cụ: `scripts/sao-luu/sao-luu-khoa-ky.sh`. 👤 chạy `--cai-dat` một lần ở terminal riêng rồi cất khoá giải mã và bản `.age` ngoài máy, ở **hai nơi khác nhau**; agent chỉ chạy `--kiem`.
+   Công cụ: `scripts/sao-luu/sao-luu-khoa-ky.sh`. Agent được chạy `--cai-dat`, lượt sao lưu và `--kiem` (chủ dự án 26/12/2026); `MUST NOT` mở khoá giải mã, chạy
+   `--thay-khoa` hay `--khoi-phuc`. 👤 cất khoá giải mã (Bitwarden cá nhân và bản giấy) và bản `.age` ngoài máy, ở **hai nơi khác nhau**.
 7. **Khoá ngoài repo** để trong `~/.config/tsumind/`. Repo để ở thư mục khác thì khai đường dẫn trong `AGENTS.md` của repo.
 8. Khôi phục thử `MUST` có ít nhất một tệp trong `~/.config`, so mã băm và không in nội dung. Chỉ lấy mẫu ngẫu nhiên thì không chứng minh được khoá đã được sao lưu.
 
