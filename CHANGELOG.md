@@ -8,6 +8,13 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.165.0 - 26/12/2026
+
+- **Agent tự bấm gửi duyệt cửa hàng** (chủ dự án, HD-0269): `STORE_SUBMISSION.md` mục 3.2. Vẫn hỏi khi chạm khoá ký, tiền, danh tính, điều khoản mới, xoá app, đổi chủ sở hữu, lần đầu công khai.
+- **Kho mật khẩu của chủ dự án là Bitwarden** (ADR-0058 mục 5), thay KeePassXC. Khoá giải mã bản sao lưu và tệp `.age` để ở hai nơi khác nhau.
+- Agent được cài và chạy sao lưu khoá ký; vẫn không mở khoá giải mã, không khôi phục (`SECURITY_BASELINE.md` mục 12.12 điểm 6).
+- Bỏ `WINGET_TOKEN` cấp repo (LO-0053).
+
 ## 13.164.0 - 26/12/2026
 
 - `scripts/sao-luu/sao-luu-khoa-ky.sh` (KN-0079, từ tsumind-game-kit): sao lưu mã hoá `~/.config/tsumind` của từng máy bằng `age`, tự chạy mỗi giờ. Chủ dự án cài một lần, agent chỉ xem trạng thái.

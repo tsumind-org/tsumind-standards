@@ -5,7 +5,7 @@
 # - Mã hoá bằng `age` tới khoá CÔNG KHAI, nên lịch tự chạy mà không ai phải gõ mật khẩu. Khoá GIẢI MÃ có hai bản: một ở máy này để giải mã thử mỗi
 #   lượt, một chủ dự án cất ngoài máy để khôi phục khi mất máy.
 # - Bản .age ở ~/sao-luu/khoa-ky (700) vẫn cùng máy: phải có máy khác giữ một bản thì mới tính là bản ngoài máy.
-# - Agent chỉ chạy --kiem. Các chế độ khác đọc ~/.config/tsumind nên do chủ dự án chạy ở terminal riêng. Không in giá trị bí mật.
+# - Agent được chạy --cai-dat, lượt sao lưu và --kiem; --thay-khoa, --khoi-phuc và việc cất khoá giải mã do chủ dự án làm ở terminal riêng. Không in giá trị bí mật.
 #
 #   sao-luu-khoa-ky.sh --cai-dat [--thay-khoa]          một lần: tạo cặp khoá sao lưu, cài lịch mỗi giờ, chạy lượt đầu
 #                                                       --thay-khoa: tạo cặp mới khi khoá giải mã cũ không còn (giữ khoá công khai cũ dưới tên khác)
@@ -101,7 +101,7 @@ chay() {
 }
 
 kiem() {
-  [ -r "$TT" ] || { echo "Chưa có lượt sao lưu nào (chủ dự án chạy --cai-dat)."; exit 1; }
+  [ -r "$TT" ] || { echo "Chưa có lượt sao lưu nào (chạy --cai-dat)."; exit 1; }
   local kq td luu_y giay tuoi
   kq=$(sed -n 's/^ket_qua=//p' "$TT"); td=$(sed -n 's/^thoi_diem=//p' "$TT"); luu_y=$(sed -n 's/^luu_y=//p' "$TT")
   [[ "$td" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z$ ]] && giay=$(date -u -d "$td" +%s 2>/dev/null) || { echo "Trạng thái hỏng: thời điểm sai khuôn."; exit 1; }
@@ -174,7 +174,7 @@ EOF
   cat <<EOF
 
 VIỆC CỦA CHỦ DỰ ÁN SAU KHI LƯỢT ĐẦU ĐẠT:
-  1. Cất một bản khoá giải mã ($KEY) ra ngoài máy: KeePassXC và bản giấy (ADR-0007 mục 3). Mở bằng: less $KEY - ở terminal riêng.
+  1. Cất một bản khoá giải mã ($KEY) ra ngoài máy: Bitwarden cá nhân và bản giấy (ADR-0058 mục 5). Mở bằng: less $KEY - ở terminal riêng.
   2. Để máy khác của hệ giữ bản .age trong $RA (kéo một chiều, chỉ đọc - ADR-0040).
   KHÔNG để khoá giải mã và bản .age ở cùng một nơi: ai mở được nơi đó là có toàn bộ khoá.
 Kiểm bất kỳ lúc nào: bash $BAN_CAI --kiem

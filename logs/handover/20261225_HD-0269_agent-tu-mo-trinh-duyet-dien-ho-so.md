@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0269
 - **Từ**: tsumind-org/app-lich (máy `dell`) - **Đến**: tsumind-org/tsumind-standards
 - **Thời điểm**: 25/12/2026
-- **Trạng thái**: ĐANG XỬ LÝ (mã tạm cũ HD-TT5K2; còn 2 mục)
+- **Trạng thái**: ĐANG XỬ LÝ (mã tạm cũ HD-TT5K2; còn công cụ `tsb`)
 - **Ưu tiên / hạn**: cao
 - **AKB**: `DEC-20261120-2314-5649`, `LES-20261121-0044-1082`, `LES-20261121-0412-69a5`
 
@@ -20,7 +20,7 @@ Cùng phiên, chủ dự án cho phép điền Play Console của TsuLich trư�
 Sửa `STORE_SUBMISSION.md` mục 2 và 4.1.1:
 
 - [x] Agent tự mở trình duyệt hồ sơ riêng; chủ dự án chỉ đăng nhập và nhập mã xác minh; agent điền mọi trường, lưu, đọc lại để đối chiếu.
-- [ ] Mục 2 bước 5: chốt phạm vi "tự gửi". Đề xuất: agent tự gửi khi mọi trường đã đọc lại khớp hồ sơ, đã đối chiếu chính sách trong
+- [x] (`v13.165.0`, chủ dự án uỷ quyền tối đa 26/12/2026, `STORE_SUBMISSION.md` mục 3.2) Mục 2 bước 5: chốt phạm vi "tự gửi". Đề xuất: agent tự gửi khi mọi trường đã đọc lại khớp hồ sơ, đã đối chiếu chính sách trong
       ngày, không còn ô trống hay điểm nghi ngờ. Vẫn hỏi trước: khoá ký, thanh toán, xoá app hay bản phát hành, đổi chủ sở hữu, và cam
       kết pháp lý mới mà chủ dự án chưa từng đồng ý.
 - [ ] Đưa công cụ `tsb` vào `scripts/` của bộ quy ước. Bản gốc chỉ còn trong kho lưu trữ của máy `dell`

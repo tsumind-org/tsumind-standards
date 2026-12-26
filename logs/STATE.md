@@ -17,6 +17,9 @@
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
+> **26/12/2026 (22 giờ) - `13.165.0`**: chủ dự án uỷ quyền agent tự gửi duyệt cửa hàng (HD-0269), chọn Bitwarden làm kho mật khẩu chính, cho agent chạy sao lưu khoá ký. `TSUMIND-DEV` đã có bản sao
+> lưu mã hoá, chạy mỗi giờ; còn 👤 cất khoá giải mã và bản `.age` ngoài máy. Xoá `WINGET_TOKEN` ở `tsucontact` (LO-0053). Dọn build: 0 GB (không build).
+>
 > **BÀN GIAO 26/12/2026**: phiên điều phối kế tiếp làm theo `logs/handover/20261226_BG-0041_phien-dieu-phoi-ke-tiep.md`. La bàn do máy `dell` làm (`XD-0109`).
 >
 > **26/12/2026 - đồng bộ `v13.164.0`** xuống 16 repo con. Chưa làm: `app-la-ban`, `app-lich`, `lotus-share`, `tsufiles`, `tsuguard`, `tsutmylink`, `sumy-wedding` (phiên khác đang làm),
@@ -24,7 +27,7 @@
 > Bẫy: đã thử nới cổng đường mạng cho lời văn trên website (PR #590) nhưng bỏ, vì xét từng dòng thì chuỗi nhiều dòng lách được. Trang web không nêu tên máy chủ bản đồ.
 >
 > **26/12/2026 - `13.164.0`**: `sao-luu-khoa-ky.sh` (KN-0079). HD-0286: script triển khai của qulythuchi #169, tsuswico #152, tsutramon #204, tsudisk #168 lấy token từ kho;
-> phiếu con ở tsumind, tsumind-infra #46, tsufiles #425. **Chờ chủ dự án**: chạy `--cai-dat` ở TSUMIND-DEV rồi cất khoá giải mã và bản `.age` ngoài máy, ở hai nơi khác nhau.
+> phiếu con ở tsumind, tsumind-infra #46, tsufiles #425. **Chờ chủ dự án** (đã cài 26/12): cất khoá giải mã và bản `.age` ngoài máy, ở hai nơi khác nhau.
 >
 > **26/12/2026 - `13.163.0`**: ADR-0058, agent chỉ dùng token lấy từ kho (HD-0286); `tsu-kv xac-minh`, `chay --tep`, cổng 5v; quy tắc sao lưu từ KN-0079, KN-0082.
 > **Bước tiếp**: phiếu con cho các repo còn đọc thẳng tệp token. **Chờ chủ dự án**: sửa ba bó lệch trong kho, hai điểm ở ADR-0058 mục 5, nơi sao lưu phần ngoài git của TSUMIND-DEV.
