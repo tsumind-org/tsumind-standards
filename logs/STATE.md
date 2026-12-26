@@ -22,7 +22,8 @@
 >
 > **27/12/2026 - `13.169.0`**: đọc xong `LM-133`, `LM-134`, `LM-135` qua phiếu `KN-0091` (`tsumind-infra` #48). `LM-133` đóng, `LM-135` xong phía LM, `LM-134` làm phần tài liệu.
 > **Bước tiếp** (cần rà độc lập): hook báo trạng thái kho đầu phiên, câu lỗi `tsu-kv.py`, lịch `tsu-kv xac-minh`, `dat-khoa-may.sh`; mục 2, 3, 4, 7, 8 của `KN-0091`.
-> 👤 Đề xuất đổi quy tắc khoá ký (mục 1 của `KN-0091`) chờ chủ dự án; agent vẫn theo quy tắc hiện hành. 👤 Xem Billing của org: CI `tsumind-infra` không khởi động được.
+> Chủ dự án quyết 27/12/2026: **giữ quy tắc hiện hành về khoá ký phát hành**, không theo đề xuất ở mục 1 của `KN-0091`; agent không tạo, giữ hay dùng khoá ký phát hành.
+> CI `tsumind-infra` hết hạn mức tháng (chủ dự án xác nhận): PR #46, #47, #48 chờ hạn mức mới, chạy lại CI rồi mới gộp, không vượt cổng.
 >
 > **27/12/2026 - `13.168.0`** (chủ dự án duyệt): kênh phiếu chung ba máy `tsu-kenh` (ADR-0059) trên Issues của `agent-kb`. `HD-0282`: gỡ gói ở `linux-packages` #70, 👤 duyệt lượt `xuat-ban` để kho công khai bỏ gói.
 > `TSUMIND-DEV` đã dời 34 repo sang `~/projects/<owner>/<repo>`, 0 lỗi, còn symlink ở đường cũ tới khoảng 27/01/2027. Chưa dời: `tsumind`, bộ quy ước này và repo UBND vì có phiên đang mở; đã nhắn và gửi phiếu.
