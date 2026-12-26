@@ -19,7 +19,10 @@
 >
 > **27/12/2026 - rà phiếu từ DELL và LM** (chủ dự án yêu cầu): kênh phiếu trực tiếp của ADR-0048 mục 2.2 chỉ nối DELL và LM, `TSUMIND-DEV` không đọc được, nên `LM-133`, `LM-134`, `LM-135` chưa kiểm được từ máy này.
 > Hai phiếu gửi cho máy `vp` còn bỏ sót: `XD-0102` (ở `tsumind-infra`, cho `tsucwico`, đang chặn giai đoạn 2 của `XD-0096`) và `HD-0282` (chỉ có trên nhánh `lm/phieu/HD-0282` của `linux-packages`, chưa có PR).
-> **Bước tiếp**: làm `XD-0102`; `HD-0282` gỡ gói đang phát hành nên chờ 👤; 👤 chọn cách nối đủ ba máy vào một kênh phiếu (sửa ADR-0048).
+>
+> **27/12/2026 - `13.168.0`** (chủ dự án duyệt): kênh phiếu chung ba máy `tsu-kenh` (ADR-0059) trên Issues của `agent-kb`. `HD-0282`: gỡ gói ở `linux-packages` #70, 👤 duyệt lượt `xuat-ban` để kho công khai bỏ gói.
+> `TSUMIND-DEV` đã dời 34 repo sang `~/projects/<owner>/<repo>`, 0 lỗi, còn symlink ở đường cũ tới khoảng 27/01/2027. Chưa dời: `tsumind`, bộ quy ước này và repo UBND vì có phiên đang mở; đã nhắn từng phiên.
+> Nhật ký dời và bản `git bundle` ở `~/.local/state/tsumind/migration/`. **Bước tiếp**: DELL, LM cài `tsu-kenh`; `XD-0102`; dời bộ quy ước từ phiên mở ở `~`; 👤 áp lại bộ hook. Dọn build: 0 GB (không build).
 >
 > **27/12/2026 - `13.167.0`**: cổng 5u so bản khai mạng với tờ khai dữ liệu (HD-0271 phần A), bắt lỗi thật ở `tsutmylink` (phiếu `LO-0081`). Đầu phiên điều phối tự nhắc khi canh DNS hỏng
 > (XD-0095), 👤 áp lại bộ hook mới có hiệu lực. Rà quét 26/12: chỉ còn Pillow chưa có bản vá. Dọn build: 0 GB (không build).

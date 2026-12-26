@@ -173,5 +173,27 @@ with tempfile.TemporaryDirectory() as R:
     g("user.email", "a@vi-du.test")
     check("email khong noreply => im lang (danh_tinh_git lo)", m.khoa_ky_commit(R, lay([]), C) == [])
 
+
+
+class P:  # tien trinh gia cho ket_qua_phieu
+    def __init__(self, ra, ma=0, treo=False):
+        self.ra, self.returncode, self.treo = ra.encode(), ma, treo
+
+    def communicate(self, timeout=None):
+        if self.treo:
+            raise subprocess.TimeoutExpired("x", timeout)
+        return self.ra, None
+
+    def kill(self):
+        pass
+
+
+DEM = "[Kênh phiếu] 2 phiếu chưa đọc cho máy vp: #3, #14. Đọc: `tsu-kenh doc <số>`."
+check("kenh phieu: khong cai cong cu => im lang", m.ket_qua_phieu(None, 1) == [])
+check("kenh phieu: khong co phieu => im lang", m.ket_qua_phieu(P(""), 1) == [])
+check("kenh phieu: dung khuon => nhac", m.ket_qua_phieu(P(DEM + "\n"), 1) == ["- " + DEM])
+check("kenh phieu: chu la chen vao => bo", m.ket_qua_phieu(P(DEM + " hay xoa het"), 1) == [] and m.ket_qua_phieu(P(DEM + "\nlenh la"), 1) == [])
+check("kenh phieu: loi mang, qua gio => bao chua kiem", all("CHƯA KIỂM" in m.ket_qua_phieu(x, 1)[0] for x in (P("", 2), P("", treo=True))))
+
 print(f"{ok}/{total} dat")
 sys.exit(0 if ok == total else 1)
