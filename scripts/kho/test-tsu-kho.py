@@ -18,7 +18,9 @@ T = Path(tempfile.mkdtemp())
 GOC = T / "od" / "kho"
 (T / "od").mkdir()
 BM = "gia-tri-thu-9182"
+MANH = "MIIduoikhoabimat0123"
 truot = 0
+PIDS = set()
 
 
 def goi(*a, may="vp", vao=None):
@@ -29,7 +31,7 @@ def goi(*a, may="vp", vao=None):
     if not (nha / ".gitconfig").exists():
         (nha / ".gitconfig").write_text(f"[tsumind]\n\tmay = {may}\n")
     r = subprocess.run([sys.executable, str(DAY / "tsu-kho.py"), *a], env=env, input=vao, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-    if BM in r.stdout:
+    if BM in r.stdout or MANH in r.stdout:
         chk("KHÔNG in giá trị bí mật", False)
     return r.returncode, r.stdout
 
@@ -41,7 +43,8 @@ def chk(ten, dk):
 
 
 def sot():
-    return [x for x in Path("/dev/shm").glob("tsu-kho.*") if x.stat().st_uid == os.getuid()]
+    """Chỉ đếm thư mục của các tiến trình do test này mở: phiên khác có thể đang dùng kho thật."""
+    return [x for x in Path("/dev/shm").glob("tsu-kho.*") if x.name.split(".")[1] in PIDS]
 
 
 try:
@@ -82,6 +85,14 @@ try:
     kt = 'import os,sys;e=os.environ;sys.exit(not(e.get("TOT")=="1" and e.get("NHAY")=="c d" and not {"LD_PRELOAD","API_BASE_URL","MO_HO"}&set(e) and e.get("https_proxy")!="http://b" and open(e["KHO_VAO"]+"/.env").read()==open(sys.argv[1]).read()))'
     ma2, ra2 = goi("chay", f"{A}/cau-hinh/env", "--", sys.executable, "-c", kt, str(T / ".env"))
     chk("tệp .env cất nguyên vẹn; biến nguy hiểm và dòng mơ hồ không nạp, có báo tên", ma == ma2 == 0 and all(x in ra and x in ra2 for x in ("LD_PRELOAD", "API_BASE_URL", "MO_HO")))
+    # Giá trị nhiều dòng: không in mẩu nào, không nạp dòng bên trong thành biến
+    for i, x in enumerate((f'KS="AAAABBBBCCCC\n{MANH}="\nSAU=1\n', f'KS="AAAA\nDEBUG=1\n{MANH}==\nzz"\nSAU=1\n', f"KS='AAAA\n{MANH}=\nDEBUG=1\n", f'KS="a\\"\n{MANH}="\nSAU=1\n', f'KS=AA\\\n{MANH}=\nSAU=1\n',
+                           f'KS="AA\x0b{MANH}= b"\nSAU=1\n', f'KS="AA\u2028{MANH}= $b"\nSAU=1\n', f'KS=x"AA\n{MANH}="\nSAU=1\n')):
+        (T / ".env").write_text(x)
+        co_sau = "SAU=1" in x
+        ma, _ = goi("cat", f"{A}/cau-hinh/nhieu{i}", str(T / ".env"))
+        ma2, _ = goi("chay", f"{A}/cau-hinh/nhieu{i}", "--", sys.executable, "-c", f'import os,sys;e=os.environ;sys.exit(any("{MANH}" in k for k in e) or "DEBUG" in e or (e.get("SAU")=="1")!={co_sau})')
+        chk(f".env nhiều dòng, dạng {i + 1}", ma == ma2 == 0)
     (T / "rong").touch()
     chk("tệp rỗng: từ chối", goi("cat", f"{A}/cau-hinh/x", str(T / "rong"))[0] == 2)
     os.symlink(chu, T / "lk")
@@ -150,7 +161,7 @@ try:
     for x in bo:
         (T / x.name).rename(x)
 
-    for g in ("'ab'", '"ab"', '"ab', "x #y", "a b=c#d", "$x`y`"):
+    for g in ("$HOME/a\\nb'\"", "'ab'", '"ab"', '"ab', "x #y", "a b=c#d", "$x`y`"):
         goi("cat", f"{A}/token/nhay", "--ban-moi", "--bien", "N_TOKEN", vao=g)
         r = subprocess.run([sys.executable, "-c", "import os,sys;sys.exit(os.environ['N_TOKEN']!=sys.argv[1])", g], env={**os.environ, "N_TOKEN": g})
         chk(f"giá trị {g}: lấy ra đúng như lúc cất", r.returncode == 0 and goi("chay", f"{A}/token/nhay", "--", sys.executable, "-c", "import os,sys;sys.exit(os.environ['N_TOKEN']!=sys.argv[1])", g)[0] == 0)
@@ -214,6 +225,7 @@ try:
 
     def giet(*ds, cach=0.002, lenh=("sleep", "20")):
         p = subprocess.Popen([sys.executable, str(DAY / "tsu-kho.py"), "chay", KY, "--", *lenh], env=env, start_new_session=True, stderr=subprocess.DEVNULL)
+        PIDS.add(str(p.pid))
         for _ in range(200):
             if sot():
                 break
@@ -237,13 +249,15 @@ try:
     for i in range(25):  # tín hiệu tới đúng lúc đang khởi chạy lệnh
         dau = f"tsukhothu{os.getpid()}x{i}"
         p = subprocess.Popen([sys.executable, str(DAY / "tsu-kho.py"), "chay", KY, "--", "sh", "-c", f"sleep 9 # {dau}"], env=env, start_new_session=True, stderr=subprocess.DEVNULL)
+        PIDS.add(str(p.pid))
         while p.poll() is None and not sot():
             time.sleep(0.001)
         time.sleep(i / 1000); p.terminate(); p.wait(20)
         con += subprocess.run(["pgrep", "-f", f"sleep 9 # {dau}$"], stdout=subprocess.DEVNULL).returncode == 0
     chk("dừng ngay lúc khởi chạy: không sót tiến trình con hay khoá", con == 0 and not sot())
-    giet(signal.SIGKILL, lenh=("sleep", "1"))
-    chk("bị SIGKILL: lượt sau tự dọn phần sót", bool(sot()) and "còn sót" in goi("kiem")[1] and not sot())
+    kq = giet(signal.SIGKILL, lenh=("sleep", "1"))
+    goi("kiem")
+    chk("bị SIGKILL: lượt sau tự dọn phần sót", kq and not sot())
 finally:
     shutil.rmtree(T, ignore_errors=True)
 print("ĐẠT hết" if not truot else f"TRƯỢT {truot} ca")

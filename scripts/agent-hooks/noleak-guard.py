@@ -250,7 +250,7 @@ def check_bash(cmd):
                 tail = ws[ws.index("--") + 1:]
                 th = os.path.basename(tail[0]) if tail else ""
                 if th in ("printenv", "env", "set", "export", "declare", "compgen", "typeset", "echo", "printf") \
-                        or (th in ("sh", "bash", "zsh", "dash") and "-c" not in tail and not (kho and tail[1:] and not re.match(r"-|/dev/(stdin|fd/)", tail[1]) and "KHO_VAO" not in " ".join(tail))) \
+                        or (th in ("sh", "bash", "zsh", "dash") and "-c" not in tail and not (kho and tail[1:] and not re.match(r"-|/(dev|proc)/", re.sub(r"/+", "/", tail[1])) and "KHO_VAO" not in tail[1])) \
                         or any("/proc/" in x and "environ" in x for x in tail) \
                         or re.search(r"(^|[\s;|&'\"(])(echo|printf|printenv|declare\s+-p|export\s+-p|env\s*($|[;|&)]))|(curl|wget)\b[^;|&]*\s(-v|--verbose|--trace)", " ".join(tail[1:])):
                     deny(f"`{'tsu-kho' if kho else 'tsu-kv'} chay ... -- {th}` se in bien vua tiem. Chi chay lenh dung bien, khong in.")

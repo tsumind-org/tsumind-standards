@@ -93,7 +93,7 @@ cases=[
  ("ok",B("tsu-kv so-sanh cloudflare-tsumind-chi-doc ~/.config/tsumind/cloudflare-tsumind-chi-doc.env")),
  ("ok",B("tsu-kho chay a/b/ky-phat-hanh/c -- bash tools/ky-apk.sh")),("ok",B("tsu-kho liet-ke a/b")),
  ("ok",B("tsu-kho chay a/b/ky-phat-hanh/c -- sh -c 'jarsigner -keystore \"$KHO_VAO/a.jks\" app.aab k'")),
- ("DENY",B("tsu-kho chay a/b/token/c -- bash")),("DENY",B("tsu-kho chay a/b/token/c -- bash -s x")),("DENY",B("tsu-kho chay a/b/token/c -- bash /dev/stdin")),
+ ("DENY",B("tsu-kho chay a/b/token/c -- bash")),("DENY",B("tsu-kho chay a/b/token/c -- bash -s x")),("DENY",B("tsu-kho chay a/b/token/c -- bash /dev/stdin")),("DENY",B("tsu-kho chay a/b/token/c -- bash //dev/stdin")),("ok",B("tsu-kho chay a/b/token/c -- bash tools/ky.sh \"$KHO_VAO\"")),
  ("DENY",B("tsu-kho chay a/b/token/c -- bash -v \"$KHO_VAO/.env\"")),("DENY",B("python3 /w/vp-tsu-kho/scripts/kv/tsu-kv.py chay cf --tep B -- sh -c 'cat $B'")),
  ("DENY",B("python3 /w/vp-tsu-kho/scripts/kv/tsu-kv.py chay cf -- bash a.sh")),("DENY",B("tsu-kho chay a/b/token/c -- bash /proc/self/environ")),("DENY",B("tsu-kho chay a/b/token/c -- sh -c env")),("DENY",B("tsu-kho chay a/b/token/c -- sh -c 'echo $T'")),
  ("DENY",B("tsu-kho chay a/b/ky-phat-hanh/c -- sh -c 'cat \"$KHO_VAO/pw\"'")),("DENY",B("tsu-kho chay a/b/ky-phat-hanh/c -- sh -c 'cp $KHO_VAO/a.jks /tmp/'")),
