@@ -8,6 +8,13 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.172.0 - 27/12/2026
+
+- **Cập nhật luật dữ liệu cá nhân** (HD-0265), đối chiếu bản ký số trên Công báo: thêm Nghị định 392/2026 (hiệu lực 15/11/2026). Kết quả hồ sơ đánh giá tác động trả trong 11 ngày làm việc, Công an cấp tỉnh cùng đánh giá.
+- `LEGAL_COMPLIANCE.md`: mức phạt NĐ 330/2026 theo văn bản gốc. Hộ kinh doanh không được miễn hồ sơ chuyển dữ liệu xuyên biên giới. NĐ 363/2026 không áp cho dữ liệu cá nhân.
+- Mẫu chính sách và quy trình yêu cầu dữ liệu: rút đồng ý, hạn chế, phản đối là 20 ngày khi cần bên thứ ba cùng ngừng. Website nào đã chép mẫu thì sửa theo.
+- Mẫu phiếu website có dòng nộp sitemap (XD-0110).
+
 ## 13.171.0 - 27/12/2026
 
 - **Đầu phiên nhắc lấy token từ kho** (LM-134, ADR-0058): `phase-context.py` in một dòng trạng thái nối kho ở mọi repo của hệ, `~` và `~/projects`; máy chưa nối thì nói rõ phải dừng và báo. Có hiệu lực ở mỗi máy sau khi chủ dự án áp lại bộ hook.
