@@ -31,7 +31,7 @@ Uỷ quyền và rào chắn: xem `BG-0026` mục 0. Phiếu này thay hàng đ�
 
 ## 3. Chờ chủ dự án (khi nhắc phải kèm liên kết đã kiểm)
 
-- (26/12: #52, #18 đã gộp) Duyệt ubnd-ttpvhcc-qr #96 bằng tài khoản `dieuhanhcongviecxanuicam`: ruleset đòi người duyệt có quyền ghi.
+- (xong 26/12) Ba PR phiếu của UBND đã gộp.
 - `tsumind-infra` #46: chờ Actions có lại hạn mức rồi chạy lại CI, xanh mới gộp.
 - Nhập lại bộ lọc Gmail bằng `templates/email/gmail-filters.xml`.
 - sumy-wedding #47; đổi trang chủ của repo sumy-wedding (kiểm lại).

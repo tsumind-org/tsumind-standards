@@ -7,7 +7,7 @@
 - Hàng đợi: `logs/handover/20261226_BG-0041_phien-dieu-phoi-ke-tiep.md` mục 2, chờ chủ dự án ở mục 3; uỷ quyền ở BG-0026 mục 0. Phase XK-DP (`XD-0096` ở `tsumind-infra`): mỗi tin nhắn một bước. Phiếu riêng tư BG-0027 ở `tsumind-infra`, không chép ra ngoài.
 - Từ `v13.150.0` (ADR-0055) mỗi repo một lúc chỉ một máy có phiên ghi: chạy `kiem-mot-may.py` trước khi sửa. Phiên khác cùng máy vẫn phát hành repo này: `git fetch` rồi mới chọn số bản, số ADR.
 - Environment ký chỉ `nguyentrangtinhsu` duyệt, bằng tay (`v13.141.0`). Agent không duyệt thay.
-- Kho Bitwarden đã nối ở TSUMIND-DEV; laptop DELL và LM nối theo ADR-0052. Token chỉ lấy từ kho (ADR-0058): `tsu-kv xac-minh` xem bó nào sống; ngày 26/12 còn hai bó cần chủ dự án sửa.
+- Kho Bitwarden đã nối ở TSUMIND-DEV; laptop DELL và LM nối theo ADR-0052. Token chỉ lấy từ kho (ADR-0058): `tsu-kv xac-minh` xem bó nào sống; tối 26/12 không còn bó lệch.
 - Website được dùng chung giao diện `tokens/web-default.json` (ADR-0051). Trước khi bỏ trường nào trong `tokens/products/<id>.json`, repo đó phải biết gộp giá trị mặc định.
 - Repo UBND thuộc phiên khác: chỉ gửi phiếu. Nhắc hạn token chỉ ở phiên này; gần nhất 04/01/2027.
 <!-- LUU-Y:CUOI -->
@@ -18,7 +18,7 @@
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
 > **26/12/2026 (22 giờ) - `13.165.0`**: chủ dự án uỷ quyền agent tự gửi duyệt cửa hàng (HD-0269), chọn Bitwarden làm kho mật khẩu chính, cho agent chạy sao lưu khoá ký. `TSUMIND-DEV` đã có bản sao
-> lưu mã hoá, chạy mỗi giờ; còn 👤 cất khoá giải mã và bản `.age` ngoài máy. Xoá `WINGET_TOKEN` ở `tsucontact` (LO-0053). Dọn build: 0 GB (không build).
+> lưu mã hoá, chạy mỗi giờ; bản `.age` đã chép lên OneDrive của chủ dự án (mã băm khớp), khoá giải mã chủ dự án báo đã cất ở Bitwarden; có khoá mới thì phải chép lại. Xoá `WINGET_TOKEN` ở `tsucontact` (LO-0053). Dọn build: 0 GB (không build).
 >
 > **BÀN GIAO 26/12/2026**: phiên điều phối kế tiếp làm theo `logs/handover/20261226_BG-0041_phien-dieu-phoi-ke-tiep.md`. La bàn do máy `dell` làm (`XD-0109`).
 >
@@ -29,10 +29,10 @@
 > Bẫy: đã thử nới cổng đường mạng cho lời văn trên website (PR #590) nhưng bỏ, vì xét từng dòng thì chuỗi nhiều dòng lách được. Trang web không nêu tên máy chủ bản đồ.
 >
 > **26/12/2026 - `13.164.0`**: `sao-luu-khoa-ky.sh` (KN-0079). HD-0286: script triển khai của qulythuchi #169, tsuswico #152, tsutramon #204, tsudisk #168 lấy token từ kho;
-> phiếu con ở tsumind, tsumind-infra #46, tsufiles #425. **Chờ chủ dự án** (đã cài 26/12): cất khoá giải mã và bản `.age` ngoài máy, ở hai nơi khác nhau.
+> phiếu con ở tsumind, tsumind-infra #46, tsufiles #425. Bản sao ngoài máy của TSUMIND-DEV: đã cất 26/12.
 >
 > **26/12/2026 - `13.163.0`**: ADR-0058, agent chỉ dùng token lấy từ kho (HD-0286); `tsu-kv xac-minh`, `chay --tep`, cổng 5v; quy tắc sao lưu từ KN-0079, KN-0082.
-> **Bước tiếp**: phiếu con cho các repo còn đọc thẳng tệp token. **Chờ chủ dự án**: sửa hai bó lệch trong kho (agent chỉ có quyền đọc), nơi sao lưu phần ngoài git của TSUMIND-DEV.
+> **Bước tiếp**: phiếu con cho các repo còn đọc thẳng tệp token. **Chờ chủ dự án**: nơi sao lưu phần ngoài git của TSUMIND-DEV.
 >
 > **26/12/2026 - `13.162.0`**: phiên nộp cửa hàng dùng hai tài khoản, agent tự chọn (`STORE_SUBMISSION.md` mục 2.1). La bàn: phiên nộp Google Play làm theo phiếu `BG-0037` ở `app-la-ban`.
 >
