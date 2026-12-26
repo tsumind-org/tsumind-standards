@@ -8,6 +8,10 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.167.0 - 27/12/2026
+
+- Cổng 5u (HD-0271 phần A): app có kênh gửi dữ liệu người dùng tới máy chủ (`map_tiles`, `org_workspace`, `org_identity` trong `network-egress.json`) mà hồ sơ Google Play khai "không thu thập" thì bị báo.
+
 ## 13.166.0 - 26/12/2026
 
 - `tsu-kv ghi` (HD-0286): `may-agent-ghi` tạo, cập nhật được bí mật ở project `tsumind-ghi`; không xoá, không thay giá trị token gốc, từ chối khoá ký. ADR-0007 mục 3 điểm 10, `SECURITY_BASELINE.md` 12.7.

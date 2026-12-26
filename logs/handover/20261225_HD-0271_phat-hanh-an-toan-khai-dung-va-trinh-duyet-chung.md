@@ -102,7 +102,7 @@ Chủ dự án yêu cầu ngày 25/12/2026, gồm hai phần:
 
 - **Đã làm**: phần A ở `v13.155.0`: `STORE_SUBMISSION.md` mục 3.1, cổng `check-store-declarations.py` kèm test, chạy thử trên bốn hồ sơ thật (phần chạy trong CI: cả bốn đều đạt; phần trước khi gửi: chưa app nào đủ, TsuLich thiếu `IDENTITY.md` và bảng đúng mẫu, Quly Thu Chi, TsuScan và TsuTmyLINK thiếu ngày đối chiếu). `CERTIFICATION.md` đã nói rõ phạm vi của Chromium. TSUMIND-DEV không có
   bộ công cụ `~/projects/logs/tools`, nên chưa có gì phải chuyển ở máy này.
-- **Còn lại phần A**: cổng chưa so `network-egress.json` với tờ khai dữ liệu và chưa gắn vào trước bước ký của workflow phát hành.
+- **Còn lại phần A** (phần so `network-egress.json` với tờ khai dữ liệu xong ở `v13.167.0`): cổng chưa gắn vào trước bước ký của workflow phát hành.
 - **Phần B**: chủ dự án đồng ý trong phiên điều phối ngày 25/12/2026, quy tắc ở `SECURITY_BASELINE.md` mục 12.14 điểm 3 (`v13.156.0`).
 - **Còn lại phần B**: 👤 tạo tài khoản riêng cho agent; máy `dell` đưa công cụ `tsb` vào `scripts/`, chặn bằng máy các nút gửi duyệt, xoá, thanh toán, và thử `--remote-debugging-pipe`; phiếu con cho các repo có phát hành.
 - **Ngày**: 25/12/2026 (phần A)

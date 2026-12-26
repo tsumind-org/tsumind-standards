@@ -192,6 +192,30 @@ class Thu(unittest.TestCase):
         self.play(url="chưa có")
         self.lech("không có địa chỉ", "--truoc-khi-gui")
 
+    def test_ban_khai_mang_khop_to_du_lieu(self):
+        def dong(nhan, gia):
+            self.ghi("docs/store/google-play.md", ho_so() + f"| {nhan} | {gia} | mã | {ngay()} |\n")
+        vi = "An toàn dữ liệu | Có thu thập hoặc chia sẻ loại dữ liệu bắt buộc khai báo"
+        gop = "Nội dung | An toàn dữ liệu - thu thập hoặc chia sẻ loại dữ liệu bắt buộc nào không"
+        anh = "Data safety | Does your app collect or share any of the required user data types?"
+        mot = "App có thu thập hoặc chia sẻ dữ liệu người dùng không?"
+        for k in cong.KENH_DU_LIEU:
+            self.ghi("network-egress.json", '{"v": 1, "%s": {"hosts": ["a.tsumind.com"]}}' % k)
+            for nhan, gia in ((vi, "`Không`"), (gop, "**Không** (mọi loại)"), (anh, "**No** (đề xuất)"), (mot, "**Không**")):
+                dong(nhan, gia)
+                self.lech(k)
+            for nhan, gia in ((vi, "`Có`"), (anh, "Yes"), ("An toàn dữ liệu > Vị trí gần đúng | Thu thập hay chia sẻ", "`Thu thập`; không chia sẻ"),
+                              ("IARC | Chia sẻ vị trí hiện tại với người khác", "`Không`")):
+                dong(nhan, gia)
+                self.assertEqual(self.chay()[0], 0, nhan)
+        dong(vi, "`Không`")
+        for m in ('{"v": 1, "update_hosts": ["tsumind.com"]}', '{"map_tiles": null}'):
+            self.ghi("network-egress.json", m)
+            self.assertEqual(self.chay()[0], 0, m)
+        for m in ("{", "[]"):
+            self.ghi("network-egress.json", m)
+            self.lech("network-egress.json: không đọc được")
+
 
 if __name__ == "__main__":
     unittest.main()

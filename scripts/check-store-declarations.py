@@ -6,6 +6,8 @@ Mặc định (chạy trong check-standards.sh, không mạng):
   - tên ứng dụng <= 30, mô tả ngắn <= 80, mô tả đầy đủ <= 4000 ký tự;
   - mọi quyền app xin ở src/main/AndroidManifest.xml (trừ dòng tools:node="remove") được KHAI trong hồ sơ. Nhắc ở vế phủ định ("đã gỡ", "không có",
     "không xin"...) hoặc ở dòng bảng có ô "Không" thì không tính là khai.
+  - network-egress.json khai kênh gửi dữ liệu người dùng tới máy chủ (map_tiles, org_workspace, org_identity) thì tờ An toàn dữ liệu không
+    được trả lời "Không" ở câu "Có thu thập hoặc chia sẻ dữ liệu"; bản khai mạng hỏng cũng trượt. Không khai kênh đó thì cổng không kết luận.
   - Không trích được tên gói hoặc không thấy manifest nào thì TRƯỢT, không coi là đạt.
 Thêm --truoc-khi-gui (chạy ngay trước lần gửi, có mạng; BẮT BUỘC kèm --manifest):
   - có IDENTITY.md; google-play.md có bảng đúng mẫu mục 2 (cột "Giá trị" và "Ngày đối chiếu chính sách"), không ô giá trị trống hay "chưa có";
@@ -20,6 +22,7 @@ Mã thoát: 0 đạt hoặc repo không có hồ sơ Google Play; 1 lệch; 2 l�
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -117,6 +120,34 @@ def tep_git(goc: Path) -> list[str]:
     return [x for x in r.stdout.split("\0") if x and not x.startswith((".standards/", "logs/"))]
 
 
+# Kênh ngoài kiểm phiên bản mà yêu cầu mang dữ liệu người dùng: ô bản đồ (vị trí gần đúng, ADR-0057), dữ liệu nhóm (ADR-0044), định danh (ADR-0035).
+KENH_DU_LIEU = ("map_tiles", "org_workspace", "org_identity")
+# Câu hỏi chung của tờ khai, không phải dòng riêng từng loại dữ liệu.
+HOI_THU_THAP = re.compile(r"(thu thập.{0,12}chia sẻ.{0,40}dữ liệu|collect or share.{0,60}data)", re.I)
+
+
+def lech_du_lieu(goc: Path, hs: dict[str, str]) -> list[str]:
+    tep = goc / "network-egress.json"
+    if not tep.is_file():
+        return []
+    try:
+        m = json.loads(tep.read_text(encoding="utf-8"))
+        if not isinstance(m, dict):
+            raise ValueError("không phải object")
+    except (OSError, ValueError) as e:
+        return [f"network-egress.json: không đọc được ({e})"]
+    kenh = [k for k in KENH_DU_LIEU if m.get(k)]
+    if not kenh:
+        return []
+    loi = []
+    for ten, s in hs.items():
+        for _, o, n in bang(s):
+            i = next((i for i, x in enumerate(o[:2]) if HOI_THU_THAP.search(x)), None)
+            if i is not None and i + 1 < len(o) and re.match(r"[\s*`]*(không|no)\b", o[i + 1], re.I):
+                loi.append(f"{ten}:{n}: khai không thu thập dữ liệu, nhưng network-egress.json có {', '.join(kenh)}")
+    return loi
+
+
 def ma_http(url: str) -> int:
     rq = urllib.request.Request(url, headers={"User-Agent": "check-store-declarations"})
     try:
@@ -210,6 +241,8 @@ def main() -> int:
             continue  # quyền tự khai của chính app, AndroidX thêm vào
         if not da_khai(q, gop):
             loi.append(f"hồ sơ không khai quyền `{q}` ({f})")
+
+    loi += lech_du_lieu(goc, hs)
 
     if a.truoc_khi_gui:
         s = hs[play.name]
