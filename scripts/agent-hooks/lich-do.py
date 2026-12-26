@@ -39,6 +39,9 @@ AN_TOAN_TEN = re.compile(r"[^A-Za-z0-9_./@-]")  # repo, đường dẫn workflow
 ORG_HE = ("tsumind-org", "tsudev-org")  # khớp theo tên repo (remote còn tên org cũ) chỉ trong org của hệ
 BO_DEM_CU_GIO = 72  # bộ đệm cũ hơn => hook nhắc chạy lại thay vì tin kết quả cũ
 REPO_DIEU_PHOI = "tsumind-org/tsumind-standards"
+# Canh DNS chạy bằng timer của máy (tsumind-infra `scripts/canh-dns-tai-may.sh`, XD-0095): thư mục kết quả, chỉ có ở máy đã cài.
+CANH_DNS = os.environ.get("CANH_DNS_GOC") or os.path.expanduser("~/.local/share/tsumind/canh-dns")
+CANH_DNS_HAN_NGAY = 8
 
 
 class LoiApi(Exception):
@@ -171,20 +174,36 @@ def repo_tu_remote(url):
     return ("%s/%s" % (m.group(1), m.group(2))).lower() if m else ""
 
 
+def nhac_canh_dns(goc=CANH_DNS, bay_gio=None):
+    """Lượt canh DNS gần nhất hỏng, quá hạn hay không đọc được ⇒ một dòng nhắc. Không in lý do: chi tiết hạ tầng xem tại máy."""
+    if not os.path.isdir(goc):
+        return []
+    try:
+        with open(os.path.join(goc, "ket-qua.tsv"), encoding="utf-8") as f:
+            luc, kq = f.readline().rstrip("\n").split("\t")[:2]
+        tuoi = (bay_gio or dt.datetime.now(dt.timezone.utc)).timestamp() - int(luc)
+        loi = "" if kq == "đạt" else "luot gan nhat HONG"
+        if not loi and tuoi > CANH_DNS_HAN_NGAY * 86400:
+            loi = "qua %d ngay chua co luot nao dat" % CANH_DNS_HAN_NGAY
+    except (OSError, ValueError):
+        loi = "khong doc duoc ket qua"
+    return ["- [12.10] Canh DNS: %s - chay `%s kiem` xem ly do roi bao chu du an" % (loi, os.path.join(goc, "canh-dns-tai-may.sh"))] if loi else []
+
+
 def dong_nhac(repo, path=BO_DEM, bay_gio=None, toi_da=4):
     """Dòng nhắc cho hook đầu phiên (KHÔNG mạng). repo = `<o>/<r>` của thư mục đang mở (chữ thường) hoặc ""."""
     luc, dong, loi = doc_bo_dem(path)
-    if luc is None:
-        return []
     bay_gio = bay_gio or dt.datetime.now(dt.timezone.utc)
     dieu_phoi = repo == REPO_DIEU_PHOI
+    out = nhac_canh_dns(bay_gio=bay_gio) if dieu_phoi else []
+    if luc is None:
+        return out
     org, _, ten = repo.rpartition("/")
 
     def khop(r):
         r = r.lower()
         return dieu_phoi or r == repo or (org in ORG_HE and ten and r.split("/")[0] in ORG_HE and r.split("/")[-1] == ten)
     hop = [x for x in dong if khop(x[1])]
-    out = []
     if (bay_gio - luc).total_seconds() > BO_DEM_CU_GIO * 3600 and dieu_phoi:
         out.append("- [12.10] Bo dem workflow lich/deploy key cu hon %d gio - timer `tsumind-lich-do` co chay? "
                    "(`python3 ~/.claude/hooks/lich-do.py --org tsumind-org --ghi`)" % BO_DEM_CU_GIO)

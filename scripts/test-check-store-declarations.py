@@ -201,13 +201,22 @@ class Thu(unittest.TestCase):
         mot = "App có thu thập hoặc chia sẻ dữ liệu người dùng không?"
         for k in cong.KENH_DU_LIEU:
             self.ghi("network-egress.json", '{"v": 1, "%s": {"hosts": ["a.tsumind.com"]}}' % k)
-            for nhan, gia in ((vi, "`Không`"), (gop, "**Không** (mọi loại)"), (anh, "**No** (đề xuất)"), (mot, "**Không**")):
+            for nhan, gia in ((vi, "`Không`"), (gop, "**Không** (mọi loại)"), (anh, "**No** (đề xuất)"), (mot, "**Không**"),
+                              ("Thu thập và chia sẻ dữ liệu | Có thu thập hoặc chia sẻ dữ liệu không", "Không"), ("Có thu thập dữ liệu không", "_Không_"),
+                              ("Dữ liệu người dùng có bị thu thập không", "❌ Không"), ("Tờ khai", "Không thu thập, không chia sẻ dữ liệu; chỉ gọi bản kê")):
                 dong(nhan, gia)
                 self.lech(k)
-            for nhan, gia in ((vi, "`Có`"), (anh, "Yes"), ("An toàn dữ liệu > Vị trí gần đúng | Thu thập hay chia sẻ", "`Thu thập`; không chia sẻ"),
-                              ("IARC | Chia sẻ vị trí hiện tại với người khác", "`Không`")):
+            for nhan, gia in ((vi, "`Có`"), (anh, "Yes"), (mot, "Không chia sẻ; có thu thập vị trí gần đúng")):
                 dong(nhan, gia)
+                f = self.r / "docs/store/google-play.md"  # dòng riêng từng loại dữ liệu không phải câu hỏi chung
+                f.write_text(f.read_text(encoding="utf-8") + "| An toàn dữ liệu > Danh bạ | Có thu thập hoặc chia sẻ dữ liệu danh bạ | `Không` | mã | x |\n"
+                             "| Danh bạ | Thu thập hoặc chia sẻ dữ liệu này | `Không` | mã | x |\n| IARC | Chia sẻ vị trí | `Không` | mã | x |\n", encoding="utf-8")
                 self.assertEqual(self.chay()[0], 0, nhan)
+            self.play()
+            self.lech("không thấy câu trả lời")
+        dong(vi, "Có")
+        self.ghi("docs/store/IDENTITY.md", "Gói `com.tsumind.thu`.\n\n| Mục | Khai |\n| --- | --- |\n| Tờ khai dữ liệu | Không thu thập, không chia sẻ dữ liệu; x |\n")
+        self.lech("IDENTITY.md:5")
         dong(vi, "`Không`")
         for m in ('{"v": 1, "update_hosts": ["tsumind.com"]}', '{"map_tiles": null}'):
             self.ghi("network-egress.json", m)

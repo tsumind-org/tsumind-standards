@@ -10,7 +10,8 @@ Mới nhất trên cùng.
 
 ## 13.167.0 - 27/12/2026
 
-- Cổng 5u (HD-0271 phần A): app có kênh gửi dữ liệu người dùng tới máy chủ (`map_tiles`, `org_workspace`, `org_identity` trong `network-egress.json`) mà hồ sơ Google Play khai "không thu thập" thì bị báo.
+- Cổng 5u (HD-0271 phần A): app có kênh gửi dữ liệu người dùng tới máy chủ (`map_tiles`, `org_workspace`, `org_identity` trong `network-egress.json`) mà bảng hồ sơ Google Play trả lời "không thu thập dữ liệu", hoặc không trả lời, thì bị báo.
+- Đầu phiên điều phối tự nhắc khi lượt canh DNS tại máy hỏng hoặc quá 8 ngày (`lich-do.py`, XD-0095, `SECURITY_BASELINE.md` mục 12.10). Có hiệu lực ở mỗi máy sau khi chủ dự án áp lại bộ hook.
 
 ## 13.166.0 - 26/12/2026
 
