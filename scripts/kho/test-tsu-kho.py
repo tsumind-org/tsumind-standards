@@ -84,7 +84,7 @@ try:
     ma, ra = goi("cat", f"{A}/cau-hinh/env", str(T / ".env"))
     kt = 'import os,sys;e=os.environ;sys.exit(not(e.get("TOT")=="1" and e.get("NHAY")=="c d" and not {"LD_PRELOAD","API_BASE_URL","MO_HO"}&set(e) and e.get("https_proxy")!="http://b" and open(e["KHO_VAO"]+"/.env").read()==open(sys.argv[1]).read()))'
     ma2, ra2 = goi("chay", f"{A}/cau-hinh/env", "--", sys.executable, "-c", kt, str(T / ".env"))
-    chk("tệp .env cất nguyên vẹn; biến nguy hiểm và dòng mơ hồ không nạp, có báo tên", ma == ma2 == 0 and all(x in ra and x in ra2 for x in ("LD_PRELOAD", "API_BASE_URL", "MO_HO")))
+    chk("tệp .env cất nguyên vẹn; biến nguy hiểm và dòng mơ hồ không nạp, có báo tên", ma == ma2 == 0 and all(x in ra and x in ra2 for x in ("LD_PRELOAD", "API_BASE_URL", "dòng 5")))
     # Giá trị nhiều dòng: không in mẩu nào, không nạp dòng bên trong thành biến
     for i, x in enumerate((f'KS="AAAABBBBCCCC\n{MANH}="\nSAU=1\n', f'KS="AAAA\nDEBUG=1\n{MANH}==\nzz"\nSAU=1\n', f"KS='AAAA\n{MANH}=\nDEBUG=1\n", f'KS="a\\"\n{MANH}="\nSAU=1\n', f'KS=AA\\\n{MANH}=\nSAU=1\n',
                            f'KS="AA\x0b{MANH}= b"\nSAU=1\n', f'KS="AA\u2028{MANH}= $b"\nSAU=1\n', f'KS=x"AA\n{MANH}="\nSAU=1\n')):
@@ -93,6 +93,17 @@ try:
         ma, _ = goi("cat", f"{A}/cau-hinh/nhieu{i}", str(T / ".env"))
         ma2, _ = goi("chay", f"{A}/cau-hinh/nhieu{i}", "--", sys.executable, "-c", f'import os,sys;e=os.environ;sys.exit(any("{MANH}" in k for k in e) or "DEBUG" in e or (e.get("SAU")=="1")!={co_sau})')
         chk(f".env nhiều dòng, dạng {i + 1}", ma == ma2 == 0)
+    (T / ".env").write_text(f"A=1\nKS=AAAA\n{MANH.upper()}= $\nN=don't\nTOKEN=abc\n")
+    ma, ra = goi("cat", f"{A}/cau-hinh/hong", str(T / ".env"))
+    chk(".env hỏng: chỉ báo số dòng, nói rõ nháy không đóng", ma == 0 and "dòng 3" in ra and "dòng 4-" in ra and "nháy không đóng" in ra and MANH.upper() not in ra and "TOKEN" not in ra)
+    (T / ".env").write_text("A=1\n" * 300000)
+    dau = time.time()
+    ma, _ = goi("cat", f"{A}/cau-hinh/to", str(T / ".env"))
+    chk(".env lớn không chậm bậc hai", ma == 0 and time.time() - dau < 20)
+    lenh = 'mkdir "$KHO_RA/.bien"; printf "x\\n" >"$KHO_RA/.bien/TOT_KEY"; printf y >"$KHO_RA/.bien/api_token"; printf z >"$KHO_RA/khac"'
+    ma, ra = goi("tao", f"{A}/token/bien-sai", "--", "sh", "-c", lenh)
+    ma2, _ = goi("chay", f"{A}/token/bien-sai", "--", sys.executable, "-c", 'import os,sys;e=os.environ;sys.exit(e.get("TOT_KEY")!="x" or "api_token" in e)')
+    chk("tao ghi .bien tên sai: vẫn cất, có báo, mục vẫn dùng được", ma == ma2 == 0 and ".bien/api_token" in ra)
     (T / "rong").touch()
     chk("tệp rỗng: từ chối", goi("cat", f"{A}/cau-hinh/x", str(T / "rong"))[0] == 2)
     os.symlink(chu, T / "lk")

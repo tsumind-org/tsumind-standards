@@ -3,11 +3,11 @@
 
   tsu-kho cai-dat --goc <thư mục kho> --chu <age1...>   một lần mỗi máy: tạo khoá máy, khai người nhận khôi phục (khoá công khai của chủ dự án)
   tsu-kho them-may <tên> "<ssh-ed25519 ...>"            tin một máy khác (chỉ dùng khoá công khai lấy tại chỗ trên máy đó)
-  tsu-kho go-may <tên>                                  thôi tin một máy (mất máy); chạy cat-lai cho mục máy đó ghi trước khi gỡ
+  tsu-kho go-may <tên>                                  thôi tin một máy. Máy hỏng còn trong tay: cat-lai trước rồi gỡ. Máy bị mất, bị trộm: gỡ NGAY, KHÔNG cat-lai
   tsu-kho tao <mục> [--ban-moi] -- <lệnh>               chạy lệnh tạo khoá, cất mọi tệp lệnh ghi vào thư mục $KHO_RA
   tsu-kho cat <mục> [--ban-moi] <tệp>...                cất tệp có sẵn (không xoá tệp gốc)
   tsu-kho cat <mục> [--ban-moi] --bien <TEN>            cất một token đọc từ stdin
-  tsu-kho cat-lai <mục>                                 cất lại bản mới nhất cho danh sách máy hiện tại (chạy sau them-may, TRƯỚC go-may)
+  tsu-kho cat-lai <mục>                                 cất lại bản mới nhất cho danh sách máy hiện tại (sau them-may; trước go-may chỉ khi máy hỏng còn trong tay)
   tsu-kho chay <mục> [--phien N] -- <lệnh>              chạy lệnh với tệp ở $KHO_VAO và biến đã cất bằng --bien hoặc trong tệp .env của mục
   tsu-kho liet-ke [<owner>[/<repo>]]                    tên mục, phiên bản, máy ghi, ngày; mã 1 khi có mục MẤT hoặc chữ ký sai
   tsu-kho kiem                                          mã 0 khi mọi BẢN còn chữ ký đúng, không mục nào mất, không có tệp lạ trong kho
@@ -284,6 +284,7 @@ def cat_vao(muc, tep, ban_moi):
         raise Loi("Có tệp rỗng, không cất.")
     if ".env" in tep:
         bao_bo(doc_env(tep[".env"])[1], "được cất nguyên vẹn trong tệp, nhưng 'chay' sẽ không nạp vào môi trường")
+    bao_bo([k for k, du in tep.items() if k.startswith(".bien/") and not bien_dung(k[6:], du)], "được cất, nhưng 'chay' sẽ không nạp vào môi trường")
     with khoa_may():
         v = ban_ke_tiep(tin, muc, ban_moi)
         luc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -340,32 +341,43 @@ def gia_tri(s, i):
     return s[dau:i].strip(), i + 1, not nhay
 
 
+def so_dong(s, dau, cuoi, dong):
+    them = s.count("\n", dau, cuoi)
+    return f"dòng {dong}" + (f"-{dong + them}" if them else "") + (" (nháy không đóng)" if them and cuoi >= len(s) else "")
+
+
+def bien_dung(ten, du):
+    return bool(BIEN.match(ten)) and not BIEN_CAM.fullmatch(ten) and b"\0" not in du
+
+
 def doc_env(du):
-    """(biến nạp được, tên hoặc số dòng bị bỏ). Chỉ nạp cách viết không thể hiểu hai kiểu; phần khác thì dùng thẳng tệp $KHO_VAO/.env.
+    """(biến nạp được, tên hoặc số dòng bị bỏ). Không nạp cách viết mà các công cụ hay hiểu khác nhau (`$`, `\\`, nháy lồng, nhiều dòng, chú thích cuối dòng); phần đó dùng thẳng $KHO_VAO/.env.
 
     Giá trị nhiều dòng bị bỏ cả khối: các dòng bên trong không được coi là biến, cũng không được in ra như tên biến.
+    Chỉ in tên của biến điều khiển tiến trình; còn lại in số dòng, vì "tên" có thể là mẩu của một giá trị bị xuống dòng.
     """
     ra, bo = {}, []
     try:
         s = du.decode("utf-8").replace("\r\n", "\n")
     except UnicodeDecodeError:
         return {}, ["cả tệp (không phải UTF-8)"]
-    i = 0
+    mau = re.compile(r"[ \t]*(?:#[^\n]*|(?:export[ \t]+)?([A-Za-z_][A-Za-z0-9_]*)[ \t]*=[ \t]*|)")
+    i = dem = 0
+    dong = 1
     while i < len(s):
-        dong = s.count("\n", 0, i) + 1
-        m = re.compile(r"[ \t]*(?:#[^\n]*|(?:export[ \t]+)?([A-Za-z_][A-Za-z0-9_]*)[ \t]*=[ \t]*|)").match(s, i)
+        dong, dem = dong + s.count("\n", dem, i), i
+        m = mau.match(s, i)
         k = m[1]
         if not k:
             j = s.find("\n", i)
             j = len(s) if j < 0 else j
             if s[m.end():j].strip():
-                bo.append(f"dòng {dong}")
                 j = gia_tri(s, m.end())[1] - 1
+                bo.append(so_dong(s, i, j, dong))
             i = j + 1
             continue
+        dau = i
         g, i, dong_nhay = gia_tri(s, m.end())
-        # Chỉ in tên có dạng tên biến thường gặp; chuỗi lạ có thể là mẩu của một giá trị.
-        ten = k if len(k) <= 40 and (k == k.upper() or k == k.lower()) else f"dòng {dong}"
         if g[:1] == "'":
             hop_le, g = g.count("'") == 2 and g[-1] == "'", g[1:-1]
         elif g[:1] == '"':
@@ -373,7 +385,7 @@ def doc_env(du):
         else:
             hop_le = not re.search(r"[\s\\$`'\"]", g)
         if not dong_nhay or not hop_le or re.search(r"[\0\n\r]", g) or BIEN_CAM.fullmatch(k):
-            bo.append(ten)
+            bo.append(k if BIEN_CAM.fullmatch(k) else so_dong(s, dau, i - 1, dong))
             ra.pop(k, None)
         else:
             ra[k] = g
@@ -381,19 +393,20 @@ def doc_env(du):
 
 
 def bien_cua(d):
-    """Biến nạp cho lệnh con: tệp .env, và thư mục .bien (mỗi tệp một biến, nội dung giữ nguyên từng byte)."""
+    """Biến nạp cho lệnh con: tệp .env, và thư mục .bien (mỗi tệp một biến, giữ nguyên từng byte trừ một dấu xuống dòng ở cuối)."""
     ra, bo = doc_env((d / ".env").read_bytes()) if (d / ".env").is_file() else ({}, [])
     for f in sorted((d / ".bien").iterdir()) if (d / ".bien").is_dir() else []:
-        du = f.read_bytes()
-        if not BIEN.match(f.name) or BIEN_CAM.fullmatch(f.name) or b"\0" in du:
-            raise Loi("Mục có biến không hợp lệ trong .bien.")
-        ra[f.name] = os.fsdecode(du)
+        du = f.read_bytes() if f.is_file() else b"\0"
+        if bien_dung(f.name, du):
+            ra[f.name] = os.fsdecode(du.removesuffix(b"\n"))
+        else:
+            bo.append(f".bien/{f.name}")
     return ra, bo
 
 
 def bao_bo(bo, sao):
     if bo:
-        print(f"LƯU Ý  .env: {', '.join(bo)} {sao} (biến điều khiển tiến trình, hoặc cách viết mơ hồ). Công cụ đọc được tệp thì dùng $KHO_VAO/.env.", file=sys.stderr)
+        print(f"LƯU Ý  biến: {', '.join(bo)} {sao} (biến điều khiển tiến trình, tên sai, hoặc cách viết mơ hồ). Công cụ đọc được tệp thì dùng thẳng tệp trong $KHO_VAO.", file=sys.stderr)
 
 
 def don_sot():

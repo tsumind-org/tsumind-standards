@@ -37,7 +37,7 @@ tsu-kho chay tsumind-org/tsulich/ky-phat-hanh/android-upload -- bash tools/ky-ap
 
 - Lệnh sau `--` phải là công cụ thật (ký, dựng, triển khai). Lệnh chỉ để xem nội dung bị từ chối.
 - Mục đã có thì `tao` và `cat` từ chối, để không ai vô tình thay khoá. Thay thật thì thêm `--ban-moi`; khoá của sản phẩm đã phát hành thì chủ dự án quyết.
-- Tệp `.env` được cất nguyên vẹn. Khi `chay`, biến điều khiển tiến trình (`*_BASE_URL`, `*_PROXY`, `*PATH`, `*_OPTIONS`...) và cách viết mơ hồ (nhiều dòng, chú thích cuối dòng, `$`, `\`, nháy lồng nhau) không được nạp vào môi trường, có báo tên;
+- Tệp `.env` được cất nguyên vẹn. Khi `chay`, biến điều khiển tiến trình (`*_BASE_URL`, `*_PROXY`, `*PATH`, `*_OPTIONS`...) và cách viết mơ hồ (nhiều dòng, chú thích cuối dòng, `$`, `\`, nháy lồng nhau) không được nạp vào môi trường, có báo tên hoặc số dòng;
   công cụ cần các biến đó thì đọc `$KHO_VAO/.env`.
 - Ghi tên mục (không ghi giá trị) vào `AGENTS.md` của repo để phiên sau biết.
 
