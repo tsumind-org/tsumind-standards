@@ -3,17 +3,19 @@
 
   tsu-kho cai-dat --goc <thư mục kho> --chu <age1...>   một lần mỗi máy: tạo khoá máy, khai người nhận khôi phục (khoá công khai của chủ dự án)
   tsu-kho them-may <tên> "<ssh-ed25519 ...>"            tin một máy khác (chỉ dùng khoá công khai lấy tại chỗ trên máy đó)
+  tsu-kho go-may <tên>                                  thôi tin một máy (mất máy); sau đó cất lại các mục bằng --ban-moi
   tsu-kho tao <mục> [--ban-moi] -- <lệnh>               chạy lệnh tạo khoá, cất mọi tệp lệnh ghi vào thư mục $KHO_RA
   tsu-kho cat <mục> [--ban-moi] <tệp>...                cất tệp có sẵn (không xoá tệp gốc)
   tsu-kho cat <mục> [--ban-moi] --bien <TEN>            cất một token đọc từ stdin
   tsu-kho chay <mục> [--phien N] -- <lệnh>              chạy lệnh với tệp ở $KHO_VAO và biến trong tệp .env của mục
-  tsu-kho liet-ke [<owner>[/<repo>]]                    tên mục, phiên bản, máy ghi, ngày
-  tsu-kho kiem                                          mã 0 khi mọi mục còn chữ ký đúng, giải mã được, không có tệp lạ trong kho
+  tsu-kho liet-ke [<owner>[/<repo>]]                    tên mục, phiên bản, máy ghi, ngày; mã 1 khi có mục MẤT hoặc chữ ký sai
+  tsu-kho kiem                                          mã 0 khi mọi BẢN còn chữ ký đúng, không mục nào mất, không có tệp lạ trong kho
 
 <mục> = <owner>/<repo>/<loại>/<tên>, loại: ky-phat-hanh | ky-cap-nhat | token | cau-hinh | du-lieu
 Tệp trong kho: <owner>/<repo>/<loại>/<repo>__<loại>__<tên>__v0001__<máy>__<UTC>.tar.age, kèm .sig
 """
 import argparse
+import contextlib
 import datetime
 import fcntl
 import hashlib
@@ -39,16 +41,27 @@ LOAI = ("ky-phat-hanh", "ky-cap-nhat", "token", "cau-hinh", "du-lieu")
 TEN = r"[A-Za-z0-9](?:[A-Za-z0-9.-]{0,62}[A-Za-z0-9])?"
 MAU = re.compile(rf"^(?P<repo>{TEN})__(?P<loai>{'|'.join(LOAI)})__(?P<ten>{TEN})__v(?P<v>\d{{4}})__(?P<may>{TEN})__(?P<luc>\d{{8}}T\d{{6}}Z)\.tar\.age$")
 BIEN = re.compile(r"^[A-Z][A-Z0-9_]{1,63}$")
-BIEN_CAM = re.compile(r"^(PATH|HOME|SHELL|ENV|IFS|BASH_.*|LD_.*|DYLD_.*|PYTHON.*|NODE_OPTIONS|NODE_PATH|PERL.*|RUBY.*|GIT_.*|JAVA_TOOL_OPTIONS|KHO_.*)$")
+# Biến làm lệnh chạy mã khác hoặc gọi sang đích khác cạnh token: cùng danh sách với tsu-kv, thêm biến của riêng công cụ này.
+BIEN_CAM = re.compile(r"(HOME|IFS|ENV|SHELL|SHELLOPTS|PS4|PROMPT_COMMAND|EDITOR|VISUAL|PAGER|LESSOPEN|LESSCLOSE|BROWSER|ZDOTDIR|SSH_ASKPASS|RUSTC|[A-Z]*FLAGS"
+                      r"|(BASH|LD|DYLD|GIT|SSL|CURL|XDG|NPM_CONFIG|TSU_KV|KHO)_[A-Z0-9_]*|(PYTHON|PERL|RUBY)[A-Z0-9_]*|BASHOPTS|NODE_(EXTRA_CA_CERTS|TLS_REJECT_UNAUTHORIZED)"
+                      r"|[A-Z]+_CA_BUNDLE|OPENSSL_(CONF|MODULES)|CARGO_HOME|GH_(CONFIG_DIR|EDITOR|PAGER)|(GH|DOCKER)_HOST"
+                      r"|([A-Z0-9_]*_)?(OPTIONS|WRAPPER|PROXY|BASE_URL|ENDPOINT_URL)|[A-Z0-9_]*PATH)", re.I)
 # Lệnh chỉ để xem nội dung. Đây là rào chống sơ ý, không phải ranh giới bảo mật.
 LENH_XEM = {"cat", "less", "more", "head", "tail", "env", "printenv", "set", "export", "declare", "echo", "printf", "xxd", "od", "hexdump",
             "strings", "base64", "grep", "awk", "sed", "bat", "nl", "tac", "cp", "mv", "tee"}
 NS = "tsu-kho"
 TOI_DA = 50 * 1024 * 1024
+TIN_HIEU = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT)
+# desktop.ini do Windows tự tạo: chỉ bỏ qua khi mọi dòng đúng khuôn này
+INI = re.compile(r"\s*(\[(\.ShellClassInfo|ViewState)\]|(IconResource|IconFile|IconIndex|ConfirmFileOp|LocalizedResourceName|Mode|Vid|FolderType)=[^\r\n]{0,200})?\s*")
 
 
 class Loi(Exception):
     pass
+
+
+class KhongMo(Loi):
+    """Tệp nguyên vẹn nhưng không mã hoá cho máy này."""
 
 
 def chay_lenh(lenh, vao=None):
@@ -60,15 +73,66 @@ def chay_lenh(lenh, vao=None):
 
 
 def ghi_json(p, d):
-    t = p.with_suffix(".tmp")
-    t.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
-    os.chmod(t, 0o600)
-    os.replace(t, p)
+    ghi_tep(p, json.dumps(d, ensure_ascii=False, indent=1).encode("utf-8"))
+
+
+def ghi_tep(p, du):
+    """Ghi nguyên tử. Tên tạm ngẫu nhiên, mở bằng O_EXCL và O_NOFOLLOW nên không đi theo liên kết có sẵn."""
+    h, tam = tempfile.mkstemp(prefix=".dang-ghi.", dir=p.parent)
+    try:
+        with os.fdopen(h, "wb") as f:
+            f.write(du)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tam, p)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            os.unlink(tam)
+        raise
+
+
+def doc_json(p):
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+        if isinstance(d, dict):
+            return d
+    except ValueError:
+        pass
+    raise Loi(f"{p} hỏng. Dừng để không mất dấu phiên bản: chủ dự án xem lại tệp này.")
+
+
+_giu = False
+
+
+@contextlib.contextmanager
+def khoa_may():
+    """Một tiến trình một lúc được sửa trạng thái của máy; gọi lồng nhau thì không tự khoá mình."""
+    global _giu
+    if _giu:
+        yield
+        return
+    with open(CH / ".khoa", "w") as h:
+        fcntl.flock(h, fcntl.LOCK_EX)
+        _giu = True
+        try:
+            yield
+        finally:
+            _giu = False
+
+
+def that(goc, *phan):
+    """Đường dẫn trong kho, từ chối nếu một đoạn nào là liên kết (tệp sẽ nằm ngoài kho)."""
+    p = Path(goc)
+    for x in phan:
+        p = p / x
+        if p.is_symlink():
+            raise Loi(f"{p} là liên kết, không phải thư mục hay tệp thật của kho. Không dùng.")
+    return p
 
 
 def doc_tin():
     try:
-        d = json.loads(TIN.read_text(encoding="utf-8"))
+        d = doc_json(TIN)
     except FileNotFoundError:
         raise Loi("Máy này chưa cài kho: tsu-kho cai-dat --goc <thư mục> --chu <age1...>")
     if not Path(d["goc"]).is_dir():
@@ -86,7 +150,7 @@ def tach(muc):
 def cac_ban(tin, muc):
     ow, repo, loai, ten = tach(muc)
     ra = []
-    td = Path(tin["goc"]) / ow / repo / loai
+    td = that(tin["goc"], ow, repo, loai)
     for f in td.iterdir() if td.is_dir() else []:
         m = MAU.match(f.name)
         if m and m["repo"] == repo and m["ten"] == ten and m["loai"] == loai:
@@ -95,14 +159,15 @@ def cac_ban(tin, muc):
 
 
 def doc_thay():
-    return json.loads(THAY.read_text(encoding="utf-8")) if THAY.exists() else {}
+    return doc_json(THAY) if THAY.exists() else {}
 
 
 def nho(muc, v):
-    d = doc_thay()
-    if d.get(muc, 0) < v:
-        d[muc] = v
-        ghi_json(THAY, d)
+    with khoa_may():
+        d = doc_thay()
+        if d.get(muc, 0) < v:
+            d[muc] = v
+            ghi_json(THAY, d)
 
 
 def chon(tin, muc, phien=None):
@@ -127,24 +192,38 @@ def noi_dung_ky(duong, du):
     return f"{duong}\n{hashlib.sha256(du).hexdigest()}\n".encode()
 
 
-def mo(tin, f):
-    """Kiểm chữ ký của máy đã tin rồi mới giải mã. Trả tar rõ trong bộ nhớ."""
+def kiem_ky(tin, f):
+    """Kiểm chữ ký của máy đã tin. Trả nội dung mã hoá đã kiểm, để kiểm và giải mã dùng cùng một lần đọc."""
+    duong = that(tin["goc"], *f.relative_to(tin["goc"]).parts)
+    sig = that(duong.parent, duong.name + ".sig")
     may = MAU.match(f.name)["may"]
     khoa = tin["may_tin"].get(may)
     if not khoa:
         raise Loi(f"{f.name}: máy '{may}' chưa được tin (tsu-kho them-may)")
-    du = f.read_bytes()
+    du = duong.read_bytes()
+    if not sig.is_file():
+        raise Loi(f"{f.name}: thiếu chữ ký")
     with tempfile.TemporaryDirectory(dir=CH) as t:
         (Path(t) / "ds").write_text(f'{may} namespaces="{NS}" {khoa}\n')
-        sig = f.with_name(f.name + ".sig")
-        if not sig.is_file():
-            raise Loi(f"{f.name}: thiếu chữ ký")
-        shutil.copyfile(sig, Path(t) / "sig")
+        (Path(t) / "sig").write_bytes(sig.read_bytes())
         try:
             chay_lenh(["ssh-keygen", "-Y", "verify", "-f", f"{t}/ds", "-I", may, "-n", NS, "-s", f"{t}/sig"], noi_dung_ky(ten_ky(f, tin), du))
         except Loi:
             raise Loi(f"{f.name}: chữ ký SAI, tệp có thể đã bị thay. Không dùng.")
-    return chay_lenh(["age", "-d", "-i", str(KHOA)], du)
+    return du
+
+
+def giai_ma(f, du):
+    try:
+        return chay_lenh(["age", "-d", "-i", str(KHOA)], du)
+    except Loi as e:
+        if "no identity matched" in str(e):
+            raise KhongMo(f"{f.name}: cất trước khi máy này được tin nên máy này không mở được. Cất lại bằng --ban-moi ở máy mở được.")
+        raise
+
+
+def mo(tin, f):
+    return giai_ma(f, kiem_ky(tin, f))
 
 
 def dong_goi(tep):
@@ -159,6 +238,22 @@ def dong_goi(tep):
     return b.getvalue()
 
 
+def ban_ke_tiep(tin, muc, ban_moi):
+    """Mọi phép kiểm trước khi cất. Số bản chỉ tính từ tệp có chữ ký đúng: tên tệp thì ai vào được OneDrive cũng đặt được."""
+    ds = cac_ban(tin, muc)
+    for _, f in ds:
+        kiem_ky(tin, f)
+    if ds and not ban_moi:
+        raise Loi(f"{muc} đã có v{ds[-1][0]:04d}. Dùng lại bằng 'chay'; thật sự thay thì thêm --ban-moi (bản cũ vẫn được giữ).")
+    thay = doc_thay().get(muc, 0)
+    if thay and not ds:
+        raise Loi(f"{muc}: máy này từng thấy v{thay:04d} nhưng kho không còn. Chờ OneDrive đồng bộ hoặc khôi phục từ thùng rác OneDrive.")
+    v = max(ds[-1][0] if ds else 0, thay) + 1
+    if v > 9999:
+        raise Loi(f"{muc}: hết số bản.")
+    return v
+
+
 def cat_vao(muc, tep, ban_moi):
     tin = doc_tin()
     ow, repo, loai, ten = tach(muc)
@@ -168,40 +263,38 @@ def cat_vao(muc, tep, ban_moi):
         raise Loi("Có tệp rỗng, không cất.")
     if ".env" in tep:
         doc_env(tep[".env"])
-    with open(CH / ".khoa", "w") as kh:
-        fcntl.flock(kh, fcntl.LOCK_EX)
-        ds = cac_ban(tin, muc)
-        if ds and not ban_moi:
-            raise Loi(f"{muc} đã có v{ds[-1][0]:04d}. Thay khoá thì thêm --ban-moi (bản cũ vẫn được giữ).")
-        cu = max(ds[-1][0] if ds else 0, doc_thay().get(muc, 0))
-        if cu and not ds:
-            raise Loi(f"{muc}: máy này từng thấy v{cu:04d} nhưng kho không còn. Chờ OneDrive đồng bộ hoặc khôi phục từ thùng rác OneDrive.")
-        v = cu + 1
+    with khoa_may():
+        v = ban_ke_tiep(tin, muc, ban_moi)
         luc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        td = Path(tin["goc"]) / ow / repo / loai
-        f = td / f"{repo}__{loai}__{ten}__v{v:04d}__{tin['may']}__{luc}.tar.age"
+        for i in range(1, 4):
+            that(tin["goc"], *(ow, repo, loai)[:i]).mkdir(exist_ok=True)
+        f = that(tin["goc"], ow, repo, loai, f"{repo}__{loai}__{ten}__v{v:04d}__{tin['may']}__{luc}.tar.age")
+        sig = f.with_name(f.name + ".sig")
         ro = dong_goi(tep)
         nn = [x for k in tin["chu"] + sorted(tin["may_tin"].values()) for x in ("-r", k)]
         du = chay_lenh(["age", *nn], ro)
         with tempfile.TemporaryDirectory(dir=CH) as t:
             (Path(t) / "nd").write_bytes(noi_dung_ky(ten_ky(f, tin), du))
             chay_lenh(["ssh-keygen", "-q", "-Y", "sign", "-f", str(KHOA), "-n", NS, f"{t}/nd"])
-            sig = (Path(t) / "nd.sig").read_bytes()
-        td.mkdir(parents=True, exist_ok=True)
-        for p, d in ((f.with_name(f.name + ".sig"), sig), (f, du)):  # chữ ký trước, tệp chính sau cùng
-            tam = p.with_name(".dang-ghi.tmp")
-            with open(tam, "wb") as h:
-                h.write(d)
-                h.flush()
-                os.fsync(h.fileno())
-            os.replace(tam, p)
-        if mo(tin, f) != ro:
-            raise Loi("Đọc lại không khớp bản gốc: KHÔNG xoá tệp gốc, kiểm lại thư mục kho.")
+            ky = (Path(t) / "nd.sig").read_bytes()
+        try:
+            ghi_tep(sig, ky)  # chữ ký trước, tệp chính sau cùng
+            ghi_tep(f, du)
+            if mo(tin, f) != ro:
+                raise Loi("Đọc lại không khớp bản gốc.")
+        except BaseException:
+            for x in (f, sig):  # chỉ hai tệp của chính lượt này; tên có giờ và số bản mới nên không trùng bản cũ
+                with contextlib.suppress(OSError):
+                    x.unlink()
+            print("Chưa cất được gì. KHÔNG xoá tệp gốc.", file=sys.stderr)
+            raise
         nho(muc, v)
     print(f"Đã cất {muc} v{v:04d}: {len(tep)} tệp, đọc lại khớp.")
 
 
 def doc_env(du):
+    if b"\0" in du:
+        raise Loi("Giá trị có byte rỗng, không dùng làm biến môi trường được.")
     ra = {}
     for d in du.decode("utf-8").splitlines():
         d = d.strip()
@@ -211,7 +304,7 @@ def doc_env(du):
         k = k.strip()
         if not dau or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", k):
             raise Loi("Tệp .env có dòng sai khuôn KEY=VALUE.")
-        if BIEN_CAM.match(k):
+        if BIEN_CAM.fullmatch(k):
             raise Loi(f"Tệp .env có biến điều khiển tiến trình: {k}")
         g = g.strip()
         if len(g) > 1 and g[0] == g[-1] and g[0] in "'\"":
@@ -220,21 +313,63 @@ def doc_env(du):
     return ra
 
 
-class TamRam:
-    """Thư mục tạm trong bộ nhớ (tmpfs), luôn xoá khi ra."""
-    def __enter__(self):
-        if chay_lenh(["stat", "-f", "-c", "%T", str(SHM)]).strip() != b"tmpfs":
-            raise Loi("/dev/shm không phải bộ nhớ tạm - dừng, không ghi khoá ra ổ.")
-        for s in (signal.SIGTERM, signal.SIGHUP):
-            signal.signal(s, lambda n, _: sys.exit(128 + n))
-        self.d = Path(tempfile.mkdtemp(prefix="tsu-kho.", dir=SHM))
-        return self.d
+def don_sot():
+    """Lượt trước bị SIGKILL hay mất điện thì khoá đã giải mã còn trong bộ nhớ: xoá thư mục không còn tiến trình chủ."""
+    for d in SHM.glob("tsu-kho.*"):
+        p = d.name.split(".")
+        if d.is_symlink() or d.lstat().st_uid != os.getuid() or len(p) != 3 or not p[1].isdigit() or Path(f"/proc/{p[1]}").exists():
+            continue
+        xoa_tam(d)
+        print(f"Đã dọn khoá đã giải mã còn sót của lượt trước: {d.name}", file=sys.stderr)
 
-    def __exit__(self, *_):
-        subprocess.run(["chmod", "-R", "u+rwX", "--", str(self.d)], stderr=subprocess.DEVNULL)
-        shutil.rmtree(self.d, ignore_errors=True)
-        if self.d.exists():
-            print(f"CHƯA DỌN HẾT khoá đã giải mã: xoá tay {self.d}", file=sys.stderr)
+
+def xoa_tam(d):
+    subprocess.run(["chmod", "-R", "u+rwX", "--", str(d)], stderr=subprocess.DEVNULL)
+    shutil.rmtree(d, ignore_errors=True)
+    if d.exists():
+        print(f"CHƯA DỌN HẾT khoá đã giải mã: xoá tay {d}", file=sys.stderr)
+
+
+def _dung(n, _):
+    for s in TIN_HIEU:  # từ đây không tín hiệu nào cắt ngang được việc dọn
+        signal.signal(s, signal.SIG_IGN)
+    sys.exit(128 + n)
+
+
+@contextlib.contextmanager
+def tam_ram():
+    """Thư mục tạm trong bộ nhớ (tmpfs), luôn xoá khi ra, kể cả khi nhận nhiều tín hiệu liền nhau."""
+    if chay_lenh(["stat", "-f", "-c", "%T", str(SHM)]).strip() != b"tmpfs":
+        raise Loi("/dev/shm không phải bộ nhớ tạm - dừng, không ghi khoá ra ổ.")
+    don_sot()
+    signal.pthread_sigmask(signal.SIG_BLOCK, TIN_HIEU)
+    d = None
+    try:
+        for s in TIN_HIEU:
+            signal.signal(s, _dung)
+        d = Path(tempfile.mkdtemp(prefix=f"tsu-kho.{os.getpid()}.", dir=SHM))
+        signal.pthread_sigmask(signal.SIG_UNBLOCK, TIN_HIEU)
+        yield d
+    finally:
+        for s in TIN_HIEU:
+            signal.signal(s, signal.SIG_IGN)
+        signal.pthread_sigmask(signal.SIG_UNBLOCK, TIN_HIEU)
+        if d:
+            xoa_tam(d)
+
+
+def chay_con(lenh, env):
+    """Lệnh chạy ở nhóm riêng: công cụ bị dừng thì dừng cả các tiến trình cháu trước khi xoá khoá."""
+    p = subprocess.Popen(lenh, env=env, start_new_session=True)
+    try:
+        return p.wait()
+    except BaseException:
+        for s, cho in ((signal.SIGTERM, 5), (signal.SIGKILL, 5)):
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(p.pid, s)
+            with contextlib.suppress(subprocess.TimeoutExpired):
+                p.wait(cho)
+        raise
 
 
 def kiem_lenh(lenh):
@@ -248,12 +383,11 @@ def tao(muc, lenh, ban_moi):
     tin = doc_tin()
     tach(muc)
     kiem_lenh(lenh)
-    if cac_ban(tin, muc) and not ban_moi:
-        raise Loi(f"{muc} đã có trong kho. Dùng lại khoá đó bằng 'chay'; thật sự thay khoá thì thêm --ban-moi.")
-    with TamRam() as d:
-        r = subprocess.run(lenh, env={**os.environ, "KHO_RA": str(d)})
-        if r.returncode:
-            raise Loi(f"Lệnh tạo khoá trượt, mã {r.returncode}. Không cất gì.")
+    ban_ke_tiep(tin, muc, ban_moi)  # kiểm hết trước khi chạy: lệnh có thể đã đổi khoá trên nền tảng rồi mới biết không cất được
+    with tam_ram() as d:
+        ma = chay_con(lenh, {**os.environ, "KHO_RA": str(d)})
+        if ma:
+            raise Loi(f"Lệnh tạo khoá trượt, mã {ma}. Không cất gì.")
         cat_vao(muc, gom(d), ban_moi)
 
 
@@ -269,7 +403,7 @@ def gom(d):
 
 def cat(muc, tep, bien, ban_moi):
     if bien:
-        if tep or not BIEN.match(bien) or BIEN_CAM.match(bien):
+        if tep or not BIEN.match(bien) or BIEN_CAM.fullmatch(bien):
             raise Loi("--bien nhận một tên biến dạng TEN_TOKEN, không đi kèm tệp.")
         if sys.stdin.isatty():
             import getpass
@@ -279,7 +413,12 @@ def cat(muc, tep, bien, ban_moi):
         g = g.strip()
         if not g or "\n" in g:
             raise Loi("Giá trị rỗng hoặc có nhiều dòng.")
-        return cat_vao(muc, {".env": f"{bien}={g}\n".encode()}, ban_moi)
+        du = f"{bien}={g}\n".encode()
+        if doc_env(du).get(bien) != g:  # giá trị tự có dấu nháy ở hai đầu
+            du = f'{bien}="{g}"\n'.encode()
+        if doc_env(du).get(bien) != g:
+            raise Loi("Giá trị không cất được dưới dạng biến môi trường; cất bằng tệp.")
+        return cat_vao(muc, {".env": du}, ban_moi)
     ra = {}
     for t in tep:
         p = Path(t)
@@ -296,7 +435,7 @@ def chay(muc, lenh, phien):
     tin = doc_tin()
     v, f = chon(tin, muc, phien)
     ro = mo(tin, f)
-    with TamRam() as d:
+    with tam_ram() as d:
         with tarfile.open(fileobj=io.BytesIO(ro)) as t:
             t.extractall(d, filter="data")
         env = {**os.environ, "KHO_VAO": str(d)}
@@ -304,20 +443,29 @@ def chay(muc, lenh, phien):
             env.update(doc_env((d / ".env").read_bytes()))
         nho(muc, v)
         CH.joinpath("nhat-ky.tsv").open("a").write(f"{datetime.datetime.now().astimezone().isoformat(timespec='seconds')}\tchay\t{muc}\tv{v:04d}\t{Path(lenh[0]).name}\n")
-        r = subprocess.run(lenh, env=env)
-    return r.returncode if r.returncode >= 0 else 128 - r.returncode
+        ma = chay_con(lenh, env)
+    return ma if ma >= 0 else 128 - ma
+
+
+def ini_cua_windows(f):
+    try:
+        du = f.read_bytes()[:4096]
+        chu = du.decode("utf-16" if du[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig")
+        return f.stat().st_size <= 4096 and all(INI.fullmatch(d) for d in chu.splitlines())
+    except (OSError, UnicodeDecodeError):
+        return False
 
 
 def moi_muc(tin):
     """(mục, {phiên: [tệp]}), và danh sách tệp lạ."""
     goc, muc, la = Path(tin["goc"]), {}, []
     for f in sorted(goc.rglob("*")):
-        if f.is_dir() or f.name.lower() in ("desktop.ini", "doc-truoc.txt"):
-            continue
         p = f.relative_to(goc).parts
+        if not f.is_symlink() and (f.is_dir() or (f.name.lower() == "desktop.ini" and ini_cua_windows(f))):
+            continue
         ten = f.name.removesuffix(".sig")
         m = MAU.match(ten)
-        if len(p) != 4 or not m or m["repo"] != p[1] or m["loai"] != p[2] or (ten != f.name and not f.with_name(ten).exists()):
+        if f.is_symlink() or len(p) != 4 or not m or m["repo"] != p[1] or m["loai"] != p[2] or (ten != f.name and not f.with_name(ten).exists()):
             la.append("/".join(p))
         elif ten == f.name:
             muc.setdefault(f"{p[0]}/{p[1]}/{p[2]}/{m['ten']}", []).append((int(m["v"]), f))
@@ -327,28 +475,52 @@ def moi_muc(tin):
 def liet_ke(loc):
     tin = doc_tin()
     muc, _ = moi_muc(tin)
-    for k, ds in sorted(muc.items()):
+    ma = 0
+    for k in sorted(set(muc) | set(doc_thay())):
         if loc and not (k + "/").startswith(loc.rstrip("/") + "/"):
             continue
-        v, f = max(ds)
-        m = MAU.match(f.name)
-        print(f"{k}\tv{v:04d}\t{m['may']}\t{m['luc'][:8]}\t{len(ds)} bản")
+        if k not in muc:
+            print(f"{k}\tMẤT\tmáy này từng thấy v{doc_thay()[k]:04d}, kho không còn. KHÔNG tạo khoá mới thay vào.")
+            ma = 1
+            continue
+        v, f = max(muc[k])
+        m, ghi = MAU.match(f.name), ""
+        try:
+            chon(tin, k)
+            kiem_ky(tin, f)
+        except (Loi, OSError) as e:
+            ma, ghi = 1, f"\tLỖI {e}"
+        print(f"{k}\tv{v:04d}\t{m['may']}\t{m['luc'][:8]}\t{len(muc[k])} bản{ghi}")
+    return ma
 
 
 def kiem():
     tin = doc_tin()
+    don_sot()
     muc, la = moi_muc(tin)
-    loi = [f"tệp lạ trong kho (không mã hoá hoặc sai tên): {x}" for x in la]
+    loi = [f"tệp lạ trong kho (không mã hoá, sai tên hoặc là liên kết): {x}" for x in la]
+    khong_mo = []
     for k in sorted(set(muc) | set(doc_thay())):
         try:
-            v, f = chon(tin, k)
-            mo(tin, f)
-            nho(k, v)
-        except Loi as e:
+            v, moi = chon(tin, k)
+        except (Loi, OSError) as e:
             loi.append(str(e))
+            v = moi = None
+        for _, f in sorted(muc.get(k, [])):  # mọi bản, vì bản cũ là thứ để lùi về
+            try:
+                mo(tin, f)
+                if f == moi:
+                    nho(k, v)
+            except KhongMo as e:
+                khong_mo.append(str(e))
+            except (Loi, OSError) as e:
+                loi.append(str(e))
+    for x in khong_mo:
+        print(f"LƯU Ý  {x}")
     for x in loi:
         print(f"LỖI  {x}")
-    print(f"tsu-kho: {len(muc)} mục, {len(loi)} lỗi. Chỉ kiểm bản trong thư mục trên máy này; biểu tượng OneDrive cho biết đã tải lên chưa.")
+    print(f"tsu-kho: {len(muc)} mục, {sum(map(len, muc.values()))} bản, {len(loi)} lỗi, {len(khong_mo)} bản máy này không mở được.")
+    print("Chỉ kiểm thư mục trên máy này; biểu tượng OneDrive cho biết đã tải lên chưa.")
     return 1 if loi else 0
 
 
@@ -364,7 +536,7 @@ def cai_dat(goc, chu):
     CH.mkdir(parents=True, exist_ok=True)
     os.chmod(CH, 0o700)
     if TIN.exists():
-        tin = json.loads(TIN.read_text(encoding="utf-8"))
+        tin = doc_json(TIN)
         if tin["goc"] != str(goc) or tin["chu"] != [chu]:
             raise Loi(f"Máy đã cài với kho hoặc khoá chủ khác; muốn đổi thì chủ dự án sửa {TIN}")
         print("Đã cài, giữ nguyên.")
@@ -387,15 +559,26 @@ def khoa_cong_khai():
 
 
 def them_may(ten, khoa):
-    tin = doc_tin()
     khoa = " ".join(khoa.split()[:2])
     if not re.fullmatch(TEN, ten) or not re.fullmatch(r"ssh-ed25519 [A-Za-z0-9+/=]{68}", khoa):
         raise Loi("Tên máy hoặc khoá công khai sai khuôn (cần ssh-ed25519).")
-    if tin["may_tin"].get(ten, khoa) != khoa:
-        raise Loi(f"Máy {ten} đã có khoá khác. Thay khoá máy là việc của chủ dự án.")
-    tin["may_tin"][ten] = khoa
-    ghi_json(TIN, tin)
+    with khoa_may():
+        tin = doc_tin()
+        if tin["may_tin"].get(ten, khoa) != khoa:
+            raise Loi(f"Máy {ten} đã có khoá khác. Chủ dự án xác nhận rồi chạy go-may trước.")
+        tin["may_tin"][ten] = khoa
+        ghi_json(TIN, tin)
     print(f"Đã tin máy {ten}. Mục cất trước đó thì máy {ten} chưa mở được: cất lại bằng --ban-moi khi cần.")
+
+
+def go_may(ten):
+    with khoa_may():
+        tin = doc_tin()
+        if ten == tin["may"] or ten not in tin["may_tin"]:
+            raise Loi(f"Không gỡ được '{ten}': là chính máy này, hoặc không có trong danh sách tin.")
+        del tin["may_tin"][ten]
+        ghi_json(TIN, tin)
+    print(f"Đã thôi tin máy {ten}. Mục do máy đó ghi nay bị từ chối, và máy đó vẫn mở được các bản đã cất: cất lại bằng --ban-moi và xoay token.")
 
 
 def main(a):
@@ -408,6 +591,7 @@ def main(a):
     s = p.add_subparsers(dest="l", required=True)
     x = s.add_parser("cai-dat"); x.add_argument("--goc", required=True); x.add_argument("--chu", required=True)
     x = s.add_parser("them-may"); x.add_argument("ten"); x.add_argument("khoa")
+    x = s.add_parser("go-may"); x.add_argument("ten")
     x = s.add_parser("tao"); x.add_argument("muc"); x.add_argument("--ban-moi", action="store_true")
     x = s.add_parser("cat"); x.add_argument("muc"); x.add_argument("tep", nargs="*"); x.add_argument("--bien"); x.add_argument("--ban-moi", action="store_true")
     x = s.add_parser("chay"); x.add_argument("muc"); x.add_argument("--phien", type=int)
@@ -417,10 +601,10 @@ def main(a):
     try:
         if lenh and n.l not in ("tao", "chay"):
             raise Loi("Lệnh này không nhận phần sau --")
-        return {"cai-dat": lambda: cai_dat(n.goc, n.chu), "them-may": lambda: them_may(n.ten, n.khoa),
+        return {"cai-dat": lambda: cai_dat(n.goc, n.chu), "them-may": lambda: them_may(n.ten, n.khoa), "go-may": lambda: go_may(n.ten),
                 "tao": lambda: tao(n.muc, lenh, n.ban_moi), "cat": lambda: cat(n.muc, n.tep, n.bien, n.ban_moi),
                 "chay": lambda: chay(n.muc, lenh, n.phien), "liet-ke": lambda: liet_ke(n.loc), "kiem": kiem}[n.l]() or 0
-    except (Loi, OSError, UnicodeDecodeError, tarfile.TarError) as e:
+    except (Loi, OSError, ValueError, tarfile.TarError) as e:
         print(f"tsu-kho: {e}", file=sys.stderr)
         return 2
 

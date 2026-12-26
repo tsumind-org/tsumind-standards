@@ -338,6 +338,9 @@ Máy đang chạy công cụ kéo bản cũ: cài và kiểm bản mới trướ
 👤 Lấy khoá giải mã cất ngoài máy, lấy bản `.age` mới nhất từ máy kéo, rồi trên máy mới: `sao-luu-khoa-ky.sh --khoi-phuc <tệp.age> <thư mục trống>`. Kiểm xong mới chép vào
 `~/.config/tsumind`. Máy bị mất do trộm hoặc nghi lộ: coi mọi khoá trong đó là đã lộ, xoay theo `SECURITY_BASELINE.md` mục 12.
 
+Khoá, token, cấu hình trong kho OneDrive (ADR-0060): cài `tsu-kho` theo `scripts/kho/README.md` mục 1, rồi ở máy còn sống chạy `them-may` và cất lại các mục cần dùng bằng `--ban-moi`. Không còn máy nào
+thì 👤 mở bằng khoá khôi phục (README mục 3). Máy bị mất thì chạy `tsu-kho go-may <tên>` ở mọi máy còn lại.
+
 ### 22.4. Thu hồi quyền kéo
 
 Xoá đúng dòng `keo-khoa-ky` khỏi `~/.ssh/authorized_keys` ở máy cho kéo; ở máy kéo tắt `tsumind-keo-khoa-ky.timer` và xoá khoá SSH riêng. Giữ các bản `.age` đã nhận.

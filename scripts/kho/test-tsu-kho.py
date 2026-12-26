@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 DAY = Path(__file__).resolve().parent
@@ -37,6 +38,11 @@ def chk(ten, dk):
     global truot
     print(f"  {'ĐẠT  ' if dk else 'TRƯỢT'} {ten}")
     truot += not dk
+
+
+def env_tep(k):
+    (T / ".env").write_text(f"{k}=x\n")
+    return T / ".env"
 
 
 def sot():
@@ -102,6 +108,56 @@ try:
     shutil.copy(f, doi); shutil.copy(sig, str(doi) + ".sig")
     chk("chép tệp thật sang số bản khác: chữ ký không nhận", "chữ ký SAI" in goi("chay", KY, "--", "true")[1])
     doi.unlink(); Path(str(doi) + ".sig").unlink()
+    gia = f.with_name(f.name.replace("v0001", "v9998"))
+    shutil.copy(f, gia); shutil.copy(sig, str(gia) + ".sig")
+    chk("tệp giả mang số v9998: không cất tiếp, không nhớ số giả", goi("tao", KY, "--ban-moi", "--", "sh", "-c", 'echo z >"$KHO_RA/z"')[0] == 2
+        and "9998" not in (T / "vp/.config/tsumind-kho/da-thay.json").read_text() and "chữ ký SAI" in goi("liet-ke")[1] and goi("liet-ke")[0] == 1)
+    gia.unlink(); Path(str(gia) + ".sig").unlink()
+    chk("bỏ tệp giả thì đạt lại", goi("kiem")[0] == 0)
+
+    # Bản cũ hỏng cũng phải thấy
+    v1 = next(x for x in GOC.rglob("*cloudflare*v0001*.age"))
+    cu = v1.read_bytes(); v1.write_bytes(b"rac")
+    chk("bản cũ bị hỏng: --kiem báo", goi("kiem")[0] == 1); v1.write_bytes(cu)
+
+    # Liên kết
+    dich = T / "quy.txt"; dich.write_text("giu nguyen")
+    (GOC / A / "token" / ".dang-ghi.tmp").symlink_to(dich)
+    goi("cat", f"{A}/token/lk", "--bien", "L_TOKEN", vao="q")
+    chk("liên kết cài sẵn: không ghi ra ngoài kho, --kiem báo", dich.read_text() == "giu nguyen" and goi("kiem")[0] == 1)
+    (GOC / A / "token" / ".dang-ghi.tmp").unlink()
+    (T / "ngoai").mkdir(); (GOC / A / "du-lieu").symlink_to(T / "ngoai")
+    chk("thư mục loại là liên kết: từ chối, --kiem báo", goi("cat", f"{A}/du-lieu/x", str(chu))[0] == 2 and not list((T / "ngoai").iterdir()) and goi("kiem")[0] == 1)
+    (GOC / A / "du-lieu").unlink()
+
+    # Chạy song song không làm mất trí nhớ phiên bản
+    ds = [f"{A}/token/ss{i}" for i in range(6)]
+    for x in ds:
+        goi("cat", x, "--bien", "S_TOKEN", vao="s")
+    nho = T / "vp/.config/tsumind-kho/da-thay.json"
+    giu = nho.read_bytes(); du = True
+    for _ in range(4):
+        nho.unlink()
+        with ThreadPoolExecutor(6) as ex:
+            du &= all(r[0] == 0 for r in ex.map(lambda x: goi("chay", x, "--", "true"), ds)) and all(x in nho.read_text() for x in ds)
+    nho.write_bytes(giu); chk("chạy song song: không lượt nào trượt, không mất mục nào", du)
+    nho.write_text(""); chk("tệp nhớ phiên bản hỏng: dừng, báo rõ", "hỏng" in goi("chay", KY, "--", "true")[1]); nho.write_bytes(giu)
+
+    # Mục bị xoá khỏi kho
+    bo = [x for x in GOC.rglob("*android-upload*")]
+    for x in bo:
+        x.rename(T / x.name)
+    ma, ra = goi("liet-ke", A)
+    chk("mục bị xoá: liet-ke báo MẤT; tao không chạy lệnh", ma == 1 and "MẤT" in ra and goi("tao", KY, "--ban-moi", "--", "touch", str(T / "da-chay"))[0] == 2 and not (T / "da-chay").exists())
+    for x in bo:
+        (T / x.name).rename(x)
+
+    for g in ("'ab'", '"ab"', "a b=c#d", "$x`y`"):
+        goi("cat", f"{A}/token/nhay", "--ban-moi", "--bien", "N_TOKEN", vao=g)
+        r = subprocess.run([sys.executable, "-c", "import os,sys;sys.exit(os.environ['N_TOKEN']!=sys.argv[1])", g], env={**os.environ, "N_TOKEN": g})
+        chk(f"giá trị {g}: lấy ra đúng như lúc cất", r.returncode == 0 and goi("chay", f"{A}/token/nhay", "--", sys.executable, "-c", "import os,sys;sys.exit(os.environ['N_TOKEN']!=sys.argv[1])", g)[0] == 0)
+    chk("giá trị có byte rỗng: từ chối", goi("cat", f"{A}/token/nul", "--bien", "N_TOKEN", vao="a\0b")[0] == 2)
+    chk("biến đổi đích gọi: từ chối cả chữ thường", all(goi("cat", f"{A}/cau-hinh/px", str(env_tep(k)))[0] == 2 for k in ("https_proxy", "ANTHROPIC_BASE_URL", "SSL_CERT_FILE", "NODE_OPTIONS")))
     v2 = [x for x in GOC.rglob("*v0002*")]
     for x in v2:
         x.rename(T / x.name)
@@ -110,6 +166,11 @@ try:
     (GOC / "mat-khau.txt").write_text("x")
     chk("tệp rõ nằm trong kho: --kiem báo", goi("kiem")[0] == 1 and "mat-khau.txt" in goi("kiem")[1])
     (GOC / "mat-khau.txt").unlink()
+    for ten in ("DOC-TRUOC.txt", "desktop.ini"):
+        (GOC / ten).write_text("mat_khau=x")
+        chk(f"bản rõ núp trong {ten}: --kiem báo", goi("kiem")[0] == 1); (GOC / ten).unlink()
+    (GOC / "desktop.ini").write_bytes("[.ShellClassInfo]\r\nIconResource=C:\\a.ico,0\r\n".encode("utf-16"))
+    chk("desktop.ini thật của Windows: bỏ qua", goi("kiem")[0] == 0)
 
     # Máy thứ hai
     ma, ra = goi("cai-dat", "--goc", str(GOC), "--chu", pub, may="lm")
@@ -124,17 +185,35 @@ try:
     shutil.copy(x, x.with_name(x.name.replace("__vp__", "__lm__")))
     chk("hai tệp cùng số bản: dừng, không tự chọn", "cùng lúc" in goi("chay", f"{A}/token/chung", "--", "true")[1])
 
+    chk("gỡ máy: không nhận mục máy đó nữa; không tự gỡ mình", goi("go-may", "lm", may="lm")[0] == 2 and goi("go-may", "vp", may="lm")[0] == 0
+        and "chưa được tin" in goi("chay", f"{A}/token/ss0", "--", "true", may="lm")[1])
+
     # Dọn bộ nhớ tạm
     env = {**os.environ, "HOME": str(T / "vp")}
-    p = subprocess.Popen([sys.executable, str(DAY / "tsu-kho.py"), "chay", KY, "--", "sleep", "20"], env=env, start_new_session=True)
-    for _ in range(100):
-        if sot():
-            break
+
+    def giet(*ds, cach=0.002, lenh=("sleep", "20")):
+        p = subprocess.Popen([sys.executable, str(DAY / "tsu-kho.py"), "chay", KY, "--", *lenh], env=env, start_new_session=True, stderr=subprocess.DEVNULL)
+        for _ in range(200):
+            if sot():
+                break
+            time.sleep(0.05)
         time.sleep(0.1)
-    co = bool(sot())
-    os.killpg(p.pid, signal.SIGTERM)
-    p.wait(10)
-    chk("bị dừng giữa chừng: dọn sạch bộ nhớ tạm", co and not sot())
+        co = bool(sot())
+        for s in ds:
+            try:
+                p.send_signal(s)
+            except ProcessLookupError:
+                pass
+            time.sleep(cach)
+        p.wait(20)
+        return co
+
+    I, Q, H, M = signal.SIGINT, signal.SIGQUIT, signal.SIGHUP, signal.SIGTERM
+    for ten, ds in (("SIGTERM", [M]), ("SIGQUIT", [Q]), ("SIGHUP rồi SIGTERM", [H, M]), ("Ctrl-C ba lần", [I, I, I]), ("Ctrl-C giữ liên tục", [I] * 40)):
+        chk(f"bị dừng bằng {ten}: dọn sạch bộ nhớ tạm", all(giet(*ds) and not sot() for _ in range(3)))
+    chk("tiến trình cháu cũng dừng", giet(M, lenh=("sh", "-c", f'(sleep 3; touch "{T}/chau") & wait')) and (time.sleep(3.2) or not (T / "chau").exists()))
+    giet(signal.SIGKILL, lenh=("sleep", "1"))
+    chk("bị SIGKILL: lượt sau tự dọn phần sót", bool(sot()) and "còn sót" in goi("kiem")[1] and not sot())
 finally:
     shutil.rmtree(T, ignore_errors=True)
 print("ĐẠT hết" if not truot else f"TRƯỢT {truot} ca")

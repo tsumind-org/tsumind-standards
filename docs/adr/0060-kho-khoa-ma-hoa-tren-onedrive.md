@@ -4,6 +4,9 @@
 - **Ngày**: 27/12/2026
 - **Thay**:
   - Quyết định cùng ngày ở phiếu `KN-0091` mục 1 ("agent không tạo, giữ hay dùng khoá ký phát hành").
+  - **Rào chắn 2 của [ADR-0024](0024-toan-quyen-agent-giu-4-rao-chan.md) mục 2.1** ("agent không tạo, xoay, thay, đọc khoá riêng"), phần **tạo** và **đọc để dùng**. Phần **xoay, thay** khoá của
+    sản phẩm đã phát hành giữ nguyên. ADR-0024 ghi rằng lời uỷ quyền trong chat không mở được rào này, nên việc mở nằm ở chính ADR này và chỉ có hiệu lực khi chủ dự án xác nhận đích danh rào 2.
+  - Phần "agent không chạm khoá riêng, không tạo khoá ký" ở [ADR-0022](0022-quyen-agent-toan-phan-co-rao-chan.md) (D-06) và [ADR-0002](0002-agent-tu-merge-pr-cua-may.md) điểm 4.
   - [ADR-0007](0007-kho-bi-mat-cli-may-agent.md) mục 3 điểm 5 dòng đầu, phần "không lên kho đám mây": nay được lên **kho này**, ở dạng mã hoá tại máy. Vẫn không lên Bitwarden Secrets Manager.
   - [ADR-0058](0058-agent-chi-dung-token-tu-kho.md) mục 2 điểm 1 và 5: thêm kho này làm nguồn thứ hai của token.
 - **Liên quan**: ADR-0034 (sao lưu 3-2-1), ADR-0019 (xoay khoá), ADR-0022 (duyệt Environment), `SECURITY_BASELINE.md` mục 12.15
@@ -35,6 +38,7 @@ chưa có bản sao nào. Hỏng ổ cứng là mất khoá ký, tức mất kh�
 4. **Ai mở được**: mỗi máy đã được tin có một khoá riêng, chỉ nằm trên máy đó; chủ dự án mở được bằng khoá khôi phục cất ngoài máy (chính là khoá giải mã sao lưu, `SECURITY_BASELINE.md` 12.12 điểm 6).
    Hai loại khoá này `MUST NOT` nằm trên OneDrive. Danh sách máy được tin nằm trên từng máy, không đọc từ OneDrive.
 5. **Chống thay tệp**: mỗi tệp có chữ ký của máy ghi, ký cả đường dẫn. Chữ ký sai, máy lạ, mất bản mới nhất, hoặc hai tệp cùng số bản thì công cụ dừng, không tự chọn bản khác.
+   **Giới hạn**: chỉ máy đã từng thấy bản mới nhất mới biết là nó bị mất. Máy mới, hoặc máy chưa thấy bản đó, sẽ dùng bản cũ hơn mà không báo. Việc cần chắc là bản mới thì đối chiếu số bản với máy ghi.
 6. **Chỉ thêm**: thay khoá là thêm bản mới, bản cũ được giữ. Công cụ không có lệnh xoá.
 7. **Token**: Bitwarden (`tsu-kv`) vẫn là nguồn gốc của token đã có ở đó, vì thu hồi tập trung và có nhật ký. Kho này giữ bản dự phòng, và là nguồn gốc của token chưa có trong Bitwarden. Kho Bitwarden
    không truy cập được thì agent `MAY` lấy từ kho này. Xoay token thì cập nhật cả hai nơi trước khi thu hồi token cũ.
@@ -47,12 +51,16 @@ chưa có bản sao nào. Hỏng ổ cứng là mất khoá ký, tức mất kh�
 - Bí mật của khách (`ubnd*`...) vẫn tách: chỉ phiên của repo đó dùng mục của repo đó, không trộn token giữa hai hệ.
 - Không in giá trị bí mật ở bất kỳ đâu; không để bản rõ trên OneDrive hay ổ Windows.
 
+- Khoá ký **giấy phép** (`tsu-lic`, [ADR-0008](0008-du-lieu-tuyet-doi-o-thiet-bi.md)) `MUST NOT` vào kho này: chủ dự án giữ ngoài máy agent.
+
 ## 4. Rủi ro chấp nhận
 
 - **Agent bị lừa có thể ký bậy.** Trước đây agent không dùng khoá ký nên không làm được việc này. Đã giảm bằng: công cụ từ chối lệnh chỉ để xem nội dung, có nhật ký, bước duyệt Environment giữ nguyên.
   Đây là rào chống sơ ý; chương trình chạy cùng người dùng hệ thống vẫn đọc được khoá của máy.
-- **Mất một máy đã được tin** là lộ mọi mục máy đó mở được: gỡ máy khỏi danh sách tin ở các máy còn lại, cất lại các mục bằng `--ban-moi`, xoay token. Khoá ký đã phát hành thì theo kế hoạch riêng.
+- **Mất một máy đã được tin** là lộ mọi mục máy đó mở được: chạy `tsu-kho go-may <tên>` ở các máy còn lại, cất lại các mục bằng `--ban-moi`, xoay token. Khoá ký đã phát hành thì theo kế hoạch riêng.
 - **Mất tài khoản OneDrive**: người khác chỉ có tệp mã hoá. Kho vẫn còn trên ổ của máy và ở máy khác.
+- **Tên thì không giấu**: owner, repo, tên mục và tên máy nằm ở tên tệp, ai vào được OneDrive đều đọc được.
+- **"Chỉ dùng mục của repo mình" là quy tắc**, công cụ không cưỡng chế: phiên nào trên máy cũng mở được mọi mục của máy đó.
 - OneDrive là **một** bản ngoài máy, không thay ba lớp sao lưu của ADR-0034.
 
 ## 5. Phương án đã loại

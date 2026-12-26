@@ -41,8 +41,9 @@ tsu-kho chay tsumind-org/tsulich/ky-phat-hanh/android-upload -- bash tools/ky-ap
 
 ## 3. Kiểm và khôi phục
 
-- `tsu-kho kiem`: mọi mục còn chữ ký đúng, giải mã được, không có tệp rõ hay tệp lạ trong kho. Lệnh chỉ thấy thư mục trên máy; biểu tượng OneDrive cho biết tệp đã tải lên chưa.
-- 👤 Mất máy: ở máy mới, chủ dự án mở bằng khoá khôi phục, trong terminal riêng, không bung ra ổ Windows:
+- `tsu-kho kiem`: mọi bản còn chữ ký đúng, không mục nào mất, không có tệp rõ, tệp lạ hay liên kết trong kho. Dòng LƯU Ý là bản cất trước khi máy này được tin. Lệnh chỉ thấy thư mục trên máy; biểu tượng OneDrive cho biết tệp đã tải lên chưa.
+- Mất một máy: ở các máy còn lại chạy `tsu-kho go-may <tên>`, cất lại các mục bằng `--ban-moi`, xoay token.
+- 👤 Khôi phục khi không còn máy nào: ở máy mới, chủ dự án mở bằng khoá khôi phục, trong terminal riêng, không bung ra ổ Windows:
 
   ```bash
   mkdir -m 700 ~/khoi-phuc && age -d -i <tệp khoá khôi phục> <tệp .tar.age> | tar -xf - -C ~/khoi-phuc

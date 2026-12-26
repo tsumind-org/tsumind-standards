@@ -34,6 +34,8 @@ chk "cài đặt: có bộ canh riêng" 'grep -q -- "--canh" "$HOME/.config/syst
 chk "canh: đạt thì im lặng" 'canh && [ ! -e "$tmp/bao.log" ]'
 mv "$TT" "$tmp/tt"; chk "canh: trượt thì mã 1, báo một lần mỗi ngày" '! canh && ! canh && [ "$(wc -l <"$tmp/bao.log")" = 1 ]'
 BAO="$TT.bao"; rm -f "$BAO" "$tmp/bao.log"; touch "$tmp/hong"; chk "canh: hộp báo không hiện được thì không đánh dấu đã báo" '! canh && [ ! -e "$BAO" ]'; rm "$tmp/hong"
+cp "$tmp/bin/msg.exe" "$tmp/msg"; printf '#!/bin/sh\nexit 1\n' >"$tmp/bin/msg.exe"
+chk "canh: không có msg.exe thì báo qua PowerShell" '! canh && grep -q "dang truot" "$tmp/ps.log" && [ -s "$BAO" ]'; cp "$tmp/msg" "$tmp/bin/msg.exe"; rm -f "$BAO"
 mkdir "$BAO"; chk "canh: không ghi được dấu vẫn báo" '! canh && [ "$(wc -l <"$tmp/bao.log")" = 1 ]'; rmdir "$BAO"; mv "$tmp/tt" "$TT"
 cp "$KEY" "$tmp/khoa-ngoai"
 # shellcheck disable=SC2034  # dùng trong chuỗi eval của chk

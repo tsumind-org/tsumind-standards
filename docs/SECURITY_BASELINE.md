@@ -702,7 +702,7 @@ check bắt buộc hay nhờ phiên khác duyệt/gộp hộ - kích lại bằn
 - Agent chỉ Approve bằng tài khoản đó trong rào chắn ADR-0005 (PR tác giả `agent`, check xanh, đã đọc toàn diff, không tệp nhạy cảm
   theo `kiem-tai-khoan-may.sh --tep-nhay-cam`), mở rộng bởi ADR-0015/0020 (chỉ qua `duyet-pr.py`), ADR-0023 (làn bản quyền) và
   ADR-0024 (05/12/2026: mọi PR của máy kể cả giấy phép, dòng bản quyền, chính cổng, kênh ủng hộ - làn C có rà độc lập opus; PR
-  Dependabot chỉ gồm commit của bot, MAJOR cần rà độc lập; giữ 4 rào chắn: bí mật, khoá ký/updater, không vượt ruleset + CI xanh,
+  Dependabot chỉ gồm commit của bot, MAJOR cần rà độc lập; giữ 4 rào chắn: bí mật, thay khoá ký/updater (tạo, dùng: ADR-0060), không vượt ruleset + CI xanh,
   cảnh báo bảo mật sửa rồi mới đóng). `MUST NOT` Request changes, tạo PR, push, gộp hay sửa
   cài đặt bằng nó; `MUST NOT` Approve PR do chính nó hay tài khoản ngoài máy tạo.
 - `kiem-tai-khoan-may.sh` báo tài khoản lạ hoặc active không phải `agent` ⇒ dừng tự gộp/duyệt, báo chủ dự án theo mục 12.3 (có thể là
@@ -763,7 +763,7 @@ check bắt buộc hay nhờ phiên khác duyệt/gộp hộ - kích lại bằn
    trực tiếp (`bws secret list` in CẢ giá trị), `MUST NOT` đặt access token vào argv (`bws -t`). Hook `noleak-guard` thi hành.
 2. **Token chỉ lấy từ kho** (từ v3.44.0, [ADR-0058](adr/0058-agent-chi-dung-token-tu-kho.md), HD-0286): dùng `tsu-kv chay <bo> -- <lệnh>`; công cụ bắt buộc đọc tệp thì
    `tsu-kv chay <bo> --tep <BIEN> -- <lệnh>` (tệp trên tmpfs, tự xoá). `MUST NOT` đọc thẳng `~/.config/tsumind/*.env`, trừ danh sách đóng ở ADR-0058 mục 3. Kho không truy cập
-   được thì dừng và báo, không lùi về tệp cũ. Script cũ chuyển dần: cổng 5v LƯU Ý tới hết 28/02/2027, sau đó chặn. Chỉ xoá tệp cũ khi `so-sanh` khớp và `xac-minh` báo sống.
+   được thì báo và chỉ được lấy bản dự phòng qua `tsu-kho` (mục 12.15), không có thì dừng; không lùi về tệp cũ. Script cũ chuyển dần: cổng 5v LƯU Ý tới hết 28/02/2027, sau đó chặn. Chỉ xoá tệp cũ khi `so-sanh` khớp và `xac-minh` báo sống.
 3. Machine account `MUST` chỉ có quyền **đọc** (ngoại lệ duy nhất: `may-agent-ghi` ghi được `tsumind-ghi`, ADR-0007 mục 3 điểm 10), theo 3 nhóm (`may-agent-doc`, `may-agent-ghi`, `may-dieu-phoi`); access token hạn
    <= 90 ngày, tệp `~/.config/tsumind/bws-<tai-khoan>.env` 600 trên ổ Linux, có dòng sổ hạn. Chủ dự án nhập bằng `tsu-kv dat-khoa`
    (terminal riêng, nhập ẩn); agent `MUST NOT` nhập/tạo/sửa access token, `MUST NOT` ghi bí mật trong kho bằng đường nào khác `tsu-kv ghi`, `MUST NOT` giữ mật khẩu chính Bitwarden.
@@ -947,10 +947,10 @@ Sự cố 05/12/2026: deploy key của bot excavator (scoop-bucket) và bot cậ
 1. Agent `MUST` cất khoá ký, token, cấu hình có bí mật của repo vào kho **ngay khi tạo**, trước khi dùng lần đầu, bằng `tsu-kho tao` hoặc `tsu-kho cat`. Hướng dẫn: `scripts/kho/README.md`.
 2. Tên mục `<owner>/<repo>/<loại>/<tên>`; loại: `ky-phat-hanh`, `ky-cap-nhat`, `token`, `cau-hinh`, `du-lieu`. Tên tệp do công cụ đặt. `MUST NOT` tạo tệp hay thư mục bằng tay trong kho.
 3. Dùng khoá bằng `tsu-kho chay <mục> -- <lệnh>`. `MUST NOT` giải mã bằng lệnh khác, in giá trị, hay chép tệp ra khỏi `$KHO_VAO`. Chỉ dùng mục của repo đang làm.
-4. Trước khi tạo khoá ký `MUST` chạy `tsu-kho liet-ke <owner>/<repo>` và xem repo đã phát hành bằng khoá nào chưa. Đã phát hành thì `MUST NOT` thay khoá (mục 12.3 điểm 4).
+4. Trước khi tạo khoá ký `MUST` chạy `tsu-kho liet-ke <owner>/<repo>` (mã khác 0 hay có dòng `MẤT` thì dừng) và xem repo đã phát hành bằng khoá nào chưa. Đã phát hành thì `MUST NOT` thay khoá (mục 12.3 điểm 4).
 5. `MUST NOT` để bản rõ của khoá, mật khẩu, token trên OneDrive, kể cả cạnh tệp đã mã hoá. Gặp thì cất bản mã hoá vào kho, báo chủ dự án và mở phiếu `XK` (khoá coi như có nguy cơ lộ).
 6. Khoá máy (`~/.config/tsumind-kho/may.key`) và khoá khôi phục của chủ dự án `MUST NOT` lên OneDrive, không chép sang máy khác. Thêm máy bằng `them-may` với khoá công khai lấy tại chỗ.
-7. `tsu-kho kiem` báo lỗi thì dừng dùng mục đó và báo chủ dự án; `MUST NOT` tự chọn bản cũ hơn để đi tiếp. Phiên điều phối chạy `kiem` mỗi tuần.
+7. `tsu-kho kiem` báo lỗi thì dừng dùng mục đó và báo chủ dự án; `MUST NOT` tự chọn bản cũ hơn để đi tiếp. Máy chưa từng thấy bản mới nhất thì không biết nó bị mất: trước khi ký phát hành, đối chiếu số bản với máy đã ghi. Phiên điều phối chạy `kiem` mỗi tuần.
 8. Token đã có trong Bitwarden thì lấy bằng `tsu-kv` (mục 12.7); kho này là bản dự phòng khi Bitwarden không truy cập được. Xoay token thì cập nhật cả hai nơi rồi mới thu hồi token cũ.
 9. Có khoá trong kho không thay cho bước duyệt: Environment ký vẫn chỉ chủ dự án duyệt bằng tay (ADR-0022).
 
