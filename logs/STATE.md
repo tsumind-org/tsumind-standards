@@ -17,9 +17,13 @@
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
+> **27/12/2026 - rà phiếu từ DELL và LM** (chủ dự án yêu cầu): kênh phiếu trực tiếp của ADR-0048 mục 2.2 chỉ nối DELL và LM, `TSUMIND-DEV` không đọc được, nên `LM-133`, `LM-134`, `LM-135` chưa kiểm được từ máy này.
+> Hai phiếu gửi cho máy `vp` còn bỏ sót: `XD-0102` (ở `tsumind-infra`, cho `tsucwico`, đang chặn giai đoạn 2 của `XD-0096`) và `HD-0282` (chỉ có trên nhánh `lm/phieu/HD-0282` của `linux-packages`, chưa có PR).
+> **Bước tiếp**: làm `XD-0102`; `HD-0282` gỡ gói đang phát hành nên chờ 👤; 👤 chọn cách nối đủ ba máy vào một kênh phiếu (sửa ADR-0048).
+>
 > **27/12/2026 - `13.167.0`**: cổng 5u so bản khai mạng với tờ khai dữ liệu (HD-0271 phần A), bắt lỗi thật ở `tsutmylink` (phiếu `LO-0081`). Đầu phiên điều phối tự nhắc khi canh DNS hỏng
 > (XD-0095), 👤 áp lại bộ hook mới có hiệu lực. Rà quét 26/12: chỉ còn Pillow chưa có bản vá. Dọn build: 0 GB (không build).
-> **Chờ chủ dự án**: `tsumind` có deploy qua CI không (HD-0253), vì mỗi lần sẽ phải bấm duyệt tay. **Bước tiếp**: BG-0041 mục 2, các việc còn lại đều chờ ngày hoặc bên ngoài.
+> `tsumind` giữ deploy từ máy (chủ dự án chọn 27/12/2026, HD-0253). **Bước tiếp**: BG-0041 mục 2, các việc còn lại đều chờ ngày hoặc bên ngoài.
 >
 > **26/12/2026 (22 giờ) - `13.165.0`**: chủ dự án uỷ quyền agent tự gửi duyệt cửa hàng (HD-0269), chọn Bitwarden làm kho mật khẩu chính, cho agent chạy sao lưu khoá ký. `TSUMIND-DEV` đã có bản sao
 > lưu mã hoá, chạy mỗi giờ; bản `.age` đã chép lên OneDrive của chủ dự án (mã băm khớp), khoá giải mã chủ dự án báo đã cất ở Bitwarden; có khoá mới thì phải chép lại. Xoá `WINGET_TOKEN` ở `tsucontact` (LO-0053). Dọn build: 0 GB (không build).

@@ -3,7 +3,7 @@
 - **Mã phiếu**: HD-0253
 - **Từ**: phiên kênh LM trên máy chính - **Đến**: tsumind-standards (phiên điều phối)
 - **Thời điểm**: 23/12/2026
-- **Trạng thái**: ĐANG LÀM - còn `app-la-ban` (máy `dell`), `tsumind`, `tsumind-nuicam3d`; chưa chặn lệnh cục bộ
+- **Trạng thái**: ĐANG LÀM - còn `app-la-ban` (máy `dell`), `tsumind-nuicam3d`; `tsumind` giữ deploy từ máy (chủ dự án 27/12/2026); chưa chặn lệnh cục bộ
 - **Ưu tiên / hạn**: vừa; mỗi repo làm khi có phiên của repo đó
 - **AKB**: -
 
@@ -28,7 +28,7 @@ Repo chưa có workflow deploy chạy được thì vẫn deploy cục bộ như
 | `lotus-share` | `scripts/deploy-website.sh` (khẩn cấp) | `website-deploy.yml`, đạt 24/12/2026 | - |
 | `tsucontact` | `website/package.json` | `deploy-website.yml`, Environment và token đặt 26/12/2026 | - |
 | `tsucwico` | `scripts/deploy-website.sh` (khẩn cấp) | `deploy-website.yml`, đạt 24/12/2026 | - |
-| `tsumind` | `package.json`, `infrastructure/canh-site-cron` | chưa có; có dữ liệu cá nhân nên mỗi lần deploy phải 👤 duyệt tay (ADR-0003 mục 4.1), chờ 👤 chọn | - |
+| `tsumind` | `package.json`, `infrastructure/canh-site-cron` | không làm: chủ dự án chọn 27/12/2026 giữ agent tự deploy từ máy, vì qua CI thì mỗi lần phải bấm duyệt | không cấm |
 | `tsudisk` | `website/scripts/deploy.sh` (khẩn cấp) | `deploy-website.yml`, đạt 24/12/2026 | - |
 | `tsuswico` | `scripts/deploy-website.sh` (khẩn cấp) | `deploy-website.yml`, đạt 25/12/2026 | - |
 | `tsutramon` | `scripts/deploy-website.sh` (khẩn cấp) | `website.yml`, đạt 24/12/2026 | - |
@@ -40,7 +40,7 @@ Repo chưa có workflow deploy chạy được thì vẫn deploy cục bộ như
 
 ## 4. Tiêu chí xong
 
-Mọi dòng ở mục 3 có workflow đã chạy đạt và cột cuối ghi số PR; không còn token ghi production ở máy cho các repo này.
+Mọi dòng ở mục 3, trừ `tsumind`, có workflow đã chạy đạt và cột cuối ghi số PR; không còn token ghi production ở máy cho các repo này.
 
 ## 5. Kết quả (phiên nhận điền)
 
