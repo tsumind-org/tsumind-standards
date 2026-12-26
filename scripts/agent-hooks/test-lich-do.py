@@ -6,6 +6,8 @@ import importlib.util
 import os
 import tempfile
 
+os.environ["CANH_DNS_GOC"] = os.path.join(tempfile.mkdtemp(), "canh-dns")  # khong doc ket qua that cua may
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("lich_do", os.path.join(HERE, "lich-do.py"))
 m = importlib.util.module_from_spec(spec)
@@ -127,6 +129,30 @@ except OSError:
 check("ghi qua thu muc symlink bi tu choi", sym_ok)
 check("remote https/ssh", m.repo_tu_remote("git@github.com:Tsumind-Org/X.git") == "tsumind-org/x"
       and m.repo_tu_remote("https://github.com/o/r.git") == "o/r" and m.repo_tu_remote("") == "")
+
+# canh DNS tai may (XD-0095)
+goc = os.environ["CANH_DNS_GOC"]
+kt = os.path.join(d, "khong.tsv")
+
+
+def dns(nd, lui=0, repo=m.REPO_DIEU_PHOI):
+    with open(os.path.join(goc, "ket-qua.tsv"), "w", encoding="utf-8") as f:
+        f.write(nd % int(now.timestamp() - lui * 86400) if "%d" in nd else nd)
+    return m.dong_nhac(repo, path=kt, bay_gio=now)
+
+
+check("may chua cai canh DNS => im lang", m.dong_nhac(m.REPO_DIEU_PHOI, path=kt, bay_gio=now) == [])
+os.mkdir(goc)
+check("da cai, chua co ket qua => nhac", "khong doc duoc" in m.dong_nhac(m.REPO_DIEU_PHOI, path=kt, bay_gio=now)[0])
+check("dat, con han => im lang", dns("%d\tđạt\tok\n", 7) == [])
+check("dat, qua han => nhac", "qua 8 ngay" in dns("%d\tđạt\tok\n", 9)[0])
+hong = dns("%d\thỏng\tzone bi-mat LECH\n")
+check("hong => nhac, khong in ly do", len(hong) == 1 and "HONG" in hong[0] and "bi-mat" not in hong[0])
+check("tep hong => nhac", "khong doc duoc" in dns("linh tinh\n")[0])
+check("moc qua lon => nhac, khong crash", "khong doc duoc" in dns("9" * 400 + "\tđạt\tx\n")[0])
+check("moc tuong lai => nhac", "tuong lai" in dns("%d\tđạt\tx\n", -2)[0])
+check("repo thuong khong thay canh DNS", dns("%d\thỏng\tx\n", repo="tsumind-org/a") == [])
+check("co ca bo dem lich => giu ca hai", len(m.dong_nhac(m.REPO_DIEU_PHOI, path=p, bay_gio=now)) >= 2)
 
 print("%d/%d dat" % (ok, total))
 sys.exit(0 if ok == total else 1)

@@ -192,6 +192,43 @@ class Thu(unittest.TestCase):
         self.play(url="chưa có")
         self.lech("không có địa chỉ", "--truoc-khi-gui")
 
+    def test_ban_khai_mang_khop_to_du_lieu(self):
+        def dong(nhan, gia):
+            self.ghi("docs/store/google-play.md", ho_so() + f"| {nhan} | {gia} | mã | {ngay()} |\n")
+        vi = "An toàn dữ liệu | Có thu thập hoặc chia sẻ loại dữ liệu bắt buộc khai báo"
+        gop = "Nội dung | An toàn dữ liệu - thu thập hoặc chia sẻ loại dữ liệu bắt buộc nào không"
+        anh = "Data safety | Does your app collect or share any of the required user data types?"
+        mot = "App có thu thập hoặc chia sẻ dữ liệu người dùng không?"
+        for k in cong.KENH_DU_LIEU:
+            self.ghi("network-egress.json", '{"v": 1, "%s": {"hosts": ["a.tsumind.com"]}}' % k)
+            for nhan, gia in ((vi, "`Không`"), (gop, "**Không** (mọi loại)"), (anh, "**No** (đề xuất)"), (mot, "**Không**"),
+                              ("Thu thập và chia sẻ dữ liệu | Có thu thập hoặc chia sẻ dữ liệu không", "Không"), (vi, "_Không_"), (vi, "❌ Không"),
+                              (vi, "Không có thu thập dữ liệu"), (vi, "Không (app không có thu thập gì)"), ("Tờ khai", "Không thu thập, không chia sẻ dữ liệu; chỉ gọi bản kê")):
+                dong(nhan, gia)
+                self.lech(k)
+            for nhan, gia in ((vi, "`Có`"), (anh, "Yes"), (mot, "Không chia sẻ; có thu thập vị trí gần đúng"),
+                              ("Nội dung ứng dụng > An toàn dữ liệu | Có thu thập hoặc chia sẻ dữ liệu người dùng", "Có"),
+                              (vi, "Có | Không thu thập dữ liệu vị trí chính xác")):
+                dong(nhan, gia)
+                f = self.r / "docs/store/google-play.md"  # dòng riêng từng loại dữ liệu không phải câu hỏi chung
+                f.write_text(f.read_text(encoding="utf-8") + "| An toàn dữ liệu > Danh bạ | Có thu thập hoặc chia sẻ dữ liệu danh bạ | `Không` | mã | x |\n"
+                             "| ATDL | Có thu thập hoặc chia sẻ dữ liệu danh bạ | `Không` | mã | x |\n| ATDL | Có thu thập dữ liệu vị trí chính xác | Không | mã | x |\n"
+                             "| ATDL | Yêu cầu xoá dữ liệu đã thu thập | Không | mã | x |\n| Danh bạ | Thu thập hoặc chia sẻ dữ liệu này | `Không` | mã | x |\n| IARC | Chia sẻ vị trí | `Không` | mã | x |\n", encoding="utf-8")
+                self.assertEqual(self.chay()[0], 0, nhan)
+            for nhan, gia in (("ATDL | Dữ liệu thu thập có mã hoá khi truyền", "Có"), (vi, "xem ghi chú")):
+                dong(nhan, gia)
+                self.lech("không thấy câu trả lời")
+        dong(vi, "Có")
+        self.ghi("docs/store/IDENTITY.md", "Gói `com.tsumind.thu`.\n\n| Mục | Khai |\n| --- | --- |\n| Tờ khai dữ liệu | Không thu thập, không chia sẻ dữ liệu; x |\n")
+        self.lech("IDENTITY.md:5")
+        dong(vi, "`Không`")
+        for m in ('{"v": 1, "update_hosts": ["tsumind.com"]}', '{"map_tiles": null}'):
+            self.ghi("network-egress.json", m)
+            self.assertEqual(self.chay()[0], 0, m)
+        for m in ("{", "[]"):
+            self.ghi("network-egress.json", m)
+            self.lech("network-egress.json: không đọc được")
+
 
 if __name__ == "__main__":
     unittest.main()

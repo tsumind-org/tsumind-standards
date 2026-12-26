@@ -28,7 +28,7 @@ Repo chưa có workflow deploy chạy được thì vẫn deploy cục bộ như
 | `lotus-share` | `scripts/deploy-website.sh` (khẩn cấp) | `website-deploy.yml`, đạt 24/12/2026 | - |
 | `tsucontact` | `website/package.json` | `deploy-website.yml`, Environment và token đặt 26/12/2026 | - |
 | `tsucwico` | `scripts/deploy-website.sh` (khẩn cấp) | `deploy-website.yml`, đạt 24/12/2026 | - |
-| `tsumind` | `package.json`, `infrastructure/canh-site-cron` | chưa thấy | - |
+| `tsumind` | `package.json`, `infrastructure/canh-site-cron` | chưa có; có dữ liệu cá nhân nên mỗi lần deploy phải 👤 duyệt tay (ADR-0003 mục 4.1), chờ 👤 chọn | - |
 | `tsudisk` | `website/scripts/deploy.sh` (khẩn cấp) | `deploy-website.yml`, đạt 24/12/2026 | - |
 | `tsuswico` | `scripts/deploy-website.sh` (khẩn cấp) | `deploy-website.yml`, đạt 25/12/2026 | - |
 | `tsutramon` | `scripts/deploy-website.sh` (khẩn cấp) | `website.yml`, đạt 24/12/2026 | - |

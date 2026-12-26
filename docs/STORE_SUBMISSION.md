@@ -175,7 +175,8 @@ Không gồm dự án của khách và hồ sơ chứng nhận, huy hiệu (`CER
 **Cổng máy kiểm** cho hồ sơ Google Play: `.standards/scripts/check-store-declarations.py`.
 
 - Mỗi lượt CI (mục 5u của `check-standards.sh`): tên gói và mọi quyền trong mã phải được khai trong hồ sơ, tên và mô tả đúng giới hạn ký tự. Nhắc quyền ở câu
-  phủ định ("đã gỡ", "không xin") không tính là khai. LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027.
+  phủ định ("đã gỡ", "không xin") không tính là khai. Từ `v13.167.0`: `network-egress.json` có `map_tiles`, `org_workspace` hay `org_identity` thì bảng hồ sơ
+  phải trả lời câu "có thu thập hoặc chia sẻ dữ liệu", và không được trả lời "Không" (cổng chỉ đọc dòng bảng). LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027.
 - Ngay trước khi gửi, chạy thêm trên manifest đã gộp của gói (dạng XML: `bundletool dump manifest --bundle=<tệp.aab>` với `.aab`, `apkanalyzer manifest print` với `.apk`):
 
   ```bash
