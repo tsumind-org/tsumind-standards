@@ -273,7 +273,7 @@ c, o, s = ghi("c", "X_TOKEN", "--ghi-chu", "khong co han"); chk("ghi: bắt bu�
 c, o, s = ghi("c", "X_TOKEN", G, *NC); chk("ghi: giá trị trên dòng lệnh bị từ chối", c == 1 and s and not kho("C__X_TOKEN"))
 open(H + "/g.env", "w").write(f"KHAC=1\nX_TOKEN='{V3.replace(chr(39), '')}'\n"); os.chmod(H + "/g.env", 0o600)
 c, o, s = ghi("c", "X_TOKEN", *NC, "--tu-tep", H + "/g.env"); chk("ghi: --tu-tep lấy đúng biến", c == 0 and s and kho("C__X_TOKEN")["value"] == V3.replace("'", ""))
-os.chmod(H + "/g.env", 0o644); c, o, s = ghi("c2", "X_TOKEN", *NC, "--tu-tep", H + "/g.env"); chk("ghi: từ chối tệp 644", c == 1 and not kho("C2__X_TOKEN"))
+os.chmod(H + "/g.env", 0o640); c, o, s = ghi("c2", "X_TOKEN", *NC, "--tu-tep", H + "/g.env"); chk("ghi: từ chối tệp 640", c == 1 and not kho("C2__X_TOKEN"))
 open(H + "/lech", "w").close(); c, o, s = ghi("d", "X_TOKEN", *NC); chk("ghi: đọc lại lệch ⇒ báo lỗi", c == 1 and "KHÔNG khớp" in o and s); os.unlink(H + "/lech")
 open(H + "/hong", "w").close(); c, o, s = ghi("e", "X_TOKEN", *NC); chk("ghi: bws lỗi không lộ giá trị", c == 1 and s and not kho("E__X_TOKEN")); os.unlink(H + "/hong")
 fx = json.load(open(FG))
