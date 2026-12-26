@@ -1,9 +1,10 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.58.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.59.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
 >
+> **v2.59.0** (27/12/2026, bộ quy ước v13.170.0): mục 4.3 - ngưỡng tự nén giảm từ 300K xuống 200K token.
 > **v2.58.0** (27/12/2026, bộ quy ước v13.168.0, [ADR-0059](adr/0059-kenh-phieu-chung-cho-moi-may.md)): mục 7.7 mới - kênh phiếu chung cho mọi máy bằng `tsu-kenh`.
 > **v2.57.0** (25/12/2026, bộ quy ước v13.160.0): mục 6.8 mới - cần chủ dự án duyệt, cấp quyền hay thao tác thì gửi liên kết mở thẳng tới chỗ bấm.
 > **v2.56.2** (25/12/2026, bộ quy ước v13.159.3): Dependabot không phản hồi thì mở PR riêng mang nguyên bản vá.
@@ -279,9 +280,10 @@ Kế hoạch cũ dạng bảng hoặc emoji vẫn dùng được; khi sửa kế
 
 ### 4.3. Quản lý ngữ cảnh (MUST)
 
-- Ngưỡng tự nén của máy là **300K token** (`autoCompactWindow`), không phải cửa sổ 1M của mô hình: mỗi lượt gửi lại
-  toàn bộ ngữ cảnh, ngữ cảnh lớn nhân chi phí của mọi lượt sau và làm giảm mức tuân thủ quy ước. 300K = chi phí cố
-  định của phiên (prompt hệ thống, công cụ, `CLAUDE.md`/`AGENTS.md`, khoảng 30-60K) + đủ chỗ cho một Phase lớn.
+- Ngưỡng tự nén của máy là **200K token** (`autoCompactWindow`, chủ dự án 27/12/2026; trước đó 300K), không phải cửa sổ 1M của mô hình: mỗi lượt gửi lại
+  toàn bộ ngữ cảnh, ngữ cảnh lớn nhân chi phí của mọi lượt sau và làm giảm mức tuân thủ quy ước. 200K = chi phí cố
+  định của phiên (prompt hệ thống, công cụ, `CLAUDE.md`/`AGENTS.md`, khoảng 30-60K) + đủ chỗ cho một Phase; Phase lớn hơn thì chia mốc và chốt tệp.
+  Mỗi máy phải đặt khoá này trong cấu hình Claude Code; thiếu thì máy không tự nén ở mốc đó và status line ghi `chưa đặt autoCompactWindow`.
 - Status line hiện `ctx %` theo ngưỡng tự nén: **vàng >= 70%**, **đỏ >= 90%**, trên 100% = phiên mở trước khi đổi cấu hình. Vàng/đỏ giữa Phase: chốt tiến độ vào tệp
   rồi đề nghị `/compact giữ Phase <id>, tệp đang sửa, lỗi chưa xử lý`. Xong Phase: chủ dự án muốn tiết kiệm token thì `/clear`; không có thì agent làm tiếp, máy tự nén.
 - Việc không liên quan tới việc đang làm: chủ dự án nên `/clear` trước.

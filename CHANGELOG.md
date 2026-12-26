@@ -8,6 +8,12 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.170.0 - 27/12/2026
+
+- **Ngưỡng tự nén ngữ cảnh giảm từ 300K xuống 200K token** (chủ dự án): `AGENT_PROTOCOL.md` mục 4.3, mẫu cấu hình ở `scripts/agent-hooks/README.md`, mặc định của `statusline.py`.
+- Status line báo `chưa đặt autoCompactWindow` khi máy thiếu khoá này; trước đây nó hiện ngưỡng mặc định như thể đã đặt.
+- Mỗi máy: chủ dự án đặt `"autoCompactWindow": 200000` trong cấu hình Claude Code và áp lại bộ hook.
+
 ## 13.169.0 - 27/12/2026
 
 - **Gửi bài học về phiên điều phối kể cả khi đã tự sửa xong** (LM-123, LM-134): `KNOWLEDGE_BASE.md` mục 7.1.

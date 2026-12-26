@@ -73,5 +73,23 @@ ck("hẹp bỏ thanh", "━" not in run(rl(50, 60), cols="80")[1])
 ck("cửa sổ hết hạn bị bỏ", "5 giờ" not in run(rl(50, 60, r5=now - 5), cfg="/x/.claude-mot")[1])
 ck("kiểu sai không sập", run({"rate_limits": [1], "model": "x", "context_window": 3})[0] == 0)
 ck("ký tự điều khiển bị lọc", "\x07" not in run({"model": {"display_name": "a\x07b"}})[2])
+home = os.path.join(tmp, "h")  # HOME giả: không đọc cấu hình thật của máy
+os.makedirs(os.path.join(home, ".claude"))
+
+
+def ctx(cai_dat):
+    with open(os.path.join(home, ".claude", "settings.json"), "w", encoding="utf-8") as f:
+        json.dump(cai_dat, f)
+    cu, os.environ["HOME"] = os.environ.get("HOME", ""), home
+    try:
+        return run({"context_window": {"current_usage": {"input_tokens": 100000}}})[1].splitlines()[0]
+    finally:
+        os.environ["HOME"] = cu
+
+
+t = ctx({"autoCompactWindow": 400000})
+ck("ctx theo autoCompactWindow", "ctx 25% (100k/400k)" in t and "chưa đặt" not in t)
+t = ctx({})
+ck("thiếu autoCompactWindow: 200k và báo", "ctx 50% (100k/200k) (chưa đặt autoCompactWindow)" in t)
 print(f"{ok}/{ok + bad} đạt")
 sys.exit(bool(bad))
