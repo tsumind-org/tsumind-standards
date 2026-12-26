@@ -54,7 +54,7 @@ a3b36d86de2333b2f0275e6f9dbe0417570d9383a200bf698294f0764145b10f  docs/adr/0002-
 821815e0dc3ec026481d22f2173065839ac434696f056fc6ab397ad8609d777a  docs/adr/0004-uy-quyen-tai-khoan-may-va-dependabot.md
 f42d9f3574e6ed5dbe842f4aacf026495f5d2d87a068364dc74607be97bca96e  docs/adr/0005-nguoi-duyet-tren-may-agent-duyet-code-owner.md
 af6ee3935b7a4107bdaa2eaf5467ac9cb5d247a887d7d18499137130c7fc436e  docs/adr/0006-goi-github-free-va-lop-bu-repo-private.md
-3f97331b210a0e31983dc9089533fa260783a117e1951ae9a27565699d7376a5  docs/adr/0007-kho-bi-mat-cli-may-agent.md
+a907f8099617dbbfa8d24f2d3fa6bfbeb1d5bf9df69c5d4d932ad377aff0414d  docs/adr/0007-kho-bi-mat-cli-may-agent.md
 b07f395ae7d3ee754df9a9eb1fdcaefc7debd7962a17a9270653c69a5208f314  docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md
 ad26cb5f3e951b85dd5cc5c2fbe67c5f07b5e31e9b3a40d2225e0df4d5190cb7  docs/adr/0009-thu-tu-nen-tang-website-windows-android.md
 550d3b3993bdd3aa2f270d52a9632e9f37d4d44ea413ad3a4e022d2abe74ea9d  docs/adr/0010-bo-cuc-projects-va-tang-dieu-huong-agent.md
@@ -207,9 +207,9 @@ cdbb414591660cb359e4fb5cfd53df2aad110130e7c799cbd8c6a3fb505beadf  scripts/kiem-m
 190f537c637b8511553830f5122aad0712eea59e12c92d45b77d3368537ef326  scripts/kv/README.md
 c64fdde9523fcf4b707ffbfa393e2accd4c2c2f52edc4cfb4c44a9e65100dbd3  scripts/kv/bws.sha256
 e12d0f5e80a76d4816b92ff95bf746212c085950ff75e8d4a39ae452ad73620e  scripts/kv/cai-kv.sh
-00a5412157bbd580776b2d54222404f15c32d1084f33a458f76405eec5b5153c  scripts/kv/test-tsu-kv.py
+bf1effaa8059499be1fac7a472624f4b38d3d8daa469536f3f072da62bb566cb  scripts/kv/test-tsu-kv.py
 d7f1d61a1da2006616b63cd4869fb501cf7ce02aca1645d4d7c0a7e9850553bf  scripts/kv/tsu-clip.ps1
-659cc0decf23932d308a9a50fd2f55b3b142578497a0c5f2b954f2e76ae41c30  scripts/kv/tsu-kv.py
+964dbdea1b2185bf7769c562753985c619188481783e3f8d6bef77b0049d8461  scripts/kv/tsu-kv.py
 dcb1419ed840fe7f9648f51020fe2dec62aa96973405e55981840a7858738262  scripts/kv/tsu-nhan-bi-mat
 2119e0c40e524a847ab3d67251868187e0eb0bf34f92c11ff554b711ae644bac  scripts/luu-y.py
 d7117b82e6f61ee1ad895e1ff9c7ce32ecef717771262fd3230de0548fefa8bd  scripts/make-manifest.sh

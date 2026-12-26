@@ -57,7 +57,14 @@ KHACH = {  # khách -> tài khoản máy, project trong tổ chức riêng, ti�
 TK_KHACH = {k["tai_khoan"]: k["repos"] for k in KHACH.values()}
 PJ_KHACH = {k["project"]: k["tien_to"] for k in KHACH.values()}
 TK_GHI, PJ_GHI = "may-agent-ghi", "tsumind-ghi"  # ADR-0007 mục 3 điểm 10: một tài khoản, một project được ghi
-CAM_GHI = re.compile(r"SIGNING|PRIVATE_KEY|KEYSTORE|PASSPHRASE|MINISIGN|RESTIC")  # khoá ký, khoá sao lưu: mục 3 điểm 5
+# Chỉ nhận tên biến dạng token: chặn luôn biến điều khiển tiến trình (BASH_ENV, PATH...) và biến đổi đích gọi (*_BASE_URL, *_PROXY).
+BIEN_GHI = re.compile(r"[A-Z][A-Z0-9_]*_(API_KEY|TOKEN|SECRET|ACCOUNT_ID|PROJECT_ID|DATABASE_URL)")
+# Khoá ký, khoá sao lưu, khách: mục 3 điểm 5. Khớp theo từng đoạn tên để AGE không chặn nhầm STORAGE.
+CAM_GHI = re.compile(r"(^|_)(SIGN|SIGNING|SIGNER|CODESIGN|KEYSTORE|PASSPHRASE|MINISIGN|RESTIC|AGE|UPDATER|GPG|PGP|PFX|P12|JKS|UBND|WEDDING_SUMY)(_|$)|PRIVATE_KEY")
+KHOA_RIENG = re.compile(r"PRIVATE KEY|AGE-SECRET-KEY-|LS0tLS1CRUdJTi", re.I)  # đoạn cuối: base64 của "-----BEGIN"
+# Không bao giờ tiêm vào lệnh con, dù ai ghi vào kho: các biến này làm lệnh chạy mã khác cạnh token.
+BIEN_CAM = re.compile(r"(PATH|HOME|IFS|ENV|BASH_ENV|SHELLOPTS|BASHOPTS|PS4|PROMPT_COMMAND|CDPATH|EDITOR|PAGER"
+                      r"|(LD|DYLD|PYTHON|NODE|NPM|GIT|PERL|RUBY|SSL|CURL)_?[A-Z0-9_]*|[A-Z0-9_]*_PROXY|TSU_KV_[A-Z0-9_]*)")
 PROJECT = ("tsumind-doc", "tsumind-ghi", "tsumind-dieu-phoi") + tuple(PJ_KHACH)  # ADR-0007 mục 3 điểm 2 + 9
 
 
@@ -196,6 +203,7 @@ def lay_bo(tk, bos):
     ds = goi_bws(tk, "secret", "list")
     can = {chuan_bo(b)[1]: chuan_bo(b)[0] for b in bos}
     out = {chuan_bo(b)[0]: {} for b in bos}
+    noi = {}
     for s in ds:
         key = s.get("key", "")
         if "__" not in key:
@@ -204,8 +212,12 @@ def lay_bo(tk, bos):
         if up in can:
             if not BIEN_RE.match(bien):
                 raise Loi(f"bí mật `{key}`: tên biến `{bien}` không hợp lệ")
+            if BIEN_CAM.fullmatch(bien):
+                raise Loi(f"bí mật `{key}`: `{bien}` điều khiển cách lệnh chạy - từ chối, báo chủ dự án kiểm kho")
             if bien in out[can[up]]:
                 raise Loi(f"bí mật `{key}` trùng tên ở nhiều project - sửa trong kho")
+            if noi.setdefault(up, s.get("projectId")) != s.get("projectId"):
+                raise Loi(f"bó `{can[up]}` nằm ở nhiều project - từ chối, chủ dự án kiểm kho (biến lạ có thể do tài khoản khác thêm)")
             out[can[up]][bien] = s.get("value", "")
     for b, v in out.items():
         if not v:
@@ -603,12 +615,20 @@ def lenh_ghi(tk, a):
     if len(a) != 2 or a[0].startswith("-"):
         raise Loi('tsu-kv ghi <bo> <BIEN> [--tu-tep <tệp>] --ghi-chu "<quyền>; han=YYYY-MM-DD|khong" [--ghi-de] - giá trị KHÔNG đặt trên dòng lệnh')
     (bo, up), bien, note = chuan_bo(a[0]), a[1], chon.get("--ghi-chu", "").strip()
-    if not BIEN_RE.match(bien):
-        raise Loi("tên biến không hợp lệ")
-    if CAM_GHI.search(up + "__" + bien) or any(bo.startswith(t) for t in PJ_KHACH.values()):
+    if CAM_GHI.search(up) or CAM_GHI.search(bien) or any(bo.startswith(t) for t in PJ_KHACH.values()):
         raise Loi("khoá ký, khoá sao lưu và bí mật của khách không vào kho này (ADR-0007 mục 3 điểm 5)")
-    if not re.search(r"(^|[;\s])han=(\d{4}-\d\d-\d\d|khong)$", note):
+    if not BIEN_GHI.fullmatch(bien) or BIEN_CAM.fullmatch(bien):
+        raise Loi("tên biến phải là dạng token: <NỀN TẢNG>_API_KEY, _TOKEN, _SECRET, _ACCOUNT_ID, _PROJECT_ID, _DATABASE_URL")
+    han = re.search(r"(?:^|[;\s])han=(\d{4}-\d\d-\d\d|khong)$", note)
+    if not han:
         raise Loi('--ghi-chu phải kết thúc bằng han=YYYY-MM-DD hoặc han=khong (ADR-0058 mục 2 điểm 3)')
+    if han[1] != "khong":
+        try:
+            time.strptime(han[1], "%Y-%m-%d")
+        except ValueError:
+            raise Loi("han= không phải ngày có thật") from None
+        if han[1] < time.strftime("%Y-%m-%d"):
+            raise Loi("han= đã qua")
     if "--tu-tep" in chon:
         p = os.path.abspath(os.path.expanduser(chon["--tu-tep"]))
         kiem_duong_ra(p)
@@ -619,8 +639,8 @@ def lenh_ghi(tk, a):
     elif sys.stdin.isatty():
         raise Loi("giá trị phải đi qua stdin (ống) hoặc --tu-tep")
     else:
-        gt = sys.stdin.read().rstrip("\r\n")
-    if not gt or len(gt) > 8192 or re.search(r"[\x00-\x1f\x7f]", gt) or "PRIVATE KEY" in gt:
+        gt = sys.stdin.read().strip()
+    if not gt or len(gt) > 8192 or re.search(r"[\x00-\x1f\x7f]", gt) or KHOA_RIENG.search(gt):
         raise Loi("giá trị rỗng, quá dài, nhiều dòng hoặc là khoá riêng - không ghi")
     key = f"{up}__{bien}"
     pj = [p.get("id") for p in goi_bws(tk, "project", "list") if p.get("name") == PJ_GHI]
@@ -628,17 +648,20 @@ def lenh_ghi(tk, a):
         raise Loi(f"không thấy đúng một project `{PJ_GHI}`")
 
     def tim():
-        return [s for s in goi_bws(tk, "secret", "list") if s.get("key") == key]
-    cu = tim()
+        ds = goi_bws(tk, "secret", "list")
+        return [s for s in ds if s.get("key") == key], [s for s in ds if s.get("key", "").startswith(up + "__")]
+    cu, ca_bo = tim()
+    if any(s.get("projectId") != pj[0] for s in ca_bo):
+        raise Loi(f"bó `{bo}` đã có ở project khác - không thêm vào")
     if len(cu) > 1 or (cu and cu[0].get("projectId") != pj[0]):
         raise Loi(f"`{key}` trùng tên hoặc nằm ở project khác - chủ dự án sửa trong kho")
     doi_gt = not cu or not hmac.compare_digest(cu[0].get("value", "").encode(), gt.encode())
     if cu and not doi_gt and cu[0].get("note") == note:
         print(f"đã khớp: {key} - không đổi")
-        ghi_nhat_ky(tk, "ghi", [bo], "khop")
+        ghi_nhat_ky(tk, "ghi", [key], "khop")
         return 0
-    if cu and doi_gt and bo.endswith("-tao-token"):
-        raise Loi(f"`{bo}` là token gốc: chỉ chủ dự án thay giá trị (ADR-0031)")
+    if ca_bo and bo.endswith("-tao-token"):
+        raise Loi(f"`{bo}` là token gốc đã có: chỉ chủ dự án sửa giá trị, ghi chú hoặc thêm biến (ADR-0031)")
     if cu and not ghi_de:
         raise Loi(f"`{key}` đã có và khác - thêm --ghi-de nếu đúng là bản mới (giá trị cũ mất hẳn)")
     try:  # bws chỉ nhận giá trị qua đối số: lộ trong /proc của máy này khoảng một giây (ADR-0007 mục 3 điểm 10)
@@ -647,13 +670,20 @@ def lenh_ghi(tk, a):
         else:
             goi_bws(tk, "secret", "create", f"--note={note}", "--", key, gt, pj[0])
     except Loi:  # không chuyển tiếp thông báo của bws: có thể nhắc lại đối số
-        raise Loi(f"bws không ghi được `{key}` - kiểm quyền Can read, write của `{TK_GHI}` ở `{PJ_GHI}`") from None
-    moi = tim()
+        bao(f"bws báo lỗi khi ghi `{key}` - đọc lại kho để biết kết quả (quyền cần: Can read, write ở `{PJ_GHI}`)")
+    try:
+        moi = tim()[0]
+    except Loi:
+        ghi_nhat_ky(tk, "ghi", [key], "KHONG RO")
+        raise Loi(f"KHÔNG RÕ `{key}` đã ghi hay chưa: không đọc lại được kho - chạy lại đúng lệnh này") from None
+    if [(s.get("id"), s.get("value"), s.get("note")) for s in moi] == [(s.get("id"), s.get("value"), s.get("note")) for s in cu]:
+        raise Loi(f"CHƯA ghi `{key}`: kho không đổi")
     if len(moi) != 1 or moi[0].get("note") != note or not hmac.compare_digest(moi[0].get("value", "").encode(), gt.encode()):
+        ghi_nhat_ky(tk, "ghi", [key], "LECH")
         raise Loi(f"đã ghi `{key}` nhưng đọc lại KHÔNG khớp - kiểm ngay trong kho")
     viec = "tạo" if not cu else "đổi giá trị" if doi_gt else "sửa ghi chú"
     print(f"{viec}: {key} (dài {len(gt)}) ở {PJ_GHI}, đọc lại khớp")
-    ghi_nhat_ky(tk, "ghi", [bo], viec)
+    ghi_nhat_ky(tk, "ghi", [key], viec)
     return 0
 
 

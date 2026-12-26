@@ -62,7 +62,7 @@ repo, nên 50+ repo vẫn chỉ cần 3 nhóm. Hạn mức kiểm lại lúc t�
    + mật khẩu chính mạnh + tệp khoá/YubiKey nếu có; bản sao `.kdbx` lên ổ ngoài là đủ - tệp đã mã hoá). Không cần Bitwarden Password Manager.
 7. **Access token của machine account** là bí mật gốc duy nhất trên máy cho kho: hạn <= 90 ngày, ghi sổ hạn (`so-han.py them`), tệp 600 trong
    thư mục 700 trên ổ Linux. Nghi lộ ⇒ thu hồi trên web (toàn bộ agent mất quyền ngay) + phiếu XK.
-8. **Chuyển dần**: token mới tạo/xoay ⇒ chủ dự án dán thẳng vào kho (giao diện web), agent `tsu-kv nap`/`chay`. Tệp `.env` cũ chuyển vào kho
+8. **Chuyển dần**: token mới tạo/xoay ⇒ agent ghi bằng `tsu-kv ghi` (điểm 10) hoặc chủ dự án dán thẳng vào kho (giao diện web), agent `tsu-kv nap`/`chay`. Tệp `.env` cũ chuyển vào kho
    rồi xoá theo [ADR-0058](0058-agent-chi-dung-token-tu-kho.md) (từ 26/12/2026, trước đó: giữ tới lần xoay kế tiếp). `tsu-nhan-bi-mat` (clipboard) đưa vào git làm đường dự phòng, chỉ dùng để nhận access token machine account lần đầu.
 9. **Kho của khách** (bổ sung 05/12/2026, phiếu XD-0012, chủ dự án chọn): khách có token nền tảng mà agent dự án dùng thường xuyên ⇒ một
    **tổ chức Bitwarden Free riêng của khách** (hạn mức gói Free tính theo tổ chức - không tốn tiền, không chiếm 3 project của TsuMIND),
@@ -74,16 +74,19 @@ repo, nên 50+ repo vẫn chỉ cần 3 nhóm. Hạn mức kiểm lại lúc t�
    | --- | --- | --- | --- | --- |
    | UBND (`xanuicam.vn`) | `UBND` (US) | `ubnd-ha-tang` | `may-ubnd` | `xanuicam/ubnd` |
 
+   Thêm khách mới: PR sửa `TK_KHACH` + `PROJECT` trong `tsu-kv.py` + dòng bảng trên + test.
+
 10. **Agent ghi kho** (bổ sung 26/12/2026, chủ dự án cho phép): `may-agent-ghi` có quyền **Can read, write** ở đúng project `tsumind-ghi`; hai machine
     account còn lại, hai project còn lại và kho của khách vẫn chỉ đọc. Ghi chỉ qua `tsu-kv ghi`:
     - Tạo hoặc cập nhật một bí mật, ghi chú bắt buộc có `han=`, ghi xong đọc lại đối chiếu, có nhật ký. Không có lệnh xoá.
-    - Thay giá trị đang có phải thêm `--ghi-de`. Không thay giá trị token gốc (`*-tao-token`): việc đó của chủ dự án.
-    - Từ chối khoá ký, khoá sao lưu, bí mật của khách (điểm 5). `bws secret` gọi trực tiếp vẫn cấm.
+    - Thay giá trị đang có phải thêm `--ghi-de`. Bó token gốc (`*-tao-token`) chỉ được tạo mới; sửa giá trị, ghi chú, thêm biến là việc của chủ dự án.
+    - Chỉ nhận tên biến dạng token (`*_API_KEY`, `*_TOKEN`, `*_SECRET`, `*_ACCOUNT_ID`, `*_PROJECT_ID`, `*_DATABASE_URL`). Từ chối khoá ký, khoá sao
+      lưu, bí mật của khách (điểm 5).
+    - Mọi lệnh đọc bó từ chối bó nằm ở hơn một project và biến điều khiển tiến trình (`BASH_ENV`, `PATH`, `NODE_OPTIONS`...), để biến ghi ở
+      `tsumind-ghi` không chạy được cạnh token của project khác. `bws secret` gọi trực tiếp vẫn cấm.
     - **Rủi ro chấp nhận**: agent bị lừa hoặc sai có thể ghi đè token ở `tsumind-ghi`; Bitwarden cho phép cả xoá nên giới hạn "không xoá" nằm ở
       công cụ, không ở quyền. `bws` chỉ nhận giá trị qua đối số, nên giá trị hiện trong `/proc` của máy khoảng một giây lúc ghi. Thu lại: đổi về
       Can read trên web.
-
-   Thêm khách mới: PR sửa `TK_KHACH` + `PROJECT` trong `tsu-kv.py` + dòng bảng trên + test.
 
 ## 4. Hệ quả
 
