@@ -13,6 +13,7 @@ printf '#!/bin/sh\nexit 1\n' >"$tmp/bin/notify-send"
 chmod +x "$tmp/bin/"*; export PATH="$tmp/bin:$PATH"
 SC="$here/keo-khoa-ky.sh"; n_fail=0
 chk() { if eval "$2"; then echo "  ĐẠT   $1"; else echo "  TRƯỢT $1"; n_fail=$((n_fail + 1)); fi; }
+# shellcheck disable=SC2120  # tham số được truyền trong chuỗi eval của chk
 chay() { bash "$SC" "$@" >"$tmp/ra" 2>&1; }
 dem() { find "$D" -maxdepth 1 -name '*.tar.age' | wc -l; }
 so() { (cd "$NG" && sha256sum -- *.tar.age >SHA256SUMS.txt); }
@@ -50,6 +51,10 @@ chmod 600 "$x"; sed -i '$d' "$x"; chmod 400 "$x"; chk "sửa lại đúng nội 
 # Đường trượt không được im lặng (rà độc lập 27/12/2026)
 sed -i '$d' "$D/DA-NHAN.sha256"; chk "đứt trước khi ghi sổ: lượt sau ghi bù" 'chay && [ "$(wc -l <"$D/DA-NHAN.sha256")" = 4 ] && chay --kiem'
 cp "$D/DA-NHAN.sha256" "$tmp/so"; : >"$D/DA-NHAN.sha256"; chk "mất sổ: dựng lại từ bản đang giữ" 'chay && grep -q "LƯU Ý" "$tmp/ra" && [ "$(wc -l <"$D/DA-NHAN.sha256")" = 4 ] && chay --kiem'
+if [ "$(id -u)" != 0 ]; then
+  : >"$D/DA-NHAN.sha256"; chmod 000 "$x"; chk "bản đang giữ không đọc được: trượt, không ghi dòng sổ hỏng" '! chay && ! grep -qvE "^[0-9a-f]{64}  " "$D/DA-NHAN.sha256"'
+  chmod 400 "$x"; chk "đọc được lại thì đạt" 'chay && chay --kiem'
+fi
 ban 5 e; so; truncate -s -1 "$NG/SHA256SUMS.txt"; chk "sổ thiếu xuống dòng cuối: vẫn nhận bản cuối" 'chay && [ "$(dem)" = 5 ]'
 mkdir -p "$D/.cho/config-tsumind-lm-20270101T000006Z-00000006.tar.age/x"; chmod 500 "$D/.cho/"*; ban 6 f; so; chk "vùng chờ có thư mục lạ: tự dọn" 'chay && [ "$(dem)" = 6 ]'
 mv "$NG" "$NG.tat"; touch -d '+300 days' "$TT.dat"; lai; chk "giờ lượt đạt ở tương lai: coi là hết hạn, có báo" '! chay && [ "$(bao)" = 1 ]'

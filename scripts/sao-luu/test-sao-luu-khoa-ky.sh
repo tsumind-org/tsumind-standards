@@ -35,7 +35,9 @@ chk "canh: đạt thì im lặng" 'canh && [ ! -e "$tmp/bao.log" ]'
 mv "$TT" "$tmp/tt"; chk "canh: trượt thì mã 1, báo một lần mỗi ngày" '! canh && ! canh && [ "$(wc -l <"$tmp/bao.log")" = 1 ]'
 BAO="$TT.bao"; rm -f "$BAO" "$tmp/bao.log"; touch "$tmp/hong"; chk "canh: hộp báo không hiện được thì không đánh dấu đã báo" '! canh && [ ! -e "$BAO" ]'; rm "$tmp/hong"
 mkdir "$BAO"; chk "canh: không ghi được dấu vẫn báo" '! canh && [ "$(wc -l <"$tmp/bao.log")" = 1 ]'; rmdir "$BAO"; mv "$tmp/tt" "$TT"
-cp "$KEY" "$tmp/khoa-ngoai"; ma_khoa=$(grep AGE-SECRET-KEY "$KEY")
+cp "$KEY" "$tmp/khoa-ngoai"
+# shellcheck disable=SC2034  # dùng trong chuỗi eval của chk
+ma_khoa=$(grep AGE-SECRET-KEY "$KEY")
 chk "diễn tập: dán khoá thì đạt, không in khoá hay giá trị" 'dt "$ma_khoa" && grep -q "ĐẠT: khớp" "$tmp/dt" && ! grep -q "AGE-SECRET-KEY-1\|gia-tri-thu" "$tmp/dt"'
 chk "diễn tập: nhận tệp khoá cất ngoài" 'dt "$tmp/khoa-ngoai" && grep -q "ĐẠT: khớp" "$tmp/dt"'
 chk "diễn tập: từ chối khoá đang nằm trên máy" '! dt "$KEY"'

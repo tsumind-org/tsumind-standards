@@ -165,7 +165,8 @@ keo() {
   fi
   for x in "$DICH"/*.tar.age; do # mất sổ: bản máy nguồn đã dọn vẫn phải nằm trong vòng kiểm
     t=${x##*/}; [ -f "$x" ] && ! grep -qF "  $t" "$SO" || continue
-    printf '%s  %s\n' "$(sha256sum "$x" | cut -d' ' -f1)" "$t" >>"$SO"
+    h=$(sha256sum "$x" 2>/dev/null | cut -d' ' -f1) && [ -n "$h" ] || truot "không đọc được bản đang giữ: $t" nang
+    printf '%s  %s\n' "$h" "$t" >>"$SO"
     echo "LƯU Ý: $t không có trong sổ và máy nguồn không còn bản này để đối chiếu; ghi lại theo mã băm hiện tại."
   done
   con_nguyen || truot "có bản đã nhận bị hỏng hoặc mất trên máy này" nang
