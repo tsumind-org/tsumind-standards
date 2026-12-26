@@ -101,7 +101,7 @@ c6b348ae6bc6706976c6e36dfb89d443342d369333833c61f37d8dcc0cd700b8  docs/adr/0049-
 d2f7f55859a8dcee28b792b0e894541a9cc360e27ee17ec4b54e762df7c0aac8  docs/adr/0051-giao-dien-website-dung-chung.md
 6c3cf3a9ad56d58bd56d9acde0ad8bbac805caf146b64f7e79d8e7c9ebc9021e  docs/adr/0052-ba-may-agent-cung-quyen.md
 a92f710ffb7b8b5a61ed2a7d6ebbe5e878feca0432442d150cd508a8d91608e9  docs/adr/0053-loc-ip-cho-token-dung-tren-may.md
-507851c33d1526410f9ff118f79f3ae22429d060d8d511c6411f6f90b025fc8b  docs/adr/0054-duong-mang-website-chinh-hub-web.md
+f1794b7a45b313af9159a0e30c8c1f675d76355b1630e5d2d31f72f6326b02db  docs/adr/0054-duong-mang-website-chinh-hub-web.md
 00938ff1f0dc27d6dafcc189bd17615ca9be64694a9c3f162cc40e07e7074345  docs/adr/0055-mot-repo-mot-may-co-phien-ghi.md
 8643fdc6ac49788247f59c8697019d6abb2829230b8cfb6bc3955d611674fdde  docs/adr/0056-chan-dung-khi-bi-can-thiep.md
 bfe357e13be4412e9de0f4d5e09de373e36c23ca2a166748aa4ccc6b73e0b632  docs/adr/0057-o-ban-do-tu-may-chu-rieng.md
