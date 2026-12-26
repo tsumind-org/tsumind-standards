@@ -32,7 +32,7 @@
 > phiếu con ở tsumind, tsumind-infra #46, tsufiles #425. **Chờ chủ dự án** (đã cài 26/12): cất khoá giải mã và bản `.age` ngoài máy, ở hai nơi khác nhau.
 >
 > **26/12/2026 - `13.163.0`**: ADR-0058, agent chỉ dùng token lấy từ kho (HD-0286); `tsu-kv xac-minh`, `chay --tep`, cổng 5v; quy tắc sao lưu từ KN-0079, KN-0082.
-> **Bước tiếp**: phiếu con cho các repo còn đọc thẳng tệp token. **Chờ chủ dự án**: sửa ba bó lệch trong kho, hai điểm ở ADR-0058 mục 5, nơi sao lưu phần ngoài git của TSUMIND-DEV.
+> **Bước tiếp**: phiếu con cho các repo còn đọc thẳng tệp token. **Chờ chủ dự án**: sửa hai bó lệch trong kho (agent chỉ có quyền đọc), nơi sao lưu phần ngoài git của TSUMIND-DEV.
 >
 > **26/12/2026 - `13.162.0`**: phiên nộp cửa hàng dùng hai tài khoản, agent tự chọn (`STORE_SUBMISSION.md` mục 2.1). La bàn: phiên nộp Google Play làm theo phiếu `BG-0037` ở `app-la-ban`.
 >
