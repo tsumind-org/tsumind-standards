@@ -1,4 +1,4 @@
-# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.47.0)
+# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.48.0)
 
 > **Bất khả xâm phạm.** File này là chuẩn tối thiểu, không phải danh sách gợi ý.
 >
@@ -768,7 +768,8 @@ check bắt buộc hay nhờ phiên khác duyệt/gộp hộ - kích lại bằn
    <= 90 ngày, tệp `~/.config/tsumind/bws-<tai-khoan>.env` 600 trên ổ Linux, có dòng sổ hạn. Chủ dự án nhập bằng `tsu-kv dat-khoa`
    (terminal riêng, nhập ẩn); agent `MUST NOT` nhập/tạo/sửa access token, `MUST NOT` ghi bí mật trong kho bằng đường nào khác `tsu-kv ghi`, `MUST NOT` giữ mật khẩu chính Bitwarden.
 4. Token mới tạo/xoay: agent ghi bằng `tsu-kv ghi` (project `tsumind-ghi`) hoặc chủ dự án dán thẳng vào kho (giao diện web); clipboard (`tsu-nhan-bi-mat`) chỉ là đường dự phòng. Thứ tự `MUST`: cập nhật kho, `tsu-kv xac-minh <bo>` báo `sống` (nền tảng chưa có API kiểm: chạy một lệnh chỉ đọc bằng token mới),
-   chuyển nơi dùng, rồi mới thu hồi token cũ. Bó đủ biến để tự kiểm, ghi chú `han=` khớp hạn thật. Phiên điều phối chạy `xac-minh` cho mọi bó mỗi tuần.
+   chuyển nơi dùng, rồi mới thu hồi token cũ. Bó đủ biến để tự kiểm, ghi chú `han=` khớp hạn thật. Máy điều phối chạy `xac-minh` cho mọi bó mỗi tuần
+   (timer `scripts/kv/lich-xac-minh.sh`, từ v3.48.0); đầu phiên có dòng `[ADR-0058]` báo máy đã nối kho chưa và lượt tuần có hỏng không.
 5. `MUST NOT` đưa lên kho: khoá ký phát hành (updater, keystore, code signing, GPG kho gói), token ghi production của CI tầng 0, bí
    mật dự án tài khoản khách. Nghi lộ access token ⇒ Revoke trên web + phiếu XK + xoay token nền tảng trong nhóm đó (mục 12.3).
 6. Kho của người là Bitwarden Password Manager (ADR-0058 mục 5, chủ dự án 26/12/2026). Mật khẩu chính và mã khôi phục 2FA `MUST` có bản giấy ngoài Bitwarden.

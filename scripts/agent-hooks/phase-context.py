@@ -117,6 +117,53 @@ def lich_do(root):
         return []
 
 
+KHO_HE = re.compile(r"(^|[@/.])github\.com[/:](tsumind-org|TsuGameLabs|TsuTmyLINK)/", re.I)
+KHO_HAN_NGAY = 8  # ADR-0058 muc 2 diem 6: xac-minh moi tuan
+
+
+def kho_bi_mat(root, nha=None, bay_gio=None):
+    """LM-134 (ADR-0058): MOT dong nhac dung kho, kem trang thai noi kho cua may; phien dieu phoi them mot dong khi luot `xac-minh` tuan
+    con bo can sua hoac qua han. Chi `stat` tep khoa va doc tep trang thai do `tsu-kv` ghi: KHONG goi mang, KHONG mo tep bi mat. Loi => im lang."""
+    try:
+        import time
+        nha = nha or os.path.expanduser("~")
+        remote = git(root, "remote", "get-url", "origin")
+        if not (os.path.abspath(root) in (nha, os.path.join(nha, "projects")) or KHO_HE.search(remote)):
+            return []
+        if not os.path.isfile(os.path.join(nha, ".local", "bin", "tsu-kv")) \
+                or not os.path.isfile(os.path.join(nha, ".config", "tsumind", "bws-may-agent-doc.env")):
+            return ["- [ADR-0058] May nay CHUA NOI KHO bi mat: viec can token thi DUNG va bao chu du an (scripts/kv/README.md muc 1.3), "
+                    "KHONG tim token o noi khac"]
+        bay_gio = time.time() if bay_gio is None else bay_gio
+        try:
+            with open(os.path.join(nha, ".local", "state", "tsumind", "kv-trang-thai.json"), encoding="utf-8") as f:
+                tt = json.load(f)
+        except (OSError, ValueError, RecursionError):
+            tt = {}
+
+        def muc(ten):  # -> (ket qua, so ngay, so bo can sua); tep hong, moc gio tuong lai hay qua 400 ngay deu coi la chua kiem
+            x = tt.get(ten) if isinstance(tt, dict) else None
+            if not isinstance(x, dict) or type(x.get("luc")) is not int or not bay_gio - 400 * 86400 < x["luc"] <= bay_gio + 3600:
+                return "", 0, 0
+            can = x.get("can_sua")
+            return x.get("kq"), max(int((bay_gio - x["luc"]) // 86400), 0), can if type(can) is int and 0 <= can < 10000 else 0
+        kq, ngay, _ = muc("may-agent-doc")
+        tinh = (f"noi duoc, kiem {ngay} ngay truoc" + (", da cu: kiem lai" if ngay > KHO_HAN_NGAY else "")) if kq == "dat" else "lan kiem gan nhat LOI" if kq in ("loi", "chua-noi") else "chua kiem lan nao"
+        out = [f"- [ADR-0058] Token chi lay tu kho ({tinh}): `tsu-kv kiem` truoc, roi `tsu-kv chay <bo> -- <lenh>`; ma khac 0 thi dung va bao, "
+               "KHONG doc tep token"]
+        # Chi may da cai lich tuan (scripts/kv/lich-xac-minh.sh) moi bi nhac ve lich do.
+        if re.search(r"[/:]tsumind-org/tsumind-standards(\.git)?/?$", remote, re.I) \
+                and os.path.isfile(os.path.join(nha, ".config", "systemd", "user", "tsumind-kv-xac-minh.timer")):
+            kq, ngay, can = muc("xac-minh")
+            loi = "luot gan nhat KHONG vao duoc kho" if kq == "loi" else "chua co luot nao" if kq != "dat" else f"qua {KHO_HAN_NGAY} ngay chua co luot moi" if ngay >= KHO_HAN_NGAY else \
+                f"{can} bo can sua" if can > 0 else ""
+            if loi:
+                out.append(f"- [ADR-0058] Kiem token hang tuan: {loi} - chay `tsu-kv --tai-khoan may-dieu-phoi xac-minh` roi sua trong ngay")
+        return out
+    except Exception:
+        return []
+
+
 def luu_y(tep, ten):
     """Phase UB2: chen bang "Luu y dang hieu luc" (toi da 6 dong x 300 ky tu) thay cho viec doc ca STATE. Khuon phai khop scripts/luu-y.py."""
     dau, cuoi = "<!-- LUU-Y:DAU -->", "<!-- LUU-Y:CUOI -->"
@@ -429,6 +476,7 @@ def main():
 
     out += security_audit(root)
     out += lich_do(root)
+    out += kho_bi_mat(root)
     out += ra_quet_dinh_ky(root)
     out += danh_tinh_git(root)
     out += khoa_ky_commit(root)

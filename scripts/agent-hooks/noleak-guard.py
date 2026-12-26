@@ -179,6 +179,10 @@ DOC_THAY_THE = re.compile(r"(?:\$\(|`|\$\{(?=[\s|])\|?)\s*((?:\d*(?:<>|>>|>\||[<
 DOC_VAO = re.compile(r"<>?\s*(" + TU + ")")
 
 
+BOC_LENH = {"bash", "sh", "zsh", "dash", "ksh", "env", "script", "source", ".", "exec", "eval", "command", "nohup", "setsid", "timeout", "xargs", "sudo",
+            "expect", "unbuffer", "stdbuf", "nice", "tmux", "screen", "ssh", "systemd-run", "wsl.exe", "cmd.exe", "powershell.exe", "wt.exe"}
+
+
 def check_bash(cmd):
     raw = bo_van_xuoi_duyet(cmd.strip())
     c = strip_heredocs(raw)
@@ -186,6 +190,17 @@ def check_bash(cmd):
     for t in (re.sub(r"[\"'\\]", "", x) for m in DOC_THAY_THE.finditer(c) for x in DOC_VAO.findall(m.group(1))):
         if is_secret_path(t):
             deny(f"`$(<tep)` doc noi dung tep bi mat `{t}`. Can dung gia tri: `set -a; . <tep>; set +a` roi dung bien, khong in.")
+    # 0b) Nhap access token la viec cua CHU DU AN: chan ca cac cach boc thuong gap (shell, `script`, `env -u`...; ra PR #609). `bash -n` va lenh doc
+    # tep van duoc. Tim chuoi thuong, khong dung bieu thuc co lap de khong cham tran gio cua hook. Lop that la script tu tu choi va can terminal.
+    if "dat-khoa" in c:
+        for seg in segments(c.replace("\\\n", " ")):
+            if "dat-khoa-may.sh" not in seg and not ("tsu-kv" in seg and "dat-khoa" in seg):
+                continue
+            w = words(seg)
+            head = os.path.basename(w[0]) if w else ""
+            if (head == "dat-khoa-may.sh" or head in BOC_LENH or (head.startswith("-") and head != "--")) \
+                    and not (head in ("bash", "sh") and w[1:2] == ["-n"]):
+                deny("`dat-khoa-may.sh`/`tsu-kv dat-khoa` danh cho CHU DU AN nhap access token trong terminal rieng. Agent khong chay.")
     # 1) Do toan bo moi truong
     for seg in segments(c):
         w = words(seg)
