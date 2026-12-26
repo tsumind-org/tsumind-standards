@@ -13,7 +13,7 @@ Mới nhất trên cùng.
 - **Đầu phiên nhắc lấy token từ kho** (LM-134, ADR-0058): `phase-context.py` in một dòng trạng thái nối kho ở mọi repo của hệ, `~` và `~/projects`; máy chưa nối thì nói rõ phải dừng và báo. Có hiệu lực ở mỗi máy sau khi chủ dự án áp lại bộ hook.
 - `tsu-kv kiem`, `xac-minh` ghi kết quả gần nhất vào `~/.local/state/tsumind/kv-trang-thai.json` (không tên bó, không giá trị). Câu lỗi khi máy chưa nối kho chỉ đúng quy trình mỗi máy một token.
 - `scripts/kv/lich-xac-minh.sh`: máy điều phối tự kiểm mọi token mỗi thứ Hai; có bó cần sửa, không vào được kho hoặc quá 8 ngày thì phiên điều phối được nhắc.
-- `scripts/kv/dat-khoa-may.sh`: chủ dự án nối một máy vào kho bằng một lệnh, từ chối khi agent gọi (mẫu của máy LM, LM-135). `noleak-guard.py` chặn agent chạy script này, kể cả khi bọc trong lệnh khác.
+- `scripts/kv/dat-khoa-may.sh`: chủ dự án nối một máy vào kho bằng một lệnh, từ chối khi agent gọi (mẫu của máy LM, LM-135). `noleak-guard.py` chặn agent chạy script này, gồm các cách bọc lệnh thường gặp.
 - `tsu-kv`: kho trả về rỗng là lỗi, không phải đạt. `xac-minh` có mã thoát 3 khi có bó cần sửa; mã 1 chỉ còn nghĩa là không kiểm được.
 - `cai-kv.sh --kiem` so mã băm của tệp `bws` đã cài, không tin phiên bản nó tự khai.
 - Mỗi máy: chạy lại `bash scripts/kv/cai-kv.sh`, vì `tsu-kv` cũ không ghi tệp trạng thái. Máy điều phối chạy thêm `bash scripts/kv/lich-xac-minh.sh cai`.

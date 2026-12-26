@@ -102,6 +102,7 @@ cases=[
  ("DENY",B("env -u CLAUDECODE -u CLAUDE_CODE_SESSION_ID script -qc 'bash scripts/kv/dat-khoa-may.sh vp' /dev/null")),
  ("DENY",B("script -qc 'tsu-kv dat-khoa may-agent-doc' /dev/null")),("DENY",B("bash -c 'tsu-kv dat-khoa may-agent-doc'")),
  ("ok",B("bash -n scripts/kv/dat-khoa-may.sh")),("ok",B("cat scripts/kv/dat-khoa-may.sh")),("ok",B("git log -- scripts/kv/dat-khoa-may.sh")),
+ ("ok",B("git log --oneline \\\n -- scripts/kv/dat-khoa-may.sh")),("DENY",B("script -qc \\\n 'bash scripts/kv/dat-khoa-may.sh vp' /dev/null")),
  ("DENY",B("tsu-kv dat-khoa may-agent-doc")),("DENY",B("python3 scripts/kv/tsu-kv.py chay cf -- printenv")),
  ("ok",B("python3 ~/.claude/hooks/so-han.py them '~/.config/tsumind/cf.env' CLOUDFLARE_API_TOKEN cloudflare chung Read 2026-12-02 2027-03-02")),
  ("DENY",B("python3 -c 'print(open(\"/home/x/.config/tsumind/cf.env\").read())' so-han.py ~/.config/tsumind/cf.env")),
