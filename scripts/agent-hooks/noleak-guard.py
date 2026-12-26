@@ -179,6 +179,11 @@ DOC_THAY_THE = re.compile(r"(?:\$\(|`|\$\{(?=[\s|])\|?)\s*((?:\d*(?:<>|>>|>\||[<
 DOC_VAO = re.compile(r"<>?\s*(" + TU + ")")
 
 
+DAT_KHOA = re.compile(r"dat-khoa-may\.sh|\btsu-kv(\.py)?\b[^;|&]*\bdat-khoa\b")
+BOC_LENH = {"bash", "sh", "zsh", "dash", "ksh", "env", "script", "source", ".", "exec", "eval", "command", "nohup", "setsid", "timeout", "xargs", "sudo",
+            "expect", "unbuffer", "stdbuf", "nice", "tmux", "screen", "ssh", "systemd-run", "wsl.exe", "cmd.exe", "powershell.exe", "wt.exe"}
+
+
 def check_bash(cmd):
     raw = bo_van_xuoi_duyet(cmd.strip())
     c = strip_heredocs(raw)
@@ -197,6 +202,10 @@ def check_bash(cmd):
                 or (head == "set" and len(w) == 1) or (head == "compgen" and "-e" in w and "-v" not in w):
             deny(f"`{head}` in gia tri bien moi truong. Chi xem TEN bien: `compgen -v | grep -i <tu>` hoac "
                  "`[ -n \"$TEN\" ] && echo co || echo khong`.")
+        # 1b) Nhap access token la viec cua CHU DU AN: chan ca khi boc trong shell, `script`, `env -u`... (ra PR #609). `bash -n` va lenh doc tep van duoc.
+        if (head == "dat-khoa-may.sh" or head in BOC_LENH or head.startswith("-")) and DAT_KHOA.search(seg) \
+                and not (head in ("bash", "sh") and w[1:2] == ["-n"]):
+            deny("`dat-khoa-may.sh`/`tsu-kv dat-khoa` danh cho CHU DU AN nhap access token trong terminal rieng. Agent khong chay.")
         # 2) echo/printf gia tri bien bi mat
         if head in ("echo", "printf", "print"):
             for m in re.finditer(r"\$\{?(#?)([A-Za-z_][A-Za-z0-9_]*)(:?[+]?)", seg):

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Kiểm thử tsu-kv bằng bws GIẢ + dữ liệu GIẢ (không mạng, không bí mật thật). Chạy: python3 scripts/kv/test-tsu-kv.py"""
 import base64, sys; sys.dont_write_bytecode = True  # noqa: E702
-import json, os, signal, stat, subprocess, tempfile
+import atexit, fcntl, json, os, shutil, signal, stat, subprocess, tempfile, time
 HERE = os.path.dirname(os.path.abspath(__file__)); KV = os.path.join(HERE, "tsu-kv.py")
-H = tempfile.mkdtemp(); CFG = H + "/.config/tsumind"; os.makedirs(CFG + "/bws", mode=0o700); os.chmod(CFG, 0o700)
+H = tempfile.mkdtemp(); atexit.register(shutil.rmtree, H, True); CFG = H + "/.config/tsumind"; os.makedirs(CFG + "/bws", mode=0o700); os.chmod(CFG, 0o700)
 TOK = "test-token-not-real-ACCESS"
 V1, V2, V3 = "test-token-not-real-cf-001", "acct-not-real-0123", "it's \"q\" $X not-real"
 open(CFG + "/bws/config", "w").write("[profiles.default]\n")
@@ -46,6 +46,23 @@ chk("trạng thái: chưa nối được ghi riêng, giữ mục cũ", tt()["may
 c, o = run("--tai-khoan", "../la", "kiem"); chk("trạng thái: tài khoản lạ không được ghi", c == 1 and set(tt()) == {"may-agent-doc", "may-agent-ghi"})
 open(TT, "w").write("hong{"); c, o = run("kiem"); chk("trạng thái: tệp hỏng thì ghi lại, lệnh vẫn đạt", c == 0 and set(tt()) == {"may-agent-doc"})
 c, o = run("--tai-khoan", "may-dieu-phoi", "xac-minh"); chk("trạng thái: xac-minh không vào được kho ghi loi", c == 1 and tt()["xac-minh"]["kq"] == "loi")
+def dat_cu(): json.dump({"may-agent-doc": {"kq": "dat", "luc": 1}, "xac-minh": {"kq": "dat", "can_sua": 0, "luc": 1}}, open(TT, "w"))
+def voi_bws(nd, *a):  # chạy với bws giả khác, tài khoản điều phối mượn khoá thử
+    f = H + "/bws-khac"; open(f, "w").write(nd); os.chmod(f, 0o700); k = CFG + "/bws-may-dieu-phoi.env"
+    shutil.copy(CFG + "/bws-may-agent-doc.env", k); os.chmod(k, 0o600); ENV["TSU_KV_BWS"] = f
+    try:
+        return run(*a)
+    finally:
+        ENV["TSU_KV_BWS"] = FAKE; os.unlink(k)
+for ten, nd in (("kho rỗng", "#!/bin/sh\necho '[]'\n"), ("JSON sai khuôn", "#!/bin/sh\necho '[1]'\n"), ("bws hỏng", "\x7fELFhong")):
+    dat_cu(); c, o = voi_bws(nd, "kiem"); chk(f"trạng thái: {ten} thì kiem không để lại dat", c == 1 and tt()["may-agent-doc"]["kq"] == "loi")
+    dat_cu(); c, o = voi_bws(nd, "--tai-khoan", "may-dieu-phoi", "xac-minh"); chk(f"trạng thái: {ten} thì lượt tuần ghi loi", c == 1 and tt()["xac-minh"]["kq"] == "loi")
+for ten, nd in (("ký tự lạ", '{"x":"\\ud800"}'), ("lồng quá sâu", "[" * 200000)):
+    open(TT, "w").write(nd); c, o = run("kiem"); chk(f"trạng thái: tệp {ten} không làm hỏng lệnh", c == 0 and set(tt()) == {"may-agent-doc"})
+with open(TT + ".khoa", "w") as kh:
+    fcntl.flock(kh, fcntl.LOCK_EX); t0 = time.time(); c, o = run("kiem")
+    chk("trạng thái: khoá bị giữ thì bỏ qua, không treo", c == 0 and time.time() - t0 < 5 and "không ghi được" in o)
+json.dump({"xac-minh": {"kq": "loi", "luc": 1}}, open(TT, "w"))
 c, o = run("xac-minh", "khong-co"); chk("trạng thái: xac-minh gọi đích danh không tính là lượt tuần", c == 1 and tt()["xac-minh"]["kq"] == "loi")
 c, o = run("liet-ke"); chk("liet-ke không lộ giá trị", c == 0 and "CLOUDFLARE_API_TOKEN" in o and sach(o) and "\t26\t" in o)
 c, o = run("liet-ke", "--bo", "cloudflare-tsumind-chi-doc"); chk("liet-ke lọc bó", c == 0 and "\nla\t" not in o and sach(o))
@@ -206,7 +223,7 @@ open(SH + "/so-han.tsv", "w").write("tep\tbien\tngay_het_han\nkho:cloudflare-a-t
 ENV["TSU_KV_API_THU"] = f"http://127.0.0.1:{CONG}"
 c, o = run("xac-minh"); D = {x.split("\t")[0]: x.split("\t")[1:] for x in o.splitlines() if x.count("\t") == 3}
 def dong(b, tt, *chu): return D.get(b, [""])[0] == tt and all(x in D[b][2] for x in chu)
-chk("xac-minh: có bó hỏng ⇒ mã 1, không lộ giá trị", c == 1 and "not-real" not in o and A not in o)
+chk("xac-minh: có bó hỏng ⇒ mã 3, không lộ giá trị", c == 3 and "not-real" not in o and A not in o)
 chk("xac-minh: bó tốt không cần sửa", D["cloudflare-a-tot"] == ["sống", "2027-03-02", "-"])
 chk("xac-minh: thiếu mã tài khoản vẫn kiểm được, báo thiếu + lệch sổ", dong("cloudflare-a-thieu", "sống", "thiếu biến", "sổ hạn ghi 2027-02-02"))
 chk("xac-minh: hạn ở ghi chú lệch", dong("cloudflare-a-lech", "sống", "ghi chú ghi hạn 2026-01-01"))
@@ -223,7 +240,7 @@ chk("xac-minh: tiền tố có hai tài khoản thì không mượn", dong("clou
 chk("xac-minh: mã tài khoản sai khuôn không vào URL, không bị in", dong("cloudflare-a-dannham", "sống", "sai khuôn"))
 chk("xac-minh: phản hồi lạ không làm sập", dong("cloudflare-a-la", "không rõ"))
 chk("xac-minh: bó hai token lấy kết quả xấu nhất", dong("hai-khoa", "BỊ TỪ CHỐI"))
-c, o = run("xac-minh", "khac-khong-han"); chk("xac-minh: gọi đích danh bó không kiểm được ⇒ mã 1", c == 1 and "chưa kiểm" in o)
+c, o = run("xac-minh", "khac-khong-han"); chk("xac-minh: gọi đích danh bó không kiểm được ⇒ mã 3", c == 3 and "chưa kiểm" in o)
 c, o = run("xac-minh", "cloudflare-a-tot"); chk("xac-minh một bó đạt ⇒ mã 0", c == 0 and "1 báo sống" in o)
 c, o = run("xac-minh", "khong-co"); chk("xac-minh bó lạ ⇒ lỗi", c == 1 and "không đọc được" in o)
 ENV["TSU_KV_API_THU"] = "http://evil.example"; c, o = run("xac-minh", "cloudflare-a-tot"); chk("xac-minh: từ chối máy chủ thử ngoài 127.0.0.1", c == 1 and "127.0.0.1" in o)

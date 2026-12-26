@@ -3,3 +3,5 @@
 # Đo 02/12/2026: bws-v2.1.0 (21/05/2026), cả 3 nguồn trùng.
 BWS_VERSION=2.1.0
 ba8233c3a4aee5d43e3c73bbd04d99e9bc5aba13bbbfd06d89b073abe732b860  bws-x86_64-unknown-linux-gnu-2.1.0.zip
+# Tệp `bws` sau khi giải nén gói trên (tự tính 27/12/2026): `cai-kv.sh --kiem` so tệp đã cài với dòng này.
+e6982cfac1094d9bbcc981101a277739b116da14cba9afb0bf556d1c2bf4153c  bws

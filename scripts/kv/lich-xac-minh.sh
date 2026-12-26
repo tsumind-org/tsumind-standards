@@ -6,20 +6,23 @@
 # Timer gọi bản `tsu-kv` đã cài ở ~/.local/bin, không gọi repo có thể bị dời. Kết quả: `phase-context.py` nhắc ở đầu phiên điều phối;
 # chi tiết (tên bó, không giá trị): journalctl --user -u tsumind-kv-xac-minh.
 set -euo pipefail
+HERE=$(cd "$(dirname "$0")" && pwd)
 UNIT="$HOME/.config/systemd/user"
 TEN=tsumind-kv-xac-minh
 
 cai() {
   [ -x "$HOME/.local/bin/tsu-kv" ] || { echo "Chưa cài tsu-kv: chạy scripts/kv/cai-kv.sh trước." >&2; exit 2; }
+  # Bản cũ không ghi tệp trạng thái và dùng mã 1 cho cả "có bó cần sửa".
+  cmp -s "$HERE/tsu-kv.py" "$HOME/.local/bin/tsu-kv" || { echo "tsu-kv đã cài khác bản trong repo: chạy scripts/kv/cai-kv.sh trước." >&2; exit 2; }
   mkdir -p "$UNIT"
-  # Mã 1 = có bó cần sửa: đã ghi vào tệp trạng thái để nhắc, không phải lịch hỏng.
+  # Mã 3 = có bó cần sửa: đã ghi vào tệp trạng thái để nhắc, không phải lịch hỏng.
   cat >"$UNIT/$TEN.service" <<'EOF'
 [Unit]
 Description=TsuMIND - kiểm token trong kho còn sống (ADR-0058)
 [Service]
 Type=oneshot
 TimeoutStartSec=300
-SuccessExitStatus=1
+SuccessExitStatus=3
 ExecStart=%h/.local/bin/tsu-kv --tai-khoan may-dieu-phoi xac-minh
 EOF
   cat >"$UNIT/$TEN.timer" <<'EOF'

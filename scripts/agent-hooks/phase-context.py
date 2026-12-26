@@ -138,17 +138,17 @@ def kho_bi_mat(root, nha=None, bay_gio=None):
         try:
             with open(os.path.join(nha, ".local", "state", "tsumind", "kv-trang-thai.json"), encoding="utf-8") as f:
                 tt = json.load(f)
-        except (OSError, ValueError):
+        except (OSError, ValueError, RecursionError):
             tt = {}
 
-        def muc(ten):  # -> (ket qua, so ngay, so bo can sua); tep hong hay moc gio tuong lai deu coi la chua kiem
+        def muc(ten):  # -> (ket qua, so ngay, so bo can sua); tep hong, moc gio tuong lai hay qua 400 ngay deu coi la chua kiem
             x = tt.get(ten) if isinstance(tt, dict) else None
-            if not isinstance(x, dict) or type(x.get("luc")) is not int or x["luc"] > bay_gio + 3600:
+            if not isinstance(x, dict) or type(x.get("luc")) is not int or not bay_gio - 400 * 86400 < x["luc"] <= bay_gio + 3600:
                 return "", 0, 0
             can = x.get("can_sua")
-            return x.get("kq"), max(int((bay_gio - x["luc"]) // 86400), 0), can if type(can) is int else 0
+            return x.get("kq"), max(int((bay_gio - x["luc"]) // 86400), 0), can if type(can) is int and 0 <= can < 10000 else 0
         kq, ngay, _ = muc("may-agent-doc")
-        tinh = f"noi duoc, kiem {ngay} ngay truoc" if kq == "dat" else "lan kiem gan nhat LOI" if kq in ("loi", "chua-noi") else "chua kiem lan nao"
+        tinh = (f"noi duoc, kiem {ngay} ngay truoc" + (", da cu: kiem lai" if ngay > KHO_HAN_NGAY else "")) if kq == "dat" else "lan kiem gan nhat LOI" if kq in ("loi", "chua-noi") else "chua kiem lan nao"
         out = [f"- [ADR-0058] Token chi lay tu kho ({tinh}): `tsu-kv kiem` truoc, roi `tsu-kv chay <bo> -- <lenh>`; ma khac 0 thi dung va bao, "
                "KHONG doc tep token"]
         # Chi may da cai lich tuan (scripts/kv/lich-xac-minh.sh) moi bi nhac ve lich do.

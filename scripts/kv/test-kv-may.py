@@ -1,19 +1,25 @@
 #!/usr/bin/env python3
 """Kiểm thử dat-khoa-may.sh và lich-xac-minh.sh bằng HOME giả, công cụ giả, terminal giả (không mạng, không bí mật thật)."""
 import sys; sys.dont_write_bytecode = True  # noqa: E702
-import os, pty, subprocess, tempfile
-HERE = os.path.dirname(os.path.abspath(__file__))
-V = next(d.split("=", 1)[1].strip() for d in open(HERE + "/bws.sha256") if d.startswith("BWS_VERSION="))
+import atexit, hashlib, os, pty, re, shutil, subprocess, tempfile
+GOC = os.path.dirname(os.path.abspath(__file__))
 ok = []
 def chk(ten, dk): ok.append((ten, bool(dk)))
 
-H = tempfile.mkdtemp(); BIN = H + "/.local/bin"; GIA = H + "/gia"
+H = tempfile.mkdtemp(); atexit.register(shutil.rmtree, H, True)
+HERE = H + "/repo/kv"  # bản chép của scripts/kv để ghim mã băm của bws giả
+shutil.copytree(GOC, HERE); os.makedirs(H + "/repo/agent-hooks"); shutil.copy(GOC + "/../agent-hooks/so-han.py", H + "/repo/agent-hooks/")
+BIN = H + "/.local/bin"; GIA = H + "/gia"
 os.makedirs(BIN); os.makedirs(GIA)
 def lenh(p, nd):
     with open(p, "w") as f:
         f.write("#!/bin/bash\n" + nd)
-    os.chmod(p, 0o755)
-lenh(BIN + "/bws", f'echo "bws {V}"\n')
+    os.chmod(p, 0o700)
+lenh(BIN + "/bws", "exit 9\n")
+def ghim(ma):
+    nd = re.sub(r"(?m)^[0-9a-f]{64}(?=  bws$)", ma, open(HERE + "/bws.sha256").read())
+    open(HERE + "/bws.sha256", "w").write(nd)
+ghim(hashlib.sha256(open(BIN + "/bws", "rb").read()).hexdigest())
 # tsu-kv giả: dat-khoa đọc một dòng như bản thật, kiem in project theo tài khoản; $H/thieu-quyen làm may-agent-ghi thiếu project.
 lenh(BIN + "/tsu-kv", f'''if [ "$1" = dat-khoa ]; then read -r -s x; [ "$x" = dung ]; exit; fi
 case "$2" in
@@ -22,13 +28,14 @@ case "$2" in
   may-dieu-phoi) p="tsumind-doc tsumind-ghi tsumind-dieu-phoi" ;;
 esac
 echo "$2: đăng nhập được"; for x in $p; do echo "  - $x (id)"; done
+[ "$2" = may-agent-doc ] && [ -e {H}/thua-quyen ] && echo "  - Khach Bi_Mat2 (id)"; true
 ''')
 lenh(GIA + "/git", f'case "$*" in *" show "*) if [ -e {H}/lech ]; then echo khac; else cat {BIN}/tsu-kv; fi ;; esac\n')
-lenh(GIA + "/clip.exe", f"cat >/dev/null; echo x >>{H}/clip\n")
+lenh(GIA + "/clip.exe", f"cat >/dev/null; [ ! -e {H}/clip-hong ] || exit 1; echo x >>{H}/clip\n")
 lenh(GIA + "/systemctl", f'echo "$*" >>{H}/systemctl; case "$*" in *is-active*) [ -e {H}/bat ] ;; esac\n')
-SO = H + "/so-han.tsv"
+SO = H + "/.local/share/tsumind/so-han.tsv"
 ENV = {k: v for k, v in os.environ.items() if k not in ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID")}
-ENV.update(HOME=H, PATH=GIA + ":" + os.environ["PATH"], TSU_SO_HAN=SO)
+ENV.update(HOME=H, PATH=GIA + ":" + os.environ["PATH"], TSU_SO_HAN=H + "/so-la.tsv", TSU_KV_BWS="/khong/co")
 
 def chay_tty(*a, nhap="", env=ENV):
     """Chạy trong terminal giả; -> (mã, chữ in ra)."""
@@ -63,14 +70,24 @@ chk("clipboard được dọn sau mỗi lần dán", len(open(H + "/clip").read(
 c, o = chay_tty("vp", nhap="dung\n" * 3); chk("chạy lại không nhân đôi dòng sổ hạn", c == 0 and len(open(SO).read().splitlines()) == 4)
 open(H + "/thieu-quyen", "w").close(); c, o = chay_tty("vp", nhap="dung\n" * 3); os.unlink(H + "/thieu-quyen")
 chk("thiếu project: mã 1, nói rõ cần gì", c == 1 and "may-agent-ghi: sai quyền" in o and "may-dieu-phoi: đạt" in o)
-c, o = chay_tty("vp", "may-agent-doc", nhap="sai\n"); chk("đặt khoá hỏng: mã 1, không báo đạt", c == 1 and "chưa đặt được khoá" in o)
+c, o = chay_tty("vp", "may-agent-doc", nhap="sai\n"); chk("đặt khoá hỏng: mã 1, không báo đạt", c == 1 and "chưa lưu được khoá" in o and ": đạt" not in o)
+open(H + "/thua-quyen", "w").close(); c, o = chay_tty("vp", nhap="dung\n" * 3); os.unlink(H + "/thua-quyen")
+chk("thừa project tên lạ: mã 1, nêu tên", c == 1 and "may-agent-doc: sai quyền" in o and "Khach Bi_Mat2" in o)
+open(H + "/clip-hong", "w").close(); c, o = chay_tty("vp", "may-agent-doc", nhap="dung\n"); os.unlink(H + "/clip-hong")
+chk("dọn clipboard hỏng thì nói rõ", "CHƯA dọn được clipboard" in o)
+chk("biến TSU_* kế thừa bị bỏ", not os.path.exists(H + "/so-la.tsv"))
+that = open(HERE + "/bws.sha256").read(); ghim("0" * 64); c, o = chay_tty("vp", nhap="dung\n" * 3); open(HERE + "/bws.sha256", "w").write(that)
+chk("bws lệch mã băm thì không nhận khoá", c == 1 and "không khớp mã băm" in o and "Access tokens" not in o)
 
 def lich(*a):
     r = subprocess.run(["bash", HERE + "/lich-xac-minh.sh", *a], env=ENV, capture_output=True, text=True)
     return r.returncode, r.stdout + r.stderr
 U = H + "/.config/systemd/user/tsumind-kv-xac-minh"
+c, o = lich("cai"); chk("lịch: tsu-kv đã cài khác bản repo thì từ chối", c == 2 and not os.path.exists(U + ".timer"))
+shutil.copy(HERE + "/tsu-kv.py", BIN + "/tsu-kv")
 c, o = lich("cai"); nd = open(U + ".service").read()
 chk("lịch: cài đủ hai tệp và bật timer", c == 0 and os.path.isfile(U + ".timer") and "enable --now tsumind-kv-xac-minh.timer" in open(H + "/systemctl").read())
+chk("lịch: chỉ mã 3 được coi là chạy xong", "\nSuccessExitStatus=3\n" in nd)
 chk("lịch: gọi bản đã cài, không gọi repo", "ExecStart=%h/.local/bin/tsu-kv --tai-khoan may-dieu-phoi xac-minh\n" in nd)
 chk("lịch: kiem theo trạng thái timer", lich("kiem")[0] == 1 and (open(H + "/bat", "w").close() or lich("kiem")[0] == 0))
 c, o = lich("go"); chk("lịch: gỡ sạch", c == 0 and not os.path.exists(U + ".timer") and not os.path.exists(U + ".service"))

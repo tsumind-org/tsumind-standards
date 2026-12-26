@@ -5,6 +5,7 @@
 # Script không tạo token (chỉ tạo được trên web, cần 2FA), không nhận token qua đối số, không in giá trị.
 # Mã thoát: 0 đủ | 1 có tài khoản chưa đạt | 2 lỗi dùng, hoặc agent gọi
 set -euo pipefail
+unset TSU_KV_BWS TSU_KV_HOME TSU_KV_TAI_KHOAN TSU_KV_API_THU TSU_SO_HAN  # kẻo kiểm một bản mà chạy bản khác
 HERE=$(cd "$(dirname "$0")" && pwd)
 KV="$HOME/.local/bin/tsu-kv"
 SO_HAN="$HERE/../agent-hooks/so-han.py"
@@ -34,12 +35,14 @@ git -C "$HERE" fetch -q origin main
 git -C "$HERE" show origin/main:scripts/kv/tsu-kv.py | cmp -s - "$KV" \
   || { echo "$KV khác bản trên main: chạy 'bash scripts/kv/cai-kv.sh' từ main mới nhất rồi thử lại." >&2; exit 1; }
 
+TU_DON="  CHƯA dọn được clipboard: tự chép đè một chữ bất kỳ, rồi đóng cửa sổ trình duyệt riêng tư."
 don_clipboard() {
-  if command -v clip.exe >/dev/null; then printf ' ' | clip.exe && echo "  Đã chép đè clipboard. Còn lịch sử: Win+V, chọn Clear all."
-  elif command -v wl-copy >/dev/null; then wl-copy --clear && wl-copy --primary --clear && echo "  Đã xoá clipboard."
-  elif command -v xsel >/dev/null; then xsel -bc && xsel -pc && echo "  Đã xoá clipboard."
-  else echo "  Tự dọn clipboard: chép đè một chữ bất kỳ, rồi đóng cửa sổ trình duyệt riêng tư."; fi
+  if command -v clip.exe >/dev/null; then printf ' ' | clip.exe && echo "  Đã chép đè clipboard. Còn lịch sử: Win+V, chọn Clear all." || echo "$TU_DON"
+  elif command -v wl-copy >/dev/null; then wl-copy --clear && wl-copy --primary --clear && echo "  Đã xoá clipboard." || echo "$TU_DON"
+  elif command -v xsel >/dev/null; then xsel -bc && xsel -pc && echo "  Đã xoá clipboard." || echo "$TU_DON"
+  else echo "$TU_DON"; fi
 }
+trap 'echo; don_clipboard || true; echo "Đã dừng giữa chừng." >&2; exit 130' INT
 
 nay=$(date +%F); het=$(date -d "+$HAN_NGAY days" +%F); bang=(); hong=0
 for tk in "$@"; do
@@ -53,12 +56,13 @@ for tk in "$@"; do
   3. Copy token rồi dán vào dòng hỏi bên dưới (không hiện chữ).
 EOF
   kq=đạt
-  "$KV" dat-khoa "$tk" || kq="chưa đặt được khoá"
+  "$KV" dat-khoa "$tk" || kq="chưa lưu được khoá, hoặc đã lưu mà kiểm không đạt (xem lỗi ở trên)"
   don_clipboard || true
   if [ "$kq" = đạt ]; then
-    co=$("$KV" --tai-khoan "$tk" kiem | sed -n 's/^  - \([a-z-]*\) (.*/\1/p' | sort | xargs) || co=''
-    if [ "$co" != "$(can_co "$tk")" ]; then
-      kq="sai quyền: đọc được [$co], cần [$(can_co "$tk")]"
+    # Giữ nguyên mọi dòng project, kể cả tên lạ: bỏ sót một dòng là báo đạt cho token thừa quyền.
+    co=$("$KV" --tai-khoan "$tk" kiem | sed -n 's/^  - //p' | sed 's/ ([^()]*)$//' | LC_ALL=C sort) || co=''
+    if [ "$co" != "$(can_co "$tk" | tr ' ' '\n')" ]; then
+      kq="sai quyền: đọc được [${co//$'\n'/, }], cần [$(can_co "$tk")]"
     elif ! python3 -I "$SO_HAN" them "bws-$tk.env" BWS_ACCESS_TOKEN bitwarden "may-$MAY" "machine account $tk" "$nay" "$het" "" "$ten" \
       "Secrets Manager > Machine accounts > $tk > Access tokens"; then
       kq="nối được, CHƯA ghi sổ hạn"

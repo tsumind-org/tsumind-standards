@@ -4,8 +4,8 @@
   tsu-kv [--tai-khoan may-agent-doc|may-agent-ghi|may-dieu-phoi|may-ubnd] <lệnh>
     kiem                         đăng nhập thử: in tên + id project đọc được
     liet-ke [--bo <bo>]          tên bí mật, bó, biến, project, ghi chú, độ dài - không giá trị
-    xac-minh [<bo>...]           gọi API chỉ đọc của nền tảng xem token còn sống, so hạn thật với ghi chú và sổ hạn; mã 1 khi có bó
-                                 bị từ chối, lệch, thiếu biến, hoặc bó gọi đích danh mà không kiểm được (ADR-0058) - không giá trị
+    xac-minh [<bo>...]           gọi API chỉ đọc của nền tảng xem token còn sống, so hạn thật với ghi chú và sổ hạn; mã 3 khi có bó
+                                 bị từ chối, lệch, thiếu biến, hoặc bó gọi đích danh mà không kiểm được (ADR-0058), mã 1 khi không kiểm được kho - không giá trị
     chay <bo> [<bo>...] -- <lệnh>   tiêm biến của bó vào môi trường lệnh con (không ghi đĩa) - cách ưu tiên
     chay <bo> --tep <BIEN> -- <lệnh>   cho công cụ chỉ đọc được tệp: ghi tệp KEY=VALUE (nháy kiểu shell) 600 trên tmpfs, đường dẫn nằm ở
                                  biến <BIEN>, tự xoá khi lệnh xong
@@ -100,19 +100,27 @@ def ghi_trang_thai(muc, gia_tri):
         os.makedirs(os.path.dirname(TRANG_THAI), mode=0o700, exist_ok=True)
         khoa = os.open(TRANG_THAI + ".khoa", os.O_WRONLY | os.O_CREAT, 0o600)
         try:
-            fcntl.flock(khoa, fcntl.LOCK_EX)
+            for lan in range(20):  # chờ khoá tối đa khoảng 2 giây, không treo lệnh chính
+                try:
+                    fcntl.flock(khoa, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    if lan == 19:
+                        raise
+                    time.sleep(0.1)
             try:
                 with open(TRANG_THAI, encoding="utf-8") as f:
-                    tt = json.load(f)
-            except (OSError, ValueError):
-                tt = {}
-            tt = tt if isinstance(tt, dict) else {}
+                    cu = json.load(f)
+            except (OSError, ValueError, RecursionError):
+                cu = {}
+            cu = cu if isinstance(cu, dict) else {}
+            tt = {k: cu[k] for k in (*TAI_KHOAN, "xac-minh") if isinstance(cu.get(k), dict)}  # tệp hỏng thì chỉ giữ mục đúng khuôn
             tt[muc] = dict(gia_tri, luc=int(time.time()))
-            ghi_nguyen_tu(TRANG_THAI, json.dumps(tt, ensure_ascii=False, sort_keys=True) + "\n")
+            ghi_nguyen_tu(TRANG_THAI, json.dumps(tt, sort_keys=True) + "\n")
         finally:
             os.close(khoa)
-    except OSError:
-        pass
+    except Exception:
+        bao("không ghi được tệp trạng thái - nhắc đầu phiên có thể cũ")
 
 
 def tren_o_windows(p):
@@ -281,15 +289,17 @@ def ghi_nguyen_tu(path, noi_dung):
 def lenh_kiem(tk, _a):
     try:
         ds = goi_bws(tk, "project", "list")
-    except Loi as e:
+        if not ds:
+            raise Loi(f"`{tk}` đăng nhập được nhưng không đọc được project nào: machine account mất quyền")
+        dong = [f"  - {p.get('name')} ({p.get('id')})" for p in ds]
+    except Exception as e:  # mọi lỗi, kể cả bws hỏng hay JSON sai khuôn: không để lại kết luận `dat` cũ
         if tk in TAI_KHOAN and tk not in TK_KHACH:
             ghi_trang_thai(tk, {"kq": "chua-noi" if isinstance(e, ChuaNoi) else "loi"})
         raise
     if tk not in TK_KHACH:
         ghi_trang_thai(tk, {"kq": "dat"})
     print(f"{tk}: đăng nhập được, đọc {len(ds)} project")
-    for p in ds:
-        print(f"  - {p.get('name')} ({p.get('id')})")
+    print("\n".join(dong))
     return 0
 
 
@@ -519,16 +529,27 @@ def han_so():
     return out
 
 
+CAN_SUA = 3  # mã thoát riêng: kiểm xong, có bó cần sửa. Mã 1 là hỏng; lich-xac-minh.sh dựa vào khác biệt này
+
+
 def lenh_xac_minh(tk, a):
     chon = {chuan_bo(b)[0] for b in a}
-    bo, ghi_chu = {}, {}
+    luot_tuan = not chon and tk == "may-dieu-phoi"  # chỉ lượt kiểm mọi bó bằng tài khoản thấy đủ kho mới tính là lượt tuần
     try:
-        ds_kho = goi_bws(tk, "secret", "list")
-    except Loi:
-        if not chon and tk == "may-dieu-phoi":  # lượt tuần không vào được kho thì phải nhắc ngay, không chờ quá hạn
+        loi = xac_minh(tk, chon)
+    except Exception:  # lượt tuần hỏng vì bất cứ lý do gì thì phải nhắc ngay, không chờ quá hạn
+        if luot_tuan:
             ghi_trang_thai("xac-minh", {"kq": "loi"})
         raise
-    for s in ds_kho:
+    if luot_tuan:
+        ghi_trang_thai("xac-minh", {"kq": "dat", "can_sua": loi})
+    return CAN_SUA if loi else 0
+
+
+def xac_minh(tk, chon):
+    """In bảng kết quả -> số bó cần sửa."""
+    bo, ghi_chu = {}, {}
+    for s in goi_bws(tk, "secret", "list"):
         up, _, bien = s.get("key", "").partition("__")
         if not bien:
             continue
@@ -536,6 +557,8 @@ def lenh_xac_minh(tk, a):
         bo.setdefault(ten, {})[bien] = s.get("value") or ""
         m = re.search(r"\bhan=(\d{4}-\d{2}-\d{2}|khong)\b", s.get("note") or "")
         ghi_chu.setdefault(ten, {})[bien] = m.group(1) if m else ""
+    if not bo:
+        raise Loi(f"`{tk}` không đọc được bó nào: machine account mất quyền")
     thieu = chon - set(bo)
     if thieu:
         raise Loi(f"`{tk}` không đọc được bó: {', '.join(sorted(thieu))}")
@@ -585,9 +608,7 @@ def lenh_xac_minh(tk, a):
         print(f"{ten}\t{tt}\t{han or '-'}\t{'; '.join(sua + [f'(lưu ý) {x}' for x in luu_y]) or '-'}")
     print(f"{len(ds)} bó: {sum(kq[t][0] == SONG for t in ds)} báo sống, {chua} chưa kiểm được bằng API, {loi} cần sửa")
     ghi_nhat_ky(tk, "xac-minh", sorted(chon), f"{loi} bo can sua")
-    if not chon and tk == "may-dieu-phoi":  # chỉ lượt kiểm mọi bó bằng tài khoản thấy đủ kho mới tính là lượt tuần
-        ghi_trang_thai("xac-minh", {"kq": "dat", "can_sua": loi})
-    return 1 if loi else 0
+    return loi
 
 
 def lenh_nap(tk, a):
