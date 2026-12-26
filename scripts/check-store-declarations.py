@@ -123,13 +123,13 @@ def tep_git(goc: Path) -> list[str]:
 
 # Kênh ngoài kiểm phiên bản mà yêu cầu mang dữ liệu người dùng: ô bản đồ (vị trí gần đúng, ADR-0057), dữ liệu nhóm (ADR-0044), định danh (ADR-0035).
 KENH_DU_LIEU = ("map_tiles", "org_workspace", "org_identity")
-# Câu hỏi chung của tờ khai. Dòng riêng từng loại ("An toàn dữ liệu > Vị trí", "dữ liệu này") không tính.
-HOI_THU_THAP = re.compile(r"(thu thập.{0,12}chia sẻ.{0,40}dữ liệu(?! này)|thu thập.{0,20}dữ liệu(?! này)|dữ liệu.{0,20}thu thập"
-                          r"|collect or share.{0,60}data)", re.I)
-# Lời khai nằm gọn trong một ô: "Không thu thập, không chia sẻ dữ liệu; ...".
-TU_KHAI_KHONG = re.compile(r"^\W*không thu thập\b.{0,40}dữ liệu(?! này)", re.I)
+# Câu hỏi chung của tờ khai: sau "dữ liệu" chỉ được là hết câu, "người dùng", "bắt buộc", "nào", "không". Câu riêng từng loại ("dữ liệu danh bạ") không tính.
+CHUNG = r"dữ liệu(?=\s*($|[^\w\s]|(người dùng|bắt buộc|nào|không)\b))"
+HOI_THU_THAP = re.compile(rf"thu thập.{{0,12}}chia sẻ.{{0,20}}{CHUNG}|collect or share.{{0,60}}data", re.I)
+# Lời khai nằm gọn trong một ô: "Không thu thập, không chia sẻ dữ liệu; ...". Chỉ xét ở dòng không có câu hỏi chung.
+TU_KHAI_KHONG = re.compile(rf"^\W*không thu thập\b.{{0,40}}{CHUNG}", re.I)
 TRA_LOI_KHONG = re.compile(r"^[\W_]*(không|no)\b(?! chia sẻ)", re.I)
-TRA_LOI_CO = re.compile(r"^[\W_]*(có|yes|thu thập)\b|\bcó thu thập\b", re.I)
+TRA_LOI_CO = re.compile(r"^[\W_]*(có|yes|thu thập)\b|(?<!không )\bcó thu thập\b", re.I)
 
 
 def lech_du_lieu(goc: Path, hs: dict[str, str]) -> list[str]:
@@ -148,14 +148,14 @@ def lech_du_lieu(goc: Path, hs: dict[str, str]) -> list[str]:
     loi, tra_loi = [], False
     for ten, s in hs.items():
         for _, o, n in bang(s):
-            if any(">" in x for x in o[:2]):
-                continue
-            khai = next((x for x in o if TU_KHAI_KHONG.search(x)), None)
-            i = max((i for i, x in enumerate(o[:2]) if x != khai and HOI_THU_THAP.search(x)), default=None)
-            gia = khai or (o[i + 1] if i is not None and i + 1 < len(o) else "")
-            co = TRA_LOI_CO.search(gia)
-            khong = not co and (khai or TRA_LOI_KHONG.search(gia))
-            tra_loi |= bool(ten == "google-play.md" and (co or khong))
+            i = max((i for i, x in enumerate(o[:2]) if HOI_THU_THAP.search(x) and not TU_KHAI_KHONG.search(x)), default=None)
+            if i is None:
+                khong, co = any(TU_KHAI_KHONG.search(x) for x in o), False
+            else:
+                gia = o[i + 1] if i + 1 < len(o) else ""
+                khong = bool(TRA_LOI_KHONG.search(gia))
+                co = not khong and bool(TRA_LOI_CO.search(gia))
+            tra_loi |= ten == "google-play.md" and (co or khong)
             if khong:
                 loi.append(f"{ten}:{n}: khai không thu thập dữ liệu, nhưng network-egress.json có {', '.join(kenh)}")
     if not tra_loi:

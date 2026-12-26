@@ -149,6 +149,8 @@ check("dat, qua han => nhac", "qua 8 ngay" in dns("%d\tđạt\tok\n", 9)[0])
 hong = dns("%d\thỏng\tzone bi-mat LECH\n")
 check("hong => nhac, khong in ly do", len(hong) == 1 and "HONG" in hong[0] and "bi-mat" not in hong[0])
 check("tep hong => nhac", "khong doc duoc" in dns("linh tinh\n")[0])
+check("moc qua lon => nhac, khong crash", "khong doc duoc" in dns("9" * 400 + "\tđạt\tx\n")[0])
+check("moc tuong lai => nhac", "tuong lai" in dns("%d\tđạt\tx\n", -2)[0])
 check("repo thuong khong thay canh DNS", dns("%d\thỏng\tx\n", repo="tsumind-org/a") == [])
 check("co ca bo dem lich => giu ca hai", len(m.dong_nhac(m.REPO_DIEU_PHOI, path=p, bay_gio=now)) >= 2)
 

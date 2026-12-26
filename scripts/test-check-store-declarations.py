@@ -202,18 +202,22 @@ class Thu(unittest.TestCase):
         for k in cong.KENH_DU_LIEU:
             self.ghi("network-egress.json", '{"v": 1, "%s": {"hosts": ["a.tsumind.com"]}}' % k)
             for nhan, gia in ((vi, "`Không`"), (gop, "**Không** (mọi loại)"), (anh, "**No** (đề xuất)"), (mot, "**Không**"),
-                              ("Thu thập và chia sẻ dữ liệu | Có thu thập hoặc chia sẻ dữ liệu không", "Không"), ("Có thu thập dữ liệu không", "_Không_"),
-                              ("Dữ liệu người dùng có bị thu thập không", "❌ Không"), ("Tờ khai", "Không thu thập, không chia sẻ dữ liệu; chỉ gọi bản kê")):
+                              ("Thu thập và chia sẻ dữ liệu | Có thu thập hoặc chia sẻ dữ liệu không", "Không"), (vi, "_Không_"), (vi, "❌ Không"),
+                              (vi, "Không có thu thập dữ liệu"), (vi, "Không (app không có thu thập gì)"), ("Tờ khai", "Không thu thập, không chia sẻ dữ liệu; chỉ gọi bản kê")):
                 dong(nhan, gia)
                 self.lech(k)
-            for nhan, gia in ((vi, "`Có`"), (anh, "Yes"), (mot, "Không chia sẻ; có thu thập vị trí gần đúng")):
+            for nhan, gia in ((vi, "`Có`"), (anh, "Yes"), (mot, "Không chia sẻ; có thu thập vị trí gần đúng"),
+                              ("Nội dung ứng dụng > An toàn dữ liệu | Có thu thập hoặc chia sẻ dữ liệu người dùng", "Có"),
+                              (vi, "Có | Không thu thập dữ liệu vị trí chính xác")):
                 dong(nhan, gia)
                 f = self.r / "docs/store/google-play.md"  # dòng riêng từng loại dữ liệu không phải câu hỏi chung
                 f.write_text(f.read_text(encoding="utf-8") + "| An toàn dữ liệu > Danh bạ | Có thu thập hoặc chia sẻ dữ liệu danh bạ | `Không` | mã | x |\n"
-                             "| Danh bạ | Thu thập hoặc chia sẻ dữ liệu này | `Không` | mã | x |\n| IARC | Chia sẻ vị trí | `Không` | mã | x |\n", encoding="utf-8")
+                             "| ATDL | Có thu thập hoặc chia sẻ dữ liệu danh bạ | `Không` | mã | x |\n| ATDL | Có thu thập dữ liệu vị trí chính xác | Không | mã | x |\n"
+                             "| ATDL | Yêu cầu xoá dữ liệu đã thu thập | Không | mã | x |\n| Danh bạ | Thu thập hoặc chia sẻ dữ liệu này | `Không` | mã | x |\n| IARC | Chia sẻ vị trí | `Không` | mã | x |\n", encoding="utf-8")
                 self.assertEqual(self.chay()[0], 0, nhan)
-            self.play()
-            self.lech("không thấy câu trả lời")
+            for nhan, gia in (("ATDL | Dữ liệu thu thập có mã hoá khi truyền", "Có"), (vi, "xem ghi chú")):
+                dong(nhan, gia)
+                self.lech("không thấy câu trả lời")
         dong(vi, "Có")
         self.ghi("docs/store/IDENTITY.md", "Gói `com.tsumind.thu`.\n\n| Mục | Khai |\n| --- | --- |\n| Tờ khai dữ liệu | Không thu thập, không chia sẻ dữ liệu; x |\n")
         self.lech("IDENTITY.md:5")

@@ -156,7 +156,7 @@ def doc_bo_dem(path=BO_DEM):
     try:
         with open(path) as f:
             dong = [x.rstrip("\n").split("\t") for x in f if x.strip()]
-    except OSError:
+    except (OSError, UnicodeDecodeError):
         return None, [], 0
     luc, loi = None, 0
     if dong and dong[0][0] == "#quet" and len(dong[0]) > 1:
@@ -182,10 +182,10 @@ def nhac_canh_dns(goc=CANH_DNS, bay_gio=None):
         with open(os.path.join(goc, "ket-qua.tsv"), encoding="utf-8") as f:
             luc, kq = f.readline().rstrip("\n").split("\t")[:2]
         tuoi = (bay_gio or dt.datetime.now(dt.timezone.utc)).timestamp() - int(luc)
-        loi = "" if kq == "đạt" else "luot gan nhat HONG"
+        loi = "luot gan nhat HONG" if kq != "đạt" else "moc thoi gian o tuong lai" if tuoi < -3600 else ""
         if not loi and tuoi > CANH_DNS_HAN_NGAY * 86400:
             loi = "qua %d ngay chua co luot nao dat" % CANH_DNS_HAN_NGAY
-    except (OSError, ValueError):
+    except (OSError, ValueError, OverflowError):
         loi = "khong doc duoc ket qua"
     return ["- [12.10] Canh DNS: %s - chay `%s kiem` xem ly do roi bao chu du an" % (loi, os.path.join(goc, "canh-dns-tai-may.sh"))] if loi else []
 
