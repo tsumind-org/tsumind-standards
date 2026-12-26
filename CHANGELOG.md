@@ -8,6 +8,18 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.170.0 - 27/12/2026
+
+- **Ngưỡng tự nén ngữ cảnh giảm từ 300K xuống 200K token** (chủ dự án): `AGENT_PROTOCOL.md` mục 4.3, mẫu cấu hình ở `scripts/agent-hooks/README.md`, mặc định của `statusline.py`.
+- Status line báo `chưa đặt autoCompactWindow` khi máy thiếu khoá này; trước đây nó hiện ngưỡng mặc định như thể đã đặt.
+- Mỗi máy: chủ dự án đặt `"autoCompactWindow": 200000` trong cấu hình Claude Code và áp lại bộ hook.
+
+## 13.169.0 - 27/12/2026
+
+- **Gửi bài học về phiên điều phối kể cả khi đã tự sửa xong** (LM-123, LM-134): `KNOWLEDGE_BASE.md` mục 7.1.
+- Trước việc cần token chạy `tsu-kv kiem`; mã khác 0 thì dừng và báo (`AGENTS.md` mục 4).
+- `scripts/kv/README.md`: tên access token theo từng máy như ADR-0052, khuôn sổ hạn, cách đặt khoá trên máy Linux gốc.
+
 ## 13.168.0 - 27/12/2026
 
 - **Kênh phiếu chung cho ba máy** (ADR-0059, chủ dự án duyệt): `scripts/tsu-kenh.py` gửi, đọc, trả lời, nghe phiếu trên Issues của repo riêng tư; thay kênh DELL - LM ở ADR-0048 mục 2.2. `AGENT_PROTOCOL.md` mục 7.7.

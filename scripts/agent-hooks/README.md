@@ -44,7 +44,7 @@ Thêm vào `~/.claude/settings.json` (gộp với khoá đã có, không ghi đ�
 ```json
 {
   "model": "opusplan",
-  "autoCompactWindow": 300000,
+  "autoCompactWindow": 200000,
   "env": {
     "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-5",
     "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-5",
