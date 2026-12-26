@@ -8,6 +8,11 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.166.0 - 26/12/2026
+
+- `tsu-kv ghi` (HD-0286): `may-agent-ghi` tạo, cập nhật được bí mật ở project `tsumind-ghi`; không xoá, không thay giá trị token gốc, từ chối khoá ký. ADR-0007 mục 3 điểm 10, `SECURITY_BASELINE.md` 12.7.
+- `tsu-kv xac-minh` kiểm được khoá Neon và Render.
+
 ## 13.165.0 - 26/12/2026
 
 - **Agent tự bấm gửi duyệt cửa hàng** (chủ dự án, HD-0269): `STORE_SUBMISSION.md` mục 3.2. Vẫn hỏi khi chạm khoá ký, tiền, danh tính, điều khoản mới, xoá app, đổi chủ sở hữu, lần đầu công khai.
