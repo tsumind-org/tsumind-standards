@@ -16,14 +16,14 @@ Uỷ quyền và rào chắn: xem `BG-0026` mục 0. Phiếu này thay hàng đ�
 ## 2. Việc còn lại, theo thứ tự
 
 - [ ] **La bàn**: máy này không sửa repo đó. Chờ `dell` trả lời mục 7 của `XD-0109`; có việc cho bộ quy ước thì xử lý ở đây.
-- [ ] `HD-0286` (agent chỉ dùng kho Bitwarden), `KN-0082` (sao lưu cả thư mục nhà): đọc và làm phần của bộ quy ước.
-- [ ] PR #585 (`KN-0079`, do phiên khác mở): xem phiên đó còn làm không rồi mới rà, gộp.
-- [ ] `STORE_SUBMISSION.md`, hai góp ý của lượt rà #584: mục 2 "Công cụ" còn ghi thư mục `tsudev-edge-nop-duyet` cạnh hai tên mới, nói rõ dùng tên nào; mục 2.1 điểm 6 ghi thêm rằng
+- [x] (`v13.163.0`, còn phần của chủ dự án ở phiếu) `HD-0286` (agent chỉ dùng kho Bitwarden), `KN-0082` (sao lưu cả thư mục nhà): đọc và làm phần của bộ quy ước.
+- [x] (đã gộp; công cụ ở `v13.164.0`) PR #585 (`KN-0079`, do phiên khác mở): xem phiên đó còn làm không rồi mới rà, gộp.
+- [x] (`v13.163.0`) `STORE_SUBMISSION.md`, hai góp ý của lượt rà #584: mục 2 "Công cụ" còn ghi thư mục `tsudev-edge-nop-duyet` cạnh hai tên mới, nói rõ dùng tên nào; mục 2.1 điểm 6 ghi thêm rằng
       việc thuộc dòng "Agent" thì điền và lưu nháp không phải hỏi từng lần, kể cả khi làm bằng tài khoản chủ sở hữu.
 - [ ] `HD-0269`: chốt với chủ dự án phạm vi agent tự bấm gửi duyệt. Máy `dell` đưa công cụ `tsb` vào `scripts/`.
 - [ ] Phase XK-DP (`XD-0096`): giai đoạn 5 tới 8, mỗi tin nhắn một bước, chỉ khi chủ dự án sẵn sàng.
 - [ ] winget-pkgs #517278 (`tsumind.TsuContact`): đã qua kiểm tự động, chờ Microsoft gộp.
-- [ ] (kiểm lại) `HD-0152`, NN1 và CN3 ở qulythuchi; `HD-0248` ở tsucontact, tsucwico; `LO-0053`, `XD-0098` ở tsucontact (trước 01/02/2027); PRO1 ở tsudisk; `WEB-0053`, `XD-0105` ở tsumind;
+- [x] (rà 26/12: xong PRO1, NN1, XD-0105, HD-0248 trừ giấy phép làm ở bản phát hành kế; còn `LO-0053` chờ chủ dự án, `HD-0253`, `HD-0264`, `XD-0095`, UB1 tới UB4 của phiên UBND) `HD-0152`, NN1 và CN3 ở qulythuchi; `HD-0248` ở tsucontact, tsucwico; `LO-0053`, `XD-0098` ở tsucontact (trước 01/02/2027); PRO1 ở tsudisk; `WEB-0053`, `XD-0105` ở tsumind;
       `XD-0095`; `HD-0253`; `HD-0264`; `HD-0270`, `HD-0271` phần công cụ; UB1 tới UB4.
 - [ ] Từ 31/12/2026: `theo-doi-ip.py xem` rồi `kiem`; ổn định thì đề xuất bật lọc IP. MTA1 giữ `testing` tới khi có báo cáo TLS.
 - [ ] Hạn token gần nhất: 02/01, 04/01, 06/01/2027. Chỉ nhắc ở phiên điều phối, từ 3 ngày trước hạn.

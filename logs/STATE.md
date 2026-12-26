@@ -19,6 +19,10 @@
 >
 > **BÀN GIAO 26/12/2026**: phiên điều phối kế tiếp làm theo `logs/handover/20261226_BG-0041_phien-dieu-phoi-ke-tiep.md`. La bàn do máy `dell` làm (`XD-0109`).
 >
+> **26/12/2026 - đồng bộ `v13.164.0`** xuống 16 repo con. Chưa làm: `app-la-ban`, `app-lich`, `lotus-share`, `tsufiles`, `tsuguard`, `tsutmylink`, `sumy-wedding` (phiên khác đang làm),
+> `tsusync`, `tsumind-infra` và repo UBND. Trang quyền riêng tư của La bàn đã chạy. Website `tsucontact` deploy qua CI (HD-0253); website `qulythuchi` thêm nhật ký phiên bản và hỏi đáp.
+> Bẫy: đã thử nới cổng đường mạng cho lời văn trên website (PR #590) nhưng bỏ, vì xét từng dòng thì chuỗi nhiều dòng lách được. Trang web không nêu tên máy chủ bản đồ.
+>
 > **26/12/2026 - `13.164.0`**: `sao-luu-khoa-ky.sh` (KN-0079). HD-0286: script triển khai của qulythuchi #169, tsuswico #152, tsutramon #204, tsudisk #168 lấy token từ kho;
 > phiếu con ở tsumind, tsumind-infra #46, tsufiles #425. **Chờ chủ dự án**: chạy `--cai-dat` ở TSUMIND-DEV rồi cất khoá giải mã và bản `.age` ngoài máy, ở hai nơi khác nhau.
 >
