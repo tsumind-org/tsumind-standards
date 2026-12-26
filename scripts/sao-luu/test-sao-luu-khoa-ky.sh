@@ -4,6 +4,7 @@ set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 command -v age >/dev/null && command -v age-keygen >/dev/null || { echo "BỎ QUA: máy chưa có age (sudo apt install age)"; exit 0; }
 tmp="$(mktemp -d)"; trap 'rm -rf -- "${tmp:?}"' EXIT
+unset CLAUDECODE CLAUDE_CODE_SESSION_ID
 export HOME="${tmp:?}/nha"; N="$HOME/.config/tsumind"; RA="$HOME/sao-luu/khoa-ky"; TT="$HOME/.local/state/tsumind/sao-luu-khoa-ky.trang-thai"
 KEY="$N/khoa-ky/sao-luu-ngoai-may.key"; PUB="${KEY%.key}.pub"
 mkdir -p "$N/ky-apk" "$tmp/bin"; echo 'gia-tri-thu-khong-that' >"$N/ky-apk/a.txt"
@@ -24,6 +25,21 @@ chk "cài đặt: một bản, quyền 600 và 700" '[ "$(dem)" = 1 ] && [ "$(st
 chk "cài đặt: lịch gọi bản ở ~/.local/bin" 'grep -q "%h/.local/bin/sao-luu-khoa-ky.sh" "$HOME/.config/systemd/user/tsumind-saoluu-khoa-ky.service" && [ -x "$HOME/.local/bin/sao-luu-khoa-ky.sh" ] && grep -q enable "$tmp/systemctl.log"'
 chk "không in giá trị hay khoá giải mã" '! grep -q "gia-tri-thu\|AGE-SECRET-KEY-1" "$tmp/ra"'
 chk "--kiem đạt" kiem
+# Bộ canh và diễn tập
+printf '#!/bin/sh\necho x >>"%s/bao.log"\n' "$tmp" >"$tmp/bin/msg.exe"; chmod +x "$tmp/bin/msg.exe"
+canh() { bash "$SC" --canh >/dev/null 2>&1; }
+dt() { printf '%s\n' "$1" | bash "$SC" --dien-tap >"$tmp/dt" 2>&1; }
+chk "cài đặt: có bộ canh riêng" 'grep -q -- "--canh" "$HOME/.config/systemd/user/tsumind-canh-khoa-ky.service" && grep -q "tsumind-canh-khoa-ky.timer" "$tmp/systemctl.log"'
+chk "canh: đạt thì im lặng" 'canh && [ ! -e "$tmp/bao.log" ]'
+mv "$TT" "$tmp/tt"; chk "canh: trượt thì mã 1, báo một lần mỗi ngày" '! canh && ! canh && [ "$(wc -l <"$tmp/bao.log")" = 1 ]'; mv "$tmp/tt" "$TT"
+cp "$KEY" "$tmp/khoa-ngoai"; ma_khoa=$(grep AGE-SECRET-KEY "$KEY")
+chk "diễn tập: dán khoá thì đạt, không in khoá hay giá trị" 'dt "$ma_khoa" && grep -q "ĐẠT: khớp" "$tmp/dt" && ! grep -q "AGE-SECRET-KEY-1\|gia-tri-thu" "$tmp/dt"'
+chk "diễn tập: nhận tệp khoá cất ngoài" 'dt "$tmp/khoa-ngoai" && grep -q "ĐẠT: khớp" "$tmp/dt"'
+chk "diễn tập: từ chối khoá đang nằm trên máy" '! dt "$KEY"'
+age-keygen 2>/dev/null >"$tmp/khoa-sai"; chk "diễn tập: sai khoá thì trượt" '! dt "$tmp/khoa-sai" && grep -q "TRƯỢT" "$tmp/dt"'
+echo them >"$N/ky-apk/moi.txt"; chk "diễn tập: chỉ in tên tệp khác" 'dt "$ma_khoa" && grep -q "moi.txt" "$tmp/dt" && ! grep -q "^them" "$tmp/dt"'; cat_di "$N/ky-apk/moi.txt"
+chk "diễn tập: agent gọi thì từ chối" '! CLAUDECODE=1 dt "$ma_khoa"'
+chk "diễn tập: không để lại gì trong bộ nhớ tạm" '[ -z "$(find /dev/shm -maxdepth 1 -name "tsu-dien-tap.*" -user "$(id -u)" 2>/dev/null)" ]'
 chay; chk "không đổi thì không thêm bản" '[ "$(dem)" = 1 ]'
 
 # Bản sao mất hoặc hỏng

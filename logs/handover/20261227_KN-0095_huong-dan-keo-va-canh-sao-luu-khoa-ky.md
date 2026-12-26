@@ -1,7 +1,7 @@
 # PHIẾU KN-0095 - huong-dan-keo-va-canh-sao-luu-khoa-ky
 
 - **Mã phiếu**: KN-0095
-- **Trạng thái**: MỞ
+- **Trạng thái**: HOÀN THÀNH (còn việc 👤 diễn tập)
 - **Ngày**: 27/12/2026
 - **Gửi từ**: phiên trên máy `lm`
 - **Nhận**: phiên điều phối `tsumind-org/tsumind-standards`
@@ -15,13 +15,13 @@ Hướng dẫn đầy đủ ở `TsuGameLabs/tsumind-game-kit`, `docs/SAO_LUU_KH
 
 ## 2. Đề xuất
 
-- [ ] `docs/MACHINE_REBUILD.md`: thêm mục "Sao lưu khoá ký giữa hai máy", lấy khung từ tài liệu trên và bỏ chi tiết riêng của máy. Gồm: cấu hình khoá kéo
+- [x] `docs/MACHINE_REBUILD.md`: thêm mục "Sao lưu khoá ký giữa hai máy", lấy khung từ tài liệu trên và bỏ chi tiết riêng của máy. Gồm: cấu hình khoá kéo
       (`restrict`, `from=`, `command="/usr/bin/rrsync -ro <thư mục>"`), cách thu hồi, diễn tập hằng tháng, khôi phục khi mất máy, bảng xử lý lỗi.
-- [ ] `SECURITY_BASELINE.md` 12.12: thêm khoá SSH cho máy khác kéo là quyền truy cập, `MUST` có chủ dự án đồng ý trong phiên trên máy cho kéo; phiếu không thay được, lượt tự động không làm.
-- [ ] `sao-luu-khoa-ky.sh --cai-dat`: cài thêm bộ canh. Hiện lượt trượt chỉ ghi trạng thái, không ai được báo nếu không tự chạy `--kiem`, nên chưa đạt 12.12 điểm 4.
+- [x] `SECURITY_BASELINE.md` 12.12: thêm khoá SSH cho máy khác kéo là quyền truy cập, `MUST` có chủ dự án đồng ý trong phiên trên máy cho kéo; phiếu không thay được, lượt tự động không làm.
+- [x] `sao-luu-khoa-ky.sh --cai-dat`: cài thêm bộ canh. Hiện lượt trượt chỉ ghi trạng thái, không ai được báo nếu không tự chạy `--kiem`, nên chưa đạt 12.12 điểm 4.
       `lm` đã tự thêm `--kiem` vào bộ canh 30 phút có sẵn, báo tối đa một lần mỗi 24 giờ; máy khác chưa có.
-- [ ] `sao-luu-khoa-ky.sh`: thêm lệnh diễn tập cho chủ dự án (giải mã bằng khoá cất ngoài máy vào tmpfs, so với nguồn, chỉ in tên tệp khác, tự dọn). Hiện phải gõ tay năm lệnh.
-- [ ] Đưa công cụ kéo vào `scripts/sao-luu/`: đã đề nghị ở `KN-0091`.
+- [x] `sao-luu-khoa-ky.sh`: thêm lệnh diễn tập cho chủ dự án (giải mã bằng khoá cất ngoài máy vào tmpfs, so với nguồn, chỉ in tên tệp khác, tự dọn). Hiện phải gõ tay năm lệnh.
+- [x] Đưa công cụ kéo vào `scripts/sao-luu/`: đã đề nghị ở `KN-0091`.
 
 ## 3. Bài học
 
@@ -31,4 +31,7 @@ Hướng dẫn đầy đủ ở `TsuGameLabs/tsumind-game-kit`, `docs/SAO_LUU_KH
 
 ## 4. Kết quả (phiên nhận điền)
 
--
+- 27/12/2026, phiên điều phối trên `vp`: làm đủ năm đề xuất, bản 13.173.0.
+- `MACHINE_REBUILD.md` mục 22; `SECURITY_BASELINE.md` 12.12 điểm 8, 9; `sao-luu-khoa-ky.sh --canh` và `--dien-tap`; công cụ kéo dùng chung `keo-khoa-ky.sh`.
+- Máy đã cài trước bản này chạy lại `sao-luu-khoa-ky.sh --cai-dat` để có bộ canh 30 phút. `lm` đang có bộ canh riêng thì giữ một trong hai, kẻo báo hai lần.
+- 👤 Còn lại: diễn tập lần đầu trên từng máy, bằng khoá cất ngoài máy.

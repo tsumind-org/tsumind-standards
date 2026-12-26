@@ -1315,6 +1315,13 @@ if [[ $IS_CENTRAL == 1 ]]; then
       pass "sao-luu-khoa-ky.sh: mã hoá, giải mã thử, khôi phục, dọn bản cũ - mọi ca đạt (KN-0079)"
     fi
   fi
+  if [[ -f scripts/sao-luu/test-keo-khoa-ky.sh ]]; then
+    if bash scripts/sao-luu/test-keo-khoa-ky.sh >/dev/null 2>&1; then
+      pass "keo-khoa-ky.sh: kéo một chiều, khớp mã băm mới nhận, chỉ thêm - mọi ca đạt (KN-0091)"
+    else
+      fail "keo-khoa-ky.sh trượt kiểm thử - chạy: bash scripts/sao-luu/test-keo-khoa-ky.sh"
+    fi
+  fi
 
   echo
   echo "6e. Phân tích tĩnh script shell, 0 cảnh báo (shellcheck -S warning; OpenSSF Best Practices 'warnings', ADR-0012)"

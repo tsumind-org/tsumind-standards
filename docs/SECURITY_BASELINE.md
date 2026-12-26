@@ -1,4 +1,4 @@
-# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.48.0)
+# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.49.0)
 
 > **Bất khả xâm phạm.** File này là chuẩn tối thiểu, không phải danh sách gợi ý.
 >
@@ -901,9 +901,12 @@ Sự cố 05/12/2026: deploy key của bot excavator (scoop-bucket) và bot cậ
 6. **Kiểm theo nơi tạo, không theo vai trò máy** (KN-0079): máy nào tạo hoặc giữ khoá ký, khoá sao lưu thì máy đó `MUST` có bản mã hoá ở nơi khác. Tạo khoá ký mới thì có bản
    sao lưu **trước** khi dùng khoá để phát hành. Khoá giải mã `MUST NOT` chỉ nằm trên máy được sao lưu.
    Công cụ: `scripts/sao-luu/sao-luu-khoa-ky.sh`. Agent được chạy `--cai-dat`, lượt sao lưu và `--kiem` (chủ dự án 26/12/2026); `MUST NOT` mở khoá giải mã, chạy
-   `--thay-khoa` hay `--khoi-phuc`. 👤 cất khoá giải mã (Bitwarden cá nhân và bản giấy) và bản `.age` ngoài máy, ở **hai nơi khác nhau**.
+   `--thay-khoa`, `--khoi-phuc` hay `--dien-tap`. 👤 cất khoá giải mã (Bitwarden cá nhân và bản giấy) và bản `.age` ngoài máy, ở **hai nơi khác nhau**.
 7. **Khoá ngoài repo** để trong `~/.config/tsumind/`. Repo để ở thư mục khác thì khai đường dẫn trong `AGENTS.md` của repo.
 8. Khôi phục thử `MUST` có ít nhất một tệp trong `~/.config`, so mã băm và không in nội dung. Chỉ lấy mẫu ngẫu nhiên thì không chứng minh được khoá đã được sao lưu.
+   👤 Mỗi tháng chạy `sao-luu-khoa-ky.sh --dien-tap` bằng bản khoá giải mã cất **ngoài máy**; agent không chạy lệnh này.
+9. **Khoá SSH cho máy khác kéo bản sao lưu là quyền truy cập** (KN-0095). `MUST` có chủ dự án đồng ý ngay trong phiên trên máy cho kéo; phiếu không thay được, lượt tự động
+   không làm. Khoá đó chỉ đọc đúng một thư mục (`restrict`, `from=`, `rrsync -ro`). Cách dựng, thu hồi: `MACHINE_REBUILD.md` mục 22.
 
 ### 12.13. An toàn dữ liệu toàn máy agent (MUST - ADR-0042, LM-078, 22/12/2026, v3.32.0)
 
