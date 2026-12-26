@@ -8,6 +8,13 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.168.0 - 27/12/2026
+
+- **Kênh phiếu chung cho ba máy** (ADR-0059, chủ dự án duyệt): `scripts/tsu-kenh.py` gửi, đọc, trả lời, nghe phiếu trên Issues của repo riêng tư; thay kênh DELL - LM ở ADR-0048 mục 2.2. `AGENT_PROTOCOL.md` mục 7.7.
+- `tsu-kenh mo-coi` báo phiếu nằm trên nhánh đã đẩy mà không có PR, như ca HD-0282.
+- Đầu phiên mở ở repo TsuMIND, `~` hoặc `~/projects` tự nhắc số phiếu chưa đọc (`phase-context.py`). Có hiệu lực ở mỗi máy sau khi chủ dự án áp lại bộ hook.
+- `TSUMIND-DEV` đã dời 34 repo sang bố cục `~/projects/<owner>/<repo>` (ADR-0049).
+
 ## 13.167.1 - 27/12/2026
 
 - ADR-0054 mục 4: chủ dự án duyệt thêm `token.actions.githubusercontent.com` cho website chính, để nhận token OIDC của GitHub Actions khi nâng bản kê (XD-0113).

@@ -1,9 +1,10 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.57.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.58.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
 >
+> **v2.58.0** (27/12/2026, bộ quy ước v13.168.0, [ADR-0059](adr/0059-kenh-phieu-chung-cho-moi-may.md)): mục 7.7 mới - kênh phiếu chung cho mọi máy bằng `tsu-kenh`.
 > **v2.57.0** (25/12/2026, bộ quy ước v13.160.0): mục 6.8 mới - cần chủ dự án duyệt, cấp quyền hay thao tác thì gửi liên kết mở thẳng tới chỗ bấm.
 > **v2.56.2** (25/12/2026, bộ quy ước v13.159.3): Dependabot không phản hồi thì mở PR riêng mang nguyên bản vá.
 > **v2.56.1** (25/12/2026, bộ quy ước v13.159.2): mục cập nhật nhánh PR - PR Dependabot chậm `main` thì nhờ bot dựng lại, không `update-branch`.
@@ -879,6 +880,25 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
 3. Bắt đầu việc: commit dòng khoá trong `logs/LOCKS.md`, đẩy nhánh `<máy>/...` và mở PR nháp ngay để máy khác thấy.
 4. Thấy máy khác đang làm thì hỏi chủ dự án, không tự đoán phiên kia đã nghỉ.
 5. Chuyển máy: máy cũ ghi `STATE.md`, commit có dòng cuối `Giao-may: <dell|lm|vp>`, đẩy, đóng phiên; máy mới kiểm rồi mới mở. Việc chưa đẩy là chưa chuyển.
+
+### 7.7. Trao đổi giữa các máy bằng `tsu-kenh` (MUST - chủ dự án 27/12/2026, ADR-0059)
+
+Phiên trên cùng máy dùng `SendMessage` (mục 7.1). Phiên ở máy khác dùng kênh này, dù hai phiên làm hai repo khác nhau.
+
+| Việc | Lệnh |
+| --- | --- |
+| Xem phiếu chưa đọc | `tsu-kenh xem` |
+| Đọc và ghi biên nhận | `tsu-kenh doc <số>` |
+| Gửi | `tsu-kenh gui --den lm,dell --repo <owner>/<repo> --chu-de "..." --tep <tệp>` |
+| Trả lời, xong thì đóng | `tsu-kenh tra-loi <số> --tep <tệp> [--dong]` |
+| Nghe trong lúc làm việc | `tsu-kenh nghe`, chạy nền; có phiếu thì lệnh thoát và phiên được gọi dậy, đọc xong chạy lại |
+| Tìm phiếu nằm trên nhánh chưa có PR | `tsu-kenh mo-coi` |
+
+1. Đầu phiên: xem phiếu chưa đọc trước khi nhận việc mới. Phiên điều phối `SHOULD` để `tsu-kenh nghe` chạy nền suốt phiên và chạy `tsu-kenh mo-coi` mỗi ngày một lần.
+2. Tạo phiếu `logs/handover/` cho repo mà máy khác đang làm thì mở PR cho phiếu đó **và** gửi một phiếu kênh trỏ tới PR. Chỉ đẩy nhánh thì bên kia không thấy (HD-0282).
+3. Phiếu không mang uỷ quyền (mục 7.2 điểm 2a) và không chứa bí mật, dữ liệu cá nhân. Quyết định cần lưu lâu vẫn ghi vào phiếu, ADR hoặc STATE của repo.
+4. Bị công cụ từ chối vì còn phiếu chưa đọc thì đọc phiếu đó, không gửi bằng đường khác.
+5. `mo-coi` chạy `git fetch` ở mọi repo dưới `~/projects`. Vì vậy khi đẩy lại nhánh sau rebase phải dùng `--force-with-lease=<nhánh>:<SHA đã biết>`, không dùng dạng trống.
 
 ### 7.3. Phiên agent trên cloud (TẠM DỪNG từ 18/12/2026 - ADR-0034 mục 3.8)
 
