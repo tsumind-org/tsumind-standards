@@ -5,7 +5,7 @@ Bitwarden Secrets Manager (gói Free, máy chủ US) giữ token nền tảng; a
 
 | Tệp | Vai trò |
 | --- | --- |
-| `tsu-kv.py` | Cổng duy nhất của agent vào kho: `kiem`, `liet-ke`, `xac-minh`, `chay`, `nap`, `so-sanh` (không bao giờ in giá trị); `dat-khoa` cho chủ dự án; `tao-tep-nhap`/`xoa-tep-nhap` đưa tệp `.env` máy vào kho bằng Import data |
+| `tsu-kv.py` | Cổng duy nhất của agent vào kho: `kiem`, `liet-ke`, `xac-minh`, `chay`, `nap`, `so-sanh`, `ghi` (không bao giờ in giá trị); `dat-khoa` cho chủ dự án; `tao-tep-nhap`/`xoa-tep-nhap` đưa tệp `.env` máy vào kho bằng Import data |
 | `bws.sha256` | Ghim phiên bản + SHA-256 của `bws` (đối chiếu 3 nguồn khi đổi) |
 | `cai-kv.sh` | Cài `bws` (tải bằng `gh release download`, kiểm mã băm ghim + checksum bản phát hành), `tsu-kv`, `tsu-nhan-bi-mat`, cấu hình `bws` (US, không cache phiên) |
 | `tsu-nhan-bi-mat`, `tsu-clip.ps1` | Đường dự phòng qua clipboard Windows (nhận access token lần đầu); trước đây nằm ngoài git và từng mất sau cài lại máy. Từ `13.39.1`: đọc cả lịch sử Win+V (chụp màn hình sau khi Copy không làm mất token), `--tu-phut N` nhận mục đã Copy trước khi bật, báo lý do bỏ qua bằng siêu dữ liệu (độ dài, tiền tố), PowerShell chờ 45 giây + thử lại 3 lần (`TSU_PS_GIAY`) |
@@ -50,7 +50,7 @@ Bitwarden Secrets Manager (gói Free, máy chủ US) giữ token nền tảng; a
    - Import luôn TẠO project theo tệp: kho đã có project cùng tên ⇒ sau khi nhập, chuyển bí mật mới sang project cũ (chọn bí mật › Edit ›
      Project) rồi xoá project thừa vừa tạo; machine account chỉ đọc project đã cấp nên bí mật nằm ở project thừa sẽ không đọc được.
    - Import thất bại vì Bitwarden đổi khuôn ⇒ xoá tệp ngay (`xoa-tep-nhap`), báo agent sửa công cụ; không sửa tệp bằng tay.
-4. **Machine accounts** → tạo 3 tài khoản và cấp quyền **Can read** (KHÔNG chọn "Can read, write"):
+4. **Machine accounts** → tạo 3 tài khoản và cấp quyền **Can read** (chỉ `may-agent-ghi` ở `tsumind-ghi` chọn "Can read, write"):
    - `may-agent-doc` → `tsumind-doc`
    - `may-agent-ghi` → `tsumind-doc`, `tsumind-ghi`
    - `may-dieu-phoi` → cả ba project
@@ -104,6 +104,13 @@ tsu-kv --tai-khoan may-dieu-phoi xac-minh # token từng bó còn sống không,
 tsu-kv nap cloudflare-tsumind-chi-doc     # chỉ khi chuyển đổi (ADR-0058); trước đây: khi công cụ chỉ đọc được tệp: ghi ~/.config/tsumind/<bo>.env (600), giữ biến khác
 tsu-kv so-sanh cloudflare-tsumind-chi-doc ~/.config/tsumind/cloudflare-tsumind-chi-doc.env
 ```
+
+- Ghi vào kho (ADR-0007 mục 3 điểm 10): giá trị đi qua stdin hoặc `--tu-tep`, không đặt trên dòng lệnh. Token con nên nối thẳng từ lệnh tạo sang:
+
+  ```bash
+  tsu-kv --tai-khoan may-agent-ghi ghi render-tsumind-tao-token RENDER_API_KEY --tu-tep ~/.config/tsumind/render.env --ghi-chu "Render API key; han=2027-03-23"
+  lệnh-tạo-token | tsu-kv --tai-khoan may-agent-ghi ghi <bo> <BIEN> --ghi-chu "<quyền>; han=YYYY-MM-DD"   # thay giá trị cũ: thêm --ghi-de
+  ```
 
 - Biến trong lệnh `chay` phải được shell CON mở rộng: dùng `bash -c '...$BIEN...'` với nháy đơn (nháy kép ⇒ shell ngoài mở rộng thành rỗng).
 - Hook `noleak-guard` chặn: `bws secret ...`, `bws run`, `bws -t/--access-token`, ghi project; `tsu-kv chay ... -- printenv/env/echo/

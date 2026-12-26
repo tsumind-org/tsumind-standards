@@ -8,6 +8,11 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.165.0 - 26/12/2026
+
+- `tsu-kv ghi` (HD-0286): `may-agent-ghi` tạo, cập nhật được bí mật ở project `tsumind-ghi`; không xoá, không thay giá trị token gốc, từ chối khoá ký. ADR-0007 mục 3 điểm 10, `SECURITY_BASELINE.md` 12.7.
+- `tsu-kv xac-minh` kiểm được khoá Neon và Render.
+
 ## 13.164.0 - 26/12/2026
 
 - `scripts/sao-luu/sao-luu-khoa-ky.sh` (KN-0079, từ tsumind-game-kit): sao lưu mã hoá `~/.config/tsumind` của từng máy bằng `age`, tự chạy mỗi giờ. Chủ dự án cài một lần, agent chỉ xem trạng thái.
