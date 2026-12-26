@@ -8,8 +8,9 @@ export HOME="${tmp:?}/nha"; unset KEO_CONF
 C="$HOME/.config/tsumind-keo-khoa-ky.conf"; NG="$tmp/nguon"; D="$HOME/sao-luu/khoa-ky-lm"; TT="$HOME/.local/state/tsumind/keo-khoa-ky-lm"
 mkdir -p "$HOME/.config" "$NG" "$tmp/bin"
 printf '#!/bin/sh\necho "$@" >>"%s/systemctl.log"\n' "$tmp" >"$tmp/bin/systemctl"
-printf '#!/bin/sh\necho x >>"%s/bao.log"\n' "$tmp" >"$tmp/bin/msg.exe"
-chmod +x "$tmp/bin/systemctl" "$tmp/bin/msg.exe"; export PATH="$tmp/bin:$PATH"
+printf '#!/bin/sh\n[ ! -e "%s/hong" ] || exit 1\necho x >>"%s/bao.log"\n' "$tmp" "$tmp" >"$tmp/bin/msg.exe"
+printf '#!/bin/sh\nexit 1\n' >"$tmp/bin/notify-send"
+chmod +x "$tmp/bin/"*; export PATH="$tmp/bin:$PATH"
 SC="$here/keo-khoa-ky.sh"; n_fail=0
 chk() { if eval "$2"; then echo "  ĐẠT   $1"; else echo "  TRƯỢT $1"; n_fail=$((n_fail + 1)); fi; }
 chay() { bash "$SC" "$@" >"$tmp/ra" 2>&1; }
@@ -24,6 +25,9 @@ for sai in 'a@b:/ -o ProxyCommand=x' '-oProxyCommand=x:/' 'a@b:/khac'; do printf
 printf 'MAY=lm\nNGUON=a@b:/\nKHOA_SSH=/x -o ProxyCommand=y\nKNOWN_HOSTS=/dev/null\nHOST_ALIAS=lm\n' >"$C"; chk "từ chối KHOA_SSH có dấu cách" '! chay && grep -q "đường dẫn đầy đủ" "$tmp/ra"'
 printf 'MAY=lm\nNGUON=%s\nLA=$(touch %s/chay-roi)\n' "$NG" "$tmp" >"$C"
 
+chk "cấu hình hỏng khi chạy theo lịch: có báo" '[ "$(bao)" -ge 1 ]'
+lai() { rm -f -- "$tmp/bao.log" "$TT.bao" "$HOME/.local/state/tsumind/keo-khoa-ky.bao"; }
+lai
 ban 1 a; ban 2 b; so
 chk "kéo lần đầu: đủ bản, chỉ đọc, --kiem đạt" 'chay && [ "$(dem)" = 2 ] && [ -z "$(find "$D" -name "*.tar.age" ! -perm 400)" ] && chay --kiem'
 chk "tệp cấu hình không bị chạy như mã" '[ ! -e "$tmp/chay-roi" ]'
@@ -41,5 +45,24 @@ mv "$NG" "$NG.tat"; chk "không nối được, chưa quá 26 giờ: mã 0, có 
 touch -d '27 hours ago' "$TT.dat"; chk "không nối được quá 26 giờ: mã 1, --kiem mã 1" '! chay && ! chay --kiem'
 mv "$NG.tat" "$NG"; chay
 x="$D/config-tsumind-lm-20270101T000002Z-00000002.tar.age"; chmod 600 "$x"; echo z >>"$x"; chk "bản đã nhận bị sửa: --kiem mã 1" '! chay --kiem'
-chk "cài lịch: gọi bản ở ~/.local/bin" 'chay --cai-dat && [ -x "$HOME/.local/bin/keo-khoa-ky.sh" ] && grep -q "%h/.local/bin/keo-khoa-ky.sh" "$HOME/.config/systemd/user/tsumind-keo-khoa-ky.service" && grep -q "enable --now tsumind-keo-khoa-ky.timer" "$tmp/systemctl.log"'
+chmod 600 "$x"; sed -i '$d' "$x"; chmod 400 "$x"; chk "sửa lại đúng nội dung: --kiem đạt" 'chay --kiem'
+
+# Đường trượt không được im lặng (rà độc lập 27/12/2026)
+sed -i '$d' "$D/DA-NHAN.sha256"; chk "đứt trước khi ghi sổ: lượt sau ghi bù" 'chay && [ "$(wc -l <"$D/DA-NHAN.sha256")" = 4 ] && chay --kiem'
+cp "$D/DA-NHAN.sha256" "$tmp/so"; : >"$D/DA-NHAN.sha256"; chk "mất sổ: dựng lại từ bản đang giữ" 'chay && [ -s "$D/DA-NHAN.sha256" ]'; cp "$tmp/so" "$D/DA-NHAN.sha256"
+ban 5 e; so; truncate -s -1 "$NG/SHA256SUMS.txt"; chk "sổ thiếu xuống dòng cuối: vẫn nhận bản cuối" 'chay && [ "$(dem)" = 5 ]'
+mkdir -p "$D/.cho/config-tsumind-lm-20270101T000006Z-00000006.tar.age/x"; ban 6 f; so; chk "vùng chờ có thư mục lạ: tự dọn" 'chay && [ "$(dem)" = 6 ]'
+mv "$NG" "$NG.tat"; touch -d '+300 days' "$TT.dat"; lai; chk "giờ lượt đạt ở tương lai: coi là hết hạn, có báo" '! chay && [ "$(bao)" = 1 ]'
+touch "$tmp/hong"; lai; chk "không hiện được hộp báo: không đánh dấu đã báo" '! chay && [ ! -e "$TT.bao" ]'; rm "$tmp/hong"
+chk "lượt sau báo lại được" '! chay && [ "$(bao)" = 1 ]'
+lai; rm -f "$TT.loi"; mkdir "$TT.loi" "$TT.bao"; chk "không ghi được trạng thái: vẫn báo" '! chay && [ "$(bao)" = 1 ]'; rmdir "$TT.loi" "$TT.bao"
+lai; chk "canh: quá hạn và kéo lại vẫn trượt thì báo một lần" '! chay --canh && ! chay --canh && [ "$(bao)" = 1 ]'
+mv "$NG.tat" "$NG"; lai; chk "canh: kéo lại được thì im lặng" 'chay --canh && [ "$(bao)" = 0 ]'
+ban 7 g; so; chmod 400 "$D/DA-NHAN.sha256"; lai
+if [ "$(id -u)" != 0 ]; then chk "không ghi được sổ: có báo và ghi lỗi" '! chay && [ "$(bao)" = 1 ] && [ -s "$TT.loi" ]'; fi
+chmod 600 "$D/DA-NHAN.sha256"; chk "ghi được lại thì đạt" 'chay && [ "$(dem)" = 7 ] && chay --kiem'
+cp "$C" "$tmp/conf"; printf 'MAY=lm\nNGUON=a@b:/\nKHOA_SSH=/khong/co\nKNOWN_HOSTS=/dev/null\nHOST_ALIAS=lm\n' >"$C"; lai; chk "mất khoá SSH: có báo" '! chay && [ "$(bao)" = 1 ]'
+rm "$C"; lai; chk "mất cấu hình: có báo" '! chay && [ "$(bao)" = 1 ]'; cp "$tmp/conf" "$C"
+mv "$TT.dat" "$tmp/dat"; chk "chưa có lượt đạt: không cài lịch" '! chay --cai-dat'; mv "$tmp/dat" "$TT.dat"
+chk "cài lịch: gọi bản ở ~/.local/bin" 'chay --cai-dat && [ -x "$HOME/.local/bin/keo-khoa-ky.sh" ] && grep -q "%h/.local/bin/keo-khoa-ky.sh" "$HOME/.config/systemd/user/tsumind-keo-khoa-ky.service" && grep -q "enable --now tsumind-keo-khoa-ky.timer tsumind-canh-keo-khoa-ky.timer" "$tmp/systemctl.log"'
 [ "$n_fail" = 0 ] && echo "ĐẠT hết" || { echo "TRƯỢT $n_fail ca"; exit 1; }

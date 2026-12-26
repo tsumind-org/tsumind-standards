@@ -1316,10 +1316,12 @@ if [[ $IS_CENTRAL == 1 ]]; then
     fi
   fi
   if [[ -f scripts/sao-luu/test-keo-khoa-ky.sh ]]; then
-    if bash scripts/sao-luu/test-keo-khoa-ky.sh >/dev/null 2>&1; then
-      pass "keo-khoa-ky.sh: kéo một chiều, khớp mã băm mới nhận, chỉ thêm - mọi ca đạt (KN-0091)"
-    else
+    if ! kkk_ra=$(bash scripts/sao-luu/test-keo-khoa-ky.sh 2>&1); then
       fail "keo-khoa-ky.sh trượt kiểm thử - chạy: bash scripts/sao-luu/test-keo-khoa-ky.sh"
+    elif [[ "$kkk_ra" == *"BỎ QUA"* ]]; then
+      warn "keo-khoa-ky.sh: máy chưa có rsync nên bỏ qua kiểm thử"
+    else
+      pass "keo-khoa-ky.sh: kéo một chiều, khớp mã băm mới nhận, chỉ thêm - mọi ca đạt (KN-0091)"
     fi
   fi
 

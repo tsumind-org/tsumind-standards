@@ -11,7 +11,7 @@ Mới nhất trên cùng.
 ## 13.173.0 - 27/12/2026
 
 - **Sao lưu khoá ký giữa hai máy** (KN-0091, KN-0095): công cụ kéo một chiều `scripts/sao-luu/keo-khoa-ky.sh`, địa chỉ máy đọc từ tệp cấu hình trên máy. Cách dựng, thu hồi, khôi phục: `MACHINE_REBUILD.md` mục 22.
-- `sao-luu-khoa-ky.sh`: bộ canh 30 phút hiện hộp báo khi sao lưu trượt; `--dien-tap` cho chủ dự án mở thử bằng khoá cất ngoài máy. Máy đã cài trước đây chạy lại `--cai-dat`.
+- Cả hai công cụ có bộ canh 30 phút hiện hộp báo khi trượt; `sao-luu-khoa-ky.sh --dien-tap` cho chủ dự án mở thử bằng khoá cất ngoài máy. Máy đã cài trước đây chạy lại `--cai-dat`.
 - `SECURITY_BASELINE.md` 12.12: thêm khoá SSH cho máy khác kéo phải có chủ dự án đồng ý ngay trên máy cho kéo; agent không chạy `--dien-tap`.
 - `cai-may.sh` báo locale làm tmux hiện sai chữ có dấu; `gh-ra-quet.sh` phân biệt mất mạng với hết đăng nhập (LM-124, LM-127).
 

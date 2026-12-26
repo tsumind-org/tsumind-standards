@@ -114,20 +114,30 @@ kiem() {
   doc_cuoi || { echo "Bản sao lưu cuối không còn hoặc đã hỏng."; exit 1; }
 }
 
+MSG=$(command -v msg.exe || echo /mnt/c/Windows/System32/msg.exe)
+hien() {
+  if [ -x "$MSG" ] && "$MSG" '*' /TIME:0 "$1" </dev/null 2>/dev/null; then return 0; fi
+  command -v notify-send >/dev/null && notify-send -u critical TsuMIND "$1" 2>/dev/null
+}
 canh() { # chạy --kiem ở tiến trình con vì kiem tự thoát
   local ra
   ra=$(bash "$0" --kiem 2>&1) && { echo "$ra"; return 0; }
-  echo "$ra" >&2; mkdir -p "$TT_DIR"
+  echo "$ra" >&2
   if [ "$(cat "$TT.bao" 2>/dev/null)" != "$(date +%F)" ]; then
-    date +%F >"$TT.bao"
-    local tin="TsuMIND: sao luu khoa ky tren may $MAY dang truot. Chay: sao-luu-khoa-ky.sh --kiem" msg
-    msg=$(command -v msg.exe || echo /mnt/c/Windows/System32/msg.exe)
-    if [ -x "$msg" ]; then "$msg" '*' /TIME:0 "$tin" 2>/dev/null || true
-    elif command -v notify-send >/dev/null; then notify-send -u critical TsuMIND "$tin" 2>/dev/null || true; fi
+    # Báo trước, báo được mới đánh dấu: ổ đầy không được làm mất lời báo.
+    if hien "TsuMIND: sao luu khoa ky tren may $MAY dang truot. Chay: sao-luu-khoa-ky.sh --kiem"; then
+      { mkdir -p "$TT_DIR" && date +%F >"$TT.bao"; } 2>/dev/null || true
+    else echo "Không hiện được hộp báo trên máy này." >&2; fi
   fi
   return 1
 }
 
+don_dt() { # nguồn có thư mục chỉ đọc thì phải mở quyền mới xoá được
+  local ma=$?
+  chmod -R u+rwX -- "${tam_dt:?}" 2>/dev/null || true
+  rm -rf -- "${tam_dt:?}" || { echo "CHƯA DỌN HẾT khoá đã giải mã: xoá tay $tam_dt" >&2; ma=1; }
+  exit "$ma"
+}
 dien_tap() {
   local tep="${1:-}" k khoa khac
   [ -z "${CLAUDECODE:-}${CLAUDE_CODE_SESSION_ID:-}" ] || { echo "Việc này cần khoá giải mã, chỉ chủ dự án chạy ở terminal riêng (SECURITY_BASELINE 12.12 điểm 6)." >&2; exit 2; }
@@ -136,14 +146,14 @@ dien_tap() {
   [ -r "$tep" ] || { echo "Không đọc được $tep" >&2; exit 2; }
   [ "$(stat -f -c %T /dev/shm 2>/dev/null)" = tmpfs ] || { echo "/dev/shm không phải bộ nhớ tạm - dừng, không ghi khoá ra ổ." >&2; exit 2; }
   tam_dt=$(mktemp -d /dev/shm/tsu-dien-tap.XXXXXX)
-  trap 'rm -rf -- "${tam_dt:?}"' EXIT; trap 'exit 130' INT; trap 'exit 143' TERM HUP
-  echo "Dùng bản khoá cất NGOÀI máy (Bitwarden cá nhân hoặc bản giấy), không dùng bản ở $KEY."
+  trap don_dt EXIT; trap 'exit 130' INT; trap 'exit 143' TERM HUP
+  echo "Dùng bản khoá cất NGOÀI máy (Bitwarden cá nhân hoặc bản giấy), không dùng bản chép từ máy này: lệnh chỉ nhận ra bản nằm trong $NGUON."
   read -r -s -p "Dán khoá giải mã (không hiện), hoặc đường dẫn tệp khoá: " k || true; echo
   case "$k" in
     AGE-SECRET-KEY-1*) khoa=$k ;;
     "") echo "Chưa nhập khoá." >&2; exit 2 ;;
     *)
-      [ "$(realpath -m "$k")" != "$(realpath -m "$KEY")" ] || { echo "Đó là bản khoá trên máy: diễn tập phải dùng bản cất ngoài máy." >&2; exit 2; }
+      case "$(realpath -m "$k")" in "$(realpath "$NGUON")"/*) echo "Đó là bản khoá trên máy: diễn tập phải dùng bản cất ngoài máy." >&2; exit 2 ;; esac
       khoa=$(cat -- "$k") || exit 2 ;;
   esac
   mkdir "$tam_dt/ra"
@@ -233,7 +243,8 @@ OnUnitActiveSec=30min
 WantedBy=timers.target
 EOF
   systemctl --user daemon-reload
-  systemctl --user enable --now tsumind-saoluu-khoa-ky.timer tsumind-saoluu-khoa-ky.path tsumind-canh-khoa-ky.timer
+  systemctl --user enable --now tsumind-saoluu-khoa-ky.timer tsumind-saoluu-khoa-ky.path
+  [ -x "$MSG" ] || command -v notify-send >/dev/null || echo "LƯU Ý: máy này không có msg.exe hay notify-send, lỗi chỉ thấy ở --kiem và nhật ký systemd." >&2
   cat <<EOF
 
 VIỆC CỦA CHỦ DỰ ÁN SAU KHI LƯỢT ĐẦU ĐẠT:
@@ -244,7 +255,10 @@ Kiểm bất kỳ lúc nào: bash $BAN_CAI --kiem
 Diễn tập mỗi tháng, ở terminal riêng: bash $BAN_CAI --dien-tap
 
 EOF
-  chay
+  # Bật bộ canh sau lượt đầu để không báo nhầm "chưa có lượt nào"; lượt đầu trượt thì vẫn bật.
+  local ma=0; bash "$BAN_CAI" || ma=$?
+  systemctl --user enable --now tsumind-canh-khoa-ky.timer
+  return "$ma"
 }
 
 khoi_phuc() {

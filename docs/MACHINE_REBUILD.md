@@ -312,7 +312,8 @@ Máy **cho kéo** tạo bản mã hoá; máy **kéo** giữ bản thứ hai mà 
 ### 22.1. Dựng
 
 1. Máy cho kéo: `bash scripts/sao-luu/sao-luu-khoa-ky.sh --cai-dat`. Lượt đầu đạt rồi mới làm tiếp.
-2. Máy kéo: tạo khoá SSH riêng cho việc này (`ssh-keygen -t ed25519 -f ~/.ssh/keo-khoa-ky`), không dùng chung với việc khác.
+2. Máy kéo: tạo khoá SSH riêng cho việc này (`ssh-keygen -t ed25519 -N '' -f ~/.ssh/keo-khoa-ky`), không dùng chung với việc khác. Khoá không đặt mật khẩu vì lịch
+   chạy khi không có người; `restrict` và `rrsync -ro` ở bước 3 giới hạn việc khoá này làm được.
 3. Máy cho kéo, 👤 chủ dự án đồng ý trong phiên trên chính máy đó (`SECURITY_BASELINE.md` 12.12 điểm 9), thêm **một** dòng vào `~/.ssh/authorized_keys`:
 
    ```text
@@ -329,7 +330,7 @@ Máy đang chạy công cụ kéo bản cũ: cài và kiểm bản mới trướ
 ### 22.2. Canh và diễn tập
 
 - Máy cho kéo: `--cai-dat` cài luôn bộ canh 30 phút; lượt trượt hoặc quá 26 giờ thì hiện hộp báo, tối đa một lần mỗi ngày. Máy cài trước bản 13.173.0 chạy lại `--cai-dat` để có bộ canh.
-- Máy kéo: quá 26 giờ chưa kéo được, hoặc bản nhận về sai mã băm, thì unit đỏ và hiện hộp báo. Máy nguồn ngủ chưa quá hạn thì không báo.
+- Máy kéo: `--cai-dat` cũng cài bộ canh 30 phút, trượt thì tự kéo lại một lượt rồi mới báo. Quá 26 giờ chưa kéo được, hoặc bản nhận về sai mã băm, thì unit đỏ và hiện hộp báo. Máy nguồn ngủ chưa quá hạn thì không báo.
 - 👤 Mỗi tháng, ở terminal riêng trên máy cho kéo: `sao-luu-khoa-ky.sh --dien-tap`, dùng khoá cất ngoài máy. Lệnh bung vào bộ nhớ tạm, chỉ in tên tệp khác, tự dọn.
 
 ### 22.3. Mất máy

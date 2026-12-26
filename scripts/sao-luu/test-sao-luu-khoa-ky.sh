@@ -26,20 +26,27 @@ chk "cài đặt: lịch gọi bản ở ~/.local/bin" 'grep -q "%h/.local/bin/s
 chk "không in giá trị hay khoá giải mã" '! grep -q "gia-tri-thu\|AGE-SECRET-KEY-1" "$tmp/ra"'
 chk "--kiem đạt" kiem
 # Bộ canh và diễn tập
-printf '#!/bin/sh\necho x >>"%s/bao.log"\n' "$tmp" >"$tmp/bin/msg.exe"; chmod +x "$tmp/bin/msg.exe"
+printf '#!/bin/sh\n[ ! -e "%s/hong" ] || exit 1\necho x >>"%s/bao.log"\n' "$tmp" "$tmp" >"$tmp/bin/msg.exe"
+printf '#!/bin/sh\nexit 1\n' >"$tmp/bin/notify-send"; chmod +x "$tmp/bin/"*
 canh() { bash "$SC" --canh >/dev/null 2>&1; }
 dt() { printf '%s\n' "$1" | bash "$SC" --dien-tap >"$tmp/dt" 2>&1; }
 chk "cài đặt: có bộ canh riêng" 'grep -q -- "--canh" "$HOME/.config/systemd/user/tsumind-canh-khoa-ky.service" && grep -q "tsumind-canh-khoa-ky.timer" "$tmp/systemctl.log"'
 chk "canh: đạt thì im lặng" 'canh && [ ! -e "$tmp/bao.log" ]'
-mv "$TT" "$tmp/tt"; chk "canh: trượt thì mã 1, báo một lần mỗi ngày" '! canh && ! canh && [ "$(wc -l <"$tmp/bao.log")" = 1 ]'; mv "$tmp/tt" "$TT"
+mv "$TT" "$tmp/tt"; chk "canh: trượt thì mã 1, báo một lần mỗi ngày" '! canh && ! canh && [ "$(wc -l <"$tmp/bao.log")" = 1 ]'
+BAO="$TT.bao"; rm -f "$BAO" "$tmp/bao.log"; touch "$tmp/hong"; chk "canh: hộp báo không hiện được thì không đánh dấu đã báo" '! canh && [ ! -e "$BAO" ]'; rm "$tmp/hong"
+mkdir "$BAO"; chk "canh: không ghi được dấu vẫn báo" '! canh && [ "$(wc -l <"$tmp/bao.log")" = 1 ]'; rmdir "$BAO"; mv "$tmp/tt" "$TT"
 cp "$KEY" "$tmp/khoa-ngoai"; ma_khoa=$(grep AGE-SECRET-KEY "$KEY")
 chk "diễn tập: dán khoá thì đạt, không in khoá hay giá trị" 'dt "$ma_khoa" && grep -q "ĐẠT: khớp" "$tmp/dt" && ! grep -q "AGE-SECRET-KEY-1\|gia-tri-thu" "$tmp/dt"'
 chk "diễn tập: nhận tệp khoá cất ngoài" 'dt "$tmp/khoa-ngoai" && grep -q "ĐẠT: khớp" "$tmp/dt"'
 chk "diễn tập: từ chối khoá đang nằm trên máy" '! dt "$KEY"'
+cp "$KEY" "$KEY.bak"; chk "diễn tập: từ chối bản chép cạnh khoá gốc" '! dt "$KEY.bak" && grep -q "cất ngoài máy" "$tmp/dt"'; rm "$KEY.bak"
 age-keygen 2>/dev/null >"$tmp/khoa-sai"; chk "diễn tập: sai khoá thì trượt" '! dt "$tmp/khoa-sai" && grep -q "TRƯỢT" "$tmp/dt"'
 echo them >"$N/ky-apk/moi.txt"; chk "diễn tập: chỉ in tên tệp khác" 'dt "$ma_khoa" && grep -q "moi.txt" "$tmp/dt" && ! grep -q "^them" "$tmp/dt"'; cat_di "$N/ky-apk/moi.txt"
 chk "diễn tập: agent gọi thì từ chối" '! CLAUDECODE=1 dt "$ma_khoa"'
+mkdir "$N/chi-doc"; echo r >"$N/chi-doc/r"; chmod 500 "$N/chi-doc"; sleep 1; chay
+chk "diễn tập: nguồn có thư mục chỉ đọc vẫn đạt" 'dt "$ma_khoa" && grep -q "ĐẠT: khớp" "$tmp/dt"'
 chk "diễn tập: không để lại gì trong bộ nhớ tạm" '[ -z "$(find /dev/shm -maxdepth 1 -name "tsu-dien-tap.*" -user "$(id -u)" 2>/dev/null)" ]'
+chmod 700 "$N/chi-doc"; rm -r "$N/chi-doc"; find "$RA" -maxdepth 1 -name '*.tar.age' ! -name "$(cuoi)" -delete; sleep 1; chay; find "$RA" -maxdepth 1 -name '*.tar.age' ! -name "$(cuoi)" -delete
 chay; chk "không đổi thì không thêm bản" '[ "$(dem)" = 1 ]'
 
 # Bản sao mất hoặc hỏng
