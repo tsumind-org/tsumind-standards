@@ -54,7 +54,7 @@ Bitwarden Secrets Manager (gói Free, máy chủ US) giữ token nền tảng; a
    - `may-agent-doc` → `tsumind-doc`
    - `may-agent-ghi` → `tsumind-doc`, `tsumind-ghi`
    - `may-dieu-phoi` → cả ba project
-5. Mỗi machine account → tab **Access tokens** → New access token, tên `<tai-khoan>-YYYYMMDD`, **Expires: 90 ngày**. Token chỉ hiện MỘT lần.
+5. Mỗi machine account → tab **Access tokens** → New access token, tên `<tai-khoan>-<máy>-<YYYYMMDD>` (vd. `may-agent-doc-lm-20261226`; mỗi máy một token riêng, ADR-0052), **Expires: 90 ngày**. Token chỉ hiện MỘT lần.
 
 **1.3 Đưa access token vào máy** - mở cửa sổ WSL RIÊNG (không phải phiên agent), cho từng tài khoản:
 
@@ -65,6 +65,12 @@ tsu-kv dat-khoa may-dieu-phoi
 ```
 
 Sau đó xoá token khỏi clipboard (Win+V → Clear all) và ghi sổ hạn (agent ghi được: `so-han.py them`, tên token, hạn 90 ngày).
+Khuôn dòng sổ hạn: `tep=bws-<tk>.env`, `bien=BWS_ACCESS_TOKEN`, `nen_tang=bitwarden`, `du_an=may-<máy>`, `ten_hien_thi=<tên token>`.
+
+Máy Linux gốc (laptop LM): dùng cửa sổ terminal thật (tmux hoặc terminal của màn hình nền), không dùng ô nhập của Claude Code hay tiền tố `!`. Xong thì chép đè một chữ bất kỳ
+lên clipboard và đóng cửa sổ trình duyệt riêng tư.
+
+Nối xong: `tsu-kv --tai-khoan <tk> kiem` mã 0 cho cả ba tài khoản, rồi cập nhật dòng nối kho trong `logs/STATE.md`.
 Không có terminal riêng: báo agent chạy `tsu-nhan-bi-mat` (clipboard, tự dọn Win+V) - đường dự phòng.
 
 **1.4 Kho của khách** (ADR-0007 mục 3 điểm 9, phiếu XD-0012) - bí mật khách KHÔNG vào tổ chức TsuMIND. Ví dụ UBND (`xanuicam.vn`):
