@@ -10,13 +10,13 @@
 ## 1. Bối cảnh
 
 Mỗi repo sản phẩm giữ một bí mật `TSU_VERSIONS_TOKEN` dài hạn, phải sinh, đặt ở hai nơi và xoay. GitHub Actions cấp được token OIDC sống vài phút, nên
-bí mật này bỏ được. Mã máy chủ đã viết ở nhánh `feat/VR1-oidc-nang-ban-ke` của repo `tsumind`, CHƯA gộp, chưa chạy ở production.
+bí mật này bỏ được. Mã máy chủ đã chạy ở production từ 27/12/2026 (`versionsRaiseOidc.ts`, `docs/release-signing.md` của repo `tsumind`).
 
 ## 2. Việc / đề xuất cụ thể
 
 - [x] (duyệt 27/12/2026, `v13.167.1`) Chủ dự án duyệt thêm một dòng vào bảng mục 4 ADR-0054: `tsumind-org/tsumind`, `tsumind`, `token.actions.githubusercontent.com`, `server`,
       "khoá công khai để kiểm token nâng bản kê". Máy chủ chỉ tải khoá công khai, không gửi dữ liệu. Chưa duyệt thì không làm các bước sau.
-- [ ] Repo `tsumind` đồng bộ, gộp và đo ở production rồi báo lại ở phiếu này.
+- [x] (27/12/2026) Repo `tsumind` đã đồng bộ, gộp #850, chạy ở production (`deploy-2026.12.27.1`).
 - [ ] `scripts/nang-ban-ke.py`: khi có `ACTIONS_ID_TOKEN_REQUEST_URL` và `ACTIONS_ID_TOKEN_REQUEST_TOKEN` thì xin token với
       `audience=https://tsumind.com/api/versions/raise-oidc`, rồi `POST https://tsumind.com/api/versions/raise-oidc/<sản phẩm>/<kênh>` với header
       `x-versions-oidc`. Thân và mã trả về như đường cũ. Không có hai biến đó thì dùng `TSU_VERSIONS_TOKEN` như hiện nay.
@@ -28,7 +28,7 @@ bí mật này bỏ được. Mã máy chủ đã viết ở nhánh `feat/VR1-oi
 ## 3. Bằng chứng
 
 - Máy chủ chỉ nhận khi ID repo và ID chủ khớp bảng 14 sản phẩm, `environment` = `versions`, `ref` là `main` hoặc thẻ `v*`. Sai claim thì 401 có `reason`.
-- Đã kiểm bằng test với token tự ký. CHƯA có lượt nâng thật nào từ GitHub Actions.
+- Production 27/12/2026: thiếu token, token rác, token ký giả mang `kid` thật của GitHub đều 401; đường bí mật cũ vẫn chạy. CHƯA có lượt nâng thật nào từ GitHub Actions.
 
 ## 4. Bài học rút ra
 
