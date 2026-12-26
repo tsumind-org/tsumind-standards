@@ -28,6 +28,7 @@ hien() {
   command -v notify-send >/dev/null && notify-send -u critical TsuMIND "$1" 2>/dev/null
 }
 bao_nguoi() { # hộp báo tối đa một lần mỗi ngày; chỉ ghi "đã báo" khi báo được
+  [ -z "${KEO_TU_CANH:-}" ] || return 0 # lượt con của --canh: để --canh báo, không hiện hai hộp
   [ "$(cat "$TT.bao" 2>/dev/null)" != "$(date +%F)" ] || return 0
   if hien "TsuMIND: chua keo duoc ban sao luu khoa ky cua may ${MAY:-khac}. Chay: keo-khoa-ky.sh --kiem"; then
     { date +%F >"$TT.bao"; } 2>/dev/null || true
@@ -50,7 +51,7 @@ thoat() { # lỗi không đi qua truot (cấu hình hỏng, ổ đầy, sai quy�
 canh() { # trượt thì thử kéo ngay một lượt (máy vừa thức dậy) rồi mới báo; chạy ở tiến trình con vì kiem tự thoát
   local ra
   ra=$(bash "$0" --kiem 2>&1) && { echo "$ra"; return 0; }
-  bash "$0" || true
+  KEO_TU_CANH=1 bash "$0" || true
   ra=$(bash "$0" --kiem 2>&1) && { echo "$ra"; return 0; }
   echo "$ra" >&2; bao_nguoi; return 1
 }
@@ -140,7 +141,7 @@ keo() {
   mkdir -p "$DICH" "$(dirname "$TT")"; chmod 700 "$DICH"; touch "$SO"
   exec 9>"$DICH/.khoa"; flock -n 9 || { echo "Lượt khác đang chạy."; return 0; }
   local cho="$DICH/.cho" can=() h t cu x nguon="${NGUON%/}/"
-  rm -rf -- "${cho:?}"; mkdir -p "$cho" # vùng chờ luôn trống: không dùng lại tệp dở hay thư mục lạ của lượt trước
+  [ ! -d "$cho" ] || chmod -R u+rwX -- "${cho:?}"; rm -rf -- "${cho:?}"; mkdir -p "$cho" # vùng chờ luôn trống: không dùng lại tệp dở hay thư mục lạ của lượt trước
   rs --include=/SHA256SUMS.txt --exclude='*' "$nguon" "$cho/" 2>"$TT.rsync" || truot "không nối được, hoặc máy nguồn chưa cho khoá này: $(loi_rs)"
   [ -s "$cho/SHA256SUMS.txt" ] || truot "máy nguồn không có SHA256SUMS.txt" nang
   ! grep -qvE "$MAU" "$cho/SHA256SUMS.txt" || truot "SHA256SUMS.txt có dòng sai khuôn" nang
@@ -162,6 +163,11 @@ keo() {
       printf '%s  %s\n' "$h" "$t" >>"$SO"
     done
   fi
+  for x in "$DICH"/*.tar.age; do # mất sổ: bản máy nguồn đã dọn vẫn phải nằm trong vòng kiểm
+    t=${x##*/}; [ -f "$x" ] && ! grep -qF "  $t" "$SO" || continue
+    printf '%s  %s\n' "$(sha256sum "$x" | cut -d' ' -f1)" "$t" >>"$SO"
+    echo "LƯU Ý: $t không có trong sổ và máy nguồn không còn bản này để đối chiếu; ghi lại theo mã băm hiện tại."
+  done
   con_nguyen || truot "có bản đã nhận bị hỏng hoặc mất trên máy này" nang
   date +%FT%T%z >"$TT.dat"; rm -f -- "$TT.loi"
   echo "Đạt: nhận thêm ${#can[@]}, đang giữ $(wc -l <"$SO") bản của $MAY."

@@ -49,13 +49,14 @@ chmod 600 "$x"; sed -i '$d' "$x"; chmod 400 "$x"; chk "sửa lại đúng nội 
 
 # Đường trượt không được im lặng (rà độc lập 27/12/2026)
 sed -i '$d' "$D/DA-NHAN.sha256"; chk "đứt trước khi ghi sổ: lượt sau ghi bù" 'chay && [ "$(wc -l <"$D/DA-NHAN.sha256")" = 4 ] && chay --kiem'
-cp "$D/DA-NHAN.sha256" "$tmp/so"; : >"$D/DA-NHAN.sha256"; chk "mất sổ: dựng lại từ bản đang giữ" 'chay && [ -s "$D/DA-NHAN.sha256" ]'; cp "$tmp/so" "$D/DA-NHAN.sha256"
+cp "$D/DA-NHAN.sha256" "$tmp/so"; : >"$D/DA-NHAN.sha256"; chk "mất sổ: dựng lại từ bản đang giữ" 'chay && grep -q "LƯU Ý" "$tmp/ra" && [ "$(wc -l <"$D/DA-NHAN.sha256")" = 4 ] && chay --kiem'
 ban 5 e; so; truncate -s -1 "$NG/SHA256SUMS.txt"; chk "sổ thiếu xuống dòng cuối: vẫn nhận bản cuối" 'chay && [ "$(dem)" = 5 ]'
-mkdir -p "$D/.cho/config-tsumind-lm-20270101T000006Z-00000006.tar.age/x"; ban 6 f; so; chk "vùng chờ có thư mục lạ: tự dọn" 'chay && [ "$(dem)" = 6 ]'
+mkdir -p "$D/.cho/config-tsumind-lm-20270101T000006Z-00000006.tar.age/x"; chmod 500 "$D/.cho/"*; ban 6 f; so; chk "vùng chờ có thư mục lạ: tự dọn" 'chay && [ "$(dem)" = 6 ]'
 mv "$NG" "$NG.tat"; touch -d '+300 days' "$TT.dat"; lai; chk "giờ lượt đạt ở tương lai: coi là hết hạn, có báo" '! chay && [ "$(bao)" = 1 ]'
 touch "$tmp/hong"; lai; chk "không hiện được hộp báo: không đánh dấu đã báo" '! chay && [ ! -e "$TT.bao" ]'; rm "$tmp/hong"
 chk "lượt sau báo lại được" '! chay && [ "$(bao)" = 1 ]'
 lai; rm -f "$TT.loi"; mkdir "$TT.loi" "$TT.bao"; chk "không ghi được trạng thái: vẫn báo" '! chay && [ "$(bao)" = 1 ]'; rmdir "$TT.loi" "$TT.bao"
+lai; mkdir "$TT.bao"; chk "canh: không ghi được dấu thì mỗi lượt chỉ một hộp" '! chay --canh && [ "$(bao)" = 1 ]'; rmdir "$TT.bao"
 lai; chk "canh: quá hạn và kéo lại vẫn trượt thì báo một lần" '! chay --canh && ! chay --canh && [ "$(bao)" = 1 ]'
 mv "$NG.tat" "$NG"; lai; chk "canh: kéo lại được thì im lặng" 'chay --canh && [ "$(bao)" = 0 ]'
 ban 7 g; so; chmod 400 "$D/DA-NHAN.sha256"; lai
