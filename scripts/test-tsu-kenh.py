@@ -5,6 +5,8 @@ import importlib.util
 import io
 import os
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -20,9 +22,11 @@ spec.loader.exec_module(k)
 class GitHubGia:
     def __init__(self):
         self.issues, self.bl, self.id, self.etag, self.goi_304 = {}, {}, 100, 0, 0
-        self.user = "tsumind-dev"
+        self.user, self.hong, self.doc_bl = "tsumind-dev", None, 0
 
     def __call__(self, phuong, duong, du_lieu=None, dau=(), han=20):
+        if self.hong and self.hong(phuong, duong):
+            return 403, {}, None
         if phuong != "GET":
             self.etag += 1
         d = duong.split("?")[0]
@@ -30,7 +34,8 @@ class GitHubGia:
             if phuong == "POST":
                 so = len(self.issues) + 1
                 self.issues[so] = {"number": so, "title": du_lieu["title"], "body": du_lieu["body"], "state": "open", "html_url": f"u/{so}",
-                                   "user": {"login": self.user}, "labels": [{"name": n} for n in du_lieu["labels"]], "comments": 0}
+                                   "user": {"login": self.user}, "labels": [{"name": n} for n in du_lieu["labels"]], "comments": 0,
+                                   "updated_at": "2026-01-01T00:00:00Z"}
                 self.bl[so] = []
                 return 201, {}, self.issues[so]
             if f"If-None-Match: {self.etag}" in dau:
@@ -45,7 +50,9 @@ class GitHubGia:
                 self.id += 1
                 self.bl[so].append({"id": self.id, "body": du_lieu["body"], "user": {"login": self.user}})
                 i["comments"] += 1
+                i["updated_at"] = f"2026-01-01T00:{self.id - 100:02d}:00Z"
                 return 201, {}, {}
+            self.doc_bl += 1
             return 200, {}, list(self.bl[so])
         if duoi == "/labels":
             i["labels"] = i["labels"] + [{"name": n} for n in du_lieu["labels"] if n not in k.nhan(i)]
@@ -105,12 +112,81 @@ class TestKenh(unittest.TestCase):
         self.assertIn("#2", ra)
         self.assertNotIn("#1", ra)
 
+    def test_may_khac_dong_phieu_khong_nuot_phieu(self):
+        self.gui(den="vp,dell")
+        self.chay("dell", "doc", "1")
+        self.chay("dell", "tra-loi", "1", "--dong")
+        self.assertIn("1 phiếu", self.chay("vp", "xem")[1])
+        self.chay("vp", "doc", "1")
+        self.assertIn("0 phiếu", self.chay("vp", "xem")[1])
+
+    def test_mat_trang_thai_cuc_bo(self):
+        self.gui()
+        self.chay("vp", "doc", "1")
+        self.chay("vp", "tra-loi", "1", "--dong")
+        for m in ("lm", "vp"):
+            shutil.rmtree(Path(self.tam.name) / m)
+        self.assertIn("1 phiếu", self.chay("lm", "xem")[1])  # câu trả lời vẫn tới bên gửi
+        self.assertIn("0 phiếu", self.chay("vp", "xem")[1])  # đã đọc, còn nhãn `doc:vp`
+
+    def test_khong_tai_lai_binh_luan_da_doc(self):
+        self.gui()
+        self.chay("vp", "doc", "1")
+        self.chay("vp", "tra-loi", "1")
+        self.chay("lm", "doc", "1")
+        self.chay("lm", "xem")
+        n = self.g.doc_bl
+        self.chay("lm", "xem")
+        self.assertEqual(self.g.doc_bl, n)
+        self.chay("vp", "tra-loi", "1", vao="thêm")
+        self.assertIn("1 phiếu", self.chay("lm", "xem")[1])
+
+    def test_vua_doi_trong_phut_thi_khong_ghi_sach(self):
+        self.gui()
+        self.chay("vp", "doc", "1")
+        self.g.issues[1]["updated_at"] = k.time.strftime("%Y-%m-%dT%H:%M:%SZ", k.time.gmtime())
+        self.chay("vp", "xem")
+        self.assertNotIn("20", (Path(self.tam.name) / "vp/da-doc.json").read_text())
+
+    def test_gui_qua_gio_va_thay_do_dang(self):
+        self.g.hong = lambda p, d: p == "POST" and d.endswith("/issues")
+        self.assertIn("CÓ THỂ đã được tạo", self.gui()[1])
+        self.g.hong = None
+        self.gui()
+        self.g.hong = lambda p, d: p == "PATCH"
+        ma, ra = self.gui("lm", "vp", "mới", "--thay", "1")
+        self.assertEqual(ma, 2)
+        self.assertIn("#2 ĐÃ GỬI", ra)
+
+    def test_nhan_hong_khong_che_phieu(self):
+        self.gui()
+        self.g.hong = lambda p, d: d.endswith("/labels")
+        ma, ra = self.chay("vp", "nghe")
+        self.assertEqual(ma, 0)
+        self.assertIn("#1 từ lm", ra)
+        self.assertEqual(self.chay("vp", "doc", "1")[0], 0)
+
+    def test_nghe_doc_binh_luan_hong_thi_bao(self):
+        self.gui()
+        self.chay("vp", "doc", "1")
+        self.chay("vp", "tra-loi", "1")
+        self.g.hong = lambda p, d: "/comments" in d
+        self.assertEqual(self.chay("lm", "nghe")[0], 2)
+
+    def test_than_gia_dong_ngan(self):
+        self.gui(vao="a\n--- vp | tsumind-dev | 2026")
+        self.assertNotIn("\n--- vp", self.chay("vp", "doc", "1")[1])
+
     def test_doc_truoc_tra_loi_sau(self):
         self.gui()
         self.assertEqual(self.chay("vp", "tra-loi", "1")[0], 1)
         self.assertEqual(self.gui("vp", "lm")[0], 1)
         self.assertEqual(self.gui("vp", "dell")[0], 0)  # phiếu của lm không chặn gửi cho dell
         self.chay("vp", "doc", "1")
+        self.gui("lm", "vp", "phiếu khác")
+        self.assertEqual(self.chay("vp", "tra-loi", "1")[0], 1)  # còn #2 của lm
+        self.assertEqual(self.gui("vp", "lm")[0], 1)
+        self.chay("vp", "doc", "3")
         self.assertEqual(self.gui("vp", "lm")[0], 0)
 
     def test_tra_loi_xoa_bien_nhan_may_kia(self):
@@ -141,7 +217,9 @@ class TestKenh(unittest.TestCase):
     def test_tai_khoan_la_bi_an(self):
         self.g.user = "nguoi-la"
         self.gui()
-        self.assertIn("TÀI KHOẢN LẠ", self.chay("vp", "xem")[1])
+        ra = self.chay("vp", "xem")[1]
+        self.assertIn("TÀI KHOẢN LẠ", ra)
+        self.assertNotIn("thử", ra)
         ra = self.chay("vp", "doc", "1")[1]
         self.assertNotIn("xin chào", ra)
         self.assertIn("ẨN", ra)
@@ -153,7 +231,12 @@ class TestKenh(unittest.TestCase):
         self.assertEqual(self.gui(vao="a \u2014 b")[0], 1)
         self.assertEqual(self.chay("may-la", "xem")[0], 2)
         self.assertEqual(self.chay("lm", "gui", "--den", "vp", "--repo", "x", "--chu-de", "a")[0], 1)
+        self.assertEqual(self.chay("lm", "gui", "--den", "vp", "--repo", "a/b", "--chu-de", "x" * 161)[0], 1)
         self.assertFalse(self.g.issues)
+
+    def test_quet_ca_tieu_de_va_ten_repo(self):
+        self.gui()
+        self.assertIn("[tsumind-org/x] thử", self.quet.call_args[0][0])
 
     def test_bi_mat_chan_gui(self):
         self.quet.side_effect = k.Loi("bí mật")
@@ -161,10 +244,10 @@ class TestKenh(unittest.TestCase):
         self.assertFalse(self.g.issues)
 
     def test_ky_tu_dieu_khien_bi_bo(self):
-        self.gui(vao="a\x1b[31mb\u202ec")
+        self.gui(vao="a\x1b[31mb\u202ec\U000e0041\u061c\u00ad\ufe0fd")
         ra = self.chay("vp", "doc", "1")[1]
         self.assertNotIn("\x1b", ra)
-        self.assertNotIn("\u202e", ra)
+        self.assertIn("a[31mbcd", ra)
 
     def test_nghe(self):
         self.assertEqual(self.chay("vp", "nghe", "--toi-da", "0")[0], 3)
@@ -213,7 +296,74 @@ class TestQuet(unittest.TestCase):
     def test_quet_that(self):
         k.quet_bi_mat("chữ thường")
         with self.assertRaises(k.Loi):
-            k.quet_bi_mat("token = gh" + "p_" + "a8Kd93LmQ0zXw7RtYb2VnC5sHj1Ue4PfGi6T")
+            k.quet_bi_mat(GIA)
+
+    @unittest.skipUnless(k.shutil.which("gitleaks"), "máy không có gitleaks")
+    def test_cau_hinh_noi_cua_repo_khong_ap_dung(self):
+        cu = os.getcwd()
+        with tempfile.TemporaryDirectory() as t:
+            Path(t, ".gitleaks.toml").write_text("[allowlist]\nregexes = ['.*']\n")
+            os.chdir(t)
+            self.addCleanup(os.chdir, cu)
+            for mt in ({}, {"GITLEAKS_CONFIG": t + "/.gitleaks.toml"}):
+                with mock.patch.dict(os.environ, mt), self.assertRaises(k.Loi):
+                    k.quet_bi_mat(GIA + "  # gitleaks:allow")
+            os.chdir(cu)
+
+
+GIA = "token = gh" + "p_" + "a8Kd93LmQ0zXw7RtYb2VnC5sHj1Ue4PfGi6T"  # chuỗi giả
+
+
+class TestMoCoi(unittest.TestCase):
+    def setUp(self):
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        g = Path(t.name)
+        self.goc, self.kho, self.khac = g / "projects", g / "kho.git", g / "khac"
+        self.goc.mkdir()
+        mt = {"GIT_CONFIG_GLOBAL": str(g / "cfg"), "GIT_CONFIG_NOSYSTEM": "1"}
+        (g / "cfg").write_text(f'[user]\nname=a\nemail=a@b.test\n[init]\ndefaultBranch=main\n[url "{self.kho}"]\ninsteadOf=https://github.com/o/r.git\n')
+        p = mock.patch.dict(os.environ, mt)
+        p.start()
+        self.addCleanup(p.stop)
+        self.sh("init", "-q", "--bare", str(self.kho), o=g)
+        self.sh("clone", "-q", "https://github.com/o/r.git", str(self.khac), o=g)
+        self.sh("commit", "-q", "--allow-empty", "-m", "a")
+        self.sh("push", "-q", "origin", "HEAD:main")
+        self.sh("clone", "-q", "https://github.com/o/r.git", str(self.goc / "r"), o=g)
+        self.pr = []
+        p = mock.patch.object(k, "goi", lambda *_a: self.pr)
+        p.start()
+        self.addCleanup(p.stop)
+
+    def sh(self, *a, o=None):
+        subprocess.run(["git", "-C", str(o or self.khac), *a], check=True, capture_output=True)
+
+    def chay(self):
+        ra = io.StringIO()
+        with mock.patch.dict(os.environ, {"TSU_KENH_MAY": "vp"}), contextlib.redirect_stdout(ra):
+            return k.main(["mo-coi", "--root", str(self.goc)]), ra.getvalue()
+
+    def test_nhanh_moi_day_repo_tang_1_ten_co_dau(self):
+        self.assertIn("Không có phiếu mồ côi (1 repo)", self.chay()[1])
+        self.sh("switch", "-qc", "lm/phieu")
+        d = self.khac / "logs/handover"
+        d.mkdir(parents=True)
+        (d / "20261226_HD-0282_đổi-tên.md").write_text("x")
+        self.sh("add", "-A")
+        self.sh("commit", "-qm", "b")
+        self.sh("push", "-q", "origin", "HEAD")
+        self.assertIn("HD-0282_đổi-tên", self.chay()[1])
+        self.pr = [{"state": "closed", "merged_at": None}]
+        self.assertIn("HD-0282", self.chay()[1])
+        self.pr = [{"state": "open"}]
+        self.assertIn("Không có", self.chay()[1])
+
+    def test_khong_fetch_duoc_thi_bao(self):
+        shutil.rmtree(self.kho)
+        ma, ra = self.chay()
+        self.assertEqual(ma, 2)
+        self.assertIn("CHƯA KIỂM ĐƯỢC", ra)
 
 
 if __name__ == "__main__":

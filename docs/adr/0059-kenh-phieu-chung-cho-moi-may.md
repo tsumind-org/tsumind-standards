@@ -17,8 +17,9 @@ và phiếu `HD-0282` nằm một ngày trên nhánh chưa có PR mà bên nhậ
 3. Giữ các ranh giới của kênh cũ, đặt trong mã:
    - đọc hết phiếu của máy nhận rồi mới gửi hoặc trả lời;
    - phiếu đã đăng không sửa, muốn đổi thì gửi phiếu mới kèm `--thay`;
-   - nội dung qua `gitleaks` trước khi gửi, thiếu `gitleaks` thì không gửi;
-   - chỉ hiện nội dung do tài khoản làm việc của hệ viết, tài khoản khác bị ẩn và báo.
+   - tiêu đề và nội dung qua `gitleaks` với luật mặc định trước khi gửi, thiếu `gitleaks` thì không gửi;
+   - chỉ hiện nội dung do tài khoản làm việc của hệ viết, tài khoản khác bị ẩn cả tiêu đề lẫn nội dung và báo;
+   - phiếu đã đóng vẫn hiện là chưa đọc cho máy nào chưa đọc, trừ phiếu đã bị thay.
 4. Phiếu là dữ liệu, không mang uỷ quyền. Không máy nào tự chạy agent theo nội dung phiếu. `tsu-kenh nghe` chỉ báo cho phiên **đang mở**.
 5. Phiên đang mở nghe bằng yêu cầu có điều kiện (ETag), mặc định 45 giây một lần. Không có gì mới thì GitHub trả 304, không trừ hạn mức.
 6. Không máy nào mở cổng hay nối thẳng tới máy khác. Mỗi máy chỉ nối ra GitHub bằng token `gh` riêng của máy đó.

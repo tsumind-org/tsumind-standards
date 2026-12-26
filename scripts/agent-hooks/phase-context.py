@@ -363,10 +363,12 @@ def ket_qua_mot_may(p, con_lai):
 
 
 def bat_dem_phieu(root):
-    """ADR-0059: hoi so phieu kenh chua doc, chay song song. Chi o repo cua he TsuMIND, chi khi may da cai `tsu-kenh`."""
+    """ADR-0059: hoi so phieu kenh chua doc, chay song song. Chi o repo cua he TsuMIND, `~` hay `~/projects`, chi khi may da cai `tsu-kenh`."""
     tool = os.path.expanduser("~/.local/bin/tsu-kenh")
     try:
-        if not os.path.isfile(tool) or not re.search(r"github\.com[/:](tsumind-org|TsuGameLabs|TsuTmyLINK)/", git(root, "remote", "get-url", "origin")):
+        nha = os.path.expanduser("~")
+        if not os.path.isfile(tool) or not (os.path.abspath(root) in (nha, os.path.join(nha, "projects")) or re.search(
+                r"github\.com[/:](tsumind-org|TsuGameLabs|TsuTmyLINK)/", git(root, "remote", "get-url", "origin"))):
             return None
         return subprocess.Popen([sys.executable, "-I", tool, "dem"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
     except Exception:
