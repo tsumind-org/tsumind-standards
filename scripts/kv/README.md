@@ -108,7 +108,7 @@ tsu-kv so-sanh cloudflare-tsumind-chi-doc ~/.config/tsumind/cloudflare-tsumind-c
 - Ghi vào kho (ADR-0007 mục 3 điểm 10): giá trị đi qua stdin hoặc `--tu-tep`, không đặt trên dòng lệnh. Token con nên nối thẳng từ lệnh tạo sang:
 
   ```bash
-  tsu-kv --tai-khoan may-agent-ghi ghi render-tsumind-tao-token RENDER_API_KEY --tu-tep ~/.config/tsumind/render.env --ghi-chu "Render API key; han=2027-03-23"
+  tsu-kv --tai-khoan may-agent-ghi ghi <bo> <BIEN> --tu-tep <tệp 600> --ghi-chu "<quyền>; han=YYYY-MM-DD"   # token gốc: han tối đa 30 ngày (API_ACCESS.md mục 8), tạo xong không sửa được
   lệnh-tạo-token | tsu-kv --tai-khoan may-agent-ghi ghi <bo> <BIEN> --ghi-chu "<quyền>; han=YYYY-MM-DD"   # thay giá trị cũ: thêm --ghi-de
   ```
 

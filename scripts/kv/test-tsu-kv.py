@@ -284,6 +284,9 @@ fx["secrets"] += [{"id": f"z{n}", "projectId": p, "key": k, "value": v, "note": 
 json.dump(fx, open(FG, "w"))
 c, o = run("--tai-khoan", "may-agent-ghi", "chay", "hai", "--", "true"); chk("chay: từ chối bó ở nhiều project", c == 1 and "nhiều project" in o)
 c, o = run("--tai-khoan", "may-agent-ghi", "chay", "doc", "--", "true"); chk("chay: từ chối biến điều khiển", c == 1 and "BASH_ENV" in o)
+for bien in ("GH_HOST", "NODE_TLS_REJECT_UNAUTHORIZED", "REQUESTS_CA_BUNDLE", "OPENSSL_CONF", "GOFLAGS"):
+    fx["secrets"][-1]["key"] = f"DOC__{bien}"; json.dump(fx, open(FG, "w"))
+    c, o = run("--tai-khoan", "may-agent-ghi", "chay", "doc", "--", "true"); chk(f"chay: từ chối {bien}", c == 1 and bien in o)
 sai = [t for t, d in ok if not d]
 print(f"{len(ok) - len(sai)}/{len(ok)} dat"); print("SAI:", sai)
 sys.exit(1 if sai else 0)

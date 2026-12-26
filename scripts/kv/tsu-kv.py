@@ -62,9 +62,9 @@ BIEN_GHI = re.compile(r"[A-Z][A-Z0-9_]*_(API_KEY|TOKEN|SECRET|ACCOUNT_ID|PROJECT
 # Khoá ký, khoá sao lưu, khách: mục 3 điểm 5. Khớp theo từng đoạn tên để AGE không chặn nhầm STORAGE.
 CAM_GHI = re.compile(r"(^|_)(SIGN|SIGNING|SIGNER|CODESIGN|KEYSTORE|PASSPHRASE|MINISIGN|RESTIC|AGE|UPDATER|GPG|PGP|PFX|P12|JKS|UBND|WEDDING_SUMY)(_|$)|PRIVATE_KEY")
 KHOA_RIENG = re.compile(r"PRIVATE KEY|AGE-SECRET-KEY-|LS0tLS1CRUdJTi|dW50cnVzdGVkIGNvbW1lbnQ", re.I)  # hai đoạn cuối: base64 của "-----BEGIN" và minisign
-# Không bao giờ tiêm vào lệnh con, dù ai ghi vào kho: các biến này làm lệnh chạy mã khác cạnh token.
-BIEN_CAM = re.compile(r"(HOME|IFS|ENV|BASH_ENV|SHELL|SHELLOPTS|BASHOPTS|PS4|PROMPT_COMMAND|EDITOR|VISUAL|PAGER|LESSOPEN|LESSCLOSE|PERL5LIB|PERL5OPT|RUBYOPT|RUBYLIB"
-                      r"|(LD|DYLD|GIT|SSL|CURL|XDG|NPM_CONFIG|TSU_KV)_[A-Z0-9_]*|PYTHON[A-Z0-9_]*|NODE_EXTRA_CA_CERTS"
+# Lớp phụ khi tiêm vào lệnh con (rào chính là BIEN_GHI lúc ghi): các biến này làm lệnh chạy mã khác hoặc gọi sang đích khác cạnh token.
+BIEN_CAM = re.compile(r"(HOME|IFS|ENV|BASH_ENV|SHELL|SHELLOPTS|BASHOPTS|PS4|PROMPT_COMMAND|EDITOR|VISUAL|PAGER|LESSOPEN|LESSCLOSE|PERL5LIB|PERL5OPT|RUBYOPT|RUBYLIB|BROWSER|ZDOTDIR|SSH_ASKPASS|RUSTC|[A-Z]*FLAGS"
+                      r"|(LD|DYLD|GIT|SSL|CURL|XDG|NPM_CONFIG|TSU_KV)_[A-Z0-9_]*|PYTHON[A-Z0-9_]*|NODE_(EXTRA_CA_CERTS|TLS_REJECT_UNAUTHORIZED)|[A-Z]+_CA_BUNDLE|OPENSSL_(CONF|MODULES)|CARGO_HOME|GH_(CONFIG_DIR|EDITOR|PAGER)|(GH|DOCKER)_HOST"
                       r"|([A-Z0-9_]*_)?(OPTIONS|WRAPPER|PROXY|BASE_URL|ENDPOINT_URL)|[A-Z0-9_]*PATH)")  # KHÔNG chặn GITHUB_*, NPM_TOKEN, LDAP_*
 PROJECT = ("tsumind-doc", "tsumind-ghi", "tsumind-dieu-phoi") + tuple(PJ_KHACH)  # ADR-0007 mục 3 điểm 2 + 9
 
