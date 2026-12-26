@@ -22,7 +22,8 @@
 >
 > **27/12/2026 - `13.168.0`** (chủ dự án duyệt): kênh phiếu chung ba máy `tsu-kenh` (ADR-0059) trên Issues của `agent-kb`. `HD-0282`: gỡ gói ở `linux-packages` #70, 👤 duyệt lượt `xuat-ban` để kho công khai bỏ gói.
 > `TSUMIND-DEV` đã dời 34 repo sang `~/projects/<owner>/<repo>`, 0 lỗi, còn symlink ở đường cũ tới khoảng 27/01/2027. Chưa dời: `tsumind`, bộ quy ước này và repo UBND vì có phiên đang mở; đã nhắn từng phiên.
-> Nhật ký dời và bản `git bundle` ở `~/.local/state/tsumind/migration/`. **Bước tiếp**: DELL, LM cài `tsu-kenh`; `XD-0102`; dời bộ quy ước từ phiên mở ở `~`; 👤 áp lại bộ hook. Dọn build: 0 GB (không build).
+> Nhật ký dời và bản `git bundle` ở `~/.local/state/tsumind/migration/`. `tsu-kenh mo-coi` tìm ra ba phiếu gửi repo này mà chỉ nằm trên nhánh: `HD-0265` (luật dữ liệu cá nhân), `XD-0110` (sitemap `guard.tsumind.com`, hạn 07/01/2027), `KN-0086`; nay đã vào `main`.
+> **Bước tiếp**: `HD-0265`, `XD-0110`; DELL, LM cài `tsu-kenh`; `XD-0102`; dời bộ quy ước từ phiên mở ở `~`; 👤 áp lại bộ hook. Dọn build: 0 GB (không build).
 >
 > **27/12/2026 - `13.167.0`**: cổng 5u so bản khai mạng với tờ khai dữ liệu (HD-0271 phần A), bắt lỗi thật ở `tsutmylink` (phiếu `LO-0081`). Đầu phiên điều phối tự nhắc khi canh DNS hỏng
 > (XD-0095), 👤 áp lại bộ hook mới có hiệu lực. Rà quét 26/12: chỉ còn Pillow chưa có bản vá. Dọn build: 0 GB (không build).
