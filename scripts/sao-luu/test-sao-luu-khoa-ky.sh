@@ -27,7 +27,7 @@ chk "không in giá trị hay khoá giải mã" '! grep -q "gia-tri-thu\|AGE-SEC
 chk "--kiem đạt" kiem
 # Bộ canh và diễn tập
 printf '#!/bin/sh\n[ ! -e "%s/hong" ] || exit 1\necho x >>"%s/bao.log"\n' "$tmp" "$tmp" >"$tmp/bin/msg.exe"
-printf '#!/bin/sh\nexit 1\n' >"$tmp/bin/notify-send"; chmod +x "$tmp/bin/"*
+printf '#!/bin/sh\nexit 1\n' >"$tmp/bin/notify-send"; printf '#!/bin/sh\n[ ! -e "%s/hong" ] || exit 1\necho "$*" >>"%s/ps.log"\n' "$tmp" "$tmp" >"$tmp/bin/powershell.exe"; chmod +x "$tmp/bin/"*
 canh() { bash "$SC" --canh >/dev/null 2>&1; }
 dt() { printf '%s\n' "$1" | bash "$SC" --dien-tap >"$tmp/dt" 2>&1; }
 chk "cài đặt: có bộ canh riêng" 'grep -q -- "--canh" "$HOME/.config/systemd/user/tsumind-canh-khoa-ky.service" && grep -q "tsumind-canh-khoa-ky.timer" "$tmp/systemctl.log"'

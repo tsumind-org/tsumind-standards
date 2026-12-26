@@ -22,10 +22,13 @@ MAY='' DA_XU_LY=0
 tuoi() { if [ -s "$TT.dat" ]; then echo $(($(date +%s) - $(stat -c %Y "$TT.dat"))); else echo 999999999; fi; }
 con_han() { local t; t=$(tuoi); ((t >= -300 && t <= GIOI_HAN)); } # giờ ở tương lai cũng là hết hạn
 MSG=$(command -v msg.exe || echo /mnt/c/Windows/System32/msg.exe)
-co_kenh() { [ -x "$MSG" ] || command -v notify-send >/dev/null; }
-hien() {
+PS_EXE=$(command -v powershell.exe || echo /mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe)
+co_kenh() { [ -x "$MSG" ] || [ -x "$PS_EXE" ] || command -v notify-send >/dev/null; }
+hien() { # $1 chỉ gồm chữ ASCII do script này viết, không có dấu nháy
   if [ -x "$MSG" ] && "$MSG" '*' /TIME:0 "$1" </dev/null 2>/dev/null; then return 0; fi
-  command -v notify-send >/dev/null && notify-send -u critical TsuMIND "$1" 2>/dev/null
+  if command -v notify-send >/dev/null && notify-send -u critical TsuMIND "$1" 2>/dev/null; then return 0; fi
+  # Windows bản Home không có msg.exe: mở hộp báo ở tiến trình riêng để lịch không phải chờ người bấm.
+  [ -x "$PS_EXE" ] && timeout 30 "$PS_EXE" -NoProfile -NonInteractive -Command "Start-Process powershell.exe -WindowStyle Hidden -ArgumentList '-NoProfile','-Command',\"(New-Object -ComObject WScript.Shell).Popup('$1',0,'TsuMIND',4144)\"" </dev/null >/dev/null 2>&1
 }
 bao_nguoi() { # hộp báo tối đa một lần mỗi ngày; chỉ ghi "đã báo" khi báo được
   [ -z "${KEO_TU_CANH:-}" ] || return 0 # lượt con của --canh: để --canh báo, không hiện hai hộp
@@ -93,7 +96,7 @@ kiem() {
 cai_dat() {
   local dv="$HOME/.config/systemd/user"
   [ -s "$TT.dat" ] || { echo "Chưa có lượt kéo nào đạt: chạy keo-khoa-ky.sh một lượt trước rồi mới cài lịch." >&2; exit 2; }
-  co_kenh || echo "LƯU Ý: máy này không có msg.exe hay notify-send, lỗi chỉ thấy ở --kiem và nhật ký systemd." >&2
+  co_kenh || echo "LƯU Ý: máy này không hiện được hộp báo, lỗi chỉ thấy ở --kiem và nhật ký systemd." >&2
   mkdir -p "${BAN_CAI%/*}" "$dv"
   [ "$(realpath "$0")" = "$(realpath -m "$BAN_CAI")" ] || install -m 700 "$0" "$BAN_CAI"
   cat >"$dv/tsumind-keo-khoa-ky.service" <<'EOF'
