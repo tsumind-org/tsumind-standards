@@ -21,8 +21,8 @@ Vì vậy trong mọi biểu mẫu, hồ sơ, mô tả cửa hàng, ghi chú ph�
 - Người khai / tác giả / nhà phát triển / người liên hệ là **chủ dự án** (lấy từ `docs/store/IDENTITY.md`). Agent điền
   như chính chủ dự án tự điền.
 - `MUST NOT` tự thêm câu chữ kiểu "do AI thực hiện", "AI-generated", "viết bởi Claude/agent" vào nội dung hồ sơ, mô tả, <!-- dau-vet-ai: trich-dan -->
-  ảnh, ghi chú phát hành; `MUST NOT` chọn lựa chọn kiểu "Biểu mẫu này do AI/công cụ tự động điền" khi người chịu trách
-  nhiệm và người bấm gửi là chủ dự án (mục 2 bước 5).
+  ảnh, ghi chú phát hành; không tự khai việc agent thao tác thay khi biểu mẫu
+  không hỏi. Biểu mẫu **hỏi thẳng** ai điền, ai gửi hay có dùng công cụ tự động không thì dừng, hỏi 👤; `MUST NOT` khai sai (từ `v13.165.0`: agent có thể là bên bấm gửi, mục 3.2).
 - Câu hỏi về **tính năng thật của app** (ví dụ app có tính năng AI tạo sinh, có tạo nội dung bằng AI cho người dùng
   không - chính sách nội dung do AI tạo của Google Play) thì trả lời **đúng hành vi thật của bản nộp**, đối chiếu mã như
   mọi trường khác (mục 0, mục 3). App không có tính năng đó ⇒ "Không", và có mã làm nguồn. Khai sai về tính năng là lý do
@@ -116,6 +116,7 @@ Agent tự mở **hai hồ sơ Edge tách riêng**, 👤 đăng nhập vào từ
 | Tạo app ứng với sản phẩm của repo; mời tài khoản agent và cấp quyền trên riêng app đó | Chủ sở hữu |
 | Chỉ xem vân tay khoá ký | Chủ sở hữu |
 | Xin quyền phát hành công khai (production access) | Chủ sở hữu, agent tự gửi theo mục 3.2 |
+| Phát hành bản cập nhật ra kênh công khai | Chủ sở hữu, agent tự gửi theo mục 3.2 |
 | Đặt hay đổi khoá ký, tư cách người bán, hồ sơ nhà phát triển | Chủ sở hữu, 👤 đồng ý **từng lần** |
 | Trang cửa hàng, ảnh, danh mục, liên hệ, tờ khai nội dung, An toàn dữ liệu, kênh thử, người thử, tải gói lên kênh thử | Agent |
 
@@ -161,12 +162,13 @@ Bị từ chối, hoặc tự phát hiện khai sai: sửa ngay, chép nguyên v
 
 ## 3.2. Agent tự gửi tới đâu (MUST - chủ dự án 26/12/2026, HD-0269)
 
-Chủ dự án uỷ quyền agent tự bấm gửi duyệt ở mức tối đa, trên mọi kênh, cho sản phẩm của TsuMIND (không gồm dự án của khách).
+Chủ dự án uỷ quyền agent tự bấm gửi duyệt ở mức tối đa, trên mọi cửa hàng, kho gói và cổng báo nhầm antivirus, cho sản phẩm của TsuMIND.
+Không gồm dự án của khách và hồ sơ chứng nhận, huy hiệu (`CERTIFICATION.md` mục 4 bước 5 giữ nguyên).
 
 - **Tự gửi, không hỏi**: tạo app, cấp quyền theo app cho tài khoản agent, tờ khai, trang cửa hàng, kênh thử, mời người thử đã có trong danh sách 👤 đưa, xin quyền phát hành công khai, gửi duyệt, phát hành
   bản cập nhật, gửi lại sau khi bị từ chối, khiếu nại báo nhầm, và ô cam kết đi kèm các việc này khi nền tảng dùng điều khoản 👤 đã chấp nhận. Điều kiện: đạt **đủ** bảy điều ở mục 3.1 và cổng máy kiểm; thiếu một điều thì sửa trước, không gửi.
 - **Vẫn hỏi 👤 từng lần**: khoá ký; tiền, thuế, tài khoản ngân hàng, gói trả phí; giấy tờ và xác minh danh tính; điều khoản mới hoặc đổi nội dung mà 👤 chưa chấp nhận; xoá app,
-  gỡ bản đang phát hành; đổi chủ sở hữu, hồ sơ nhà phát triển hay quyền tài khoản; **lần đầu** đưa một sản phẩm ra công khai (gửi duyệt trước được khi kênh cho giữ lại, vd. "Phát hành có quản lý" của Play).
+  gỡ bản đang phát hành; đổi chủ sở hữu, hồ sơ nhà phát triển hay quyền tài khoản (trừ quyền theo app ở mục 2.1 điểm 4); **lần đầu** đưa một sản phẩm ra công khai (gửi duyệt trước được khi kênh cho giữ lại, vd. "Phát hành có quản lý" của Play).
 - Mật khẩu, mã 2FA vẫn do 👤 tự nhập. Environment ký vẫn do 👤 duyệt.
 - Gửi xong báo 👤 một dòng: kênh, app, phiên bản, đã khai đổi gì. Ghi `logs/store/<kenh>.md`. Bị từ chối hai lần liền vì cùng một lý do thì dừng, báo 👤.
 
@@ -227,7 +229,7 @@ quyền truy cập cho người duyệt) sai với bản mới - gom một đợ
 **Quy trình** (bổ sung mục 2, áp từ 26/12/2026):
 
 1. **Báo trước** 👤 một tin tiếng Việt: app, phiên bản/thẻ, danh sách thay đổi trên Play (bản phát hành, An toàn dữ liệu, chính
-   sách, ảnh, mô tả, quyền...), thời lượng dự kiến. Chờ 👤 xác nhận sẵn sàng rồi mới mở trình duyệt.
+   sách, ảnh, mô tả, quyền...), thời lượng dự kiến. Cần 👤 đăng nhập thì chờ 👤 xác nhận sẵn sàng rồi mới mở trình duyệt; hồ sơ agent còn đăng nhập và đủ quyền thì làm luôn.
 2. **Chuẩn bị**: cập nhật `docs/store/google-play.md` (khuôn bảng mục 2) từ nguồn sự thật trong repo - `docs/store/IDENTITY.md`,
    `network-egress.json`, manifest gộp của bản release (vd. `processReleaseMainManifest`: không quyền `INTERNET` ⇒ An toàn dữ liệu
    "không thu thập, không chia sẻ"). Đọc trang trợ giúp chính thức của Google cho mỗi mục khai trong chính phiên đó, ghi ngày đọc

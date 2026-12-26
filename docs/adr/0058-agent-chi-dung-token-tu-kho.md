@@ -47,7 +47,7 @@ Mỗi tệp còn là một chỗ lộ, không thu hồi tập trung được và
 2. **Mật khẩu chính Bitwarden và mã khôi phục 2FA** `MUST` có bản giấy ngoài Bitwarden: để trong chính kho đó thì mất kho là không lấy lại được.
 3. **Khoá giải mã bản sao lưu** (`sao-luu-ngoai-may.key`) cất ở kho cá nhân, thêm một bản giấy. Tệp `.age` cất ở **nơi khác** (máy khác của hệ), `MUST NOT` cùng để trong Bitwarden: ai mở được
    kho đó sẽ có toàn bộ khoá.
-4. Khoá ký và khoá giải mã vẫn `MUST NOT` lên Secrets Manager. Agent vẫn không dùng `bw`, không giữ mật khẩu chính, không mở kho cá nhân.
+4. **Khoá ký, khoá sao lưu và passphrase của chúng** khôi phục từ tệp `.age`, không chép rời vào Bitwarden. Chúng và khoá giải mã vẫn `MUST NOT` lên Secrets Manager. Agent vẫn không dùng `bw`, không giữ mật khẩu chính, không mở kho cá nhân.
 
 ## 6. Hệ quả
 

@@ -27,7 +27,7 @@
 > Bẫy: đã thử nới cổng đường mạng cho lời văn trên website (PR #590) nhưng bỏ, vì xét từng dòng thì chuỗi nhiều dòng lách được. Trang web không nêu tên máy chủ bản đồ.
 >
 > **26/12/2026 - `13.164.0`**: `sao-luu-khoa-ky.sh` (KN-0079). HD-0286: script triển khai của qulythuchi #169, tsuswico #152, tsutramon #204, tsudisk #168 lấy token từ kho;
-> phiếu con ở tsumind, tsumind-infra #46, tsufiles #425. **Chờ chủ dự án**: chạy `--cai-dat` ở TSUMIND-DEV rồi cất khoá giải mã và bản `.age` ngoài máy, ở hai nơi khác nhau.
+> phiếu con ở tsumind, tsumind-infra #46, tsufiles #425. **Chờ chủ dự án** (đã cài 26/12): cất khoá giải mã và bản `.age` ngoài máy, ở hai nơi khác nhau.
 >
 > **26/12/2026 - `13.163.0`**: ADR-0058, agent chỉ dùng token lấy từ kho (HD-0286); `tsu-kv xac-minh`, `chay --tep`, cổng 5v; quy tắc sao lưu từ KN-0079, KN-0082.
 > **Bước tiếp**: phiếu con cho các repo còn đọc thẳng tệp token. **Chờ chủ dự án**: sửa ba bó lệch trong kho, hai điểm ở ADR-0058 mục 5, nơi sao lưu phần ngoài git của TSUMIND-DEV.
