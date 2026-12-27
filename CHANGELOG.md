@@ -8,6 +8,13 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.174.0 - 27/12/2026
+
+- **Kho khoá ký, token, cấu hình mã hoá trên OneDrive** (ADR-0060, chủ dự án 27/12/2026): công cụ `tsu-kho` tạo, cất, dùng theo mục `<owner>/<repo>/<loại>/<tên>`. Mã hoá tại máy, có chữ ký, giữ mọi bản cũ, không in giá trị.
+- Agent nay được tạo và dùng khoá ký của repo mình, thay quyết định cùng ngày ở `KN-0091`. Không đổi: khoá của sản phẩm đã phát hành không tự thay, Environment ký vẫn do chủ dự án duyệt.
+- Bộ canh sao lưu khoá ký hiện hộp báo được trên máy Windows không có `msg.exe`. Máy đã cài thì chạy lại `--cai-dat`.
+- Hook `noleak-guard` chặn đọc thẳng `~/.config/tsumind-kho`, giải mã kho bằng `age`, và lệnh in giá trị sau `tsu-kho chay`. Máy đang dùng thì áp lại bộ hook.
+
 ## 13.173.0 - 27/12/2026
 
 - **Sao lưu khoá ký giữa hai máy** (KN-0091, KN-0095): công cụ kéo một chiều `scripts/sao-luu/keo-khoa-ky.sh`, địa chỉ máy đọc từ tệp cấu hình trên máy. Cách dựng, thu hồi, khôi phục: `MACHINE_REBUILD.md` mục 22.

@@ -19,7 +19,7 @@
 >
 > **27/12/2026 - `13.171.0` đến `13.173.0`**: `LM-134` xong (nhắc kho đầu phiên, lịch kiểm token thứ Hai, đã cài trên `vp`), `HD-0265` xong, `KN-0095` và mục 2, 7 của `KN-0091` xong; mỗi bản đều rà độc lập.
 > Bộ quy ước đã dời sang `~/projects/tsumind-org/tsumind-standards`, đường cũ là symlink. #602 đã gộp. Bộ hook đã áp lại trên `vp`.
-> **Bước tiếp**: chạy lại `sao-luu-khoa-ky.sh --cai-dat` trên `vp`, `lm`; máy `dell` đổi sang `keo-khoa-ky.sh` chung (`MACHINE_REBUILD.md` mục 22); mục 4 và 8 của `KN-0091`; `XD-0110` nộp sitemap (hạn 07/01/2027).
+> **Bước tiếp**: chạy lại `sao-luu-khoa-ky.sh --cai-dat` trên `vp`, `lm`; máy `dell` đổi sang `keo-khoa-ky.sh` chung (`MACHINE_REBUILD.md` mục 22); mục 4 của `KN-0091`; phiếu kênh #5 của `lm` (tệp L1b). `XD-0110` xong: đã nộp sitemap `guard` ở Google và Bing 27/12/2026.
 > 👤 Còn chờ: xác nhận mục 3 của `KN-0091` (thứ tự nền tảng và tên miền trò chơi), diễn tập khôi phục khoá lần đầu. Dọn build: 0 GB (không build).
 >
 > **27/12/2026 - rà phiếu từ DELL và LM** (chủ dự án yêu cầu): kênh phiếu trực tiếp của ADR-0048 mục 2.2 chỉ nối DELL và LM, `TSUMIND-DEV` không đọc được, nên `LM-133`, `LM-134`, `LM-135` chưa kiểm được từ máy này.
@@ -27,7 +27,7 @@
 >
 > **27/12/2026 - `13.169.0`**: đọc xong `LM-133`, `LM-134`, `LM-135` qua phiếu `KN-0091` (`tsumind-infra` #48). `LM-133` đóng, `LM-135` xong phía LM, `LM-134` làm phần tài liệu.
 > **Bước tiếp** (cần rà độc lập): hook báo trạng thái kho đầu phiên, câu lỗi `tsu-kv.py`, lịch `tsu-kv xac-minh`, `dat-khoa-may.sh`; mục 2, 3, 4, 7, 8 của `KN-0091`.
-> Chủ dự án quyết 27/12/2026: **giữ quy tắc hiện hành về khoá ký phát hành**, không theo đề xuất ở mục 1 của `KN-0091`; agent không tạo, giữ hay dùng khoá ký phát hành.
+> Chủ dự án quyết 27/12/2026: **giữ quy tắc hiện hành về khoá ký phát hành**, không theo đề xuất ở mục 1 của `KN-0091`. **Đã thay cùng ngày** bằng ADR-0060 (`13.174.0`): agent tạo, cất, dùng khoá ký của repo mình qua `tsu-kho`.
 > CI `tsumind-infra` hết hạn mức tháng (chủ dự án xác nhận): PR #46, #47, #48 chờ hạn mức mới, chạy lại CI rồi mới gộp, không vượt cổng.
 >
 > **27/12/2026 - `13.168.0`** (chủ dự án duyệt): kênh phiếu chung ba máy `tsu-kenh` (ADR-0059) trên Issues của `agent-kb`. `HD-0282`: gỡ gói ở `linux-packages` #70, 👤 duyệt lượt `xuat-ban` để kho công khai bỏ gói.

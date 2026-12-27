@@ -159,6 +159,7 @@
       "Bash(bws run*)",
       "Bash(bws -t*)",
       "Read(~/.config/tsumind/**)",
+      "Read(~/.config/tsumind-kho/**)",
       "Read(~/.config/tsudev/**)",
       "Bash(claude config*)",
       "Bash(claude mcp add*)",

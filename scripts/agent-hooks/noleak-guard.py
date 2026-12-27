@@ -241,20 +241,24 @@ def check_bash(cmd):
             if sub[:1] in (["secret"], ["run"]) or (sub[:1] == ["project"] and sub[1:2] not in (["list"], ["get"])):
                 deny("`bws secret`/`bws run`/ghi project in hoac dung gia tri bi mat truc tiep (`secret list` in CA gia tri). "
                      "Dung `tsu-kv liet-ke` (chi ten), `tsu-kv chay <bo> -- <lenh>`, `tsu-kv nap <bo>` (ADR-0007 muc 3.4).")
-        if head in ("tsu-kv", "tsu-kv.py") or (head.startswith("python") and any(x.endswith("tsu-kv.py") for x in w[1:2])):
-            ws = w[1:] if head.startswith("tsu-kv") else w[2:]
+        if head in ("age", "rage") and "tsumind-kho" in seg:
+            deny("Kho khoa (ADR-0060) chi mo qua `tsu-kho chay <muc> -- <lenh>`, khong giai ma bang `age` voi khoa may.")
+        if head in ("tsu-kv", "tsu-kv.py", "tsu-kho", "tsu-kho.py") or (head.startswith("python") and any(x.endswith(("tsu-kv.py", "tsu-kho.py")) for x in w[1:2])):
+            ws = w[1:] if head.startswith("tsu-k") else w[2:]
+            kho = os.path.basename(head if head.startswith("tsu-k") else w[1]) in ("tsu-kho", "tsu-kho.py")
             if "chay" in ws and "--" in ws:
                 tail = ws[ws.index("--") + 1:]
                 th = os.path.basename(tail[0]) if tail else ""
                 if th in ("printenv", "env", "set", "export", "declare", "compgen", "typeset", "echo", "printf") \
-                        or (th in ("sh", "bash", "zsh", "dash") and "-c" not in tail) \
+                        or (th in ("sh", "bash", "zsh", "dash") and "-c" not in tail and not (kho and tail[1:] and not re.match(r"-|/(dev|proc)/", re.sub(r"/+", "/", tail[1])) and "KHO_VAO" not in tail[1])) \
                         or any("/proc/" in x and "environ" in x for x in tail) \
                         or re.search(r"(^|[\s;|&'\"(])(echo|printf|printenv|declare\s+-p|export\s+-p|env\s*($|[;|&)]))|(curl|wget)\b[^;|&]*\s(-v|--verbose|--trace)", " ".join(tail[1:])):
-                    deny(f"`tsu-kv chay ... -- {th}` se in bien vua tiem. Chi chay lenh dung bien, khong in.")
+                    deny(f"`{'tsu-kho' if kho else 'tsu-kv'} chay ... -- {th}` se in bien vua tiem. Chi chay lenh dung bien, khong in.")
                 tk = ws.index("--tep") if "--tep" in ws[:ws.index("--")] else -1
-                if tk >= 0 and re.search(r"(^|[\s;|&'\"(])(cat|tac|nl|head|tail|less|more|bat|e?grep|rg|sed|awk|cut|sort|strings|xxd|od|hexdump|base64|cp|mv|ln|install|rsync|scp|tee|dd)\b[^;|&]*\$\{?"
-                                         + re.escape(ws[tk + 1]) + r"\b", " ".join(tail)):
-                    deny("`--tep`: lenh nay doc hoac chep tep tam chua bi mat. Chi dua duong dan cho cong cu can no (vd. `--env-file \"$BIEN\"`).")
+                bien = "KHO_VAO" if kho else ws[tk + 1] if tk >= 0 else ""
+                if bien and re.search(r"(^|[\s;|&'\"(])(cat|tac|nl|head|tail|less|more|bat|e?grep|rg|sed|awk|cut|sort|strings|xxd|od|hexdump|base64|cp|mv|ln|install|rsync|scp|tee|dd)\b[^;|&]*\$\{?"
+                                         + re.escape(bien) + r"\b", " ".join(tail)):
+                    deny(f"`${bien}`: lenh nay doc hoac chep tep tam chua bi mat. Chi dua duong dan cho cong cu can no (vd. `--env-file \"$BIEN\"`).")
             if "dat-khoa" in ws:
                 deny("`tsu-kv dat-khoa` danh cho CHU DU AN nhap access token trong terminal rieng (nhap an). Agent khong nhap.")
             continue  # tsu-kv tu bao ve: khong in gia tri, ghi tep 600 nguyen tu

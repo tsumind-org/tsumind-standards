@@ -115,9 +115,13 @@ kiem() {
 }
 
 MSG=$(command -v msg.exe || echo /mnt/c/Windows/System32/msg.exe)
-hien() {
+PS_EXE=$(command -v powershell.exe || echo /mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe)
+co_kenh() { [ -x "$MSG" ] || [ -x "$PS_EXE" ] || command -v notify-send >/dev/null; }
+hien() { # $1 chỉ gồm chữ ASCII do script này viết, không có dấu nháy
   if [ -x "$MSG" ] && "$MSG" '*' /TIME:0 "$1" </dev/null 2>/dev/null; then return 0; fi
-  command -v notify-send >/dev/null && notify-send -u critical TsuMIND "$1" 2>/dev/null
+  if command -v notify-send >/dev/null && notify-send -u critical TsuMIND "$1" 2>/dev/null; then return 0; fi
+  # Windows bản Home không có msg.exe: mở hộp báo ở tiến trình riêng để lịch không phải chờ người bấm.
+  [ -x "$PS_EXE" ] && timeout 30 "$PS_EXE" -NoProfile -NonInteractive -Command "Start-Process powershell.exe -WindowStyle Hidden -ArgumentList '-NoProfile','-Command',\"(New-Object -ComObject WScript.Shell).Popup('$1',0,'TsuMIND',4144)\"" </dev/null >/dev/null 2>&1
 }
 canh() { # chạy --kiem ở tiến trình con vì kiem tự thoát
   local ra
@@ -244,7 +248,7 @@ WantedBy=timers.target
 EOF
   systemctl --user daemon-reload
   systemctl --user enable --now tsumind-saoluu-khoa-ky.timer tsumind-saoluu-khoa-ky.path
-  [ -x "$MSG" ] || command -v notify-send >/dev/null || echo "LƯU Ý: máy này không có msg.exe hay notify-send, lỗi chỉ thấy ở --kiem và nhật ký systemd." >&2
+  co_kenh || echo "LƯU Ý: máy này không hiện được hộp báo, lỗi chỉ thấy ở --kiem và nhật ký systemd." >&2
   cat <<EOF
 
 VIỆC CỦA CHỦ DỰ ÁN SAU KHI LƯỢT ĐẦU ĐẠT:
