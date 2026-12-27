@@ -96,6 +96,10 @@ try:
     (T / ".env").write_text(f"A=1\nKS=AAAA\n{MANH.upper()}= $\nN=don't\nTOKEN=abc\n")
     ma, ra = goi("cat", f"{A}/cau-hinh/hong", str(T / ".env"))
     chk(".env hỏng: chỉ báo số dòng, nói rõ nháy không đóng", ma == 0 and "dòng 3" in ra and "dòng 4-" in ra and "nháy không đóng" in ra and MANH.upper() not in ra and "TOKEN" not in ra)
+    for i, (x, co, khong) in enumerate((('K="a\nb"', "dòng 1-2 ", "không đóng"), ("N=don't", "dòng 1 (nháy không đóng)", "1-"), ("N=don't\n", "dòng 1 (nháy không đóng)", "1-"))):
+        (T / ".env").write_text(x)
+        _, ra = goi("cat", f"{A}/cau-hinh/nhan{i}", str(T / ".env"))
+        chk(f".env: nhãn dòng đúng ở cuối tệp ({co.strip()})", co in ra and khong not in ra)
     (T / ".env").write_text("A=1\n" * 300000)
     dau = time.time()
     ma, _ = goi("cat", f"{A}/cau-hinh/to", str(T / ".env"))

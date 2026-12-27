@@ -5,7 +5,7 @@
 - **Thay**:
   - Quyết định cùng ngày ở phiếu `KN-0091` mục 1 ("agent không tạo, giữ hay dùng khoá ký phát hành").
   - **Rào chắn 2 của [ADR-0024](0024-toan-quyen-agent-giu-4-rao-chan.md) mục 2.1** ("agent không tạo, xoay, thay, đọc khoá riêng"), phần **tạo** và **đọc để dùng**. Phần **xoay, thay** khoá của
-    sản phẩm đã phát hành giữ nguyên. ADR-0024 ghi rằng lời uỷ quyền trong chat không mở được rào này, nên việc mở nằm ở chính ADR này và chỉ có hiệu lực khi chủ dự án xác nhận đích danh rào 2.
+    sản phẩm đã phát hành giữ nguyên. ADR-0024 ghi rằng lời uỷ quyền trong chat không mở được rào này, nên việc mở nằm ở chính ADR này. **Chủ dự án xác nhận đích danh ngày 27/12/2026**, sau khi được nêu rõ rủi ro: "mở rào chắn số 2 của ADR-0024, cho agent tạo khoá ký mới và dùng khoá ký của repo qua kho mã hoá".
   - Phần "agent không chạm khoá riêng, không tạo khoá ký" ở [ADR-0022](0022-quyen-agent-toan-phan-co-rao-chan.md) (D-06) và [ADR-0002](0002-agent-tu-merge-pr-cua-may.md) điểm 4.
   - [ADR-0007](0007-kho-bi-mat-cli-may-agent.md) mục 3 điểm 5 dòng đầu, phần "không lên kho đám mây": nay được lên **kho này**, ở dạng mã hoá tại máy. Vẫn không lên Bitwarden Secrets Manager.
   - [ADR-0058](0058-agent-chi-dung-token-tu-kho.md) mục 2 điểm 1 và 5: thêm kho này làm nguồn thứ hai của token.

@@ -341,13 +341,13 @@ def gia_tri(s, i):
     return s[dau:i].strip(), i + 1, not nhay
 
 
-def so_dong(s, dau, cuoi, dong):
-    them = s.count("\n", dau, cuoi)
-    return f"dòng {dong}" + (f"-{dong + them}" if them else "") + (" (nháy không đóng)" if them and cuoi >= len(s) else "")
+def so_dong(s, dau, cuoi, dong, dong_nhay):
+    them = s[dau:cuoi].rstrip("\n").count("\n")
+    return f"dòng {dong}" + (f"-{dong + them}" if them else "") + ("" if dong_nhay else " (nháy không đóng)")
 
 
 def bien_dung(ten, du):
-    return bool(BIEN.match(ten)) and not BIEN_CAM.fullmatch(ten) and b"\0" not in du
+    return bool(BIEN.fullmatch(ten)) and not BIEN_CAM.fullmatch(ten) and b"\0" not in du
 
 
 def doc_env(du):
@@ -372,8 +372,9 @@ def doc_env(du):
             j = s.find("\n", i)
             j = len(s) if j < 0 else j
             if s[m.end():j].strip():
-                j = gia_tri(s, m.end())[1] - 1
-                bo.append(so_dong(s, i, j, dong))
+                _, j, dong_nhay = gia_tri(s, m.end())
+                j -= 1
+                bo.append(so_dong(s, i, j, dong, dong_nhay))
             i = j + 1
             continue
         dau = i
@@ -385,7 +386,7 @@ def doc_env(du):
         else:
             hop_le = not re.search(r"[\s\\$`'\"]", g)
         if not dong_nhay or not hop_le or re.search(r"[\0\n\r]", g) or BIEN_CAM.fullmatch(k):
-            bo.append(k if BIEN_CAM.fullmatch(k) else so_dong(s, dau, i - 1, dong))
+            bo.append(k if BIEN_CAM.fullmatch(k) else so_dong(s, dau, i - 1, dong, dong_nhay))
             ra.pop(k, None)
         else:
             ra[k] = g
@@ -529,7 +530,7 @@ def gom(d):
 
 def cat(muc, tep, bien, ban_moi):
     if bien:
-        if tep or not BIEN.match(bien) or BIEN_CAM.fullmatch(bien):
+        if tep or not BIEN.fullmatch(bien) or BIEN_CAM.fullmatch(bien):
             raise Loi("--bien nhận một tên biến dạng TEN_TOKEN, không đi kèm tệp.")
         if sys.stdin.isatty():
             import getpass
