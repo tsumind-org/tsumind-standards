@@ -10,7 +10,8 @@
 ## 1. Bối cảnh
 
 Chủ dự án hỏi nên dùng chung một `~/projects/CLAUDE.md`, đặt ở `~/projects/<owner>/`, hay mỗi repo một tệp, và yêu cầu gửi phiếu để chuẩn hoá.
-Phiếu này là đề xuất. Phương án ở mục 3 chủ dự án chưa chốt; phần đổi ADR-0010 và ADR-0049 cần chủ dự án duyệt.
+Chủ dự án chốt ngày 27/12/2026 trong phiên trên máy `lm`: **bỏ tầng owner (L1b)**, và mở PR ngay cho các repo dễ sửa. Phần còn lại của mục 3 là đề xuất. Phiếu không mang uỷ quyền: phiên điều phối
+xác nhận với chủ dự án trước khi sửa ADR-0010 và ADR-0049.
 
 ## 2. Đo trên `lm`, Claude Code 2.1.352
 
@@ -51,13 +52,14 @@ Nguyên tắc: quy tắc của repo phải đi cùng repo trong git; tệp ngoà
 Việc cần làm:
 
 - [ ] Thêm `templates/CLAUDE.downstream.md` theo hàng L2; sửa `PROJECTS_LAYOUT.md` mục 0, 2, 6, 7.1, `AGENT_PROTOCOL.md` 4.3 và mẫu `templates/projects/`.
-- [ ] ADR mới thay phần L1b và câu đã cũ ở ADR-0010 mục 3.6, điểm 6 mục 2 của ADR-0049 (👤 duyệt).
+- [ ] ADR mới thay phần L1b và câu đã cũ ở ADR-0010 mục 3.6, điểm 6 mục 2 của ADR-0049 (bỏ L1b: chủ dự án đã chốt ngày 27/12/2026).
 - [ ] `check-standards.sh`: có `AGENTS.md` mà thiếu `CLAUDE.md` tại gốc repo thì TRƯỢT; `CLAUDE.md` không có dòng đứng riêng `@AGENTS.md` thì TRƯỢT; hai tệp trùng nội dung thì TRƯỢT;
       `AGENTS.md` quá 200 dòng thì LƯU Ý. Ra `LƯU Ý` trước, chuyển `TRƯỢT` khi các repo đã sửa, để không làm đỏ CI hàng loạt.
 - [ ] `sync-standards.sh`: tạo `CLAUDE.md` từ mẫu khi chưa có. Đã có thì không ghi đè, chỉ báo.
 - [ ] `projects-inventory.sh`: thêm cột `CLAUDE.md` có nhập `AGENTS.md` hay không.
 - [ ] Rút gọn `.standards/AGENTS.md`: bản trong repo hiện khoảng 35 KB và mẫu bắt agent đọc đầu mỗi phiên. Tách phần lõi ngắn, chi tiết để link. Không nhập tệp này bằng `@`.
-- [ ] Áp dụng theo thứ tự: repo bộ quy ước, 18 repo còn lại thiếu tệp, 8 repo chỉ cần thêm một dòng, rồi 2 repo phải so và gộp nội dung bằng tay. Mỗi repo do máy đang giữ quyền ghi làm (ADR-0055).
+- [ ] Áp dụng: máy `lm` đã mở PR ở 26 repo (18 repo tạo tệp, gồm repo này ở #614; 8 repo thêm một dòng), nhánh `lm/docs/claude-md-nhap-agents-md`. Một repo đã lưu trữ nên bỏ qua.
+      Còn 2 repo phải so và gộp nội dung bằng tay.
 
 Trong lúc chờ: phiên ở repo thiếu `CLAUDE.md` phải tự mở `AGENTS.md` trước khi làm.
 
