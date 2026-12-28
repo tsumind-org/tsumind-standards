@@ -91,6 +91,7 @@
 - [ADR-0056](adr/0056-chan-dung-khi-bi-can-thiep.md) - **chặn dùng khi app bị can thiệp**: ĐỀ XUẤT, chờ chủ dự án chọn phương án
 - [ADR-0057](adr/0057-o-ban-do-tu-may-chu-rieng.md) - **ngoại lệ "ô bản đồ từ máy chủ riêng của hệ"**: La bàn tải bản đồ, máy chủ không lưu nhật ký; khối `map_tiles`, `v13.161.0`
 - [ADR-0059](adr/0059-kenh-phieu-chung-cho-moi-may.md) - **kênh phiếu chung cho mọi máy** trên Issues của repo riêng tư, công cụ `tsu-kenh`, `v13.168.0`
+- [ADR-0060](adr/0060-kho-khoa-ma-hoa-tren-onedrive.md) - **kho khoá ký, token, cấu hình mã hoá trên OneDrive**, agent tự cất và tự dùng qua `tsu-kho`, `v13.174.0`
 - [ADR-0058](adr/0058-agent-chi-dung-token-tu-kho.md) - **agent chỉ dùng token lấy từ kho Bitwarden**, ngoại lệ là danh sách đóng, cổng 5v, `v13.163.0`
 - Các ADR khác: [`adr/`](adr/) (0001-0007, 0013-0017).
 
@@ -227,6 +228,7 @@
 | `templates/AGENTS.downstream.md` | Mẫu `AGENTS.md` cho repo con |
 | `scripts/sync-standards.sh` | Đồng bộ quy ước xuống repo con |
 | `scripts/check-standards.sh` | Cổng kiểm quy ước |
+| `scripts/kho/` | `tsu-kho`: kho khoá ký, token, cấu hình mã hoá trên OneDrive (ADR-0060); cài, dùng, khôi phục ở `README.md` |
 | `scripts/sao-luu/` | Sao lưu máy agent lớp 1: mirror GitHub + timer systemd (ADR-0034 mục 3.5); `sao-luu-khoa-ky.sh`: sao lưu mã hoá khoá ký của máy (KN-0079) |
 | `scripts/build-tokens.mjs` | Sinh `tokens.css` từ JSON |
 | `scripts/check-contrast.mjs` | Cổng canh tương phản WCAG |

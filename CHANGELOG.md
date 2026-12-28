@@ -8,6 +8,37 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.174.0 - 27/12/2026
+
+- **Kho khoá ký, token, cấu hình mã hoá trên OneDrive** (ADR-0060, chủ dự án 27/12/2026): công cụ `tsu-kho` tạo, cất, dùng theo mục `<owner>/<repo>/<loại>/<tên>`. Mã hoá tại máy, có chữ ký, giữ mọi bản cũ, không in giá trị.
+- Agent nay được tạo và dùng khoá ký của repo mình, thay quyết định cùng ngày ở `KN-0091`. Không đổi: khoá của sản phẩm đã phát hành không tự thay, Environment ký vẫn do chủ dự án duyệt.
+- Bộ canh sao lưu khoá ký hiện hộp báo được trên máy Windows không có `msg.exe`. Máy đã cài thì chạy lại `--cai-dat`.
+- Hook `noleak-guard` chặn đọc thẳng `~/.config/tsumind-kho`, giải mã kho bằng `age`, và lệnh in giá trị sau `tsu-kho chay`. Máy đang dùng thì áp lại bộ hook.
+
+## 13.173.0 - 27/12/2026
+
+- **Sao lưu khoá ký giữa hai máy** (KN-0091, KN-0095): công cụ kéo một chiều `scripts/sao-luu/keo-khoa-ky.sh`, địa chỉ máy đọc từ tệp cấu hình trên máy. Cách dựng, thu hồi, khôi phục: `MACHINE_REBUILD.md` mục 22.
+- Cả hai công cụ có bộ canh 30 phút hiện hộp báo khi trượt; `sao-luu-khoa-ky.sh --dien-tap` cho chủ dự án mở thử bằng khoá cất ngoài máy. Máy đã cài trước đây chạy lại `--cai-dat`.
+- `SECURITY_BASELINE.md` 12.12: thêm khoá SSH cho máy khác kéo phải có chủ dự án đồng ý ngay trên máy cho kéo; agent không chạy `--dien-tap`.
+- `cai-may.sh` báo locale làm tmux hiện sai chữ có dấu; `gh-ra-quet.sh` phân biệt mất mạng với hết đăng nhập (LM-124, LM-127).
+
+## 13.172.0 - 27/12/2026
+
+- **Cập nhật luật dữ liệu cá nhân** (HD-0265), đối chiếu bản ký số trên Công báo: thêm Nghị định 392/2026 (hiệu lực 15/11/2026). Kết quả hồ sơ đánh giá tác động trả trong 11 ngày làm việc, Công an cấp tỉnh cùng đánh giá.
+- `LEGAL_COMPLIANCE.md`: mức phạt NĐ 330/2026 theo văn bản gốc. Hộ kinh doanh không được miễn hồ sơ chuyển dữ liệu xuyên biên giới. NĐ 363/2026 không áp cho dữ liệu cá nhân.
+- Mẫu chính sách và quy trình yêu cầu dữ liệu: rút đồng ý, hạn chế, phản đối là 20 ngày khi cần bên thứ ba cùng ngừng. Website nào đã chép mẫu thì sửa theo.
+- Mẫu phiếu website có dòng nộp sitemap (XD-0110).
+
+## 13.171.0 - 27/12/2026
+
+- **Đầu phiên nhắc lấy token từ kho** (LM-134, ADR-0058): `phase-context.py` in một dòng trạng thái nối kho ở mọi repo của hệ, `~` và `~/projects`; máy chưa nối thì nói rõ phải dừng và báo. Có hiệu lực ở mỗi máy sau khi chủ dự án áp lại bộ hook.
+- `tsu-kv kiem`, `xac-minh` ghi kết quả gần nhất vào `~/.local/state/tsumind/kv-trang-thai.json` (không tên bó, không giá trị). Câu lỗi khi máy chưa nối kho chỉ đúng quy trình mỗi máy một token.
+- `scripts/kv/lich-xac-minh.sh`: máy điều phối tự kiểm mọi token mỗi thứ Hai; có bó cần sửa, không vào được kho hoặc quá 8 ngày thì phiên điều phối được nhắc.
+- `scripts/kv/dat-khoa-may.sh`: chủ dự án nối một máy vào kho bằng một lệnh, từ chối khi agent gọi (mẫu của máy LM, LM-135). `noleak-guard.py` chặn agent chạy script này, gồm các cách bọc lệnh thường gặp.
+- `tsu-kv`: kho trả về rỗng là lỗi, không phải đạt. `xac-minh` có mã thoát 3 khi có bó cần sửa; mã 1 chỉ còn nghĩa là không kiểm được.
+- `cai-kv.sh --kiem` so mã băm của tệp `bws` đã cài, không tin phiên bản nó tự khai.
+- Mỗi máy: chạy lại `bash scripts/kv/cai-kv.sh`, vì `tsu-kv` cũ không ghi tệp trạng thái. Máy điều phối chạy thêm `bash scripts/kv/lich-xac-minh.sh cai`.
+
 ## 13.170.0 - 27/12/2026
 
 - **Ngưỡng tự nén ngữ cảnh giảm từ 300K xuống 200K token** (chủ dự án): `AGENT_PROTOCOL.md` mục 4.3, mẫu cấu hình ở `scripts/agent-hooks/README.md`, mặc định của `statusline.py`.

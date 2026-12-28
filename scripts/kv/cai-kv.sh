@@ -10,13 +10,15 @@ BIN="$HOME/.local/bin"; SHARE="$HOME/.local/share/tsumind"; CFG="$HOME/.config/t
 V=$(sed -n 's/^BWS_VERSION=//p' "$HERE/bws.sha256")
 ZIP="bws-x86_64-unknown-linux-gnu-$V.zip"
 WANT=$(awk -v z="$ZIP" '$2==z{print $1}' "$HERE/bws.sha256")
-[ -n "$V" ] && [ ${#WANT} = 64 ] || { echo "[cai-kv] bws.sha256 hỏng" >&2; exit 2; }
+WANT_BIN=$(awk '$2=="bws"{print $1}' "$HERE/bws.sha256")
+[ -n "$V" ] && [ ${#WANT} = 64 ] && [ ${#WANT_BIN} = 64 ] || { echo "[cai-kv] bws.sha256 hỏng" >&2; exit 2; }
 [ "$(uname -m)" = x86_64 ] || { echo "[cai-kv] chỉ ghim bản x86_64 - kiến trúc khác cần PR thêm mã băm" >&2; exit 2; }
 
 if [ "${1:-}" = --kiem ]; then
-  have=$("$BIN/bws" --version 2>/dev/null || true)
-  [ "$have" = "bws $V" ] && { echo "[cai-kv] bws $V đúng ghim"; exit 0; }
-  echo "[cai-kv] bws đã cài: '${have:-không có}', ghim: $V" >&2; exit 1
+  # So mã băm, không hỏi `bws --version`: tệp giả tự khai được phiên bản, và `bws` là tiến trình nhận access token.
+  have=$(sha256sum "$BIN/bws" 2>/dev/null | cut -d' ' -f1 || true)
+  [ "$have" = "$WANT_BIN" ] && { echo "[cai-kv] bws $V đúng ghim"; exit 0; }
+  echo "[cai-kv] bws đã cài không khớp mã băm ghim của bản $V (hoặc chưa cài)" >&2; exit 1
 fi
 
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
@@ -25,6 +27,7 @@ got=$(sha256sum "$T/$ZIP" | cut -d' ' -f1)
 rel=$(awk -v z="$ZIP" '$2==z{print $1}' "$T/bws-sha256-checksums-$V.txt")
 [ "$got" = "$WANT" ] && [ "$rel" = "$WANT" ] || { echo "[cai-kv] MÃ BĂM LỆCH (ghim/tự tính/bản phát hành khác nhau) - KHÔNG cài, báo chủ dự án" >&2; exit 3; }
 mkdir -p "$T/x" && unzip -q -o "$T/$ZIP" bws -d "$T/x"
+[ "$(sha256sum "$T/x/bws" | cut -d' ' -f1)" = "$WANT_BIN" ] || { echo "[cai-kv] mã băm tệp bws sau giải nén lệch dòng ghim - KHÔNG cài" >&2; exit 3; }
 install -d -m 755 "$BIN"; install -m 755 "$T/x/bws" "$BIN/bws"
 install -m 755 "$HERE/tsu-kv.py" "$BIN/tsu-kv"
 install -m 755 "$HERE/tsu-nhan-bi-mat" "$BIN/tsu-nhan-bi-mat"

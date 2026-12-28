@@ -517,7 +517,7 @@ Mọi dự án trong hệ TsuMIND do chủ dự án xây dựng, sở hữu và 
   giữ tên `tsudev-tsudev`), force-push nhánh mặc định. Ruleset đòi review ⇒ để nguyên; không đủ rào chắn ADR-0005 ⇒ vào hàng đợi mục 6.2.
 - Từ ADR-0024 (05/12/2026) agent tự duyệt + gộp MỌI PR của máy qua `duyet-pr.py`, kể cả giấy phép/NOTICE/nhãn hiệu, dòng bản quyền,
   chính cổng bản quyền (`nguoi_duyet`), kênh ủng hộ, workflow, cổng: làn C (`--da-ra` + `--ra-doc-lap` opus), cổng `Bảo vệ bản quyền`
-  đỏ thì công cụ tự chạy lại và chỉ gộp khi xanh. Chỉ giữ 4 rào chắn ADR-0024 mục 2.1 (bí mật, khoá ký/updater, không vượt ruleset +
+  đỏ thì công cụ tự chạy lại và chỉ gộp khi xanh. Chỉ giữ 4 rào chắn ADR-0024 mục 2.1 (bí mật, thay khoá ký/updater (tạo, dùng: ADR-0060), không vượt ruleset +
   CI xanh, cảnh báo bảo mật sửa rồi mới đóng). Đổi LOẠI giấy phép/chủ sở hữu bản quyền vẫn hỏi trước (ADR-0018 lựa chọn quan trọng).
 - **Dependabot** (ADR-0024 mục 2.3, thay giới hạn vá/minor): `duyet-pr.py --gop --da-ra "<đã rà changelog + diff>"` duyệt + gộp thẳng
   PR bot khi mọi commit của `dependabot[bot]`; MAJOR (`0.x` đổi minor, PR nhóm) thêm `--ra-doc-lap`. Tiêu chí dưới đây vẫn là nội dung

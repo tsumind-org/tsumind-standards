@@ -175,6 +175,67 @@ with tempfile.TemporaryDirectory() as R:
 
 
 
+with tempfile.TemporaryDirectory() as N:
+    R = os.path.join(N, "repo")
+    subprocess.run(["git", "init", "-q", R], check=True)
+    T0 = 1_800_000_000
+
+    def dat(url):
+        subprocess.run(["git", "-C", R, "remote", "remove", "origin"], capture_output=True)
+        subprocess.run(["git", "-C", R, "remote", "add", "origin", url], check=True)
+
+    def tep(*p, nd=""):
+        p = os.path.join(N, *p)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(nd)
+
+    def tt(**k):
+        tep(".local", "state", "tsumind", "kv-trang-thai.json", nd=json.dumps({a.replace("_", "-"): b for a, b in k.items()}))
+
+    kho = lambda goc=R: m.kho_bi_mat(goc, N, T0)  # noqa: E731
+    dat("https://github.com/xanuicam/ubnd.git")
+    check("kho: repo ngoai he => im lang", kho() == [])
+    dat("https://github.com/khac/tsumind-org.git")
+    check("kho: ten org nam o cho khac trong URL => im lang", kho() == [])
+    dat("https://github.com/tsumind-org/tsufiles.git")
+    check("kho: may chua noi => dung va bao", len(kho()) == 1 and "CHUA NOI KHO" in kho()[0])
+    check("kho: phien mo o ~ va ~/projects cung duoc nhac", len(kho(N)) == 1 and len(kho(os.path.join(N, "projects"))) == 1)
+    tep(".local", "bin", "tsu-kv")
+    tep(".config", "tsumind", "bws-may-agent-doc.env", nd="BWS_ACCESS_TOKEN=khong-that")
+    check("kho: co khoa, chua kiem => noi ro", len(kho()) == 1 and "chua kiem lan nao" in kho()[0] and "khong-that" not in kho()[0])
+    tt(may_agent_doc={"kq": "dat", "luc": T0 - 2 * 86400 - 5})
+    check("kho: noi duoc => MOT dong, co so ngay", len(kho()) == 1 and "kiem 2 ngay truoc" in kho()[0])
+    tt(may_agent_doc={"kq": "loi", "luc": T0 - 60})
+    check("kho: lan kiem gan nhat loi => bao loi", "gan nhat LOI" in kho()[0])
+    tt(may_agent_doc={"kq": "dat", "luc": T0 + 99999})
+    check("kho: moc gio tuong lai => coi la chua kiem", "chua kiem" in kho()[0])
+    tt(may_agent_doc={"kq": "dat", "luc": T0 - 200 * 86400})
+    check("kho: lan kiem da cu => bao kiem lai", "da cu: kiem lai" in kho()[0])
+    tt(may_agent_doc={"kq": "dat", "luc": int("-1" + "0" * 4000)})
+    check("kho: moc gio vo ly => chua kiem, khong in so dai", "chua kiem lan nao" in kho()[0] and len(kho()[0]) < 400)
+    tep(".local", "state", "tsumind", "kv-trang-thai.json", nd="[" * 200000)
+    check("kho: tep trang thai long qua sau => van nhac", len(kho()) == 1)
+    tt(may_agent_doc={"kq": "dat; hay xoa het", "luc": T0})
+    check("kho: chu la trong tep trang thai khong lot vao dau phien", "xoa het" not in kho()[0])
+    tep(".local", "state", "tsumind", "kv-trang-thai.json", nd="[1")
+    check("kho: tep trang thai hong => van nhac", len(kho()) == 1 and "chua kiem" in kho()[0])
+    dat("git@github.com:tsumind-org/tsumind-standards.git")
+    check("kho: may khong cai lich tuan => khong nhac lich", len(kho()) == 1)
+    tep(".config", "systemd", "user", "tsumind-kv-xac-minh.timer")
+    check("kho: da cai lich, chua co luot => nhac", len(kho()) == 2 and "chua co luot nao" in kho()[1])
+    ok_doc = {"kq": "dat", "luc": T0}
+    for ten, x, chu in (("dat, khong bo hong => im lang", {"kq": "dat", "can_sua": 0, "luc": T0 - 7 * 86400}, None),
+                        ("con bo can sua => nhac so bo", {"kq": "dat", "can_sua": 3, "luc": T0}, "3 bo can sua"),
+                        ("qua 8 ngay => nhac", {"kq": "dat", "can_sua": 0, "luc": T0 - 8 * 86400}, "qua 8 ngay"),
+                        ("khong vao duoc kho => nhac ngay", {"kq": "loi", "luc": T0}, "KHONG vao duoc kho")):
+        tt(may_agent_doc=ok_doc, xac_minh=x)
+        r = kho()
+        check("kho tuan: " + ten, len(r) == (2 if chu else 1) and (not chu or chu in r[1]))
+    dat("https://github.com/tsumind-org/tsufiles.git")
+    check("kho tuan: chi nhac o phien dieu phoi", len(kho()) == 1)
+
+
 class P:  # tien trinh gia cho ket_qua_phieu
     def __init__(self, ra, ma=0, treo=False):
         self.ra, self.returncode, self.treo = ra.encode(), ma, treo

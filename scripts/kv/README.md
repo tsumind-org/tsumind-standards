@@ -6,10 +6,12 @@ Bitwarden Secrets Manager (gói Free, máy chủ US) giữ token nền tảng; a
 | Tệp | Vai trò |
 | --- | --- |
 | `tsu-kv.py` | Cổng duy nhất của agent vào kho: `kiem`, `liet-ke`, `xac-minh`, `chay`, `nap`, `so-sanh`, `ghi` (không bao giờ in giá trị); `dat-khoa` cho chủ dự án; `tao-tep-nhap`/`xoa-tep-nhap` đưa tệp `.env` máy vào kho bằng Import data |
-| `bws.sha256` | Ghim phiên bản + SHA-256 của `bws` (đối chiếu 3 nguồn khi đổi) |
+| `bws.sha256` | Ghim phiên bản + SHA-256 của gói và của tệp `bws` sau giải nén (đối chiếu 3 nguồn khi đổi) |
 | `cai-kv.sh` | Cài `bws` (tải bằng `gh release download`, kiểm mã băm ghim + checksum bản phát hành), `tsu-kv`, `tsu-nhan-bi-mat`, cấu hình `bws` (US, không cache phiên) |
 | `tsu-nhan-bi-mat`, `tsu-clip.ps1` | Đường dự phòng qua clipboard Windows (nhận access token lần đầu); trước đây nằm ngoài git và từng mất sau cài lại máy. Từ `13.39.1`: đọc cả lịch sử Win+V (chụp màn hình sau khi Copy không làm mất token), `--tu-phut N` nhận mục đã Copy trước khi bật, báo lý do bỏ qua bằng siêu dữ liệu (độ dài, tiền tố), PowerShell chờ 45 giây + thử lại 3 lần (`TSU_PS_GIAY`) |
-| `test-tsu-kv.py` | Kiểm thử bằng `bws` giả + dữ liệu giả |
+| `dat-khoa-may.sh` | Chủ dự án nối một máy vào kho: in tên token cần tạo, nhận khoá, dọn clipboard, so quyền, ghi sổ hạn. Từ chối khi agent gọi |
+| `lich-xac-minh.sh` | Máy điều phối kiểm mọi token mỗi thứ Hai (`cai`, `kiem`, `go`); kết quả nhắc ở đầu phiên điều phối. Chạy `cai-kv.sh` trước: từ chối khi `tsu-kv` đã cài khác bản trong repo |
+| `test-tsu-kv.py`, `test-kv-may.py` | Kiểm thử bằng công cụ giả + dữ liệu giả |
 
 ## 1. Chủ dự án làm một lần (khoảng 15 phút)
 
@@ -56,7 +58,13 @@ Bitwarden Secrets Manager (gói Free, máy chủ US) giữ token nền tảng; a
    - `may-dieu-phoi` → cả ba project
 5. Mỗi machine account → tab **Access tokens** → New access token, tên `<tai-khoan>-<máy>-<YYYYMMDD>` (vd. `may-agent-doc-lm-20261226`; mỗi máy một token riêng, ADR-0052), **Expires: 90 ngày**. Token chỉ hiện MỘT lần.
 
-**1.3 Đưa access token vào máy** - mở cửa sổ WSL RIÊNG (không phải phiên agent), cho từng tài khoản:
+**1.3 Đưa access token vào máy** - mở cửa sổ WSL RIÊNG (không phải phiên agent):
+
+```bash
+bash scripts/kv/dat-khoa-may.sh vp    # hoặc dell, lm: làm lần lượt ba tài khoản, gồm cả bước 1.2 điểm 5, dọn clipboard và sổ hạn
+```
+
+Làm tay từng tài khoản:
 
 ```bash
 tsu-kv dat-khoa may-agent-doc     # dán access token khi được hỏi (không hiện trên màn hình), tự kiểm đăng nhập
@@ -106,7 +114,7 @@ tsu-kv liet-ke                            # tên bó, biến, project, độ dà
 tsu-kv chay cloudflare-tsumind-pages -- npx wrangler pages deploy dist     # ưu tiên: không ghi đĩa
 tsu-kv chay cloudflare-tsumind-chi-doc -- bash -c 'curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/user/tokens/verify -o /dev/null -w "%{http_code}\n"'
 tsu-kv chay cloudflare-tsumind-chi-doc --tep ENV_FILE -- bash -c 'cong-cu --env-file "$ENV_FILE"'   # công cụ chỉ đọc tệp: tệp trên tmpfs, tự xoá
-tsu-kv --tai-khoan may-dieu-phoi xac-minh # token từng bó còn sống không, hạn có khớp ghi chú và sổ hạn không (mã 1 khi có bó cần sửa)
+tsu-kv --tai-khoan may-dieu-phoi xac-minh # token từng bó còn sống không, hạn có khớp ghi chú và sổ hạn không (mã 3 khi có bó cần sửa, mã 1 khi không kiểm được kho)
 tsu-kv nap cloudflare-tsumind-chi-doc     # chỉ khi chuyển đổi (ADR-0058); trước đây: khi công cụ chỉ đọc được tệp: ghi ~/.config/tsumind/<bo>.env (600), giữ biến khác
 tsu-kv so-sanh cloudflare-tsumind-chi-doc ~/.config/tsumind/cloudflare-tsumind-chi-doc.env
 ```
@@ -122,6 +130,7 @@ tsu-kv so-sanh cloudflare-tsumind-chi-doc ~/.config/tsumind/cloudflare-tsumind-c
 - Hook `noleak-guard` chặn: `bws secret ...`, `bws run`, `bws -t/--access-token`, ghi project; `tsu-kv chay ... -- printenv/env/echo/
   bash` không `-c`/`/proc/*/environ`/`curl -v`; `tsu-kv dat-khoa` từ agent.
 - Nhật ký cục bộ: `~/.local/state/tsumind/kv-nhat-ky.tsv` (giờ, tài khoản, lệnh, bó, thư mục, kết quả).
+- Trạng thái gần nhất của `kiem` và `xac-minh`: `~/.local/state/tsumind/kv-trang-thai.json` (mốc giờ, kết luận, số bó cần sửa). Hook đầu phiên đọc tệp này nên không gọi mạng.
 
 ## 3. Sự cố
 

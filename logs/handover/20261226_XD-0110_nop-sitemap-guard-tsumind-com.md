@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0110
 - **Từ**: `tsumind-org/tsuguard` - **Đến**: `tsumind-org/tsumind-standards` (phiên điều phối)
 - **Thời điểm**: 26/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: HOÀN THÀNH
 - **Ưu tiên / hạn**: vừa - 07/01/2027 (14 ngày sau khi website lên mạng)
 - **AKB**: không
 
@@ -14,8 +14,8 @@
 
 ## 2. Việc cần làm
 
-- [ ] Nộp `https://guard.tsumind.com/sitemap.xml` ở thuộc tính Domain `tsumind.com` của Google Search Console và Bing Webmaster Tools.
-- [ ] Ghi ngày nộp vào mục "Kết quả".
+- [x] Nộp `https://guard.tsumind.com/sitemap.xml` ở thuộc tính Domain `tsumind.com` của Google Search Console và Bing Webmaster Tools.
+- [x] Ghi ngày nộp vào mục "Kết quả".
 
 ## 3. Bằng chứng (đo 26/12/2026)
 
@@ -32,5 +32,6 @@
 
 ## 6. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: chủ dự án đăng nhập, phiên điều phối nộp `https://guard.tsumind.com/sitemap.xml`. Google Search Console (thuộc tính Domain): "Thành công", 5 trang. Bing Webmaster Tools: đã nhận, "Processing".
+- **Ngày**: 27/12/2026
+- **Bài học**: trên Search Console, bấm nút "Gửi" bằng mã không có tác dụng và không báo lỗi; phải dùng sự kiện chuột thật với thẻ đang ở phía trước, rồi đọc lại bảng. Mẫu `PHIEU_WEBSITE_CHINH.md` đã có dòng nộp sitemap.

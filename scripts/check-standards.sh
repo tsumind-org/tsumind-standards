@@ -1315,6 +1315,24 @@ if [[ $IS_CENTRAL == 1 ]]; then
       pass "sao-luu-khoa-ky.sh: mã hoá, giải mã thử, khôi phục, dọn bản cũ - mọi ca đạt (KN-0079)"
     fi
   fi
+  if [[ -f scripts/kho/test-tsu-kho.py ]]; then
+    if ! kho_ra=$(python3 scripts/kho/test-tsu-kho.py 2>&1); then
+      fail "tsu-kho.py trượt kiểm thử - chạy: python3 scripts/kho/test-tsu-kho.py"
+    elif [[ "$kho_ra" == *"BỎ QUA"* ]]; then
+      warn "tsu-kho.py: máy chưa có age hoặc ssh-keygen nên bỏ qua kiểm thử"
+    else
+      pass "tsu-kho.py: mã hoá, chữ ký, chống lùi bản, không in giá trị, dọn bộ nhớ tạm - mọi ca đạt (ADR-0060)"
+    fi
+  fi
+  if [[ -f scripts/sao-luu/test-keo-khoa-ky.sh ]]; then
+    if ! kkk_ra=$(bash scripts/sao-luu/test-keo-khoa-ky.sh 2>&1); then
+      fail "keo-khoa-ky.sh trượt kiểm thử - chạy: bash scripts/sao-luu/test-keo-khoa-ky.sh"
+    elif [[ "$kkk_ra" == *"BỎ QUA"* ]]; then
+      warn "keo-khoa-ky.sh: máy chưa có rsync nên bỏ qua kiểm thử"
+    else
+      pass "keo-khoa-ky.sh: kéo một chiều, khớp mã băm mới nhận, chỉ thêm - mọi ca đạt (KN-0091)"
+    fi
+  fi
 
   echo
   echo "6e. Phân tích tĩnh script shell, 0 cảnh báo (shellcheck -S warning; OpenSSF Best Practices 'warnings', ADR-0012)"
