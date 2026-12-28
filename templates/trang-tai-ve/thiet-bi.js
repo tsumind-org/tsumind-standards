@@ -19,7 +19,11 @@
     if (/Android/.test(ua)) return 'android';
     if (/CrOS/.test(ua)) return 'khac';
     var win = ua.match(/Windows NT (\d+)/);
-    if (win) return Number(win[1]) < 10 ? 'khac' : /ARM64|aarch64/i.test(ua) ? 'windows-arm' : 'windows';
+    if (win) {
+      if (Number(win[1]) < 10) return 'khac';
+      if (/ARM64|aarch64/i.test(ua)) return 'windows-arm';
+      return /Win64|x64|WOW64/i.test(ua) ? 'windows' : 'khong-ro'; // Windows 10 32-bit không chạy được bộ cài x64
+    }
     if (/Linux/.test(ua)) {
       var chinhLaTay = false;
       try { chinhLaTay = window.matchMedia('(pointer: coarse)').matches; } catch (e) { chinhLaTay = false; }

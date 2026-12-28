@@ -44,6 +44,7 @@ const CA = [
   ['Windows ARM, chỉ có bộ cài thường', { ua: WIN, uaData: chip('arm') }, 'windows'],
   ['Windows ARM, có bản riêng', { ua: WIN, uaData: chip('arm'), co: DU }, 'windows-arm'],
   ['Windows 7', { ua: 'Mozilla/5.0 (Windows NT 6.1; Win64; x64; rv:115.0) Gecko/20100101 Firefox/115.0' }, 'khac'],
+  ['Windows 10 32-bit', { ua: 'Mozilla/5.0 (Windows NT 10.0; rv:146.0) Gecko/20100101 Firefox/146.0' }, 'khong-ro'],
   ['userAgentData ném lỗi', { ua: WIN, uaData: { getHighEntropyValues() { throw new Error('x'); } } }, 'windows'],
   ['userAgentData bị từ chối', { ua: WIN, uaData: { getHighEntropyValues: () => Promise.reject(new Error('x')) } }, 'windows'],
   ['userAgentData trả rỗng', { ua: WIN, uaData: { getHighEntropyValues: () => Promise.resolve(undefined) } }, 'windows'],

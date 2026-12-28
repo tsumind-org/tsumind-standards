@@ -8,7 +8,7 @@
 > hoặc nộp hồ sơ cho cơ quan nhà nước `SHOULD` nhờ luật sư rà soát.
 >
 > **Không chủ động gửi hồ sơ** (`MUST`, từ v1.2.0, [ADR-0062](adr/0062-khong-chu-dong-gui-ho-so-va-quyen-so-huu.md), chủ dự án 25/12/2026): tài liệu này để tra cứu. Agent `MUST NOT` tự gửi, xếp thành việc chờ 👤 hay
-> điều kiện chặn Phase việc nộp hồ sơ, báo cáo, tờ trình, câu hỏi cho cơ quan nhà nước. Ngoại lệ: nhãn Tín nhiệm mạng, Chống lừa đảo, Bộ Công Thương. Mục 6 điểm 3 (sự cố) vẫn áp dụng.
+> điều kiện chặn Phase việc nộp hồ sơ, báo cáo, tờ trình, câu hỏi cho cơ quan nhà nước. Ngoại lệ: nhãn Tín nhiệm mạng, Chống lừa đảo, Bộ Công Thương. Mục 6 điểm 3 (sự cố) và điểm 4 (cơ quan yêu cầu) vẫn áp dụng.
 >
 > **Ngày tra:** 28/11/2026; V2, V3, V9 tra lại 27/12/2026 trên Công báo. Mọi trích dẫn dưới đây có số hiệu, ngày hiệu lực, điều khoản. Nơi nào ghi **cần xác minh** là chưa
 > đọc được văn bản gốc hoặc nguồn mâu thuẫn: `MUST NOT` coi là chắc chắn. Tra lại ở bước [mục 8](#8-lịch-rà-soát-pháp-lý).
@@ -117,7 +117,7 @@ Cột "Việc [OWNER]" dưới đây là thông tin để chủ dự án tự c�
    khắc phục. Phối hợp `SECURITY_BASELINE.md` mục 9 và phiếu xoay khoá `XK` khi liên quan bí mật.
 4. **Yêu cầu pháp lý từ cơ quan:** đầu mối nhận yêu cầu, xử lý trong 24 giờ (khẩn cấp 3 giờ cung cấp thông tin, 6 giờ ngăn chặn);
    ghi nhật ký; không tự trả lời ngoài thẩm quyền, báo chủ dự án ngay.
-5. **Đổi tên miền/tên ứng dụng (TM10):** sửa đổi thông báo TMĐT trong 20 ngày làm việc; cập nhật chính sách, chân trang, hồ sơ
+5. **Đổi tên miền/tên ứng dụng (TM10):** sửa đổi thông báo TMĐT trong 20 ngày làm việc (chỉ khi chủ dự án giao, ADR-0062); cập nhật chính sách, chân trang, hồ sơ
    đánh giá tác động nếu hạ tầng đổi; cập nhật cửa hàng ứng dụng.
 6. **Quảng cáo, thông báo làm phiền:** vẫn theo `PRODUCT_POLICY.md` (không quảng cáo, không bán gì, không donate).
 

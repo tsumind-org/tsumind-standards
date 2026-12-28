@@ -48,7 +48,7 @@ KHOA_BOT = {"tsumind-org/scoop-bucket": "tsumind-bot excavator"}
 SAO_LUU = os.path.expanduser("~/.local/share/tsumind/ruleset-sao-luu")
 GIU_KHOA = ("name", "target", "enforcement", "conditions", "rules", "bypass_actors")
 KIEM_TOAN = os.path.join(SAO_LUU, "kiem-toan.tsv")
-# ADR-0027: chỉ check job dựng nền tảng đã dừng theo ADR-0009 mục 2.1 (Linux: trừ Lotus Share - làm song song).
+# ADR-0027: chỉ check job dựng nền tảng đã dừng theo ADR-0009 mục 2.1 (trừ Linux và iOS của Lotus Share - làm song song).
 NEN_TANG_DUNG = re.compile(r"(?i)(?<![a-z])(ios|ipados|macos|mac os|apple|xcode|testflight|linux)(?![a-z])")
 TU_CAM = re.compile(r"(?i)(gitleaks|codeql|bí mật|bi mat|secret|quy ước|quy uoc|standards|bản quyền|ban quyen|license|scorecard|"
                     r"audit|semgrep|trivy|osv|sbom|chữ ký|chu ky|sign|egress|bảo mật|bao mat|security|fuzz|deny|depend|vuln|"
@@ -70,8 +70,8 @@ def hop_le_bo_check(ten: str, repo: str) -> str | None:
         return "tên không phải job dựng/đóng gói (chỉ nhận build/dựng/đóng gói/bundle/dmg/ipa/xcode...)"
     if DANG_SINH.search(ten):
         return "tên dạng matrix `(...)` / workflow tái sử dụng `a / b` / biểu thức - không kiểm được job đã gỡ, sửa tay có duyệt"
-    if "lotus" in repo.lower() and re.search(r"(?i)(?<![a-z])linux(?![a-z])", ten):
-        return "Lotus Share làm Linux song song (ADR-0009) - check có Linux vẫn bảo vệ"
+    if "lotus" in repo.lower() and re.search(r"(?i)(?<![a-z])(linux|ios|ipados|ipa|xcode|testflight)(?![a-z])", ten):
+        return "Lotus Share làm Linux và iOS song song (ADR-0009) - check của hai nền tảng này vẫn bảo vệ"
     return None
 
 
