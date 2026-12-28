@@ -168,14 +168,14 @@ def main() -> int:
         git(g, "checkout", "-q", "main")
         rx = run(env, "moi", "XD", "thu-nhanh", "--repo", str(g), "--xem-truoc")
         ca("moi tính cả phiếu ở nhánh khác (LO-0019)", rx.stdout.startswith("XD-0902"), rx.stdout + rx.stderr)
-        phieu(g, "20261205_XD-0900_den-sau.md", "XD-0900")
+        phieu(g, "20261205_XD-0900_den-sau.md", "XD-0900 · **Từ**: may-b")
         rt = run(env, "bi-danh", "XD-0900", "--repo", str(g))
         ca("bi-danh mã mới thiếu --sua ⇒ từ chối", rt.returncode != 0 and "--sua" in rt.stderr, rt.stdout + rt.stderr)
         rt = run(env, "bi-danh", "XD-0900", "--repo", str(g), "--sua", str(g / "logs/handover/20261205_XD-0900_den-sau.md"))
         moi_g = list((g / "logs/handover").glob("20261205_XD-*_den-sau.md"))
         ca("bi-danh mã trùng: đổi tên tệp + dòng Mã phiếu, phiếu đến trước giữ",
            rt.returncode == 0 and len(moi_g) == 1 and "XD-0900" not in moi_g[0].name
-           and f"**Mã phiếu**: {moi_g[0].name.split('_')[1]}" in moi_g[0].read_text()
+           and f"**Mã phiếu**: {moi_g[0].name.split('_')[1]} · **Từ**: may-b" in moi_g[0].read_text()
            and (g / "logs/handover/20261201_XD-0900_goc.md").exists(), rt.stdout + rt.stderr)
         rt = run(env, "bi-danh", "XD-0900", "--repo", str(g), "--sua", str(g / "logs/handover/20261201_XD-0900_goc.md"))
         ca("bi-danh mã không còn trùng ⇒ từ chối", rt.returncode != 0, rt.stdout + rt.stderr)
@@ -330,12 +330,19 @@ def main() -> int:
            and not list((g / "logs/handover").glob("*_o-worktree.md")), rw2.stdout + rw2.stderr)
 
         # 15. phiếu kênh #6: chinh-thuc giữ phần sau dấu `·` cùng dòng Mã phiếu
+        (wt / "logs/handover").mkdir(parents=True, exist_ok=True)
         tc = phieu(wt, "20261228_KN-TQ7XB_giu-duoi.md", "`KN-TQ7XB` · **Từ**: may-khac · **Ưu tiên**: cao")
         rc2 = run(env, "chinh-thuc", str(tc))
         mc = list((wt / "logs/handover").glob("*_KN-0*_giu-duoi.md"))
         nd = mc[0].read_text(encoding="utf-8") if len(mc) == 1 else ""
         ca("chinh-thuc giữ phần sau dấu ·", " · **Từ**: may-khac · **Ưu tiên**: cao\n" in nd and "KN-TQ7XB" not in nd
            and nd.count("**Mã phiếu**: KN-0") == 1, rc2.stdout + rc2.stderr + nd)
+
+        tm = phieu(wt, "20261228_KN-TQ7XC_dong-mau.md", "<LOAI>-<NNNN> · chép mã vào đây")
+        rc3 = run(env, "chinh-thuc", str(tm))
+        mm = list((wt / "logs/handover").glob("*_KN-0*_dong-mau.md"))
+        nd = mm[0].read_text(encoding="utf-8") if len(mm) == 1 else ""
+        ca("dòng mẫu chưa điền ⇒ thay cả dòng", "**Mã phiếu**: KN-0" in nd and "chép mã" not in nd and "NNNN" not in nd, rc3.stdout + rc3.stderr + nd)
 
     print(f"tsu-phieu: {OK} ca đạt, {FAIL} ca trượt")
     return 1 if FAIL else 0

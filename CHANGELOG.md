@@ -8,6 +8,11 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.176.0 - 28/12/2026
+
+- **Công cụ `tsb`** ở `scripts/trinh-duyet-nop/` (HD-0269): agent mở Edge bằng hồ sơ riêng, chủ dự án đăng nhập, agent điền và gửi hồ sơ. Công cụ chặn nút gửi, xoá, mời người dùng, thanh toán khi chưa cho phép; chỉ mở tên miền đã khai; đóng thì xoá hồ sơ. Máy cần dùng chạy `tsb.sh cai-dat`.
+- `tsu-phieu`: `--repo <tên>` in lưu ý khi dùng repo đang đứng; dòng mã phiếu còn là mẫu chưa điền thì thay cả dòng. Máy đang dùng thì cài lại.
+
 ## 13.175.1 - 28/12/2026
 
 - `tsu-phieu moi --repo <tên> --tao` chạy trong worktree của repo đó thì tạo phiếu ở worktree, không ghi sang bản clone chính. `chinh-thuc` giữ phần nội dung sau dấu `·` ở dòng mã phiếu. Máy đang dùng thì cài lại `tsu-phieu`.

@@ -34,7 +34,7 @@
 ├── CLAUDE.md          bản đồ owner, quy tắc bố cục (L1, <= 40 dòng, không nhập tệp khác)
 ├── tsumind-org/       TsuMIND: sản phẩm, website, thư viện, hạ tầng, bộ quy ước
 ├── TsuGameLabs/       TsuMIND: trò chơi
-├── TsuTmyLINK/        TsuMIND: Tsu TmyLink
+├── TsuTmyLINK/        TsuMIND: Tmy LINK
 └── <owner khác>/      mỗi owner GitHub một thư mục (hệ khách hàng, dự án cá nhân, mã bên thứ ba)
 ```
 

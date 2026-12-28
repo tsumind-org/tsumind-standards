@@ -1,0 +1,24 @@
+{
+  "tai_khoan": {
+    "chu-so-huu": { "port": 9333 },
+    "agent": { "port": 9334 }
+  },
+  "nen_tang": {
+    "play": {
+      "start": "https://play.google.com/console",
+      "allow": ["play.google.com", "accounts.google.com", "accounts.google.com.vn", "myaccount.google.com", "gds.google.com", "support.google.com"]
+    },
+    "partner": {
+      "start": "https://partner.microsoft.com/dashboard",
+      "allow": ["partner.microsoft.com", "login.microsoftonline.com", "login.live.com", "account.live.com", "learn.microsoft.com"]
+    },
+    "search": {
+      "start": "https://search.google.com/search-console",
+      "allow": ["search.google.com", "accounts.google.com", "accounts.google.com.vn", "myaccount.google.com", "gds.google.com", "support.google.com"]
+    },
+    "bing": {
+      "start": "https://www.bing.com/webmasters",
+      "allow": ["www.bing.com", "login.live.com", "account.live.com", "login.microsoftonline.com", "accounts.google.com", "accounts.google.com.vn"]
+    }
+  }
+}
