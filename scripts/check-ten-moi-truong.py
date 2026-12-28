@@ -48,8 +48,10 @@ def ky_tren_may(noi_dung: str):
     """Job giữ Environment ký mà `runs-on` có thể trỏ về máy chạy CI tự host (ADR-0064 mục 2.3)."""
     for khoi in re.split(r"(?m)^(?=  [A-Za-z0-9_-]+:\s*(?:#.*)?$)", noi_dung):
         sach = "\n".join(x for x in khoi.splitlines() if not x.lstrip().startswith("#"))
-        if any(re.match(r"release(-|$)", t) or t == "packages" for _, t in ten_trong(sach)) and re.search(
-                r"runs-on:.*(CI_RUNNER|tsu-ci|self-hosted)", sach):
+        ky = any(re.match(r"release(-|$)", t) or t == "packages" or "${{" in t for _, t in ten_trong(sach))
+        noi = re.search(r"(?m)^\s*runs-on:[ \t]*(.*?)\s*$", sach)
+        # Job ký chỉ được ghi tên máy GitHub thẳng: biểu thức, danh sách hay nhiều dòng đều không suy ra được nơi chạy.
+        if ky and noi and not re.fullmatch(r"['\"]?(ubuntu|windows|macos)-[A-Za-z0-9.-]+['\"]?(\s+#.*)?", noi.group(1)):
             yield khoi.split(":", 1)[0].strip()
 
 

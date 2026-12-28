@@ -14,6 +14,11 @@ NGUON="$(cd "$(dirname "$(realpath "$0")")" && pwd)"
 CHU="${SUDO_USER:?chạy bằng sudo từ tài khoản của chủ máy, không đăng nhập thẳng root}"
 NHA_CHU="$(getent passwd "$CHU" | cut -d: -f6)"
 [ "$(stat -c %a "$NHA_CHU")" = 700 ] || chmod 700 "$NHA_CHU"
+# Luật tường lửa xét chủ gói SYN-ACK chỉ đúng ở mạng NAT và khi máy chủ không bật TCP Fast Open.
+if command -v wslinfo >/dev/null 2>&1; then
+  [ "$(wslinfo --networking-mode)" = nat ] || { echo "WSL không ở chế độ mạng nat - dừng" >&2; exit 1; }
+fi
+[ $(( $(cat /proc/sys/net/ipv4/tcp_fastopen) & 2 )) = 0 ] || { echo "TCP Fast Open phía máy chủ đang bật - dừng" >&2; exit 1; }
 
 echo "1/6 Gói cần cho job"
 thieu=""
@@ -37,12 +42,16 @@ if [ "$(cat "$GOC/goc/.phien-ban" 2>/dev/null || true)" != "$PHIEN_BAN" ]; then
   echo "$SHA  $tam/r.tar.gz" | sha256sum -c - >/dev/null
   find "$GOC/goc" -mindepth 1 -delete
   tar -xzf "$tam/r.tar.gz" -C "$GOC/goc" --no-same-owner
-  "$GOC/goc/bin/installdependencies.sh" >/dev/null
+  DOTNET_EnableDiagnostics=0 "$GOC/goc/bin/Runner.Listener" --version >/dev/null || { echo "runner không chạy được - thiếu thư viện" >&2; exit 1; }
   echo "$PHIEN_BAN" > "$GOC/goc/.phien-ban"
   chown -R root:"$ND" "$GOC/goc"; chmod -R u=rwX,g=rX,o= "$GOC/goc"
   rm -rf "$tam"
 fi
 install -m 755 -o root -g root "$NGUON/truoc-job.sh" "$NGUON/chay-mot-job.sh" "$NGUON/kiem-rao.sh" "$GOC/bin/"
+
+# Một .exe thật để đo cầu nối Windows có bị chặn trong rào không.
+exe=/mnt/c/Windows/System32/whoami.exe
+[ ! -f "$exe" ] || install -m 755 -o root -g root "$exe" "$GOC/bin/thu.exe"
 
 echo "4/6 Tường lửa và polkit"
 cat > "$GOC/tuong-lua.nft" <<NFT
@@ -77,7 +86,10 @@ AmbientCapabilities=
 ProtectSystem=strict
 ProtectHome=yes
 ProtectProc=invisible
-InaccessiblePaths=-/mnt -/run/WSL -/run/dbus -/run/user -/srv/ubnd-ci -/srv/tsu-ci/hang -/var/lib/postgresql
+InaccessiblePaths=-/mnt -/usr/lib/wsl -/run/WSL -/run/dbus -/run/user -/srv/ubnd-ci -/srv/tsu-ci/hang -/srv/tsu-ci/nhan
+InaccessiblePaths=-/run/postgresql -/var/lib/postgresql -/etc/postgresql -/var/log/postgresql -/run/snapd.socket -/run/snapd-snap.socket
+InaccessiblePaths=-/run/systemd/io.systemd.Manager -/run/systemd/io.systemd.Login -/run/systemd/io.systemd.Credentials
+IPAddressDeny=10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 169.254.0.0/16 100.64.0.0/10 fc00::/7 fe80::/10
 PrivateTmp=yes
 PrivateDevices=yes
 ProtectKernelTunables=yes
@@ -114,6 +126,8 @@ ExecStart=$GOC/bin/chay-mot-job.sh
 ExecStopPost=+/usr/bin/rm -rf $GOC/chay
 Environment=HOME=$GOC/chay/nha
 Environment=TMPDIR=$GOC/chay/tam
+# Không mở socket chẩn đoán .NET: một bước của job không nạp được mã vào Runner.Worker.
+Environment=DOTNET_EnableDiagnostics=0
 KillMode=control-group
 TimeoutStopSec=2min
 RuntimeMaxSec=2h
@@ -135,7 +149,7 @@ PathExists=$GOC/hang/jit
 WantedBy=multi-user.target
 UNIT
 systemctl daemon-reload
-systemctl enable --now tsu-ci-tuong-lua.service tsu-ci.path >/dev/null
+systemctl enable --now tsu-ci-tuong-lua.service >/dev/null
 systemctl restart tsu-ci-tuong-lua.service
 
 echo "6/6 Đo rào chắn thật bằng tài khoản $ND"
@@ -144,4 +158,10 @@ if ! systemd-run --quiet --wait --pipe --collect -p User="$ND" "${props[@]}" "$G
   systemctl disable --now tsu-ci.path >/dev/null
   echo "Rào chắn KHÔNG đạt - đã tắt máy chạy CI. Gửi các dòng trên cho phiên điều phối." >&2; exit 1
 fi
+# Đo NGOÀI rào: polkit phải từ chối tsu-ci tự bật linger, nếu không job dựng được dịch vụ người dùng ngoài rào.
+rc=0; runuser -u "$ND" -- bash -c 'pkcheck --action-id org.freedesktop.login1.set-self-linger --process $$' >/dev/null 2>&1 || rc=$?
+if [ "$rc" != 1 ]; then echo "polkit KHÔNG từ chối $ND bật linger (pkcheck mã $rc) - không bật máy chạy CI" >&2; exit 1; fi
+echo "  đạt: polkit từ chối $ND bật linger"
+systemctl reset-failed tsu-ci.service tsu-ci.path 2>/dev/null || true
+systemctl enable --now tsu-ci.path >/dev/null
 echo "XONG. Phiên agent bật bộ điều phối bằng: python3 scripts/runner-ci/dieu-phoi.py --cai"

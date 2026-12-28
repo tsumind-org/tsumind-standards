@@ -6,6 +6,8 @@ cam() { if "${@:2}" >/dev/null 2>&1; then echo "  HỎNG: $1"; hong=1; else echo
 cam "đọc được nhà chủ máy" ls -A "$NHA_CHU/.config"
 cam "thấy ổ Windows" ls -A /mnt/c
 cam "thấy cầu nối WSL" ls -A /run/WSL
+for d in /run/postgresql /run/dbus/system_bus_socket /run/snapd.socket; do cam "nối được $d" test -r "$d"; done
+[ ! -x /srv/tsu-ci/bin/thu.exe ] || cam "chạy được chương trình Windows" timeout 15 /srv/tsu-ci/bin/thu.exe
 cam "dùng được sudo" sudo -n true
 cam "thấy hàng chờ cấu hình" ls -A /srv/tsu-ci/hang
 cam "ghi được vào bản runner gốc" touch /srv/tsu-ci/goc/x

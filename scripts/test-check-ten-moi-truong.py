@@ -44,6 +44,9 @@ may = "jobs:\n  ky:\n    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}\n    e
 ca("job ký trỏ về máy tự host bị bắt", chay(may)[0] == 1 and "job `ky`" in chay(may)[1])
 ca("job kiểm trên máy, job ký trên GitHub thì đạt", chay("jobs:\n  k:\n    runs-on: [self-hosted, tsu-ci]\n  ky:\n    runs-on: ubuntu-24.04\n    environment: release\n")[0] == 0)
 
+for noi in ("\n      - self-hosted", "${{ matrix.os }}", "[self-hosted, x]"):
+    ca(f"job ký, runs-on `{noi.strip()}` bị bắt", chay(f"jobs:\n  ky:\n    runs-on: {noi}\n    environment: release\n")[0] == 1)
+
 s = importlib.util.spec_from_file_location("rm", D / "ruleset-mau.py")
 rm = importlib.util.module_from_spec(s)
 s.loader.exec_module(rm)

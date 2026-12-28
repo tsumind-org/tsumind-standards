@@ -18,7 +18,7 @@ def ca(ten, dat):
     print(("ĐẠT   " if dat else "TRƯỢT ") + ten)
 
 
-def api_gia(private=True, labels=("self-hosted", "tsu-ci"), su_kien="pull_request", nhanh="x", busy=False, goi=None):
+def api_gia(private=True, labels=("self-hosted", "tsu-ci"), su_kien="pull_request", nhanh="x", busy=False, goi=None, fork=False):
     def api(tk, *a, nhap=None):
         if goi is not None:
             goi.append(a)
@@ -31,7 +31,7 @@ def api_gia(private=True, labels=("self-hosted", "tsu-ci"), su_kien="pull_reques
             return {"jobs": [{"id": 7, "status": "queued", "labels": list(labels)}]}
         if "/runners/" in p:
             return {"busy": busy}
-        return {"private": private, "archived": False}
+        return {"private": private, "archived": False, "allow_forking": fork}
     return api
 
 
@@ -48,6 +48,8 @@ with tempfile.TemporaryDirectory() as t:
     ca("giao job mang nhãn tsu-ci", thu() == [7])
     ca("đang bận thì không giao", thu(ban=True) == [])
     ca("repo công khai không bao giờ được giao", thu(private=False) == [])
+    ca("repo cho fork không được giao", thu(fork=True) == [])
+    ca("job đòi thêm nhãn lạ bỏ qua", thu(labels=("self-hosted", "tsu-ci", "linux")) == [])
     ca("job nhãn khác bỏ qua", thu(labels=("ubuntu-latest",)) == [])
     ca("lượt release bỏ qua", thu(su_kien="release") == [])
     ca("lượt theo thẻ phiên bản bỏ qua", thu(su_kien="push", nhanh="v26.12.1") == [])

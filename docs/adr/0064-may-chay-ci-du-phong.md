@@ -21,19 +21,21 @@ job không thấy. Repo đã có máy riêng (`ubnd-ci`) giữ nguyên máy đó
 - Tài khoản riêng, không sudo, không nhóm phụ; không đọc được `/home`, ổ Windows, cầu nối WSL, socket của chủ máy.
 - Tường lửa chặn job nối tới dịch vụ của máy và mạng riêng.
 - Bộ cài tự đo rào bằng chính tài khoản đó; đo không đạt thì tắt.
-- Chỉ repo Private. Repo chuyển Public hoặc cho fork thì gỡ khỏi danh sách TRƯỚC.
+- Chỉ repo Private không cho fork; bộ điều phối kiểm trước mỗi lần giao.
+- Tường lửa, chế độ mạng WSL (`nat`) và tiến trình sót được kiểm lại trước MỖI job; bộ cài đo thêm polkit từ ngoài rào.
 
 ### 2.3. Không bao giờ chạy trên máy
 
 Job dùng Environment ký (`release`, `release-*`, `packages`), lượt chạy theo thẻ phiên bản và theo sự kiện `release`, PR từ fork, PR của Dependabot. Cổng `check-ten-moi-truong.py`
-báo job ký trỏ về máy.
+báo job ký không ghi thẳng tên máy GitHub. Phép lọc trong bộ điều phối KHÔNG phải rào chắn: GitHub giao cho máy bất kỳ job nào khớp nhãn,
+nên nơi chạy do workflow quyết và máy phải chịu được mọi job bằng sandbox.
 
 ### 2.4. Cách một repo dùng
 
 Sửa `runs-on` của job kiểm thử thành dòng dưới, rồi đặt biến repo `CI_RUNNER=tsu-ci`. Xoá biến là về máy GitHub ngay.
 
 ```yaml
-runs-on: ${{ (vars.CI_RUNNER != '' && github.event.pull_request.head.repo.fork != true && github.actor != 'dependabot[bot]') && vars.CI_RUNNER || 'ubuntu-24.04' }}
+runs-on: ${{ (vars.CI_RUNNER != '' && github.event.pull_request.head.repo.fork != true && github.actor != 'dependabot[bot]' && github.event_name != 'release' && !startsWith(github.ref, 'refs/tags/')) && vars.CI_RUNNER || 'ubuntu-24.04' }}
 ```
 
 ### 2.5. Quyền tự khắc phục khi vướng giới hạn

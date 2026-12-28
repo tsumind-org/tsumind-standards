@@ -20,6 +20,7 @@ NHAN = "tsu-ci"
 HANG = pathlib.Path("/srv/tsu-ci/hang/jit")
 DS = pathlib.Path.home() / ".local/share/tsumind/ci-runner-repos.tsv"
 CHO_TOI_DA = 300  # giây một runner được nằm không trước khi gỡ
+NHO = pathlib.Path.home() / ".local/state/tsumind/ci-runner.json"
 
 
 def gh(tk, *args, nhap=None):
@@ -41,25 +42,31 @@ def doc_ds(noi_dung):
 
 
 def an_toan(thong_tin):
-    """Chỉ repo Private còn hoạt động: PR từ fork của repo công khai là mã của người lạ."""
-    return thong_tin.get("private") is True and not thong_tin.get("archived")
+    """Chỉ repo Private còn hoạt động và KHÔNG cho fork: PR từ fork là mã của người ngoài, và nó sửa được cả workflow."""
+    return thong_tin.get("private") is True and thong_tin.get("allow_forking") is False and not thong_tin.get("archived")
 
 
 def job_cho(repo, tk, api):
-    """id của một job đang chờ mang nhãn tsu-ci, hoặc None."""
+    """id của một job đang chờ mà runner của ta nhận được, hoặc None.
+
+    Phép lọc thẻ và release ở đây KHÔNG phải rào chắn: GitHub giao cho runner bất kỳ job nào khớp nhãn. Rào là sandbox và workflow."""
     for tt in ("queued", "in_progress"):
         for run in api(tk, f"repos/{repo}/actions/runs?status={tt}&per_page=20")["workflow_runs"]:
             # Lượt phát hành theo thẻ không bao giờ chạy trên máy (ADR-0064 mục 2.3).
             if run.get("event") == "release" or str(run.get("head_branch", "")).startswith("v2"):
                 continue
             for j in api(tk, f"repos/{repo}/actions/runs/{run['id']}/jobs?per_page=50")["jobs"]:
-                if j["status"] == "queued" and NHAN in j["labels"]:
+                nhan = {x.lower() for x in j["labels"]}
+                if j["status"] == "queued" and NHAN in nhan and nhan <= {"self-hosted", NHAN}:
                     return j["id"]
     return None
 
 
 def ban():
     r = subprocess.run(["systemctl", "is-active", "tsu-ci.service"], capture_output=True, text=True)
+    if r.stdout.strip() == "failed":
+        print("LỖI tsu-ci.service ở trạng thái failed: xem journalctl -u tsu-ci, rồi chạy lại cai-dat.sh", flush=True)
+        return True
     return r.stdout.strip() in ("active", "activating", "deactivating") or HANG.exists()
 
 
@@ -76,7 +83,7 @@ def cap(repo, tk, job, api):
     return kq["runner"]["id"]
 
 
-def mot_vong(dang_cho, api=gh, dang_ban=ban, giao=cap, bay_gio=time.monotonic):
+def mot_vong(dang_cho, api=gh, dang_ban=ban, giao=cap, bay_gio=time.time):
     """dang_cho: [repo, tk, runner_id, lúc giao] hoặc []. Một máy, một job một lúc."""
     if dang_ban():
         if dang_cho and bay_gio() - dang_cho[3] > CHO_TOI_DA:
@@ -88,8 +95,12 @@ def mot_vong(dang_cho, api=gh, dang_ban=ban, giao=cap, bay_gio=time.monotonic):
             except RuntimeError:
                 pass  # đã tự gỡ sau khi xong job
         return
-    dang_cho.clear()
-    for repo, tk in doc_ds(DS.read_text(encoding="utf-8")):
+    ds = doc_ds(DS.read_text(encoding="utf-8"))
+    # Quét xoay vòng: repo vừa được giao xuống cuối để repo đầu danh sách không chiếm hết máy.
+    if dang_cho:
+        i = next((n + 1 for n, (r, _) in enumerate(ds) if r == dang_cho[0]), 0)
+        ds = ds[i:] + ds[:i]
+    for repo, tk in ds:
         try:
             job = job_cho(repo, tk, api)
             if job is None:
@@ -126,9 +137,17 @@ def main():
         sys.exit(__doc__)
     if not HANG.parent.is_dir():
         sys.exit("chưa cài dịch vụ hệ thống: sudo bash scripts/runner-ci/cai-dat.sh")
-    dang_cho = []
+    try:
+        dang_cho = json.loads(NHO.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        dang_cho = []
     while True:
-        mot_vong(dang_cho)
+        try:
+            mot_vong(dang_cho)
+            NHO.parent.mkdir(parents=True, exist_ok=True)
+            NHO.write_text(json.dumps(dang_cho), encoding="utf-8")
+        except OSError as e:
+            print(f"LỖI {e}", flush=True)
         if sys.argv[1:]:
             return
         time.sleep(60)
