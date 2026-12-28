@@ -77,19 +77,52 @@ home = os.path.join(tmp, "h")  # HOME giả: không đọc cấu hình thật c�
 os.makedirs(os.path.join(home, ".claude"))
 
 
-def ctx(cai_dat):
-    with open(os.path.join(home, ".claude", "settings.json"), "w", encoding="utf-8") as f:
-        json.dump(cai_dat, f)
-    cu, os.environ["HOME"] = os.environ.get("HOME", ""), home
+def ctx(cai_dat, dung=100000, mo_hinh="claude-opus-5-6", bien=None, cua_so=None):
+    """Dòng 1 với cấu hình giả; `cai_dat` là chuỗi thì ghi nguyên văn (tệp hỏng), None thì không có tệp."""
+    tep = os.path.join(home, ".claude", "settings.json")
+    if os.path.exists(tep):
+        os.unlink(tep)
+    if cai_dat is not None:
+        with open(tep, "w", encoding="utf-8") as f:
+            f.write(cai_dat if isinstance(cai_dat, str) else json.dumps(cai_dat))
+    cu = dict(os.environ)
+    os.environ["HOME"] = home
+    os.environ.pop("CLAUDE_CODE_AUTO_COMPACT_WINDOW", None)
+    if bien is not None:
+        os.environ["CLAUDE_CODE_AUTO_COMPACT_WINDOW"] = bien
+    cw = {"current_usage": {"input_tokens": dung}}
+    if cua_so:
+        cw["context_window_size"] = cua_so
     try:
-        return run({"context_window": {"current_usage": {"input_tokens": 100000}}})[1].splitlines()[0]
+        return run({"model": {"id": mo_hinh}, "context_window": cw})[1].splitlines()[0]
     finally:
-        os.environ["HOME"] = cu
+        os.environ.clear()
+        os.environ.update(cu)
 
 
 t = ctx({"autoCompactWindow": 400000})
 ck("ctx theo autoCompactWindow", "ctx 25% (100k/400k)" in t and "chưa đặt" not in t)
 t = ctx({})
 ck("thiếu autoCompactWindow: 200k và báo", "ctx 50% (100k/200k) (chưa đặt autoCompactWindow)" in t)
+CHUA = "ctx 50% (100k/200k) (chưa đặt autoCompactWindow)"
+for v in (0, -5, True, None, "200000", [1], {"a": 1}):
+    ck(f"autoCompactWindow = {v!r} coi như chưa đặt", CHUA in ctx({"autoCompactWindow": v}))
+ck("tệp cấu hình hỏng", CHUA in ctx("{hỏng"))
+ck("không có tệp cấu hình", CHUA in ctx(None))
+t = ctx({}, dung=190000)
+ck("chưa đặt: gần đầy không hứa tự nén", "ctx 95%" in t and "tự nén" not in t and "chốt PLAN/STATE" in t)
+ck("đã đặt: gần đầy báo sắp tự nén", "sắp tự nén; chốt PLAN/STATE" in ctx({"autoCompactWindow": 200000}, dung=190000))
+rieng = {"autoCompactWindow": 300000, "modelSettings": {"claude-opus-5-6": {"autoCompactWindow": 200000},
+                                                        "claude-sonnet-5-6": {"autoCompactWindow": "auto"}}}
+ck("mục theo mô hình thắng khoá cấp ngoài", "(100k/200k)" in ctx(rieng) and "chưa đặt" not in ctx(rieng))
+ck("bỏ đuôi [1m] và ngày trong mã mô hình", "(100k/200k)" in ctx(rieng, mo_hinh="claude-opus-5-6-20261101[1m]"))
+ck("mô hình khác dùng khoá cấp ngoài", "(100k/300k)" in ctx(rieng, mo_hinh="claude-haiku-5-5"))
+t = ctx(rieng, dung=190000, mo_hinh="claude-sonnet-5-6")
+ck("mô hình để auto: nói rõ, không hứa tự nén", "mô hình này để auto" in t and "tự nén" not in t)
+ck("biến môi trường thắng mọi khoá", "(100k/250k)" in ctx(rieng, bien="250k"))
+ck("biến môi trường sai thì bỏ qua", "(100k/200k)" in ctx(rieng, bien="nhiều"))
+ck("dưới sàn 100K tính là 100K", "(50k/100k)" in ctx({"autoCompactWindow": 5000}, dung=50000))
+ck("không vượt cửa sổ của mô hình", "(100k/200k)" in ctx({"autoCompactWindow": 400000}, cua_so=200000))
+ck("modelSettings sai kiểu không sập", "(100k/400k)" in ctx({"autoCompactWindow": 400000, "modelSettings": [1]}))
 print(f"{ok}/{ok + bad} đạt")
 sys.exit(bool(bad))

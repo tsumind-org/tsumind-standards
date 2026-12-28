@@ -4,7 +4,9 @@ set -uo pipefail
 cd "$(dirname "$0")" || exit 2
 t="$(mktemp -d)"; trap 'rm -rf "$t"' EXIT
 export TSU_HOOKS_DIR="$t/hooks" TSU_BIN_DIR="$t/bin" TSU_TMUX_DIR="$t/tmux"
-export TSU_CAI_BO_KIEM_GIT=1   # test chạy được khi cây làm việc đang sửa dở; kiểm git có ca riêng bên dưới
+export TSU_SETTINGS="$t.settings.json"; trap 'rm -rf "$t" "$t.settings.json"' EXIT   # cấu hình giả, để ngoài $t cho ca "không ghi gì"
+echo '{"autoCompactWindow": 200000}' > "$TSU_SETTINGS"
+export TSU_CAI_BO_KIEM_GIT=1  # test chạy được khi cây làm việc đang sửa dở; kiểm git có ca riêng bên dưới
 dat=0; truot=0
 ok() { if [ "$2" = "$3" ]; then echo "ĐẠT  $1"; dat=$((dat+1)); else echo "TRƯỢT $1: muốn [$3], được [$2]"; truot=$((truot+1)); fi; }
 
@@ -18,6 +20,16 @@ bash cai-may.sh >/dev/null 2>&1; ok "cài máy trống thoát 0" $? 0
 ok "statusline.py đã cài, 700" "$(stat -c %a "$t/hooks/statusline.py")" 700
 ok "tmux.conf đã cài, 644" "$(stat -c %a "$t/tmux/tmux.conf")" 644
 bash cai-may.sh --kiem >/dev/null 2>&1; ok "sau khi cài: --kiem thoát 0" $? 0
+nen() { # tên ca, nội dung cấu hình, mã thoát muốn
+  printf '%s' "$2" > "$TSU_SETTINGS"
+  out=$(bash cai-may.sh --kiem 2>&1); ok "ngưỡng nén $1: mã thoát" $? "$3"
+  case "$out" in *"THIẾU  ngưỡng tự nén"*) c=1 ;; *) c=0 ;; esac; ok "ngưỡng nén $1: báo THIẾU" "$c" "$3"
+}
+nen "chưa đặt" '{}' 1
+nen "300K" '{"autoCompactWindow": 300000}' 1
+nen "tệp hỏng" '{hỏng' 1
+nen "một mô hình để auto" '{"autoCompactWindow": 200000, "modelSettings": {"m": {"autoCompactWindow": "auto"}}}' 1
+nen "đúng cả hai chỗ" '{"autoCompactWindow": 200000, "modelSettings": {"m": {"autoCompactWindow": 200000}, "n": {"effortLevel": "low"}}}' 0
 if [ -e "$t/hooks/test-statusline.py" ]; then c=có; else c=không; fi; ok "không cài tệp test-*" "$c" không
 
 echo "# sửa tay" >> "$t/hooks/statusline.py"

@@ -2,6 +2,7 @@
 # cai-may.sh - cài + kiểm bộ công cụ terminal/hook cho một máy mới (LO-0028).
 #
 #   cai-may.sh --kiem      CHỈ ĐỌC: so bản đã cài với bản gốc trong repo, in ĐỦ / THIẾU / LỆCH, thoát 1 nếu có THIẾU hoặc LỆCH
+#                          (gồm ngưỡng tự nén 200K trong cấu hình Claude Code: chỉ báo, không sửa)
 #   cai-may.sh             cài tệp THIẾU; tệp LỆCH thì BÁO rồi dừng (không đè)
 #   cai-may.sh --de        như trên, nhưng tệp LỆCH được sao lưu `<tệp>.bak-<YYYYMMDD-HHMMSS>` rồi mới đè
 #
@@ -18,7 +19,7 @@ TMUXD="${TSU_TMUX_DIR:-$HOME/.config/tmux}"
 mode=cai
 case "${1:-}" in
   "") ;; --kiem) mode=kiem ;; --de) mode=de ;;
-  -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+  -h|--help) sed -n '2,12p' "$0" | sed '/^set /d'; exit 0 ;;
   *) echo "đối số lạ: $1 (dùng --kiem | --de)" >&2; exit 2 ;;
 esac
 
@@ -46,9 +47,26 @@ case "$ten_locale" in
   *[Uu][Tt][Ff]-8* | *[Uu][Tt][Ff]8*) ;;
   *) echo "LƯU Ý  locale '${ten_locale:-trống}' thiếu đuôi UTF-8: tmux hiện chữ có dấu thành '_' (cách sửa: scripts/terminal/README.md)" ;;
 esac
+# Ngưỡng tự nén (KN-0097): chỉ đọc, so với mẫu. Mục theo mô hình thắng khoá cấp ngoài nên cũng phải đúng.
+nen="$(python3 -I - "$repo/templates/claude-permissions.json" "${TSU_SETTINGS:-$HOME/.claude/settings.json}" <<'PY'
+import json, sys
+w = json.load(open(sys.argv[1], encoding="utf-8"))["autoCompactWindow"]
+try:
+    d = json.load(open(sys.argv[2], encoding="utf-8"))
+    d = d if isinstance(d, dict) else {}
+except (OSError, ValueError):
+    d = {}
+ms = d.get("modelSettings") if isinstance(d.get("modelSettings"), dict) else {}
+sai = [] if d.get("autoCompactWindow") == w else ["autoCompactWindow"]
+sai += [k for k, v in ms.items() if isinstance(v, dict) and v.get("autoCompactWindow", w) != w]
+if sai:
+    print("%s chưa phải %d" % (", ".join(sai), w))
+PY
+)" || nen="không kiểm được ngưỡng tự nén"
+[ -z "$nen" ] || { echo "THIẾU  ngưỡng tự nén: $nen"; echo "       chủ dự án chạy: ! /usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi"; }
 echo "--- ${du} đủ, ${#thieu[@]} thiếu, ${#lech[@]} lệch"
 
-[ "$mode" = kiem ] && { [ $((${#thieu[@]} + ${#lech[@]})) -eq 0 ]; exit $?; }
+[ "$mode" = kiem ] && { [ $((${#thieu[@]} + ${#lech[@]})) -eq 0 ] && [ -z "$nen" ]; exit $?; }
 
 # Cài vào nơi hook tự chạy: chỉ từ bản gốc ĐÃ commit (cây làm việc sạch, mọi tệp nguồn do git theo dõi).
 if [ -z "${TSU_CAI_BO_KIEM_GIT:-}" ] && [ -n "$(git -C "$repo" status --porcelain -- scripts/agent-hooks scripts/terminal scripts/kiem-tai-khoan-may.sh 2>/dev/null)" ]; then

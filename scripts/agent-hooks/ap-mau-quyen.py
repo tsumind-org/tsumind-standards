@@ -31,6 +31,10 @@ Làm gì:
   4c. (HD-0114, 13.74.0) Gộp `env` của mẫu CHỈ với khoá trong ENV_CHO_PHEP (hẹn giờ lệnh Bash) và giá trị là chuỗi số nguyên dương;
       khoá khác trong mẫu ⇒ TỪ CHỐI (mẫu không được đặt biến môi trường tuỳ ý cho mọi phiên); biến `env` khác của máy giữ nguyên.
       Giá trị máy tự đặt khác mẫu cho đúng khoá đó bị đưa về giá trị mẫu (in dòng `+ env.*`; mẫu là nguồn sự thật).
+  4d. (KN-0097, HD-0288) Gộp hai khoá giao diện cố định: `autoCompactWindow` (số nguyên 100000..1000000) và `statusLine` (đúng hằng
+      STATUS_LINE, chỉ khi `statusline.py` đã cài). Mục `modelSettings.<mô hình>.autoCompactWindow` thắng khoá cấp ngoài trong cùng
+      tệp, nên mục đã có mà khác mẫu cũng được đưa về giá trị mẫu; phần khác của `modelSettings` giữ nguyên. Khoá cấp ngoài lạ trong
+      mẫu ⇒ TỪ CHỐI. Ba hook `can-xem` vẫn thêm tay: chúng gọi tệp ở ~/.local/bin, nơi agent ghi được.
   4b. Gộp `autoMode.allow` (bộ phân loại auto mode chỉ đọc khối này - XD-0006) và `attribution` của mẫu (HD-0017); dòng
       `autoMode.allow` thêm tay ngoài mẫu được GIỮ và chỉ báo (chủ dự án tự xoá nếu trùng ý với dòng của mẫu).
   5. Kiểm khuôn bằng `scripts/kiem-quyen-claude.py` (HD-0002): mẫu có quy tắc lỗi ⇒ TỪ CHỐI (thoát 2, không ghi); cấu hình máy sau gộp
@@ -336,6 +340,43 @@ def loi_env_mau(env):
             if k not in ENV_CHO_PHEP or not (isinstance(v, str) and v.isascii() and v.isdigit() and 0 < int(v) <= 3600000)]
 
 
+# Khoá cấp ngoài mẫu được phép có (KN-0097): khoá lạ ⇒ TỪ CHỐI, để mẫu không mang thêm cấu hình tuỳ ý vào máy.
+KHOA_MAU = ("permissions", "attribution", "autoMode", "env", "autoCompactWindow", "statusLine")
+STATUS_LINE = {"type": "command", "command": "python3 ~/.claude/hooks/statusline.py"}
+
+
+def loi_giao_dien_mau(mau_day):
+    loi = ["khoá ngoài KHOA_MAU: %s" % k for k in mau_day if k not in KHOA_MAU]
+    w = mau_day.get("autoCompactWindow")
+    if w is not None and not (type(w) is int and 100000 <= w <= 1000000):
+        loi.append("autoCompactWindow phải là số nguyên 100000..1000000")
+    if mau_day.get("statusLine") not in (None, STATUS_LINE):
+        loi.append("statusLine khác hằng STATUS_LINE")
+    return loi
+
+
+def gop_giao_dien(d, mau_day):
+    """Gộp khoá giao diện của mẫu (đã qua loi_giao_dien_mau) vào cấu hình `d`; trả các dòng thay đổi."""
+    doi = []
+    w = mau_day.get("autoCompactWindow")
+    if w is not None:
+        if d.get("autoCompactWindow") != w:
+            doi.append("+ autoCompactWindow = %d (đang: %s)" % (w, json.dumps(d.get("autoCompactWindow"))))
+            d["autoCompactWindow"] = w
+        for ten, muc in (d.get("modelSettings") or {}).items():
+            if isinstance(muc, dict) and muc.get("autoCompactWindow", w) != w:
+                doi.append("+ modelSettings.%s.autoCompactWindow = %d (đang: %s)" % (ten, w, json.dumps(muc["autoCompactWindow"])))
+                muc["autoCompactWindow"] = w
+    sl = mau_day.get("statusLine")
+    if sl is not None and d.get("statusLine") != sl:
+        if os.path.exists(os.path.join(THU_MUC_HOOK, "statusline.py")):
+            d["statusLine"] = dict(sl)
+            doi.append("+ statusLine = %s" % sl["command"])
+        else:
+            doi.append("! statusLine: statusline.py CHƯA cài ở ~/.claude/hooks/ - cài tệp trước, rồi chạy lại")
+    return doi
+
+
 def main():
     args = sys.argv[1:]
     ghi, kiem = "--ghi" in args, "--kiem" in args
@@ -371,6 +412,10 @@ def main():
     if loi_env:
         print("TỪ CHỐI: mẫu %s (%s) có khối env không hợp lệ: %s" % (MAU_REL, nhan, "; ".join(loi_env)))
         return 2
+    loi_gd = loi_giao_dien_mau(mau_day)
+    if loi_gd:
+        print("TỪ CHỐI: mẫu %s (%s) có khoá giao diện không hợp lệ: %s" % (MAU_REL, nhan, "; ".join(loi_gd)))
+        return 2
     if loi_mau:
         print("TỪ CHỐI: mẫu %s (%s) có quy tắc lỗi - sửa mẫu trước:" % (MAU_REL, nhan))
         for ma, k, r in loi_mau:
@@ -403,11 +448,12 @@ def main():
                 ds.append(r)
                 doi.append("+ %-6s %s" % (k, r))
         perm[k] = ds
-    sai_kieu = [k for k, kieu in (("autoMode", dict), ("attribution", dict), ("env", dict)) if k in d and not isinstance(d[k], kieu)]
+    sai_kieu = [k for k, kieu in (("autoMode", dict), ("attribution", dict), ("env", dict), ("modelSettings", dict))
+                if k in d and not isinstance(d[k], kieu)]
     sai_kieu += ["autoMode." + k for k in (mau_day.get("autoMode") or {})
                  if isinstance(d.get("autoMode"), dict) and k in d["autoMode"] and not isinstance(d["autoMode"][k], list)]
     if sai_kieu:
-        print("TỪ CHỐI: %s trong %s sai kiểu - sửa tay (autoMode/attribution/env là object, autoMode.<khoá> là mảng) rồi chạy lại"
+        print("TỪ CHỐI: %s trong %s sai kiểu - sửa tay (autoMode/attribution/env/modelSettings là object, autoMode.<khoá> là mảng) rồi chạy lại"
               % (", ".join(sai_kieu), CAU_HINH))
         return 2
     if ghi and lech_hook:
@@ -442,6 +488,7 @@ def main():
         if ev.get(k) != v:
             ev[k] = v
             doi.append("+ env.%s = %s" % (k, json.dumps(v)))
+    doi += gop_giao_dien(d, mau_day)
     for su_kien, ten_hook, matcher in HOOK_DANG_KY:
         pre = d.setdefault("hooks", {}).setdefault(su_kien, [])
         da_dk = any(ten_hook in h.get("command", "") for e in pre for h in e.get("hooks", []))
