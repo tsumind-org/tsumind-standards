@@ -20,6 +20,9 @@
 > **28/12/2026 - giao phiên điều phối cho máy `dell`** (chủ dự án chọn): làm theo `logs/handover/20261227_BG-0049_chuyen-phien-dieu-phoi-sang-may-khac.md`, gồm nộp sitemap cho 12 website còn lại. Trên `vp`: kho
 > `tsu-kho` đã chạy (26 mục, 0 lỗi), `sao-luu-khoa-ky.sh --cai-dat` đã chạy lại, không còn worktree. Dọn build: 0 GB (không build).
 >
+> **28/12/2026 - `13.177.0`** (`dell`, mục 10 của `BG-0049`): HD-0289 (Lotus Share làm iOS song song), HD-0290 (trang Tải về theo thiết bị), HD-0282 (ADR-0062), các góp ý rà còn lại của `tsb`.
+> Kèm KN-0091 điểm 4: không làm hook `PreCompact`, vì tiến độ đã ghi vào PLAN/STATE sau mỗi mốc và hook SessionStart nạp lại vị trí sau khi nén. **Bước tiếp**: đồng bộ xuống repo con. Dọn build: 0.
+>
 > **28/12/2026 - `13.176.0`** (`dell`, mục 9 của `BG-0049`): đưa `tsb` vào `scripts/trinh-duyet-nop/`, đã thử rào chắn trên Edge thật ở `dell`; đóng HD-0269. Thư mục cũ `tsudev-edge-nop-duyet` trên máy: 👤 đăng xuất rồi xoá.
 >
 > **28/12/2026 - `13.175.1`** (`dell`, mục 7, 8 của `BG-0049`): sửa `tsu-phieu` (worktree, dấu `·`), nhắc loại `.standards/**` khỏi bộ test, HD-0287. Rà sâu 28/12: `tsuguard` báo 1 chuỗi giả ở `scripts/kv/test-tsu-kv.py`, đã ghim ngoại lệ; Pillow chưa có bản vá, giữ theo `THREAT_MODEL.md` mục 3.

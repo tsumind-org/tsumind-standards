@@ -135,6 +135,9 @@ jobs:
       - name: Rào chắn của trình duyệt nộp duyệt (HD-0269)
         run: node scripts/trinh-duyet-nop/test-tsb.cjs
 
+      - name: Mẫu nhận diện thiết bị ở trang Tải về (HD-0290)
+        run: node templates/trang-tai-ve/test-thiet-bi.cjs
+
       - name: Cổng CLAUDE.md nhập AGENTS.md (ADR-0061)
         run: bash ./scripts/test-check-claude-md.sh
 

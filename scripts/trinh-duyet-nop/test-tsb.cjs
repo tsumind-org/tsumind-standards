@@ -5,7 +5,7 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { biChan, buocCam, boThamSo, sachLoi, laDangNhap, hostOk, CFG } = require('./tsb.cjs');
+const { nhayCam, biChan, buocCam, boThamSo, sachLoi, laDangNhap, hostOk, CFG } = require('./tsb.cjs');
 
 let truot = 0;
 const ca = (ten, that, mong) => {
@@ -17,9 +17,9 @@ const ca = (ten, that, mong) => {
 for (const n of ['Gửi để xem xét', 'Submit', 'Nộp', 'Xoá ứng dụng', 'Xóa', 'Phát hành', 'Publish now', 'Mời người dùng mới', 'Thêm người dùng', 'Hồ sơ thanh toán', 'Create key', 'Xuất bản',
   'Start rollout to Production', 'Bắt đầu triển khai cho kênh Chính thức', 'Triển khai', 'Save and publish', 'Lưu và xuất bản', 'Gửi để chứng nhận', 'Submit for certification',
   'Create API key', 'Generate key', 'Add client secret', 'Tạo khoá', 'Tạo khóa API', 'Yêu cầu đặt lại khoá tải lên', 'Request upload key reset', 'Add users', 'Yes, delete', 'Pay', 'Buy',
-  'person_add Mời người dùng mới', 'add Tạo khoá', 'delete Xoá', 'Xoá'.normalize('NFD')])
+  'person_add Mời người dùng mới', 'add Tạo khoá', 'delete Xoá', 'addTạo khoá', 'person_addMời người dùng', 'Full rollout', 'Halt rollout', 'Withdraw', 'Mời', 'Xoá'.normalize('NFD')])
   ca(`chặn nút "${n}"`, biChan(n), true);
-for (const n of ['Gửi', 'Lưu', 'Kiểm thử và phát hành', 'Tiếp theo', 'Sơ đồ trang web', 'Submitted sitemaps', 'OK', 'Thêm từ khoá', 'Add keywords', 'Save', 'add Thêm ảnh', 'Lưu và tiếp tục', 'Payload']) ca(`cho nút "${n}"`, biChan(n), false);
+for (const n of ['Gửi', 'Lưu', 'Kiểm thử và phát hành', 'Tiếp theo', 'Sơ đồ trang web', 'Submitted sitemaps', 'OK', 'Thêm từ khoá', 'Add keywords', 'Save', 'add Thêm ảnh', 'Lưu và tiếp tục', 'Payload', 'addThêm ảnh', 'iPhone', 'Next']) ca(`cho nút "${n}"`, biChan(n), false);
 
 const g = CFG.nen_tang.search.allow;
 ca('tên miền trong danh sách', hostOk(g, 'https://search.google.com/search-console?x=1'), true);
@@ -32,7 +32,7 @@ ca('nhật ký bỏ tham số', boThamSo('https://accounts.google.com/a?code=x#y
 
 ca('lỗi Playwright bỏ tham số', sachLoi(new Error('page.goto: net::ERR at https://a.test/b?code=BIMAT#x\nCall log')), 'page.goto: net::ERR at https://a.test/b');
 ca('nhận trang đăng nhập', ['https://accounts.google.com/v3/signin?x', 'https://login.live.com/', 'https://search.google.com/', 'about:blank'].map(laDangNhap), [true, true, false, false]);
-for (const m of ["ctx.route('**', f)", "ctx.unroute('**')", 'page.screenshot({})', "require('./khac.cjs')", "import('x')"]) ca(`bước dùng ${m} bị từ chối`, !!buocCam(m), true);
+for (const m of ["ctx.route('**', f)", "ctx.unroute('**')", 'page.screenshot({})', "require('./khac.cjs')", "require('C:/a.cjs')", "require('/a.cjs')", "import('x')"]) ca(`bước dùng ${m} bị từ chối`, !!buocCam(m), true);
 
 ca('bước đọc cookie bị từ chối', buocCam('await ctx.cookies()'), 'cookies(');
 ca('bước tắt rào chắn bị từ chối', buocCam('page.evaluate("window.__tsuGuardOn=false")'), '__tsu');
@@ -100,5 +100,16 @@ try {
 } finally {
   fs.rmSync(T, { recursive: true, force: true });
 }
-console.log(truot ? `TRƯỢT ${truot} ca` : 'ĐẠT hết');
-process.exit(truot ? 1 : 0);
+// Không kiểm được ô mật khẩu thì coi là nhạy cảm
+const khung = (count, roi = false) => ({ url: () => 'https://search.google.com/', isDetached: () => roi, locator: () => ({ count }) });
+const trang = (...f) => ({ url: f[0].url, frames: () => f, mainFrame: () => f[0] });
+const loi = async () => { throw new Error('x'); }, khong = async () => 0;
+(async () => {
+  ca('trang thường được đọc', await nhayCam(trang(khung(khong))), null);
+  ca('có ô mật khẩu thì không đọc', !!(await nhayCam(trang(khung(khong), khung(async () => 1)))), true);
+  ca('kiểm lỗi thì không đọc', !!(await nhayCam(trang(khung(loi)))), true);
+  ca('kiểm treo thì không đọc', !!(await nhayCam(trang(khung(() => new Promise(() => {}))))), true);
+  ca('khung con đã gỡ thì bỏ qua', await nhayCam(trang(khung(khong), khung(loi, true))), null);
+  console.log(truot ? `TRƯỢT ${truot} ca` : 'ĐẠT hết');
+  process.exit(truot ? 1 : 0);
+})();

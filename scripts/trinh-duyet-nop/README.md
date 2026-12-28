@@ -12,7 +12,7 @@ scripts/trinh-duyet-nop/tsb.sh cai-dat
 ```
 
 Lệnh cài `playwright-core` đúng bản trong `package-lock.json` vào `%LOCALAPPDATA%\tsumind-nop-duyet`, không tải trình duyệt.
-Kiểm rào chắn trên Edge thật, không cần đăng nhập (dòng kết quả phải là `ĐẠT`):
+Kiểm rào chắn trên Edge thật, chỉ với hồ sơ `agent` trống, chưa đăng nhập (`close` xoá hồ sơ; dòng kết quả phải là `ĐẠT`):
 
 ```bash
 cd scripts/trinh-duyet-nop
@@ -52,8 +52,9 @@ module.exports = async ({ page, ctx, tsb }) => {
 
 - Chặn nút, liên kết (chuột và phím Enter, phím cách, kể cả trong iframe) gửi duyệt, phát hành, xoá, mời người dùng, thanh toán, tạo khoá, chuyển quyền sở hữu. Được phép bấm theo `STORE_SUBMISSION.md` mục 3.2
   thì thêm `--allow "<nhãn nguyên văn>"` cho đúng lần chạy đó.
+- Chặn theo chữ đầu của nhãn nên có lúc chặn nhầm mục thường, ví dụ "Phát hành có quản lý": xem lại rồi dùng `--allow`.
 - Chỉ mở `https` và tên miền đã khai của nền tảng đang làm; bị máy chủ chuyển hướng ra ngoài thì về trang trống.
-- Ở trang đăng nhập của Google, Microsoft: từ chối `run`, `fields`, `shot`. Trang khác có ô mật khẩu hoặc mã xác minh: không đọc, không chụp.
+- Ở trang đăng nhập của Google, Microsoft: từ chối `run`, `fields`, `shot`. Trang khác có ô mật khẩu, hoặc ô khai báo là mã xác minh (`one-time-code`), hoặc không kiểm được: không đọc, không chụp.
 - Nhật ký và thông báo lỗi bỏ tham số của địa chỉ.
 - Từ chối tệp bước đọc cookie, bộ nhớ trình duyệt, tự chụp ảnh (dùng `tsb.shot()`), nạp tệp bước khác hoặc tắt rào chắn.
 - `close` luôn xoá hồ sơ. `--giu` chỉ nhận tài khoản `agent`, khi đủ mọi điều kiện ở mục 12.14 điểm 3.

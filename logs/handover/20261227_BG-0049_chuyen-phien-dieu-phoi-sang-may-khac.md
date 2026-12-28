@@ -100,3 +100,16 @@ Quy tắc đầy đủ: `AGENT_PROTOCOL.md` mục 4.2, 4.3, 4.5.
 ## 7. Kết quả xử lý (agent nhận điền)
 
 -
+
+## Tiến độ hàng đợi mục 3 (phiên `dell`, 28/12/2026, dừng vì hết hạn mức)
+
+- Mục 1: #608, #613, #614, #617 đã gộp. Còn rút gọn `AGENTS.md` gốc và áp cấu hình ở ba máy (KN-0099, KN-0097).
+- Mục 2: 12 trang đo đạt (sitemap 200, `robots.txt` đúng). Chờ chủ dự án đăng nhập Google và Bing; công cụ `tsb` ở #619.
+- Mục 3: đã gửi phiếu kênh #12 cho `lm`. Mục 4: đã gửi phiếu kênh #13 cho `lm`; CI `tsumind-infra` chờ chủ dự án xem Billing.
+- Mục 5: chờ `vp` trả khoá công khai (phiếu kênh #7) và chủ dự án xác nhận.
+- Mục 6: đã đọc KN-0091, chưa ghi kết luận về hook `PreCompact` (hướng: không làm).
+- Mục 7, 8: xong ở #618, nhãn `v13.175.1`.
+- Mục 9: #619 (`v13.176.0`) đang mở, chờ rà độc lập và CI; sau đó gộp, gắn nhãn, cài lại `tsu-phieu`, dọn worktree.
+- Mục 10: đã đo bản ghim, chưa đồng bộ repo nào. Đưa HD-0289 và HD-0290 vào bộ quy ước trước để khỏi đồng bộ hai lần.
+  Mẫu trang Tải về: `lotus-share` `website/public/theme.js`, `website/scripts/check-thiet-bi.mjs`, `website/src/pages/tai-ve.astro`.
+- Mục 11-13: chưa làm.
