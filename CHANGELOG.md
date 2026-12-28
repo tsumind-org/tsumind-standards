@@ -8,6 +8,13 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.178.0 - 28/12/2026
+
+- **Một bộ tên GitHub Environment** (HD-0278, ADR-0063, `MUST` với repo mới): `release` để ký và phát hành, `production` để triển khai, `versions` để nâng bản kê. Job dựng không khai Environment
+  giữ khoá ký. Cổng 5x `check-ten-moi-truong.py` chỉ LƯU Ý. Repo con còn `ky-*`: đổi theo ADR-0063 mục 2.3, không thay khoá.
+- **Script triển khai lấy thư mục theo vị trí của nó** (KN-0090, `SECURITY_BASELINE.md` mục 12.6): không dùng `git rev-parse --show-toplevel`.
+- `ruleset-mau.py`: giữ cả check tên `Apple` cho Lotus Share, có bài thử. `tsb`: dọn tệp khoá `.cu` do tiến trình chết để lại. `PRODUCT_POLICY.md` mục 3.7.5 khớp ADR-0062.
+
 ## 13.177.0 - 28/12/2026
 
 - **Trang Tải về theo thiết bị** (HD-0290, `MUST`): một nút chính đúng máy, phần còn lại đóng sẵn. `PACKAGING.md` mục 8.2, mẫu `templates/trang-tai-ve/`. Repo con: làm ở lần sửa website kế tiếp.

@@ -624,7 +624,7 @@ hiển thị ra ngoài hoặc mã/cấu hình tham chiếu: team, ruleset, GitHu
 | Team theo sản phẩm | `<san-pham>-maintainers` (vd. `tsutmylink-maintainers`) | `<san-pham>-chu-so-huu` |
 | Team chuyên trách | `security`, `release-managers` | `bao-mat`, `nguoi-phat-hanh` |
 | Ruleset | `main-protection`, `release-tags`, `release-tags-admin-only` | `Bảo vệ main`, `main-bao-ve`, `Tag phát hành ...` |
-| GitHub Environment | `production`, `staging`, `preview` | `san-xuat`, `thu-nghiem` |
+| GitHub Environment ([ADR-0063](adr/0063-ten-environment-va-tach-buoc-ky.md)) | `release` (ký, phát hành), `release-<mục đích>`, `production` (triển khai), `versions`, `staging`, `preview` | `san-xuat`, `thu-nghiem`, `ky-android`, `ky-updater` |
 | Nhãn | `bug`, `security`, `dependencies`, `needs-owner`, `release` | `loi`, `can-chu-du-an` |
 
 ### 20.2. Đổi team `chu-so-huu` → `maintainers` (chuyển tiếp)

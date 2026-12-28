@@ -198,6 +198,8 @@ jobs:
           python3 -I scripts/test-check-lien-ket-github.py
           python3 -I scripts/test-check-chu-github-la.py
           python3 -I scripts/test-check-ung-ho.py
+      - name: Tên GitHub Environment (NAMING_CONVENTION 20.1, ADR-0063, HD-0278)
+        run: python3 -I scripts/test-check-ten-moi-truong.py
       - name: Cổng hồ sơ cửa hàng khớp mã (STORE_SUBMISSION 3.1, HD-0271)
         run: python3 -I scripts/test-check-store-declarations.py
       - name: Token chỉ lấy từ kho (SECURITY_BASELINE 12.7, ADR-0058, HD-0286)

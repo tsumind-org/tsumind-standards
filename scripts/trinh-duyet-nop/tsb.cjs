@@ -79,6 +79,12 @@ function giuKhoa(tk, as, nt) {
   const cuaMinh = l && l.as === as;
   if (l && !cuaMinh) {
     // Dời khoá hết hạn sang tên riêng rồi đối chiếu: phiên khác vừa thay khoá thì trả lại và dừng.
+    // Dọn tệp .cu mà một tiến trình chết giữa chừng để lại (ctime là lúc bị dời, không phải lúc tạo khoá).
+    const goc = path.basename(khoa(tk));
+    for (const f of fs.readdirSync(path.dirname(khoa(tk))).filter(x => x.startsWith(goc + '.') && x.endsWith('.cu'))) {
+      const p = path.join(path.dirname(khoa(tk)), f);
+      try { if (Date.now() - fs.statSync(p).ctimeMs > 60000) fs.rmSync(p, { force: true }); } catch { /* phiên khác vừa dọn */ }
+    }
     const cu = `${khoa(tk)}.${process.pid}.cu`;
     try { fs.renameSync(khoa(tk), cu); } catch { die(`phiên khác vừa giữ tài khoản "${tk}"`); }
     const d = docJson(cu);
