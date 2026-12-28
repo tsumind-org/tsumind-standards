@@ -7,7 +7,7 @@
 - Máy ghi: `dell` (28/12/2026). Hàng đợi: `BG-0049` mục 3, uỷ quyền ở mục 0 và BG-0026 mục 0. Phase XK-DP (`XD-0096` ở `tsumind-infra`): mỗi tin nhắn một bước. Phiếu riêng tư BG-0027 ở `tsumind-infra`, không chép ra ngoài.
 - Từ `v13.150.0` (ADR-0055) mỗi repo một lúc chỉ một máy có phiên ghi: chạy `kiem-mot-may.py` trước khi sửa. Phiên khác cùng máy vẫn phát hành repo này: `git fetch` rồi mới chọn số bản, số ADR.
 - Environment ký chỉ `nguyentrangtinhsu` duyệt, bằng tay (`v13.141.0`). Agent không duyệt thay.
-- Kho Bitwarden: đã nối `vp`; `lm` báo đã nối 26/12/2026 (khoá máy hết hạn 26/03/2027); `dell` chưa xác nhận. Token chỉ lấy từ kho (ADR-0058): `tsu-kv xac-minh` xem bó nào sống; tối 26/12 không còn bó lệch.
+- Kho Bitwarden: đã nối `vp`; `lm` báo đã nối 26/12/2026 (khoá máy hết hạn 26/03/2027); `dell` đọc được kho 28/12/2026. Token chỉ lấy từ kho (ADR-0058): `tsu-kv xac-minh` xem bó nào sống; tối 26/12 không còn bó lệch.
 - Website được dùng chung giao diện `tokens/web-default.json` (ADR-0051). Trước khi bỏ trường nào trong `tokens/products/<id>.json`, repo đó phải biết gộp giá trị mặc định.
 - Repo UBND thuộc phiên khác: chỉ gửi phiếu. Nhắc hạn token chỉ ở phiên này; gần nhất 04/01/2027.
 <!-- LUU-Y:CUOI -->
@@ -19,6 +19,9 @@
 >
 > **28/12/2026 - giao phiên điều phối cho máy `dell`** (chủ dự án chọn): làm theo `logs/handover/20261227_BG-0049_chuyen-phien-dieu-phoi-sang-may-khac.md`, gồm nộp sitemap cho 12 website còn lại. Trên `vp`: kho
 > `tsu-kho` đã chạy (26 mục, 0 lỗi), `sao-luu-khoa-ky.sh --cai-dat` đã chạy lại, không còn worktree. Dọn build: 0 GB (không build).
+>
+> **28/12/2026 - `13.175.0`** (`dell`, mục 1 của `BG-0049`): `KN-0097`, `HD-0288`, `KN-0099` làm xong phần mã và tài liệu (ADR-0061, cổng 5w, ngưỡng nén 200K). Đo lại bốn ca nạp `CLAUDE.md` trên `dell`: khớp phiếu.
+> 👤 Áp lại bộ hook một lần ở mỗi máy (lệnh ở `scripts/agent-hooks/README.md`). **Bước tiếp**: đổi `~/projects/CLAUDE.md` sang mẫu mới ở từng máy, rút gọn `AGENTS.md` (391 dòng), rồi mục 2 của `BG-0049`. Dọn build: 0 GB (không build).
 >
 > **27/12/2026 - `13.171.0` đến `13.173.0`**: `LM-134` xong (nhắc kho đầu phiên, lịch kiểm token thứ Hai, đã cài trên `vp`), `HD-0265` xong, `KN-0095` và mục 2, 7 của `KN-0091` xong; mỗi bản đều rà độc lập.
 > Bộ quy ước đã dời sang `~/projects/tsumind-org/tsumind-standards`, đường cũ là symlink. #602 đã gộp. Bộ hook đã áp lại trên `vp`.

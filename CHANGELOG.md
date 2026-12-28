@@ -8,6 +8,13 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.175.0 - 28/12/2026
+
+- **Repo có `AGENTS.md` phải có `CLAUDE.md` nhập nó** (ADR-0061, KN-0099): thiếu thì Claude Code bỏ qua toàn bộ quy tắc của repo mà không cảnh báo. Mẫu `templates/CLAUDE.downstream.md`; `sync-standards.sh` tạo tệp khi chưa có.
+- Cổng 5w kiểm việc này: lưu ý tới hết 31/01/2027, chặn merge từ 01/02/2027. `AGENTS.md` quá 200 dòng chỉ lưu ý.
+- Bỏ tầng `CLAUDE.md`, `AGENTS.md` ở `~/projects/<owner>/`; `~/projects/CLAUDE.md` ghi thẳng bản đồ thư mục. Kiểm kê dự án có cột `claude_nhap_agents`.
+- **Ngưỡng tự nén 200K cho mọi mô hình** (KN-0097, HD-0288): bộ áp mẫu quyền đặt ngưỡng và status line, `cai-may.sh --kiem` báo máy lệch, status line hiện đúng ngưỡng của mô hình đang chạy. Chủ dự án áp lại bộ hook ở từng máy.
+
 ## 13.174.0 - 27/12/2026
 
 - **Kho khoá ký, token, cấu hình mã hoá trên OneDrive** (ADR-0060, chủ dự án 27/12/2026): công cụ `tsu-kho` tạo, cất, dùng theo mục `<owner>/<repo>/<loại>/<tên>`. Mã hoá tại máy, có chữ ký, giữ mọi bản cũ, không in giá trị.

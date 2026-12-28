@@ -18,6 +18,8 @@
 | Có `CLAUDE.md` | `CLAUDE.md` có dòng `@AGENTS.md` | Có |
 | Không có gì | `CLAUDE.md` chỉ ghi link Markdown tới `AGENTS.md` | Không |
 
+Đo lại bốn ca này trên máy `dell` ngày 28/12/2026 với Claude Code 2.1.358: kết quả như trên.
+
 - Claude Code tự đọc `AGENTS.md` chỉ khi không có `CLAUDE.md` nào ở thư mục làm việc hoặc phía trên. Máy nào có `~/projects/CLAUDE.md` thì repo thiếu `CLAUDE.md` mất toàn bộ quy tắc của mình.
 - Tệp ở thư mục cha nhập một tệp nằm ngoài thư mục đang làm thì phải được duyệt bằng hộp thoại. Chưa duyệt thì không nạp, nên `@AGENTS.md` ở `~/projects` và `~/projects/<owner>` không chắc chắn.
 - Worktree nằm ở `~/worktrees`, không bao giờ nhận tệp ở `~/projects`. Phần lớn việc sửa mã làm trong worktree.
