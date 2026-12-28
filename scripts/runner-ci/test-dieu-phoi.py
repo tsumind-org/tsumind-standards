@@ -58,5 +58,11 @@ with tempfile.TemporaryDirectory() as t:
         dp.mot_vong(["o/r", "tk", 9, 0], api_gia(busy=busy, goi=goi), lambda: True, None, lambda: 999)
         ca(f"runner {'bận thì giữ' if busy else 'nằm không quá hạn thì gỡ'}", any("DELETE" in a for a in goi) == mong)
 
+ca("một lần failed không khoá máy", dp.ban("failed", False) is False)
+dp._hong = dp.HONG_TOI_DA
+ca("failed liên tiếp thì dừng giao", dp.ban("failed", False) is True)
+ca("chạy lại được thì không còn chặn", dp.ban("inactive", False) is False)
+ca("còn cấu hình trong hàng chờ là bận", dp.ban("inactive", True) is True)
+
 print("ĐẠT hết" if not hong else f"{hong} ca TRƯỢT")
 sys.exit(bool(hong))

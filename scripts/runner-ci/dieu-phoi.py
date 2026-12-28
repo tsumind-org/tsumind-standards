@@ -62,15 +62,30 @@ def job_cho(repo, tk, api):
     return None
 
 
-def ban():
-    r = subprocess.run(["systemctl", "is-active", "tsu-ci.service"], capture_output=True, text=True)
-    if r.stdout.strip() == "failed":
-        print("LỖI tsu-ci.service ở trạng thái failed: xem journalctl -u tsu-ci, rồi chạy lại cai-dat.sh", flush=True)
+HONG_TOI_DA = 5
+_hong = 0  # số lần liền nhau dịch vụ ở trạng thái failed lúc sắp giao job
+
+
+def trang_thai():
+    return subprocess.run(["systemctl", "is-active", "tsu-ci.service"], capture_output=True, text=True).stdout.strip()
+
+
+def ban(tt=None, hang_con=None):
+    """Một lượt `failed` không khoá máy (unit path khởi động lại được); hỏng HONG_TOI_DA lần liền mới dừng giao."""
+    tt = trang_thai() if tt is None else tt
+    if tt in ("active", "activating", "deactivating") or (HANG.exists() if hang_con is None else hang_con):
         return True
-    return r.stdout.strip() in ("active", "activating", "deactivating") or HANG.exists()
+    if tt == "failed" and _hong >= HONG_TOI_DA:
+        print("LỖI tsu-ci.service hỏng liên tiếp: xem journalctl -u tsu-ci, chạy lại cai-dat.sh rồi khởi động lại bộ điều phối", flush=True)
+        return True
+    return False
 
 
 def cap(repo, tk, job, api):
+    global _hong
+    _hong = _hong + 1 if trang_thai() == "failed" else 0
+    if _hong:
+        print(f"LƯU Ý: lượt trước của tsu-ci kết thúc lỗi ({_hong}/{HONG_TOI_DA}), xem journalctl -u tsu-ci", flush=True)
     ten = f"tsu-ci-{os.uname().nodename.lower()}-{int(time.time())}"
     kq = api(tk, "-X", "POST", f"repos/{repo}/actions/runners/generate-jitconfig", "--input", "-",
              nhap=json.dumps({"name": ten, "runner_group_id": 1, "labels": ["self-hosted", NHAN], "work_folder": "_work"}))

@@ -159,8 +159,13 @@ if ! systemd-run --quiet --wait --pipe --collect -p User="$ND" "${props[@]}" "$G
   echo "Rào chắn KHÔNG đạt - đã tắt máy chạy CI. Gửi các dòng trên cho phiên điều phối." >&2; exit 1
 fi
 # Đo NGOÀI rào: polkit phải từ chối tsu-ci tự bật linger, nếu không job dựng được dịch vụ người dùng ngoài rào.
-rc=0; runuser -u "$ND" -- bash -c 'pkcheck --action-id org.freedesktop.login1.set-self-linger --process $$' >/dev/null 2>&1 || rc=$?
-if [ "$rc" != 1 ]; then echo "polkit KHÔNG từ chối $ND bật linger (pkcheck mã $rc) - không bật máy chạy CI" >&2; exit 1; fi
+# polkitd nạp luật mới không tức thì: thử lại vài lần.
+for _ in 1 2 3 4 5; do
+  rc=0; runuser -u "$ND" -- bash -c 'pkcheck --action-id org.freedesktop.login1.set-self-linger --process $$' >/dev/null 2>&1 || rc=$?
+  [ "$rc" = 1 ] && break
+  sleep 1
+done
+if [ "$rc" != 1 ]; then systemctl disable --now tsu-ci.path >/dev/null 2>&1 || true; echo "polkit KHÔNG từ chối $ND bật linger (pkcheck mã $rc) - không bật máy chạy CI" >&2; exit 1; fi
 echo "  đạt: polkit từ chối $ND bật linger"
 systemctl reset-failed tsu-ci.service tsu-ci.path 2>/dev/null || true
 systemctl enable --now tsu-ci.path >/dev/null
