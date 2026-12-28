@@ -8,6 +8,15 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.177.0 - 28/12/2026
+
+- **Trang Tải về theo thiết bị** (HD-0290, `MUST`): một nút chính đúng máy, phần còn lại đóng sẵn. `PACKAGING.md` mục 8.2, mẫu `templates/trang-tai-ve/`. Repo con: làm ở lần sửa website kế tiếp.
+- **Lotus Share làm iOS song song** (HD-0289): ADR-0009 mục 4, `PRODUCT_POLICY.md`. Lệnh cấm phát tệp `.ipa` cho người khác giữ nguyên. `APP_INTEGRITY.md` mục 2.2.2: iOS nhắc và mở App Store,
+  chỉ khoá khi dưới `min`.
+- **Không chủ động gửi hồ sơ cho cơ quan nhà nước** (HD-0282, ADR-0062, `AGENT_PROTOCOL.md` mục 6.9), trừ ba nhãn được phép. Mọi chỗ hiển thị ghi `TsuMIND`, repo UBND ghi `UBND xã Núi Cấm`.
+  Repo con: bỏ việc nộp hồ sơ khỏi danh sách chờ 👤.
+- `tsb`: không kiểm được ô mật khẩu thì không đọc, không chụp; chặn thêm vài nhãn nút; khoá hết hạn không còn bị hai phiên cùng giành.
+
 ## 13.176.0 - 28/12/2026
 
 - **Công cụ `tsb`** ở `scripts/trinh-duyet-nop/` (HD-0269): agent mở Edge bằng hồ sơ riêng, chủ dự án đăng nhập, agent điền và gửi hồ sơ. Công cụ chặn nút gửi, xoá, mời người dùng, thanh toán khi chưa cho phép; chỉ mở tên miền đã khai; đóng thì xoá hồ sơ. Máy cần dùng chạy `tsb.sh cai-dat`.

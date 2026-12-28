@@ -15,6 +15,8 @@ const BLOCK = [
   '^(submit|nộp)(\\s|$)',
   '^(xuất bản|publish|huỷ xuất bản|hủy xuất bản|unpublish)(\\s|$)',
   '^((bắt đầu )?(phát hành|triển khai)|(start )?roll ?out|release to|promote)(\\s|$)',
+  '^(full|halt|pause|resume|staged)\\s(roll ?out|release)(\\s|$)',
+  '^(withdraw|rút lại|mời$)(\\s|$)',
   '^(save|lưu)\\s(and|và|&)\\s(publish|submit|send|xuất bản|phát hành|gửi|nộp)',
   '^(yes|có|vâng|ok|đồng ý),?\\s.*(delete|remove|publish|submit|xoá|xóa|gỡ|xuất bản|phát hành|gửi)',
   '^(xoá|xóa|delete|remove|gỡ bỏ|gỡ)(\\s|$)',
@@ -28,10 +30,10 @@ const BLOCK = [
   '^(đóng tài khoản|close account)(\\s|$)',
 ];
 // Lưới an toàn cho sai sót, không phải ranh giới chống người cố tình phá (README mục 3).
-const CAM = /__tsu|\.route\(|unroute|\.screenshot\(|import\(|require\(\s*["'`]\.|cookies\(|storageState|localStorage|sessionStorage|indexedDB|type=["'\\]*password|newCDPSession|newBrowserCDPSession|addInitScript|connectOverCDP|child_process/;
+const CAM = /__tsu|\.route\(|unroute|\.screenshot\(|import\(|require\(\s*["'`](\.|[\\/]|[A-Za-z]:)|cookies\(|storageState|localStorage|sessionStorage|indexedDB|type=["'\\]*password|newCDPSession|newBrowserCDPSession|addInitScript|connectOverCDP|child_process/;
 
-// Chữ của phông biểu tượng (person_add, add...) đứng trước nhãn: so cả khi bỏ chữ đó. Hàm này chạy cả trong trang.
-const khop = (ds, n) => ds.some(r => r.test(n) || r.test(n.replace(/^[a-z]+(_[a-z0-9]+)* /, '')));
+// Chữ của phông biểu tượng (person_add, add...) đứng trước nhãn, có khi dính liền: so cả khi bỏ chữ đó. Hàm này chạy cả trong trang.
+const khop = (ds, n) => ds.some(r => r.test(n) || r.test(n.replace(/^[a-z]+(_[a-z0-9]+)* /, '')) || r.test(n.replace(/^[a-z]+(_[a-z0-9]+)*(?=\p{Lu})/u, '')));
 const biChan = nhan => khop(BLOCK.map(r => new RegExp(r, 'i')), nhan.normalize('NFC'));
 const buocCam = ma => (ma.match(CAM) || [null])[0];
 const boThamSo = url => url.split(/[?#]/)[0]; // tham số có thể chứa mã đăng nhập: không ghi nhật ký
@@ -52,7 +54,7 @@ function nenTang(nt) {
   if (!Object.hasOwn(CFG.nen_tang, nt || '')) die(`không có nền tảng "${nt}" (có: ${Object.keys(CFG.nen_tang).join(', ')})`);
   return CFG.nen_tang[nt];
 }
-module.exports = { biChan, buocCam, boThamSo, sachLoi, laDangNhap, hostOk, CFG };
+module.exports = { nhayCam, biChan, buocCam, boThamSo, sachLoi, laDangNhap, hostOk, CFG };
 
 function die(m) { console.error('LỖI ' + m); process.exit(2); }
 const arg = ten => { const i = process.argv.indexOf(ten); return i > 0 ? process.argv[i + 1] : undefined; };
@@ -75,7 +77,16 @@ function giuKhoa(tk, as, nt) {
   if (!nen) die(`chưa mở nền tảng nào: chạy open ${tk} <nền tảng> --as ${as}`);
   nenTang(nen);
   const cuaMinh = l && l.as === as;
-  if (l && !cuaMinh) fs.rmSync(khoa(tk), { force: true });
+  if (l && !cuaMinh) {
+    // Dời khoá hết hạn sang tên riêng rồi đối chiếu: phiên khác vừa thay khoá thì trả lại và dừng.
+    const cu = `${khoa(tk)}.${process.pid}.cu`;
+    try { fs.renameSync(khoa(tk), cu); } catch { die(`phiên khác vừa giữ tài khoản "${tk}"`); }
+    const d = docJson(cu);
+    const dung = d && d.as === l.as && d.at === l.at;
+    if (!dung) try { fs.linkSync(cu, khoa(tk)); } catch { /* đã có khoá mới hơn */ }
+    fs.rmSync(cu, { force: true });
+    if (!dung) die(`phiên khác vừa giữ tài khoản "${tk}"`);
+  }
   try { fs.writeFileSync(khoa(tk), JSON.stringify({ as, nt: nen, at: new Date().toISOString() }), { flag: cuaMinh ? 'w' : 'wx' }); } catch (e) {
     if (e.code === 'EEXIST') die(`phiên khác vừa giữ tài khoản "${tk}"`);
     throw e;
@@ -130,7 +141,13 @@ async function nhayCam(pg) {
       const o = await f.frameElement().then(e => e.boundingBox()).catch(() => null);
       if (o && o.width > 50 && o.height > 50) return 'trang có khung đăng nhập';
     }
-    if (await f.locator('input[type=password],input[autocomplete*=password],input[autocomplete=one-time-code]').count().catch(() => 0)) return 'trang có ô mật khẩu hoặc mã xác minh';
+    let hen;
+    const het = new Promise(r => { hen = setTimeout(r, 3000, -1); });
+    const n = await Promise.race([f.locator('input[type=password],input[autocomplete*=password],input[autocomplete=one-time-code]').count().catch(() => -1), het]);
+    clearTimeout(hen);
+    if (n > 0) return 'trang có ô mật khẩu hoặc mã xác minh';
+    // Không kiểm được thì coi là nhạy cảm; khung con đã bị gỡ thì bỏ qua.
+    if (n < 0 && !(f !== pg.mainFrame() && f.isDetached())) return 'không kiểm được ô mật khẩu trong trang';
   }
   return null;
 }

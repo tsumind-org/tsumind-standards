@@ -1,4 +1,4 @@
-# LEGAL_COMPLIANCE.md - Tuân thủ pháp lý hệ sinh thái TsuMIND (v1.1.0)
+# LEGAL_COMPLIANCE.md - Tuân thủ pháp lý hệ sinh thái TsuMIND (v1.2.0)
 
 > **Phạm vi:** nghĩa vụ pháp lý Việt Nam của website, ứng dụng và dịch vụ trong hệ sinh thái TsuMIND, và bộ mẫu tài liệu ở
 > [`../templates/legal/`](../templates/legal/README.md).
@@ -6,6 +6,9 @@
 > **Không thay tư vấn pháp lý.** Tài liệu và mẫu do bộ quy ước soạn để chuẩn hoá công việc; không phải ý kiến của luật sư.
 > Chủ dự án `[OWNER]` tự ký, tự nộp, tự khai báo (kể cả MST, hồ sơ Bộ Công an, thông báo Bộ Công Thương). Trước khi công bố
 > hoặc nộp hồ sơ cho cơ quan nhà nước `SHOULD` nhờ luật sư rà soát.
+>
+> **Không chủ động gửi hồ sơ** (`MUST`, từ v1.2.0, [ADR-0062](adr/0062-khong-chu-dong-gui-ho-so-va-quyen-so-huu.md), chủ dự án 25/12/2026): tài liệu này để tra cứu. Agent `MUST NOT` tự gửi, xếp thành việc chờ 👤 hay
+> điều kiện chặn Phase việc nộp hồ sơ, báo cáo, tờ trình, câu hỏi cho cơ quan nhà nước. Ngoại lệ: nhãn Tín nhiệm mạng, Chống lừa đảo, Bộ Công Thương. Mục 6 điểm 3 (sự cố) vẫn áp dụng.
 >
 > **Ngày tra:** 28/11/2026; V2, V3, V9 tra lại 27/12/2026 trên Công báo. Mọi trích dẫn dưới đây có số hiệu, ngày hiệu lực, điều khoản. Nơi nào ghi **cần xác minh** là chưa
 > đọc được văn bản gốc hoặc nguồn mâu thuẫn: `MUST NOT` coi là chắc chắn. Tra lại ở bước [mục 8](#8-lịch-rà-soát-pháp-lý).
@@ -91,6 +94,8 @@ Mỗi dòng: nghĩa vụ, điều khoản, hành động của TsuMIND, mẫu li
 
 ## 5. Áp dụng cho TsuMIND (chủ sở hữu là cá nhân)
 
+Cột "Việc [OWNER]" dưới đây là thông tin để chủ dự án tự cân nhắc, agent không nhắc và không chờ (ADR-0062).
+
 **Dữ kiện (chủ dự án xác nhận 28/11/2026):** chủ sở hữu là **cá nhân, chưa đăng ký kinh doanh**, có cộng đồng lập trình viên
 đóng góp; hệ sinh thái **không bán gì** từ 10/12/2026 (ADR-0030, gỡ gói Pro) và **không nhận tiền ủng hộ** từ 23/12/2026 (ADR-0047).
 
@@ -122,10 +127,10 @@ Mỗi dòng: nghĩa vụ, điều khoản, hành động của TsuMIND, mẫu li
 | --- | --- | --- |
 | O1 | Điền thông tin chủ sở hữu: họ tên, MST, địa chỉ liên hệ, điện thoại, người chịu trách nhiệm quản lý nội dung | `OWNER_INFO.md`; **không** đưa số CCCD hay địa chỉ nhà riêng vào repo công khai: dùng địa chỉ liên hệ công khai riêng nếu có |
 | O2 | Chỉ định nhân sự bảo vệ DLCN bằng văn bản | V2 Điều 13 |
-| O3 | Quyết định lập và nộp hồ sơ đánh giá tác động (Mẫu 02a/02b + 10), và Mẫu 09 nếu chuyển ra nước ngoài | Mục 5; hỏi ý kiến Bộ Công an/luật sư |
-| O4 | Thông báo website/ứng dụng với UBND cấp tỉnh (Mẫu 01 Phụ lục II) trước khi vận hành bán hàng trực tuyến | `ECOMMERCE_NOTICE.md` |
+| O3 | (Không xếp hàng chờ, ADR-0062) Quyết định lập và nộp hồ sơ đánh giá tác động (Mẫu 02a/02b + 10), và Mẫu 09 nếu chuyển ra nước ngoài | Mục 5; hỏi ý kiến Bộ Công an/luật sư |
+| O4 | (Không xếp hàng chờ, trừ khi làm nhãn Bộ Công Thương, ADR-0062) Thông báo website/ứng dụng với UBND cấp tỉnh (Mẫu 01 Phụ lục II) trước khi vận hành bán hàng trực tuyến | `ECOMMERCE_NOTICE.md` |
 | O5 | Nhãn hiệu `TsuMIND` (nhóm 9, 35, 42) và bản quyền logo | `BRAND_GUIDELINES.md` mục 9; dùng `™` tới khi có văn bằng |
-| O6 | Ký, đóng dấu (nếu có) và nộp mọi hồ sơ; giữ bản gốc | Agent không ký, không nộp, không khai MST thay |
+| O6 | (Chỉ với nhãn được phép ở ADR-0062) Ký, đóng dấu (nếu có) và nộp mọi hồ sơ; giữ bản gốc | Agent không ký, không nộp, không khai MST thay |
 | O7 | Rà soát bởi luật sư lần cuối trước khi công bố | Đặc biệt các điểm "cần xác minh" |
 
 ## 8. Lịch rà soát pháp lý

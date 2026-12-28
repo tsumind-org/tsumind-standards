@@ -145,6 +145,9 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
 - **Cần chủ dự án duyệt hay thao tác ⇒ gửi liên kết** (từ `v13.160.0`, chủ dự án 25/12/2026): mỗi lần cần chủ dự án duyệt, chấp nhận, cấp quyền hay bấm một bước, agent `MUST` gửi ngay
   liên kết mở thẳng tới chỗ bấm, kèm tài khoản đăng nhập và tên nút. Địa chỉ phải kiểm trước, không đoán, không chứa bí mật. Không có trang thì gửi lệnh để chép. Chi tiết: `docs/AGENT_PROTOCOL.md` mục 6.8.
 
+- **Không chủ động gửi hồ sơ cho cơ quan nhà nước** (từ `v13.177.0`, [ADR-0062](docs/adr/0062-khong-chu-dong-gui-ho-so-va-quyen-so-huu.md), chủ dự án 25/12/2026): agent không gửi, không xếp việc này thành việc chờ hay điều kiện
+  chặn Phase, trừ nhãn Tín nhiệm mạng, Chống lừa đảo, Bộ Công Thương. Sự cố lộ dữ liệu hoặc cơ quan có yêu cầu: báo chủ dự án ngay. Nội dung, bản quyền ghi `TsuMIND`, repo UBND ghi `UBND xã Núi Cấm`.
+
 - **Bị chặn ⇒ phiếu** (chủ dự án 04/12/2026, từ `v13.34.0`): việc mình cần mà không tự làm được (repo, quyền, phiên khác) ⇒ ngay trong
   phiên tạo phiếu `XD` ở repo làm được + tin nhắn; ghi chú trong tệp của mình không thay được phiếu. Chi tiết: `docs/AGENT_PROTOCOL.md` mục 7.2 điểm 8.
 
@@ -352,7 +355,7 @@ git grep -lP '\x{2014}' -- . | grep -v '^migrations/'
   "một cổng đăng nhập" `v9.0.0` (`check-central-login.sh`) chỉ còn dùng khi gỡ đăng nhập cũ.
 - **Thứ tự nền tảng tuyệt đối** (từ `v12.0.0`, [ADR-0009](docs/adr/0009-thu-tu-nen-tang-website-windows-android.md)): website giới thiệu
   riêng (tối giản) → Windows hoàn thiện (`.exe` + `winget`/`scoop`) → Android. Linux/macOS/iOS **dừng**, không job
-  CI `macos-*`; tới lúc cần ⇒ hỏi chủ dự án ngày rồi ghi Phase `⏰` vào PLAN. Riêng Lotus Share làm Linux song song.
+  CI `macos-*`; tới lúc cần ⇒ hỏi chủ dự án ngày rồi ghi Phase `⏰` vào PLAN. Riêng Lotus Share làm Linux và iOS song song.
   **Giao diện không hiện nền tảng đã dừng** (từ `v13.79.0`, chủ dự án 10/12/2026, HD-0151): website, app, README, cửa hàng chỉ liệt kê nền
   tảng đang phát triển - không thẻ/modal/ghi chú "Tạm dừng phát triển" của Linux/macOS/iOS; cổng `check-nen-tang-dung.py`
   ([`docs/PRODUCT_POLICY.md`](docs/PRODUCT_POLICY.md) mục 5.1 điểm 4a).
