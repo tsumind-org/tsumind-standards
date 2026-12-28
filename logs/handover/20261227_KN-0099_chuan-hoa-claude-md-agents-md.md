@@ -1,7 +1,7 @@
 # PHIẾU KN-0099 - chuan-hoa-claude-md-agents-md
 
 - **Mã phiếu**: KN-0099
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐANG LÀM - phần mã và tài liệu xong ở `v13.175.0`, còn mục 6
 - **Ngày**: 27/12/2026
 - **Gửi từ**: phiên trên máy `lm`
 - **Nhận**: phiên điều phối `tsumind-org/tsumind-standards`
@@ -72,3 +72,10 @@ Trong lúc chờ: phiên ở repo thiếu `CLAUDE.md` phải tự mở `AGENTS.m
 
 - **Triệu chứng**: phép thử nạp tệp cho kết quả "không nạp" ở mọi ca, kể cả ca chắc chắn phải nạp. **Nguyên nhân**: Claude Code bỏ qua `CLAUDE.md` trong thư mục tạm của phiên.
   **Cách sửa**: đặt thư mục thử ở `~/.cache/tsumind/`. **Kiểm chứng**: `--debug-file` ghi rõ lý do `not loading`; luôn có ca đối chứng.
+
+## 6. Kết quả (phiên điều phối, máy `dell`, 28/12/2026)
+
+- Xong ở `v13.175.0`: ADR-0061, mẫu `CLAUDE.downstream.md`, cổng 5w (LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027), `sync-standards.sh` tạo tệp khi chưa có, cột `claude_nhap_agents`.
+- Đo lại trên `dell`, Claude Code 2.1.358: ca A, B, C, E cho kết quả như mục 2. Bản đo dùng tệp cha ghi thẳng nội dung, nên ca C ở đây cũng là ca F.
+- `dell` không có tệp L1b nào ở ba thư mục owner, không có gì phải chuyển.
+- Còn lại: rút gọn `AGENTS.md` của bộ quy ước (391 dòng); đổi `~/projects/CLAUDE.md` ở từng máy; gộp tay hai repo có hai tệp khác nhau; kiểm `/memory` ở một repo mỗi owner.

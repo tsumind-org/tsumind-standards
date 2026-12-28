@@ -245,6 +245,8 @@ if [[ -f AGENTS.md && ! -e CLAUDE.md && ! -L CLAUDE.md && -f "$MAU_CLAUDE" ]]; t
   ten_repo="$(basename "$(git remote get-url origin 2>/dev/null || pwd)" .git)"
   sed "s/<tên-repo>/${ten_repo//[^A-Za-z0-9._-]/-}/" "$MAU_CLAUDE" > CLAUDE.md
   echo "Đã tạo ./CLAUDE.md nhập AGENTS.md - nhớ commit tệp này."
+elif [[ -f AGENTS.md && -f CLAUDE.md ]] && ! grep -qE '^@(\./)?AGENTS\.md[[:space:]]*$' CLAUDE.md; then
+  echo "LƯU Ý: CLAUDE.md thiếu dòng đứng riêng @AGENTS.md nên Claude Code không nạp quy tắc của repo (ADR-0061)."
 fi
 
 # sync-standards.sh KHÔNG tự ghi đè chính nó. Đổi công cụ bootstrap ngay giữa
