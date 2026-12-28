@@ -70,7 +70,7 @@ def hop_le_bo_check(ten: str, repo: str) -> str | None:
         return "tên không phải job dựng/đóng gói (chỉ nhận build/dựng/đóng gói/bundle/dmg/ipa/xcode...)"
     if DANG_SINH.search(ten):
         return "tên dạng matrix `(...)` / workflow tái sử dụng `a / b` / biểu thức - không kiểm được job đã gỡ, sửa tay có duyệt"
-    if "lotus" in repo.lower() and re.search(r"(?i)(?<![a-z])(linux|ios|ipados|ipa|xcode|testflight)(?![a-z])", ten):
+    if "lotus" in repo.lower() and re.search(r"(?i)(?<![a-z])(linux|ios|ipados|ipa|xcode|testflight|apple)(?![a-z])", ten):
         return "Lotus Share làm Linux và iOS song song (ADR-0009) - check của hai nền tảng này vẫn bảo vệ"
     return None
 

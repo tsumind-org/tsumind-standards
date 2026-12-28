@@ -988,6 +988,19 @@ else
   else fail "CLAUDE.md: $cm_tom"; fi
 fi
 
+# 5x. Tên GitHub Environment thuộc bộ chuẩn (NAMING_CONVENTION.md mục 20.1, ADR-0063, HD-0278). Chỉ LƯU Ý tới khi mọi repo đã đổi.
+echo
+echo "5x. Tên GitHub Environment (NAMING_CONVENTION.md mục 20.1)"
+MT_GATE="$STD_DIR/scripts/check-ten-moi-truong.py"
+[[ $IS_CENTRAL == 1 ]] && MT_GATE="scripts/check-ten-moi-truong.py"
+if [[ ! -f "$MT_GATE" ]]; then
+  warn "thiếu $MT_GATE - nâng bộ quy ước lên >= 13.178.0 (./scripts/sync-standards.sh)"
+elif mt_out="$(python3 -I -X utf8 "$MT_GATE" --root "$ROOT" 2>&1)"; then
+  pass "$mt_out"
+else
+  warn "$mt_out (đổi theo thứ tự ở ADR-0063 mục 2.3)"
+fi
+
 # 5o. Không dấu vết AI ở commit mới, mô tả PR, tệp công khai (AGENT_PROTOCOL.md 6.1 lớp 3, HD-0017 mục 2.3, Phase DV1). Commit mới
 #     của nhánh/PR và mô tả PR: TRƯỢT ngay. Tệp công khai đã có từ trước: LƯU Ý tới hết 15/01/2027 (phiếu con sửa), TRƯỢT từ 16/01/2027.
 #     Lịch sử `main` KHÔNG kiểm (HD-0017 mục 2.5). CI: checkout `fetch-depth: 0` + GH_TOKEN chỉ đọc để kiểm mô tả PR.

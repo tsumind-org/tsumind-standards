@@ -732,6 +732,8 @@ check bắt buộc hay nhờ phiên khác duyệt/gộp hộ - kích lại bằn
 2. Script deploy `MUST` nhận token qua biến môi trường do `tsu-kv chay` tiêm (mục 12.7), bó tầng 2 (nếu có lý do) → tầng 1, ghim `account_id`/`project_ref` trong repo, chạy `--kiem`
    chỉ đọc trước khi ghi và báo lỗi khi tài khoản của token khác giá trị ghim; `MUST NOT` dựa vào phiên đăng nhập chung
    (`wrangler login`, `vercel login`...); GitHub chọn tài khoản theo lệnh `GH_TOKEN=$(gh auth token --user <tk>) <lệnh>`.
+   Script `MUST` lấy thư mục repo theo vị trí của chính nó: `SCRIPT=$(realpath "$0")` rồi `cd "$(dirname "$SCRIPT")/.."`. `MUST NOT` dùng `git rev-parse --show-toplevel` hay
+   thư mục đang đứng: gọi script của repo A khi đang đứng ở repo B sẽ triển khai nhầm website của B, và chốt `account_id` không chặn được vì các repo dùng chung tài khoản (KN-0090).
 3. **Token gốc** (từ v3.27.0, [ADR-0031](adr/0031-token-goc-agent-tu-quan-ly-token-va-tai-nguyen.md), chủ dự án 10/12/2026): chủ dự án tạo
    một token gốc cho mỗi nền tảng, cất CHỈ trong kho (bó `<nen-tang>-<tai-khoan>-tao-token`, hạn <= 30 ngày, lọc IP, phạm vi chỉ quản lý
    token/tài nguyên). Có token gốc thì agent `MAY` tự tạo, sửa, xoay, thu hồi token con và tài nguyên của nền tảng đó. Rào chắn `MUST`
