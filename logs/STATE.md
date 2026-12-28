@@ -20,6 +20,10 @@
 > **28/12/2026 - giao phiên điều phối cho máy `dell`** (chủ dự án chọn): làm theo `logs/handover/20261227_BG-0049_chuyen-phien-dieu-phoi-sang-may-khac.md`, gồm nộp sitemap cho 12 website còn lại. Trên `vp`: kho
 > `tsu-kho` đã chạy (26 mục, 0 lỗi), `sao-luu-khoa-ky.sh --cai-dat` đã chạy lại, không còn worktree. Dọn build: 0 GB (không build).
 >
+> **28/12/2026 - đồng bộ `13.177.0`** (`dell`, mục 10 của `BG-0049`): đã gộp 16 repo con trừ `tsuscan#106` (chờ CI). Chưa đồng bộ, do phiên hoặc máy khác giữ (kênh `#14`): `tsufiles`, `tsumind-infra`,
+> `tsuguard`, `tsutmylink`, `lotus-share`, `app-lich`, TsuGameLabs. Phiếu HD-0278: `HD-0294` (`lotus-share`), `HD-0298` (`tsucwico`), `HD-0302` (`tsumind`), `HD-0306` (`linux-packages`), `HD-0310` (`sound-db`);
+> bốn phiếu sau còn ở máy, commit khi làm việc ở repo đó. 👤 duyệt lượt `xuat-ban` 52240278138 của `linux-packages`. Dọn build: 0.
+>
 > **28/12/2026 - `13.178.0`** (`dell`): HD-0278 (ADR-0063, một bộ tên Environment, cổng 5x mức LƯU Ý), KN-0090 (script triển khai theo vị trí của nó), các góp ý rà còn lại của #620. `~/projects/CLAUDE.md`
 > trên `dell` đã đổi sang mẫu ADR-0061. **Bước tiếp**: phiếu con HD-0278 cho `lotus-share`, `tsucwico`, `tsumind`, `linux-packages`, `sound-db`; repo con nhận bản này ở lần đồng bộ kế. Dọn build: 0.
 >
