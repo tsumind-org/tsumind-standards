@@ -8,6 +8,10 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.179.1 - 28/12/2026
+
+- Bộ điều phối máy chạy CI tìm `gh` ở `~/.local/bin` trước: bản `gh` cũ của hệ điều hành không lấy được token trong dịch vụ nền.
+
 ## 13.179.0 - 28/12/2026
 
 - **Máy chạy CI dự phòng cho repo Private** (ADR-0064, `scripts/runner-ci/`): tài khoản hệ thống riêng, mỗi job một cấu hình một lần, tường lửa. Repo con: sửa `runs-on` theo ADR mục 2.4 khi cần.

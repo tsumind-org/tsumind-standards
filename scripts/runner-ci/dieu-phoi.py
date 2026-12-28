@@ -138,7 +138,7 @@ def cai():
     dich.chmod(0o755)
     (d / "tsu-ci-dieu-phoi.service").write_text(
         "[Unit]\nDescription=Bộ điều phối máy chạy CI tsu-ci (ADR-0064)\n\n[Service]\n"
-        f"ExecStart=/usr/bin/python3 -I {dich}\nRestart=always\nRestartSec=60\n\n[Install]\nWantedBy=default.target\n", encoding="utf-8")
+        f"# gh cài tay ở ~/.local/bin mới hơn bản của hệ điều hành; bản cũ không đọc được nhiều tài khoản.\nEnvironment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin\nExecStart=/usr/bin/python3 -I {dich}\nRestart=always\nRestartSec=60\n\n[Install]\nWantedBy=default.target\n", encoding="utf-8")
     subprocess.run(["systemctl", "--user", "daemon-reload"], check=True)
     subprocess.run(["systemctl", "--user", "enable", "--now", "tsu-ci-dieu-phoi.service"], check=True)
     subprocess.run(["systemctl", "--user", "restart", "tsu-ci-dieu-phoi.service"], check=True)
