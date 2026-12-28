@@ -465,7 +465,7 @@ Lần đầu gặp một gói lạ, Play Protect có thể chen màn "Nên quét
 ngoài Tauri, AppImage). Mẫu đã chạy: tsutmylink ADR-0011 + `crates/tmylink-core/src/integrity/update.rs`.
 
 - Mỗi Release đính **mô tả gói** `<repo>_<V>_update-<nền tảng>-<kiến trúc>.json` + chữ ký tách `.sig` cùng định dạng chữ ký của bản kê
-  (mục 2.1, Ed25519), ký bằng **khoá updater riêng sản phẩm** (Environment secret `production` của repo, chủ dự án tạo; khoá công khai ghim
+  (mục 2.1, Ed25519), ký bằng **khoá updater riêng sản phẩm** (Environment secret `release` (ADR-0063) của repo, chủ dự án tạo; khoá công khai ghim
   trong app lúc dựng). Khoá này KHÔNG phải khoá bản kê, KHÔNG dùng chung giữa sản phẩm.
 
 ```json

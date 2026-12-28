@@ -21,8 +21,8 @@ cùng máy với khoá, và job dựng hỏng thì phải duyệt lại.
 | `versions` | nâng bản kê phiên bản | không | `main` |
 | `staging`, `preview` | môi trường thử | không | tuỳ repo |
 
-Ngoại lệ giữ nguyên tên: `github-pages` và Environment do nền tảng tự tạo, `bot` ở hai kho gói cộng đồng, `apple` (khuôn `APPLE_CICD.md`), `packages` ở `linux-packages` tới khi
-repo đó có quyết định riêng.
+Ngoại lệ giữ nguyên tên: `github-pages` và Environment do nền tảng tự tạo, `bot` ở hai kho gói cộng đồng, `apple` (khuôn `APPLE_CICD.md`), `packages` (kho gói ở `linux-packages`, job `packaging` của repo
+sản phẩm theo `PACKAGING.md`) tới khi có quyết định riêng.
 
 ### 2.2. Dựng và ký ở hai job
 
@@ -47,3 +47,6 @@ Chỉ đổi khi không có lượt phát hành đang chạy hay bản nháp ch�
 - `check-standards.sh` in LƯU Ý khi workflow dùng tên ngoài bộ. Chuyển thành TRƯỢT ở bản sau, khi mọi repo đã đổi.
 - `cau-hinh-phat-hanh.py` và `duyet-moi-truong.py` vẫn nhận tên cũ (`ky-*`, tên chứa `sign`, `updater`), nếu không nơi ký cũ mất lớp chặn trong lúc chuyển.
 - Repo mới dùng bộ tên này ngay.
+- Cổng chỉ kiểm TÊN, đọc bằng biểu thức chính quy. Nó không phát hiện khoá ký còn nằm ở `production`, job dựng khai Environment ký, hay tên viết ở dạng YAML ít gặp. Đạt cổng không
+  thay cho rà workflow. Phải thay bộ đọc trước khi chuyển thành TRƯỢT.
+- Repo ký theo lượt chạy trên `main` phải thêm nhánh `main` vào `release`: `cau-hinh-phat-hanh.py --ghi` chỉ thêm thẻ `v*`.
