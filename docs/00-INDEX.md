@@ -18,7 +18,7 @@
 - [ADR-0009](adr/0009-thu-tu-nen-tang-website-windows-android.md) - **thứ tự nền tảng tuyệt đối** Website → Windows → Android;
   Linux/macOS/iOS dừng, chủ dự án ấn định thời gian (Lotus Share: Linux song song).
 - [ADR-0010](adr/0010-bo-cuc-projects-va-tang-dieu-huong-agent.md) - bố cục `~/projects` (**mục 3.1-3.4 do ADR-0049 thay**),
-  `.tsu/project.json`, 5 tầng điều hướng agent (L0 máy → L1 workspace → L1b org → L2 repo → L3 module). Chuẩn
+  `.tsu/project.json`, tầng điều hướng agent (L0 máy → L1 workspace → L2 repo → L3 vùng mã; L1b bỏ theo ADR-0061). Chuẩn
   [`PROJECTS_LAYOUT.md`](PROJECTS_LAYOUT.md), kế hoạch chuyển [`PROJECTS_MIGRATION.md`](PROJECTS_MIGRATION.md).
 - [ADR-0011](adr/0011-bat-buoc-nguoi-duyet-tren-main-moi-repo.md) - **bắt buộc 1 người duyệt trên nhánh mặc định MỌI repo** (0 bypass,
   bỏ duyệt cũ khi push mới, người duyệt khác người push cuối); Dependabot gom vào PR của máy; bảo mật chi phí 0 (không mua Secret Protection).
@@ -92,6 +92,7 @@
 - [ADR-0057](adr/0057-o-ban-do-tu-may-chu-rieng.md) - **ngoại lệ "ô bản đồ từ máy chủ riêng của hệ"**: La bàn tải bản đồ, máy chủ không lưu nhật ký; khối `map_tiles`, `v13.161.0`
 - [ADR-0059](adr/0059-kenh-phieu-chung-cho-moi-may.md) - **kênh phiếu chung cho mọi máy** trên Issues của repo riêng tư, công cụ `tsu-kenh`, `v13.168.0`
 - [ADR-0060](adr/0060-kho-khoa-ma-hoa-tren-onedrive.md) - **kho khoá ký, token, cấu hình mã hoá trên OneDrive**, agent tự cất và tự dùng qua `tsu-kho`, `v13.174.0`
+- [ADR-0061](adr/0061-claude-md-di-cung-repo-bo-tang-owner.md) - **`CLAUDE.md` đi cùng repo**, nhập `AGENTS.md`; bỏ tầng owner; cổng 5w, `v13.175.0`
 - [ADR-0058](adr/0058-agent-chi-dung-token-tu-kho.md) - **agent chỉ dùng token lấy từ kho Bitwarden**, ngoại lệ là danh sách đóng, cổng 5v, `v13.163.0`
 - Các ADR khác: [`adr/`](adr/) (0001-0007, 0013-0017).
 
@@ -226,6 +227,7 @@
 | `templates/gitignore/` | Bản `.gitignore` chuẩn theo nền tảng |
 | `templates/logs/` | Mẫu `STATE.md`, `LOCKS.md`, `handover/` |
 | `templates/AGENTS.downstream.md` | Mẫu `AGENTS.md` cho repo con |
+| `templates/CLAUDE.downstream.md` | Mẫu `CLAUDE.md` cho repo con: nhập `AGENTS.md`, mục nén ngữ cảnh (ADR-0061) |
 | `scripts/sync-standards.sh` | Đồng bộ quy ước xuống repo con |
 | `scripts/check-standards.sh` | Cổng kiểm quy ước |
 | `scripts/kho/` | `tsu-kho`: kho khoá ký, token, cấu hình mã hoá trên OneDrive (ADR-0060); cài, dùng, khôi phục ở `README.md` |

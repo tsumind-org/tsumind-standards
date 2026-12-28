@@ -39,7 +39,7 @@ remote_ngan() {  # owner/repo, bỏ scheme, thông tin đăng nhập và .git - 
 }
 
 mo_ta_muc() {  # $1 đường dẫn tuyệt đối, $2 tên tương đối với ROOT
-  local d="$1" rel="$2" loai rem="" nh="" thay="" ok="khong" ag="" cl="" dc="" tj="" sv=""
+  local d="$1" rel="$2" loai rem="" nh="" thay="" ok="khong" ag="" cl="" dc="" tj="" sv="" nhap=""
   if [[ -L "$d" ]]; then loai="symlink"
   elif [[ ! -d "$d" ]]; then loai="tep"
   elif [[ -f "$d/.git" ]]; then loai="worktree"
@@ -52,14 +52,16 @@ mo_ta_muc() {  # $1 đường dẫn tuyệt đối, $2 tên tương đối với
   fi
   [[ -f "$d/AGENTS.md" ]] && ag=y; [[ -f "$d/CLAUDE.md" ]] && cl=y; [[ -d "$d/.claude" ]] && dc=y
   [[ -f "$d/.tsu/project.json" ]] && tj=y
+  # ADR-0061: có AGENTS.md thì CLAUDE.md phải nhập nó, thiếu là Claude Code không nạp quy tắc của repo.
+  if [[ -n "$ag" ]]; then nhap=khong; grep -qsE '^@(\./)?AGENTS\.md[[:space:]]*$' "$d/CLAUDE.md" && nhap=y; fi
   [[ -f "$d/.standards/VERSION" ]] && sv=$(head -c 20 "$d/.standards/VERSION" | tr -d '\n')
   # Đúng chỗ = đường dẫn dưới ROOT trùng từng ký tự (kể cả hoa/thường) với owner/repo của remote.
   if [[ "$loai" == repo && -n "$rem" && "$rel" == "$rem" ]]; then ok="dung"; fi
-  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$rel" "$loai" "$ok" "$rem" "$nh" "$thay" "$ag" "$cl" "$dc" "$tj" "$sv"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$rel" "$loai" "$ok" "$rem" "$nh" "$thay" "$ag" "$cl" "$dc" "$tj" "$sv" "$nhap"
 }
 
 kiem_ke() {
-  printf 'muc\tloai\tquy_uoc\tremote\tnhanh\tso_thay_doi\tagents_md\tclaude_md\tdot_claude\ttsu_project\tstandards\n'
+  printf 'muc\tloai\tquy_uoc\tremote\tnhanh\tso_thay_doi\tagents_md\tclaude_md\tdot_claude\ttsu_project\tstandards\tclaude_nhap_agents\n'
   local d n x
   shopt -s nullglob dotglob
   for d in "$ROOT"/*; do

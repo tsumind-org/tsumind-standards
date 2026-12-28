@@ -30,6 +30,13 @@ grep -q $'^tsudemo-wt\tworktree\tkhong' <<<"$out" && dat=$((dat+1)) || { echo "T
 grep -q $'^logs\tkhong-phai-du-an' <<<"$out" && dat=$((dat+1)) || { echo "TRƯỢT: thư mục không phải dự án"; truot=$((truot+1)); }
 grep -q 'test-token-not-real' <<<"$out" && { echo "TRƯỢT: lộ thông tin đăng nhập trong remote"; truot=$((truot+1)); } || dat=$((dat+1))
 grep -q '^CLAUDE.md' <<<"$out" && { echo "TRƯỢT: CLAUDE.md gốc bị tính là mục"; truot=$((truot+1)); } || dat=$((dat+1))
+cot() { TSU_PROJECTS_ROOT="$R" TSU_PROJECTS_MAP=/dev/null "$S" | awk -F'\t' -v m="$1" 'NR==1{for(i=1;i<=NF;i++) if($i=="claude_nhap_agents") c=i} $1==m{print $c}'; }
+N="$R/tsumind-org/tsudemo"
+[[ -z "$(cot tsumind-org/tsudemo)" ]] && dat=$((dat+1)) || { echo "TRƯỢT: không có AGENTS.md thì cột nhập để trống"; truot=$((truot+1)); }
+echo "# A" > "$N/AGENTS.md"
+[[ "$(cot tsumind-org/tsudemo)" == khong ]] && dat=$((dat+1)) || { echo "TRƯỢT: thiếu CLAUDE.md phải báo khong"; truot=$((truot+1)); }
+printf '# C\n\n@AGENTS.md\n' > "$N/CLAUDE.md"
+[[ "$(cot tsumind-org/tsudemo)" == y ]] && dat=$((dat+1)) || { echo "TRƯỢT: CLAUDE.md nhập AGENTS.md phải báo y"; truot=$((truot+1)); }
 sai env TSU_PROJECTS_ROOT="$R" TSU_PROJECTS_MAP=/dev/null "$S" --tom-tat
 ok  env TSU_PROJECTS_ROOT="$R" TSU_PROJECTS_MAP=/dev/null "$S" --tim tsudemo-cu
 ok  env TSU_PROJECTS_ROOT="$R" TSU_PROJECTS_MAP=/dev/null "$S" --tim PRJ-0099

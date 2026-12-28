@@ -972,6 +972,22 @@ else
   fi
 fi
 
+# 5w. CLAUDE.md nhập AGENTS.md (PROJECTS_LAYOUT.md mục 6, ADR-0061, KN-0099). LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027. Quá 200 dòng: luôn LƯU Ý.
+echo
+echo "5w. CLAUDE.md nhập AGENTS.md (PROJECTS_LAYOUT.md mục 6)"
+CM_GATE="$STD_DIR/scripts/check-claude-md.sh"
+[[ $IS_CENTRAL == 1 ]] && CM_GATE="scripts/check-claude-md.sh"
+if [[ ! -f "$CM_GATE" ]]; then
+  warn "thiếu $CM_GATE - nâng bộ quy ước lên >= 13.175.0 (./scripts/sync-standards.sh)"
+else
+  cm_rc=0; cm_out="$(bash "$CM_GATE" --root "$ROOT" 2>&1)" || cm_rc=$?
+  cm_tom="$(printf '%s\n' "$cm_out" | paste -sd ';' -)"
+  if [[ $cm_rc == 0 ]]; then pass "$cm_tom"
+  elif [[ $cm_rc == 3 ]]; then warn "$cm_tom"
+  elif [[ "$(date +%Y%m%d)" -lt 20270201 ]]; then warn "CLAUDE.md (hạn 01/02/2027, sau đó chặn merge): $cm_tom"
+  else fail "CLAUDE.md: $cm_tom"; fi
+fi
+
 # 5o. Không dấu vết AI ở commit mới, mô tả PR, tệp công khai (AGENT_PROTOCOL.md 6.1 lớp 3, HD-0017 mục 2.3, Phase DV1). Commit mới
 #     của nhánh/PR và mô tả PR: TRƯỢT ngay. Tệp công khai đã có từ trước: LƯU Ý tới hết 15/01/2027 (phiếu con sửa), TRƯỢT từ 16/01/2027.
 #     Lịch sử `main` KHÔNG kiểm (HD-0017 mục 2.5). CI: checkout `fetch-depth: 0` + GH_TOKEN chỉ đọc để kiểm mô tả PR.

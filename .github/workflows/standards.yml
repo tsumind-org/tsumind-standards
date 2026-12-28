@@ -132,6 +132,9 @@ jobs:
       - name: Kiểm kê ~/projects chỉ đọc, không lộ thông tin đăng nhập (ADR-0049)
         run: ./scripts/test-projects-inventory.sh
 
+      - name: Cổng CLAUDE.md nhập AGENTS.md (ADR-0061)
+        run: bash ./scripts/test-check-claude-md.sh
+
       - name: Dời repo về <owner>/<repo> có chặn và hoàn tác (ADR-0049)
         run: ./scripts/test-projects-move.sh
 

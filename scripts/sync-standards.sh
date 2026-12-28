@@ -239,6 +239,14 @@ if [[ -f "$GATE_SRC" ]]; then
   fi
 fi
 
+# CLAUDE.md của repo con (ADR-0061): chỉ tạo khi chưa có, không bao giờ ghi đè. Đã có thì cổng 5w của check-standards.sh kiểm.
+MAU_CLAUDE="$DEST/templates/CLAUDE.downstream.md"
+if [[ -f AGENTS.md && ! -e CLAUDE.md && ! -L CLAUDE.md && -f "$MAU_CLAUDE" ]]; then
+  ten_repo="$(basename "$(git remote get-url origin 2>/dev/null || pwd)" .git)"
+  sed "s/<tên-repo>/${ten_repo//[^A-Za-z0-9._-]/-}/" "$MAU_CLAUDE" > CLAUDE.md
+  echo "Đã tạo ./CLAUDE.md nhập AGENTS.md - nhớ commit tệp này."
+fi
+
 # sync-standards.sh KHÔNG tự ghi đè chính nó. Đổi công cụ bootstrap ngay giữa
 # lúc nó đang chạy là loại rủi ro không đáng đổi lấy chút tiện lợi; báo để người
 # quyết.

@@ -73,12 +73,15 @@ touch logs/handover/.gitkeep
 # bộ sau nó tự cập nhật theo bản trung tâm.
 
 # 6. Commit toàn bộ
-git add .standards .standards-version .gitignore logs scripts
+git add .standards .standards-version .gitignore CLAUDE.md logs scripts
 git commit -m "chore(standards): đồng bộ bộ quy ước TsuMIND v3.1.0"
 ```
 
 Sau bước này, repo con `MUST` có `AGENTS.md` ở gốc trỏ về `.standards/AGENTS.md`
 và bổ sung phần phân vai riêng. Mẫu: `.standards/templates/AGENTS.downstream.md`.
+
+Repo con cũng `MUST` có `CLAUDE.md` ở gốc chứa dòng đứng riêng `@AGENTS.md` (ADR-0061). `sync-standards.sh` tạo
+tệp này khi chưa có và không ghi đè tệp đã có; cổng 5w của `check-standards.sh` kiểm.
 
 ### 3.1. Loại `.standards/` khỏi mọi công cụ tự sửa file
 
