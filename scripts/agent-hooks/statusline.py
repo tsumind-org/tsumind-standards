@@ -135,6 +135,34 @@ def tmux(now):
     print("  ".join(out))
 
 
+def so_token(v):
+    """Số token (`200000`; dạng chuỗi nhận thêm `200k`, `1M`); không dùng được ⇒ 0. Mức sàn của Claude Code là 100000."""
+    if isinstance(v, str):
+        m = re.fullmatch(r"\s*([0-9]{1,9})([kKmM]?)\s*", v)
+        n = int(m[1]) * {"": 1, "k": 1000, "m": 1000000}[m[2].lower()] if m else 0
+    else:
+        n = int(num(v) or 0)
+    return max(n, 100000) if n > 0 else 0
+
+
+def nguong_nen(d):
+    """(ngưỡng tự nén, ghi chú) theo thứ tự ưu tiên của Claude Code: biến môi trường, mục theo mô hình, khoá cấp ngoài.
+    Ngưỡng 0 = không biết máy nén ở đâu; khi đó không được báo "sắp tự nén" (KN-0097, HD-0288)."""
+    n = so_token(os.environ.get("CLAUDE_CODE_AUTO_COMPACT_WINDOW"))
+    if n:
+        return n, ""
+    cfg = load(os.path.join(HOME, ".claude/settings.json"))
+    ten = re.sub(r"(\[[^\]]*\]|-[0-9]{8})+$", "", str(obj(d.get("model")).get("id") or ""))
+    rieng = obj(obj(cfg.get("modelSettings")).get(ten)).get("autoCompactWindow")
+    if rieng == "auto":
+        return 0, "mô hình này để auto"
+    for v in (rieng, cfg.get("autoCompactWindow")):
+        n = 0 if isinstance(v, str) else so_token(v)  # trong tệp cấu hình chỉ số mới hợp lệ
+        if n:
+            return n, ""
+    return 0, "chưa đặt autoCompactWindow"
+
+
 def main():
     now = time.time()
     if sys.argv[1:] == ["--tmux"]:
@@ -166,19 +194,21 @@ def main():
     cu = obj(cw.get("current_usage"))
     used = sum(int(num(cu.get(k)) or 0) for k in
                ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
-    budget = int(num(load(os.path.join(HOME, ".claude/settings.json")).get("autoCompactWindow")) or 0)
-    chua_dat = budget <= 0  # máy KHÔNG tự nén ở mốc mặc định dưới đây
-    if chua_dat:
-        budget = 200000
+    budget, ghi_chu = nguong_nen(d)
+    chua_dat = not budget  # máy KHÔNG tự nén ở mốc mặc định dưới đây
+    budget = budget or 200000
+    cua_so = int(num(cw.get("context_window_size")) or 0)
+    if cua_so > 0:  # Claude Code chặn ngưỡng ở cửa sổ của mô hình
+        budget = min(budget, cua_so)
     pct = used * 100.0 / budget if used else num(cw.get("used_percentage"))
     if pct is not None:
         txt = f"ctx {pct:.0f}%" + (f" ({used // 1000}k/{budget // 1000}k)" if used else "")
         if pct > 100:
             txt += " VƯỢT NGƯỠNG: /compact ngay"
         elif pct >= 90:
-            txt += " sắp tự nén; chốt PLAN/STATE"
-        if chua_dat:
-            txt += " (chưa đặt autoCompactWindow)"
+            txt += " chốt PLAN/STATE" if chua_dat else " sắp tự nén; chốt PLAN/STATE"
+        if ghi_chu:
+            txt += f" ({ghi_chu})"
         parts.append(color(pct, txt))
     print(" | ".join(parts))
 

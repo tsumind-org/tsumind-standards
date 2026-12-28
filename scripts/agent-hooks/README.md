@@ -39,15 +39,19 @@ install -m 700 scripts/agent-hooks/*.py ~/.claude/hooks/
 install -m 700 scripts/kiem-tai-khoan-may.sh ~/.claude/hooks/   # ghi-github-guard.py gọi bản này
 ```
 
-Thêm vào `~/.claude/settings.json` (gộp với khoá đã có, không ghi đè):
+`ap-mau-quyen.py --ghi` (chủ dự án chạy) tự đặt `autoCompactWindow`, `statusLine`, `BASH_DEFAULT_TIMEOUT_MS`, quyền và các hook `quyen-guard`,
+`dau-vet-ai-guard`, `nhac-han`. Phần còn lại của mẫu dưới đây thêm tay vào `~/.claude/settings.json` (gộp với khoá đã có, không ghi đè).
+
+- `model` là lựa chọn của chủ dự án trên từng máy (`opusplan`, `opus`...). Không ghim mã phiên bản bằng `ANTHROPIC_DEFAULT_*_MODEL`: tên ngắn tự
+  trỏ tới bản mới, còn mã ghim thì cũ dần mà không ai biết.
+- `/autocompact` và `/config` ghi ngưỡng nén theo mô hình vào `modelSettings`, và mục đó thắng `autoCompactWindow` cấp ngoài. `auto` là khoảng 400K với
+  mô hình cửa sổ 1M. `--kiem` báo mục khác 200000, `--ghi` đưa về 200000.
 
 ```json
 {
   "model": "opusplan",
   "autoCompactWindow": 200000,
   "env": {
-    "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-5",
-    "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5-5",
     "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
   },
   "statusLine": { "type": "command", "command": "python3 ~/.claude/hooks/statusline.py" },

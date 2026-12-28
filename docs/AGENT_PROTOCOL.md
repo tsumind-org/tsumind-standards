@@ -1,9 +1,10 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.59.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.60.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
 >
+> **v2.60.0** (28/12/2026, bộ quy ước v13.175.0, [ADR-0061](adr/0061-claude-md-di-cung-repo-bo-tang-owner.md)): mục 4.3 - ngưỡng nén theo từng mô hình, `CLAUDE.md` bắt buộc ở gốc repo; mục 4.1 - mô hình do chủ dự án chọn theo máy.
 > **v2.59.0** (27/12/2026, bộ quy ước v13.170.0): mục 4.3 - ngưỡng tự nén giảm từ 300K xuống 200K token.
 > **v2.58.0** (27/12/2026, bộ quy ước v13.168.0, [ADR-0059](adr/0059-kenh-phieu-chung-cho-moi-may.md)): mục 7.7 mới - kênh phiếu chung cho mọi máy bằng `tsu-kenh`.
 > **v2.57.0** (25/12/2026, bộ quy ước v13.160.0): mục 6.8 mới - cần chủ dự án duyệt, cấp quyền hay thao tác thì gửi liên kết mở thẳng tới chỗ bấm.
@@ -231,8 +232,8 @@ hiện hoặc từ chối có lý do, và ghi kết quả vào chính phiếu đ
 
 ### 4.1. Chọn mô hình theo độ khó (MUST - chủ dự án 26/11/2026)
 
-Máy phát triển chạy Claude Code với `opusplan`: **Plan Mode dùng Opus, thực thi dùng Sonnet**; subagent mặc định
-Sonnet. Mục tiêu: chi phí thấp nhất mà **không hạ chất lượng** - đúng mô hình cho đúng việc.
+Chủ dự án chọn mô hình cho từng máy. Mặc định khuyên dùng là `opusplan`: **Plan Mode dùng Opus, thực thi dùng
+Sonnet**, subagent mặc định Sonnet. Máy đặt Opus cho cả phiên thì bỏ qua các bước "lên Opus" dưới đây. Mục tiêu: chi phí thấp nhất mà **không hạ chất lượng** - đúng mô hình cho đúng việc.
 
 | Việc | Mô hình |
 | --- | --- |
@@ -284,6 +285,8 @@ Kế hoạch cũ dạng bảng hoặc emoji vẫn dùng được; khi sửa kế
   toàn bộ ngữ cảnh, ngữ cảnh lớn nhân chi phí của mọi lượt sau và làm giảm mức tuân thủ quy ước. 200K = chi phí cố
   định của phiên (prompt hệ thống, công cụ, `CLAUDE.md`/`AGENTS.md`, khoảng 30-60K) + đủ chỗ cho một Phase; Phase lớn hơn thì chia mốc và chốt tệp.
   Mỗi máy phải đặt khoá này trong cấu hình Claude Code; thiếu thì máy không tự nén ở mốc đó và status line ghi `chưa đặt autoCompactWindow`.
+  Ngưỡng đặt riêng cho một mô hình (`modelSettings`, do `/autocompact` ghi) thắng khoá chung; `auto` ở mô hình cửa sổ 1M là khoảng 400K, status line ghi
+  `mô hình này để auto`. `cai-may.sh --kiem` báo máy lệch; chủ dự án chạy `ap-mau-quyen.py --ghi` để đưa về 200K.
 - Status line hiện `ctx %` theo ngưỡng tự nén: **vàng >= 70%**, **đỏ >= 90%**, trên 100% = phiên mở trước khi đổi cấu hình. Vàng/đỏ giữa Phase: chốt tiến độ vào tệp
   rồi đề nghị `/compact giữ Phase <id>, tệp đang sửa, lỗi chưa xử lý`. Xong Phase: chủ dự án muốn tiết kiệm token thì `/clear`; không có thì agent làm tiếp, máy tự nén.
 - Việc không liên quan tới việc đang làm: chủ dự án nên `/clear` trước.
@@ -292,7 +295,8 @@ Kế hoạch cũ dạng bảng hoặc emoji vẫn dùng được; khi sửa kế
 - `CLAUDE.md`/`AGENTS.md` của repo nạp vào **mọi** lượt của **mọi** phiên: `SHOULD` dưới 200 dòng; phần chỉ cần cho
   một vùng mã chuyển sang `.claude/rules/*.md` có `paths:`, quy trình dùng thỉnh thoảng chuyển thành skill, ghi chú
   cho người bảo trì đặt trong `<!-- -->` (không tốn token).
-- `CLAUDE.md` có mục `# Compact instructions` nói rõ cần giữ gì khi nén.
+- Repo có `AGENTS.md` thì `MUST` có `CLAUDE.md` chứa dòng đứng riêng `@AGENTS.md` và mục `# Compact instructions` nói rõ cần giữ gì khi nén
+  (mẫu [`CLAUDE.downstream.md`](../templates/CLAUDE.downstream.md), ADR-0061).
 - **Tiết kiệm chỉ cắt lãng phí, không cắt mục tiêu**: `MUST NOT` bỏ bớt phạm vi, mục checklist, tiêu chí nghiệm thu,
   test, cổng kiểm hay bước bảo mật của task/Phase để đỡ token. Ngữ cảnh sắp đầy thì chốt tiến độ vào tệp rồi làm tiếp,
   không vội kết thúc Phase.

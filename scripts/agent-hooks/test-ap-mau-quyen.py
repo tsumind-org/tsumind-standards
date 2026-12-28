@@ -297,5 +297,35 @@ ca("env mẫu giá trị không phải số nguyên dương ⇒ lỗi", all(len(
 ca("env mẫu không phải object ⇒ lỗi", _m.loi_env_mau(["x"]) == ["env phải là object"])
 ca("mẫu thật qua kiểm env", _m.loi_env_mau(mau_day.get("env")) == [])
 
+# KN-0097, HD-0288: khoá giao diện - danh sách khoá cố định, kiểm kiểu, đưa cả mục theo mô hình về giá trị mẫu
+ca("mẫu thật qua kiểm khoá giao diện, ngưỡng nén 200K", _m.loi_giao_dien_mau(mau_day) == [] and mau_day["autoCompactWindow"] == 200000)
+ca("mẫu mang khoá lạ ⇒ lỗi", all(len(_m.loi_giao_dien_mau({k: "x"})) == 1 for k in ("apiKeyHelper", "hooks", "model")))
+ca("autoCompactWindow mẫu sai kiểu hoặc ngoài khoảng ⇒ lỗi",
+   all(len(_m.loi_giao_dien_mau({"autoCompactWindow": v})) == 1 for v in (0, -1, 99999, 1000001, True, 2e5, "200000", "auto")))
+ca("statusLine mẫu chạy lệnh khác ⇒ lỗi", len(_m.loi_giao_dien_mau({"statusLine": {"type": "command", "command": "sh -c x"}})) == 1)
+with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as nd:
+    URL = tao_nguon(nd)
+    p = os.path.join(d, "settings.json")
+    goc = {"model": "m", "autoCompactWindow": 300000, "statusLine": {"type": "command", "command": "cu"}, "modelSettings": {
+        "a": {"autoCompactWindow": "auto", "effortLevel": "high"}, "b": {"autoCompactWindow": 200000}, "c": {"effortLevel": "low"}}}
+    json.dump(goc, open(p, "w"))
+    r = chay(p, "--kiem")
+    ca("--kiem báo ngưỡng nén lệch ở cấp ngoài và ở mô hình để auto, không báo mô hình đã đúng, không ghi",
+       r.returncode == 1 and "+ autoCompactWindow = 200000 (đang: 300000)" in r.stdout
+       and '+ modelSettings.a.autoCompactWindow = 200000 (đang: "auto")' in r.stdout and "modelSettings.b" not in r.stdout
+       and json.load(open(p)) == goc)
+    r = chay(p, "--ghi", nguon=URL)
+    sau = json.load(open(p))
+    ca("--ghi đặt ngưỡng nén + statusLine, giữ effortLevel, không thêm mục cho mô hình chưa đặt, giữ model",
+       r.returncode == 0 and sau["autoCompactWindow"] == 200000 and sau["statusLine"] == mau_day["statusLine"] and sau["model"] == "m"
+       and sau["modelSettings"] == {"a": {"autoCompactWindow": 200000, "effortLevel": "high"}, "b": {"autoCompactWindow": 200000},
+                                    "c": {"effortLevel": "low"}})
+    r = chay(p, "--ghi", nguon=URL)
+    ca("--ghi lần hai không đổi khoá giao diện", "autoCompactWindow" not in r.stdout and json.load(open(p)) == sau)
+    sai = {"modelSettings": ["x"]}
+    json.dump(sai, open(p, "w"))
+    r = chay(p, "--ghi", nguon=URL)
+    ca("modelSettings sai kiểu ⇒ thoát 2, không ghi", r.returncode == 2 and json.load(open(p)) == sai)
+
 print(("ĐẠT" if fail == 0 else "TRƯỢT") + ": %d ca trượt" % fail)
 sys.exit(1 if fail else 0)

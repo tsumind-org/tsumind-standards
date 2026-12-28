@@ -68,17 +68,26 @@ cp .standards/templates/logs/LOCKS.md logs/LOCKS.md
 chmod u+w logs/STATE.md logs/LOCKS.md
 touch logs/handover/.gitkeep
 
-# 5. Cổng kiểm: KHÔNG cần tải riêng nữa.
+# 5. Quy tắc cho agent (ADR-0061): điền phần phân vai vào AGENTS.md, CLAUDE.md chỉ nhập nó
+cp .standards/templates/AGENTS.downstream.md AGENTS.md
+sed "s/<tên-repo>/$(basename "$PWD")/" .standards/templates/CLAUDE.downstream.md > CLAUDE.md
+chmod u+w AGENTS.md CLAUDE.md
+
+# 6. Cổng kiểm: KHÔNG cần tải riêng nữa.
 # Bước 2 đã đặt sẵn scripts/check-standards.sh từ gói đồng bộ, và mỗi lần đồng
 # bộ sau nó tự cập nhật theo bản trung tâm.
 
-# 6. Commit toàn bộ
-git add .standards .standards-version .gitignore logs scripts
+# 7. Commit toàn bộ
+git add .standards .standards-version .gitignore AGENTS.md CLAUDE.md logs scripts
 git commit -m "chore(standards): đồng bộ bộ quy ước TsuMIND v3.1.0"
 ```
 
-Sau bước này, repo con `MUST` có `AGENTS.md` ở gốc trỏ về `.standards/AGENTS.md`
+Repo con `MUST` có `AGENTS.md` ở gốc trỏ về `.standards/AGENTS.md`
 và bổ sung phần phân vai riêng. Mẫu: `.standards/templates/AGENTS.downstream.md`.
+
+Repo con cũng `MUST` có `CLAUDE.md` ở gốc chứa dòng đứng riêng `@AGENTS.md` (ADR-0061). `sync-standards.sh` tạo
+tệp này khi chưa có và không ghi đè tệp đã có; cổng 5w của `check-standards.sh` kiểm. Repo còn giữ `scripts/sync-standards.sh` từ trước
+`v13.175.0` thì cập nhật script đó (lệnh ở dòng CẢNH BÁO khi đồng bộ) hoặc tạo tệp tay, vì bản cũ không tạo `CLAUDE.md`.
 
 ### 3.1. Loại `.standards/` khỏi mọi công cụ tự sửa file
 

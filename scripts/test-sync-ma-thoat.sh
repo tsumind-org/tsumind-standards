@@ -30,5 +30,18 @@ ca() { # $1 mô tả, $2 nội dung package.json (rỗng = không có), $3 chu�
 ca "không có package.json" "" "tokens đã đổi"
 ca "package.json không có script token" '{"scripts": {"test": "x"}}' "tokens đã đổi"
 ca "package.json có script token" '{"scripts": {"tokens:check": "x"}}' "liên quan trong package.json: tokens:check"
+# ADR-0061: tạo CLAUDE.md khi repo có AGENTS.md mà chưa có; đã có thì giữ nguyên; không có AGENTS.md thì không tạo.
+for co_san in khong co khong-agents; do
+  d="$(mktemp -d -p "$TMP")"; mkdir -p "$d/scripts"; cp "$ROOT/scripts/sync-standards.sh" "$d/scripts/"
+  [[ $co_san == khong-agents ]] || echo "# A" > "$d/AGENTS.md"
+  [[ $co_san != co ]] || echo "giữ nguyên" > "$d/CLAUDE.md"
+  (cd "$d" && PATH="$TMP/bin:$PATH" bash scripts/sync-standards.sh >/dev/null 2>&1) || true
+  case $co_san in
+    khong) dung=0; grep -qx '@AGENTS.md' "$d/CLAUDE.md" && ! grep -q '<tên-repo>' "$d/CLAUDE.md" && [[ -w "$d/CLAUDE.md" ]] && dung=1 ;;
+    co) dung=0; [[ "$(cat "$d/CLAUDE.md")" == "giữ nguyên" ]] && dung=1 ;;
+    *) dung=0; [[ -f "$d/.standards/VERSION" && ! -e "$d/CLAUDE.md" ]] && dung=1 ;;
+  esac
+  if [[ $dung == 1 ]]; then echo "ĐẠT: CLAUDE.md, ca $co_san"; else echo "TRƯỢT: CLAUDE.md, ca $co_san"; fails=$((fails + 1)); fi
+done
 [[ $fails -eq 0 ]] || exit 1
 echo "Tất cả ca đạt"
