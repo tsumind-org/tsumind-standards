@@ -52,7 +52,7 @@ mo_ta_muc() {  # $1 đường dẫn tuyệt đối, $2 tên tương đối với
   fi
   [[ -f "$d/AGENTS.md" ]] && ag=y; [[ -f "$d/CLAUDE.md" ]] && cl=y; [[ -d "$d/.claude" ]] && dc=y
   [[ -f "$d/.tsu/project.json" ]] && tj=y
-  # ADR-0061: có AGENTS.md thì CLAUDE.md phải nhập nó, thiếu là Claude Code không nạp quy tắc của repo.
+  # ADR-0061: có AGENTS.md thì CLAUDE.md phải nhập nó, thiếu là Claude Code không nạp quy tắc của repo. Dò sơ bộ; kiểm chính xác: check-claude-md.sh.
   if [[ -n "$ag" ]]; then nhap=khong; grep -qsE '^@(\./)?AGENTS\.md[[:space:]]*$' "$d/CLAUDE.md" && nhap=y; fi
   [[ -f "$d/.standards/VERSION" ]] && sv=$(head -c 20 "$d/.standards/VERSION" | tr -d '\n')
   # Đúng chỗ = đường dẫn dưới ROOT trùng từng ký tự (kể cả hoa/thường) với owner/repo của remote.
