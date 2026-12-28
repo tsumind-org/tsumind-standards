@@ -11,24 +11,34 @@ const LOCK_TTL_MS = 45 * 60 * 1000;
 
 // Nhãn nút bị chặn. RegExp không cờ `u` coi chữ có dấu là ký tự không thuộc từ, nên dùng (\s|$) thay \b sau chữ có dấu.
 const BLOCK = [
-  '^(gửi|send)\\s.*(xem xét|duyệt|review)',
+  '^(gửi|send)\\s.*(xem xét|duyệt|review|chứng nhận|certification)',
   '^(submit|nộp)(\\s|$)',
   '^(xuất bản|publish|huỷ xuất bản|hủy xuất bản|unpublish)(\\s|$)',
-  '^(phát hành|bắt đầu phát hành|roll ?out|release to|promote)(\\s|$)',
+  '^((bắt đầu )?(phát hành|triển khai)|(start )?roll ?out|release to|promote)(\\s|$)',
+  '^(save|lưu)\\s(and|và|&)\\s(publish|submit|send|xuất bản|phát hành|gửi|nộp)',
+  '^(yes|có|vâng|ok|đồng ý),?\\s.*(delete|remove|publish|submit|xoá|xóa|gỡ|xuất bản|phát hành|gửi)',
   '^(xoá|xóa|delete|remove|gỡ bỏ|gỡ)(\\s|$)',
-  '^(mời người dùng|gửi lời mời|invite|thêm người dùng|add user)(\\s|$)',
+  '^(mời người dùng|gửi lời mời|invite|thêm người dùng|add (new )?(users?|people|members?))(\\s|$)',
   '(thanh toán|payment|thuế|\\btax\\b|merchant)',
-  '^(tạo khoá|tạo khóa|add key|create (new )?key)(\\s|$)',
+  '^(pay|buy|mua|trả tiền)(\\s|$)',
+  '^(tạo|thêm|create|generate|add|new)\\s(.{0,30}\\s)?((?<!từ )kho[áa]|(?<!từ )khóa|keys?|secrets?)(\\s|$)',
+  '^(yêu cầu|request|đặt lại|reset)\\s(.*\\s)?(khoá|khóa|key)(\\s|$)',
   '^(vô hiệu hoá|vô hiệu hóa|disable|deactivate)(\\s|$)',
   '^(chuyển quyền sở hữu|transfer)(\\s|$)',
   '^(đóng tài khoản|close account)(\\s|$)',
 ];
 // Lưới an toàn cho sai sót, không phải ranh giới chống người cố tình phá (README mục 3).
-const CAM = /__tsu|cookies\(|storageState|localStorage|sessionStorage|indexedDB|type=["'\\]*password|unrouteAll|newCDPSession|newBrowserCDPSession|addInitScript|connectOverCDP|child_process/;
+const CAM = /__tsu|\.route\(|unroute|\.screenshot\(|import\(|require\(\s*["'`]\.|cookies\(|storageState|localStorage|sessionStorage|indexedDB|type=["'\\]*password|newCDPSession|newBrowserCDPSession|addInitScript|connectOverCDP|child_process/;
 
-const biChan = nhan => BLOCK.some(r => new RegExp(r, 'i').test(nhan));
+// Chữ của phông biểu tượng (person_add, add...) đứng trước nhãn: so cả khi bỏ chữ đó. Hàm này chạy cả trong trang.
+const khop = (ds, n) => ds.some(r => r.test(n) || r.test(n.replace(/^[a-z]+(_[a-z0-9]+)* /, '')));
+const biChan = nhan => khop(BLOCK.map(r => new RegExp(r, 'i')), nhan.normalize('NFC'));
 const buocCam = ma => (ma.match(CAM) || [null])[0];
 const boThamSo = url => url.split(/[?#]/)[0]; // tham số có thể chứa mã đăng nhập: không ghi nhật ký
+const sachLoi = e => String(e.message).split('\n')[0].replace(/https?:\/\/[^\s"'<>]+/g, boThamSo); // lỗi Playwright chép cả địa chỉ
+// Trang đăng nhập có mật khẩu, mã xác minh ở ô thường: không đọc, không chụp, không chạy bước nào ở đó.
+const DANG_NHAP = ['accounts.google.com', 'accounts.google.com.vn', 'myaccount.google.com', 'gds.google.com', 'login.live.com', 'login.microsoftonline.com', 'account.live.com'];
+const laDangNhap = url => { try { return DANG_NHAP.includes(new URL(url).hostname); } catch { return false; } };
 function hostOk(allow, url) {
   if (/^(about:blank|data:|blob:|chrome-error:|edge:)/.test(url)) return true;
   let u; try { u = new URL(url); } catch { return false; }
@@ -42,7 +52,7 @@ function nenTang(nt) {
   if (!Object.hasOwn(CFG.nen_tang, nt || '')) die(`không có nền tảng "${nt}" (có: ${Object.keys(CFG.nen_tang).join(', ')})`);
   return CFG.nen_tang[nt];
 }
-module.exports = { biChan, buocCam, boThamSo, hostOk, CFG };
+module.exports = { biChan, buocCam, boThamSo, sachLoi, laDangNhap, hostOk, CFG };
 
 function die(m) { console.error('LỖI ' + m); process.exit(2); }
 const arg = ten => { const i = process.argv.indexOf(ten); return i > 0 ? process.argv[i + 1] : undefined; };
@@ -55,15 +65,21 @@ function log(tk, rec) {
   fs.appendFileSync(f, JSON.stringify({ t: new Date().toISOString(), ...rec }) + '\n');
 }
 
+const conHan = l => Date.now() - Date.parse(l.at) < LOCK_TTL_MS;
 // Khoá lượt: mỗi tài khoản một phiên một lúc, kèm nền tảng đang làm.
 function giuKhoa(tk, as, nt) {
   if (!as) die('thiếu --as <tên phiên>');
   const l = docJson(khoa(tk));
-  if (l && l.as !== as && Date.now() - Date.parse(l.at) < LOCK_TTL_MS) die(`tài khoản "${tk}" đang do phiên ${l.as} giữ. Nhắn phiên đó, không xoá khoá hộ.`);
+  if (l && l.as !== as && conHan(l)) die(`tài khoản "${tk}" đang do phiên ${l.as} giữ. Nhắn phiên đó, không xoá khoá hộ.`);
   const nen = nt || (l && l.as === as && l.nt);
   if (!nen) die(`chưa mở nền tảng nào: chạy open ${tk} <nền tảng> --as ${as}`);
   nenTang(nen);
-  fs.writeFileSync(khoa(tk), JSON.stringify({ as, nt: nen, at: new Date().toISOString() }));
+  const cuaMinh = l && l.as === as;
+  if (l && !cuaMinh) fs.rmSync(khoa(tk), { force: true });
+  try { fs.writeFileSync(khoa(tk), JSON.stringify({ as, nt: nen, at: new Date().toISOString() }), { flag: cuaMinh ? 'w' : 'wx' }); } catch (e) {
+    if (e.code === 'EEXIST') die(`phiên khác vừa giữ tài khoản "${tk}"`);
+    throw e;
+  }
   return nen;
 }
 
@@ -72,20 +88,21 @@ function maRaoChan(allow) {
     window.__tsuGuardOn = true; window.__tsuAllow = ${JSON.stringify(allow)};
     if (window.__tsuGuard) return;
     window.__tsuGuard = true; window.__tsuBlocked = [];
-    const BLOCK = ${JSON.stringify(BLOCK)}.map(r => new RegExp(r, 'i'));
-    const norm = s => (s || '').replace(/\\s+/g, ' ').trim();
+    const khop = ${khop}, BLOCK = ${JSON.stringify(BLOCK)}.map(r => new RegExp(r, 'i'));
+    const norm = s => (s || '').replace(/\\s+/g, ' ').trim().normalize('NFC');
+    const NUT = 'button,a,[role=button],[role=link],[role=menuitem],input[type=submit],input[type=button]';
     const stop = ev => {
       if (!window.__tsuGuardOn) return;
-      const t = ev.composedPath().find(x => x.nodeType === 1);
-      const el = t && t.closest('button,[role=button],[role=menuitem],input[type=submit],input[type=button],material-button');
-      if (!el) return;
-      const nhan = [el.getAttribute('aria-label'), el.innerText, el.value].map(norm).filter(Boolean);
-      const xau = nhan.find(n => BLOCK.some(r => r.test(n)) && !window.__tsuAllow.includes(n));
+      const phim = ev.type.startsWith('key');
+      if (phim && ev.key !== 'Enter' && ev.key !== ' ') return;
+      const nut = ev.composedPath().filter(x => x.nodeType === 1 && (x.matches(NUT) || x.localName.endsWith('-button')));
+      const nhan = nut.flatMap(el => [el.getAttribute('aria-label'), el.innerText, el.value]).filter(x => typeof x === 'string').map(norm).filter(Boolean);
+      const xau = nhan.find(n => khop(BLOCK, n) && !window.__tsuAllow.includes(n));
       if (!xau) return;
       ev.stopImmediatePropagation(); ev.preventDefault();
-      if (ev.type === 'click') window.__tsuBlocked.push(xau);
+      if (ev.type === 'click' || ev.type === 'keydown') window.__tsuBlocked.push(xau);
     };
-    for (const k of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) window.addEventListener(k, stop, true);
+    for (const k of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'keydown', 'keypress']) window.addEventListener(k, stop, true);
   })();`;
 }
 
@@ -94,8 +111,34 @@ async function noi(tk) {
   try { return await chromium.connectOverCDP(`http://127.0.0.1:${CFG.tai_khoan[tk].port}`, { timeout: 8000 }); } catch { return null; }
 }
 
+// Chạy trong mọi khung của trang; khung treo hoặc vừa mất thì bỏ qua sau 3 giây.
+async function moiKhung(pg, ma) {
+  const kq = await Promise.all(pg.frames().map(f => {
+    let hen;
+    const het = new Promise(r => { hen = setTimeout(r, 3000); });
+    return Promise.race([f.evaluate(ma).catch(() => undefined), het]).finally(() => clearTimeout(hen));
+  }));
+  return kq.flat().filter(x => x !== undefined && x !== null);
+}
+const daChan = pg => moiKhung(pg, 'window.__tsuBlocked || []');
+
+// Lý do không được đọc, chụp trang này; null là được.
+async function nhayCam(pg) {
+  if (laDangNhap(pg.url())) return 'trang đăng nhập';
+  for (const f of pg.frames()) {
+    if (f !== pg.mainFrame() && laDangNhap(f.url())) {
+      const o = await f.frameElement().then(e => e.boundingBox()).catch(() => null);
+      if (o && o.width > 50 && o.height > 50) return 'trang có khung đăng nhập';
+    }
+    if (await f.locator('input[type=password],input[autocomplete*=password],input[autocomplete=one-time-code]').count().catch(() => 0)) return 'trang có ô mật khẩu hoặc mã xác minh';
+  }
+  return null;
+}
+
 async function docTruong(page) {
-  return page.evaluate(() => {
+  const vi = await nhayCam(page);
+  if (vi) throw new Error(`không đọc ô nhập: ${vi}`);
+  return moiKhung(page, () => {
     const norm = s => (s || '').replace(/\s+/g, ' ').trim();
     const nhan = el => {
       if (el.getAttribute('aria-label')) return el.getAttribute('aria-label');
@@ -121,6 +164,8 @@ async function docTruong(page) {
 
 function mo(tk, nt, as) {
   const dir = thuMuc(tk), p = nenTang(nt);
+  const l = docJson(khoa(tk));
+  if (tk !== 'agent' && fs.existsSync(dir) && !(l && l.as === as) && !(l && conHan(l))) die(`hồ sơ "${tk}" của phiên trước còn trên đĩa: chạy close ${tk} --as ${as || '<tên phiên>'} rồi mở lại`);
   giuKhoa(tk, as, nt);
   const exe = ['C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', 'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'].find(f => fs.existsSync(f));
   if (!exe) die('không thấy msedge.exe');
@@ -132,12 +177,20 @@ function mo(tk, nt, as) {
   console.log(`Đã mở Edge "${tk}" ở ${nt}. Chủ dự án tự đăng nhập trong cửa sổ đó, không lưu mật khẩu.`);
 }
 
+function xoaCu(d, ngay) {
+  if (!fs.existsSync(d)) return;
+  for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+    const f = path.join(d, e.name);
+    if (e.isFile() && Date.now() - fs.statSync(f).mtimeMs > ngay * 86400000) fs.rmSync(f, { force: true });
+  }
+}
+
 // Đóng trình duyệt, xoá hồ sơ (SECURITY_BASELINE 12.14 điểm 3). --giu chỉ cho tài khoản agent khi đủ mọi điều kiện ở mục đó.
 async function dong(tk, as, giu) {
   const dir = thuMuc(tk), l = docJson(khoa(tk));
   if (!as) die('thiếu --as <tên phiên>');
   if (giu && tk !== 'agent') die('hồ sơ chủ sở hữu luôn phải xoá, không dùng --giu');
-  if (l && l.as !== as) die(`khoá đang thuộc phiên ${l.as}, không phải ${as}`);
+  if (l && l.as !== as && conHan(l)) die(`khoá đang thuộc phiên ${l.as}, không phải ${as}`);
   const b = await noi(tk);
   if (b) {
     const s = await b.newBrowserCDPSession();
@@ -148,6 +201,9 @@ async function dong(tk, as, giu) {
     if (fs.existsSync(dir)) die('chưa xoá được hồ sơ, Edge còn mở: đóng cửa sổ rồi chạy lại');
   }
   fs.rmSync(khoa(tk), { force: true });
+  xoaCu(path.join(BASE, 'logs', tk, 'shots'), 7);
+  xoaCu(path.join(BASE, 'logs', tk), 90);
+  xoaCu(path.join(BASE, 'steps'), 1);
   log(tk, { ev: 'close', as, giu });
   console.log(giu ? 'Đã đóng Edge, giữ hồ sơ agent.' : `Đã đóng Edge và xoá hồ sơ "${tk}".`);
 }
@@ -166,6 +222,8 @@ async function lam(cmd, tk, file, as) {
   const b = await noi(tk);
   if (!b) die(`không nối được Edge "${tk}": chạy open trước`);
   const ctx = b.contexts()[0], ma = maRaoChan(allow);
+  const dangMo = ctx.pages().filter(x => /^https:/.test(x.url()) && hostOk(p.allow, x.url())), web = dangMo.filter(x => !laDangNhap(x.url()));
+  if (dangMo.length && !web.length) die('đang ở trang đăng nhập: chờ chủ dự án đăng nhập xong rồi chạy lại');
   const rec = { ev: cmd, as, nt, step: buoc ? file : null, allow };
   const anh = mk(path.join(BASE, 'logs', tk, 'shots'));
   try {
@@ -180,39 +238,53 @@ async function lam(cmd, tk, file, as) {
       }
       return r.continue();
     });
-    const cai = pg => { pg.on('domcontentloaded', () => pg.evaluate(ma).catch(() => {})); return pg.evaluate(ma).catch(() => {}); };
+    const cai = pg => {
+      pg.on('domcontentloaded', () => moiKhung(pg, ma));
+      pg.on('framenavigated', f => { // chuyển hướng phía máy chủ không đi qua route ở trên
+        if (f !== pg.mainFrame() || hostOk(p.allow, f.url())) return;
+        const goc = boThamSo(f.url());
+        console.error('CHẶN chuyển hướng ngoài danh sách: ' + goc);
+        log(tk, { ev: 'block-redirect', url: goc });
+        pg.goto('about:blank').catch(() => {});
+      });
+      return moiKhung(pg, ma);
+    };
     ctx.on('page', async pg => {
       cai(pg);
       await pg.waitForLoadState('domcontentloaded').catch(() => {});
       if (!hostOk(p.allow, pg.url())) await pg.close().catch(() => {});
     });
     await Promise.all(ctx.pages().map(cai));
-    const web = ctx.pages().filter(x => /^https:/.test(x.url()) && hostOk(p.allow, x.url()));
+    await Promise.all(ctx.pages().map(pg => moiKhung(pg, 'void (window.__tsuBlocked = [])'))); // chỉ báo nút bị chặn ở lần chạy này
     let page = web[web.length - 1] || await ctx.newPage();
     const chup = async duoi => {
-      if (await page.locator('input[type=password]').count().catch(() => 1)) { console.log('Trang có ô mật khẩu: không chụp.'); return null; }
+      const vi = await nhayCam(page);
+      if (vi) { console.log(`Không chụp: ${vi}.`); return null; }
       const f = path.join(anh, stamp() + duoi + '.png');
-      return page.screenshot({ path: f, timeout: 4000 }).then(() => f, () => null); // cửa sổ bị che thì chụp treo
+      if (!(await page.screenshot({ path: f, timeout: 4000 }).then(() => true, () => false))) return null; // cửa sổ bị che thì chụp treo
+      if (!(await nhayCam(page))) return f;
+      fs.rmSync(f, { force: true }); // trang đổi sang đăng nhập trong lúc chụp
+      return null;
     };
     if (buoc) {
       rec.truoc = await chup('-truoc');
-      const tsb = { fields: () => docTruong(page), blocked: (pg = page) => pg.evaluate('window.__tsuBlocked || []') };
+      const tsb = { fields: () => docTruong(page), blocked: (pg = page) => daChan(pg), shot: () => chup('-buoc') };
       const kq = (await buoc({ page, ctx, tsb })) || {};
       if (kq.page) page = kq.page;
       if (kq.log !== undefined) console.log(typeof kq.log === 'string' ? kq.log : JSON.stringify(kq.log, null, 1));
     } else if (cmd === 'fields') console.log(JSON.stringify(await docTruong(page), null, 1));
-    const chan = await page.evaluate('window.__tsuBlocked || []').catch(() => []);
+    const chan = (await Promise.all(ctx.pages().map(daChan))).flat();
     if (chan.length) { rec.chan = chan; console.log('ĐÃ CHẶN nút: ' + chan.join(' | ')); process.exitCode = 3; }
     rec.sau = await chup('-sau');
     rec.url = boThamSo(page.url());
     console.log('URL ' + rec.url + '\nẢNH ' + (rec.sau || '(không chụp)'));
   } catch (e) {
-    rec.loi = String(e.message).split('\n')[0];
+    rec.loi = sachLoi(e);
     console.error('LỖI bước: ' + rec.loi);
     process.exitCode = 1;
   } finally {
     log(tk, rec);
-    for (const pg of ctx.pages()) await pg.evaluate('window.__tsuGuardOn = false').catch(() => {}); // trả nút cho người dùng bấm tay
+    for (const pg of ctx.pages()) await moiKhung(pg, 'void (window.__tsuGuardOn = false)'); // trả nút cho người dùng bấm tay
     await ctx.unrouteAll({ behavior: 'ignoreErrors' }).catch(() => {});
     await b.close().catch(() => {}); // chỉ ngắt nối, không đóng Edge
   }
@@ -231,4 +303,4 @@ async function main() {
   else if (['run', 'fields', 'shot'].includes(cmd)) await lam(cmd, tk, x, as);
   else die('lệnh: open | run | fields | shot | close | status');
 }
-if (require.main === module) main().catch(e => { console.error('LỖI ' + String(e.message).split('\n')[0]); process.exit(1); });
+if (require.main === module) main().catch(e => { console.error('LỖI ' + sachLoi(e)); process.exit(1); });

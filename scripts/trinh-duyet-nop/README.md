@@ -31,6 +31,8 @@ tsb.sh close chu-so-huu --as <phiên>            # 👤 đăng xuất xong: đó
 tsb.sh status
 ```
 
+Còn hồ sơ `chu-so-huu` của phiên trước thì `open` từ chối: chạy `close` trước (được khi khoá đã quá 45 phút).
+
 Tệp bước:
 
 ```js
@@ -43,15 +45,17 @@ module.exports = async ({ page, ctx, tsb }) => {
 - Tài khoản: `chu-so-huu`, `agent`. Nền tảng: `play`, `partner`, `search`, `bing`. Sửa danh sách ở `profiles.json`.
 - Mỗi tài khoản một phiên một lúc (khoá 45 phút, gia hạn mỗi lần chạy). Phiên khác đang giữ thì nhắn phiên đó.
 - Nhật ký và ảnh chụp ở `%LOCALAPPDATA%\tsumind-nop-duyet\logs`. Ảnh có thể chứa thông tin cá nhân: không đưa vào repo khi chưa che.
+  `close` xoá ảnh quá 7 ngày, nhật ký quá 90 ngày, tệp bước quá 1 ngày.
 - Mã thoát: `0` xong, `1` bước lỗi, `2` sai cách gọi hoặc bị khoá, `3` có nút bị chặn.
 
 ## 3. Rào chắn
 
-- Chặn nút gửi duyệt, phát hành, xoá, mời người dùng, thanh toán, tạo khoá, chuyển quyền sở hữu. Được phép bấm theo `STORE_SUBMISSION.md` mục 3.2
+- Chặn nút, liên kết (chuột và phím Enter, phím cách, kể cả trong iframe) gửi duyệt, phát hành, xoá, mời người dùng, thanh toán, tạo khoá, chuyển quyền sở hữu. Được phép bấm theo `STORE_SUBMISSION.md` mục 3.2
   thì thêm `--allow "<nhãn nguyên văn>"` cho đúng lần chạy đó.
-- Chỉ mở `https` và tên miền đã khai của nền tảng đang làm.
-- Không đọc ô mật khẩu, mã dùng một lần; không chụp trang có ô mật khẩu; nhật ký bỏ tham số của địa chỉ.
-- Từ chối tệp bước đọc cookie, bộ nhớ trình duyệt hoặc tắt rào chắn.
+- Chỉ mở `https` và tên miền đã khai của nền tảng đang làm; bị máy chủ chuyển hướng ra ngoài thì về trang trống.
+- Ở trang đăng nhập của Google, Microsoft: từ chối `run`, `fields`, `shot`. Trang khác có ô mật khẩu hoặc mã xác minh: không đọc, không chụp.
+- Nhật ký và thông báo lỗi bỏ tham số của địa chỉ.
+- Từ chối tệp bước đọc cookie, bộ nhớ trình duyệt, tự chụp ảnh (dùng `tsb.shot()`), nạp tệp bước khác hoặc tắt rào chắn.
 - `close` luôn xoá hồ sơ. `--giu` chỉ nhận tài khoản `agent`, khi đủ mọi điều kiện ở mục 12.14 điểm 3.
 
 Đây là lưới an toàn cho sai sót, không chặn được người cố tình phá: đọc tệp bước trước khi chạy, và chỉ chạy tệp do phiên mình viết.
