@@ -69,8 +69,8 @@ chmod u+w logs/STATE.md logs/LOCKS.md
 touch logs/handover/.gitkeep
 
 # 5. Quy tắc cho agent (ADR-0061): điền phần phân vai vào AGENTS.md, CLAUDE.md chỉ nhập nó
-cp .standards/templates/AGENTS.downstream.md AGENTS.md
-sed "s/<tên-repo>/$(basename "$PWD")/" .standards/templates/CLAUDE.downstream.md > CLAUDE.md
+[ -e AGENTS.md ] || cp .standards/templates/AGENTS.downstream.md AGENTS.md   # đã có thì giữ nguyên
+[ -e CLAUDE.md ] || sed "s/<tên-repo>/$(basename "$PWD")/" .standards/templates/CLAUDE.downstream.md > CLAUDE.md
 chmod u+w AGENTS.md CLAUDE.md
 
 # 6. Cổng kiểm: KHÔNG cần tải riêng nữa.
@@ -99,6 +99,9 @@ ghi đè file: Prettier, ESLint `--fix`, Black, `dotnet format`, `clang-format`,
 printf '\n# Bản sao chỉ-đọc của bộ quy ước trung tâm - không định dạng lại.\n.standards/\n' >> .prettierignore
 printf '\n# Bản sao chỉ-đọc của bộ quy ước trung tâm - không lint, không sửa.\n.standards/\n' >> .eslintignore
 ```
+
+Bộ chạy test của repo con (Vitest, Jest, pytest, `node --test`...) cũng `MUST` loại `.standards/**`: test trong gói đồng bộ viết cho repo trung tâm, chạy ở
+repo con sẽ trượt hoặc làm chậm CI mà không báo lỗi thật nào của repo đó.
 
 **Vì sao bắt buộc:** `MANIFEST.sha256` băm từng byte của mỗi file quy ước. Một
 lần Prettier chạy qua là đủ đổi dấu cách và xuống dòng, làm lệch băm, và

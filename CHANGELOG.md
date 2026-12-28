@@ -8,6 +8,12 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.175.1 - 28/12/2026
+
+- `tsu-phieu moi --repo <tên> --tao` chạy trong worktree của repo đó thì tạo phiếu ở worktree, không ghi sang bản clone chính. `chinh-thuc` giữ phần nội dung sau dấu `·` ở dòng mã phiếu. Máy đang dùng thì cài lại `tsu-phieu`.
+- `SYNC.md` mục 3.1: bộ chạy test của repo con phải loại `.standards/**`.
+- Tên hiển thị của sản phẩm `tmylink` đổi thành "Tmy LINK" (HD-0287). Mã sản phẩm, tên miền, mã gói giữ nguyên.
+
 ## 13.175.0 - 28/12/2026
 
 - **Repo có `AGENTS.md` phải có `CLAUDE.md` nhập nó** (ADR-0061, KN-0099): thiếu thì Claude Code bỏ qua toàn bộ quy tắc của repo mà không cảnh báo. Mẫu `templates/CLAUDE.downstream.md`; `sync-standards.sh` tạo tệp khi chưa có.

@@ -323,6 +323,20 @@ def main() -> int:
                 sai.append(r.stdout + r.stderr)
         ca("cấp mã từ worktree luôn ra số chính", not sai, "".join(sai))
 
+        # 14. BG-0049: --repo theo tên khi đang đứng trong worktree của repo đó ⇒ tệp nằm ở worktree, không sang bản clone chính
+        rw2 = run(env, "moi", "BG", "o-worktree", "--repo", "tsumind-x", "--tao", cwd=wt)
+        tw = list((wt / "logs/handover").glob("*_o-worktree.md"))
+        ca("--repo theo tên trong worktree ⇒ tạo tệp ở worktree", len(tw) == 1
+           and not list((g / "logs/handover").glob("*_o-worktree.md")), rw2.stdout + rw2.stderr)
+
+        # 15. phiếu kênh #6: chinh-thuc giữ phần sau dấu `·` cùng dòng Mã phiếu
+        tc = phieu(wt, "20261228_KN-TQ7XB_giu-duoi.md", "`KN-TQ7XB` · **Từ**: may-khac · **Ưu tiên**: cao")
+        rc2 = run(env, "chinh-thuc", str(tc))
+        mc = list((wt / "logs/handover").glob("*_KN-0*_giu-duoi.md"))
+        nd = mc[0].read_text(encoding="utf-8") if len(mc) == 1 else ""
+        ca("chinh-thuc giữ phần sau dấu ·", " · **Từ**: may-khac · **Ưu tiên**: cao\n" in nd and "KN-TQ7XB" not in nd
+           and nd.count("**Mã phiếu**: KN-0") == 1, rc2.stdout + rc2.stderr + nd)
+
     print(f"tsu-phieu: {OK} ca đạt, {FAIL} ca trượt")
     return 1 if FAIL else 0
 

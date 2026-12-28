@@ -20,6 +20,8 @@
 > **28/12/2026 - giao phiên điều phối cho máy `dell`** (chủ dự án chọn): làm theo `logs/handover/20261227_BG-0049_chuyen-phien-dieu-phoi-sang-may-khac.md`, gồm nộp sitemap cho 12 website còn lại. Trên `vp`: kho
 > `tsu-kho` đã chạy (26 mục, 0 lỗi), `sao-luu-khoa-ky.sh --cai-dat` đã chạy lại, không còn worktree. Dọn build: 0 GB (không build).
 >
+> **28/12/2026 - `13.175.1`** (`dell`, mục 7, 8 của `BG-0049`): sửa `tsu-phieu` (worktree, dấu `·`), nhắc loại `.standards/**` khỏi bộ test, HD-0287. Rà sâu 28/12: `tsuguard` báo 1 chuỗi giả ở `scripts/kv/test-tsu-kv.py`, đã ghim ngoại lệ; Pillow chưa có bản vá, giữ theo `THREAT_MODEL.md` mục 3.
+>
 > **28/12/2026 - `13.175.0`** (`dell`, mục 1 của `BG-0049`): `KN-0097`, `HD-0288`, `KN-0099` làm xong phần mã và tài liệu (ADR-0061, cổng 5w, ngưỡng nén 200K). Đo lại bốn ca nạp `CLAUDE.md` trên `dell`: khớp phiếu.
 > 👤 Áp lại bộ hook một lần ở mỗi máy (lệnh ở `scripts/agent-hooks/README.md`). **Bước tiếp**: đổi `~/projects/CLAUDE.md` sang mẫu mới ở từng máy, rút gọn `AGENTS.md` (391 dòng), rồi mục 2 của `BG-0049`. Dọn build: 0 GB (không build).
 >
