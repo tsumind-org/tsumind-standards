@@ -239,7 +239,7 @@ if [[ -f "$GATE_SRC" ]]; then
   fi
 fi
 
-# CLAUDE.md của repo con (ADR-0061): chỉ tạo khi chưa có, không bao giờ ghi đè. Đã có thì cổng 5w của check-standards.sh kiểm.
+# CLAUDE.md của repo con (ADR-0061): chỉ tạo khi chưa có, không bao giờ ghi đè. Đã có thì chỉ dò sơ bộ, cổng 5w của check-standards.sh kiểm.
 MAU_CLAUDE="$DEST/templates/CLAUDE.downstream.md"
 if [[ -f AGENTS.md && ! -e CLAUDE.md && ! -L CLAUDE.md && -f "$MAU_CLAUDE" ]]; then
   ten_repo="$(basename "$(git remote get-url origin 2>/dev/null || pwd)" .git)"

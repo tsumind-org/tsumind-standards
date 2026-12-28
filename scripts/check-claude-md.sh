@@ -15,12 +15,21 @@ cd "$root" || exit 2
 
 mau="mẫu: templates/CLAUDE.downstream.md của bộ quy ước"
 loi=()
-if [ ! -f CLAUDE.md ]; then
+if [ -L CLAUDE.md ]; then
+  loi+=("CLAUDE.md là symlink: dùng tệp thật có dòng đứng riêng @AGENTS.md, vì bản clone trên Windows có thể không giữ symlink ($mau)")
+elif [ ! -f CLAUDE.md ]; then
   loi+=("có AGENTS.md mà thiếu CLAUDE.md ở gốc repo ($mau)")
 else
-  # Bỏ CR để tệp CRLF không bị báo sai; dòng nhập nằm trong khối mã ``` thì Claude Code không nhập nên không tính.
-  if ! tr -d '\r' < CLAUDE.md | awk '/^[ \t]*(```|~~~)/{k=!k; next} !k && /^@(\.\/)?AGENTS\.md[ \t]*$/{thay=1} END{exit !thay}'; then
-    loi+=("CLAUDE.md không có dòng đứng riêng @AGENTS.md, nên Claude Code không nạp AGENTS.md ($mau)")
+  # Bỏ CR và BOM để không báo sai. Dòng nhập trong khối mã hay chú thích HTML không tính; khối mã chỉ đóng bằng hàng rào cùng ký tự, đủ dài.
+  if ! tr -d '\r' < CLAUDE.md | sed $'1s/^\xEF\xBB\xBF//' | awk '
+    { t=$0; gsub(/^[ \t]+|[ \t]+$/, "", t) }
+    k { if (length(t) >= n && t ~ ("^" c "+$")) k=0; next }
+    cm { if (t ~ /-->/) cm=0; next }
+    t ~ /^(```|~~~)/ { c=substr(t,1,1); n=0; while (substr(t,n+1,1) == c) n++; k=1; next }
+    t ~ /^<!--/ { if (t !~ /-->/) cm=1; next }
+    /^@(\.\/)?AGENTS\.md[ \t]*$/ { thay=1 }
+    END { exit !thay }'; then
+    loi+=("CLAUDE.md không có dòng đứng riêng @AGENTS.md (đầu dòng, ngoài khối mã và chú thích) để nạp AGENTS.md ($mau)")
   fi
   # Trùng = phần lớn dòng dài của AGENTS.md chép lại trong CLAUDE.md; so nguyên tệp thì sót bản chép chỉ khác tiêu đề.
   read -r chung tong < <(tr -d '\r' < AGENTS.md | awk 'NR==FNR{a[$0]; next} length($0)>=40{t++; if ($0 in a) c++} END{print c+0, t+0}' <(tr -d '\r' < CLAUDE.md) -)
