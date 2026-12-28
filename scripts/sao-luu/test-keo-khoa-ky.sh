@@ -9,7 +9,7 @@ C="$HOME/.config/tsumind-keo-khoa-ky.conf"; NG="$tmp/nguon"; D="$HOME/sao-luu/kh
 mkdir -p "$HOME/.config" "$NG" "$tmp/bin"
 printf '#!/bin/sh\necho "$@" >>"%s/systemctl.log"\n' "$tmp" >"$tmp/bin/systemctl"
 printf '#!/bin/sh\n[ ! -e "%s/hong" ] || exit 1\necho x >>"%s/bao.log"\n' "$tmp" "$tmp" >"$tmp/bin/msg.exe"
-printf '#!/bin/sh\nexit 1\n' >"$tmp/bin/notify-send"
+printf '#!/bin/sh\nexit 1\n' >"$tmp/bin/notify-send"; printf '#!/bin/sh\n[ ! -e "%s/hong" ] || exit 1\necho "$*" >>"%s/ps.log"\n' "$tmp" "$tmp" >"$tmp/bin/powershell.exe"
 chmod +x "$tmp/bin/"*; export PATH="$tmp/bin:$PATH"
 SC="$here/keo-khoa-ky.sh"; n_fail=0
 chk() { if eval "$2"; then echo "  ĐẠT   $1"; else echo "  TRƯỢT $1"; n_fail=$((n_fail + 1)); fi; }
@@ -60,6 +60,8 @@ mkdir -p "$D/.cho/config-tsumind-lm-20270101T000006Z-00000006.tar.age/x"; chmod 
 mv "$NG" "$NG.tat"; touch -d '+300 days' "$TT.dat"; lai; chk "giờ lượt đạt ở tương lai: coi là hết hạn, có báo" '! chay && [ "$(bao)" = 1 ]'
 touch "$tmp/hong"; lai; chk "không hiện được hộp báo: không đánh dấu đã báo" '! chay && [ ! -e "$TT.bao" ]'; rm "$tmp/hong"
 chk "lượt sau báo lại được" '! chay && [ "$(bao)" = 1 ]'
+cp "$tmp/bin/msg.exe" "$tmp/msg"; printf '#!/bin/sh\nexit 1\n' >"$tmp/bin/msg.exe"; lai
+chk "không có msg.exe: báo qua PowerShell" '! chay && grep -q "chua keo duoc" "$tmp/ps.log" && [ -s "$TT.bao" ]'; cp "$tmp/msg" "$tmp/bin/msg.exe"
 lai; rm -f "$TT.loi"; mkdir "$TT.loi" "$TT.bao"; chk "không ghi được trạng thái: vẫn báo" '! chay && [ "$(bao)" = 1 ]'; rmdir "$TT.loi" "$TT.bao"
 lai; mkdir "$TT.bao"; chk "canh: không ghi được dấu thì mỗi lượt chỉ một hộp" '! chay --canh && [ "$(bao)" = 1 ]'; rmdir "$TT.bao"
 lai; chk "canh: quá hạn và kéo lại vẫn trượt thì báo một lần" '! chay --canh && ! chay --canh && [ "$(bao)" = 1 ]'

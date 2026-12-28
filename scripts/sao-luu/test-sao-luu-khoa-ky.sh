@@ -27,13 +27,15 @@ chk "không in giá trị hay khoá giải mã" '! grep -q "gia-tri-thu\|AGE-SEC
 chk "--kiem đạt" kiem
 # Bộ canh và diễn tập
 printf '#!/bin/sh\n[ ! -e "%s/hong" ] || exit 1\necho x >>"%s/bao.log"\n' "$tmp" "$tmp" >"$tmp/bin/msg.exe"
-printf '#!/bin/sh\nexit 1\n' >"$tmp/bin/notify-send"; chmod +x "$tmp/bin/"*
+printf '#!/bin/sh\nexit 1\n' >"$tmp/bin/notify-send"; printf '#!/bin/sh\n[ ! -e "%s/hong" ] || exit 1\necho "$*" >>"%s/ps.log"\n' "$tmp" "$tmp" >"$tmp/bin/powershell.exe"; chmod +x "$tmp/bin/"*
 canh() { bash "$SC" --canh >/dev/null 2>&1; }
 dt() { printf '%s\n' "$1" | bash "$SC" --dien-tap >"$tmp/dt" 2>&1; }
 chk "cài đặt: có bộ canh riêng" 'grep -q -- "--canh" "$HOME/.config/systemd/user/tsumind-canh-khoa-ky.service" && grep -q "tsumind-canh-khoa-ky.timer" "$tmp/systemctl.log"'
 chk "canh: đạt thì im lặng" 'canh && [ ! -e "$tmp/bao.log" ]'
 mv "$TT" "$tmp/tt"; chk "canh: trượt thì mã 1, báo một lần mỗi ngày" '! canh && ! canh && [ "$(wc -l <"$tmp/bao.log")" = 1 ]'
 BAO="$TT.bao"; rm -f "$BAO" "$tmp/bao.log"; touch "$tmp/hong"; chk "canh: hộp báo không hiện được thì không đánh dấu đã báo" '! canh && [ ! -e "$BAO" ]'; rm "$tmp/hong"
+cp "$tmp/bin/msg.exe" "$tmp/msg"; printf '#!/bin/sh\nexit 1\n' >"$tmp/bin/msg.exe"
+chk "canh: không có msg.exe thì báo qua PowerShell" '! canh && grep -q "dang truot" "$tmp/ps.log" && [ -s "$BAO" ]'; cp "$tmp/msg" "$tmp/bin/msg.exe"; rm -f "$BAO"
 mkdir "$BAO"; chk "canh: không ghi được dấu vẫn báo" '! canh && [ "$(wc -l <"$tmp/bao.log")" = 1 ]'; rmdir "$BAO"; mv "$tmp/tt" "$TT"
 cp "$KEY" "$tmp/khoa-ngoai"
 # shellcheck disable=SC2034  # dùng trong chuỗi eval của chk

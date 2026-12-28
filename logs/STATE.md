@@ -4,7 +4,7 @@
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
 <!-- LUU-Y:DAU -->
-- Hàng đợi: `logs/handover/20261226_BG-0041_phien-dieu-phoi-ke-tiep.md` mục 2, chờ chủ dự án ở mục 3; uỷ quyền ở BG-0026 mục 0. Phase XK-DP (`XD-0096` ở `tsumind-infra`): mỗi tin nhắn một bước. Phiếu riêng tư BG-0027 ở `tsumind-infra`, không chép ra ngoài.
+- Máy ghi: `dell` (28/12/2026). Hàng đợi: `BG-0049` mục 3, uỷ quyền ở mục 0 và BG-0026 mục 0. Phase XK-DP (`XD-0096` ở `tsumind-infra`): mỗi tin nhắn một bước. Phiếu riêng tư BG-0027 ở `tsumind-infra`, không chép ra ngoài.
 - Từ `v13.150.0` (ADR-0055) mỗi repo một lúc chỉ một máy có phiên ghi: chạy `kiem-mot-may.py` trước khi sửa. Phiên khác cùng máy vẫn phát hành repo này: `git fetch` rồi mới chọn số bản, số ADR.
 - Environment ký chỉ `nguyentrangtinhsu` duyệt, bằng tay (`v13.141.0`). Agent không duyệt thay.
 - Kho Bitwarden: đã nối `vp`; `lm` báo đã nối 26/12/2026 (khoá máy hết hạn 26/03/2027); `dell` chưa xác nhận. Token chỉ lấy từ kho (ADR-0058): `tsu-kv xac-minh` xem bó nào sống; tối 26/12 không còn bó lệch.
@@ -17,9 +17,12 @@
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
+> **28/12/2026 - giao phiên điều phối cho máy `dell`** (chủ dự án chọn): làm theo `logs/handover/20261227_BG-0049_chuyen-phien-dieu-phoi-sang-may-khac.md`, gồm nộp sitemap cho 12 website còn lại. Trên `vp`: kho
+> `tsu-kho` đã chạy (26 mục, 0 lỗi), `sao-luu-khoa-ky.sh --cai-dat` đã chạy lại, không còn worktree. Dọn build: 0 GB (không build).
+>
 > **27/12/2026 - `13.171.0` đến `13.173.0`**: `LM-134` xong (nhắc kho đầu phiên, lịch kiểm token thứ Hai, đã cài trên `vp`), `HD-0265` xong, `KN-0095` và mục 2, 7 của `KN-0091` xong; mỗi bản đều rà độc lập.
 > Bộ quy ước đã dời sang `~/projects/tsumind-org/tsumind-standards`, đường cũ là symlink. #602 đã gộp. Bộ hook đã áp lại trên `vp`.
-> **Bước tiếp**: chạy lại `sao-luu-khoa-ky.sh --cai-dat` trên `vp`, `lm`; máy `dell` đổi sang `keo-khoa-ky.sh` chung (`MACHINE_REBUILD.md` mục 22); mục 4 và 8 của `KN-0091`; `XD-0110` nộp sitemap (hạn 07/01/2027).
+> **Bước tiếp**: chạy lại `sao-luu-khoa-ky.sh --cai-dat` trên `vp`, `lm`; máy `dell` đổi sang `keo-khoa-ky.sh` chung (`MACHINE_REBUILD.md` mục 22); mục 4 của `KN-0091`; phiếu kênh #5 của `lm` (tệp L1b). `XD-0110` xong: đã nộp sitemap `guard` ở Google và Bing 27/12/2026.
 > 👤 Còn chờ: xác nhận mục 3 của `KN-0091` (thứ tự nền tảng và tên miền trò chơi), diễn tập khôi phục khoá lần đầu. Dọn build: 0 GB (không build).
 >
 > **27/12/2026 - rà phiếu từ DELL và LM** (chủ dự án yêu cầu): kênh phiếu trực tiếp của ADR-0048 mục 2.2 chỉ nối DELL và LM, `TSUMIND-DEV` không đọc được, nên `LM-133`, `LM-134`, `LM-135` chưa kiểm được từ máy này.
@@ -27,7 +30,7 @@
 >
 > **27/12/2026 - `13.169.0`**: đọc xong `LM-133`, `LM-134`, `LM-135` qua phiếu `KN-0091` (`tsumind-infra` #48). `LM-133` đóng, `LM-135` xong phía LM, `LM-134` làm phần tài liệu.
 > **Bước tiếp** (cần rà độc lập): hook báo trạng thái kho đầu phiên, câu lỗi `tsu-kv.py`, lịch `tsu-kv xac-minh`, `dat-khoa-may.sh`; mục 2, 3, 4, 7, 8 của `KN-0091`.
-> Chủ dự án quyết 27/12/2026: **giữ quy tắc hiện hành về khoá ký phát hành**, không theo đề xuất ở mục 1 của `KN-0091`; agent không tạo, giữ hay dùng khoá ký phát hành.
+> Chủ dự án quyết 27/12/2026: **giữ quy tắc hiện hành về khoá ký phát hành**, không theo đề xuất ở mục 1 của `KN-0091`. **Đã thay cùng ngày** bằng ADR-0060 (`13.174.0`): agent tạo, cất, dùng khoá ký của repo mình qua `tsu-kho`.
 > CI `tsumind-infra` hết hạn mức tháng (chủ dự án xác nhận): PR #46, #47, #48 chờ hạn mức mới, chạy lại CI rồi mới gộp, không vượt cổng.
 >
 > **27/12/2026 - `13.168.0`** (chủ dự án duyệt): kênh phiếu chung ba máy `tsu-kenh` (ADR-0059) trên Issues của `agent-kb`. `HD-0282`: gỡ gói ở `linux-packages` #70, 👤 duyệt lượt `xuat-ban` để kho công khai bỏ gói.
