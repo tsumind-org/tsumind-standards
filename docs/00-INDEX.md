@@ -232,6 +232,7 @@
 | `scripts/check-standards.sh` | Cổng kiểm quy ước |
 | `scripts/kho/` | `tsu-kho`: kho khoá ký, token, cấu hình mã hoá trên OneDrive (ADR-0060); cài, dùng, khôi phục ở `README.md` |
 | `scripts/sao-luu/` | Sao lưu máy agent lớp 1: mirror GitHub + timer systemd (ADR-0034 mục 3.5); `sao-luu-khoa-ky.sh`: sao lưu mã hoá khoá ký của máy (KN-0079) |
+| `scripts/trinh-duyet-nop/` | `tsb`: agent điều khiển Edge ở hồ sơ riêng để nộp duyệt, có rào chắn (`STORE_SUBMISSION.md` mục 2); cài, dùng ở `README.md` |
 | `scripts/build-tokens.mjs` | Sinh `tokens.css` từ JSON |
 | `scripts/check-contrast.mjs` | Cổng canh tương phản WCAG |
 | `proposals/` | Đề xuất đẩy ngược từ repo con |

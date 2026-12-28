@@ -346,7 +346,10 @@ def goc_repo_nhan(p: str | None) -> Path:
         loi(f"tên repo '{p}' sai khuôn [a-z0-9-]")
     # Đang đứng trong work tree của chính repo đó (kể cả worktree ngoài ~/projects): ghi ở đây, không ghi sang bản clone chính.
     day = git(Path("."), "rev-parse", "--show-toplevel").strip()
-    if day and git(Path(day), "remote", "get-url", "origin").strip() and ten_repo(Path(day)) == ten:
+    url = git(Path(day), "remote", "get-url", "origin").strip() if day else ""
+    if url and ten_repo(Path(day)) == ten:
+        chu = re.split(r"[/:]", re.sub(r"\.git$", "", url.rstrip("/")))[-2:-1]
+        print(f"LƯU Ý: '{p}' là repo đang đứng ({'/'.join([*chu, ten])}); repo trùng tên của chủ khác thì truyền thư mục", file=sys.stderr)
         return Path(day)
     thay = []
     for g in goc_quet():
@@ -452,7 +455,8 @@ def lenh_moi(a: argparse.Namespace) -> int:
 def dat_dong_ma(txt: str, ma: str, giu_duoi: bool = False) -> str:
     """Đặt mã ở dòng **Mã phiếu**. `giu_duoi`: phiếu đã viết thì giữ phần sau dấu `·` (người gửi, ưu tiên... viết cùng dòng)."""
     if DONG_MA_RE.search(txt):  # thay CẢ dòng (dòng mẫu còn chú thích khuôn/hướng dẫn)
-        if giu_duoi:
+        cu = DONG_MA_RE.search(txt).group(0)
+        if giu_duoi and "<" not in cu and "NNNN" not in cu:  # dòng mẫu chưa điền thì thay cả dòng
             return re.sub(r"(?m)^(\s*[-*]?\s*\*\*Mã phiếu\*\*\s*:)[^·\n]*?([ \t]*·.*)?$",
                           lambda m: f"{m.group(1)} {ma}{m.group(2) or ''}", txt, count=1)
         return re.sub(r"(?m)^(\s*[-*]?\s*\*\*Mã phiếu\*\*\s*:).*$", lambda m: f"{m.group(1)} {ma}", txt, count=1)

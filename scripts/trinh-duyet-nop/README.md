@@ -1,0 +1,64 @@
+# tsb - agent điều khiển Edge ở hồ sơ riêng để nộp duyệt
+
+Dùng cho Play Console, Partner Center, Search Console, Bing Webmaster trên máy Windows + WSL. Quy trình nộp: [`STORE_SUBMISSION.md`](../../docs/STORE_SUBMISSION.md)
+mục 2-3. Điều kiện của hồ sơ trình duyệt và cổng gỡ lỗi: [`SECURITY_BASELINE.md`](../../docs/SECURITY_BASELINE.md) mục 12.14.
+
+## 1. Cài (một lần mỗi máy)
+
+Cần Node.js bản Windows (`winget install OpenJS.NodeJS.LTS`), rồi:
+
+```bash
+scripts/trinh-duyet-nop/tsb.sh cai-dat
+```
+
+Lệnh cài `playwright-core` đúng bản trong `package-lock.json` vào `%LOCALAPPDATA%\tsumind-nop-duyet`, không tải trình duyệt.
+Kiểm rào chắn trên Edge thật, không cần đăng nhập (dòng kết quả phải là `ĐẠT`):
+
+```bash
+cd scripts/trinh-duyet-nop
+./tsb.sh open agent search --as thu
+./tsb.sh run agent ./thu-rao-chan.cjs --as thu
+./tsb.sh close agent --as thu
+```
+
+## 2. Dùng
+
+```bash
+tsb.sh open chu-so-huu search --as <phiên>      # mở Edge, 👤 tự đăng nhập
+tsb.sh fields chu-so-huu --as <phiên>           # liệt kê ô nhập đang hiện
+tsb.sh run chu-so-huu <bước.cjs> --as <phiên>   # chạy một tệp bước
+tsb.sh close chu-so-huu --as <phiên>            # 👤 đăng xuất xong: đóng Edge, xoá hồ sơ
+tsb.sh status
+```
+
+Tệp bước:
+
+```js
+module.exports = async ({ page, ctx, tsb }) => {
+  await page.getByRole('textbox', { name: 'Tên ứng dụng' }).fill('TsuLich');
+  return { log: await tsb.fields() }; // đọc lại để đối chiếu với tệp hồ sơ
+};
+```
+
+- Tài khoản: `chu-so-huu`, `agent`. Nền tảng: `play`, `partner`, `search`, `bing`. Sửa danh sách ở `profiles.json`.
+- Mỗi tài khoản một phiên một lúc (khoá 45 phút, gia hạn mỗi lần chạy). Phiên khác đang giữ thì nhắn phiên đó.
+- Nhật ký và ảnh chụp ở `%LOCALAPPDATA%\tsumind-nop-duyet\logs`. Ảnh có thể chứa thông tin cá nhân: không đưa vào repo khi chưa che.
+- Mã thoát: `0` xong, `1` bước lỗi, `2` sai cách gọi hoặc bị khoá, `3` có nút bị chặn.
+
+## 3. Rào chắn
+
+- Chặn nút gửi duyệt, phát hành, xoá, mời người dùng, thanh toán, tạo khoá, chuyển quyền sở hữu. Được phép bấm theo `STORE_SUBMISSION.md` mục 3.2
+  thì thêm `--allow "<nhãn nguyên văn>"` cho đúng lần chạy đó.
+- Chỉ mở `https` và tên miền đã khai của nền tảng đang làm.
+- Không đọc ô mật khẩu, mã dùng một lần; không chụp trang có ô mật khẩu; nhật ký bỏ tham số của địa chỉ.
+- Từ chối tệp bước đọc cookie, bộ nhớ trình duyệt hoặc tắt rào chắn.
+- `close` luôn xoá hồ sơ. `--giu` chỉ nhận tài khoản `agent`, khi đủ mọi điều kiện ở mục 12.14 điểm 3.
+
+Đây là lưới an toàn cho sai sót, không chặn được người cố tình phá: đọc tệp bước trước khi chạy, và chỉ chạy tệp do phiên mình viết.
+
+## 4. Kinh nghiệm
+
+- Ô chọn của Play: đưa con trỏ vào ô rồi nhấn phím cách, vì `check()` có lúc không ăn.
+- Chờ trang bằng độ dài chữ đứng yên, không dựa vào `progressbar`.
+- Nút "Gửi" ở mục Sơ đồ trang web của Search Console chỉ nhận chuột thật: `page.bringToFront()` rồi `click()`, đóng khung báo, đọc lại bảng.
+- Trang còn thay đổi chưa lưu thì chặn điều hướng: nhận hộp thoại `beforeunload`.
