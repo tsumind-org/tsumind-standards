@@ -22,7 +22,7 @@ fi
 
 echo "1/6 Gói cần cho job"
 thieu=""
-for l in nft:nftables age:age jq:jq git:git curl:curl zip:zip unzip:unzip; do command -v "${l%%:*}" >/dev/null 2>&1 || thieu="$thieu ${l##*:}"; done
+for l in nft:nftables shellcheck:shellcheck age:age jq:jq git:git curl:curl zip:zip unzip:unzip; do command -v "${l%%:*}" >/dev/null 2>&1 || thieu="$thieu ${l##*:}"; done
 [ -z "$thieu" ] || { apt-get update -q >/dev/null; DEBIAN_FRONTEND=noninteractive apt-get install -y -q $thieu >/dev/null; }
 
 echo "2/6 Tài khoản $ND (không sudo, không nhóm phụ)"
@@ -32,6 +32,7 @@ id "$ND" >/dev/null 2>&1 || useradd --system --user-group --no-create-home --hom
 systemctl stop tsu-ci.path tsu-ci.service 2>/dev/null || true
 install -d -m 755 "$GOC" "$GOC/bin"
 install -d -m 750 -o root -g "$ND" "$GOC/goc"
+install -d -m 755 -o root -g root "$GOC/chay"
 # Chủ máy chỉ ghi được cấu hình một lần vào hàng chờ; tsu-ci không vào được.
 install -d -m 730 -o root -g "$(id -gn "$CHU")" "$GOC/hang"
 
@@ -123,7 +124,7 @@ User=$ND
 Group=$ND
 ExecStartPre=+$GOC/bin/truoc-job.sh
 ExecStart=$GOC/bin/chay-mot-job.sh
-ExecStopPost=+/usr/bin/rm -rf $GOC/chay
+ExecStopPost=+/usr/bin/find $GOC/chay -mindepth 1 -delete
 Environment=HOME=$GOC/chay/nha
 Environment=TMPDIR=$GOC/chay/tam
 # Không mở socket chẩn đoán .NET: một bước của job không nạp được mã vào Runner.Worker.

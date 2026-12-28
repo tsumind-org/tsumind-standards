@@ -28,8 +28,9 @@ rc=0; pgrep -u "$uid" >/dev/null || rc=$?
 [ "$rc" = 1 ] || { echo "còn tiến trình của $ND (pgrep mã $rc)" >&2; exit 1; }
 
 # Cây thư mục thuộc root trong lúc chép, giao cho tsu-ci sau cùng.
-rm -rf "$GOC/chay"
+# KHÔNG xoá chính thư mục chay: ReadWritePaths của unit biến nó thành điểm gắn, rm báo "Device or resource busy".
 install -d -m 755 -o root -g root "$GOC/chay"
+find "$GOC/chay" -mindepth 1 -delete
 cp -a "$GOC/goc" "$GOC/chay/runner"
 install -d -m 700 "$GOC/chay/nha" "$GOC/chay/tam"
 install -m 400 -o "$ND" -g "$ND" "$GOC/nhan/jit" "$GOC/chay/jit"

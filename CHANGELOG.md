@@ -8,6 +8,10 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.179.2 - 29/12/2026
+
+- Máy chạy CI hỏng từ job thứ hai: unit không còn xoá chính thư mục chạy (là điểm gắn). Bộ cài thêm `shellcheck` để cổng kiểm không bỏ qua bước này. Máy đã cài: chạy lại `cai-dat.sh`.
+
 ## 13.179.1 - 28/12/2026
 
 - Bộ điều phối máy chạy CI tìm `gh` ở `~/.local/bin` trước: bản `gh` cũ của hệ điều hành không lấy được token trong dịch vụ nền.
