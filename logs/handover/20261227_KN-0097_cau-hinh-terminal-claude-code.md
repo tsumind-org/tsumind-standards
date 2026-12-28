@@ -3,7 +3,7 @@
 - **Mã phiếu**: KN-0097
 - **Từ**: `tsumind-org/tsumind` - **Đến**: `tsumind-org/tsumind-standards` (phiên điều phối)
 - **Thời điểm**: 27/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐANG XỬ LÝ
 - **Ưu tiên / hạn**: thường, không có hạn
 - **AKB**: không
 
@@ -46,5 +46,9 @@ Phần còn hở: không công cụ nào đặt hoặc kiểm khoá này. Máy `
 
 ## 5. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm** (`v13.175.0`): mẫu quyền có nhóm khoá giao diện (`autoCompactWindow` 200000 và `statusLine`), bộ áp mẫu gộp và kiểm theo danh sách khoá cố định;
+  `cai-may.sh --kiem` báo khi thiếu hoặc lệch ngưỡng; status line nói rõ khi máy chưa đặt ngưỡng; thêm ca test. Agent vẫn không tự sửa cấu hình
+  này: chủ dự án chạy một lệnh mỗi máy. Ba hook `can-xem` giữ cách thêm tay, vì chúng chỉ để báo hiệu và phụ thuộc terminal của từng máy.
+- **Đo**: trên `dell` máy tự nén bốn lần ở 166.860-176.162 token, tức trước mốc 200K.
+- **Còn lại**: chủ dự án áp ở từng máy, rồi đo lại bằng `--kiem`; đủ ba máy thì đóng phiếu.
+- **Ngày**: 28/12/2026

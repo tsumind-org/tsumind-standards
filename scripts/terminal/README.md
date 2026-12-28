@@ -47,6 +47,8 @@ bash scripts/terminal/test-tmux.sh                 # phải 0 trượt
 "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "$HOME/.local/bin/can-xem xoa" }] }]
 ```
 
+Ba hook này không nằm trong mẫu quyền chung: chúng chỉ báo hiệu và phụ thuộc terminal của từng máy.
+
 Chưa thêm hook thì vẫn có báo qua chuông: trong Claude Code `/config` ⇒ kênh thông báo `terminal_bell`.
 
 `~/.local/bin` phải nằm trong `PATH` (Ubuntu tự thêm khi thư mục tồn tại lúc đăng nhập).
