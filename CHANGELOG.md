@@ -8,6 +8,12 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.179.0 - 28/12/2026
+
+- **Máy chạy CI dự phòng cho repo Private** (ADR-0064, `scripts/runner-ci/`): tài khoản hệ thống riêng, mỗi job một cấu hình một lần, tường lửa. Repo con: sửa `runs-on` theo ADR mục 2.4 khi cần.
+- **Agent tự khắc phục khi vướng giới hạn** (`AGENT_PROTOCOL.md` mục 6.10), không trả tiền, không nới bảo mật.
+- Cổng 5x báo job ký trỏ về máy tự host.
+
 ## 13.178.0 - 28/12/2026
 
 - **Một bộ tên GitHub Environment** (HD-0278, ADR-0063, `MUST` với repo mới): `release` để ký và phát hành, `production` để triển khai, `versions` để nâng bản kê. Job dựng không khai Environment
