@@ -4,7 +4,7 @@
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
 <!-- LUU-Y:DAU -->
-- Hàng đợi: `logs/handover/20261226_BG-0041_phien-dieu-phoi-ke-tiep.md` mục 2, chờ chủ dự án ở mục 3; uỷ quyền ở BG-0026 mục 0. Phase XK-DP (`XD-0096` ở `tsumind-infra`): mỗi tin nhắn một bước. Phiếu riêng tư BG-0027 ở `tsumind-infra`, không chép ra ngoài.
+- Máy ghi: `dell` (28/12/2026). Hàng đợi: `BG-0049` mục 3, uỷ quyền ở mục 0 và BG-0026 mục 0. Phase XK-DP (`XD-0096` ở `tsumind-infra`): mỗi tin nhắn một bước. Phiếu riêng tư BG-0027 ở `tsumind-infra`, không chép ra ngoài.
 - Từ `v13.150.0` (ADR-0055) mỗi repo một lúc chỉ một máy có phiên ghi: chạy `kiem-mot-may.py` trước khi sửa. Phiên khác cùng máy vẫn phát hành repo này: `git fetch` rồi mới chọn số bản, số ADR.
 - Environment ký chỉ `nguyentrangtinhsu` duyệt, bằng tay (`v13.141.0`). Agent không duyệt thay.
 - Kho Bitwarden: đã nối `vp`; `lm` báo đã nối 26/12/2026 (khoá máy hết hạn 26/03/2027); `dell` chưa xác nhận. Token chỉ lấy từ kho (ADR-0058): `tsu-kv xac-minh` xem bó nào sống; tối 26/12 không còn bó lệch.
@@ -16,6 +16,9 @@
 > `logs/STATE_LUU_TRU.md`; tìm mọi nơi bằng `python3 scripts/luu-y.py --tim <chữ>`.
 
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
+>
+> **28/12/2026 - giao phiên điều phối cho máy `dell`** (chủ dự án chọn): làm theo `logs/handover/20261227_BG-0049_chuyen-phien-dieu-phoi-sang-may-khac.md`, gồm nộp sitemap cho 12 website còn lại. Trên `vp`: kho
+> `tsu-kho` đã chạy (26 mục, 0 lỗi), `sao-luu-khoa-ky.sh --cai-dat` đã chạy lại, không còn worktree. Dọn build: 0 GB (không build).
 >
 > **27/12/2026 - `13.171.0` đến `13.173.0`**: `LM-134` xong (nhắc kho đầu phiên, lịch kiểm token thứ Hai, đã cài trên `vp`), `HD-0265` xong, `KN-0095` và mục 2, 7 của `KN-0091` xong; mỗi bản đều rà độc lập.
 > Bộ quy ước đã dời sang `~/projects/tsumind-org/tsumind-standards`, đường cũ là symlink. #602 đã gộp. Bộ hook đã áp lại trên `vp`.
