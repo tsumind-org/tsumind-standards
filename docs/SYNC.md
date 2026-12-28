@@ -94,6 +94,9 @@ printf '\n# Bản sao chỉ-đọc của bộ quy ước trung tâm - không đ�
 printf '\n# Bản sao chỉ-đọc của bộ quy ước trung tâm - không lint, không sửa.\n.standards/\n' >> .eslintignore
 ```
 
+Bộ chạy test của repo con (Vitest, Jest, pytest, `node --test`...) cũng `MUST` loại `.standards/**`: test trong gói đồng bộ viết cho repo trung tâm, chạy ở
+repo con sẽ trượt hoặc làm chậm CI mà không báo lỗi thật nào của repo đó.
+
 **Vì sao bắt buộc:** `MANIFEST.sha256` băm từng byte của mỗi file quy ước. Một
 lần Prettier chạy qua là đủ đổi dấu cách và xuống dòng, làm lệch băm, và
 `./scripts/sync-standards.sh --check` sẽ báo lệch **vĩnh viễn** cho tới khi ai
