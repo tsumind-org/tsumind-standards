@@ -34,10 +34,15 @@ out="$(bash "$S" --root "$d")"; if [ $? = 1 ] && grep -q "chưa được thêm v
 git -C "$d" add -A; if bash "$S" --root "$d" >/dev/null; then dat=$((dat+1)); else echo "TRƯỢT mẫu CLAUDE.downstream.md phải đạt"; truot=$((truot+1)); fi
 d="$(mktemp -d -p "$T")"; echo "# A" > "$d/AGENTS.md"; ln -s AGENTS.md "$d/CLAUDE.md"
 out="$(bash "$S" --root "$d")"; if [ $? = 1 ] && grep -q "là symlink" <<<"$out"; then dat=$((dat+1)); else echo "TRƯỢT symlink: $out"; truot=$((truot+1)); fi
-# Các lệnh cài lần đầu ở SYNC.md mục 3 phải tạo cả hai tệp trước `git add`, nếu không git dừng và không thêm gì.
-muc3="$(sed -n '/^## 3\. /,/^### 3\.1/p' "$GOC/docs/SYNC.md")"
-d="$(mktemp -d -p "$T")"; git init -q "$d"; mkdir -p "$d/.standards"; cp -r "$GOC/templates" "$d/.standards/"; chmod -R a-w "$d/.standards"
-(cd "$d" && eval "$(grep -E '^(cp|sed|chmod) .*(AGENTS|CLAUDE)' <<<"$muc3")" && git add AGENTS.md CLAUDE.md) >/dev/null 2>&1
-if bash "$S" --root "$d" >/dev/null && [ -w "$d/AGENTS.md" ] && grep -qE '^git add .*AGENTS\.md CLAUDE\.md' <<<"$muc3"; then dat=$((dat+1)); else echo "TRƯỢT quy trình cài lần đầu"; truot=$((truot+1)); fi
-chmod -R u+w "$d"
+# Chạy đúng đoạn từ bước 5 tới hết lệnh `git add` của SYNC.md mục 3: hai tệp phải có trước `git add`, và tệp sẵn có không bị ghi đè.
+doan="$(sed -n '/^# 5\. /,/^git add /p' "$GOC/docs/SYNC.md")"
+for san in "" "# quy tắc riêng"; do
+  d="$(mktemp -d -p "$T")"; git init -q "$d"; mkdir -p "$d/.standards" "$d/logs" "$d/scripts"; cp -r "$GOC/templates" "$d/.standards/"; chmod -R a-w "$d/.standards"
+  touch "$d/.standards-version" "$d/.gitignore" "$d/logs/x" "$d/scripts/x"
+  [ -z "$san" ] || echo "$san" > "$d/AGENTS.md"
+  if (cd "$d" && bash -e -c "$doan") >/dev/null 2>&1 && bash "$S" --root "$d" >/dev/null && [ -w "$d/AGENTS.md" ] \
+     && [ "$(git -C "$d" ls-files AGENTS.md CLAUDE.md | wc -l)" = 2 ] && grep -qF -- "${san:-#}" "$d/AGENTS.md"; then dat=$((dat+1))
+  else echo "TRƯỢT quy trình cài lần đầu (AGENTS.md sẵn: '${san}')"; truot=$((truot+1)); fi
+  chmod -R u+w "$d"
+done
 echo "test-check-claude-md: đạt $dat, trượt $truot"; [ "$truot" = 0 ]

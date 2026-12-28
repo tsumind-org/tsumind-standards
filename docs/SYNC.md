@@ -69,8 +69,8 @@ chmod u+w logs/STATE.md logs/LOCKS.md
 touch logs/handover/.gitkeep
 
 # 5. Quy tắc cho agent (ADR-0061): điền phần phân vai vào AGENTS.md, CLAUDE.md chỉ nhập nó
-cp .standards/templates/AGENTS.downstream.md AGENTS.md
-sed "s/<tên-repo>/$(basename "$PWD")/" .standards/templates/CLAUDE.downstream.md > CLAUDE.md
+[ -e AGENTS.md ] || cp .standards/templates/AGENTS.downstream.md AGENTS.md   # đã có thì giữ nguyên
+[ -e CLAUDE.md ] || sed "s/<tên-repo>/$(basename "$PWD")/" .standards/templates/CLAUDE.downstream.md > CLAUDE.md
 chmod u+w AGENTS.md CLAUDE.md
 
 # 6. Cổng kiểm: KHÔNG cần tải riêng nữa.
