@@ -363,6 +363,8 @@ def may_lech_mau():
         r = subprocess.run([sys.executable, "-I", tool, "--kiem"], capture_output=True, text=True, timeout=5)  # < timeout 10s của hook SessionStart
     except Exception:
         return []
+    if r.returncode == 2 and r.stdout.startswith("TỪ CHỐI: "):  # vd công cụ cũ gặp mẫu mới; lệnh hằng tự tải bản mới nên một lệnh là đủ
+        return [f"- [12.9] Cong cu ap quyen tren may khong doc duoc mau (co the da cu): nhac chu du an chay MOT dong `! {LENH_AP_MAU[0]}`"]
     if r.returncode != 1:
         return []
     m = re.search(r"LỆCH MẪU: (\d+)", r.stdout)
@@ -371,7 +373,8 @@ def may_lech_mau():
     lenh = next((x.strip()[2:] for x in r.stdout.splitlines() if x.strip()[2:] in LENH_AP_MAU and x.startswith("  ! ")), "")
     if not m or not lenh:
         return []
-    return [f"- [12.9] May lech mau quyen/hook ({m.group(1)} thay doi, gom ca tep hook cu): nhac chu du an chay MOT dong `! {lenh}`"]
+    mh = ", MO HINH mac dinh khac opusplan" if re.search(r"^\+ model = opusplan ", r.stdout, re.M) else ""
+    return [f"- [12.9] May lech mau quyen/hook ({m.group(1)} thay doi, gom ca tep hook cu{mh}): nhac chu du an chay MOT dong `! {lenh}`"]
 
 
 LENH_AP_MAU = (
