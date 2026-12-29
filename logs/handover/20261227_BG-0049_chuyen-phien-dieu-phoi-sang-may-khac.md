@@ -120,4 +120,4 @@ Quy tắc đầy đủ: `AGENT_PROTOCOL.md` mục 4.2, 4.3, 4.5.
 - Google: không có vấn đề bảo mật hay hình phạt. Lỗi lập chỉ mục ghi ở `LO-0082` (repo `tsumind`).
 - Actions: job trên máy GitHub của `tsumind-org` bị từ chối (ngân sách 0 đồng, hết phút). Đã cài `canh-dns-tai-may.sh` trên `dell` (lượt đầu đạt, thứ Hai 08:17).
 - Bản `sao-luu-khoa-ky.sh` đã cài cũ, thiếu `--dien-tap`: đã cài lại. Diễn tập chờ chủ dự án chạy ở terminal riêng.
-- Còn: Change of Address (TM10); thư mục `bp-profile` trong `~/.config/tsumind` chưa rõ nguồn, đang vào bản sao lưu khoá.
+- Còn: Change of Address (TM10); `~/.config/tsumind/bp-profile` là hồ sơ trình duyệt của công cụ huy hiệu OpenSSF (`CERTIFICATION.md`), có cookie đăng nhập, đang vào bản sao lưu khoá; chờ chủ dự án quyết xoá.
