@@ -356,11 +356,12 @@ Xoá đúng dòng `keo-khoa-ky` khỏi `~/.ssh/authorized_keys` ở máy cho ké
 
 ## 23. Đổi tên máy
 
-Tên máy dạng `TSUMIND-<TÊN>`. Nhãn máy (`dell`, `lm`, `vp`) không đổi, nên phiếu, nhánh và ADR-0055 không bị ảnh hưởng.
+Tên máy dạng `TSUMIND-<TÊN>`, cả tên không quá 15 ký tự. Nhãn máy (`dell`, `lm`, `vp`) không đổi, nên phiếu, nhánh và ADR-0055 không bị ảnh hưởng.
 
 1. Khai nhãn trước: `git config --global tsumind.may <nhãn>`. Thêm tên mới vào `MAY_THEO_TEN` ở `kiem-mot-may.py`, `tsu-kenh.py`, `tsu-phieu.py`.
 2. Thêm khoá tên mới vào mục `may` của `danh-sach.json` (mục 20), cùng danh sách với tên cũ. Khoá cũ giữ tới khi máy đã khởi động lại.
-3. Kiểm kho sao lưu không còn khoá sót. restic nhận khoá chết theo tên máy và mã tiến trình, nên gỡ trước khi đổi tên sẽ dễ hơn.
+3. Không cần gỡ tay khoá restic còn sót: mỗi lượt sao lưu phải chạy `restic unlock` trước (kiểm script của máy có bước này), và khoá quá 30 phút không làm mới được coi là đã chết dù khác tên máy. Không dùng `--remove-all` (ADR-0040).
+   Máy có tệp dấu `khong-ap-dung` thì sửa tên máy trong tệp đó, nếu không dấu mất hiệu lực.
 4. PowerShell quyền quản trị: `Rename-Computer -NewName TSUMIND-<TÊN>`. Không thêm `-Restart`: chủ dự án tự khởi động lại khi các phiên đã nghỉ.
 5. WSL lấy tên theo Windows sau khi khởi động lại; không sửa `/etc/hosts`, `/etc/wsl.conf`.
 6. Lượt sao lưu đầu tiên sau khi đổi tên chạy lâu hơn vì restic không tìm thấy bản trước cùng tên máy. Dữ liệu cũ vẫn còn.

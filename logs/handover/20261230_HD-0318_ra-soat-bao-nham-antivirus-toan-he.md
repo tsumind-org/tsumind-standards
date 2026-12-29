@@ -58,7 +58,7 @@ Không phát hành tệp chạy ở bản mới nhất: tsulink, tsu2015.
 ## 4. Bằng chứng và cách nộp đã chạy được
 
 - **SecureAge (APEX)**: `https://uav.secureage.com/falsepositive/index.php`, không cần đăng nhập, tệp tối đa 30 MB. Phiên lotus-share nộp tự động bằng Chromium
-  ngày 30/12, trang trả "Report Submitted. Thank you for your submission." Không dùng dấu nháy trong mô tả: trang ghép thẳng chuỗi vào HTML.
+  ngày 30/12, trang trả "Report Submitted. Thank you for your submission." Không dùng dấu nháy trong mô tả, biểu mẫu xử lý sai.
 - **Deep Instinct**: `vt-fps-requests@deepinstinct.com` · **Cylance (Arctic Wolf)**: `virustotal@arcticwolf.com` · **Trapmine**: `fp@trapmine.com` ·
   **Skyhigh**: `gatewayantimalwarefpsubmission@skyhighsecurity.com` · **Microsoft**: `https://www.microsoft.com/en-us/wdsi/filesubmission` (cần tài khoản).
 - Gmail chặn đính kèm `.exe`: gửi liên kết tải. Bản nháp thì hãng không mở được liên kết, nên ưu tiên biểu mẫu nhận tệp trực tiếp.
