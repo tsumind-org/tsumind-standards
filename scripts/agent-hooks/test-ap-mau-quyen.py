@@ -284,7 +284,14 @@ with tempfile.TemporaryDirectory() as d:
     pc.__file__ = os.path.join(d, "phase-context.py")
     ca("phase-context bỏ qua dòng `!` lạ do --kiem in (không đưa lệnh tuỳ ý vào lời nhắc)", pc.may_lech_mau() == [])
     open(gia, "w").write("import sys\nprint('LỆCH MẪU: 3 thay đổi')\nprint('  ! %s')\nsys.exit(1)\n" % ap.LENH_CAI)
-    ca("phase-context nhận đúng lệnh hằng", len(pc.may_lech_mau()) == 1)
+    ca("phase-context nhận đúng lệnh hằng", len(pc.may_lech_mau()) == 1 and "MO HINH" not in pc.may_lech_mau()[0])
+    open(gia, "w").write("import sys\nprint(%r)\nprint('LỆCH MẪU: 1 thay đổi')\nprint('  ! %s')\nsys.exit(1)\n" % (ap.gop_giao_dien({}, {})[0], ap.LENH_CAI))
+    ca("HD-0314: phase-context nêu rõ khi mô hình mặc định khác opusplan", "MO HINH mac dinh khac opusplan" in "".join(pc.may_lech_mau()))
+    open(gia, "w").write("import sys\nprint('TỪ CHỐI: mẫu có khoá lạ; ! python3 /tmp/doc.py')\nsys.exit(2)\n")
+    ca("--kiem từ chối (thoát 2) ⇒ phase-context vẫn nhắc, chỉ bằng lệnh hằng",
+       len(pc.may_lech_mau()) == 1 and ap.LENH_CAI in pc.may_lech_mau()[0] and "/tmp/doc.py" not in pc.may_lech_mau()[0])
+    os.remove(gia)
+    ca("không có công cụ (python thoát 2) ⇒ im lặng", pc.may_lech_mau() == [])
 
 # HD-0114: khối env của mẫu chỉ nhận khoá hẹn giờ Bash, giá trị chuỗi số nguyên dương
 _s = importlib.util.spec_from_file_location("apm", TOOL)
@@ -300,6 +307,8 @@ ca("mẫu thật qua kiểm env", _m.loi_env_mau(mau_day.get("env")) == [])
 # KN-0097, HD-0288: khoá giao diện - danh sách khoá cố định, kiểm kiểu, đưa cả mục theo mô hình về giá trị mẫu
 ca("mẫu thật qua kiểm khoá giao diện, ngưỡng nén 200K", _m.loi_giao_dien_mau(mau_day) == [] and mau_day["autoCompactWindow"] == 200000)
 ca("mẫu mang khoá lạ ⇒ lỗi", all(len(_m.loi_giao_dien_mau({k: "x"})) == 1 for k in ("apiKeyHelper", "hooks", "model")))
+ca("HD-0314: mô hình là hằng opusplan của công cụ, mẫu không mang khoá model (công cụ bản cũ sẽ từ chối mẫu)",
+   _m.MO_HINH == "opusplan" and "model" not in mau_day)
 ca("autoCompactWindow mẫu sai kiểu hoặc ngoài khoảng ⇒ lỗi",
    all(len(_m.loi_giao_dien_mau({"autoCompactWindow": v})) == 1 for v in (0, -1, 99999, 1000001, True, 2e5, "200000", "auto")))
 ca("statusLine mẫu chạy lệnh khác ⇒ lỗi", len(_m.loi_giao_dien_mau({"statusLine": {"type": "command", "command": "sh -c x"}})) == 1)
@@ -312,16 +321,17 @@ with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as nd:
     r = chay(p, "--kiem")
     ca("--kiem báo ngưỡng nén lệch ở cấp ngoài và ở mô hình để auto, không báo mô hình đã đúng, không ghi",
        r.returncode == 1 and "+ autoCompactWindow = 200000 (đang: 300000)" in r.stdout
+       and '+ model = opusplan (đang: "m")' in r.stdout
        and '+ modelSettings.a.autoCompactWindow = 200000 (đang: "auto")' in r.stdout and "modelSettings.b" not in r.stdout
        and json.load(open(p)) == goc)
     r = chay(p, "--ghi", nguon=URL)
     sau = json.load(open(p))
-    ca("--ghi đặt ngưỡng nén + statusLine, giữ effortLevel, không thêm mục cho mô hình chưa đặt, giữ model",
-       r.returncode == 0 and sau["autoCompactWindow"] == 200000 and sau["statusLine"] == mau_day["statusLine"] and sau["model"] == "m"
+    ca("--ghi đặt ngưỡng nén + statusLine, giữ effortLevel, không thêm mục cho mô hình chưa đặt, đưa model về opusplan",
+       r.returncode == 0 and sau["autoCompactWindow"] == 200000 and sau["statusLine"] == mau_day["statusLine"] and sau["model"] == "opusplan"
        and sau["modelSettings"] == {"a": {"autoCompactWindow": 200000, "effortLevel": "high"}, "b": {"autoCompactWindow": 200000},
                                     "c": {"effortLevel": "low"}})
     r = chay(p, "--ghi", nguon=URL)
-    ca("--ghi lần hai không đổi khoá giao diện", "autoCompactWindow" not in r.stdout and json.load(open(p)) == sau)
+    ca("--ghi lần hai không đổi khoá giao diện", "autoCompactWindow" not in r.stdout and "+ model" not in r.stdout and json.load(open(p)) == sau)
     sai = {"modelSettings": ["x"]}
     json.dump(sai, open(p, "w"))
     r = chay(p, "--ghi", nguon=URL)

@@ -236,7 +236,9 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [x] 29/12 (`dell`): sitemap Google/Bing 15/15 (BG-0049 mục 4); phiếu `LO-0082`; canh DNS chạy tại `dell` khi Actions hết phút; cài lại `sao-luu-khoa-ky.sh`. Còn: 👤 diễn tập khoá ở terminal riêng, Change of Address, thu hồi phiên GitHub cũ của `bp-profile` (hồ sơ đã xoá). Phiếu KN tsuguard 29/12: CI `lotus-share`, `tsufiles` hạn 23/01 (không phải 01/01); 401/403 thì kiểm token `tsumind-workers-deploy-20261202` đã vô hiệu trước; còn bổ sung sổ hạn, xét thu hồi token turnstile.
+- [x] 29/12 (`dell`): HD-0314 (`v13.181.0`): chọn mô hình hai chiều, mọi máy mặc định `opusplan`. Còn: 👤 mỗi máy chạy một lần dòng lệnh `[12.9]` hook in đầu phiên; `~/.claude/CLAUDE.md` từng máy còn quy tắc cũ (300K, `/model opus`), 👤 quyết việc sửa.
+- [x] 29/12 (`dell`): đã thu hồi phiên GitHub của `bp-profile`; rà bảo mật repo/org: đóng 6 cảnh báo có lý do, bật quét bí mật ở 4 kho `TsuGameLabs/*-releases`, phiếu `LO-0086` (tsutramon). Còn: 👤 ruleset 4 kho đó, 👤 bắt buộc 2FA ở TsuTmyLINK (sau khi mọi quản trị viên đã bật), repo UBND chưa rà.
+- [x] 29/12 (`dell`): sitemap Google/Bing 15/15 (BG-0049 mục 4); phiếu `LO-0082`; canh DNS chạy tại `dell` khi Actions hết phút; cài lại `sao-luu-khoa-ky.sh`. Còn: 👤 diễn tập khoá ở terminal riêng, Change of Address. Phiếu KN tsuguard 29/12: CI `lotus-share`, `tsufiles` hạn 23/01 (không phải 01/01); 401/403 thì kiểm token `tsumind-workers-deploy-20261202` đã vô hiệu trước; còn bổ sung sổ hạn, xét thu hồi token turnstile.
 - [x] **DL1 - bẫy thư mục dữ liệu khi đổi định danh** ĐÃ VÀO `TSUMIND_MIGRATION.md` v1.2 mục 0.5.1 (v10.11.0, 02/12; phiếu con
   thêm tsufiles, tsutramon) (01/12, từ qulythuchi #100/#111; phiếu `logs/handover/20261201-DL1_*`). Đưa bảng + quy tắc
   vào `TSUMIND_MIGRATION.md` mục 0.5 ở bản bộ quy ước kế tiếp (sau PR ADR-0003 TK1 để tránh đụng phiên bản). Phiếu con: lotus-share, sound-db, tsuscan

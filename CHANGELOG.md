@@ -8,6 +8,11 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.181.0 - 29/12/2026
+
+- **Chọn mô hình theo độ khó, hai chiều** (`AGENT_PROTOCOL.md` mục 4.1, HD-0314): việc khó giao subagent `opus`, việc thường đủ lớn giao `sonnet`, việc máy móc giao `haiku`. Chủ dự án uỷ quyền thường trực cho agent tự gọi subagent.
+- **Mọi máy mặc định `opusplan`**: công cụ áp cấu hình máy đặt sẵn, hook đầu phiên nhắc khi máy lệch hoặc khi công cụ trên máy đã cũ. Mỗi máy: chủ dự án chạy một lần đúng dòng lệnh mà hook in ra.
+
 ## 13.180.0 - 29/12/2026
 
 - Trình duyệt nộp duyệt (`tsb`): thêm nền tảng `github` để rà phiên đăng nhập; nhận trang đăng nhập GitHub, chặn nút thu hồi khi chưa `--allow`.
