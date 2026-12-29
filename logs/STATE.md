@@ -236,7 +236,7 @@
 
 ## Hàng đợi task (làm từ trên xuống)
 
-- [x] 29/12 (`dell`): sitemap Google/Bing 15/15 (BG-0049 mục 4); phiếu `LO-0082`; canh DNS chạy tại `dell` khi Actions hết phút; cài lại `sao-luu-khoa-ky.sh`. Còn: 👤 diễn tập khoá ở terminal riêng, Change of Address, quyết xoá `~/.config/tsumind/bp-profile` (hồ sơ trình duyệt huy hiệu OpenSSF).
+- [x] 29/12 (`dell`): sitemap Google/Bing 15/15 (BG-0049 mục 4); phiếu `LO-0082`; canh DNS chạy tại `dell` khi Actions hết phút; cài lại `sao-luu-khoa-ky.sh`. Còn: 👤 diễn tập khoá ở terminal riêng, Change of Address, thu hồi phiên GitHub cũ của `bp-profile` (hồ sơ đã xoá). Phiếu KN tsuguard 29/12: CI `lotus-share`, `tsufiles` hạn 23/01 (không phải 01/01); 401/403 thì kiểm token `tsumind-workers-deploy-20261202` đã vô hiệu trước; còn bổ sung sổ hạn, xét thu hồi token turnstile.
 - [x] **DL1 - bẫy thư mục dữ liệu khi đổi định danh** ĐÃ VÀO `TSUMIND_MIGRATION.md` v1.2 mục 0.5.1 (v10.11.0, 02/12; phiếu con
   thêm tsufiles, tsutramon) (01/12, từ qulythuchi #100/#111; phiếu `logs/handover/20261201-DL1_*`). Đưa bảng + quy tắc
   vào `TSUMIND_MIGRATION.md` mục 0.5 ở bản bộ quy ước kế tiếp (sau PR ADR-0003 TK1 để tránh đụng phiên bản). Phiếu con: lotus-share, sound-db, tsuscan
