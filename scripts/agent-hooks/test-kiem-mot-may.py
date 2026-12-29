@@ -262,6 +262,19 @@ try:
     nhan("may-la")
     ma, ra = chay(a)
     ca("nhãn máy sai: DỪNG, chỉ cách khai", ma == 1 and "tsumind.may" in ra, ra)
+    # Chưa khai nhãn: suy từ tên máy; ba công cụ phải cùng một bảng (ADR-0048)
+    g(NHA, "config", "--global", "--unset", "tsumind.may")
+    bang = []
+    for tep in (CC, os.path.join(O, "..", "tsu-kenh.py"), os.path.join(O, "..", "tsu-phieu.py")):
+        with open(tep, encoding="utf-8") as f:
+            bang.append(next(x.split("=", 1)[1].split("#")[0].strip() for x in f if x.startswith("MAY_THEO_TEN =")))
+    ca("bảng tên máy giống nhau ở ba công cụ", len(set(bang)) == 1, str(bang))
+    for ten, mong in (("TSUMIND-DELL", "dell"), ("tsumind-dev.local", "vp"), ("may-khac", "")):
+        ma_thu = ("import importlib.util as u, socket, sys\n"
+                  "s = u.spec_from_file_location('m', sys.argv[1]); m = u.module_from_spec(s); s.loader.exec_module(m)\n"
+                  "socket.gethostname = lambda: sys.argv[2]\nprint('nhan=' + m.nhan_may(sys.argv[3]))")
+        r = subprocess.run([sys.executable, "-I", "-B", "-c", ma_thu, CC, ten, a], capture_output=True, text=True, env=ENV)
+        ca(f"tên máy {ten} ⇒ nhãn {mong or 'trống'}", r.stdout.strip() == "nhan=" + mong, r.stdout + r.stderr)
     nhan("vp")
     os.rename(kho, kho + ".mat")
     ma, ra = chay(a)

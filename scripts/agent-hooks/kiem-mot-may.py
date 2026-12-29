@@ -17,7 +17,7 @@ import sys
 import time
 
 MAY = ("dell", "lm", "vp")
-MAY_THEO_TEN = {"tsumind-dev": "vp"}
+MAY_THEO_TEN = {"tsumind-dev": "vp", "tsumind-dell": "dell"}
 GAN_DAY = 24 * 3600
 CHI_PHIEU = "logs/handover/"
 
