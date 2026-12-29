@@ -20,6 +20,9 @@
 > **28/12/2026 - giao phiên điều phối cho máy `dell`** (chủ dự án chọn): làm theo `logs/handover/20261227_BG-0049_chuyen-phien-dieu-phoi-sang-may-khac.md`, gồm nộp sitemap cho 12 website còn lại. Trên `vp`: kho
 > `tsu-kho` đã chạy (26 mục, 0 lỗi), `sao-luu-khoa-ky.sh --cai-dat` đã chạy lại, không còn worktree. Dọn build: 0 GB (không build).
 >
+> **29/12/2026 - máy chạy CI `13.179.2`** (`dell`): đã cài và chạy được nhiều job liên tiếp (#626, #627 sửa hai lỗi của bản đầu). Đã bật ở `tsureclip`, 7 repo `TsuGameLabs`, `tsumind-infra` (biến `CI_RUNNER=tsu-ci`, chỉ job cổng kiểm; job dựng Android,
+> triển khai, job dùng token giữ trên máy GitHub). Hết phút thì APK thử chưa dựng được trên máy này (chưa có Android SDK). Dọn build: 0.
+>
 > **28/12/2026 - `13.179.0`** (`dell`): máy chạy CI dự phòng (ADR-0064, #624), chín phiếu đã vào repo (#623; bản đầy đủ của ba phiếu lược ở `~/.local/state/tsumind/phieu-ban-day-du-20261228/`). 👤 chạy `sudo bash scripts/runner-ci/cai-dat.sh`
 > trên `dell`. **Sau đó**: `python3 scripts/runner-ci/dieu-phoi.py --cai` (danh sách 9 repo đã ghi ở máy), sửa `runs-on` theo ADR-0064 mục 2.4 và đặt `CI_RUNNER=tsu-ci`, thử ở `tsumind-infra` trước (repo do `lm` làm: kiểm `kiem-mot-may.py`).
 > Ba repo cá nhân của hệ UBND và `dancu` đang cho fork nên bộ điều phối từ chối. Dọn build: 0.
