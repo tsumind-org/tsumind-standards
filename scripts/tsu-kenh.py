@@ -36,7 +36,7 @@ import unicodedata
 from pathlib import Path
 
 MAY = ("dell", "lm", "vp")
-MAY_THEO_TEN = {"tsumind-dev": "vp"}
+MAY_THEO_TEN = {"tsumind-dev": "vp", "tsumind-dell": "dell"}
 REPO = os.environ.get("TSU_KENH_REPO", "tsumind-org/agent-kb")
 TAI_KHOAN = set(os.environ.get("TSU_KENH_TAI_KHOAN", "tsumind-dev").split(","))
 TT = Path(os.environ.get("TSU_KENH_TT", Path.home() / ".local/state/tsumind/kenh"))

@@ -8,6 +8,11 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.181.1 - 30/12/2026
+
+- Máy chính đổi tên thành `TSUMIND-DELL`, nhãn vẫn `dell`. Ba công cụ `kiem-mot-may.py`, `tsu-kenh.py`, `tsu-phieu.py` nhận tên mới; thêm test giữ ba bảng tên khớp nhau.
+- `MACHINE_REBUILD.md` mục 23: các bước đổi tên máy.
+
 ## 13.181.0 - 29/12/2026
 
 - **Chọn mô hình theo độ khó, hai chiều** (`AGENT_PROTOCOL.md` mục 4.1, HD-0314): việc khó giao subagent `opus`, việc thường đủ lớn giao `sonnet`, việc máy móc giao `haiku`. Chủ dự án uỷ quyền thường trực cho agent tự gọi subagent.

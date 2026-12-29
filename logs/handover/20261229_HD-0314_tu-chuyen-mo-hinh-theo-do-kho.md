@@ -42,7 +42,7 @@ chọn được mô hình. "Tự chuyển" làm được bằng hai cách: `opus
 - [x] Hook: `SessionStart` báo một dòng khi mô hình mặc định của máy khác `opusplan`; cân nhắc `PreToolUse` trên công cụ Agent nhắc khi thiếu `model`.
       Chỉ nhắc, không chặn.
 - [x] Giữ nguyên "`MUST NOT` hạ mô hình hay bỏ bước kiểm chứng để tiết kiệm"; rà độc lập làn C vẫn bằng Opus.
-- [ ] Đồng bộ mẫu `CLAUDE.md` tầng máy (mục "Mô hình + chu trình Phase + ngữ cảnh", còn ghi Opus 5.5/Sonnet 5.5) và phát hành cho mọi repo.
+- [x] (30/12: `dell` đã sửa; `lm`, `vp` nhận phiếu kênh) Đồng bộ mẫu `CLAUDE.md` tầng máy (mục "Mô hình + chu trình Phase + ngữ cảnh", còn ghi Opus 5.5/Sonnet 5.5) và phát hành cho mọi repo.
 - [x] 👤 Chủ dự án quyết mặc định của máy `dell`: giữ Opus, hoặc gõ `/model opusplan`. Agent không tự sửa cấu hình này.
 
 ## 3. Bằng chứng
