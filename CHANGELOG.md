@@ -8,6 +8,10 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.180.0 - 29/12/2026
+
+- Trình duyệt nộp duyệt (`tsb`): thêm nền tảng `github` để rà phiên đăng nhập; nhận trang đăng nhập GitHub, chặn nút thu hồi khi chưa `--allow`.
+
 ## 13.179.3 - 29/12/2026
 
 - Hướng dẫn máy chạy CI: ba chỗ khác máy GitHub (`npm`/`node`, `shellcheck` bản mới, chạy chậm hơn).

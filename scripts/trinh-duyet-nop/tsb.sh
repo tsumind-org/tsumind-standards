@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # tsb.sh - lệnh bọc phía WSL cho tsb.cjs: chép mã và tệp bước sang Windows rồi chạy bằng node.exe. Cách dùng: README.md cùng thư mục.
 #   tsb.sh cai-dat | status
-#   tsb.sh open <chu-so-huu|agent> <play|partner|search|bing> --as <phiên>
+#   tsb.sh open <chu-so-huu|agent> <play|partner|search|bing|github> --as <phiên>
 #   tsb.sh run <tài khoản> <bước.cjs> --as <phiên> [--allow "<nhãn nguyên văn>"]...
 #   tsb.sh fields|shot <tài khoản> --as <phiên>
 #   tsb.sh close <tài khoản> --as <phiên> [--giu]

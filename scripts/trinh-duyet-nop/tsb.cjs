@@ -28,6 +28,7 @@ const BLOCK = [
   '^(vô hiệu hoá|vô hiệu hóa|disable|deactivate)(\\s|$)',
   '^(chuyển quyền sở hữu|transfer)(\\s|$)',
   '^(đóng tài khoản|close account)(\\s|$)',
+  '^(thu hồi|revoke)(\\s|$)',
 ];
 // Lưới an toàn cho sai sót, không phải ranh giới chống người cố tình phá (README mục 3).
 const CAM = /__tsu|\.route\(|unroute|\.screenshot\(|import\(|require\(\s*["'`](\.|[\\/]|[A-Za-z]:)|cookies\(|storageState|localStorage|sessionStorage|indexedDB|type=["'\\]*password|newCDPSession|newBrowserCDPSession|addInitScript|connectOverCDP|child_process/;
@@ -40,7 +41,9 @@ const boThamSo = url => url.split(/[?#]/)[0]; // tham số có thể chứa mã 
 const sachLoi = e => String(e.message).split('\n')[0].replace(/https?:\/\/[^\s"'<>]+/g, boThamSo); // lỗi Playwright chép cả địa chỉ
 // Trang đăng nhập có mật khẩu, mã xác minh ở ô thường: không đọc, không chụp, không chạy bước nào ở đó.
 const DANG_NHAP = ['accounts.google.com', 'accounts.google.com.vn', 'myaccount.google.com', 'gds.google.com', 'login.live.com', 'login.microsoftonline.com', 'account.live.com'];
-const laDangNhap = url => { try { return DANG_NHAP.includes(new URL(url).hostname); } catch { return false; } };
+// GitHub đăng nhập và xác minh ngay trên github.com nên nhận theo đường dẫn; trang hỏi lại mật khẩu ở địa chỉ khác do nhayCam chặn chụp.
+const GH_DANG_NHAP = /^\/(login|session|sessions|password_reset|account_verifications)(\/|$)/;
+const laDangNhap = url => { try { const u = new URL(url); return DANG_NHAP.includes(u.hostname) || (u.hostname === 'github.com' && GH_DANG_NHAP.test(u.pathname)); } catch { return false; } };
 function hostOk(allow, url) {
   if (/^(about:blank|data:|blob:|chrome-error:|edge:)/.test(url)) return true;
   let u; try { u = new URL(url); } catch { return false; }
