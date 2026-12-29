@@ -8,6 +8,10 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.179.3 - 29/12/2026
+
+- Hướng dẫn máy chạy CI: ba chỗ khác máy GitHub (`npm`/`node`, `shellcheck` bản mới, chạy chậm hơn).
+
 ## 13.179.2 - 29/12/2026
 
 - Máy chạy CI hỏng từ job thứ hai: unit không còn xoá chính thư mục chạy (là điểm gắn). Bộ cài thêm `shellcheck` để cổng kiểm không bỏ qua bước này. Máy đã cài: chạy lại `cai-dat.sh`.
