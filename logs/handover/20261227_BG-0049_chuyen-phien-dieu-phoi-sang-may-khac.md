@@ -61,19 +61,19 @@ Quy tắc đầy đủ: `AGENT_PROTOCOL.md` mục 4.2, 4.3, 4.5.
 | --- | --- | --- | --- |
 | `tsumind.com` | 50 | xong | xong |
 | `guard` | 5 | xong | xong |
-| `lich` | 6 | xong | xong |
-| `compass` | 7 | cần nộp | xong (Bing tự tìm thấy) |
-| `contact` | 12 | cần nộp | cần nộp |
-| `cwico` | 9 | cần nộp | cần nộp |
-| `disk` | 9 | cần nộp | cần nộp |
-| `files` | 13 | cần nộp | cần nộp |
-| `lotus` | 10 | cần nộp | cần nộp |
-| `qulythuchi` | 6 | cần nộp | cần nộp |
-| `scan` | 5 | cần nộp | cần nộp |
-| `sound` | 10 | cần nộp | cần nộp |
-| `swico` | 10 | cần nộp | cần nộp |
-| `tmylink` | 11 | cần nộp | cần nộp |
-| `tramon` | 13 | cần nộp | cần nộp |
+| `lich` | 7 | xong | xong |
+| `compass` | 7 | xong (29/12) | xong (Bing tự tìm thấy) |
+| `contact` | 12 | xong (29/12) | xong (29/12) |
+| `cwico` | 9 | xong (29/12) | xong (29/12) |
+| `disk` | 9 | xong (29/12) | xong (29/12) |
+| `files` | 13 | xong (29/12) | xong (29/12) |
+| `lotus` | 10 | xong (29/12) | xong (29/12) |
+| `qulythuchi` | 6 | xong (29/12) | xong (29/12) |
+| `scan` | 5 | xong (29/12) | xong (29/12) |
+| `sound` | 10 | xong (29/12) | xong (29/12) |
+| `swico` | 10 | xong (29/12) | xong (29/12) |
+| `tmylink` | 11 | xong (29/12) | xong (29/12) |
+| `tramon` | 13 | xong (29/12) | xong (29/12) |
 
 1. Mở trình duyệt theo `SECURITY_BASELINE.md` mục 12.14. 👤 Chủ dự án tự đăng nhập; agent không đọc hay chụp mật khẩu, mã xác minh.
 2. Google: thuộc tính Domain `tsumind.com`, mục Sơ đồ trang web, nhập địa chỉ đầy đủ `https://<tên>.tsumind.com/sitemap.xml`. Bing: site `tsumind.com/`, mục Sitemaps.
@@ -113,3 +113,11 @@ Quy tắc đầy đủ: `AGENT_PROTOCOL.md` mục 4.2, 4.3, 4.5.
 - Mục 10: đã đo bản ghim, chưa đồng bộ repo nào. Đưa HD-0289 và HD-0290 vào bộ quy ước trước để khỏi đồng bộ hai lần.
   Mẫu trang Tải về: `lotus-share` `website/public/theme.js`, `website/scripts/check-thiet-bi.mjs`, `website/src/pages/tai-ve.astro`.
 - Mục 11-13: chưa làm.
+
+## Kết quả sitemap và việc kèm (phiên `dell`, 29/12/2026)
+
+- Mục 4 XONG: Google 15/15 "Thành công", Bing 15/15 "Success", `lich` 7 trang. `disk` ở Google báo "Không thể tìm nạp" lần đầu, gửi lại thì đạt. Đã đóng Edge, xoá hồ sơ.
+- Google: không có vấn đề bảo mật hay hình phạt. Lỗi lập chỉ mục ghi ở `LO-0082` (repo `tsumind`).
+- Actions: job trên máy GitHub của `tsumind-org` bị từ chối (ngân sách 0 đồng, hết phút). Đã cài `canh-dns-tai-may.sh` trên `dell` (lượt đầu đạt, thứ Hai 08:17).
+- Bản `sao-luu-khoa-ky.sh` đã cài cũ, thiếu `--dien-tap`: đã cài lại. Diễn tập chờ chủ dự án chạy ở terminal riêng.
+- Còn: Change of Address (TM10); `~/.config/tsumind/bp-profile` là hồ sơ trình duyệt của công cụ huy hiệu OpenSSF (`CERTIFICATION.md`), có cookie đăng nhập, đang vào bản sao lưu khoá; đã xoá 29/12 theo uỷ quyền chủ dự án; bản sao lưu cũ còn cookie (mã hoá), chủ dự án thu hồi phiên GitHub là hết.
