@@ -32,6 +32,8 @@ ca('nhật ký bỏ tham số', boThamSo('https://accounts.google.com/a?code=x#y
 
 ca('lỗi Playwright bỏ tham số', sachLoi(new Error('page.goto: net::ERR at https://a.test/b?code=BIMAT#x\nCall log')), 'page.goto: net::ERR at https://a.test/b');
 ca('nhận trang đăng nhập', ['https://accounts.google.com/v3/signin?x', 'https://login.live.com/', 'https://search.google.com/', 'about:blank'].map(laDangNhap), [true, true, false, false]);
+ca('nhận trang đăng nhập GitHub', ['https://github.com/login?return_to=x', 'https://github.com/sessions/two-factor/app', 'https://github.com/session', 'https://github.com/settings/sessions', 'https://github.com/loginx'].map(laDangNhap), [true, true, true, false, false]);
+ca('chặn nút thu hồi', ['Revoke session', 'Revoke', 'Thu hồi'].map(biChan), [true, true, true]);
 for (const m of ["ctx.route('**', f)", "ctx.unroute('**')", 'page.screenshot({})', "require('./khac.cjs')", "require('C:/a.cjs')", "require('/a.cjs')", "import('x')"]) ca(`bước dùng ${m} bị từ chối`, !!buocCam(m), true);
 
 ca('bước đọc cookie bị từ chối', buocCam('await ctx.cookies()'), 'cookies(');

@@ -1,6 +1,6 @@
 # tsb - agent điều khiển Edge ở hồ sơ riêng để nộp duyệt
 
-Dùng cho Play Console, Partner Center, Search Console, Bing Webmaster trên máy Windows + WSL. Quy trình nộp: [`STORE_SUBMISSION.md`](../../docs/STORE_SUBMISSION.md)
+Dùng cho Play Console, Partner Center, Search Console, Bing Webmaster, trang cài đặt GitHub trên máy Windows + WSL. Quy trình nộp: [`STORE_SUBMISSION.md`](../../docs/STORE_SUBMISSION.md)
 mục 2-3. Điều kiện của hồ sơ trình duyệt và cổng gỡ lỗi: [`SECURITY_BASELINE.md`](../../docs/SECURITY_BASELINE.md) mục 12.14.
 
 ## 1. Cài (một lần mỗi máy)
@@ -42,7 +42,7 @@ module.exports = async ({ page, ctx, tsb }) => {
 };
 ```
 
-- Tài khoản: `chu-so-huu`, `agent`. Nền tảng: `play`, `partner`, `search`, `bing`. Sửa danh sách ở `profiles.json`.
+- Tài khoản: `chu-so-huu`, `agent`. Nền tảng: `play`, `partner`, `search`, `bing`, `github`. Sửa danh sách ở `profiles.json`.
 - Mỗi tài khoản một phiên một lúc (khoá 45 phút, gia hạn mỗi lần chạy). Phiên khác đang giữ thì nhắn phiên đó.
 - Nhật ký và ảnh chụp ở `%LOCALAPPDATA%\tsumind-nop-duyet\logs`. Ảnh có thể chứa thông tin cá nhân: không đưa vào repo khi chưa che.
   `close` xoá ảnh quá 7 ngày, nhật ký quá 90 ngày, tệp bước quá 1 ngày.
@@ -50,11 +50,11 @@ module.exports = async ({ page, ctx, tsb }) => {
 
 ## 3. Rào chắn
 
-- Chặn nút, liên kết (chuột và phím Enter, phím cách, kể cả trong iframe) gửi duyệt, phát hành, xoá, mời người dùng, thanh toán, tạo khoá, chuyển quyền sở hữu. Được phép bấm theo `STORE_SUBMISSION.md` mục 3.2
+- Chặn nút, liên kết (chuột và phím Enter, phím cách, kể cả trong iframe) gửi duyệt, phát hành, xoá, mời người dùng, thanh toán, tạo khoá, thu hồi, chuyển quyền sở hữu. Được phép bấm theo `STORE_SUBMISSION.md` mục 3.2
   thì thêm `--allow "<nhãn nguyên văn>"` cho đúng lần chạy đó.
 - Chặn theo chữ đầu của nhãn nên có lúc chặn nhầm mục thường, ví dụ "Phát hành có quản lý": xem lại rồi dùng `--allow`.
 - Chỉ mở `https` và tên miền đã khai của nền tảng đang làm; bị máy chủ chuyển hướng ra ngoài thì về trang trống.
-- Ở trang đăng nhập của Google, Microsoft: từ chối `run`, `fields`, `shot`. Trang khác có ô mật khẩu, hoặc ô khai báo là mã xác minh (`one-time-code`), hoặc không kiểm được: không đọc, không chụp.
+- Ở trang đăng nhập của Google, Microsoft, GitHub: từ chối `run`, `fields`, `shot`. Trang khác có ô mật khẩu, hoặc ô khai báo là mã xác minh (`one-time-code`), hoặc không kiểm được: không đọc, không chụp.
 - Nhật ký và thông báo lỗi bỏ tham số của địa chỉ.
 - Từ chối tệp bước đọc cookie, bộ nhớ trình duyệt, tự chụp ảnh (dùng `tsb.shot()`), nạp tệp bước khác hoặc tắt rào chắn.
 - `close` luôn xoá hồ sơ. `--giu` chỉ nhận tài khoản `agent`, khi đủ mọi điều kiện ở mục 12.14 điểm 3.
