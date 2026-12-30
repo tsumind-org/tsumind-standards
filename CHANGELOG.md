@@ -8,6 +8,11 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.184.0 - 30/12/2026
+
+- **Mỗi loại dữ liệu một đường đi giữa các máy** (ADR-0040 mục 2.7): mã qua GitHub, token qua Bitwarden, khoá ký và `.env` qua `tsu-kho`, sao lưu 21:00 sang LM giữ nguyên. Kéo mã từ GitHub không thay được bản sao lưu.
+- `scripts/keo-moi-repo.sh` (mới): kéo mọi repo trong `~/projects` mà không trộn, không ghi đè; `AGENT_PROTOCOL.md` v2.63.0 mục 7.4 điểm 9 bắt buộc dùng khi cập nhật nhiều repo.
+
 ## 13.183.0 - 30/12/2026
 
 - `APP_INTEGRITY.md` v2.20.0 (KN-0106 từ lotus-share): Android 14 cũng không tự mở lại sau cập nhật; receiver `MUST` kiểm lại và hiện lại thông báo "Đã cập nhật" bị hệ điều hành huỷ.

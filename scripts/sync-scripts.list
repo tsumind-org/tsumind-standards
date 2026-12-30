@@ -35,6 +35,7 @@ check-dau-vet-ai.sh
 check-dau-vet-ai.py
 kiem-dieu-kien-cloud.py
 don-ban-build.sh
+keo-moi-repo.sh
 trang-thai-sao-luu.sh
 nang-phien-ban.py
 kiem-deploy.py
