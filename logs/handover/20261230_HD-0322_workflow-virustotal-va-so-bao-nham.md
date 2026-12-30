@@ -5,7 +5,7 @@
 - **Thời điểm**: 07:00 30/12/2026
 - **Trạng thái**: MỞ
 - **Ưu tiên / hạn**: cao - trước lần phát hành kế tiếp
-- **AKB**: không
+- **AKB**: LES-20261230-0657-9696
 
 ## 1. Bối cảnh
 
