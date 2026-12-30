@@ -238,6 +238,7 @@
 
 - [ ] 30/12 (`dell`): đổi tên máy thành `TSUMIND-DELL` (`v13.181.1`, `MACHINE_REBUILD.md` mục 23); `~/.claude/CLAUDE.md` máy `dell` đã khớp HD-0314; thẻ `v13.181.0` đã đẩy; phiếu kênh cho `vp`, `lm`. Chủ dự án đã bấm Yes 30/12, Windows đã nhận tên mới. **Bước tiếp**: 👤 khởi động lại máy khi các phiên đã nghỉ; sau đó kiểm mục 23 và lượt sao lưu 21 giờ (tối 29/12 trượt ở bước kiểm kho vì khoá sót; `chay-dinh-ky.sh` của máy thiếu bước `unlock` của ADR-0040, đã thêm 30/12).
 - [x] 30/12 (`dell`): `tsudev-tsudev` chỉ còn Member ở ba org, đã gỡ quyền trực tiếp ở 25 repo (một tháng qua không đẩy lần nào; LM đẩy game bằng `tsumind-dev`).
+- [x] 30/12 (`dell`): KN-0106 vào `APP_INTEGRITY.md` v2.20.0 (`v13.183.0`); phiếu con đã đặt ở `app-lich`, `tsutmylink`. `tsuscan` chưa có receiver này trong mã Kotlin trên `main`.
 - [ ] 30/12 (`dell`), chờ chủ dự án: (1) Search Console: thêm `tsudev.com` (chưa có bản ghi TXT xác minh Google), rồi Change of Address sang `tsumind.com`;
   (2) khởi động lại máy, bốn phiên khác đã báo sẵn sàng; (3) sau cùng mới Revoke "GitHub CLI" của `nguyentrangtinhsu`, rồi đăng nhập `gh` lại, active vẫn là `tsumind-dev`.
 - [x] 30/12 (`dell`), ba phiếu từ tsuguard: LO-0102 xong (`homebrew-tap` #44, "Doi chieu kenh goi" xanh lại); LO-0098 xong (`tsutramon` #210) và LO-0106 xong (`nguyentrangtinhsu/mieubathuong` #19, #20), workflow trên `main` xanh lại. Dọn worktree.
