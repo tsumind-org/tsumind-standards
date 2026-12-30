@@ -1,9 +1,10 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.62.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.63.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
 >
+> **v2.63.0** (30/12/2026, bộ quy ước v13.184.0, ADR-0040 mục 2.7): mục 7.4 điểm 9 - kéo mọi repo hằng ngày bằng `keo-moi-repo.sh`.
 > **v2.62.0** (29/12/2026, bộ quy ước v13.181.0, HD-0314): mục 4.1 - chọn mô hình hai chiều, uỷ quyền tự gọi subagent, mọi máy mặc định `opusplan`.
 > **v2.61.0** (28/12/2026, bộ quy ước v13.177.0, [ADR-0062](adr/0062-khong-chu-dong-gui-ho-so-va-quyen-so-huu.md)): mục 6.9 - không chủ động gửi hồ sơ cho cơ quan nhà nước.
 > **v2.60.0** (28/12/2026, bộ quy ước v13.175.0, [ADR-0061](adr/0061-claude-md-di-cung-repo-bo-tang-owner.md)): mục 4.3 - ngưỡng nén theo từng mô hình, `CLAUDE.md` bắt buộc ở gốc repo; mục 4.1 - mô hình do chủ dự án chọn theo máy.
@@ -893,6 +894,8 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
    `wip/<chu-de>` (không mở PR, không `main`, không ép). Đóng phiên: `git status`, `git log --branches --not --remotes`, `git stash list` đều trống.
 7. **Tối đa 2 phiên agent cục bộ** song song trên máy chính (ADR-0042 mục 2.3); build/test nặng qua `nang`. Phần vượt xếp hàng hoặc chờ phần cloud mở lại.
 8. **Sức khoẻ ổ** (ADR-0042 mục 2.1): dòng `SMART` của tệp trạng thái máy báo lỗi tăng hoặc mòn >= 90% ⇒ dừng việc nặng, đẩy mọi nhánh, báo chủ dự án ngay.
+9. **Kéo mã hằng ngày** (từ `v13.184.0`, ADR-0040 mục 2.7): máy nào cập nhật nhiều repo cùng lúc `MUST` dùng `scripts/keo-moi-repo.sh` của repo bộ quy ước (xem trước: `--thu`). Công cụ chỉ tua nhanh nhánh
+   chính, gặp tệp sửa dở hay commit riêng thì để nguyên và báo. `MUST NOT` `reset --hard`, `stash` hộ hay chép thư mục repo giữa hai máy. Kéo từ GitHub không thay lượt sao lưu 21:00.
 
 ### 7.5. Nhắc tạo lại token, khoá (MUST - chủ dự án 24/12/2026, HD-0247, HD-0257)
 

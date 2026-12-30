@@ -2,10 +2,10 @@
 0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0  LICENSE
 619bd1225f0d068c0b58701a9562aa276ae12505a2406648da58940c6f3de7dd  NOTICE
 5eed145d410e3f6db10ed969358fc731fac1b210d3991d938c746128271d0b0f  SECURITY.md
-f86a9036ce23091ba8290afdc0e67e384194697b3e1e8fef43743fb9308ce97a  VERSION
+28eca1793869ffc50e8deb01a4e4f5d62a025e7e39cc14caf3450d3194d5ff0b  VERSION
 acf5573c812874c95055d4aa53a7121bbb4733d8eaf1ef3379407443559c6975  docs/00-INDEX.md
 b326fa485f54996d2e9247f324869b7d8040c6f54dde4773c046eb5bbf22c19d  docs/ACCESSIBILITY.md
-d9520f16c825e0133f2f427324e8f5cead5033e144ef8d0e96247f74504d0deb  docs/AGENT_PROTOCOL.md
+9190b363acdd6527244bd24c8be6d6496c1f1a801b53bc7ab359f586ccb25470  docs/AGENT_PROTOCOL.md
 ba5c6522904dbf2bb27e864778a16f577438f4a1f614e3386e1619857193e519  docs/API_ACCESS.md
 81bf354bd63a27e773a3e7cce6112733cd8e1663fe746d4a6b56e01282e8e9bf  docs/APPLE_CICD.md
 a084b58bbedc3610b8b6f60580273f4e562f1bbed3d9dae73692ac3e8fc58733  docs/APP_INTEGRITY.md
@@ -35,7 +35,7 @@ d220128a569a5730274d14d8ef84a5798fc383d8975029e4196fa92284f29c90  docs/ONBOARDIN
 d74dae6bf9bcc3c35805fc2a8aa991a5baba31b360a66fa5282a843250600d8d  docs/PACKAGING.md
 259511b153196649fad26429c1f4c6ad76aa793ed91beb116076cbe009ccfb08  docs/PLAN.md
 4af777fe2f68c33d5099854f9eb5b94c5e144f5a5bcd7b522fe55108db3c00be  docs/PRODUCT_POLICY.md
-7e53287ef3dff320c6a23d5c7b09f528b7a9e86d10f292c318b4473855489087  docs/PROJECTS_LAYOUT.md
+e04004f450d4fd2a2b8dc3d51c3f5f24e16e775f1c5b4a259683b50956d017f1  docs/PROJECTS_LAYOUT.md
 36dcb8c65eff00977587ea7672bd9f354d6deaa47ab3add659914549e0f437d9  docs/PROJECTS_MIGRATION.md
 e2cf91dc9b64b6221353c5d7d0a9e4ea75c67516ed7a43cbba546b8cc403d0e3  docs/PROJECT_STRUCTURE.md
 f22191c787ab29943616d897a2d6e8e218ef86f1a2261a0986955268a49a38ad  docs/RICH_TEXT_EDITOR.md
@@ -87,7 +87,7 @@ df25c243f104fb11abc427d202babc35932cb49a7be38262fd76fc7786f21519  docs/adr/0034-
 6964ae05a0566dbee65634efc2187769c724190d5f4162a0be9d37c31c058d1a  docs/adr/0037-danh-ba-ky-so-va-may-chu-quan-tri-rieng.md
 6056b6c89ecdb826dcb47921ef2d73ded26c8ea1f2a800b5fb953fa8ba136aa5  docs/adr/0038-dong-hanh-thay-ung-ho-va-trang-moi-ca-phe.md
 6ca0fb2bb4c2e2f4c8da34e38b3402a5564673939b688359cc659ed368e8cfa0  docs/adr/0039-sparse-vhd-chi-xet-lai-khi-co-ban-sao-day-du.md
-aa85cd89bf0ec36706ff10685b53c374d7c95395b3a9cbdafdaac065444395ad  docs/adr/0040-sao-luu-lm-mot-chieu-phan-tang-va-nhac-bat-lm.md
+de952f86c26fe931d820d2f02a89c1e2a623419c1c9417649d53acb6027e45cd  docs/adr/0040-sao-luu-lm-mot-chieu-phan-tang-va-nhac-bat-lm.md
 7f7842ce6745b09ebcb912c5b3e6b704517299caef98001da4e68b959a6d35a9  docs/adr/0041-muc-chuan-cong-cu-chung-va-nang-dinh-ky.md
 b83196292f4f88a2bd21d13ca8c2541b47d5ba89b062ba576cbbe929994f9e76  docs/adr/0042-an-toan-du-lieu-toan-may-sau-su-co-ssd.md
 4fe9650bb7c8e1bcc7e7adb52d8fa5a3f0c04b47fd91040ccdaf0c39cb825e3b  docs/adr/0043-danh-tinh-chu-so-huu-va-dong-ban-quyen.md
@@ -205,6 +205,7 @@ e79b38661506fc4f19406394f93eada5cc02fab24874016108c000f48ebc18b7  scripts/dat-ve
 bfe23537ced29f14fe88929d04ae13b83477ccd4b3d34e11189517a406101c2f  scripts/gen-product-palette.mjs
 1f9a920a3d32e9e1651231a0b5b177734cfcfd45f9cbba8234318d61be34a43f  scripts/gh-ra-quet.sh
 e798617163f131d83edf703155f993aad0c19fbcd834b5e87b831b8cd7b4b220  scripts/hang-doi-phe-duyet.mjs
+67202a8da9a0badff06f277be0bade7aec2805c03fe7fd885d7e28be4451d4ca  scripts/keo-moi-repo.sh
 dcc254354b86036f778a6bc19b310a66f62677f073c36e4e44389ab70213c5fa  scripts/kho/README.md
 b70e2cc78bb5f7c0dda81ac47862c791332de6d0651c36ab37605791419cfdc5  scripts/kho/cai-kho.sh
 1c1f7a267f072a7bc1f44f328743066414375b1ae308922b74f44f15430ac451  scripts/kho/test-tsu-kho.py
@@ -256,7 +257,7 @@ f5089c3a5798b40f13041f12ef078229fa36b9a2d5da5333fbc7f79cb890e9b7  scripts/sao-lu
 f0478e438450fd3368c4c6282b07cf4b6f5bb715010fcdae045f71d5c2706333  scripts/sao-luu/test-keo-khoa-ky.sh
 958cdddeffb20a0d6511a67271d1297a574a9cfb2c0898762ac1d945390b6cdd  scripts/sao-luu/test-sao-luu-github.sh
 abc174325aa3b078dcd05c7e00743c7deac2b3f1e7658e952182e9a2d8da05a8  scripts/sao-luu/test-sao-luu-khoa-ky.sh
-620800ec2dd6e652d36414be6fc97adfa91ea1eaed6ec6fcb8e95bebe2c8d670  scripts/sync-scripts.list
+033537efa23906cc282d77939ef81b1445ba6113c5ba9d099f73fc21e075adfd  scripts/sync-scripts.list
 3309cf78ead060b2a6c6c83f4a84f665f72060726fbabfb0c2f4b7a9f878ad7c  scripts/sync-standards.sh
 06bf73145d1a21786a54e17ca20db47e14d57eb53111bcbe9ce8d9ddda5c6703  scripts/tao-khoa-cap-nhat.sh
 f386a3f73ec0d96f18fb370c4904e8e2ac2df44c166e241c6acae9572fb6430a  scripts/terminal/README.md
@@ -301,6 +302,7 @@ e71c545a0356418fbfcae690f0c6b48e4503feecadea9fe063baf26fea13b6d3  scripts/test-c
 4b1e6ec957326522b339c407e0441bfbc498e7810f889f0ec2e4c28176fc9aef  scripts/test-dat-versions-env.sh
 4c1cc19909fbecc8264ae4ccd2972f777a1e0b5e1733f158aac4c70ff90c7590  scripts/test-don-ban-build.sh
 3d61eb1cc04b3bd87f7dac715134b8e51c5fb4112b5b402fa298df3d861612da  scripts/test-gh-ra-quet.sh
+34c2413af1dea12e9264616cb672a1bb8f405eceddfc756ea4c47b96236d034a  scripts/test-keo-moi-repo.sh
 d60d48759159336749688c36d1e5ce596ec44ef740df9cb8599f7abe4e6d2676  scripts/test-kiem-advisory-goc.py
 0b603feffa8894acb2b1178a09519966aed4d978b80492e26464ebd6ea47c47c  scripts/test-kiem-deploy.py
 724c3046076b9d8754dd4121354ac7f3909ebf4a2dc8e44861dd8dfd72f8dbb1  scripts/test-kiem-dieu-kien-cloud.py
