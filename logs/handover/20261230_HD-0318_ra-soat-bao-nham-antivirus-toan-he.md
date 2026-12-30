@@ -46,13 +46,13 @@ Không phát hành tệp chạy ở bản mới nhất: tsulink, tsu2015.
 
 ## 3. Việc / đề xuất cụ thể
 
-- [ ] **Đo lại** mọi tệp ở mục 2.1. Dùng lại workflow `virustotal-do-lai.yml` của tsutramon (chỉ đọc theo SHA-256, có lựa chọn phân tích lại, in tên hãng).
+- [x] **Đo lại** mọi tệp ở mục 2.1. Dùng lại workflow `virustotal-do-lai.yml` của tsutramon (chỉ đọc theo SHA-256, có lựa chọn phân tích lại, in tên hãng).
       Đề xuất đưa thành workflow dùng chung để mọi repo gọi, thay vì chép từng nơi.
 - [ ] **Quét lần đầu** các bản ở mục 2.2, thêm bước VirusTotal vào workflow phát hành của các repo đó.
 - [ ] **Nộp** cho hãng còn gắn cờ. Kênh theo https://docs.virustotal.com/docs/false-positive-contacts; các kênh hệ mình đã dùng nằm ở mục 4.
-- [ ] Mỗi repo có tệp phát hành có **một** sổ theo dõi. Hiện lệch chỗ: chuẩn mục 3 ghi `logs/store/antivirus.md`, mục 3.1 ghi `docs/store/antivirus.md`,
+- [x] Mỗi repo có tệp phát hành có **một** sổ (đã chốt `docs/store/antivirus.md`, từng repo dời theo HD-0322) theo dõi. Hiện lệch chỗ: chuẩn mục 3 ghi `logs/store/antivirus.md`, mục 3.1 ghi `docs/store/antivirus.md`,
       tsucontact và tsuguard có cả hai. Cần chốt một nơi.
-- [ ] Bổ sung `DISTRIBUTION_TRUST.md` mục 3: bảng kênh có địa chỉ cụ thể; **nộp lại khi ra bản mới** nếu hãng vẫn gắn cờ (cờ đi theo mã băm); lịch đo lại sau 3-7 ngày.
+- [x] Bổ sung `DISTRIBUTION_TRUST.md` mục 3: bảng kênh có địa chỉ cụ thể; **nộp lại khi ra bản mới** nếu hãng vẫn gắn cờ (cờ đi theo mã băm); lịch đo lại sau 3-7 ngày.
 - [ ] Cân nhắc một sổ tổng toàn hệ (dự án, bản, hãng, ngày nộp, ngày gỡ) do phiên điều phối giữ.
 
 ## 4. Bằng chứng và cách nộp đã chạy được
