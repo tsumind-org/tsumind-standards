@@ -32,7 +32,7 @@ def noi(*cs):
     return list(cs)
 
 
-def thu(ten, ma, mau, cs=(), rel=True, tep=("a-setup.exe",), pre=(), ai=None, hong="", tong=None, sau=0, khong=""):
+def thu(ten, ma, mau, cs=(), rel=True, tep=("a-setup.exe",), pre=(), ai=None, hong="", tong=None, sau=0, khong="", cham=None):
     global DAT, HONG
     cs = list(cs)
 
@@ -46,6 +46,9 @@ def thu(ten, ma, mau, cs=(), rel=True, tep=("a-setup.exe",), pre=(), ai=None, ho
         if "/compare/" in u:
             t = int(u.rsplit("page=", 1)[1])
             return {"total_commits": len(cs) if tong is None else tong, "behind_by": sau, "commits": cs[(t - 1) * 100:t * 100]}
+        if "/commits/" in u:
+            t = (cham or {}).get(u.rsplit("/", 1)[1])
+            return None if t is None else {"files": [x if isinstance(x, dict) else {"filename": x} for x in t]}
         if "app-integrity" in u:
             return None if ai is None else {"content": base64.b64encode(json.dumps(ai).encode()).decode()}
         return {"default_branch": "main"}
@@ -102,6 +105,24 @@ thu("đóng băng hết hạn", 4, "hết hạn 2027-01-10", cu, ai={"release_fr
 thu("đóng băng quá 90 ngày", 4, "quá 90 ngày", cu, ai={"release_freeze": {"reason": BANG, "until": "2028-01-10"}})
 thu("đóng băng sai khuôn", 4, "sai khuôn", cu, ai={"release_freeze": True})
 thu("app-integrity.json không có release_freeze", 4, "QUÁ TRẦN", cu, ai={"product": "x"})
+BM = "chore(security): khai ngoại lệ"
+for ten, m, tep in (("vá bảo mật", BM, (".tsuguard.toml", "allowlist-legacy.txt", "logs/RA_QUET.md")),
+                    ("người dùng thấy", "fix: A", ("docs/a.md", ".github/dependabot.yml", "tests/a.py", ".standards/VERSION"))):
+    c = cm(200, m)
+    thu("chỉ chạm tệp ngoài sản phẩm thì không tính: " + ten, 0, "ĐẠT.* 0 người dùng.*bỏ 1 commit", [c], cham={c["sha"]: tep})
+for ten, tep in (("có src/", ("logs/a.md", "src/a.rs")), ("dời từ src/ sang docs/", ({"filename": "docs/a.md", "previous_filename": "src/a.md"},)),
+                 ("danh sách rỗng", ()), ("danh sách có thể bị cắt", tuple("logs/%d" % i for i in range(300))), ("không đọc được", None),
+                 ("tên chỉ giống thư mục ngoài", ("docs.rs",)), ("thư mục cùng tên nằm sâu trong mã", ("src/logs/a.rs",)), ("dữ liệu lạ", ({"x": 1},)),
+                 ("workflow phát hành ghim bộ công cụ build", ("logs/a.md", ".github/workflows/release.yml")), ("action dựng bản", (".github/actions/build/action.yml",)),
+                 ("tệp ngoại lệ có đuôi khác", ("allowlist-a.txt.rs",)), ("tên có xuống dòng", ("allowlist-a.txt\n",))):
+    c = cm(30, BM)
+    thu("vẫn tính vá bảo mật: " + ten, 4, "1 bản vá bảo mật", [c], cham={c["sha"]: tep}, khong="bỏ")
+c = cm(30, BM)
+thu("API lỗi khi đọc danh sách tệp thì vẫn tính", 4, "1 bản vá bảo mật", [c], hong="/commits/", cham={c["sha"]: ("logs/a",)})
+a, b = noi(cm(60, BM), cm(30, "fix(security): vá thật"))
+thu("bỏ commit ngoài sản phẩm nhưng giữ bản vá thật", 4, "bỏ 1 commit.*1 bản vá bảo mật.*30 giờ.*vá thật", [a, b], cham={a["sha"]: ("logs/a",), b["sha"]: ("src/a.rs",)})
+nhieu = noi(*[cm(100 - i, BM) for i in range(41)])
+thu("chỉ đọc tệp của 40 commit cũ nhất, commit thứ 41 vẫn tính", 4, "bỏ 40 commit.*1 bản vá bảo mật.*cũ nhất 60 giờ", nhieu, cham={x["sha"]: ("logs/a",) for x in nhieu})
 for h, t in (("app-integrity", cu), ("/compare/", ()), ("/releases/latest", ()), ("/releases?", ())):
     thu("API lỗi ở %s thì không báo ĐẠT" % h, 1, "CHƯA KẾT LUẬN", t, hong=h, rel=h != "/releases?")
 print("Kết quả: %d đạt, %d hỏng" % (DAT, HONG))

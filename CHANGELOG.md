@@ -8,6 +8,11 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.184.1 - 31/12/2026
+
+- `check-do-tre-phat-hanh.py` (LO-0110 từ tsufiles): commit sắp làm quá trần mà mọi tệp đều ngoài sản phẩm (`logs/`, `docs/`, `.standards/`, `tests/`, tệp ngoại lệ quét) thì không tính, có in số commit đã bỏ.
+  Commit chạm `.github/workflows/`, `.github/actions/` hoặc không đọc được danh sách tệp thì vẫn tính.
+
 ## 13.184.0 - 30/12/2026
 
 - **Mỗi loại dữ liệu một đường đi giữa các máy** (ADR-0040 mục 2.7): mã qua GitHub, token qua Bitwarden, khoá ký và `.env` qua `tsu-kho`, sao lưu 21:00 sang LM giữ nguyên. Kéo mã từ GitHub không thay được bản sao lưu.
