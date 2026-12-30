@@ -7,7 +7,7 @@
   `templates/email/mta-sts-worker/`)
 - **Liên quan**: `docs/EMAIL.md` v1.1.0 mục 5, 5.2, 8; phiếu điều phối `~/projects/logs/handover/20261125-EM2_chuan-email-toan-he.md`;
   AKB `dieu-phoi` `ISS-20261124-2356-37a3`, `LES-20261125-0014-cc38` (mẹo 3, 6, 8)
-- **Trạng thái**: MỞ - Phần A đến hạn **09/12/2026**; Phần B lặp lại **ngày làm việc đầu tiên mỗi tháng**, bắt đầu
+- **Trạng thái**: ĐANG XỬ LÝ - Phần A XONG 31/12/2026 (`enforce` ở hai tên miền); Phần B lặp lại **ngày làm việc đầu tiên mỗi tháng**, bắt đầu
   **01/12/2026**
 
 ## 00. CẬP NHẬT 02/12/2026 - quy trình phần A ngày 09/12 (THAY mục 1 và A2.3, A2.5, A2.8; chủ dự án ủy quyền agent tự làm hết)

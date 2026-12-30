@@ -46,3 +46,5 @@ Gỡ team `chu-so-huu` + bỏ tên chuyển tiếp khỏi cổng khi cả bảng
 
 - Đổi tên định danh dùng chung: tạo mới trước, cổng nhận cả hai tên, gỡ cũ sau cùng.
 - Tạo team bằng API tự thêm người tạo làm maintainer - team người duyệt phải gỡ tài khoản agent ra ngay.
+
+Đo 31/12/2026: CODEOWNERS của tsumind-standards, tsumind, tsufiles, tsutramon đã dùng `maintainers`; `lotus-share` còn team cũ, nên chưa gỡ được team cũ.
