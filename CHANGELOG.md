@@ -8,6 +8,10 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.182.1 - 30/12/2026
+
+- Bài thử ReDoS của `dau-vet-ai-guard.py` đo thời gian CPU thay cho giờ đồng hồ: máy tải nặng không còn làm cổng kiểm cục bộ đỏ nhầm. Ngưỡng 3 giây giữ nguyên.
+
 ## 13.182.0 - 30/12/2026
 
 - **Gỡ báo nhầm antivirus** (`DISTRIBUTION_TRUST.md` v1.10.0 mục 3, HD-0318): mỗi repo một sổ `docs/store/antivirus.md` (bỏ `logs/store/`), ghi tên hãng gắn cờ; thêm địa chỉ nộp của SecureAge, Deep Instinct, Cylance, Trapmine, Skyhigh và 14 hãng khác.
