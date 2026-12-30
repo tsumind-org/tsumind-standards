@@ -260,7 +260,8 @@ Phiếu [`20261130-ACC1`](../logs/handover/20261130-ACC1_tai-khoan-ca-nhan-tsude
 - [x] Phiếu ACC1R sang tsuswico, tsutramon, tsufiles, lotus-share, app-la-ban, tsucwico, tsumind (đã nhắn tsuswico-30, tsufiles-7b, tsudev-6d)
 - [x] (tsumind#431 đã đóng, hai PR kia đã gộp, đo 30/12/2026) Duyệt PR CODEOWNERS: tsumind#431, lotus-share#119, tsumind-standards#112 (tsutramon#113 đã merge; tsufiles phiên repo)
 - [ ] [OWNER] Gỡ quyền của tài khoản giữ tên `tsudev-tsudev`. Đo 30/12/2026: vẫn là **owner** của `tsumind-org` và `TsuTmyLINK`, member của `TsuGameLabs`;
-      hạ xuống member hoặc gỡ khỏi org, hai org vẫn còn owner `tsumind-dev` và `nguyentrangtinhsu`
+      hạ xuống member hoặc gỡ khỏi org, hai org vẫn còn owner `tsumind-dev` và `nguyentrangtinhsu`.
+      Agent thử đổi vai trò 30/12: token `gh` của `tsumind-dev` bị từ chối (403), nên chủ dự án bấm trên web. Hạ xong đo lại quyền trực tiếp (17 repo `admin`, 7 repo game `maintain`)
 - [x] Chuyển `app-la-ban` vào `tsumind-org` + bật lại bảo mật (đo 30/12/2026: secret scanning, push protection, Dependabot alerts, báo lỗ hổng riêng đều bật)
 - [x] (đã có trong tệp, 30/12/2026) Duyệt nội dung cập nhật `~/.claude/CLAUDE.md` mục tên cũ (cấp tài khoản) - agent không tự sửa
 - [x] Bước 3 D-19: đo lại `gh-url-audit.sh --owner tsudev-tsudev`: 62 dòng / 8 repo (30/12/2026; trước là 95 / 10), nhiều nhất tsutramon 31, tsucwico 10
@@ -834,7 +835,7 @@ Nghiệm thu: `check-standards.sh` đạt; ADR-0014 tham chiếu mục đúng (6
 - [x] `--tep-nhay-cam` thêm hook agent + cấu hình quyền trong repo (+5 ca); bộ quy ước `13.9.0`
 - [x] Phiếu `20261203-HD7` hướng dẫn Render/Neon/Resend
 - [x] PR (làn B: `scripts/kiem-*`, `scripts/agent-hooks/*`) ⇒ rà sâu, tự duyệt + gộp (ADR-0014) ⇒ tag + release `v13.9.0` (tag + release có; rà Q1 03/12/2026)
-- [ ] 👤 chạy `ap-mau-quyen.py` (xem trước rồi `--ghi`); cài lại `kiem-tai-khoan-may.sh` vào thư mục hook máy
+- [x] (đo 30/12/2026 trên `dell`: `--kiem` mã 0) 👤 chạy `ap-mau-quyen.py` (xem trước rồi `--ghi`); cài lại `kiem-tai-khoan-may.sh` vào thư mục hook máy
 - [x] Phiên kế: hướng dẫn chủ dự án theo HD7 từng bước (03/12/2026 XONG: Render key mới + xoá cũ, Neon reset `neondb_owner` + Render `DATABASE_URL`, Resend cũ đã chết - xoá tệp; `so-han.py kiem` sạch)
 
 Nghiệm thu: `check-standards.sh` đạt; `test-kiem-tai-khoan-may.sh`, `test-quyen-guard.py` mọi ca đạt; `ap-mau-quyen.py` chạy thử trên tệp giả.
@@ -853,7 +854,7 @@ Nghiệm thu: repo con sync bản sửa có cổng 5j, 5j in ĐẠT/TRƯỢT th�
 - [x] `templates/claude-permissions.json`: allow đẩy nhánh/mở PR/update-branch/rerun/gộp `--delete-branch`/deploy; deny đẩy `main`, ép đẩy trần
 - [x] ADR-0014 2.4.1, `AGENT_PROTOCOL.md` v2.19.0, `SECURITY_BASELINE.md` v3.11.0, `GIT_WORKFLOW.md` v2.6.0
 - [x] PR #221 ⇒ chủ dự án Approve (lần 2 - lần 1 bị huỷ "merge-base changed" vì quên `update-branch` sau #220), agent gộp `6cc1090` ⇒ tag + release `v13.11.0`
-- [ ] 👤 áp mẫu trên máy: `python3 scripts/agent-hooks/ap-mau-quyen.py` rồi `--ghi`
+- [x] (đo 30/12/2026 trên `dell`: `--kiem` mã 0) 👤 áp mẫu trên máy: `python3 scripts/agent-hooks/ap-mau-quyen.py` rồi `--ghi`
 
 Nghiệm thu: mẫu có đủ dòng mục 2 phiếu; tài liệu ghi thứ tự gộp; `check-standards.sh` đạt; CI xanh.
 
@@ -984,7 +985,7 @@ Còn lại sau phát hành chỉ là việc [OWNER] (mục `ap-mau-quyen.py` ở
 - [x] `duyet-pr.py` làn bản quyền (thoát 3 phần của chủ dự án, tự chạy lại cổng, chờ xanh trước khi gộp) + test 67/67; rà opus lần 1 CHẶN 3 lối lọt - đã sửa, lần 2 ĐẠT
 - [x] `templates/ban-quyen/` (`AGENTS-B1b.md`, README, ghi chú cấu hình, câu báo cổng)
 - [x] `templates/claude-permissions.json` thêm dòng `autoMode.allow` ADR-0023 mục 4 (chủ dự án ủy quyền 05/12, `13.43.1`)
-- [ ] [OWNER] `ap-mau-quyen.py --ghi` (cài `duyet-pr.py`, `ghi-github-guard.py`, `kiem-tai-khoan-may.sh`, dòng autoMode mới)
+- [x] (đo 30/12/2026 trên `dell`: `--kiem` mã 0) [OWNER] `ap-mau-quyen.py --ghi` (cài `duyet-pr.py`, `ghi-github-guard.py`, `kiem-tai-khoan-may.sh`, dòng autoMode mới)
 - [x] Chủ dự án tự tay Approve + gộp #299 (05/12/2026)
 - [ ] Sau khi gộp: thẻ `v13.43.0`, phiếu `HD` cho repo có cổng (thay đoạn B.1b theo `AGENTS-B1b.md`; chép `bao-ve-ban-quyen.mjs` gom một
       PR chủ dự án duyệt), trả lời XD-0009 + nhắn linux-packages (PR #55 chạy lại `duyet-pr.py --gop` sau khi chủ dự án cài bản mới)
@@ -997,7 +998,7 @@ Nghiệm thu: test `duyet-pr.py` đạt; `check-standards.sh` đạt; PR có rà
 - [x] `duyet-pr.py`: bỏ thoát 3, làn Dependabot (MAJOR cần rà độc lập), báo rõ thiếu `kiem-tai-khoan-may.sh` + test 91/91
 - [x] `scripts/ruleset-mau.py` (`--kiem` chỉ đọc, `--ghi` chủ dự án, sao lưu); đo 05/12: 14 ruleset lệch mẫu ADR-0011
 - [x] Mẫu quyền: dòng `autoMode.allow` ADR-0024 mục 4 + dòng cũ vào `BO_AUTOMODE` (chủ dự án ủy quyền agent sửa 05/12/2026)
-- [ ] [OWNER] `ap-mau-quyen.py --ghi` + cài lại hook (README) để `duyet-pr.py` mới có hiệu lực
+- [x] (đo 30/12/2026 trên `dell`: `--kiem` mã 0) [OWNER] `ap-mau-quyen.py --ghi` + cài lại hook (README) để `duyet-pr.py` mới có hiệu lực
 - [x] [OWNER] `GH_TOKEN=$(gh auth token --user tsumind-tsudev) python3 scripts/ruleset-mau.py --ghi` (hook chặn agent ghi ruleset) - xong 05/12 20:49, 14 ruleset
 - [x] Đổi tên check bắt buộc còn chữ `tsudev`: `ruleset-mau.py --doi-check` (`13.47.0`); việc ở tsuscan (HD-0048), sound-db (HD-0050), tsusync (HD-0051)
 - [x] [OWNER] `~/.claude/CLAUDE.md` dòng ADR-0005 "Tệp nhạy cảm ⇒ chờ chủ dự án" sửa theo ADR-0024 - agent sửa 06/12/2026 (chủ dự án ủy quyền trực tiếp)
@@ -1011,7 +1012,7 @@ Nghiệm thu: test `duyet-pr.py` + `ruleset-mau.py --tu-kiem` đạt; `check-sta
 - [x] `ap-mau-quyen.py --ghi` cài tệp hook, `--kiem` báo bản cài cũ + test; `phase-context.py` nhắc `[12.9]` đầu phiên
 - [x] AGENT_PROTOCOL v2.32.0, README hook, CLAUDE.md máy; rà mẫu quyền (đủ); mục KN-0028 vào phiếu con HD-0040..0059
 - [x] BG-0006: `--ghi` tải `main` sạch (repo trần tạm, cấu hình git sạch) - không đọc repo cục bộ; nhóm D giữ `$(...)`/`~` trong gợi ý
-- [ ] [OWNER] sau khi #312 gộp, lần đầu: `! /usr/bin/curl -q -fsSL --proto =https --tlsv1.2 https://raw.githubusercontent.com/tsumind-org/tsumind-standards/main/scripts/agent-hooks/ap-mau-quyen.py | /usr/bin/python3 -I - --ghi`
+- [x] (đo 30/12/2026 trên `dell`: `--kiem` mã 0) [OWNER] sau khi #312 gộp, lần đầu: `! /usr/bin/curl -q -fsSL --proto =https --tlsv1.2 https://raw.githubusercontent.com/tsumind-org/tsumind-standards/main/scripts/agent-hooks/ap-mau-quyen.py | /usr/bin/python3 -I - --ghi`
       (sau đó `--kiem` gợi ý `! /usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi`)
 
 Nghiệm thu: test hook đạt; `check-standards.sh` đạt; rà độc lập opus ĐẠT.
@@ -1021,7 +1022,8 @@ Nghiệm thu: test hook đạt; `check-standards.sh` đạt; rà độc lập op
 - [x] Rà repo có bot SSH (22 repo): scoop-bucket (đã sửa), homebrew-tap mất khoá ⇒ LO-0024; tsutramon link-check đỏ ⇒ LO-0023
 - [x] `scripts/agent-hooks/lich-do.py` (`LICH_DO`, `KHOA_MAT`, bộ đệm) + test 28/28 + nhắc `[12.10]` trong `phase-context.py`
 - [x] `SECURITY_BASELINE.md` 12.10 (giám sát hằng ngày, gỡ/thay khoá theo cặp), README hook (timer), CHANGELOG
-- [ ] [OWNER] `--ghi` + timer `tsumind-lich-do`; xem Audit log org về việc gỡ deploy key 04-05/12
+- [x] `--ghi` + timer `tsumind-lich-do` (30/12/2026: dựng trên `dell`, 07:30 hằng ngày, lượt chạy thử mã 0)
+- [ ] [OWNER] Xem Audit log org về việc gỡ deploy key 04-05/12
 
 Nghiệm thu: test hook đạt, cổng kiểm đạt, lượt quét thật bắt được ca homebrew-tap.
 
