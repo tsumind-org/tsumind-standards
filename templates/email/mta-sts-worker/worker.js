@@ -1,5 +1,5 @@
 // MTA-STS policy (RFC 8461) cho tên miền nhận thư qua Cloudflare Email Routing.
-// Bản cho tsumind.com (TMD1): testing từ 01/12/2026, enforce từ 31/12/2026 (phiếu MTA1, chủ dự án cho làm không chờ thêm báo cáo).
+// Bản cho tsudev.com: testing từ 25/11/2026, enforce từ 31/12/2026 (phiếu MTA1, chủ dự án cho làm không chờ thêm báo cáo).
 // Chuẩn: tsumind-standards docs/EMAIL.md mục 5. Đổi chính sách: deploy Worker trước, kiểm curl, rồi mới TĂNG `id` trong TXT _mta-sts.
 // Quay lui: đặt MODE = 'testing', deploy, tăng `id`. KHÔNG xoá Worker hay bản ghi: bên gửi còn giữ chính sách cũ trong MAX_AGE.
 const MODE = 'enforce';

@@ -41,7 +41,7 @@ Gõ **"tiếp hàng đợi"** = lấy mục đầu tiên chưa xong và không b
 | --- | --- | --- | --- | --- |
 | Q1 ✅ | Rà PLAN (XONG 03/12/2026) | Đánh `[x]` mục đã xong mà quên đánh: HD4 (`v13.5.0`), AG1 (`v13.9.0`), WR1, HD5 (`actionlint`/`zizmor` đã có ở `~/.local/bin` - đối chiếu sha256 ghim), XD4 (tuỳ chọn ⇒ quyết làm/không), NN1, UT1 (đối chiếu tracker) | nhỏ | Kiểm bằng tag/release/`gh` trước khi đánh; mục nào chưa xong ghi rõ còn gì |
 | **Q0** | XK-DP | Theo phiếu `XD-0096` (repo riêng tư `tsumind-infra`), giai đoạn 0 tới 8 | bảo mật | Xếp trước mọi việc thường; dẫn chủ dự án mỗi tin nhắn một bước |
-| Q2 | MTA1 phần A | MTA-STS `enforce` theo mục 00 phiếu MTA1, cả `tsumind.com` | hạ tầng | Chờ bên ngoài: chưa có báo cáo TLS nào (đo 25/12/2026) |
+| Q2 | MTA1 phần A | MTA-STS `enforce` theo mục 00 phiếu MTA1, cả `tsumind.com` | hạ tầng | Xong 31/12/2026 |
 | Q3 | RQ1 | XONG 25/12/2026: ruleset khớp mẫu mọi repo, đã đo lại | bảo mật | `logs/RQ1_TRACKER.md` |
 | Q4 | Theo dõi phiếu con | DP-0001 (ID1, hạn sync 10/12), DP-0002 (TEN1, hạn 11/12), DP-0003 (CN2, hạn 11/12, `logs/CN2_TRACKER.md`), DP-0004 (KV1, không hạn), DP-0005 (TM9a, hạn soạn 18/12), DP-0006 (TM9b, hạn soạn 18/12), TM7, CT0 G0, NN1, UT1, HD9R/HD9B, KN5R (hạn 10/12): đọc "Kết quả", cập nhật tracker, nhắc repo quá hạn | định kỳ | Mỗi lần mở phiên làm nhanh trước Phase chính |
 | Q5 ✅ | TM12 (XONG 03/12/2026, PR #235, release `v13.16.0`) | Dọn chữ `tsudev` sót trong bộ quy ước: script phân loại bất biến/sót, đổi theo lô, release | vừa | Giữ định danh đã công bố |
@@ -440,7 +440,7 @@ Agent chọn theo đề xuất phiếu (chủ dự án ủy quyền chọn phư�
   (02/12: chỉ 4 cảnh báo tư thế; #171 gitleaks dương tính giả sửa; #172 rebase; nhánh cục bộ đã gộp xoá)
 - [x] Điền mục 4 hai phiếu (bản repo + bản gốc `~/projects/logs/handover/`)
 
-## Phase MTA1 - MTA-STS `enforce` (phần A, chờ báo cáo TLS) + rà DMARC hằng tháng (phần B)
+## Phase MTA1 - MTA-STS `enforce` (phần A) + rà DMARC hằng tháng (phần B)
 
 - [x] Phần B tháng 12/2026: DoH + số liệu DMARC 11/2026 ĐẠT (100% pass, 02/12)
 - [x] **Phần A** (31/12/2026): chủ dự án cho làm, không chờ thêm báo cáo TLS. Trước khi chuyển đã kiểm MX, TLS và chứng chỉ của ba máy nhận thư, nhật ký thư 21 ngày không có lỗi TLS. Đã nhận 1 báo cáo TLS từ Google (`tsumind.com`, 26/12) nhưng chưa đọc được nội dung. Chính sách
@@ -528,7 +528,7 @@ Chuẩn: `NAMING_CONVENTION.md` mục 21.4; cổng `check-ma-goi.py` (5m) LƯU �
       sound-db 1, tsucontact 36, tsucwico 40, tsumind (website) 6-9 tuỳ bản checkout (phần trong test cổng bỏ), tsuswico 12, wedding-sumy 2
 - [x] Phiếu con `HD-0217.<repo>`: tsucwico, tsuswico, tsutramon, lotus-share, tsucontact, tsufiles, sound-db, linux-packages, scoop-bucket,
       homebrew-tap, app-la-ban, qulythuchi, tsudisk, tsuguard, tsuscan, tsumind (website chính), wedding-sumy
-- [ ] Theo dõi phiếu con tới khi `check-ma-goi.py` đạt ở mọi repo (trước 01/02/2027); `tsumind.com/apps` không còn mã gói `tsudev`
+- [x] Theo dõi phiếu con: đo 31/12/2026 trên `origin/main`, mọi repo đạt `check-ma-goi.py`. Hai miễn trừ mới có lý do: `scoop-bucket` #95 (tên tệp của bản Tsu Cwico đang phát hành, hạn 31/01/2027), `tsumind-infra` #52 (tài liệu nguồn)
 - [x] `v13.98.1`: cổng `v13.98.0` bỏ sót `packaging/package.json` + `tauri*.conf.json` (luyen-go-phim ĐẠT nhầm, thật ra 19 chỗ) - đã quét thêm; đo
       lại: sound-db 5, tsucontact 38, tsucwico 45, tsuswico 13, tsufiles 1, tsutramon 1, qulythuchi 1, lotus-share 3
 - [x] Phiếu con luyen-go-phim (`tsugamelabs/tsudev-luyen-go-phim`): đã đặt 15/12/2026
@@ -548,7 +548,8 @@ cài sao chép được. Chuẩn: `PRODUCT_POLICY.md` 3.10; cổng `check-lien-k
 - [x] Cổng + 17 ca test + mục 5n; đo 16/12: tsutramon 42, tsumind (website chính) 44, tsufiles 31, lotus-share 26, tsuguard 26, tsucwico 25, tsutmylink 15, tsucontact 9, tsudisk 8, tsuscan 7, sound-db 6, tsuswico 5, qulythuchi 4, linux-packages 3 (đo lại sau rà độc lập); 0: app-la-ban, wedding-sumy, scoop-bucket, homebrew-tap, tsulink, tsusync, tsugamelabs/*
 - [x] Phiếu con `HD-0220.<repo>` cho 14 repo có vi phạm (website chính làm trước: nút Tải về, security.txt, `sameAs`, người đóng góp)
 - [x] KN-0063: `APP_INTEGRITY.md` 2.7 + 2.7.2; phiếu con lotus-share, tsuscan
-- [ ] Theo dõi phiếu con tới khi `check-lien-ket-github.py` ĐẠT ở mọi repo (trước 01/02/2027, ADR-0046) và trang đang chạy ĐẠT `quet-lien-ket-web.py`; repo copyleft (qulythuchi, tsuscan, tsusync AGPL;
+- [ ] (31/12/2026: 19 website đang chạy đạt; mọi repo đạt, trừ `tsumind-game-kit` còn 1 địa chỉ ở `tools/tai-apk.mjs`, đã gửi phiếu `tsu-kenh` #29 tới `lm`)
+      Theo dõi phiếu con tới khi `check-lien-ket-github.py` ĐẠT ở mọi repo (trước 01/02/2027, ADR-0046) và trang đang chạy ĐẠT `quet-lien-ket-web.py`; repo copyleft (qulythuchi, tsuscan, tsusync AGPL;
       tsutramon giấy phép riêng) có trang "Mã nguồn tương ứng" trên miền TsuMIND
 - [x] Website chính ĐẠT cổng (44 ⇒ 0, tsumind PR #688); bài học nội dung động ⇒ `PRODUCT_POLICY.md` 3.10 điểm 7a (`v13.99.1`)
 - [x] Đo lệnh `scoop bucket add` qua địa chỉ `tsumind.com` (16/12/2026, máy chủ chuyển hướng cục bộ, git 2.56.1): 301/302 kèm giữ hậu tố
