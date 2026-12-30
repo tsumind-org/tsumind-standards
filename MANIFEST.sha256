@@ -177,7 +177,7 @@ d74ccad19b7f5a4fae1748eb9895f4f6cf4521c6b539c72be2fc706a76028f4a  scripts/check-
 ce4ffa7d1e11d7d6ccbba8ad6ad6cd3e14d2e46f66087f74eec07c2103ebacba  scripts/check-contrast.mjs
 24836c553de339ff0c6bd126a1d7d406325811009cb01f8c69cf4a43936cba75  scripts/check-dau-vet-ai.py
 05ee359706d1eed8e624c066250198b2e20c118639ac25824566edd56ac8217b  scripts/check-dau-vet-ai.sh
-722aadf3ccaecb3b0cc0d700c5095199c597601117e53881e48c46c5cb55db1a  scripts/check-do-tre-phat-hanh.py
+b0a9da20ec1dabe8bc04880f3a88f964d88260bbf50c65b9ebe24a1f2040c0c2  scripts/check-do-tre-phat-hanh.py
 e9f007f1804b9d0c21e497b1a1b246b56a3b4987bced5721695e56635fd01338  scripts/check-doc-tep-bi-mat.py
 78ceb79ac0e33eb6be6543325f377ad14ec3134a725208eee8560135c3dce756  scripts/check-giao-dien-app.py
 e97bef93676663935c315df499e6e5fb5122080a3a33ffb0d00d1baeabdd5675  scripts/check-gradle-wrapper.py
@@ -279,7 +279,7 @@ a61d71855d3a2e23aafe5977362a820f4ce29e8c4afb1e5745a27b1fdfaa9270  scripts/test-c
 b65b8793110a3a8dc18a726e2b545da5b4ac5260c3d3e932ad4bf3820760b69c  scripts/test-check-claude-md.sh
 71f8ec150ad7710454fe801cd35279fcde62093ab9e3f64c0827373ef1f7a4c6  scripts/test-check-codeowners.sh
 19d1e36a628f1aa9ca43c42e65d6f3de9379be01ee4819704de46a48e40abf91  scripts/test-check-dau-vet-ai.py
-f70798f99bdd0889d649055197cb4182bfc41ee0372cdc0f7d2efa0ab44515ad  scripts/test-check-do-tre-phat-hanh.py
+4d9deda7b1281722edd012c07411c09d75fc562334296f36fe3335a69a9ca8d3  scripts/test-check-do-tre-phat-hanh.py
 fceb6342aabe073ef298b9dc507e405b9f4e09afbaf676f610ba1914b6448924  scripts/test-check-doc-tep-bi-mat.py
 52005ef0e55626cc1d1c2588b82d7d168b4da0ca7b1eae00ec635a60ff392aa3  scripts/test-check-giao-dien-app.py
 23ed73148930cea9ed4069c1a8b37a0900e6ea34787e9d1cf805550495497cad  scripts/test-check-ignored-source.sh
