@@ -238,6 +238,7 @@
 
 - [~] 30/12 (`dell`): đổi tên máy thành `TSUMIND-DELL` (`v13.181.1`, `MACHINE_REBUILD.md` mục 23); `~/.claude/CLAUDE.md` máy `dell` đã khớp HD-0314; thẻ `v13.181.0` đã đẩy; phiếu kênh cho `vp`, `lm`. Chủ dự án đã bấm Yes 30/12, Windows đã nhận tên mới. **Bước tiếp**: 👤 khởi động lại máy khi các phiên đã nghỉ; sau đó kiểm mục 23 và lượt sao lưu 21 giờ (tối 29/12 trượt ở bước kiểm kho vì khoá sót; `chay-dinh-ky.sh` của máy thiếu bước `unlock` của ADR-0040, đã thêm 30/12).
   23:02 30/12: máy đã khởi động lại, `hostname` ra `TSUMIND-DELL`, `kiem-mot-may.py` ra nhãn `dell`, 7 timer còn lịch. Còn lại: lượt sao lưu 21:00 31/12 đạt (chạy lâu hơn do đổi tên máy) thì đánh `[x]`.
+- [x] 31/12 (`dell`): LO-0110 từ tsufiles, `check-do-tre-phat-hanh.py` không còn tính commit chỉ chạm tệp ngoài sản phẩm (`v13.184.1`). Dọn build: 0.
 - [x] 30/12 (`dell`): `tsudev-tsudev` chỉ còn Member ở ba org, đã gỡ quyền trực tiếp ở 25 repo (một tháng qua không đẩy lần nào; LM đẩy game bằng `tsumind-dev`).
 - [x] 30/12 (`dell`): chủ dự án giao tự chọn cách tách mã và bí mật giữa `dell` và `lm`: giữ sao lưu 21:00, mã chỉ qua GitHub, thêm `scripts/keo-moi-repo.sh` (`v13.184.0`, ADR-0040 mục 2.7). Đo trên `dell`: 49 repo, 23 chậm, 0 lệch hướng,
   `dancu` không fetch được. `lm` báo xong 31/12 (phiếu kênh #25): 17 repo kéo, 0 lỗi, chưa đặt lịch hằng ngày. `tsu-kho` chưa cài trên `dell`: chưa có khoá nào cần chia, cài khi cần. 9 tệp bí mật (5 repo khách và cá nhân) không có mục trong kho khoá; phạm vi sao lưu LM có phủ. Dọn build: 0.
