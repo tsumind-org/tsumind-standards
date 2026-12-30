@@ -47,11 +47,10 @@ Không phát hành tệp chạy ở bản mới nhất: tsulink, tsu2015.
 ## 3. Việc / đề xuất cụ thể
 
 - [x] **Đo lại** mọi tệp ở mục 2.1. Dùng lại workflow `virustotal-do-lai.yml` của tsutramon (chỉ đọc theo SHA-256, có lựa chọn phân tích lại, in tên hãng).
-      Đề xuất đưa thành workflow dùng chung để mọi repo gọi, thay vì chép từng nơi.
+      Đã đưa thành workflow dùng chung (`tsumind-org/.github` #25, `f212c03f972438a69f58081ec6ffa16956ce7ecd`).
 - [ ] **Quét lần đầu** các bản ở mục 2.2, thêm bước VirusTotal vào workflow phát hành của các repo đó.
 - [ ] **Nộp** cho hãng còn gắn cờ. Kênh theo https://docs.virustotal.com/docs/false-positive-contacts; các kênh hệ mình đã dùng nằm ở mục 4.
-- [x] Mỗi repo có tệp phát hành có **một** sổ (đã chốt `docs/store/antivirus.md`, từng repo dời theo HD-0322) theo dõi. Hiện lệch chỗ: chuẩn mục 3 ghi `logs/store/antivirus.md`, mục 3.1 ghi `docs/store/antivirus.md`,
-      tsucontact và tsuguard có cả hai. Cần chốt một nơi.
+- [x] Mỗi repo có tệp phát hành có **một** sổ theo dõi. Đã chốt ở `docs/store/antivirus.md` (`v13.182.0`); từng repo dời sổ theo phiếu HD-0322.
 - [x] Bổ sung `DISTRIBUTION_TRUST.md` mục 3: bảng kênh có địa chỉ cụ thể; **nộp lại khi ra bản mới** nếu hãng vẫn gắn cờ (cờ đi theo mã băm); lịch đo lại sau 3-7 ngày.
 - [ ] Cân nhắc một sổ tổng toàn hệ (dự án, bản, hãng, ngày nộp, ngày gỡ) do phiên điều phối giữ.
 
@@ -86,11 +85,17 @@ Không phát hành tệp chạy ở bản mới nhất: tsulink, tsu2015.
 | --- | --- | --- |
 | tsutramon 26.12.2403 setup | 4: APEX, Cylance, Skyhigh, Trapmine | đã gửi 30/12 |
 | tsucwico 26.11.1002 setup | 4: APEX, CrowdStrike, Trapmine, VBA32 | đã gửi 30/12 |
-| tsucwico 26.11.1002 CLI | 3: Bkav, Google, Ikarus | đã gửi 30/12 |
+| tsucwico 26.11.1002 CLI | 3: Bkav, Google, Ikarus | đã gửi 30/12; Ikarus trả lời cùng ngày là báo nhầm và đã gỡ (chờ đo lại) |
 | tsuswico 26.11.2201 setup | 2: APEX, Deep Instinct | đã gửi 30/12 |
 | tsuguard 26.12.2701 setup | 2: Rising, Trapmine | Rising từ chối thư (`550 5.7.1`), Trapmine đã gửi 30/12 |
 | lotus-share 26.12.2502 | 2: Cylance, Deep Instinct | đã nộp 25/12 |
-| app-la-ban beta.17 arm64 | 0 (trước: Huorong) | xong; armv7 chưa đo lại |
+| app-la-ban beta.17 arm64 và armv7 | 0 (trước: Huorong) | xong |
+
+Đã đọc kết quả của 58 tệp đang phát hành (30/12/2026): 6 tệp ở bảng trên còn cờ (tsutramon, tsucwico hai tệp, tsuswico, tsuguard, lotus-share), 40 tệp 0 cờ,
+12 tệp **chưa từng quét**. Trong 40 tệp 0 cờ, một phần là số cũ từ 22/11, chưa phân tích lại hết.
+
+Chưa từng quét: chu-chim-vo-canh, lat-manh-ghep, noi-hinh-giong-nhau, xin-chao-nui-cam (mỗi game 2 APK), tsumind-luyen-go-phim (bộ cài, `.zip`, AppImage),
+tsutmylink bộ cài 26.12.2301. Mỗi repo quét bằng `virustotal.yml` dùng chung, theo phiếu HD-0322.
 
 - **Ngày**: 30/12/2026
 - **Ghi chú cho phiên gửi**:
