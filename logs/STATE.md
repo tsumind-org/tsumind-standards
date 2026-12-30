@@ -237,8 +237,9 @@
 ## Hàng đợi task (làm từ trên xuống)
 
 - [ ] 30/12 (`dell`): đổi tên máy thành `TSUMIND-DELL` (`v13.181.1`, `MACHINE_REBUILD.md` mục 23); `~/.claude/CLAUDE.md` máy `dell` đã khớp HD-0314; thẻ `v13.181.0` đã đẩy; phiếu kênh cho `vp`, `lm`. **Bước tiếp**: 👤 bấm Yes ở hộp UAC rồi khởi động lại máy khi các phiên đã nghỉ; sau đó kiểm mục 23 và lượt sao lưu 21 giờ (tối 29/12 trượt ở bước kiểm kho vì khoá sót; `chay-dinh-ky.sh` của máy thiếu bước `unlock` của ADR-0040, đã thêm 30/12).
+- [x] 30/12 (`dell`), ba phiếu từ tsuguard: LO-0102 xong (`homebrew-tap` #44, "Doi chieu kenh goi" xanh lại); LO-0098 xong (`tsutramon` #210) và LO-0106 xong (`nguyentrangtinhsu/mieubathuong` #19, #20), workflow trên `main` xanh lại. Dọn worktree.
 - [ ] HD-0318 (30/12, `dell`): `v13.182.0` chốt một sổ `docs/store/antivirus.md`; workflow VirusTotal chung đã sửa lỗi báo sạch nhầm (`.github` #23, #24), thêm workflow đo lại (#25), phiếu `HD-0322` gửi 16 repo.
-  Đo lại 30/12 xong 58 tệp: 6 còn cờ, 12 chưa từng quét; La bàn hết cờ cả hai APK. Đã gửi 10 thư và 3 biểu mẫu SecureAge (kết quả ở `20261230_HD-0318.ho-so-gui-hang.md`). **Bước tiếp**: đo lại 02/01-06/01; 👤 bấm Gửi thư Rising đã soạn ở hộp thư thứ hai (hộp đầu bị chặn).
+  Đo lại 30/12 xong 58 tệp: 6 còn cờ, 12 chưa từng quét; La bàn hết cờ cả hai APK. Đã gửi 10 thư và 3 biểu mẫu SecureAge (kết quả ở `20261230_HD-0318.ho-so-gui-hang.md`). **Bước tiếp**: đo lại 02/01-06/01; Rising trả thư từ cả hai hộp Gmail (`550 5.7.1`), biểu mẫu web cũ 404: còn cờ sau khi đo lại thì 👤 gửi từ `security@tsudev.com` qua Resend (`docs/EMAIL.md` mục 6).
   Phiếu kênh #24 xong phần `dell` (30/12): `vp` đã nhận và mở được, bản mã hoá trên `dell` đã xoá.
   Sau đó làm phần còn lại của phiếu `KN-0102`: bảng tổng, quét tệp bên trong bộ cài, đo lại định kỳ.
 - [x] 29/12 (`dell`): HD-0314 (`v13.181.0`): chọn mô hình hai chiều, mọi máy mặc định `opusplan`. Còn: 👤 mỗi máy chạy một lần dòng lệnh `[12.9]` hook in đầu phiên; `~/.claude/CLAUDE.md` từng máy còn quy tắc cũ (300K, `/model opus`), 👤 quyết việc sửa.

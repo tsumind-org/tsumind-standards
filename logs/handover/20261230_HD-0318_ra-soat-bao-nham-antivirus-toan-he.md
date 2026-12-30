@@ -87,7 +87,7 @@ Không phát hành tệp chạy ở bản mới nhất: tsulink, tsu2015.
 | tsucwico 26.11.1002 setup | 4: APEX, CrowdStrike, Trapmine, VBA32 | đã gửi 30/12 |
 | tsucwico 26.11.1002 CLI | 3: Bkav, Google, Ikarus | đã gửi 30/12; Ikarus trả lời cùng ngày là báo nhầm và đã gỡ (chờ đo lại) |
 | tsuswico 26.11.2201 setup | 2: APEX, Deep Instinct | đã gửi 30/12 |
-| tsuguard 26.12.2701 setup | 2: Rising, Trapmine | Rising từ chối thư (`550 5.7.1`), Trapmine đã gửi 30/12 |
+| tsuguard 26.12.2701 setup | 2: Rising, Trapmine | Rising từ chối thư từ cả hai hộp Gmail (`550 5.7.1`), còn cờ sau đo lại thì gửi từ `security@tsudev.com` qua Resend; Trapmine đã gửi 30/12 |
 | lotus-share 26.12.2502 | 2: Cylance, Deep Instinct | đã nộp 25/12 |
 | app-la-ban beta.17 arm64 và armv7 | 0 (trước: Huorong) | xong |
 
