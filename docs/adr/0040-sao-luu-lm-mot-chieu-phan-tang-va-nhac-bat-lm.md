@@ -43,7 +43,8 @@
    | Khoá ký, `.env`, cấu hình có bí mật | `tsu-kho` (ADR-0060), chỉ khi máy kia thật sự cần cho repo nó đang làm | Đồng bộ cả thư mục bí mật, hai chiều hay một chiều |
    | Mọi thứ, để cứu khi hỏng ổ hay xoá nhầm | Sao lưu restic 21:00 sang LM | Dùng kho sao lưu làm nơi lấy mã hằng ngày |
 
-   Đã loại: thu hẹp bản sao lưu chỉ còn bí mật. Lượt gia tăng chỉ mất khoảng 3 phút, bớt mã thì mất chỗ dự phòng cho phần chưa đẩy.
+   Đã loại: thu hẹp bản sao lưu chỉ còn bí mật. Lượt gia tăng chỉ mất khoảng 3 phút, bớt mã thì mất chỗ dự phòng cho phần chưa đẩy. Cũng loại `git pull` hàng loạt: rà độc lập 30/12 tái hiện được `git merge` mặc định ghi đè tệp bị `.gitignore` bỏ qua (kể cả `.env`)
+   khi GitHub thêm tệp cùng đường dẫn; công cụ dùng `--no-overwrite-ignore`, không chạy hook của repo.
 
 ## 3. Hệ quả
 

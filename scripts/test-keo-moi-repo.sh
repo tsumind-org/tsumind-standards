@@ -41,10 +41,33 @@ ca "main có commit riêng: không đổi" "$truoc_rieng" "$(h o/rieng)"; co "ma
 ca "tệp mới trùng đường dẫn: giữ nguyên" cua-toi "$(cat "$P/o/trung/moi.txt")"; co "tệp trùng: báo" "XEM o/trung"
 co "main mở ở worktree khác: báo" "XEM o/cay chậm 1, main đang mở ở worktree khác"
 ca "tệp lạ không trùng: vẫn kéo" "$(h o/la origin/main)" "$(h o/la)"; ca "tệp lạ còn nguyên" x "$(cat "$P/o/la/khac.txt")"
-co "symlink không tính" "8 repo: 0 đã mới, 4 vừa kéo, 0 sẽ kéo, 4 để nguyên cần xem, 0 không fetch được."
+co "symlink không tính" "8 repo: 0 đã mới, 4 vừa kéo, 0 sẽ kéo, 4 để nguyên cần xem, 0 không kiểm được."
 rm -rf -- "${P:?}/o/do" "${P:?}/o/rieng" "${P:?}/o/trung" "${P:?}/o/cay"
 ra="$(bash "$S" --goc "$P")"; ca "mọi repo đã mới: mã 0" 0 $?
 mv "$T/goc/o/cham.git" "$T/goc/o/mat.git"
 ra="$(bash "$S" --goc "$P")"; ca "không fetch được: mã 2" 2 $?; co "không fetch được: báo" "LOI o/cham"
+
+# Các ca do rà độc lập nêu: tệp bị bỏ qua, refspec riêng, thẻ, nhánh chính đổi tên, hook, submodule, rebase dở, không có repo.
+P="$T/p2"; tao o/env; tao o/refspec; tao o/ten; tao o/hook; tao o/rb; tao o/sub
+day() { git -C "$T/nguon/$1" push -q origin HEAD:main; }
+echo moi.txt >>"$P/o/env/.git/info/exclude"; echo bi-mat-gia >"$P/o/env/moi.txt"
+r="$P/o/refspec"; git -C "$r" branch quy; git -C "$r" switch -q --detach; git -C "$r" config remote.origin.fetch '+refs/heads/*:refs/heads/*'
+git -C "$r" config fetch.pruneTags true; git -C "$r" tag cua-toi; quy="$(h o/refspec quy)"
+git -C "$T/nguon/o/ten" push -q origin HEAD:chinh; git -C "$T/goc/o/ten.git" symbolic-ref HEAD refs/heads/chinh
+printf '#!/bin/sh\ntouch "%s/hook-chay"\n' "$T" >"$P/o/hook/.git/hooks/post-merge"; chmod +x "$P/o/hook/.git/hooks/post-merge"
+mkdir "$P/o/rb/.git/rebase-merge"; rb="$(h o/rb)"
+git -C "$T/nguon/o/sub" update-index --add --cacheinfo "160000,$(git -C "$T/nguon/o/sub" rev-parse HEAD),con"; git -C "$T/nguon/o/sub" commit -qm s; day o/sub
+mkdir -p "$P/o/wt"; echo "gitdir: /khong-co" >"$P/o/wt/.git"
+ra="$(bash "$S" --goc "$P")"; ca "đợt 2: mã 1" 1 $?
+ca "tệp bị bỏ qua: không bị ghi đè" bi-mat-gia "$(cat "$P/o/env/moi.txt")"; co "tệp bị bỏ qua: báo" "XEM o/env"
+ca "refspec riêng: nhánh cục bộ còn nguyên" "$quy" "$(h o/refspec quy)"; ca "thẻ cục bộ còn" "$quy" "$(h o/refspec cua-toi)"
+ca "refspec riêng: main vẫn tua nhanh" "$(git -C "$T/goc/o/refspec.git" rev-parse main)" "$(h o/refspec main)"
+co "nhánh chính đổi tên: báo" "XEM o/ten nhánh chính trên GitHub là chinh"
+ca "nhánh chính đổi tên: main cũ không bị dời" "$(git -C "$T/nguon/o/ten" rev-parse HEAD~1)" "$(h o/ten main)"
+ca "hook của repo không chạy" khong "$([ -e "$T/hook-chay" ] && echo co || echo khong)"; co "repo có hook vẫn kéo" "KEO o/hook"
+ca "rebase dở: để nguyên" "$rb" "$(h o/rb)"; co "rebase dở: báo" "đang dở thao tác git (rebase-merge)"
+co "submodule: báo" "KEO o/sub 2 commit; có submodule"; co ".git là tệp: báo" "tách rời): o/wt"
+tao o/thu; bash "$S" --goc "$P" --thu >/dev/null; ca "thử có repo sẽ kéo: mã 1" 1 $?
+mkdir "$T/rong"; bash "$S" --goc "$T/rong" >/dev/null 2>&1; ca "không có repo: mã 2" 2 $?
 bash "$S" --la >/dev/null 2>&1; ca "tham số lạ: mã 2" 2 $?
 echo "test-keo-moi-repo: đạt $dat, trượt $truot"; [ "$truot" = 0 ]
