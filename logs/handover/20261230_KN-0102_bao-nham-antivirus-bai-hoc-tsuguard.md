@@ -56,6 +56,6 @@ Không áp dụng.
 ## 7. Kết quả (phiên nhận điền)
 
 - **Đã làm** (một phần, phiếu còn MỞ): thêm các kênh dạng thư vào `DISTRIBUTION_TRUST.md` mục 3; thêm quy tắc mô tả mạng đúng phiên bản, WebView2 và rà thư
-  trước khi gửi vào mục 3.1. Đo lại các bản đang phát hành còn cờ. Còn lại: bảng tổng, quét tệp bên trong bộ cài, đo lại định kỳ, hộp thư `security@`.
+  trước khi gửi vào mục 3.1. Đo lại và gửi hồ sơ các bản đang phát hành còn cờ (30/12, Rising từ chối nhận). Còn lại: bảng tổng, quét tệp bên trong bộ cài, đo lại định kỳ, hộp thư `security@`.
 - **Ngày**: 30/12/2026
 - **Ghi chú cho phiên gửi**:
