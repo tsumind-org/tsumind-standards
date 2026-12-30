@@ -21,6 +21,8 @@ Workflow dùng chung `tsumind-org/.github/.github/workflows/virustotal.yml` ở 
 - `tsumind-org/.github` PR #23, commit `99e6a3df187eaa453a6ff888755240a72d66387f`. Ca lỗi tái hiện được bằng máy chủ giả: trả 429 rồi 200 thì bản cũ ghi tệp có cờ thành sạch.
 - PR #24, commit `4c8e4229eb95f0adbb9f0a510e1e2733ed30b97a` (**SHA cần ghim**): tệp có dưới 30 engine kết luận không còn được ghi sạch; tệp quá 650 MB trả `skipped`
   thay vì `false`. Do phiên tsufiles nêu khi rà. tsufiles, tsuguard, tsutmylink đã ghim SHA của #23, nâng ở lần sửa kế.
+- PR #25, commit `f212c03f972438a69f58081ec6ffa16956ce7ecd`: thêm `virustotal-do-lai.yml`, đo lại mọi tệp của một Release đã phát hành. SHA này chứa cả bản `virustotal.yml` của #24,
+  nên ghim một SHA này cho cả hai. Repo chỉ quét một phần tệp thì tệp còn lại hiện đỏ "chưa từng quét". Chưa chạy với Release thật: lần đầu so bảng với trang VirusTotal.
 - Đã thử bằng `curl` thật và máy chủ giả; chưa chạy với VirusTotal thật và tệp trên 32 MB. Lần phát hành đầu nên đọc kỹ log.
 
 ## 4. Bài học rút ra

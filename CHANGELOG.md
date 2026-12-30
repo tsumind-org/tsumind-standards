@@ -8,6 +8,10 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.182.2 - 30/12/2026
+
+- Workflow chung `virustotal-do-lai.yml` (`tsumind-org/.github`, SHA `f212c03f972438a69f58081ec6ffa16956ce7ecd`) đo lại mọi tệp của một bản đã phát hành; `DISTRIBUTION_TRUST.md` mục 3.2 trỏ tới workflow này (HD-0318).
+
 ## 13.182.1 - 30/12/2026
 
 - Bài thử ReDoS của `dau-vet-ai-guard.py` đo thời gian CPU thay cho giờ đồng hồ: máy tải nặng không còn làm cổng kiểm cục bộ đỏ nhầm. Ngưỡng 3 giây giữ nguyên.

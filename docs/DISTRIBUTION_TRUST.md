@@ -1,4 +1,4 @@
-# PHÂN PHỐI TIN CẬY - CÀI ĐẶT KHÔNG BỊ CHẶN (v1.10.0)
+# PHÂN PHỐI TIN CẬY - CÀI ĐẶT KHÔNG BỊ CHẶN (v1.10.1)
 
 > Mọi sản phẩm TsuMIND phát hành thành tệp cài `MUST` đến tay người dùng qua kênh mà hệ điều hành, trình duyệt và
 > phần mềm diệt virus đã tin, với chữ ký và nguồn gốc kiểm chứng được. Tài liệu này quy định kênh theo từng nền tảng
@@ -241,6 +241,8 @@ là của cùng chủ dự án (rủi ro RK-07), mỗi sản phẩm có khoá k�
 
 ### 3.2. Một sổ cho mỗi repo, đo lại theo lịch (từ `v13.182.0`, HD-0318)
 
+- Đo lại bằng workflow chung `tsumind-org/.github/.github/workflows/virustotal-do-lai.yml` (ghim SHA, từ `v13.182.2`): nhận thẻ phát hành, phân tích lại từng tệp,
+  đỏ khi còn cờ, khi chưa từng quét hoặc khi không có kết quả mới.
 - **Sổ duy nhất là `docs/store/antivirus.md`.** Repo còn `logs/store/antivirus.md` thì gộp nội dung sang rồi xoá tệp cũ trong cùng PR.
 - **Cờ đi theo mã băm.** Hãng gỡ cờ cho một tệp không có nghĩa tệp của bản sau cũng sạch. Mỗi bản phát hành quét lại từ đầu; engine cũ gắn cờ
   tiếp thì nộp hồ sơ mới cho mã băm mới, dẫn lại mã hồ sơ cũ.
