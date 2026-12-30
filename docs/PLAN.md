@@ -259,9 +259,8 @@ Phiếu [`20261130-ACC1`](../logs/handover/20261130-ACC1_tai-khoan-ca-nhan-tsude
 - [x] `make-manifest.sh` bỏ `__pycache__`/`*.pyc`
 - [x] Phiếu ACC1R sang tsuswico, tsutramon, tsufiles, lotus-share, app-la-ban, tsucwico, tsumind (đã nhắn tsuswico-30, tsufiles-7b, tsudev-6d)
 - [x] (tsumind#431 đã đóng, hai PR kia đã gộp, đo 30/12/2026) Duyệt PR CODEOWNERS: tsumind#431, lotus-share#119, tsumind-standards#112 (tsutramon#113 đã merge; tsufiles phiên repo)
-- [ ] [OWNER] Gỡ quyền của tài khoản giữ tên `tsudev-tsudev`. Đo 30/12/2026: vẫn là **owner** của `tsumind-org` và `TsuTmyLINK`, member của `TsuGameLabs`;
-      hạ xuống member hoặc gỡ khỏi org, hai org vẫn còn owner `tsumind-dev` và `nguyentrangtinhsu`.
-      Agent thử đổi vai trò 30/12: token `gh` của `tsumind-dev` bị từ chối (403), nên chủ dự án bấm trên web. Hạ xong đo lại quyền trực tiếp (17 repo `admin`, 7 repo game `maintain`)
+- [x] Gỡ quyền của tài khoản giữ tên `tsudev-tsudev` (30/12/2026): chủ dự án hạ xuống Member ở `tsumind-org` và `TsuTmyLINK`; agent gỡ quyền trực tiếp
+      ở 25 repo (16 + 1 + 8 của `TsuGameLabs`) theo lời duyệt. Đo lại: 0 repo còn quyền trực tiếp, ba repo thử chỉ còn `read`; hai chuyển hướng tên cũ thử vẫn 301
 - [x] Chuyển `app-la-ban` vào `tsumind-org` + bật lại bảo mật (đo 30/12/2026: secret scanning, push protection, Dependabot alerts, báo lỗ hổng riêng đều bật)
 - [x] (đã có trong tệp, 30/12/2026) Duyệt nội dung cập nhật `~/.claude/CLAUDE.md` mục tên cũ (cấp tài khoản) - agent không tự sửa
 - [x] Bước 3 D-19: đo lại `gh-url-audit.sh --owner tsudev-tsudev`: 62 dòng / 8 repo (30/12/2026; trước là 95 / 10), nhiều nhất tsutramon 31, tsucwico 10
