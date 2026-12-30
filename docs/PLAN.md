@@ -314,7 +314,7 @@ Hiện trạng đo 04/12/2026 (`tsumind-infra` `iac/zone-tsudev/zone.json`, `scr
 - [x] (đo 30/12/2026: `disk.tsudev.com` đã 301 sang `tsumind.com`) 301 `disk`: chờ phiếu `LO-0006` (website đang chuyển ngược về `disk.tsudev.com`), bật sau khi deploy bản sửa ít nhất 24 giờ
 - [ ] `contact`, `sound`/`sounddb`, `pkg`, `compass-api`, `compass-cdn`, `phong-nuicam3d`: repo chủ dựng host mới theo phiếu `HD-0007`, rồi bật 301
 - [ ] Theo dõi `HD-0007` (27 phiếu con: dọn hết tên cũ trong mã)
-- [ ] 👤 Google Search Console + Bing: thêm `tsumind.com`, nộp sitemap (xong 29/12/2026, 15/15), Change of Address (còn, cần đăng nhập trình duyệt)
+- [ ] 👤 Google Search Console + Bing: thêm `tsumind.com`, nộp sitemap (xong 29/12/2026, 15/15), Change of Address (30/12/2026: `tsudev.com` đã xác minh, Google báo không tải được trang dù 301 đúng; thử lại từ 01/01/2027, cần đăng nhập trình duyệt)
 - [ ] Thông báo đổi tên công khai (P9-T09)
 
 ## Phase TM11 - Nghiệm thu + ngừng dần
