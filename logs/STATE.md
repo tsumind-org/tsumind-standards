@@ -237,7 +237,9 @@
 ## Hàng đợi task (làm từ trên xuống)
 
 - [ ] 30/12 (`dell`): đổi tên máy thành `TSUMIND-DELL` (`v13.181.1`, `MACHINE_REBUILD.md` mục 23); `~/.claude/CLAUDE.md` máy `dell` đã khớp HD-0314; thẻ `v13.181.0` đã đẩy; phiếu kênh cho `vp`, `lm`. **Bước tiếp**: 👤 bấm Yes ở hộp UAC rồi khởi động lại máy khi các phiên đã nghỉ; sau đó kiểm mục 23 và lượt sao lưu 21 giờ (tối 29/12 trượt ở bước kiểm kho vì khoá sót; `chay-dinh-ky.sh` của máy thiếu bước `unlock` của ADR-0040, đã thêm 30/12).
-- [ ] HD-0318: rà soát báo nhầm antivirus mọi dự án (phiếu của phiên lotus-share). Hỏi chủ dự án trước khi gửi thư hay biểu mẫu ra ngoài.
+- [ ] HD-0318 (30/12, `dell`): `v13.182.0` chốt một sổ `docs/store/antivirus.md`; workflow VirusTotal chung đã sửa lỗi báo sạch nhầm (`.github` #23, #24), phiếu `HD-0322` gửi 16 repo.
+  Đo lại 30/12 xong, La bàn arm64 hết cờ. Đã gửi 10 thư và 3 biểu mẫu SecureAge (kết quả ở `20261230_HD-0318.ho-so-gui-hang.md`). **Bước tiếp**: đo lại 02/01-06/01; 👤 chọn hộp thư khác cho Rising (hộp đang dùng bị chặn).
+  Sau đó làm phần còn lại của phiếu `KN-0102`: bảng tổng, quét tệp bên trong bộ cài, đo lại định kỳ.
 - [x] 29/12 (`dell`): HD-0314 (`v13.181.0`): chọn mô hình hai chiều, mọi máy mặc định `opusplan`. Còn: 👤 mỗi máy chạy một lần dòng lệnh `[12.9]` hook in đầu phiên; `~/.claude/CLAUDE.md` từng máy còn quy tắc cũ (300K, `/model opus`), 👤 quyết việc sửa.
 - [x] 29/12 (`dell`): đã thu hồi phiên GitHub của `bp-profile`; rà bảo mật repo/org: đóng 6 cảnh báo có lý do, bật quét bí mật ở 4 kho `TsuGameLabs/*-releases`, phiếu `LO-0086` (tsutramon). Còn: 👤 ruleset 4 kho đó, 👤 bắt buộc 2FA ở TsuTmyLINK (sau khi mọi quản trị viên đã bật), repo UBND chưa rà.
 - [x] 29/12 (`dell`): sitemap Google/Bing 15/15 (BG-0049 mục 4); phiếu `LO-0082`; canh DNS chạy tại `dell` khi Actions hết phút; cài lại `sao-luu-khoa-ky.sh`. Còn: 👤 diễn tập khoá ở terminal riêng, Change of Address. Phiếu KN tsuguard 29/12: CI `lotus-share`, `tsufiles` hạn 23/01 (không phải 01/01); 401/403 thì kiểm token `tsumind-workers-deploy-20261202` đã vô hiệu trước; còn bổ sung sổ hạn, xét thu hồi token turnstile.

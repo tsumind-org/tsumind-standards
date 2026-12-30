@@ -1,4 +1,4 @@
-# PHÂN PHỐI TIN CẬY - CÀI ĐẶT KHÔNG BỊ CHẶN (v1.9.0)
+# PHÂN PHỐI TIN CẬY - CÀI ĐẶT KHÔNG BỊ CHẶN (v1.10.0)
 
 > Mọi sản phẩm TsuMIND phát hành thành tệp cài `MUST` đến tay người dùng qua kênh mà hệ điều hành, trình duyệt và
 > phần mềm diệt virus đã tin, với chữ ký và nguồn gốc kiểm chứng được. Tài liệu này quy định kênh theo từng nền tảng
@@ -193,6 +193,9 @@ là của cùng chủ dự án (rủi ro RK-07), mỗi sản phẩm có khoá k�
 
 - Workflow phát hành `SHOULD` gửi mọi tệp lên **VirusTotal** (API miễn phí, bí mật `VT_API_KEY`), chờ kết quả, ghi link
   báo cáo vào Release notes. Có engine gắn cờ ⇒ Release giữ ở **nháp**, mở phiếu báo nhầm.
+- Dùng workflow chung `tsumind-org/.github/.github/workflows/virustotal.yml` (ghim SHA), không tự viết lại. Sổ `MUST` ghi **tên hãng** gắn cờ,
+  không chỉ số đếm: thiếu tên thì không biết nộp cho ai.
+- Tệp mà VirusTotal trả `404` là **chưa quét**, "File analysis failed" là **chưa có kết quả**. Cả hai đều không phải sạch.
 
 **Gỡ báo nhầm (người làm: agent soạn và nộp, 👤 đăng nhập nếu cần tài khoản):**
 
@@ -200,9 +203,29 @@ là của cùng chủ dự án (rủi ro RK-07), mỗi sản phẩm có khoá k�
 | --- | --- |
 | Microsoft Defender / SmartScreen | Microsoft Security Intelligence - Submit a file (chọn "Software developer") |
 | Google Chrome / Safe Browsing | Safe Browsing - báo trang bị gắn cờ nhầm; Search Console > Security issues |
-| Kaspersky, ESET, Bitdefender, Avast/AVG, Norton/Symantec, Trend Micro | Cổng báo nhầm (false positive) của từng hãng |
-| McAfee, Sophos, Malwarebytes, Dr.Web, Emsisoft, Fortinet, Quick Heal, Microsoft (engine VT) | Cổng báo nhầm của từng hãng - chỉ nộp cho hãng ĐANG gắn cờ |
-| Kết quả | Ghi vào `logs/store/antivirus.md` của repo: tệp, SHA-256, engine, ngày nộp, mã hồ sơ, ngày gỡ |
+| Kaspersky, ESET, Avast/AVG, Norton/Symantec, Trend Micro | Cổng báo nhầm (false positive) của từng hãng |
+| SecureAge (engine `APEX`) | Biểu mẫu `https://uav.secureage.com/falsepositive/index.php`: không cần tài khoản, tệp tối đa 30 MB, mô tả không có dấu nháy |
+| Deep Instinct | `vt-fps-requests@deepinstinct.com` |
+| Cylance (Arctic Wolf) | `virustotal@arcticwolf.com` |
+| Trapmine | `fp@trapmine.com` |
+| Skyhigh | `gatewayantimalwarefpsubmission@skyhighsecurity.com` |
+| CrowdStrike | `VTscanner@crowdstrike.com` |
+| VBA32 | `feedback@anti-virus.by` |
+| Bkav | `fpreport@bkav.com` |
+| Google | `google-at-virustotal@google.com` |
+| Ikarus | `fp@ikarus.at` |
+| Rising | `fp@rising.com.cn` |
+| BitDefender | `virus_submission@bitdefender.com` |
+| ALYac | `esrc@estsecurity.com` |
+| Arcabit | `vt.fp@arcabit.pl` |
+| Emsisoft | `fp@emsisoft.com` |
+| eScan | `samples@escanav.com` |
+| CTX | `root@malwares.com` |
+| AliCloud | `antivirus@alibabacloud.com` |
+| Palo Alto Networks | `vt-pan-false-positive@paloaltonetworks.com` |
+| Hãng khác | Tra danh bạ `https://docs.virustotal.com/docs/false-positive-contacts` ngay trước khi nộp, địa chỉ hay đổi |
+| McAfee, Sophos, Malwarebytes, Dr.Web, Fortinet, Quick Heal, Microsoft (engine VT) | Cổng báo nhầm của từng hãng - chỉ nộp cho hãng ĐANG gắn cờ |
+| Kết quả | Ghi vào `docs/store/antivirus.md` của repo (mục 3.2): tệp, SHA-256, engine, ngày nộp, mã hồ sơ, ngày gỡ |
 
 ### 3.1. Gói hồ sơ báo nhầm chuẩn và hạn xử lý
 
@@ -210,7 +233,21 @@ là của cùng chủ dự án (rủi ro RK-07), mỗi sản phẩm có khoá k�
   báo cáo VirusTotal, tên người ký trong chứng chỉ (khi có), link SBOM, mô tả mục đích + hành vi mạng thật (ví dụ
   "chạy hoàn toàn cục bộ, chỉ gọi tsumind.com để kiểm bản kê phiên bản"), link chính sách quyền riêng tư +
   `SECURITY.md`. Agent soạn sẵn trong `docs/store/antivirus.md` (mẫu `docs/templates/TRUST_TICKET.md` mục D).
+- Mô tả hành vi mạng phải đúng với **đúng phiên bản** trong hồ sơ, tính cả bộ cài: app Tauri để `webviewInstallMode` mặc định thì bộ cài tải
+  WebView2 từ Microsoft khi máy thiếu. Đối chiếu mã tại thẻ phát hành và rà độc lập thư **trước** khi gửi (KN-0102).
 - **Hạn nội bộ:** phát hiện cờ mới ⇒ nộp hồ sơ trong **≤ 48 giờ**; Release giữ ở nháp tới khi gỡ hoặc 👤 chấp nhận.
+- Thư gửi hãng: Gmail chặn đính kèm `.exe`. Gửi SHA-256, liên kết báo cáo VirusTotal và liên kết tải **công khai**; bản nháp thì hãng không tải được.
+- Gửi thư hay biểu mẫu ra ngoài: chủ dự án xác nhận tại phiên làm việc trước khi gửi, trừ khi đã uỷ quyền rõ cho đúng việc đó.
+
+### 3.2. Một sổ cho mỗi repo, đo lại theo lịch (từ `v13.182.0`, HD-0318)
+
+- **Sổ duy nhất là `docs/store/antivirus.md`.** Repo còn `logs/store/antivirus.md` thì gộp nội dung sang rồi xoá tệp cũ trong cùng PR.
+- **Cờ đi theo mã băm.** Hãng gỡ cờ cho một tệp không có nghĩa tệp của bản sau cũng sạch. Mỗi bản phát hành quét lại từ đầu; engine cũ gắn cờ
+  tiếp thì nộp hồ sơ mới cho mã băm mới, dẫn lại mã hồ sơ cũ.
+- **Đo lại sau 3 đến 7 ngày** kể từ ngày nộp, và một lần trong 3 đến 7 ngày sau khi công bố dù lúc phát hành sạch. Đo lại phải yêu cầu
+  VirusTotal **phân tích lại**: chỉ đọc kết quả đã lưu thì có thể nhận số của nhiều tuần trước. Sổ ghi ngày phân tích, không chỉ ngày xem.
+- Hết 7 ngày hãng chưa gỡ ⇒ nộp lại một lần, ghi ngày. Vẫn chưa gỡ ⇒ báo chủ dự án quyết, không gửi lặp.
+- Bản đã bị thay thế thì không nộp nữa: ghi "không nộp - bản bỏ".
 
 ## 4. Kiến trúc bảo mật của sản phẩm phát hành
 

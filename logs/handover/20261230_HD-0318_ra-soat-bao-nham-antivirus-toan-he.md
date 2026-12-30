@@ -79,6 +79,18 @@ Không phát hành tệp chạy ở bản mới nhất: tsulink, tsu2015.
 
 ## 7. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm** (một phần, phiếu còn MỞ): phân tích lại các bản còn cờ, soạn hồ sơ ở `20261230_HD-0318.ho-so-gui-hang.md` (đã gửi 30/12/2026, Rising từ chối nhận);
+  chốt một sổ và kênh nộp ở `v13.182.0`; sửa workflow quét chung (`.github` #23, #24); gửi phiếu HD-0322.
+
+| Bản đang phát hành | Đo lại 30/12/2026 | Hồ sơ |
+| --- | --- | --- |
+| tsutramon 26.12.2403 setup | 4: APEX, Cylance, Skyhigh, Trapmine | đã gửi 30/12 |
+| tsucwico 26.11.1002 setup | 4: APEX, CrowdStrike, Trapmine, VBA32 | đã gửi 30/12 |
+| tsucwico 26.11.1002 CLI | 3: Bkav, Google, Ikarus | đã gửi 30/12 |
+| tsuswico 26.11.2201 setup | 2: APEX, Deep Instinct | đã gửi 30/12 |
+| tsuguard 26.12.2701 setup | 2: Rising, Trapmine | Rising từ chối thư (`550 5.7.1`), Trapmine đã gửi 30/12 |
+| lotus-share 26.12.2502 | 2: Cylance, Deep Instinct | đã nộp 25/12 |
+| app-la-ban beta.17 arm64 | 0 (trước: Huorong) | xong; armv7 chưa đo lại |
+
+- **Ngày**: 30/12/2026
 - **Ghi chú cho phiên gửi**:

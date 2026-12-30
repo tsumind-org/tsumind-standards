@@ -8,6 +8,13 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.182.0 - 30/12/2026
+
+- **Gỡ báo nhầm antivirus** (`DISTRIBUTION_TRUST.md` v1.10.0 mục 3, HD-0318): mỗi repo một sổ `docs/store/antivirus.md` (bỏ `logs/store/`), ghi tên hãng gắn cờ; thêm địa chỉ nộp của SecureAge, Deep Instinct, Cylance, Trapmine, Skyhigh và 14 hãng khác.
+- Thư gửi hãng mô tả hành vi mạng đúng với đúng phiên bản, tính cả bộ cài tải WebView2, và được rà độc lập trước khi gửi (KN-0102).
+- Mỗi bản phát hành quét lại và nộp lại theo mã băm mới; đo lại sau 3 đến 7 ngày bằng lượt phân tích mới, không đọc số cũ.
+- Repo gọi workflow `virustotal.yml` của `tsumind-org/.github` nâng SHA ghim lên `4c8e4229`: bản cũ có thể ghi tệp đang bị gắn cờ thành sạch khi VirusTotal báo quá tải, hoặc ghi sạch khi mọi engine hết giờ (phiếu HD-0322).
+
 ## 13.181.1 - 30/12/2026
 
 - Máy chính đổi tên thành `TSUMIND-DELL`, nhãn vẫn `dell`. Ba công cụ `kiem-mot-may.py`, `tsu-kenh.py`, `tsu-phieu.py` nhận tên mới; thêm test giữ ba bảng tên khớp nhau.
