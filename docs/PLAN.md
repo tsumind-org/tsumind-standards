@@ -279,7 +279,7 @@ Phiếu [`20261130-DUY1`](../logs/handover/20261130-DUY1_cong-ban-quyen-tu-nhan-
 - [x] `check-standards.sh` 5d; `SECURITY_BASELINE.md` 12.5; `AGENT_PROTOCOL.md` 6.2; CI chạy test cổng chuẩn
 - [x] Phiếu DUY1R: tsumind, homebrew-tap, scoop-bucket, linux-packages
 - [x] Kiểm `gh auth status`: `nguyentrangtinhsu` không còn đăng nhập trên máy (01/12/2026)
-- [ ] [OWNER] Revoke "GitHub CLI" ở Authorized OAuth Apps của `nguyentrangtinhsu` (logout chỉ xoá token ở máy)
+- [x] [OWNER] Revoke "GitHub CLI" ở Authorized OAuth Apps của `nguyentrangtinhsu` (logout chỉ xoá token ở máy) (31/12/2026)
 - [ ] [OWNER] (PR `v10.9.0` #114 đã gộp 01/12/2026; 4 PR nâng cổng chưa đo lại) Duyệt PR `v10.9.0`, rồi 4 PR nâng cổng (DUY1R) - mỗi repo MỘT lần
 
 Nghiệm thu: `node --test templates/ban-quyen/bao-ve-ban-quyen.test.mjs` 25/25; `check-standards.sh` đạt; MANIFEST khớp.
@@ -314,7 +314,7 @@ Hiện trạng đo 04/12/2026 (`tsumind-infra` `iac/zone-tsudev/zone.json`, `scr
 - [x] (đo 30/12/2026: `disk.tsudev.com` đã 301 sang `tsumind.com`) 301 `disk`: chờ phiếu `LO-0006` (website đang chuyển ngược về `disk.tsudev.com`), bật sau khi deploy bản sửa ít nhất 24 giờ
 - [ ] `contact`, `sound`/`sounddb`, `pkg`, `compass-api`, `compass-cdn`, `phong-nuicam3d`: repo chủ dựng host mới theo phiếu `HD-0007`, rồi bật 301
 - [ ] Theo dõi `HD-0007` (27 phiếu con: dọn hết tên cũ trong mã)
-- [ ] 👤 Google Search Console + Bing: thêm `tsumind.com`, nộp sitemap (xong 29/12/2026, 15/15), Change of Address (30/12/2026: `tsudev.com` đã xác minh, Google báo không tải được trang dù 301 đúng; thử lại từ 01/01/2027, cần đăng nhập trình duyệt)
+- [ ] 👤 Google Search Console + Bing: thêm `tsumind.com`, nộp sitemap (xong 29/12/2026, 15/15), Change of Address (30/12/2026: `tsudev.com` đã xác minh, Google báo không tải được trang dù 301 đúng, bấm lại 31/12 vẫn vậy; thử lại từ 01/01/2027, cần đăng nhập trình duyệt)
 - [ ] Thông báo đổi tên công khai (P9-T09)
 
 ## Phase TM11 - Nghiệm thu + ngừng dần
