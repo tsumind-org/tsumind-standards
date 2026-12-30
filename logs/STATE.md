@@ -237,6 +237,9 @@
 ## Hàng đợi task (làm từ trên xuống)
 
 - [ ] 30/12 (`dell`): đổi tên máy thành `TSUMIND-DELL` (`v13.181.1`, `MACHINE_REBUILD.md` mục 23); `~/.claude/CLAUDE.md` máy `dell` đã khớp HD-0314; thẻ `v13.181.0` đã đẩy; phiếu kênh cho `vp`, `lm`. Chủ dự án đã bấm Yes 30/12, Windows đã nhận tên mới. **Bước tiếp**: 👤 khởi động lại máy khi các phiên đã nghỉ; sau đó kiểm mục 23 và lượt sao lưu 21 giờ (tối 29/12 trượt ở bước kiểm kho vì khoá sót; `chay-dinh-ky.sh` của máy thiếu bước `unlock` của ADR-0040, đã thêm 30/12).
+- [x] 30/12 (`dell`): `tsudev-tsudev` chỉ còn Member ở ba org, đã gỡ quyền trực tiếp ở 25 repo (một tháng qua không đẩy lần nào; LM đẩy game bằng `tsumind-dev`).
+- [ ] 30/12 (`dell`), chờ chủ dự án: (1) Search Console: thêm `tsudev.com` (chưa có bản ghi TXT xác minh Google), rồi Change of Address sang `tsumind.com`;
+  (2) khởi động lại máy, bốn phiên khác đã báo sẵn sàng; (3) sau cùng mới Revoke "GitHub CLI" của `nguyentrangtinhsu`, rồi đăng nhập `gh` lại, active vẫn là `tsumind-dev`.
 - [x] 30/12 (`dell`), ba phiếu từ tsuguard: LO-0102 xong (`homebrew-tap` #44, "Doi chieu kenh goi" xanh lại); LO-0098 xong (`tsutramon` #210) và LO-0106 xong (`nguyentrangtinhsu/mieubathuong` #19, #20), workflow trên `main` xanh lại. Dọn worktree.
 - [ ] HD-0318 (30/12, `dell`): `v13.182.0` chốt một sổ `docs/store/antivirus.md`; workflow VirusTotal chung đã sửa lỗi báo sạch nhầm (`.github` #23, #24), thêm workflow đo lại (#25), phiếu `HD-0322` gửi 16 repo.
   Đo lại 30/12 xong 58 tệp: 6 còn cờ, 12 chưa từng quét; La bàn hết cờ cả hai APK. Đã gửi 10 thư và 3 biểu mẫu SecureAge (kết quả ở `20261230_HD-0318.ho-so-gui-hang.md`). **Bước tiếp**: đo lại 02/01-06/01; Rising trả thư từ cả hai hộp Gmail (`550 5.7.1`), biểu mẫu web cũ 404: còn cờ sau khi đo lại thì 👤 gửi từ `security@tsudev.com` qua Resend (`docs/EMAIL.md` mục 6).
