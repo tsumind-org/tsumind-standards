@@ -79,3 +79,5 @@ Ngày 23/12/2026 chủ dự án hỏi vì sao Releases và website của Tsu Tmy
   thử ở tsutmylink trước rồi mới bắt buộc.
 - **Ngày**: 23/12/2026
 - **Ghi chú cho phiên gửi**: workflow tự cắt bản chỉ dừng ở PR nâng phiên bản. Gắn thẻ `v*` chạy job ký nên vẫn qua Environment có người duyệt; agent không giữ khoá ký.
+
+- 31/12/2026: đo 15 repo, 8 repo quá trần, phiếu con `HD-0330`. `tsudisk` đã khai `version_files` (PR #174). Còn chờ `tsutmylink` khai và dùng thử để nâng mục 2.8 thành `MUST`.

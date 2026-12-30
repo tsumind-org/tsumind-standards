@@ -3,7 +3,7 @@
 - **Mã phiếu**: BG-0004
 - **Từ**: phiên điều phối tsumind-standards (tsudev-standards-22) - **Đến**: phiên điều phối kế tiếp
 - **Thời điểm**: 05/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: XONG (`v13.46.0`, ADR-0024)
 - **Lý do bàn giao**: ngưỡng ngữ cảnh (phiên đã làm XD-0011 `13.44.1`, XD-0012 `13.45.0`); việc này là bước lớn mới.
 
 ## 1. Quyết định của chủ dự án (05/12/2026, trong phiên này, chọn qua câu hỏi)
@@ -43,3 +43,7 @@ Ngoài 4 điều trên: tự duyệt + gộp MỌI PR của máy (kể cả tệ
 - Đã nhắn tsuscan-4a: chủ dự án đã chọn phạm vi, gộp vào BG-0004.
 - Chưa theo dõi (không phải của phiên này): `logs/lanes/`, phiếu `DP-0008`.
 - Phiếu XK3 vẫn MỞ (nhắc chủ dự án đầu phiên).
+
+## 4. Kết quả
+
+- 31/12/2026: ADR-0024 đã có hiệu lực từ `v13.46.0`, `duyet-pr.py` duyệt làn C theo ADR đó.

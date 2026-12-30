@@ -15,6 +15,10 @@
 > Bảng trên: tối đa 6 dòng, mỗi dòng 300 ký tự, chỉ giữ điều còn hiệu lực (`scripts/luu-y.py --kiem`). Lịch sử trước 23/12/2026 và việc đã xong ở
 > `logs/STATE_LUU_TRU.md`; tìm mọi nơi bằng `python3 scripts/luu-y.py --tim <chữ>`.
 
+> **31/12/2026 - rà PLAN** (`dell`): đóng 15 mục đã có bằng chứng (TM6, TM8, TM-L, DUY1, KN9, HD18, AD22, BQ23, CT0, HD-0252). Đo độ trễ phát hành 15 repo: 8 repo quá trần, đã gửi phiếu con `HD-0330`
+> (hạn 07/01/2027; phiếu con còn ở máy, phiên repo commit). `tsudisk` khai `version_files` (PR #174).
+> **Bước tiếp**: theo dõi `HD-0330`, `HD-0007` (TM10), `DP-0002` (`lotus-share`). Dọn build: 0 GB (không build).
+>
 > **31/12/2026 - `13.185.0`** (`dell`, chủ dự án cho làm liền các việc đang chờ): MTA-STS `enforce` ở hai tên miền; Pillow đóng `not_used`; gỡ 50 symlink bố cục cũ trên `dell` (dựng lại bằng
 > `~/.local/state/tsumind/migration/go-symlink-20261231.json`). Đã gửi phiếu `tsu-kenh` tới `vp` (dời nốt repo, kể cả UBND) và `lm`. TM13, TM14: miễn trừ có lý do ở `scoop-bucket`, `tsumind-infra`.
 > **Bước tiếp**: chờ `vp` và `lm` trả lời; Change of Address `tsudev.com` thử lại từ 01/01/2027; đo antivirus 02-06/01/2027. Dọn build: 0 GB (không build).
@@ -194,49 +198,6 @@
 > **24/12/2026 - `13.130.0` tới `13.138.0`**: trần trễ phát hành và `nang-phien-ban.py` (HD-0252), ba địa chỉ email (XD-0089), Android 13 (KN-0072), `kiem-deploy.py` (UB4), `thu-muc-tam.py`
 > (KN-0073), gỡ luật hỏi còn sót khi gộp PR (HD-0255). **Bước tiếp**: BG-0026 mục 7 (bảng việc còn lại từng repo), rồi Phase UB2, UB3; gắn `kiem-deploy.py` vào workflow deploy khi repo đồng bộ `v13.136.0`.
 > Dọn build: ~7,5 GB (41 worktree đã gộp).
->
-> **23/12/2026 - `13.128.0` KHÔNG DONATE** (HD-0251, ADR-0047): cổng 5s `check-ung-ho.py`, bãi bỏ ADR-0038. **Bước tiếp**: BG-0026 mục 2.0a, mỗi repo con đồng bộ và sửa
-> giao diện một lượt; PR Node #501 nay lấy số `13.129.0`. Dọn build: 0.
->
-> **23/12/2026 - `13.126.0` HẠN CHẾ TIẾP CẬN MÃ NGUỒN**: ADR-0046 (HD-0248), giấy phép AGPL-3.0, `quet-lien-ket-web.py`. Đo web: còn liên kết GitHub ở cwico, disk, swico, tramon,
-> qulythuchi, compass, pkg. **Bước tiếp**: phiếu con cho từng repo; PR Node #501 lấy số `13.127.0`; PR phiếu con: còn 7 repo CI đỏ sẵn, bảng ở BG-0026 mục 2.1. Dọn build: 0.
-> **23/12/2026 - `13.126.1`**: 8 repo Private giữ Private (chủ dự án chốt). `duyet-pr.py`, `duyet-moi-truong.py` đọc tên tài khoản agent từ `tai-khoan-may.tsv` (HD-0249 2.1).
-> Đã cài trên máy TSUMIND-DEV. **`13.126.2`**: tài khoản `agent` nay là `tsumind-dev`. Tên cũ đã giữ bằng Org trống. **`13.127.0`**: lệnh cài chuẩn qua
-> `tsumind.com`, cổng 5r, nhãn `gh` `tsumind-dev`. **Bước tiếp**: BG-0026 mục 2.0; PR Node #501 nay lấy số `13.128.0`. Dọn build: 0.
->
-> **24/12/2026 - `13.129.0` NODE 26.15.1**: mức chuẩn 26.15.1, N-1 26.15.0, tối thiểu bảo mật 26.15.0 (4 CVE mức High). `ci-cho.sh` xử lý xong LO-0066, mã thoát mới 6.
-> **Bước tiếp**: phiếu con HD-0241 của từng repo đổi số Node cần ghim; hạn 23/01/2027. Hàng đợi kế: `KN-0072` + điểm cuối XD-0044 (`APP_INTEGRITY.md` 2.7.2 và 2.1.3),
-> Phase HD-0252 (tự phát hành). Dọn build: 0.
->
-> **23/12/2026 - `13.125.0` BẢN QUYỀN CHỈ GHI TsuMIND**: ADR-0043 mục 2 sửa theo HD-0246 (chủ dự án xác nhận). **Bước tiếp**: 25 repo làm phiếu con HD-0243 bản đính chính.
-> Dọn build: 0.
->
-> **23/12/2026 - `13.124.0` URL + NGOẠI LỆ UBND**: ADR-0045, cổng `check-url-terms.py`, ADR-0043 mục 3 sửa theo chủ dự án, đóng HD-0014, HD-0019, TM7XR-CK2. **Bước tiếp**:
-> bảy website làm HD-0245; PR Node #501 gộp từ 24/12 với số bản kế tiếp. Dọn build: 0.
->
-> **23/12/2026 - `13.123.0` DỌN PHIẾU TỒN**: đóng 15 phiếu (KN-0014, 0015, 0017, 0018, 0023, 0025, 0026, 0027, 0030, 0037; LO-0007, 0014, 0015; XD-0010, 0079).
-> Còn mở có lý do: XD-0018, XD-0044, LO-0044 chờ 👤; KN-0067 chờ UB1-UB4; LO-0034 chờ LM; phiếu mẹ nhiều repo chờ phiếu con. Dọn build: 0.
->
-> **23/12/2026 - `13.123.0` XD-0088 XONG**: ADR-0044, khối `org_workspace` + `push_wake` trong cổng egress. **Bước tiếp**: tsutmylink đồng bộ và khai tệp; 👤 nơi lưu dữ liệu,
-> hợp đồng xử lý dữ liệu, hồ sơ đánh giá tác động trước khi dùng dữ liệu thật (ADR-0044 mục 2.3). Dọn build: 0.
->
-> **23/12/2026 - `13.121.0` DANH TÍNH + BA PHIẾU KN**: ADR-0043 (tên commit `TsuMIND`, dòng bản quyền có tên pháp lý), `kiem-may.sh`, 5 cron Workers, cổng
-> `[patch]` cargo. **Bước tiếp**: phiếu con HD-0243 cho từng repo; thêm `info@` vào `EMAIL.md` 3.1 khi XD-0089 xong; cổng kiểm tên cũ sau khi các repo sửa. Dọn build: 0.
->
-> **23/12/2026 - `13.119.1` LƯỢC THÔNG TIN NỘI BỘ**: sổ tay dựng lại máy và `trang-thai-sao-luu.sh` không còn địa chỉ mạng, độ dài mật khẩu (đề nghị của
-> tsumind). Máy agent cần khai `Host tsumind-lm` trong `~/.ssh/config` thì script mới đo được LM. Lịch sử git và thẻ cũ giữ nguyên. Dọn build: 0.
->
-> **23/12/2026 - RÀ ĐỊNH KỲ + PR #493, #495**: rà sâu còn 1 vi phạm: Scorecard *Vulnerabilities* do Pillow GHSA-rr9w-vmjp-9cg9, chưa có bản vá, đường mã lỗi
-> không dùng (`THREAT_MODEL.md` mục 3 điểm 3). #493: phiếu trùng mã đổi thành `LO-0065` (đã đóng), `HD-0243`; phiếu XK-0009 chỉ giữ ở `tsumind-infra` (repo này
-> công khai). #495 đổi số thành `13.119.0`. **Bước tiếp**: nâng Pillow khi có bản > 13.0.0; phiếu mới chờ xử lý: `XD-0088`, `HD-0243`, `KN-0071`, `KN-0070`, `KN-0068`.
-> Hàng đợi: nâng mức chuẩn Node lên 26.15.1 (`truoc` 26.15.0) theo đề nghị của tsumind, sớm nhất 24/12/2026 vì ADR-0041 bắt chờ 7 ngày.
-> 👤 XK-0009 (việc ở mục 2 của phiếu, bản đủ ở nhánh `bao-mat/ban-sao-phieu-xk` của `tsumind-infra`, chưa vào `main`). Dọn build: ~0 GB.
->
-> **23/12/2026 - HD-0242 mục 2.2 (app-lich) XONG**: Environment `versions` (nhánh `main` + thẻ `v*`, chưa có secret) + ruleset thẻ `release-tags`,
-> `release-tags-admin-only` (chủ dự án chạy lệnh, hook chặn agent ghi ruleset). **Bước tiếp**: website chính đặt `TSU_VERSIONS_TOKEN` rồi `--kiem`.
-> **23/12/2026 - `13.118.0` LO-0064 ĐÓNG**: mẫu ghim Node 26.15.0/Flutter 3.50.3, 5p quét `templates/`, 5d chấp nhận bản Node đủ X.Y.Z, thêm hai script vào
-> `sync-scripts.list`, 5p TRƯỢT từ 17/01/2027. **Bước tiếp**: tsumind, homebrew-tap, linux-packages, scoop-bucket đồng bộ + ghim Node (HD-0241). Dọn build: 0.
->
 
 ## Hàng đợi task (làm từ trên xuống)
 

@@ -58,3 +58,8 @@ Mã thuê bao Google Play `tsudev_pro` và tiền tố `tsudev-pro|` nằm ở c
 
 - **Đã làm**:
 - **Ngày**:
+
+Đo 31/12/2026 (số dòng `tsudev.com` ngoài `.standards`, `logs`, `docs`, CHANGELOG, tệp khoá; gồm cả chuyển hướng và danh sách trắng hợp lệ):
+
+- 0 dòng: tsutmylink, app-lich, homebrew-tap, scoop-bucket, tsuguard, tsulink, tsumind-ui-flutter, tsureclip, tsumind-game-kit, giai-do-nui-cam.
+- Còn: app-la-ban 156, tsumind-infra 134, tsumind 110, qulythuchi 76, tsusync 42 (đã lưu trữ), tsutramon 32, tsufiles 29, tsuswico 24, tsumind-nuicam3d 23, tsucwico 13, tsudisk 12, sound-db 11, tsucontact 10, linux-packages 8, lotus-share 8, các game 3 mỗi repo, tsuscan 1, tsu2015 1.
