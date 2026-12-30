@@ -8,6 +8,10 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.183.0 - 30/12/2026
+
+- `APP_INTEGRITY.md` v2.20.0 (KN-0106 từ lotus-share): Android 14 cũng không tự mở lại sau cập nhật; receiver `MUST` kiểm lại và hiện lại thông báo "Đã cập nhật" bị hệ điều hành huỷ.
+
 ## 13.182.2 - 30/12/2026
 
 - Workflow chung `virustotal-do-lai.yml` (`tsumind-org/.github`, SHA `f212c03f972438a69f58081ec6ffa16956ce7ecd`) đo lại mọi tệp của một bản đã phát hành; `DISTRIBUTION_TRUST.md` mục 3.2 trỏ tới workflow này (HD-0318).
