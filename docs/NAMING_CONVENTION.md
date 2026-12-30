@@ -592,7 +592,7 @@ hoá thông tin nội bộ (ngày giờ, người gửi, repo private). Chi ti�
 ### 19.3. Cách dùng nhanh
 
 ```bash
-tsu-phieu moi KN bay-wsl-cham --repo ~/projects/tsudev-standards/tsudev-standards --tao   # cấp KN-NNNN + tạo tệp
+tsu-phieu moi KN bay-wsl-cham --repo ~/projects/tsumind-org/tsumind-standards --tao   # cấp KN-NNNN + tạo tệp
 tsu-phieu moi DP quy-uoc-moi --con tsufiles,tsuguard                                      # phiếu cha + mã phiếu con
 tsu-phieu tam KN                     # máy không có sổ ⇒ mã tạm; về máy agent: tsu-phieu chinh-thuc <tệp>
 tsu-phieu kiem                       # cổng 5k tại repo hiện tại

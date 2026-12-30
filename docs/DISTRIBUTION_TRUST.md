@@ -40,7 +40,7 @@
    TRƯỚC khi tính `SHA256SUMS.txt`, có dấu thời gian (RFC 3161). Phương án theo thứ tự:
    - **SignPath Foundation** (0 đồng, chỉ mã nguồn mở thuần, không thành phần đóng; người phát hành hiển thị là
      "SignPath Foundation"; mọi thành viên bật MFA; trang chính sách ký mã công khai). Cần uy tín dự án - ngưỡng tự đặt
-     ở `~/projects/logs/handover/20261113-02_ke-hoach-uy-tin-he-sinh-thai.md` mục 5.
+     ở `~/.local/share/tsumind/luu-tru-projects-20261224/logs/handover/20261113-02_ke-hoach-uy-tin-he-sinh-thai.md` mục 5.
    - **Certum Open Source Code Signing** (cá nhân, khoảng 49-69 EUR/năm, khoá trên thẻ hoặc đám mây SimplySign) - khi
      chủ dự án duyệt chi (P3.1 của kế hoạch uy tín).
    - Azure Artifact Signing: KHÔNG dùng được - cá nhân chỉ ở Mỹ/Canada.
