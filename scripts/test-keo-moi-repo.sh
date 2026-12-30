@@ -56,7 +56,8 @@ git -C "$r" config fetch.pruneTags true; git -C "$r" tag cua-toi; quy="$(h o/ref
 git -C "$T/nguon/o/ten" push -q origin HEAD:chinh; git -C "$T/goc/o/ten.git" symbolic-ref HEAD refs/heads/chinh
 printf '#!/bin/sh\ntouch "%s/hook-chay"\n' "$T" >"$P/o/hook/.git/hooks/post-merge"; chmod +x "$P/o/hook/.git/hooks/post-merge"
 mkdir "$P/o/rb/.git/rebase-merge"; rb="$(h o/rb)"
-git -C "$T/nguon/o/sub" update-index --add --cacheinfo "160000,$(git -C "$T/nguon/o/sub" rev-parse HEAD),con"; git -C "$T/nguon/o/sub" commit -qm s; day o/sub
+git -C "$T/nguon/o/sub" update-index --add --cacheinfo "160000,$(git -C "$T/nguon/o/sub" rev-parse HEAD),con"; mkdir "$T/nguon/o/sub/z"
+for i in $(seq 4000); do : >"$T/nguon/o/sub/z/tep-ten-dai-de-day-ong-dan-$i"; done; git -C "$T/nguon/o/sub" add z; git -C "$T/nguon/o/sub" commit -qm s; day o/sub
 mkdir -p "$P/o/wt"; echo "gitdir: /khong-co" >"$P/o/wt/.git"
 ra="$(bash "$S" --goc "$P")"; ca "đợt 2: mã 1" 1 $?
 ca "tệp bị bỏ qua: không bị ghi đè" bi-mat-gia "$(cat "$P/o/env/moi.txt")"; co "tệp bị bỏ qua: báo" "XEM o/env"

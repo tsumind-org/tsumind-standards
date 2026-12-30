@@ -43,7 +43,7 @@ mot_repo() { # <đường dẫn> <tên> <thử>: in "<MÃ>\t<tên>\t<lý do>"; m
     [ -z "$sua" ] || { bao XEM "chậm $cham, có $(wc -l <<<"$sua") tệp đang sửa dở: để nguyên"; return; }
     [ "$thu" = 0 ] || { bao SE_KEO "chậm $cham"; return; }
     if g -C "$d" merge --quiet --ff-only --no-squash --no-autostash --no-overwrite-ignore "refs/remotes/origin/$chinh" </dev/null >/dev/null 2>&1; then
-      ! git -C "$d" ls-files -s | grep -q '^160000 ' || sub="; có submodule, tự chạy git submodule update"
+      [ "$(git -C "$d" ls-files -s | grep -c '^160000 ')" = 0 ] || sub="; có submodule, tự chạy git submodule update"
       bao KEO "$cham commit$sub"
     else bao XEM "chậm $cham, git từ chối tua nhanh (tệp chưa theo dõi hoặc bị bỏ qua trùng đường dẫn?)"; fi
   else
