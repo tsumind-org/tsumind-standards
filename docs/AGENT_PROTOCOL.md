@@ -831,7 +831,7 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
 
 | Mã | Sự kiện (phiên gửi `MUST` tạo phiếu) | Repo nhận |
 | --- | --- | --- |
-| `WEB` | Website sản phẩm: dựng mới, ra mắt, đổi tên/URL/tagline/`/og-image.png`/biểu tượng/màu bản sắc, đổi trạng thái nền tảng (ADR-0009), phát hành phiên bản người dùng thấy được, ngừng sản phẩm | Website chính `tsumind-org/tsumind` (thư mục máy `~/projects/tsudev`, đổi thành `~/projects/tsumind` theo `TSUMIND_MIGRATION.md`) |
+| `WEB` | Website sản phẩm: dựng mới, ra mắt, đổi tên/URL/tagline/`/og-image.png`/biểu tượng/màu bản sắc, đổi trạng thái nền tảng (ADR-0009), phát hành phiên bản người dùng thấy được, ngừng sản phẩm | Website chính `tsumind-org/tsumind` (thư mục máy `~/projects/tsumind-org/tsumind`) |
 | `KN` | Kinh nghiệm dùng lại được: lỗi khó/CI đỏ/bẫy môi trường và cách sửa, mẹo tối ưu, mẫu kiến trúc - bảo mật mà dự án khác có thể gặp | Bộ quy ước `tsumind-standards` (phiên điều phối), kèm ID AKB |
 | `XD` | Bị chặn bởi việc của repo/phiên khác (điểm 8); xung đột giữa các phiên/repo (hợp đồng API, định dạng tệp, phiên bản thư viện, tên, cổng kiểm, khoá tệp) và cách đã xử lý hoặc cần phân xử | Repo bên kia + bộ quy ước |
 | `HD` | Đổi hợp đồng dùng chung: thư viện/gói nội bộ, gói token, định dạng tệp, bản kê phiên bản, API giữa sản phẩm | Mọi repo đang dùng |

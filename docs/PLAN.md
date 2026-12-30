@@ -443,10 +443,9 @@ Agent chọn theo đề xuất phiếu (chủ dự án ủy quyền chọn phư�
 ## Phase MTA1 - MTA-STS `enforce` (phần A, chờ báo cáo TLS) + rà DMARC hằng tháng (phần B)
 
 - [x] Phần B tháng 12/2026: DoH + số liệu DMARC 11/2026 ĐẠT (100% pass, 02/12)
-- [ ] **Phần A** - điều kiện: có báo cáo TLS và không có lỗi - lý do: chờ bên ngoài (chủ dự án ủy quyền 02/12 tự làm hết): làm theo mục **00** của phiếu MTA1 (token, DNS qua `tsumind-infra`
-  `apply-zone.sh`, Worker, kiểm). Điều kiện A1.1: agent đếm báo cáo, chủ dự án xác nhận một câu nội dung. Đo 25/12/2026: MX khớp, chứng chỉ ba máy nhận thư hợp lệ, luật `tls-rpt@` bật ở cả hai tên miền, nhưng 16 ngày qua 0 báo cáo TLS
-  ⇒ CHƯA đạt A1.1, giữ `testing`. Đo lại khi có báo cáo đầu tiên, không hẹn ngày.
-- [ ] `tsumind.com`: cùng điều kiện, làm sau `tsudev.com` trong cùng đợt (tsumind-infra)
+- [x] **Phần A** (31/12/2026): chủ dự án cho làm, không chờ thêm báo cáo TLS. Trước khi chuyển đã kiểm MX, TLS và chứng chỉ của ba máy nhận thư, nhật ký thư 21 ngày không có lỗi TLS. Đã nhận 1 báo cáo TLS từ Google (`tsumind.com`, 26/12) nhưng chưa đọc được nội dung. Chính sách
+  `enforce`, `max_age: 1209600`; bản ghi `_mta-sts` tăng `id`
+- [x] `tsumind.com`: làm cùng đợt (`tsumind-infra` #51)
 
 ## Phase TEN1 - Định danh kỹ thuật tiếng Anh, team `maintainers` (từ phiên tsutmylink, MINOR)
 
@@ -612,12 +611,13 @@ Nghiệm thu: test đạt; `check-standards.sh` đạt; CI xanh.
 ## Phase CT5 - Dời theo lô (M4, M5): máy chính, rồi `TSUMIND-DEV`
 
 - [x] Laptop DELL (44/44 xong 24/12/2026): thư viện + kênh phân phối + website → trò chơi → app → bộ quy ước → owner ngoài TsuMIND
-- [ ] Sửa mọi nơi trỏ cứng (script, timer, sao lưu, AKB; hook do chủ dự án áp)
-- [ ] `TSUMIND-DEV`: M1-M5, có G1 riêng
+- [x] Sửa mọi nơi trỏ cứng (script, timer, sao lưu, AKB): quét 31/12/2026 trên `dell` không còn nơi nào dùng đường cũ
+- [ ] `TSUMIND-DEV`: M1-M5, có G1 riêng - lý do: chờ phiên ở máy đó dời các repo còn lại (đã gửi phiếu qua `tsu-kenh` 31/12/2026)
 
 ## Phase CT6 - Khoá chuẩn (M6)
 
-- [ ] Gỡ symlink sau 30 ngày; L0 `~/.claude/CLAUDE.md` <= 120 dòng; `projects-inventory.sh --tom-tat` thoát 0 trên cả ba máy
+- [x] `dell`: đã gỡ 50 symlink ngày 31/12/2026, chủ dự án cho làm sớm
+- [ ] Còn `TSUMIND-DEV`: gỡ symlink; L0 `~/.claude/CLAUDE.md` <= 120 dòng; `projects-inventory.sh --tom-tat` thoát 0 trên cả ba máy
 
 ## Phase CT7 - (bỏ, ADR-0049) Đổi tên remote theo loại dự án
 

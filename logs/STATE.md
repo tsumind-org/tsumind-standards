@@ -15,6 +15,10 @@
 > Bảng trên: tối đa 6 dòng, mỗi dòng 300 ký tự, chỉ giữ điều còn hiệu lực (`scripts/luu-y.py --kiem`). Lịch sử trước 23/12/2026 và việc đã xong ở
 > `logs/STATE_LUU_TRU.md`; tìm mọi nơi bằng `python3 scripts/luu-y.py --tim <chữ>`.
 
+> **31/12/2026 - `13.185.0`** (`dell`, chủ dự án cho làm liền các việc đang chờ): MTA-STS `enforce` ở hai tên miền; Pillow đóng `not_used`; gỡ 50 symlink bố cục cũ trên `dell` (dựng lại bằng
+> `~/.local/state/tsumind/migration/go-symlink-20261231.json`). Đã gửi phiếu `tsu-kenh` tới `vp` (dời nốt repo, kể cả UBND) và `lm`. TM13, TM14: miễn trừ có lý do ở `scoop-bucket`, `tsumind-infra`.
+> **Bước tiếp**: chờ `vp` và `lm` trả lời; Change of Address `tsudev.com` thử lại từ 01/01/2027; đo antivirus 02-06/01/2027. Dọn build: 0 GB (không build).
+>
 > **BÀN GIAO 23/12/2026** (chủ dự án uỷ quyền làm liền mạch, đọc mục 0 của phiếu trước): phiên kế tiếp làm theo `logs/handover/20261223_BG-0026_phien-ke-tiep-24-12.md` (kèm phiếu riêng tư BG-0027 ở `tsumind-infra`).
 >
 > **28/12/2026 - giao phiên điều phối cho máy `dell`** (chủ dự án chọn): làm theo `logs/handover/20261227_BG-0049_chuyen-phien-dieu-phoi-sang-may-khac.md`, gồm nộp sitemap cho 12 website còn lại. Trên `vp`: kho

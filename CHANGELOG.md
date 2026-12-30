@@ -8,6 +8,12 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.185.0 - 31/12/2026
+
+- **MTA-STS chuyển `enforce`** (`max_age: 1209600`) ở `tsudev.com` và `tsumind.com`; `EMAIL.md` v1.4.0. Mẫu Worker triển khai bằng `tsu-kv`, không đăng nhập OAuth.
+- Pillow GHSA-rr9w-vmjp-9cg9: chưa có bản vá, repo không gọi `ImageMath` nên cảnh báo đóng với lý do `not_used`; `THREAT_MODEL.md` cấm dùng `ImageMath`.
+- Máy `dell` đã gỡ hết symlink của bố cục cũ; tài liệu không còn hướng dẫn dùng `~/projects/tsudev*` và `~/projects/logs`.
+
 ## 13.184.1 - 31/12/2026
 
 - `check-do-tre-phat-hanh.py` (LO-0110 từ tsufiles): commit sắp làm quá trần mà mọi tệp đều ngoài sản phẩm (`logs/`, `docs/`, `.standards/`, `tests/`, tệp ngoại lệ quét) thì không tính, có in số commit đã bỏ.
