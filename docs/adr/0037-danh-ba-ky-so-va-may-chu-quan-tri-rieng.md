@@ -146,7 +146,7 @@ Cổng là kiểm tĩnh, không bắt được: tên máy chủ ghép chuỗi ha
 | --- | --- | --- | --- | --- | --- |
 | `TsuTmyLINK/tmylink` | `tsutmylink` | `danhba-tmylink.tsumind.com` | `quantri-tmylink.tsumind.com` | 16/12/2026 | khi thêm đăng nhập cho người dùng app hoặc đưa dữ liệu khác lên máy chủ |
 
-Repo đổi tên từ `TsuTmyLINK/tsutmylink` (01/01/2027); giá trị `product` giữ nguyên. Mục này chỉ có đúng một bảng. Cổng không biết repo đang chạy là repo nào, nên người rà PR thêm `signed_feed` `MUST` đối chiếu cột 1. Đổi tên
+Repo đổi tên từ `TsuTmyLINK/tsutmylink` (01/01/2027); giá trị `product` hiện vẫn là `tsutmylink`, đổi thì sửa bảng này và bảng mục 4 ADR-0044 trước, nếu không cổng egress sẽ chặn. Mục này chỉ có đúng một bảng. Cổng không biết repo đang chạy là repo nào, nên người rà PR thêm `signed_feed` `MUST` đối chiếu cột 1. Đổi tên
 hai máy chủ trước khi ra mắt, vẫn dưới `tsumind.com`, thì sửa bảng bằng bản PATCH, không cần duyệt lại.
 
 ## 5. Phương án đã loại

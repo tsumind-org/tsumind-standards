@@ -2,7 +2,7 @@ eedadddb00e4401dcc9a8efc55fe927d86bd477cc872b7543033b05a8423f13f  AGENTS.md
 0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0  LICENSE
 619bd1225f0d068c0b58701a9562aa276ae12505a2406648da58940c6f3de7dd  NOTICE
 5eed145d410e3f6db10ed969358fc731fac1b210d3991d938c746128271d0b0f  SECURITY.md
-4c610d1974a62194bf4d8bab7927e6c4918f95ac482bc3c4e028e804e2466be1  VERSION
+576f27ba3178bb755fbaccda2b5af49e98c0739408d04755165c0d748428294d  VERSION
 acf5573c812874c95055d4aa53a7121bbb4733d8eaf1ef3379407443559c6975  docs/00-INDEX.md
 b326fa485f54996d2e9247f324869b7d8040c6f54dde4773c046eb5bbf22c19d  docs/ACCESSIBILITY.md
 f21e81d1ae403d7ff44e49cf62a3f0308d0522a5545314f0c2e6fa9688a008b5  docs/AGENT_PROTOCOL.md
@@ -29,7 +29,7 @@ ac0113fbeb8c65cae14119b3959b550c5a2ef0e3adceb921a025e567a81ec973  docs/INSTALL_L
 3148b9384ba4713029678bbc4695172d0cab5bd0f230c1ddae6545cfb1505279  docs/LANGUAGE_SELECTION.md
 459eb8a020eac50a7588d9de65b4620e16ce39a3cc357dcb6e38d59f9baebcf6  docs/LEGAL_COMPLIANCE.md
 8091d17645d9d218b8ef83fb0db004158a98160d8cd5605af1b36894beec7400  docs/LOCAL_SYNC.md
-563f4fae9cd548f694ad5f16f39ac72f0496fc57f5da4fccaa6f6308502d9fe9  docs/MACHINE_REBUILD.md
+fa0cc24ab874395746b2fbfc3aa76e12ab0071394db87dc7aab0efeca68d0b12  docs/MACHINE_REBUILD.md
 956d2d4b891c931aa5168c5780675f1329dd29c5a1adfc03d70db6acf13a1bfb  docs/NAMING_CONVENTION.md
 d220128a569a5730274d14d8ef84a5798fc383d8975029e4196fa92284f29c90  docs/ONBOARDING.md
 d74dae6bf9bcc3c35805fc2a8aa991a5baba31b360a66fa5282a843250600d8d  docs/PACKAGING.md
@@ -43,7 +43,7 @@ d4ed31613c1304c393e3ab8ea5dbbe3bcf1d2a424fdf4f70007c1a6de99c241d  docs/SEARCH_AN
 94819e6b7ff8602dc0aabe67097ccf09926ae2e85709c708c4016d37e61295f2  docs/SECURITY_BASELINE.md
 ec136bbd8f24da97f9be6dab5d3b2f5335d2230ae4eef2ecfe4e596b0fc0e04a  docs/STORE_SUBMISSION.md
 a858ce26cb48872d46758f0d4b29198bc51c1157299caa33925f1db1e4246bf9  docs/SYNC.md
-2175d8e7714dd668995e8e090c2a49201babb4841cfda95d4fc35d270ab4d443  docs/TESTING_QUALITY.md
+76125e10451d6dad03ad2c2cb37dfc3e885c9d885dd942e8e8afe2cb30525298  docs/TESTING_QUALITY.md
 4cda332ada4e6e1f0f2f6f57d6240442b8eac4da73644787a37ab7727bf20c99  docs/THREAT_MODEL.md
 ac4db91cf481996ac072ebae3e371c16227fe11c749716a181a39f346ad26a97  docs/TSUMIND_MIGRATION.md
 e68530d97a01cbea3c3405bcd87fb862962e3e3764fac3a4e079cca1565aac8e  docs/URL_AND_UI_TERMS.md
@@ -84,7 +84,7 @@ d46f2998b7928246f4300a0259a72dba2b54407ee9adb4beec8782cca1ef5761  docs/adr/0028-
 df25c243f104fb11abc427d202babc35932cb49a7be38262fd76fc7786f21519  docs/adr/0034-chay-agent-tren-cloud-va-sao-luu-may-agent.md
 80ca0005d82bd0f1436174775483590d2817735a3a8bc77e67593e5cb4d789a8  docs/adr/0035-app-cong-vu-dung-dinh-danh-don-vi.md
 20bdbc51c2c08dd3760542e50f5af5c627c8e2bb25a0b92bc2cd6074ae77c48b  docs/adr/0036-khong-dan-lien-ket-github-tren-be-mat-nguoi-dung.md
-fe0816871292dd7011b13409ce1aaa81a845dd1aed2fc160e75c77c51f84ef1c  docs/adr/0037-danh-ba-ky-so-va-may-chu-quan-tri-rieng.md
+13808e5cb1427cc6a520b2bb1911e00833bf0a4f4975745b8997ae454f535b64  docs/adr/0037-danh-ba-ky-so-va-may-chu-quan-tri-rieng.md
 6056b6c89ecdb826dcb47921ef2d73ded26c8ea1f2a800b5fb953fa8ba136aa5  docs/adr/0038-dong-hanh-thay-ung-ho-va-trang-moi-ca-phe.md
 6ca0fb2bb4c2e2f4c8da34e38b3402a5564673939b688359cc659ed368e8cfa0  docs/adr/0039-sparse-vhd-chi-xet-lai-khi-co-ban-sao-day-du.md
 972b3fd9716b8d7ef7bdfca7c6b6da2f60a6f6c06b4e70e9238c9fc5935295fc  docs/adr/0040-sao-luu-lm-mot-chieu-phan-tang-va-nhac-bat-lm.md
@@ -93,7 +93,7 @@ b83196292f4f88a2bd21d13ca8c2541b47d5ba89b062ba576cbbe929994f9e76  docs/adr/0042-
 4fe9650bb7c8e1bcc7e7adb52d8fa5a3f0c04b47fd91040ccdaf0c39cb825e3b  docs/adr/0043-danh-tinh-chu-so-huu-va-dong-ban-quyen.md
 dd99672b234bcd51f58dd1ece1be0813920a4ed5cff77b1a1adf50438c27c734  docs/adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md
 10be742a7f369b3ecdf02ef5d03bde0a5688313b77de07df27c3ffa4db1dd386  docs/adr/0045-duong-dan-url-tieng-anh-va-thuat-ngu-giao-dien.md
-a7be6f4d3e4bc2c51c0edff397ac92d2afe0b7de69bc80878e4f02eb312abde9  docs/adr/0046-han-che-tiep-can-ma-nguon-va-giay-phep-agpl.md
+9f8ce3871aa523eee3c66fcb978468934774402de3d8d2c484b3210055ae28e6  docs/adr/0046-han-che-tiep-can-ma-nguon-va-giay-phep-agpl.md
 959cbbfb50da0266c96771b075db96526421f8122166ab202a59c237d5212c23  docs/adr/0047-khong-nhan-tien-ung-ho.md
 d5a4c4e7cddf0c4d1c186aded59f1bee88e947617988b310972a9c835f794181  docs/adr/0048-lam-viec-tren-nhieu-may-va-kenh-phieu-thoi-gian-thuc.md
 760c34f6b656c0ef50998c3ae46cbb3b24a7632406a6bf888af4bb2fb94a3040  docs/adr/0049-bo-cuc-owner-repo-cho-moi-may.md
@@ -337,11 +337,11 @@ cce3467aaad170ecb65793f9da185a85a752c6a6da46a4ab614a67c90bfd9a05  scripts/theo-d
 c1682fae130c8db7812edbf0a3cc5e5491bc72796d77376ff1ba630fcbd16eee  scripts/thu-muc-tam.py
 1b54566aee21c4ae8d2c63a1bce43637fdb46db94e62124336e7b112a0f56e92  scripts/trang-thai-sao-luu.sh
 7c79674b6d737168d82da2c7fa74ec0b4994224e6d31e8200fbb1e110077ab59  scripts/trinh-duyet-may.ps1
-3b1720902de4d3ae1b54b6bfdf9b0a2b43ef9c32d69513f6205332eb08bfabee  scripts/trinh-duyet-nop/README.md
+1737dd6ed3bb9f82716199df199e8c5c12b0292a405c0a9214a307f208e17fa9  scripts/trinh-duyet-nop/README.md
 644b947f5cc37de512af24d7129f6418183227d2cf6937b1ea5c67167c9035e9  scripts/trinh-duyet-nop/package-lock.json
 68bbb94f7f2fd38a059953d7f8b5cfe3e6913b5190f90054e1d635a87fc05204  scripts/trinh-duyet-nop/package.json
-034dfd6b332327868d32fa9f04d82c2fc97d06a50eddba31f360469ef1ab7001  scripts/trinh-duyet-nop/profiles.json
-9095e002cea65dd4b4ff7b454f7d80334b8a9910ef2191036c0cdf68bc08beb8  scripts/trinh-duyet-nop/test-tsb.cjs
+ad0198c28ba77d11136b103d50c9aa680d1a20f00c949d6901bcedcc5932c0dd  scripts/trinh-duyet-nop/profiles.json
+054573485c51e6119cbf6b6e4b3dce050d33a2070c9c49e39b5ece296614c3db  scripts/trinh-duyet-nop/test-tsb.cjs
 53131ddf7532b94089b0bf91740020ee3c37a0c19a2f6177c87c02cb43884e26  scripts/trinh-duyet-nop/thu-rao-chan.cjs
 3f1bde975bce991b6bff07f07cafeeb039cd59e0f8ddf69693b9ec9055537069  scripts/trinh-duyet-nop/tsb.cjs
 a54c314a318e147ef4eb654dd0766c0c6bb7a1862903834d227530fde79111c3  scripts/trinh-duyet-nop/tsb.sh

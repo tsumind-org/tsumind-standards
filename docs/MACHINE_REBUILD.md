@@ -199,7 +199,7 @@ Cần `gh` đăng nhập tài khoản làm việc và `gitleaks`. Các điểm d
    Service đi kèm: `Type=oneshot`, `Nice=19`, `IOSchedulingClass=idle` (LM chạy HDD 5400 rpm). Kiểm: `systemctl --user list-timers tsu-kho-guong.timer`,
    `systemctl --user start tsu-kho-guong.service` rồi `Result=success`.
 5. Token `gh` trên LM có hạn và có thể bị thu hồi: `gh auth status` nằm trong phép kiểm định kỳ của LM; đăng nhập lại là việc 👤 (`gh auth login --web`).
-6. Repo đổi chủ để lại bản gương tên cũ (ví dụ `nguyentrangtinhsu/tsutmylink` và `TsuTmyLINK/tsutmylink`): khi đếm nhánh `cuu/*` hay ref, gộp theo repo đích để khỏi đếm hai lần.
+6. Repo đổi chủ để lại bản gương tên cũ (ví dụ `nguyentrangtinhsu/tsutmylink` và `TsuTmyLINK/tsutmylink`, nay `TsuTmyLINK/tmylink`): khi đếm nhánh `cuu/*` hay ref, gộp theo repo đích để khỏi đếm hai lần.
 
 ## 17. Máy LM là máy chủ sao lưu: không được tự ngủ
 
