@@ -139,7 +139,9 @@ class T(unittest.TestCase):
         self.assertEqual(n[0], 3)
 
     def test_lo0114_loi_tam_thu_lai(self):
-        def chay(*luot, retries=3):
+        nhat_ky = []
+
+        def chay(*luot, retries=3, ban="26.12.0101", url=URL):
             it, cho = iter(luot), []
 
             def r():
@@ -149,12 +151,12 @@ class T(unittest.TestCase):
                 return v
             g = Gia({EP: r})
             try:
-                kq = nbk.raise_latest(CFG, "github", "26.12.0101", URL, TOKEN, g, retries=retries, sleep=cho.append)
+                kq = nbk.raise_latest(CFG, "github", ban, url, TOKEN, g, retries=retries, log=nhat_ky.append, sleep=cho.append)
             except nbk.Loi as e:
                 kq = str(e)
             return kq, len(g.calls), len(cho)
         ok = (200, {})
-        for tam in ((429, {}), (429, "Too Many Requests"), (502, {"error": "upstream_unavailable"}), (503, ""), (504, "<html>"), nbk.Loi("lỗi mạng: timed out")):
+        for tam in ((429, {}), (429, "Too Many Requests"), (502, {"error": "upstream_unavailable"}), (503, ""), (504, "<html>"), (429, "null"), (503, "[]"), nbk.Loi("lỗi mạng: timed out")):
             self.assertEqual(chay(tam, ok), (("raised", None), 2, 1), tam)
         # Hết lượt thì vẫn thất bại, không che lỗi, không lộ token.
         kq, goi, _ = chay(*[(429, {})] * 3, retries=2)
@@ -163,6 +165,11 @@ class T(unittest.TestCase):
         kq, goi, _ = chay(*[nbk.Loi(f"lỗi mạng {TOKEN}")] * 2, retries=1)
         self.assertNotIn(TOKEN, kq)
         self.assertEqual(goi, 2)
+        chay((429, "x" * 295 + TOKEN), ok)  # token nằm ngay chỗ cắt 300 ký tự
+        self.assertNotIn("x" * 295 + TOKEN[:3], "".join(nhat_ky))
+        self.assertNotIn(TOKEN, "".join(nhat_ky))
+        self.assertIn("409", chay((409, "null"))[0])
+        self.assertEqual(chay((429, {}), ok, ban=PRE_V, url=URL_PRE), (("raised", None), 2, 1))
         # Máy chủ tự từ chối: báo ngay, không thử lại.
         for that in ((503, {"error": "versions_raise_not_configured"}), (429, {"error": "rate_limited"}), (401, {"error": "invalid_versions_token"}), (500, {})):
             self.assertEqual(chay(that)[1:], (1, 0), that)

@@ -12,6 +12,7 @@ Mới nhất trên cùng.
 
 - `nang-ban-ke.py` (LO-0114 từ tsufiles): backend đang thức dậy trả 429/502/503/504 không kèm mã lỗi, hoặc đứt mạng, thì thử lại có giãn cách thay vì dừng ngay lần đầu.
   Máy chủ từ chối kèm mã lỗi (token sai, chưa cấu hình, hết hạn mức) vẫn báo ngay, không thử lại.
+- Mẫu `versions-raise`: `nang-latest` 25 phút, `kenh-phat-hanh` 50 phút, để hết giờ không huỷ job trước bước mở Issue.
 
 ## 13.185.0 - 31/12/2026
 

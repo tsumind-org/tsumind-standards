@@ -420,7 +420,7 @@ def raise_latest(cfg, channel, version, url, token, http_fn=http, retries=3, ret
     while True:
         try:
             st, t = http_fn("POST", ep, {"x-versions-token": token, "content-type": "application/json"}, body)
-        except Loi as e:  # lỗi mạng/quá giờ: gửi lại an toàn, bản kê không nhận hai lần cùng số bản
+        except Loi as e:  # lỗi mạng/quá giờ: gửi lại an toàn, máy chủ ghi đè cùng giá trị
             if attempt >= retries:
                 raise Loi(che(str(e)))
             attempt += 1
@@ -432,12 +432,14 @@ def raise_latest(cfg, channel, version, url, token, http_fn=http, retries=3, ret
         if 200 <= st < 300:
             return "raised", None
         b = _json(t)
+        if not isinstance(b, dict):  # `null`, mảng, chuỗi vẫn là JSON hợp lệ
+            b = {}
         if st == 409 and b.get("error") == "version_not_newer":
             hien = str(b.get("current", "?"))
             if attempt and hien == version:  # lượt trước đã ghi xong nhưng mất câu trả lời
                 return "raised", None
             return "higher", hien
-        msg = che(f"POST {ep} -> {st} {t[:300]}")
+        msg = f"POST {ep} -> {st} {che(t)[:300]}"  # che TRƯỚC khi cắt
         if (loi_tam(st, b) or (st == 409 and b.get("error") == "download_unverified")) and attempt < retries:
             attempt += 1
             log(f"{msg} - thử lại sau {int(retry_delay)} giây ({attempt}/{retries})")
