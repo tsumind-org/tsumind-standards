@@ -4,7 +4,7 @@
 > Quy trình: `docs/AGENT_PROTOCOL.md`.
 
 <!-- LUU-Y:DAU -->
-- Máy ghi: `dell` (28/12/2026). Hàng đợi: `BG-0049` mục 3, uỷ quyền ở mục 0 và BG-0026 mục 0. Phase XK-DP (`XD-0096` ở `tsumind-infra`): mỗi tin nhắn một bước. Phiếu riêng tư BG-0027 ở `tsumind-infra`, không chép ra ngoài.
+- Máy ghi: `dell` (28/12/2026). Hàng đợi: `BG-0050`, rồi `BG-0049` mục 3, uỷ quyền ở mục 0 và BG-0026 mục 0. Phase XK-DP (`XD-0096` ở `tsumind-infra`): mỗi tin nhắn một bước. Phiếu riêng tư BG-0027 ở `tsumind-infra`, không chép ra ngoài.
 - Từ `v13.150.0` (ADR-0055) mỗi repo một lúc chỉ một máy có phiên ghi: chạy `kiem-mot-may.py` trước khi sửa. Phiên khác cùng máy vẫn phát hành repo này: `git fetch` rồi mới chọn số bản, số ADR.
 - Environment ký chỉ `nguyentrangtinhsu` duyệt, bằng tay (`v13.141.0`). Agent không duyệt thay.
 - Kho Bitwarden: đã nối `vp`; `lm` báo đã nối 26/12/2026 (khoá máy hết hạn 26/03/2027); `dell` đọc được kho 28/12/2026. Token chỉ lấy từ kho (ADR-0058): `tsu-kv xac-minh` xem bó nào sống; tối 26/12 không còn bó lệch.
@@ -15,6 +15,8 @@
 > Bảng trên: tối đa 6 dòng, mỗi dòng 300 ký tự, chỉ giữ điều còn hiệu lực (`scripts/luu-y.py --kiem`). Lịch sử trước 23/12/2026 và việc đã xong ở
 > `logs/STATE_LUU_TRU.md`; tìm mọi nơi bằng `python3 scripts/luu-y.py --tim <chữ>`.
 
+> **31/12/2026 - bàn giao** (`dell`): việc còn lại ở `logs/handover/20261231_BG-0050_phien-dieu-phoi-31-12.md`. Dọn build: 0 GB (không build).
+>
 > **31/12/2026 - `13.185.1`** (`dell`): `nang-ban-ke.py` tự thử lại khi backend chưa thức (LO-0114 từ tsufiles). HD-0330: `tsutmylink` dừng phát hành tới 30/01/2027. Dọn build: 0 GB.
 >
 > **31/12/2026 - rà PLAN** (`dell`): đóng 15 mục đã có bằng chứng (TM6, TM8, TM-L, DUY1, KN9, HD18, AD22, BQ23, CT0, HD-0252). Đo độ trễ phát hành 15 repo: 8 repo quá trần, đã gửi phiếu con `HD-0330`
