@@ -579,8 +579,8 @@ else:
     s = "\n".join(l for l in s.splitlines() if not l.lstrip().startswith("#"))
     if not re.search(r"(?m)^\s*environment:\s*['\"]?versions['\"]?\s*(#.*)?$|^\s*environment:\s*(#.*)?\n\s+name:\s*['\"]?versions['\"]?\s*(#.*)?$", s):
         loi.append(f"{wf} chưa có job khai environment: versions")
-    if "nang-ban-ke.py" not in s and "/api/versions/raise/" not in s:
-        loi.append(f"{wf} chưa gọi .standards/scripts/nang-ban-ke.py (hoặc /api/versions/raise/)")
+    if "nang-ban-ke.py" not in s and not re.search(r"/api/versions/raise(-oidc)?/", s):
+        loi.append(f"{wf} chưa gọi .standards/scripts/nang-ban-ke.py (hoặc /api/versions/raise/, /api/versions/raise-oidc/)")
 ch = d.get("channels") if isinstance(d.get("channels"), list) else []
 if "winget" in ch and not re.fullmatch(r"[A-Za-z0-9]+(\.[A-Za-z0-9]+)+", str(vr.get("winget", ""))):
     loi.append('"channels" có winget mà thiếu/sai "version_raise.winget" (vd. tsumind.TsuDisk)')
