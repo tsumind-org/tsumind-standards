@@ -1,4 +1,4 @@
-# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.50.0)
+# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.50.1)
 
 > **Bất khả xâm phạm.** File này là chuẩn tối thiểu, không phải danh sách gợi ý.
 >
@@ -182,6 +182,7 @@ git config core.hooksPath .githooks
 `python3 -I .standards/scripts/quet-osv.py` (từ v3.38.0, KN-0067) đọc `package-lock.json`, `Cargo.lock`, `pubspec.lock`, `packages.lock.json`, `requirements*.txt` của repo, gồm gói gián tiếp, rồi đối chiếu OSV; không cần cài gì.
 Repo nhiều ngôn ngữ `SHOULD` chạy trên CI ở mỗi PR và hằng tuần: đầu tiên chỉ cảnh báo, sạch rồi thì thêm `--chan`. Mã 3 là chưa hỏi được OSV, `MUST NOT` coi là sạch.
 Dòng `LƯU Ý` nêu gói, tệp không quét được (nguồn ngoài kho công khai, không ghim, thiếu tệp khoá): `MUST` đọc, đó là phần chưa kiểm.
+Soát 0 gói `MUST NOT` coi là đạt (LO-0118): website tĩnh khai mọi gói ở `devDependencies` thì `npm audit --omit=dev` không soát gói nào mà vẫn xanh. `dependencies` rỗng thì `MUST` bỏ `--omit=dev`.
 Miễn trừ ở `.osv-mien-tru.tsv` theo mã và tên gói, có lý do, hạn không quá 180 ngày; gói độc hại không miễn được.
 
 ### 4.4. Lớp 4 - giám sát liên tục

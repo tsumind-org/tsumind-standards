@@ -8,6 +8,12 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.185.2 - 31/12/2026
+
+- Cổng 5e (KN-0107 từ tsumind-game-kit): nhận workflow nâng bản kê bằng OIDC (`/api/versions/raise-oidc/`), vẫn đòi `environment: versions`. Cần đồng bộ trước khi mục này chuyển sang TRƯỢT ngày 01/01/2027.
+- Máy chạy CI dự phòng: bỏ `MemoryHigh`, thêm trần swap 512 MB và `OOMPolicy=continue`, để job thiếu bộ nhớ đỏ sớm thay vì treo và kéo chậm cả máy. Áp dụng khi chạy lại `cai-dat.sh`.
+- `SECURITY_BASELINE.md` mục 4.3 (LO-0118 từ tsufiles): soát 0 gói không được coi là đạt; `DISTRIBUTION_TRUST.md` mục 3.2: workflow đo lại VirusTotal đỏ khi còn cờ.
+
 ## 13.185.1 - 31/12/2026
 
 - `nang-ban-ke.py` (LO-0114 từ tsufiles): backend đang thức dậy trả 429/502/503/504 không kèm mã lỗi, hoặc đứt mạng, thì thử lại có giãn cách thay vì dừng ngay lần đầu.
