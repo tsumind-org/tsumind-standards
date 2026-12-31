@@ -8,6 +8,10 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.185.4 - 31/12/2026
+
+- `docs/PROJECTS_MIGRATION.md`: cập nhật kết quả dời thư mục trên `TSUMIND-DEV` (thêm 5 repo, còn 1 repo đang có phiên).
+
 ## 13.185.3 - 31/12/2026
 
 - `lich-do.py`: ưu tiên `~/.local/bin/gh`. PATH của systemd không có thư mục này nên timer sáng 31/12 gọi bản `gh` 2.46.0 của Ubuntu, bản này không đăng nhập được tài khoản của máy; cả 23 repo thấy được đều lỗi và kết quả cũ bị ghi đè.
