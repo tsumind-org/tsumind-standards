@@ -308,10 +308,60 @@ class TestKenh(unittest.TestCase):
 
     def test_cho_hong_thi_van_la_da_gui(self):
         self.g.hong = lambda p, d: p == "GET" and re.search(r"/issues/\d+$", d)
-        ma, ra = self.gui("lm", "vp", "x", "--cho", "60")
+        with mock.patch.object(k.time, "monotonic", side_effect=[0, 1, 100]):
+            ma, ra = self.gui("lm", "vp", "x", "--cho", "60")
         self.assertEqual(ma, 0)
         self.assertIn("ĐÃ GỬI #1", ra)
         self.assertIn("chưa kiểm được biên nhận", ra)
+        self.assertNotIn("CHƯA NHẬN", ra)
+
+    def test_cho_loi_mang_mot_lan_thi_thu_lai(self):
+        self.g.hong = lambda p, d: p == "GET" and re.search(r"/issues/\d+$", d)
+
+        def ngu(_):
+            self.g.hong = None
+            self.chay("vp", "nghe")
+        k.time.sleep.side_effect = ngu
+        ma, ra = self.gui("lm", "vp", "x", "--cho", "60")
+        self.assertEqual(ma, 0)
+        self.assertIn("ĐÃ NHẬN: vp", ra)
+        self.assertNotIn("LƯU Ý", ra)
+
+    def test_cho_than_khong_phai_json(self):
+        goc = k.goi
+        gia = lambda p, d, *a, **kw: None if p == "GET" and re.search(r"/issues/\d+$", d) else goc(p, d, *a, **kw)
+        with mock.patch.object(k, "goi", gia), mock.patch.object(k.time, "monotonic", side_effect=[0, 1, 100]):
+            ma, ra = self.gui("lm", "vp", "x", "--cho", "60")
+        self.assertEqual(ma, 0)
+        self.assertIn("ĐÃ GỬI #1", ra)
+        self.assertIn("chưa kiểm được biên nhận", ra)
+
+    def test_cho_sai_thi_tu_choi_truoc_khi_gui(self):
+        for v in ("nan", "inf", "-1", "301", "x"):
+            with self.subTest(v=v), self.assertRaises(SystemExit) as e:
+                self.gui("lm", "vp", "x", f"--cho={v}")
+            self.assertEqual(e.exception.code, 2)
+        self.assertEqual(self.g.issues, {})
+
+    def test_da_gui_hien_ngay_truoc_khi_cho(self):
+        with mock.patch.object(k, "print", create=True) as p:
+            self.gui()
+            self.chay("vp", "doc", "1")
+            self.chay("vp", "tra-loi", "1")
+        for dau in ("ĐÃ GỬI", "ĐÃ TRẢ LỜI"):
+            c = [x for x in p.call_args_list if x.args and str(x.args[0]).startswith(dau)]
+            self.assertEqual([x.kwargs.get("flush") for x in c], [True], dau)
+
+    def test_tra_loi_go_bien_nhan_cu_gan_sau_lan_doc(self):
+        self.gui()
+        self.chay("vp", "doc", "1")
+        cu = {**self.g.issues[1], "labels": list(self.g.issues[1]["labels"])}
+        self.g.issues[1]["labels"] += [{"name": "nhan:lm"}, {"name": "doc:lm"}]  # gắn sau khi `tra-loi` đã đọc phiếu
+        with mock.patch.object(k, "lay_phieu", return_value=cu), mock.patch.object(k.time, "monotonic", side_effect=[0, 1, 100]):
+            ma, ra = self.chay("vp", "tra-loi", "1", "--cho", "60")
+        self.assertEqual(ma, 0)
+        self.assertIn("CHƯA NHẬN: lm", ra)
+        self.assertIn("doc:vp", k.nhan(self.g.issues[1]))
 
     def test_nghe_hong_mang(self):
         with mock.patch.object(k, "gh", side_effect=k.Loi("mạng", 2)):

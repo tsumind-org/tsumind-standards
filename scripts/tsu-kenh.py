@@ -26,6 +26,7 @@ import argparse
 import concurrent.futures
 import fcntl
 import json
+import math
 import os
 import re
 import shutil
@@ -276,25 +277,41 @@ def chan_khi_con_phieu(may: str, cac_may: set) -> None:
         raise Loi("còn phiếu chưa đọc của máy kia, đọc trước rồi gửi hoặc trả lời:\n  " + "\n  ".join(dong_tom(*c) for c in con))
 
 
+def so_giay_cho(s: str) -> float:
+    """Kiểm `--cho` lúc đọc tham số: giá trị sai phải bị từ chối TRƯỚC khi gửi phiếu."""
+    try:
+        v = float(s)
+    except ValueError:
+        v = math.nan
+    if not (math.isfinite(v) and 0 <= v <= 300):
+        raise argparse.ArgumentTypeError("phải là số giây từ 0 đến 300")
+    return v
+
+
 def cho_nhan(so: int, may_nhan: set, giay: float) -> None:
     """Chờ biên nhận `nhan:`/`doc:` rồi báo. Phiếu đã gửi xong, nên lỗi ở đây chỉ in ra, không đổi mã thoát."""
     if giay <= 0 or not may_nhan:
         return
-    het, con = time.monotonic() + min(giay, 300), set(may_nhan)
+    het, con = time.monotonic() + giay, set(may_nhan)
     while True:
+        loi = None
         try:
-            co = nhan(goi("GET", f"repos/{REPO}/issues/{so}"))
+            js = goi("GET", f"repos/{REPO}/issues/{so}")
+            if not isinstance(js, dict):
+                raise Loi("GitHub trả nội dung không đọc được", 2)
+            co = nhan(js)
+            con = {m for m in con if not {f"nhan:{m}", f"doc:{m}"} & co}
         except Loi as e:
-            print(f"LƯU Ý: #{so} đã gửi nhưng chưa kiểm được biên nhận: {e}", file=sys.stderr)
-            return
-        con = {m for m in con if not {f"nhan:{m}", f"doc:{m}"} & co}
+            loi = e  # lỗi mạng thoáng qua: thử lại tới hết hạn
         cl = het - time.monotonic()
         if not con or cl <= 0:
             break
         time.sleep(min(cl, 5))
     if da := sorted(may_nhan - con):
         print(f"ĐÃ NHẬN: {', '.join(da)}")
-    if con:
+    if con and loi:
+        print(f"LƯU Ý: #{so} đã gửi nhưng chưa kiểm được biên nhận của {', '.join(sorted(con))}: {loi}", file=sys.stderr)
+    elif con:
         print(f"CHƯA NHẬN: {', '.join(sorted(con))}. Có thể máy đó không có phiên nào đang chạy `tsu-kenh nghe`; phiếu chờ tới phiên kế tiếp.")
 
 
@@ -321,7 +338,7 @@ def lenh_gui(a, may: str) -> int:
     except Loi as e:
         raise Loi(f"{e}. Phiếu CÓ THỂ đã được tạo: xem `gh issue list -R {REPO}` trước khi gửi lại", 2) from None
     TrangThai().ghi({js["number"]: (1, None)})
-    print(f"ĐÃ GỬI #{js['number']} tới {', '.join(sorted(den))}: {js['html_url']}")
+    print(f"ĐÃ GỬI #{js['number']} tới {', '.join(sorted(den))}: {js['html_url']}", flush=True)  # lệnh bị cắt lúc chờ vẫn phải thấy là đã gửi
     if a.thay:
         try:
             goi("POST", f"repos/{REPO}/issues/{a.thay}/comments", {"body": f"Từ máy: {may}\n\nPhiếu này hết hiệu lực, đã thay bằng #{js['number']}."})
@@ -365,9 +382,10 @@ def lenh_tra_loi(a, may: str) -> int:
         raise Loi(f"phiếu #{a.so} còn mục chưa đọc: chạy `tsu-kenh doc {a.so}` trước")
     # Mốc đọc giữ nguyên: bình luận của máy khác tới xen giữa vẫn hiện là chưa đọc, của chính máy này thì không tính.
     # Gỡ biên nhận của máy kia TRƯỚC khi đăng: gỡ hỏng thì chưa đăng gì, còn nhãn `doc:` sót lại có thể che câu trả lời.
-    for n in nhan(i):
-        if re.fullmatch(r"(doc|nhan):(dell|lm|vp)", n) and not n.endswith(":" + may):
-            goi("DELETE", f"repos/{REPO}/issues/{a.so}/labels/{n}", duoc=(200, 204, 404))
+    # Gỡ theo tên máy, không theo nhãn đọc lúc đầu: máy kia có thể vừa gắn nhãn cho mục cũ sau lần đọc đó.
+    for m in sorted(ben_kia):
+        for n in ("nhan", "doc"):
+            goi("DELETE", f"repos/{REPO}/issues/{a.so}/labels/{n}:{m}", duoc=(200, 204, 404))
     try:
         goi("POST", f"repos/{REPO}/issues/{a.so}/comments", {"body": f"Từ máy: {may}\n\n{nd}"})
     except Loi as e:
@@ -377,7 +395,7 @@ def lenh_tra_loi(a, may: str) -> int:
             goi("PATCH", f"repos/{REPO}/issues/{a.so}", {"state": "closed", "state_reason": "completed"})
         except Loi as e:
             raise Loi(f"ĐÃ TRẢ LỜI #{a.so}, đừng gửi lại; nhưng chưa đóng được phiếu: {e}", 2) from None
-    print(f"ĐÃ TRẢ LỜI #{a.so}" + (" và đóng phiếu" if a.dong else ""))
+    print(f"ĐÃ TRẢ LỜI #{a.so}" + (" và đóng phiếu" if a.dong else ""), flush=True)
     cho_nhan(a.so, ben_kia, a.cho)
     return 0
 
@@ -502,7 +520,7 @@ def main(argv=None) -> int:
     g.add_argument("--chu-de", required=True)
     g.add_argument("--tep")
     g.add_argument("--thay", type=int)
-    g.add_argument("--cho", type=float, default=0)
+    g.add_argument("--cho", type=so_giay_cho, default=0)
     d = s.add_parser("doc")
     d.add_argument("so", type=int)
     d.add_argument("--het", action="store_true")
@@ -510,7 +528,7 @@ def main(argv=None) -> int:
     t.add_argument("so", type=int)
     t.add_argument("--tep")
     t.add_argument("--dong", action="store_true")
-    t.add_argument("--cho", type=float, default=0)
+    t.add_argument("--cho", type=so_giay_cho, default=0)
     n = s.add_parser("nghe")
     n.add_argument("--giay", type=int, default=15)
     n.add_argument("--toi-da", type=float, default=720)

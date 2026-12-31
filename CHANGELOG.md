@@ -12,6 +12,7 @@ Mới nhất trên cùng.
 
 - `tsu-kenh nghe`: nhịp mặc định 45 xuống 15 giây, tối thiểu 30 xuống 10 giây. Yêu cầu có điều kiện (ETag) nên không có phiếu mới thì không trừ hạn mức GitHub.
 - `tsu-kenh gui` và `tra-loi`: thêm `--cho <giây>` (tối đa 300), chờ biên nhận rồi báo `ĐÃ NHẬN` hay `CHƯA NHẬN`. Trước đây bên gửi không biết máy kia không có phiên nào đang nghe.
+- `tsu-kenh tra-loi`: gỡ biên nhận của máy kia theo tên máy ngay trước khi đăng, để nhãn cũ gắn xen giữa không bị tính là đã nhận câu trả lời.
 - `AGENT_PROTOCOL.md` 7.7 điểm 6: vòng trao đổi gần thời gian thực giữa hai máy. Ranh giới ADR-0059 giữ nguyên: phiếu không mang uỷ quyền, không máy nào tự chạy agent.
 - Mỗi máy cài lại công cụ: `install -m 755 scripts/tsu-kenh.py ~/.local/bin/tsu-kenh`.
 

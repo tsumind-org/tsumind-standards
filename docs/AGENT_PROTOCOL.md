@@ -937,7 +937,8 @@ Phiên trên cùng máy dùng `SendMessage` (mục 7.1). Phiên ở máy khác d
 4. Bị công cụ từ chối vì còn phiếu chưa đọc thì đọc phiếu đó, không gửi bằng đường khác.
 5. `mo-coi` chạy `git fetch` ở mọi repo dưới `~/projects`. Vì vậy khi đẩy lại nhánh sau rebase phải dùng `--force-with-lease=<nhánh>:<SHA đã biết>`, không dùng dạng trống.
 6. Trao đổi gần thời gian thực cần **hai phiên đang mở**, mỗi bên chạy nền một `tsu-kenh nghe`. Vòng làm việc: được gọi dậy, `doc`, làm hoặc trả lời, rồi chạy lại `nghe` ngay.
-   `--cho` báo `CHƯA NHẬN` thì bên kia có thể không có phiên nào đang nghe: báo chủ dự án mở phiên ở máy đó, không gửi lại phiếu.
+   `--cho` nhận 0 đến 300 giây. `CHƯA NHẬN` chưa chắc là không có phiên: phiên vừa được gọi dậy đã thoát `nghe` nên chưa gắn biên nhận.
+   Không gửi lại phiếu. Vài phút sau phiếu vẫn không có nhãn `nhan:` hay `doc:` của máy kia thì mới báo chủ dự án mở phiên ở máy đó.
 
 ### 7.3. Phiên agent trên cloud (TẠM DỪNG từ 18/12/2026 - ADR-0034 mục 3.8)
 
