@@ -3,11 +3,12 @@
 
 Mỗi phiếu là một issue, GitHub tự cấp số nên hai máy gửi cùng lúc không tranh số. Trả lời là bình luận của issue đó.
 
-  tsu-kenh gui --den lm,dell --repo <owner>/<repo> --chu-de "..." [--tep TỆP] [--thay SỐ]   nội dung ở TỆP hoặc stdin
+  tsu-kenh gui --den lm,dell --repo <owner>/<repo> --chu-de "..." [--tep TỆP] [--thay SỐ] [--cho GIÂY]   nội dung ở TỆP hoặc stdin
   tsu-kenh xem                     phiếu chưa đọc gửi tới máy này
   tsu-kenh doc SỐ                  in phần chưa đọc của phiếu và ghi biên nhận đã đọc (--het: in cả phiếu)
-  tsu-kenh tra-loi SỐ [--tep TỆP] [--dong]     trả lời; --dong đóng phiếu khi xong
-  tsu-kenh nghe [--giay 45] [--toi-da PHÚT]    chờ, in phiếu mới rồi thoát mã 0 để gọi phiên dậy; hết giờ thì mã 3
+  tsu-kenh tra-loi SỐ [--tep TỆP] [--dong] [--cho GIÂY]     trả lời; --dong đóng phiếu khi xong
+                                   --cho: gửi xong chờ biên nhận, báo máy nào có phiên đang nghe và máy nào chưa
+  tsu-kenh nghe [--giay 15] [--toi-da PHÚT]    chờ, in phiếu mới rồi thoát mã 0 để gọi phiên dậy; hết giờ thì mã 3
   tsu-kenh dem                     một dòng nhắc cho đầu phiên, im lặng khi không có phiếu; không kiểm được thì mã 2
   tsu-kenh mo-coi [--root DIR]     phiếu nằm trên nhánh đã đẩy nhưng chưa có PR, máy khác không thấy
   tsu-kenh cai                     tạo nhãn trên repo kênh (chạy lại được)
@@ -25,6 +26,7 @@ import argparse
 import concurrent.futures
 import fcntl
 import json
+import math
 import os
 import re
 import shutil
@@ -275,6 +277,44 @@ def chan_khi_con_phieu(may: str, cac_may: set) -> None:
         raise Loi("còn phiếu chưa đọc của máy kia, đọc trước rồi gửi hoặc trả lời:\n  " + "\n  ".join(dong_tom(*c) for c in con))
 
 
+def so_giay_cho(s: str) -> float:
+    """Kiểm `--cho` lúc đọc tham số: giá trị sai phải bị từ chối TRƯỚC khi gửi phiếu."""
+    try:
+        v = float(s)
+    except ValueError:
+        v = math.nan
+    if not (math.isfinite(v) and 0 <= v <= 300):
+        raise argparse.ArgumentTypeError("phải là số giây từ 0 đến 300")
+    return v
+
+
+def cho_nhan(so: int, may_nhan: set, giay: float) -> None:
+    """Chờ biên nhận `nhan:`/`doc:` rồi báo. Phiếu đã gửi xong, nên lỗi ở đây chỉ in ra, không đổi mã thoát."""
+    if giay <= 0 or not may_nhan:
+        return
+    het, con = time.monotonic() + giay, set(may_nhan)
+    while True:
+        loi = None
+        try:
+            js = goi("GET", f"repos/{REPO}/issues/{so}")
+            if not isinstance(js, dict):
+                raise Loi("GitHub trả nội dung không đọc được", 2)
+            co = nhan(js)
+            con = {m for m in con if not {f"nhan:{m}", f"doc:{m}"} & co}
+        except Loi as e:
+            loi = e  # lỗi mạng thoáng qua: thử lại tới hết hạn
+        cl = het - time.monotonic()
+        if not con or cl <= 0:
+            break
+        time.sleep(min(cl, 5))
+    if da := sorted(may_nhan - con):
+        print(f"ĐÃ NHẬN: {', '.join(da)}")
+    if con and loi:
+        print(f"LƯU Ý: #{so} đã gửi nhưng chưa kiểm được biên nhận của {', '.join(sorted(con))}: {loi}", file=sys.stderr)
+    elif con:
+        print(f"CHƯA NHẬN: {', '.join(sorted(con))}. Có thể máy đó không có phiên nào đang chạy `tsu-kenh nghe`; phiếu chờ tới phiên kế tiếp.")
+
+
 def lenh_gui(a, may: str) -> int:
     den = {x.strip().lower() for x in a.den.split(",") if x.strip()}
     if not den or not den <= set(MAY) or may in den:
@@ -298,13 +338,14 @@ def lenh_gui(a, may: str) -> int:
     except Loi as e:
         raise Loi(f"{e}. Phiếu CÓ THỂ đã được tạo: xem `gh issue list -R {REPO}` trước khi gửi lại", 2) from None
     TrangThai().ghi({js["number"]: (1, None)})
-    print(f"ĐÃ GỬI #{js['number']} tới {', '.join(sorted(den))}: {js['html_url']}")
+    print(f"ĐÃ GỬI #{js['number']} tới {', '.join(sorted(den))}: {js['html_url']}", flush=True)  # lệnh bị cắt lúc chờ vẫn phải thấy là đã gửi
     if a.thay:
         try:
             goi("POST", f"repos/{REPO}/issues/{a.thay}/comments", {"body": f"Từ máy: {may}\n\nPhiếu này hết hiệu lực, đã thay bằng #{js['number']}."})
             goi("PATCH", f"repos/{REPO}/issues/{a.thay}", {"state": "closed", "state_reason": "not_planned"})
         except Loi as e:
             raise Loi(f"#{js['number']} ĐÃ GỬI, đừng gửi lại; nhưng chưa đóng được phiếu cũ #{a.thay}: {e}", 2) from None
+    cho_nhan(js["number"], den, a.cho)
     return 0
 
 
@@ -335,14 +376,16 @@ def lenh_tra_loi(a, may: str) -> int:
     nd = doc_noi_dung(a.tep)
     quet_bi_mat(nd)
     i = lay_phieu(a.so, may)
-    chan_khi_con_phieu(may, {n.split(":")[1] for n in nhan(i) if re.fullmatch(r"(tu|den):(dell|lm|vp)", n)} - {may})
+    ben_kia = {n.split(":")[1] for n in nhan(i) if re.fullmatch(r"(tu|den):(dell|lm|vp)", n)} - {may}
+    chan_khi_con_phieu(may, ben_kia)
     if chua_doc(i, may, TrangThai().moc(a.so)):
         raise Loi(f"phiếu #{a.so} còn mục chưa đọc: chạy `tsu-kenh doc {a.so}` trước")
     # Mốc đọc giữ nguyên: bình luận của máy khác tới xen giữa vẫn hiện là chưa đọc, của chính máy này thì không tính.
     # Gỡ biên nhận của máy kia TRƯỚC khi đăng: gỡ hỏng thì chưa đăng gì, còn nhãn `doc:` sót lại có thể che câu trả lời.
-    for n in nhan(i):
-        if re.fullmatch(r"(doc|nhan):(dell|lm|vp)", n) and not n.endswith(":" + may):
-            goi("DELETE", f"repos/{REPO}/issues/{a.so}/labels/{n}", duoc=(200, 204, 404))
+    # Gỡ theo tên máy, không theo nhãn đọc lúc đầu: máy kia có thể vừa gắn nhãn cho mục cũ sau lần đọc đó.
+    for m in sorted(ben_kia):
+        for n in ("nhan", "doc"):
+            goi("DELETE", f"repos/{REPO}/issues/{a.so}/labels/{n}:{m}", duoc=(200, 204, 404))
     try:
         goi("POST", f"repos/{REPO}/issues/{a.so}/comments", {"body": f"Từ máy: {may}\n\n{nd}"})
     except Loi as e:
@@ -352,7 +395,8 @@ def lenh_tra_loi(a, may: str) -> int:
             goi("PATCH", f"repos/{REPO}/issues/{a.so}", {"state": "closed", "state_reason": "completed"})
         except Loi as e:
             raise Loi(f"ĐÃ TRẢ LỜI #{a.so}, đừng gửi lại; nhưng chưa đóng được phiếu: {e}", 2) from None
-    print(f"ĐÃ TRẢ LỜI #{a.so}" + (" và đóng phiếu" if a.dong else ""))
+    print(f"ĐÃ TRẢ LỜI #{a.so}" + (" và đóng phiếu" if a.dong else ""), flush=True)
+    cho_nhan(a.so, ben_kia, a.cho)
     return 0
 
 
@@ -366,7 +410,7 @@ def lenh_xem(_a, may: str) -> int:
 
 def lenh_nghe(a, may: str) -> int:
     """Hỏi có điều kiện (ETag): không có gì đổi thì GitHub trả 304 và không trừ hạn mức."""
-    giay, het = max(30, a.giay), time.monotonic() + a.toi_da * 60
+    giay, het = max(10, a.giay), time.monotonic() + a.toi_da * 60
     etag, hong, duong = "", 0, duong_ds()
     while True:
         try:
@@ -476,6 +520,7 @@ def main(argv=None) -> int:
     g.add_argument("--chu-de", required=True)
     g.add_argument("--tep")
     g.add_argument("--thay", type=int)
+    g.add_argument("--cho", type=so_giay_cho, default=0)
     d = s.add_parser("doc")
     d.add_argument("so", type=int)
     d.add_argument("--het", action="store_true")
@@ -483,8 +528,9 @@ def main(argv=None) -> int:
     t.add_argument("so", type=int)
     t.add_argument("--tep")
     t.add_argument("--dong", action="store_true")
+    t.add_argument("--cho", type=so_giay_cho, default=0)
     n = s.add_parser("nghe")
-    n.add_argument("--giay", type=int, default=45)
+    n.add_argument("--giay", type=int, default=15)
     n.add_argument("--toi-da", type=float, default=720)
     m = s.add_parser("mo-coi")
     m.add_argument("--root")
