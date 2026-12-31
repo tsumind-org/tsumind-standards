@@ -1,4 +1,4 @@
-# QUY ƯỚC PHIÊN BẢN (v3.4.1)
+# QUY ƯỚC PHIÊN BẢN (v3.5.0)
 
 Hệ sinh thái TsuMIND dùng **ba** khuôn phiên bản cho ba thứ khác nhau. Nhầm lẫn
 giữa chúng là nguồn gốc của phần lớn tranh cãi khi phát hành.
@@ -173,8 +173,9 @@ Bản vá đã gộp mà chưa phát hành thì người dùng vẫn chưa đư�
 3. Agent chạy cổng kiểm, mở PR `chore(release): nâng phiên bản <bản>`, duyệt và gộp như mọi PR. Script không commit, không gắn thẻ, không chạm khoá ký.
 4. Mục `## [Chưa phát hành]` của `CHANGELOG.md` tự thành mục của bản kế; nên ghi vào đó ngay trong PR thay đổi.
 5. Tệp `.toml`, `.json`, `.lock` đòi SemVer nên ngày 01-09 bỏ số 0 đầu (`27.1.501`); thẻ và nơi hiển thị vẫn đủ bốn chữ số (`27.1.0501`).
-6. Điều kiện mà `release.yml` kiểm trước khi dựng (mục CHANGELOG của số bản đang khai, khoá đã khai trong cấu hình) `MUST` được CI của PR kiểm bằng cùng script.
-   Chỉ kiểm lúc phát hành thì lỗi lộ ra khi thẻ đã đẩy, mà thẻ không được xoá. Ca gốc: tsucwico 31/12/2026, tiêu đề CHANGELOG thiếu `v`.
+6. Phần không cần bí mật mà `release.yml` kiểm trước khi dựng (mục CHANGELOG của số bản đang khai, số bản khớp giữa các tệp, khoá công khai) `SHOULD` được CI của PR kiểm
+   bằng cùng script. Chỉ kiểm lúc phát hành thì lỗi lộ ra khi thẻ đã đẩy, mà thẻ không được xoá. `MUST NOT` đưa khoá ký hay secret của Environment vào CI của PR:
+   việc secret có hay không vẫn chỉ kiểm ở `release.yml`. Ca gốc: tsucwico 31/12/2026, tiêu đề CHANGELOG thiếu `v`, phát hiện kịp trước khi gắn thẻ.
 
 Không dùng workflow tự mở PR: GitHub không chạy CI cho PR do `GITHUB_TOKEN` mở, và `duyet-pr.py` không nhận tác giả đó. Việc nhớ do `gh-ra-quet.sh` lo (mục 2.7 điểm 2).
 

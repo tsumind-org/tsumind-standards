@@ -15,7 +15,7 @@
 > Bảng trên: tối đa 6 dòng, mỗi dòng 300 ký tự, chỉ giữ điều còn hiệu lực (`scripts/luu-y.py --kiem`). Lịch sử trước 23/12/2026 và việc đã xong ở
 > `logs/STATE_LUU_TRU.md`; tìm mọi nơi bằng `python3 scripts/luu-y.py --tim <chữ>`.
 
-> **01/01/2027 - `13.185.4` đến `13.188.1`** (`dell`): `ap-mau-quyen` gỡ biến ghim mã phiên bản mô hình, `tsu-kenh nghe` 15 giây, cổng chạy mượt cho trò chơi (KN-0110), `trinh-duyet-nop` thêm `wdsi`.
+> **01/01/2027 - `13.185.4` đến `13.189.0`** (`dell`): `ap-mau-quyen` gỡ biến ghim mã phiên bản mô hình, `tsu-kenh nghe` 15 giây, cổng chạy mượt cho trò chơi (KN-0110), `trinh-duyet-nop` thêm `wdsi`.
 > Đã công bố tsuscan `26.12.3102`, tsudisk `26.12.3101`. Còn NHÁP vì cờ antivirus: tsucontact `26.12.3102`, tsuswico `26.12.3101`, sound-db `26.12.3102` (hạn nộp 02/01/2027).
 > **Chờ 👤**: tsucwico tạo khoá updater 2026B (ADR-0006 của repo đó) rồi mới gắn thẻ; cho `dell` vào kho khoá (kênh #41) để gửi thư báo nhầm; hồ sơ Edge cũ của phiên `dell-google`.
 > **Bước tiếp**: kênh #40 (`lm`), LO-0126 chặn phát hành game dùng gói 0.3.0, đo lại antivirus 02-08/01/2027. Dọn build: 0 GB (không build).

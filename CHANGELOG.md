@@ -8,9 +8,9 @@ Mới nhất trên cùng.
 
 ---
 
-## 13.188.1 - 01/01/2027
+## 13.189.0 - 01/01/2027
 
-- `VERSIONING.md` mục 2.8 điểm 6: điều kiện `release.yml` kiểm phải được CI của PR kiểm trước, để không hỏng sau khi thẻ đã đẩy (ca tsucwico 31/12/2026).
+- `VERSIONING.md` mục 2.8 điểm 6 (`SHOULD`): phần không cần bí mật mà `release.yml` kiểm nên được CI của PR kiểm trước, vì thẻ đã đẩy thì không xoá được. Khoá ký không được vào CI của PR.
 - `TESTING_QUALITY.md` mục 8.1: ghi rõ ngưỡng của `tsumind-game-kit` đo trong 60 giây chơi.
 
 ## 13.188.0 - 01/01/2027
