@@ -38,3 +38,5 @@ Không gửi: `ubnd*` (tài khoản khách, ADR-0003 tầng 2 - giữ người d
 ## 4. Kết quả
 
 - Bộ quy ước: nhánh `feat/adr-0022-quyen-agent-toan-phan`, `13.38.0`. Phiếu con: chờ từng repo điền.
+
+- 31/12/2026, đo tệp phiếu trên máy `dell`: còn MỞ ở `quansu-xanuicam`, `homebrew-tap`; chưa tìm thấy phiếu con ở `sound-db`.

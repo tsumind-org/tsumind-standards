@@ -15,6 +15,8 @@
 > Bảng trên: tối đa 6 dòng, mỗi dòng 300 ký tự, chỉ giữ điều còn hiệu lực (`scripts/luu-y.py --kiem`). Lịch sử trước 23/12/2026 và việc đã xong ở
 > `logs/STATE_LUU_TRU.md`; tìm mọi nơi bằng `python3 scripts/luu-y.py --tim <chữ>`.
 
+> **31/12/2026 - `13.185.3`** (`dell`): `lich-do.py` ưu tiên `~/.local/bin/gh` (timer gọi nhầm bản cũ của Ubuntu), giữ kết quả lần trước khi không quét được; đóng LO-0034, PH2 (BG-0024 còn mục 3 chờ 👤), ghi hiện trạng HD-0025, DP-0001, DP-0004, HD-0249. 👤 cài lại hook `lich-do.py`.
+>
 > **31/12/2026 - `13.185.2`** (`dell`): cổng 5e nhận đường OIDC (KN-0107), đo lại VirusTotal đỏ khi còn cờ (LO-0118, `.github` #26), máy CI thôi bóp bộ nhớ (kênh #31). 👤 `sudo bash scripts/runner-ci/cai-dat.sh` từ `main`,
 > lúc `tsu-ci` không chạy job. **Bước tiếp**: năm repo `TsuGameLabs` đồng bộ trước 01/01/2027; rà phiếu cũ theo `BG-0050`. Dọn build: 0 GB (không build).
 >

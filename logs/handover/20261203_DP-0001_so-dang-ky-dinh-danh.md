@@ -33,3 +33,6 @@ cấp bằng `tsu-phieu` (sổ máy `~/.local/share/tsumind/so-phieu.tsv`).
 ## 5. Kết quả
 
 <!-- Điền khi 32 phiếu con đóng. -->
+
+31/12/2026, đo tệp phiếu trên máy `dell`: thấy 25 phiếu con, 10 còn MỞ: `tsumind-nuicam3d`, `quansu-xanuicam`, `ubnd-ap-an-hoa`, `ubnd-ttpvhcc-qr`, `b4djl1h-cmdb`,
+`mieubathuong`, `sumy-wedding`, `lotus-share`, `tsucontact`, `ubnd-app`. Các repo của hệ điền kết quả ở lần đồng bộ tới.

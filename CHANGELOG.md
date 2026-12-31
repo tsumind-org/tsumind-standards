@@ -8,6 +8,12 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.185.3 - 31/12/2026
+
+- `lich-do.py`: ưu tiên `~/.local/bin/gh`. PATH của systemd không có thư mục này nên timer sáng 31/12 gọi bản `gh` 2.46.0 của Ubuntu, bản này không đăng nhập được tài khoản của máy; cả 23 repo thấy được đều lỗi và kết quả cũ bị ghi đè.
+- `lich-do.py`: `gh` không có token (thử 3 lần, cách nhau 60 giây) hoặc mọi repo đều lỗi thì thoát mã 2, giữ kết quả lần trước.
+- `docs/PLAN.md`: tài khoản admin hiện hành là `tsumind-dev`.
+
 ## 13.185.2 - 31/12/2026
 
 - Cổng 5e (KN-0107 từ tsumind-game-kit): nhận workflow nâng bản kê bằng OIDC (`/api/versions/raise-oidc/`), vẫn đòi `environment: versions`. Cần đồng bộ trước khi mục này chuyển sang TRƯỢT ngày 01/01/2027.
