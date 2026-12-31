@@ -8,6 +8,13 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.187.0 - 01/01/2027
+
+- `TESTING_QUALITY.md` mục 8.1 mới (KN-0110): trò chơi phải đo FPS và bộ nhớ trên máy thật sau 60, 120, 180 lần thao tác trước khi phát hành, kèm danh sách kiểm chống đơ/lag.
+- `LANGUAGE_SELECTION.md` mục 5.2: dòng "Trò chơi" tách 2D (Flutter, Dart thuần) và 3D, khớp ADR-0002 của `tsumind-game-kit`; không đổi ngôn ngữ hay engine khi chưa có số đo.
+- Repo Tmy LINK đổi tên `TsuTmyLINK/tsutmylink` thành `TsuTmyLINK/tmylink`: cập nhật token sản phẩm, ADR-0037, ADR-0044, `quet-lien-ket-web.py` (nhận cả tên cũ). Tên cũ vào danh sách không được tạo lại. Mã `product` giữ `tsutmylink`.
+- `make-manifest.sh`: thứ tự tệp không còn phụ thuộc ngôn ngữ của máy (`LC_ALL=C`).
+
 ## 13.186.0 - 31/12/2026
 
 - `tsu-kenh nghe`: nhịp mặc định 45 xuống 15 giây, tối thiểu 30 xuống 10 giây. Yêu cầu có điều kiện (ETag) nên không có phiếu mới thì không trừ hạn mức GitHub.

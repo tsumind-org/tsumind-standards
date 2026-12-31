@@ -1,4 +1,6 @@
-# CHUẨN KIỂM THỬ VÀ CHẤT LƯỢNG MÃ (v2.10.0)
+# CHUẨN KIỂM THỬ VÀ CHẤT LƯỢNG MÃ (v2.11.0)
+
+> **v2.11.0** (01/01/2027, bộ quy ước v13.187.0, phiếu KN-0110 từ `tsumind-giai-do-nui-cam`): mục 8.1 cổng "không chậm dần" và danh sách kiểm chạy mượt.
 
 > **v2.10.0** (24/12/2026, bộ quy ước v13.136.0, phiếu KN-0067, Phase UB4): mục 6.2 kiểm deploy website theo nội dung, không theo mã 200.
 
@@ -211,6 +213,33 @@ trung, mạng 4G mô phỏng):
 - `MUST` đặt kích thước cố định cho ảnh và khung nhúng để không xô lệch bố cục.
 - `MUST NOT` gây lỗi truy vấn N+1. Có test tích hợp đếm số truy vấn cho endpoint
   danh sách.
+
+### 8.1. Chạy mượt, không chậm dần (v2.11.0, KN-0110)
+
+`MUST` với trò chơi; `SHOULD` với app chạy lâu có hoạt ảnh, âm thanh hoặc camera.
+
+**Cổng trước phát hành**, đo trên máy thật, bản release:
+
+1. Đo khung hình/giây (FPS) và bộ nhớ (PSS trên Android) lúc mới mở, rồi sau khoảng 60, 120 và 180 lần thao tác chính. Mỗi chặng đo 3 lần, lấy
+   trung bình: một lần đo lẻ dao động vài FPS. Chỉ đo lúc mới mở là chưa đủ.
+2. Đạt khi FPS ở mọi chặng sau không thấp hơn lúc đầu quá 5% và PSS ở hai chặng cuối chênh nhau không quá 5%.
+3. Ghi tên máy, tần số quét, bản dựng và bảng số đo vào PR phát hành.
+
+**Tìm nguyên nhân**: càng chạy càng chậm thì nghi rò tài nguyên; chậm ngay từ đầu thì nghi quá tải. Tắt từng phần (âm thanh, hiệu ứng, vật lý)
+rồi đo lại để khoanh vùng, sau đó mới sửa. Ca gốc: Giải Đố Núi Cấm trên Samsung SM-M325FV tụt từ 75 xuống 4,5 FPS sau khoảng 100 lần thả vì
+phát lặp lại bằng `audioplayers` ở `PlayerMode.lowLatency`; sửa xong giữ 86-87 FPS sau 180 lần thả.
+
+**Danh sách kiểm** (mục 6-8 rút từ đọc mã Núi Cấm 3D, chưa có số đo):
+
+1. Âm thanh: nạp một lần, dùng lại số trình phát cố định, giải phóng khi đóng màn.
+2. Vật lý chạy bước cố định và giới hạn số bước mỗi khung (ca gốc dùng 3), nếu không một khung chậm sẽ kéo khung sau chậm hơn.
+3. Nội suy vị trí giữa hai bước, vì nhịp vật lý thường không chia hết cho tần số quét của màn hình.
+4. Hình không đổi vẽ một lần ra ảnh rồi dùng lại. Tránh `saveLayer`, `clipPath` và tạo `TextPainter` ở mỗi khung.
+5. Giao diện quanh vùng chơi chỉ dựng lại khi số liệu đổi.
+6. Lỗi trong một khung không được làm dừng vòng lặp, và phải vào nhật ký cục bộ.
+7. Màn tải chia việc dài thành đoạn nhỏ và nhường luồng chính thật sự; `Promise.resolve()` không cho trình duyệt kịp vẽ.
+8. WebGL: biên dịch shader trước khi vào màn, bắt đầu ở mức đồ hoạ thấp rồi nâng, khôi phục được khi mất ngữ cảnh.
+9. Hình khớp vật lý: góc bo lấy từ cùng một hằng số, viền không vẽ đè lên vùng chơi. Test đo độ dịch nhìn thấy trong 1 giây, không đo vận tốc tức thời.
 
 ## 9. Vòng lập trình hằng ngày: Debug, tiến trình x64 (v2.1.0, ADR-0009 mục 2.2.1)
 

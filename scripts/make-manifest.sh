@@ -20,7 +20,7 @@ command -v sha256sum >/dev/null 2>&1 || SHA_CMD="shasum -a 256"
     \( -name '__pycache__' -o -name 'node_modules' \) -prune -o \
     -type f \
     ! -name 'MANIFEST.sha256' ! -name '*.pyc' ! -name '.DS_Store' \
-    -print0 | sort -z | xargs -0 $SHA_CMD
+    -print0 | LC_ALL=C sort -z | xargs -0 $SHA_CMD
 } > MANIFEST.sha256
 
 echo "Đã sinh MANIFEST.sha256 với $(wc -l < MANIFEST.sha256) file."
