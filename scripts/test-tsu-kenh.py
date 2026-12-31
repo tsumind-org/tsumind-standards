@@ -281,6 +281,38 @@ class TestKenh(unittest.TestCase):
         self.assertEqual(self.chay("vp", "nghe")[0], 0)
         self.assertEqual(self.g.goi_304, 2)
 
+    def test_nhip_nghe(self):
+        self.chay("vp", "nghe", "--toi-da", "0")
+        with mock.patch.object(k.time, "monotonic", side_effect=[0, 1, 100]):
+            self.assertEqual(self.chay("vp", "nghe", "--giay", "1", "--toi-da", "1")[0], 3)
+        k.time.sleep.assert_called_once_with(10)  # sàn 10 giây
+
+    def test_cho_bien_nhan(self):
+        def ngu(_):
+            self.chay("vp", "nghe")
+        k.time.sleep.side_effect = ngu
+        ma, ra = self.gui("lm", "vp", "x", "--cho", "60")
+        self.assertEqual(ma, 0)
+        self.assertIn("ĐÃ NHẬN: vp", ra)
+        self.assertNotIn("CHƯA NHẬN", ra)
+        self.chay("vp", "doc", "1")
+        k.time.sleep.side_effect = lambda _: self.chay("lm", "nghe")
+        self.assertIn("ĐÃ NHẬN: lm", self.chay("vp", "tra-loi", "1", "--cho", "60")[1])
+
+    def test_cho_khong_ai_nghe(self):
+        with mock.patch.object(k.time, "monotonic", side_effect=[0, 1, 100]):
+            ma, ra = self.gui("lm", "vp", "x", "--cho", "60")
+        self.assertEqual(ma, 0)
+        self.assertIn("CHƯA NHẬN: vp", ra)
+        self.assertNotIn("CHƯA NHẬN", self.gui()[1])  # không có --cho thì không chờ, không báo
+
+    def test_cho_hong_thi_van_la_da_gui(self):
+        self.g.hong = lambda p, d: p == "GET" and re.search(r"/issues/\d+$", d)
+        ma, ra = self.gui("lm", "vp", "x", "--cho", "60")
+        self.assertEqual(ma, 0)
+        self.assertIn("ĐÃ GỬI #1", ra)
+        self.assertIn("chưa kiểm được biên nhận", ra)
+
     def test_nghe_hong_mang(self):
         with mock.patch.object(k, "gh", side_effect=k.Loi("mạng", 2)):
             self.assertEqual(self.chay("vp", "nghe")[0], 2)
