@@ -24,6 +24,7 @@ import datetime as dt
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -49,11 +50,21 @@ class LoiApi(Exception):
     pass
 
 
+def tim_gh(nha=None):
+    """Ưu tiên bản gh trong ~/.local/bin: PATH của systemd user không có thư mục này nên timer gọi nhầm /usr/bin/gh cũ,
+    bản đó không đăng nhập được tài khoản của máy (đo 31/12/2026: 2.46.0 chỉ được 60 lượt/giờ, 2.108.0 được 5000)."""
+    rieng = os.path.join(nha or os.path.expanduser("~"), ".local", "bin", "gh")
+    return rieng if os.access(rieng, os.X_OK) else (shutil.which("gh") or "gh")
+
+
 def gh_api(path):
     """Gọi `gh api` (GET). Tệp workflow lấy dạng raw (chuỗi), còn lại JSON."""
     raw = "/contents/" in path
-    cmd = ["gh", "api", path] + (["-H", "Accept: application/vnd.github.raw"] if raw else [])
-    r = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+    cmd = [tim_gh(), "api", path] + (["-H", "Accept: application/vnd.github.raw"] if raw else [])
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+    except OSError as e:
+        raise LoiApi("khong chay duoc gh: %s" % e)
     if r.returncode != 0:
         raise LoiApi("%s: %s" % (path.split("?")[0], (r.stderr or r.stdout).strip().splitlines()[-1:] or ["?"]))
     return r.stdout if raw else json.loads(r.stdout or "null")
@@ -124,7 +135,7 @@ def quet_repo(full, api=gh_api, nguong=2):
 
 def co_dang_nhap(api=gh_api, ngu=time.sleep, lan=3):
     """gh không có token vẫn gọi được API, nhưng chỉ thấy repo công khai và chung 60 lượt/giờ của địa chỉ mạng (31/12/2026: 23 repo lỗi cả 23).
-    Token hết hạn có thể đang được làm mới nên thử lại, cách nhau 60 giây. /rate_limit không tính vào hạn mức."""
+    Thử lại cách nhau 60 giây phòng khi máy vừa bật, mạng chưa sẵn sàng. /rate_limit không tính vào hạn mức."""
     for i in range(lan):
         try:
             if api("rate_limit")["resources"]["core"]["limit"] > 60:
@@ -255,12 +266,12 @@ def main(argv):
         print("\n".join(out) if out else "Khong co muc nao trong bo dem (hoac chua co bo dem).")
         return 0
     if not co_dang_nhap():
-        print("LOI: gh dang chay khong co token (hoac khong goi duoc GitHub) - khong quet, giu ket qua lan truoc. Kiem: gh auth status", file=sys.stderr)
+        print("LOI: gh dang chay khong co token (hoac khong goi duoc GitHub) - khong quet, giu ket qua lan truoc. Kiem: %s auth status" % tim_gh(), file=sys.stderr)
         return 2
     try:
         ds = repo_org(a.org) if a.org else [a.repo]
-    except LoiApi as e:
-        print("LOI: %s" % e, file=sys.stderr)
+    except (LoiApi, ValueError, subprocess.TimeoutExpired) as e:
+        print("LOI: %s" % sach(e, 160), file=sys.stderr)
         return 2
     dong, loi = [], 0
     for full in ds:
@@ -273,6 +284,9 @@ def main(argv):
         print("%-9s %s  %s  %s" % x)
     print("Da quet %d repo: %d LICH_DO, %d KHOA_MAT, %d loi API." % (
         len(ds), sum(x[0] == "LICH_DO" for x in dong), sum(x[0] == "KHOA_MAT" for x in dong), loi))
+    if ds and loi == len(ds):
+        print("LOI: moi repo deu loi - khong ghi, giu ket qua lan truoc.", file=sys.stderr)
+        return 2
     if a.ghi:
         ghi_bo_dem([x for x in dong if x[0] != "LOI"], len(ds), loi)
     if any(x[0] in ("LICH_DO", "KHOA_MAT", "KHOA_?") for x in dong):

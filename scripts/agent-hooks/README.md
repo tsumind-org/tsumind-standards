@@ -114,7 +114,9 @@ WantedBy=timers.target
 ```
 
 Rồi `systemctl --user daemon-reload && systemctl --user enable --now tsumind-lich-do.timer`. Thoát 1 (có mục báo) là kết quả bình
-thường của lượt quét nên khai `SuccessExitStatus=1`.
+thường của lượt quét nên khai `SuccessExitStatus=1`. Thoát 2 là lượt quét có lỗi API; khi `gh` không có token hoặc mọi repo đều lỗi thì
+kết quả lần trước được giữ nguyên. Nghiệm thu bằng `systemctl --user start tsumind-lich-do.service`, không chỉ chạy tay: PATH của
+systemd khác PATH của terminal, nên script tự ưu tiên `~/.local/bin/gh`.
 
 ## Giới hạn đã biết
 

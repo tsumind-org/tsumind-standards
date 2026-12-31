@@ -10,7 +10,8 @@ Mới nhất trên cùng.
 
 ## 13.185.3 - 31/12/2026
 
-- `lich-do.py`: kiểm `gh` có token trước khi quét. Không có thì thử lại 3 lần, cách nhau 60 giây; vẫn không có thì dừng và giữ kết quả lần trước. Sáng 31/12 lượt quét chạy không token, cả 23 repo thấy được đều lỗi và kết quả cũ bị ghi đè.
+- `lich-do.py`: ưu tiên `~/.local/bin/gh`. PATH của systemd không có thư mục này nên timer sáng 31/12 gọi bản `gh` 2.46.0 của Ubuntu, bản này không đăng nhập được tài khoản của máy; cả 23 repo thấy được đều lỗi và kết quả cũ bị ghi đè.
+- `lich-do.py`: `gh` không có token (thử 3 lần, cách nhau 60 giây) hoặc mọi repo đều lỗi thì thoát mã 2, giữ kết quả lần trước.
 - `docs/PLAN.md`: tài khoản admin hiện hành là `tsumind-dev`.
 
 ## 13.185.2 - 31/12/2026

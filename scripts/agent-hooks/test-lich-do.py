@@ -173,7 +173,36 @@ check("khong co token ca ba lan => khong quet", not m.co_dang_nhap(han_muc(60, 6
 goc_api, goc_ghi, da_ghi = m.co_dang_nhap, m.ghi_bo_dem, []
 m.co_dang_nhap, m.ghi_bo_dem = (lambda: False), (lambda *a: da_ghi.append(a))
 check("khong co token => ma 2, khong ghi de bo dem", m.main(["--org", "x", "--ghi"]) == 2 and da_ghi == [])
+check("--nhac khong goi mang", m.main(["--nhac"]) == 0)
+goc_org, goc_quet = m.repo_org, m.quet_repo
+
+
+def hong(*a, **k):
+    raise m.LoiApi("x")
+
+
+m.co_dang_nhap, m.repo_org, m.quet_repo = (lambda: True), (lambda o: ["x/a", "x/b"]), hong
+check("moi repo deu loi => ma 2, khong ghi de bo dem", m.main(["--org", "x", "--ghi"]) == 2 and da_ghi == [])
+m.quet_repo = lambda f, nguong=None: hong() if f == "x/a" else []
+check("mot repo loi => van ghi", m.main(["--org", "x", "--ghi"]) == 2 and len(da_ghi) == 1)
+m.repo_org, m.quet_repo = goc_org, goc_quet
 m.co_dang_nhap, m.ghi_bo_dem = goc_api, goc_ghi
+
+# Timer systemd không có ~/.local/bin trong PATH
+nha = tempfile.mkdtemp()
+check("khong co ban rieng => dung gh trong PATH", not m.tim_gh(nha).startswith(nha))
+os.makedirs(os.path.join(nha, ".local", "bin"))
+rieng = os.path.join(nha, ".local", "bin", "gh")
+open(rieng, "w").close()
+os.chmod(rieng, 0o755)
+check("co ban rieng => uu tien ban rieng", m.tim_gh(nha) == rieng)
+goc_tim, m.tim_gh = m.tim_gh, lambda: os.path.join(nha, "khong-co")
+try:
+    m.gh_api("rate_limit")
+    check("thieu gh => LoiApi", False)
+except m.LoiApi:
+    check("thieu gh => LoiApi", True)
+m.tim_gh = goc_tim
 
 print("%d/%d dat" % (ok, total))
 sys.exit(0 if ok == total else 1)
