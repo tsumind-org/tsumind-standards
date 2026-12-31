@@ -223,7 +223,7 @@ trung, mạng 4G mô phỏng):
 1. Đo khung hình/giây (FPS) và bộ nhớ (PSS trên Android, Private Bytes trên Windows) lúc mới mở, rồi sau khoảng 60, 120 và 180 lần thao tác chính. Mỗi chặng đo 3 lần, lấy
    trung bình: một lần đo lẻ dao động vài FPS. Chỉ đo lúc mới mở là chưa đủ.
 2. Đạt khi FPS ở mọi chặng sau không thấp hơn lúc đầu quá 5% và bộ nhớ ở hai chặng cuối chênh nhau không quá 5%. Trò chơi còn phải đạt ngưỡng
-   tuyệt đối của `tsumind-game-kit` (ADR-0002 ở repo đó): 60 FPS ổn định, không khung nào quá 32 ms.
+   tuyệt đối của `tsumind-game-kit` (ADR-0002 ở repo đó): 60 FPS ổn định, không khung nào quá 32 ms, đo trong 60 giây chơi.
 3. Ghi tên máy, tần số quét, bản dựng và bảng số đo vào PR phát hành.
 
 **Tìm nguyên nhân**: càng chạy càng chậm thì nghi rò tài nguyên; chậm ngay từ đầu thì nghi quá tải. Tắt từng phần (âm thanh, hiệu ứng, vật lý)
