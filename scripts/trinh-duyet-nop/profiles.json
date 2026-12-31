@@ -20,6 +20,10 @@
       "start": "https://www.bing.com/webmasters",
       "allow": ["www.bing.com", "login.live.com", "account.live.com", "login.microsoftonline.com", "accounts.google.com", "accounts.google.com.vn"]
     },
+    "wdsi": {
+      "start": "https://www.microsoft.com/en-us/wdsi/filesubmission",
+      "allow": ["www.microsoft.com", "login.live.com", "account.live.com", "login.microsoftonline.com"]
+    },
     "github": {
       "start": "https://github.com/settings/sessions",
       "allow": ["github.com", "accounts.google.com", "accounts.google.com.vn"]

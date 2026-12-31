@@ -8,6 +8,12 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.188.0 - 01/01/2027
+
+- `trinh-duyet-nop`: thêm nền tảng `wdsi` để nộp báo nhầm Microsoft Defender; chủ dự án tự đăng nhập, nút gửi vẫn bị chặn tới khi có `--allow`.
+- `TESTING_QUALITY.md` mục 8.1: thêm ngưỡng tuyệt đối 60 FPS và khung 32 ms của `tsumind-game-kit`, thêm chỉ số bộ nhớ trên Windows.
+- ADR-0037, ADR-0046, `MACHINE_REBUILD.md`: ghi tên repo mới `TsuTmyLINK/tmylink`; nói rõ phải sửa bảng ADR trước khi đổi mã `product`.
+
 ## 13.187.0 - 01/01/2027
 
 - `TESTING_QUALITY.md` mục 8.1 mới (KN-0110): trò chơi phải đo FPS và bộ nhớ trên máy thật sau 60, 120, 180 lần thao tác trước khi phát hành, kèm danh sách kiểm chống đơ/lag.

@@ -42,7 +42,7 @@ module.exports = async ({ page, ctx, tsb }) => {
 };
 ```
 
-- Tài khoản: `chu-so-huu`, `agent`. Nền tảng: `play`, `partner`, `search`, `bing`, `github`. Sửa danh sách ở `profiles.json`.
+- Tài khoản: `chu-so-huu`, `agent`. Nền tảng: `play`, `partner`, `search`, `bing`, `github`, `wdsi` (nộp báo nhầm Microsoft Defender). Sửa danh sách ở `profiles.json`.
 - Mỗi tài khoản một phiên một lúc (khoá 45 phút, gia hạn mỗi lần chạy). Phiên khác đang giữ thì nhắn phiên đó.
 - Nhật ký và ảnh chụp ở `%LOCALAPPDATA%\tsumind-nop-duyet\logs`. Ảnh có thể chứa thông tin cá nhân: không đưa vào repo khi chưa che.
   `close` xoá ảnh quá 7 ngày, nhật ký quá 90 ngày, tệp bước quá 1 ngày.

@@ -28,6 +28,8 @@ ca('tên miền giả đầu', hostOk(g, 'https://xsearch.google.com/'), false);
 ca('http thường bị chặn', hostOk(g, 'http://search.google.com/'), false);
 ca('nền tảng khác bị chặn', hostOk(g, 'https://play.google.com/'), false);
 ca('địa chỉ có tên đăng nhập giả', hostOk(g, 'https://search.google.com@example.net/'), false);
+const w = CFG.nen_tang.wdsi;
+ca('wdsi: trang nộp và đăng nhập được mở, trang Microsoft khác bị chặn', [w.start, 'https://login.live.com/', 'https://partner.microsoft.com/'].map(u => hostOk(w.allow, u)), [true, true, false]);
 ca('nhật ký bỏ tham số', boThamSo('https://accounts.google.com/a?code=x#y'), 'https://accounts.google.com/a');
 
 ca('lỗi Playwright bỏ tham số', sachLoi(new Error('page.goto: net::ERR at https://a.test/b?code=BIMAT#x\nCall log')), 'page.goto: net::ERR at https://a.test/b');
