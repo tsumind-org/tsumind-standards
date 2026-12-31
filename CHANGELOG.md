@@ -8,6 +8,10 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.185.5 - 31/12/2026
+
+- `check-install-update.sh`: so đường dẫn theo khuôn git (dấu `/`) bằng `_np()`. Trên máy chạy Windows, `os.path.normpath` trả dấu `\` nên `update_gate.no_skip_test.test` bị báo "không có thật, do git theo dõi" và job `build` của tsucontact (`v26.12.3101`) đỏ ở bước cổng cài đặt. Repo con cần đồng bộ bản này rồi chạy lại job.
+
 ## 13.185.4 - 31/12/2026
 
 - `docs/PROJECTS_MIGRATION.md`: cập nhật kết quả dời thư mục trên `TSUMIND-DEV` (thêm 5 repo, còn 1 repo đang có phiên).
