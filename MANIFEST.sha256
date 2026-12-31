@@ -149,7 +149,7 @@ c3752b730debe6d47e75e7efceaa3450b23bcd178e4e7aed00d77ea96007dd02  scripts/agent-
 539c6de532484fe1cf4a0ba8b45468297b769ab524885c28530d26b189c6d013  scripts/agent-hooks/test-duyet-pr.py
 77dd8366a23b0af77e9aae34544bb650852a0b7391fc5c7cf15f6a70021eed94  scripts/agent-hooks/test-ghi-github-guard.py
 52c09ab800a8c01fae76d1f2f80cc6a19e95697b896c5decb0c8bf3c039a6644  scripts/agent-hooks/test-kiem-mot-may.py
-459f7da22a97271377c7d8bedaded0ad740c51cfe01cb2b8348b6c682efee1b1  scripts/agent-hooks/test-lich-do.py
+262033d2220f69eb5bbf738a20d56f7d904bb7ab000703ed547d2595481a6b4d  scripts/agent-hooks/test-lich-do.py
 aed98b2a07919f7bb08025961d0b96cf1d560f390959e97c29053020109a914f  scripts/agent-hooks/test-nhac-han.py
 7e908856d346f90319a42a787c9aa01ef1981c564d2e22df86dbf6158426a7db  scripts/agent-hooks/test-noleak-guard.py
 1930bd534d9ce0438b612e4e232380a2571da0d1caa63e996ac2037a8b88b85b  scripts/agent-hooks/test-noleak-inspect.py

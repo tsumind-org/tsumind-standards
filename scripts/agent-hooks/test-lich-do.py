@@ -194,7 +194,7 @@ check("khong co ban rieng => dung gh trong PATH", not m.tim_gh(nha).startswith(n
 os.makedirs(os.path.join(nha, ".local", "bin"))
 rieng = os.path.join(nha, ".local", "bin", "gh")
 open(rieng, "w").close()
-os.chmod(rieng, 0o755)
+os.chmod(rieng, 0o700)
 check("co ban rieng => uu tien ban rieng", m.tim_gh(nha) == rieng)
 goc_tim, m.tim_gh = m.tim_gh, lambda: os.path.join(nha, "khong-co")
 try:
