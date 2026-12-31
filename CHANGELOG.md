@@ -8,6 +8,11 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.185.1 - 31/12/2026
+
+- `nang-ban-ke.py` (LO-0114 từ tsufiles): backend đang thức dậy trả 429/502/503/504 không kèm mã lỗi, hoặc đứt mạng, thì thử lại có giãn cách thay vì dừng ngay lần đầu.
+  Máy chủ từ chối kèm mã lỗi (token sai, chưa cấu hình, hết hạn mức) vẫn báo ngay, không thử lại.
+
 ## 13.185.0 - 31/12/2026
 
 - **MTA-STS chuyển `enforce`** (`max_age: 1209600`) ở `tsudev.com` và `tsumind.com`; `EMAIL.md` v1.4.0. Mẫu Worker triển khai bằng `tsu-kv`, không đăng nhập OAuth.

@@ -15,6 +15,8 @@
 > Bảng trên: tối đa 6 dòng, mỗi dòng 300 ký tự, chỉ giữ điều còn hiệu lực (`scripts/luu-y.py --kiem`). Lịch sử trước 23/12/2026 và việc đã xong ở
 > `logs/STATE_LUU_TRU.md`; tìm mọi nơi bằng `python3 scripts/luu-y.py --tim <chữ>`.
 
+> **31/12/2026 - `13.185.1`** (`dell`): `nang-ban-ke.py` tự thử lại khi backend chưa thức (LO-0114 từ tsufiles). HD-0330: `tsutmylink` dừng phát hành tới 30/01/2027. Dọn build: 0 GB.
+>
 > **31/12/2026 - rà PLAN** (`dell`): đóng 15 mục đã có bằng chứng (TM6, TM8, TM-L, DUY1, KN9, HD18, AD22, BQ23, CT0, HD-0252). Đo độ trễ phát hành 15 repo: 8 repo quá trần, đã gửi phiếu con `HD-0330`
 > (hạn 07/01/2027; phiếu con còn ở máy, phiên repo commit). `tsudisk` khai `version_files` (PR #174).
 > **Bước tiếp**: theo dõi `HD-0330`, `HD-0007` (TM10), `DP-0002` (`lotus-share`). Dọn build: 0 GB (không build).

@@ -138,6 +138,39 @@ class T(unittest.TestCase):
         self.assertEqual(nbk.raise_latest(CFG, "github", "26.12.0101", URL, TOKEN, Gia({EP: r}), sleep=lambda s: None)[0], "raised")
         self.assertEqual(n[0], 3)
 
+    def test_lo0114_loi_tam_thu_lai(self):
+        def chay(*luot, retries=3):
+            it, cho = iter(luot), []
+
+            def r():
+                v = next(it)
+                if isinstance(v, Exception):
+                    raise v
+                return v
+            g = Gia({EP: r})
+            try:
+                kq = nbk.raise_latest(CFG, "github", "26.12.0101", URL, TOKEN, g, retries=retries, sleep=cho.append)
+            except nbk.Loi as e:
+                kq = str(e)
+            return kq, len(g.calls), len(cho)
+        ok = (200, {})
+        for tam in ((429, {}), (429, "Too Many Requests"), (502, {"error": "upstream_unavailable"}), (503, ""), (504, "<html>"), nbk.Loi("lỗi mạng: timed out")):
+            self.assertEqual(chay(tam, ok), (("raised", None), 2, 1), tam)
+        # Hết lượt thì vẫn thất bại, không che lỗi, không lộ token.
+        kq, goi, _ = chay(*[(429, {})] * 3, retries=2)
+        self.assertIn("429", kq)
+        self.assertEqual(goi, 3)
+        kq, goi, _ = chay(*[nbk.Loi(f"lỗi mạng {TOKEN}")] * 2, retries=1)
+        self.assertNotIn(TOKEN, kq)
+        self.assertEqual(goi, 2)
+        # Máy chủ tự từ chối: báo ngay, không thử lại.
+        for that in ((503, {"error": "versions_raise_not_configured"}), (429, {"error": "rate_limited"}), (401, {"error": "invalid_versions_token"}), (500, {})):
+            self.assertEqual(chay(that)[1:], (1, 0), that)
+        # Lượt đầu đã ghi nhưng mất câu trả lời: 409 cùng số bản là đã nâng, không phải "cao hơn".
+        cung = (409, {"error": "version_not_newer", "current": "26.12.0101"})
+        self.assertEqual(chay((504, ""), cung)[0], ("raised", None))
+        self.assertEqual(chay(cung)[0], ("higher", "26.12.0101"))
+
     def test_khong_theo_chuyen_huong_that(self):
         # Bộ mở urllib thật: handler trả None ⇒ 3xx thành HTTPError, không có lượt gọi thứ hai.
         h = nbk._KhongChuyenHuong()
