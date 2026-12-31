@@ -8,6 +8,10 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.185.6 - 31/12/2026
+
+- `ap-mau-quyen.py`: `--kiem` báo và `--ghi` gỡ biến `env` ghim mã phiên bản mô hình (`ANTHROPIC_MODEL`, `ANTHROPIC_DEFAULT_*_MODEL` có giá trị `claude-...`). Máy `dell` còn hai biến này nên chọn Opus hay Sonnet vẫn chạy bản 5.5. Mỗi máy chạy lại `--ghi` một lần.
+
 ## 13.185.5 - 31/12/2026
 
 - `check-install-update.sh`: so đường dẫn theo khuôn git (dấu `/`) bằng `_np()`. Trên máy chạy Windows, `os.path.normpath` trả dấu `\` nên `update_gate.no_skip_test.test` bị báo "không có thật, do git theo dõi" và job `build` của tsucontact (`v26.12.3101`) đỏ ở bước cổng cài đặt. Repo con cần đồng bộ bản này rồi chạy lại job.

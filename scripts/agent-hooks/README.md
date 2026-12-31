@@ -43,7 +43,7 @@ install -m 700 scripts/kiem-tai-khoan-may.sh ~/.claude/hooks/   # ghi-github-gua
 `dau-vet-ai-guard`, `nhac-han`. Phần còn lại của mẫu dưới đây thêm tay vào `~/.claude/settings.json` (gộp với khoá đã có, không ghi đè).
 
 - `model` là `opusplan` trên mọi máy (chủ dự án 29/12/2026, HD-0314). `/model` rồi Enter ghi đè mặc định này, bấm `s` thì chỉ đổi phiên đang mở. Không ghim mã phiên bản bằng `ANTHROPIC_DEFAULT_*_MODEL`: tên ngắn tự
-  trỏ tới bản mới, còn mã ghim thì cũ dần mà không ai biết.
+  trỏ tới bản mới, còn mã ghim thì cũ dần mà không ai biết. `--kiem` báo biến ghim, `--ghi` gỡ (từ `v13.185.6`).
 - `/autocompact` và `/config` ghi ngưỡng nén theo mô hình vào `modelSettings`, và mục đó thắng `autoCompactWindow` cấp ngoài. `auto` là khoảng 400K với
   mô hình cửa sổ 1M. `--kiem` báo mục khác 200000, `--ghi` đưa về 200000.
 

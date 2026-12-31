@@ -33,6 +33,8 @@ Làm gì:
       Giá trị máy tự đặt khác mẫu cho đúng khoá đó bị đưa về giá trị mẫu (in dòng `+ env.*`; mẫu là nguồn sự thật).
   4đ. (HD-0314, chủ dự án 29/12/2026) Đặt `model` = hằng MO_HINH (`opusplan`) cho mọi máy. Hằng nằm ở đây, KHÔNG ở mẫu:
       công cụ bản cũ đã cài sẽ từ chối mẫu có khoá mới và máy mất dòng nhắc [12.9].
+  4e. (HD-0314) Gỡ biến `env` ghim mã phiên bản mô hình (hằng GHIM_MO_HINH, giá trị bắt đầu bằng `claude-`): ghim thắng tên ngắn
+      `opus`/`sonnet`, nên máy ở lại bản cũ mà không ai biết. Giá trị khác (tên triển khai của nhà cung cấp riêng) giữ nguyên.
   4d. (KN-0097, HD-0288) Gộp hai khoá giao diện cố định: `autoCompactWindow` (số nguyên 100000..1000000) và `statusLine` (đúng hằng
       STATUS_LINE, chỉ khi `statusline.py` đã cài). Mục `modelSettings.<mô hình>.autoCompactWindow` thắng khoá cấp ngoài trong cùng
       tệp, nên mục đã có mà khác mẫu cũng được đưa về giá trị mẫu; phần khác của `modelSettings` giữ nguyên. Khoá cấp ngoài lạ trong
@@ -345,6 +347,9 @@ def loi_env_mau(env):
 # Khoá cấp ngoài mẫu được phép có (KN-0097): khoá lạ ⇒ TỪ CHỐI, để mẫu không mang thêm cấu hình tuỳ ý vào máy.
 KHOA_MAU = ("permissions", "attribution", "autoMode", "env", "autoCompactWindow", "statusLine")
 MO_HINH = "opusplan"  # HD-0314: Plan Mode dùng Opus, thực thi dùng Sonnet (AGENT_PROTOCOL.md 4.1)
+# Biến ghim mã phiên bản: thắng `model` và tên ngắn, nên máy không lên bản mới (31/12/2026: máy `dell` chọn Opus vẫn chạy 5.5).
+GHIM_MO_HINH = ("ANTHROPIC_MODEL", "ANTHROPIC_DEFAULT_OPUS_MODEL", "ANTHROPIC_DEFAULT_SONNET_MODEL", "ANTHROPIC_DEFAULT_HAIKU_MODEL",
+                "ANTHROPIC_DEFAULT_FABLE_MODEL")
 STATUS_LINE = {"type": "command", "command": "python3 ~/.claude/hooks/statusline.py"}
 
 
@@ -364,6 +369,11 @@ def gop_giao_dien(d, mau_day):
     if d.get("model") != MO_HINH:
         doi.append("+ model = %s (đang: %s)" % (MO_HINH, json.dumps(d.get("model"))))
         d["model"] = MO_HINH
+    for k in GHIM_MO_HINH:
+        v = (d.get("env") or {}).get(k)
+        if isinstance(v, str) and v.startswith("claude-"):
+            doi.append("- env.%s (đang ghim: %s)" % (k, json.dumps(v)))
+            del d["env"][k]
     w = mau_day.get("autoCompactWindow")
     if w is not None:
         if d.get("autoCompactWindow") != w:
