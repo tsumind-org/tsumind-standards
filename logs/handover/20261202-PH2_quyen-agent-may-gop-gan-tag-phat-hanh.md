@@ -2,7 +2,7 @@
 
 - **Mã phiếu**: 20261202-PH2 - **Từ**: phiên `tsudev-standards-2d` (chủ dự án yêu cầu trực tiếp 02/12/2026)
 - **Đến**: phiên điều phối TsuMIND (`projects-43`) + phiên agent MỌI repo trong `~/projects`
-- **Trạng thái**: MỞ - chờ 👤 chủ dự án chạy script (agent không tự cấp quyền được)
+- **Trạng thái**: ĐÓNG 31/12/2026 - đã được thay thế (mục 5)
 - **Bổ sung cho**: phiếu `20261202-AM2` (phiên tsulink - đã thêm quyền `gh pr merge` dạng `GH_TOKEN=...`)
 - **Căn cứ**: ADR-0002, ADR-0003, ADR-0004, ADR-0005; `AGENT_PROTOCOL.md` v2.10.0 mục 6.3 (số v2.9.0 đã dùng cho WR1)
 
@@ -50,4 +50,5 @@ một dòng `hard_deny` cũ bằng bản khớp ADR-0005:
 
 ## 5. Kết quả
 
--
+- Chủ dự án đã chạy script ngày 03/12/2026 (`docs/PLAN.md`). Sau đó cách làm được thay bằng `ap-mau-quyen.py` và `duyet-pr.py` (ADR-0020, ADR-0024).
+- Kiểm 31/12/2026 trên máy `dell`: gộp PR #653 và đẩy thẻ `v13.185.2` đều chạy được, không bị chặn.

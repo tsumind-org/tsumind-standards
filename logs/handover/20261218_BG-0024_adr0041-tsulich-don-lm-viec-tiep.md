@@ -3,7 +3,7 @@
 - **Mã phiếu**: BG-0024
 - **Từ**: phiên điều phối bộ quy ước (18/12/2026) - **Đến**: phiên sau của bộ quy ước
 - **Thời điểm**: 00:10 19/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG 31/12/2026 - việc còn lại do phiếu khác giữ (cuối mục 4)
 
 ## 1. Đã xong trong phiên 18/12
 
@@ -93,3 +93,5 @@ Quy trình bắt buộc cho MỖI thư mục/tệp trước khi xoá (xoá là k
     `XD-0086` ở app-la-ban (việc sau chuyển: remote, URL phát hành, bộ quy ước đang ghim `5.0.0`, 8 cảnh báo Dependabot, PR dở, tên miền).
   - Còn mở: việc 4 (script `~/tsumind-lien-may` theo HD-0238 2.B + quyết diễn tập quý 4); sau khi chuyển app-la-ban: bật lại/đối chiếu bảo mật,
     sửa `tokens/products/compass.json`, `scripts/apple/apple-apps.tsv`, `docs/APPLE_CICD.md` sang `tsumind-org/app-la-ban`.
+- **31/12/2026, đóng phiếu**: việc 1, 3, 5 và mục 2b xong. Việc 2 theo dõi ở `HD-0241`, việc 4 ở `HD-0238`, việc 6 ở Phase `UB1`-`UB4` của `docs/PLAN.md`,
+  tài liệu nhánh cứu ở `XD-0085`. `app-la-ban` đã nằm trong `tsumind-org`. Mục 3 là việc 👤, chưa đo lại.
