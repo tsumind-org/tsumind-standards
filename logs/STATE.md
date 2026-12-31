@@ -15,6 +15,9 @@
 > Bảng trên: tối đa 6 dòng, mỗi dòng 300 ký tự, chỉ giữ điều còn hiệu lực (`scripts/luu-y.py --kiem`). Lịch sử trước 23/12/2026 và việc đã xong ở
 > `logs/STATE_LUU_TRU.md`; tìm mọi nơi bằng `python3 scripts/luu-y.py --tim <chữ>`.
 
+> **31/12/2026 - `13.185.2`** (`dell`): cổng 5e nhận đường OIDC (KN-0107), đo lại VirusTotal đỏ khi còn cờ (LO-0118, `.github` #26), máy CI thôi bóp bộ nhớ (kênh #31). 👤 `sudo bash scripts/runner-ci/cai-dat.sh` từ `main`,
+> lúc `tsu-ci` không chạy job. **Bước tiếp**: năm repo `TsuGameLabs` đồng bộ trước 01/01/2027; rà phiếu cũ theo `BG-0050`. Dọn build: 0 GB (không build).
+>
 > **31/12/2026 - bàn giao** (`dell`): việc còn lại ở `logs/handover/20261231_BG-0050_phien-dieu-phoi-31-12.md`. Dọn build: 0 GB (không build).
 >
 > **31/12/2026 - `13.185.1`** (`dell`): `nang-ban-ke.py` tự thử lại khi backend chưa thức (LO-0114 từ tsufiles). HD-0330: `tsutmylink` dừng phát hành tới 30/01/2027. Dọn build: 0 GB.

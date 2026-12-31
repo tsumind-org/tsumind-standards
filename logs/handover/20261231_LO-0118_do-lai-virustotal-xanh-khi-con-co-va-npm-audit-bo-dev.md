@@ -3,7 +3,7 @@
 - **Mã phiếu**: LO-0118
 - **Từ**: tsumind-org/tsufiles - **Đến**: tsumind-org/tsumind-standards
 - **Thời điểm**: 08:23 31/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: XONG
 - **Ưu tiên / hạn**: vừa
 - **AKB**: không
 
@@ -13,9 +13,9 @@ Hai cổng kiểm cho kết quả yên tâm hơn thực tế, gặp khi tsufiles
 
 ## 2. Việc / đề xuất cụ thể
 
-- [ ] `DISTRIBUTION_TRUST.md` mục 3.2 viết workflow `virustotal-do-lai.yml` "đỏ khi còn cờ", nhưng mã ở `f212c03f` chỉ cảnh báo và đặt `flagged=true`,
+- [x] `DISTRIBUTION_TRUST.md` mục 3.2 viết workflow `virustotal-do-lai.yml` "đỏ khi còn cờ", nhưng mã ở `f212c03f` chỉ cảnh báo và đặt `flagged=true`,
       job vẫn xanh. Chọn một: sửa câu trong chuẩn, hoặc cho job đỏ khi còn cờ. Đề xuất cho job đỏ, vì lượt chạy tay ít người đọc bảng.
-- [ ] Website tĩnh khai mọi gói là `devDependencies` thì `npm audit --omit=dev` không soát gói nào mà vẫn xanh. Đề xuất chuẩn yêu cầu bỏ
+- [x] Website tĩnh khai mọi gói là `devDependencies` thì `npm audit --omit=dev` không soát gói nào mà vẫn xanh. Đề xuất chuẩn yêu cầu bỏ
       `--omit=dev` khi `dependencies` rỗng, hoặc báo đỏ khi số gói được soát bằng 0.
 
 ## 3. Bằng chứng
@@ -37,3 +37,7 @@ Không áp dụng (không xung đột).
 - Chuẩn và workflow đo lại nói cùng một điều; chuẩn nêu rõ cách soát website chỉ có `devDependencies`.
 
 ## 7. Kết quả (phiên nhận điền)
+
+- **Đã làm**: `virustotal-do-lai.yml` đỏ khi còn cờ hoặc đo hỏng (`tsumind-org/.github` #26); `DISTRIBUTION_TRUST.md` mục 3.2 khớp theo. `SECURITY_BASELINE.md` mục 4.3: soát 0 gói không coi là đạt,
+  bỏ `--omit=dev` khi `dependencies` rỗng (`v13.185.2`). `tsufiles` cần nâng SHA ghim của workflow đo lại và sửa `website.yml:42`.
+- **Ngày**: 31/12/2026

@@ -135,7 +135,7 @@ RuntimeMaxSec=2h
 Nice=10
 CPUWeight=20
 IOWeight=20
-# Không đặt MemoryHigh, giới hạn swap: chạm trần thì tiến trình ngốn nhất bị dừng và bước đó đỏ ngay. Bản trước bóp dần, job kẹt trong
+# Không đặt MemoryHigh, giới hạn swap: chạm trần thì tiến trình ngốn nhất bị dừng và bước đó đỏ sớm. Bản trước bóp dần, job kẹt trong
 # swap, kéo chậm cả máy tới khi GitHub mất liên lạc (31/12/2026, tsu-kenh #31). OOMPolicy=continue: runner còn sống để báo lỗi.
 MemoryMax=4G
 MemorySwapMax=512M

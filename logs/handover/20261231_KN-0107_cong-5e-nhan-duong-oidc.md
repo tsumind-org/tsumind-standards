@@ -3,7 +3,7 @@
 - **Mã phiếu**: KN-0107
 - **Từ**: TsuGameLabs/tsumind-game-kit (máy `lm`) - **Đến**: tsumind-org/tsumind-standards
 - **Thời điểm**: 31/12/2026
-- **Trạng thái**: MỞ
+- **Trạng thái**: XONG
 - **Ưu tiên / hạn**: cao, trước 01/01/2027 (mục `version_raise` chuyển từ LƯU Ý sang TRƯỢT)
 - **AKB**: không
 
@@ -16,9 +16,9 @@ Phiếu chỉ gửi đề xuất, không sửa mã, vì máy `dell` đang giữ 
 
 ## 2. Việc / đề xuất cụ thể
 
-- [ ] Áp bản vá ở mục 3: cổng nhận thêm `/api/versions/raise-oidc/`, vẫn đòi `environment: versions`; kèm ba ca kiểm thử.
-- [ ] `APP_INTEGRITY.md` mục 2.1.3 điểm 7: ghi thêm đường OIDC; tăng số bản, CHANGELOG, manifest.
-- [ ] Việc sau, không gấp: `nang-ban-ke.py` nhận số bản `a.b.c` (máy chủ nhận `^\d{1,4}\.\d{1,4}\.\d{1,6}$`, script chỉ nhận `YY.M.DDNN`), url do repo
+- [x] Áp bản vá ở mục 3: cổng nhận thêm `/api/versions/raise-oidc/`, vẫn đòi `environment: versions`; kèm ba ca kiểm thử.
+- [x] `APP_INTEGRITY.md` mục 2.1.3 điểm 7: ghi thêm đường OIDC; tăng số bản, CHANGELOG, manifest.
+- [ ] Việc sau, không gấp (chuyển sang `BG-0050`): `nang-ban-ke.py` nhận số bản `a.b.c` (máy chủ nhận `^\d{1,4}\.\d{1,4}\.\d{1,6}$`, script chỉ nhận `YY.M.DDNN`), url do repo
       khai và OIDC theo XD-0113.
 
 ## 3. Bằng chứng
@@ -67,5 +67,5 @@ index bca94bb..a57b56f 100755
 
 ## 5. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
+- **Đã làm**: `v13.185.2` áp nguyên bản vá và ba ca kiểm thử, `test-check-app-integrity.sh` đạt. Năm repo trò chơi phải đồng bộ bản này trước 01/01/2027. Việc sau về `nang-ban-ke.py` chưa làm.
+- **Ngày**: 31/12/2026
