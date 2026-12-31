@@ -17,7 +17,7 @@ Ký hiệu: **[OWNER]** chỉ chủ dự án làm được (đăng nhập, 2FA, 
 **Quyết định UQ-1 (chủ dự án, 03/12/2026)**: agent của repo điều phối này được **toàn quyền tự thực hiện mọi task/Phase còn mở**
 trong PLAN để hoàn thiện project: tự chọn phương án, tự làm, tự mở PR, tự duyệt + gộp qua `duyet-pr.py` (ADR-0015), tự phát hành,
 tự phát phiếu con, tự cập nhật PLAN/STATE/tracker. Không cần hỏi lại trước từng Phase. Các mục ghi `[OWNER]`/`👤` mà agent làm
-được bằng công cụ trên máy (tài khoản admin `tsumind-tsudev`, token đã có trong `tsu-kv`/`~/.config/tsumind`) thì agent tự làm;
+được bằng công cụ trên máy (tài khoản admin `tsumind-dev`, token đã có trong `tsu-kv`/`~/.config/tsumind`) thì agent tự làm;
 mục chỉ người làm được thì chuyển vào "Danh sách chờ chủ dự án" bên dưới và làm việc khác tiếp - KHÔNG dừng cả phiên.
 
 **Giới hạn ủy quyền KHÔNG mở rộng được** (luật cứng của máy/bộ quy ước - gặp thì ghi `[OWNER]` + dòng `!` rồi làm việc khác):

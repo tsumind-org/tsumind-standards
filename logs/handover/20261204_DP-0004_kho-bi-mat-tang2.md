@@ -42,3 +42,5 @@ Không phát: `ubnd-render.env` (tài khoản khách - ADR-0003 không gộp và
 ## Kết quả
 
 (theo dõi ở Q4)
+
+31/12/2026, đo tệp phiếu trên máy `dell`: còn MỞ ở `qulythuchi`, `tsuswico`.

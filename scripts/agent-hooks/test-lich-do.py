@@ -154,5 +154,26 @@ check("moc tuong lai => nhac", "tuong lai" in dns("%d\tđạt\tx\n", -2)[0])
 check("repo thuong khong thay canh DNS", dns("%d\thỏng\tx\n", repo="tsumind-org/a") == [])
 check("co ca bo dem lich => giu ca hai", len(m.dong_nhac(m.REPO_DIEU_PHOI, path=p, bay_gio=now)) >= 2)
 
+# gh không có token: hạn mức 60 lượt/giờ theo địa chỉ mạng
+def han_muc(*day):
+    day = list(day)
+
+    def api(p):
+        x = day.pop(0)
+        if isinstance(x, Exception):
+            raise x
+        return {"resources": {"core": {"limit": x}}}
+    return api
+
+
+nghi = []
+check("co token => quet ngay, khong cho", m.co_dang_nhap(han_muc(5000), nghi.append) and nghi == [])
+check("token dang lam moi => thu lai roi quet", m.co_dang_nhap(han_muc(60, m.LoiApi("x"), 5000), nghi.append) and nghi == [60, 60])
+check("khong co token ca ba lan => khong quet", not m.co_dang_nhap(han_muc(60, 60, 60), nghi.append))
+goc_api, goc_ghi, da_ghi = m.co_dang_nhap, m.ghi_bo_dem, []
+m.co_dang_nhap, m.ghi_bo_dem = (lambda: False), (lambda *a: da_ghi.append(a))
+check("khong co token => ma 2, khong ghi de bo dem", m.main(["--org", "x", "--ghi"]) == 2 and da_ghi == [])
+m.co_dang_nhap, m.ghi_bo_dem = goc_api, goc_ghi
+
 print("%d/%d dat" % (ok, total))
 sys.exit(0 if ok == total else 1)

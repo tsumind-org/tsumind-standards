@@ -8,6 +8,11 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.185.3 - 31/12/2026
+
+- `lich-do.py`: kiểm `gh` có token trước khi quét. Không có thì thử lại 3 lần, cách nhau 60 giây; vẫn không có thì dừng và giữ kết quả lần trước. Sáng 31/12 lượt quét chạy không token, cả 23 repo thấy được đều lỗi và kết quả cũ bị ghi đè.
+- `docs/PLAN.md`: tài khoản admin hiện hành là `tsumind-dev`.
+
 ## 13.185.2 - 31/12/2026
 
 - Cổng 5e (KN-0107 từ tsumind-game-kit): nhận workflow nâng bản kê bằng OIDC (`/api/versions/raise-oidc/`), vẫn đòi `environment: versions`. Cần đồng bộ trước khi mục này chuyển sang TRƯỢT ngày 01/01/2027.

@@ -27,6 +27,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from urllib.parse import quote
 
 BO_DEM = os.environ.get("TSU_LICH_DO") or os.path.expanduser("~/.local/share/tsumind/lich-do.tsv")
@@ -119,6 +120,20 @@ def quet_repo(full, api=gh_api, nguong=2):
             elif not khoa:
                 kq.append(("KHOA_MAT", full, p, "dung secret %s nhung repo khong con deploy key nao" % ",".join(ten)))
     return kq
+
+
+def co_dang_nhap(api=gh_api, ngu=time.sleep, lan=3):
+    """gh không có token vẫn gọi được API, nhưng chỉ thấy repo công khai và chung 60 lượt/giờ của địa chỉ mạng (31/12/2026: 23 repo lỗi cả 23).
+    Token hết hạn có thể đang được làm mới nên thử lại, cách nhau 60 giây. /rate_limit không tính vào hạn mức."""
+    for i in range(lan):
+        try:
+            if api("rate_limit")["resources"]["core"]["limit"] > 60:
+                return True
+        except (LoiApi, ValueError, KeyError, TypeError, subprocess.TimeoutExpired):
+            pass
+        if i < lan - 1:
+            ngu(60)
+    return False
 
 
 def repo_org(org, api=gh_api):
@@ -239,6 +254,9 @@ def main(argv):
         out = dong_nhac(repo, toi_da=1000)
         print("\n".join(out) if out else "Khong co muc nao trong bo dem (hoac chua co bo dem).")
         return 0
+    if not co_dang_nhap():
+        print("LOI: gh dang chay khong co token (hoac khong goi duoc GitHub) - khong quet, giu ket qua lan truoc. Kiem: gh auth status", file=sys.stderr)
+        return 2
     try:
         ds = repo_org(a.org) if a.org else [a.repo]
     except LoiApi as e:

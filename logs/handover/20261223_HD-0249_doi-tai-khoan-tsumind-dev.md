@@ -72,3 +72,5 @@ Không cần sửa: quyền Org/repo, người duyệt Environment (theo ID), ch
 - **Nhãn `gh`**: bộ quy ước đổi sang `tsumind-dev` ở `v13.127.0`. Giữ nhãn cũ trên máy tới khi mọi repo hết lệnh dùng nhãn cũ, rồi mới `gh auth logout`.
 - **Ngày**:
 - **Ghi chú cho phiên gửi**:
+
+**31/12/2026**: ở bộ quy ước, tên cũ chỉ còn trong phần lịch sử, danh sách nhận diện tên cũ và nhãn `gh` dự phòng; câu hiện hành ở `docs/PLAN.md` đã sửa. Repo con chưa đo lại.
