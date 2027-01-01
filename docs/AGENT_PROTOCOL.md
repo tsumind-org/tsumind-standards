@@ -999,10 +999,12 @@ Tên phiên theo khuôn `<Vai> <Dự án> <MÁY>`, sinh bằng `ten-phien` khi �
 ### 7.9. Giao việc giữa các máy (MUST - phiếu kênh #64)
 
 Mỗi phiên chỉ thấy lời chủ dự án nói với chính nó, nên hai máy có thể cùng tưởng mình là nơi giao việc. Vì vậy repo có nhiều máy cùng làm `MUST` có đúng một máy giao việc.
+Mục này chỉ áp cho repo đã bật bảng điều phối (mục 7.6) và `xanuicam/ubnd`. Repo chưa bật thì theo ADR-0055: `MUST NOT` chạy `tsu-phoi nhan` chỉ vì có phiếu giao, vì nhận vùng là bật bảng.
 
-1. **Nơi giao** ghi thành một dòng ở phần lưu ý đầu `logs/STATE.md`: ``Máy giao việc: `<dell|lm|vp|asus>` ``. Chủ dự án chỉ định. Chưa có dòng này thì chưa máy nào được giao việc cho máy khác, chỉ gửi đề xuất.
+1. **Nơi giao** do chủ dự án chỉ định, ghi trong khối `LUU-Y` đầu `logs/STATE.md`: ``- Máy giao việc: `<dell|lm|vp|asus>` ``. Khối đã đủ 6 dòng thì ghi nối vào dòng `Máy ghi:`.
+   Phiên được chỉ định tự ghi, lần đầu cũng như khi đổi, bằng PR cầm thẻ gộp (`STATE.md` chỉ sửa khi cầm thẻ). Máy khác đọc bản ở `origin/main`. Chưa có dòng này thì chưa máy nào được giao việc cho máy khác, chỉ gửi đề xuất.
 2. Chỉ phiên `Điều phối` ở máy đó chia việc cho máy khác. Máy khác muốn chia lại thì gửi đề xuất cho nơi giao. Việc gộp và phát hành vẫn theo thẻ gộp (mục 7.6), không phụ thuộc nơi giao.
-3. Chủ dự án bảo một máy khác chia việc: phiên đó báo nơi giao cũ, đổi dòng ở điểm 1 và chờ gộp xong, rồi mới gửi phiếu giao.
+3. Chủ dự án bảo một máy khác chia việc: phiên đó báo nơi giao cũ (không cần chờ trả lời), đổi dòng ở điểm 1 và chờ gộp xong, rồi mới gửi phiếu giao.
 4. **Phiếu giao** dùng mẫu [`templates/PHIEU_GIAO_VIEC.md`](templates/PHIEU_GIAO_VIEC.md), một phiếu một máy. Nơi giao chạy `tsu-phoi xem` trước để vùng giao không chồng vùng đang có người giữ.
 5. **Máy nhận trả lời ba mốc trên chính phiếu đó**: đã nhận (sau khi nhận được vùng); bị kẹt (ở đâu, cần ai); đã xong (số PR, SHA).
 6. Phiếu chia việc đến từ máy không phải nơi giao: chưa nhận, chưa sửa, gửi phiếu hỏi nơi giao.

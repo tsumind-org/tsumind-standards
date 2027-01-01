@@ -6,7 +6,7 @@
 - **Máy giao**: <nhãn> (phiên `<tên phiên>`) - **Máy nhận**: <nhãn>
 - **Commit nền**: `<SHA của origin/main lúc giao>`
 - **Nhánh**: `<máy nhận>/<loại>/<mô-tả>`
-- **Nhận vùng**: `tsu-phoi nhan --vung "<vùng hẹp nhất>" --viec "<việc>"` <!-- xanuicam/ubnd: lệnh của bảng ./agents.sh dp -->
+- **Nhận vùng**: `tsu-phoi nhan --vung "<vùng hẹp nhất>" --viec "<việc>"` <!-- chỉ ở repo đã bật bảng; xanuicam/ubnd: lệnh của bảng ./agents.sh dp -->
 - **Hạn**: <ngày, hoặc "không">
 
 ## 1. Việc
