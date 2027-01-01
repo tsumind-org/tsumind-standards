@@ -251,6 +251,15 @@ class ThayDoi(unittest.TestCase):
     def test_moi_tren_main(self):
         self.assertIn("tách nhánh", self.chay("moi", "--muc", "patch", "x", ma=1))
 
+    def test_lenh_nhan_vung_bo_tep_khoa(self):
+        for t in ("app/uv.lock", "app/b.md"):
+            self.viet(t, "x %s\n" % CHO)
+        self.viet("changes/a.md", "muc: patch\n\n- x\n")
+        self.luu("x")
+        lenh = [d for d in self.chay("gom", "--ghi").splitlines() if "tsu-phoi nhan" in d]
+        self.assertEqual(len(lenh), 1)
+        self.assertIn('"app/b.md"', lenh[0])
+
     def test_danh_sach_dung_chung_khop_tsu_phoi(self):
         def nap(ten):
             spec = importlib.util.spec_from_file_location(ten.replace("-", "_"), SC.with_name(ten + ".py"))

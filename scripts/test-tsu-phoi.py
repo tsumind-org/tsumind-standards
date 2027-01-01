@@ -286,7 +286,8 @@ class NhieuMay(unittest.TestCase):
         for vao in ("docs/.", "./docs/", "docs//", "././docs/./"):
             self.assertEqual(m.chuan_vung(vao), ["docs/**"], vao)
         self.assertEqual(m.chuan_vung(".github/./x.yml"), [".github/x.yml"])
-        for vao in (".", "./", "./."):
+        self.assertEqual(m.chuan_vung("a./b"), ["a./b"])  # dấu chấm cuối tên không phải đoạn `.`
+        for vao in (".", "./", "./.", "docs/./..", "/./docs"):
             with self.assertRaises(m.Loi, msg=vao):
                 m.chuan_vung(vao)
 
@@ -312,12 +313,14 @@ class NhieuMay(unittest.TestCase):
         self.assertNotIn("LƯU Ý", ra)
 
     def test_cai_tu_cay_chinh_khong_nhac_worktree(self):
-        gia = os.path.join(self.asus, "tsu-phoi")
+        d = os.path.join(self.asus, "scripts")  # thư mục con: git trả hai đường dẫn khác dạng nếu thiếu --path-format
+        os.makedirs(d)
+        gia = os.path.join(d, "tsu-phoi")
         with open(gia, "w", encoding="utf-8") as f:
             f.write("#!/bin/sh\n")
         os.chmod(gia, 0o700)
         cu = self.env
-        self.env = {**cu, "PATH": self.asus + os.pathsep + cu.get("PATH", os.environ["PATH"])}
+        self.env = {**cu, "PATH": d + os.pathsep + cu.get("PATH", os.environ["PATH"])}
         self.addCleanup(setattr, self, "env", cu)
         self.assertNotIn("worktree phụ", self.dat(self.asus, "cai"))
 
