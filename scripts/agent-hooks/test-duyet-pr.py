@@ -84,7 +84,10 @@ def diff_cua(tep: dict) -> str:
 
 def ca(ten, mong, *, may=0, pr_may=0, pr=None, runs=None, statuses=None, tep=None, ghim=None, da_ra="", reviews_rc=0, reviews_out="{}", merge_out=None, ra_doc_lap="", gop=False, merge_rc=0, so_sanh="identical",
        cfg_bq=None, sau_chay_lai="success", rerun_rc=0, tep_api=None, cfg_loi=False, sha_doi=False, cong_trung=False, commits=None,
-       kiem=None, than_co=None, approve_roi_truot=False, diff_rc=0, rules=None, the=None, bang_loi=False):
+       kiem=None, than_co=None, approve_roi_truot=False, diff_rc=0, rules=None, the=None, bang_loi=False, tung_co=False):
+    so = os.path.join(os.path.dirname(m.NHAT_KY), m.REPO_CO_BANG)
+    with open(so, "w", encoding="utf-8") as f:
+        f.write("tsumind-org/x\n" if tung_co else "")
     pr = pr or {"state": "open", "draft": False, "user": {"login": "tsumind-tsudev"}, "mergeable_state": "clean",
                 "head": {"sha": SHA}, "base": {"repo": {"default_branch": "main"}}}
     runs = [{"name": "build", "status": "completed", "conclusion": "success"}] if runs is None else runs
@@ -188,7 +191,7 @@ def ca(ten, mong, *, may=0, pr_may=0, pr=None, runs=None, statuses=None, tep=Non
     if rc != 0 and (sau_chay_lai != "success" or rerun_rc):
         assert not gop_goi_truoc(goi), "cổng bản quyền chưa xanh lại mà vẫn gộp"
     gop_goi = [g for g in goi if g[0][:4] == ["gh", "api", "-X", "PUT"]]
-    if (the or bang_loi) and rc != 0:
+    if (the or bang_loi or tung_co) and rc != 0:
         assert approve and not gop_goi, "thẻ gộp không cho phép mà vẫn gộp"
     if da_chay_lai:
         assert approve, "chạy lại cổng mà chưa Approve"
@@ -279,6 +282,7 @@ CAC_CA = [
            "head": {"sha": SHA, "ref": "asus/b"}, "base": {"repo": {"default_branch": "main"}}}),
     ca("thẻ sai khuôn ⇒ lỗi 2, không gộp", 2, gop=True, approve_roi_truot=True, the={"may": "dell"}),
     ca("không đọc được bảng ⇒ lỗi 2, không gộp", 2, gop=True, approve_roi_truot=True, bang_loi=True),
+    ca("bảng từng có nay mất ⇒ lỗi 2, không gộp", 2, gop=True, approve_roi_truot=True, tung_co=True),
     ca("GitHub từ chối gộp ⇒ trượt 1", 1, gop=True, merge_rc=1),
     ca("PR ngoài máy + gộp ⇒ 4, không Approve, không gộp", 4, pr_may=1, gop=True),
     ca("PR xếp chồng (base khác main) + gộp ⇒ trượt, không Approve", 1, gop=True,

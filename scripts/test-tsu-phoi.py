@@ -249,6 +249,37 @@ class NhieuMay(unittest.TestCase):
         self.dat(self.clone("dell"), "tra", "--nhanh", "dell/feat/b")
         self.assertIn("đang giữ: 0", self.dat(self.asus, "xem"))
 
+    def test_bang_bi_xoa_hoac_ep_ghi(self):
+        self.nhanh(self.asus, "asus/feat/a")
+        self.nhanh(self.dell, "dell/feat/b")
+        self.dat(self.asus, "nhan", "--vung", "docs/**")
+        cu = self.git(self.asus, "rev-parse", m.THAY).strip()
+        self.dat(self.dell, "nhan", "--vung", "scripts/**")
+        self.dat(self.asus, "xem")
+        self.git(self.dell, "push", "-q", "origin", f"+{cu}:{m.REF}")  # lùi về bản cũ
+        self.assertEqual(self.chay(self.asus, "kiem")[0], 2)
+        self.git(self.dell, "push", "-q", "origin", f":{m.REF}")
+        for lenh in (("kiem",), ("giu",), ("so-adr",), ("nhan", "--vung", "a/**")):
+            self.assertEqual(self.chay(self.asus, *lenh)[0], 2, lenh)
+        moi = self.git(self.asus, "rev-parse", m.THAY).strip()
+        self.git(self.asus, "push", "-q", "origin", f"{moi}:{m.REF}")  # khôi phục theo lời hướng dẫn
+        self.assertIn("đang giữ: 2", self.dat(self.asus, "xem"))
+
+    def test_doi_ten_va_ci(self):
+        """Đổi tên tệp ra khỏi vùng máy khác vẫn là đụng; CI xét theo tên nhánh khi đang ở commit rời."""
+        self.nhanh(self.dell, "dell/feat/b")
+        self.nhanh(self.asus, "asus/feat/a")
+        self.dat(self.dell, "nhan", "--vung", "docs/adr/**")
+        self.assertEqual(self.chay(self.asus, "nhan", "--vung", "docs/")[0], 1)
+        self.dat(self.asus, "nhan", "--vung", "luu/**")
+        os.makedirs(os.path.join(self.asus, "luu"))
+        self.git(self.asus, "mv", "docs/adr/0065-x.md", "luu/x.md")
+        self.git(self.asus, "commit", "-qm", "dời")
+        self.git(self.asus, "switch", "-q", "--detach")
+        ma, ra = self.chay(self.asus, "kiem", "--nhanh", "asus/feat/a")
+        self.assertEqual((ma, "máy dell" in ra), (1, True), ra)
+        self.dat(self.asus, "kiem", "--nhanh", "dependabot/x")
+
     def test_cho_the(self):
         self.nhanh(self.asus, "asus/feat/a")
         self.nhanh(self.dell, "dell/feat/b")

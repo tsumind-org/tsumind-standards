@@ -7,14 +7,14 @@
   tsu-phoi nha                                  trả thẻ gộp, giữ vùng
   tsu-phoi tra [--nhanh NHÁNH]                  xong việc: trả vùng và thẻ của nhánh (nhánh khác thì phải cùng máy)
   tsu-phoi so-adr                               cấp số ADR kế tiếp, không trùng máy khác
-  tsu-phoi kiem                                 so thay đổi của nhánh với bảng
+  tsu-phoi kiem [--nhanh NHÁNH]                 so thay đổi của nhánh với bảng (--nhanh: dùng ở CI, nơi không đứng trên nhánh)
   tsu-phoi thu-hoi --may MÁY --nhanh NHÁNH --ly-do "..."    thu hồi của máy khác trước hạn: CHỈ khi chủ dự án bảo trong phiên này
   tsu-phoi cai                                  cài cổng pre-push cho bản clone này, mỗi bản clone một lần
 
 Bảng là tệp `bang.json` ở ref `refs/tsumind/dieu-phoi` trên origin; không phải nhánh nên không chạy CI hay triển khai. Mỗi lượt ghi là một commit
 nối tiếp bản vừa đọc, đẩy KHÔNG ép: hai máy ghi cùng lúc thì GitHub nhận một, máy kia đọc lại rồi xét lại từ đầu.
 Chủ của một vùng hay thẻ là cặp (nhãn máy, nhánh). Nhánh phải mang tiền tố máy: `asus/feat/...`.
-Nội dung bảng ai đọc được repo cũng thấy: không ghi bí mật hay dữ liệu cá nhân vào --viec, --ly-do.
+Nội dung bảng ai đọc được repo cũng thấy: không ghi bí mật, dữ liệu cá nhân, lỗi bảo mật chưa vá vào --viec, --ly-do.
 Mã thoát: 0 đạt, 1 bị từ chối, 2 không kiểm được (mạng, quyền, dữ liệu hỏng), 3 hết giờ chờ thẻ.
 """
 import argparse
@@ -32,6 +32,7 @@ import sys
 import time
 
 REF = "refs/tsumind/dieu-phoi"
+THAY = "refs/tsumind-thay/dieu-phoi"  # bản mới nhất máy này từng thấy, chỉ ở máy
 TEP = "bang.json"
 MAY = ("dell", "lm", "vp", "asus")
 MAY_THEO_TEN = {"tsumind-dev": "vp", "tsumind-dell": "dell"}
@@ -270,10 +271,15 @@ def nhanh_chinh():
 def doc(*them):
     """Trả (bảng, sha hoặc ""). Lấy về ref tạm riêng của tiến trình: nhiều phiên cùng máy dùng chung kho ref, chung một đích thì đá nhau.
     Ref nguồn viết dạng `*` để repo chưa có bảng không bị coi là lỗi."""
+    thay = git("rev-parse", "--verify", "--quiet", THAY, duoc=(0, 1)).strip()  # đọc TRƯỚC khi fetch: phiên khác cùng máy có thể vừa ghi bản mới
     tam = f"refs/tsumind-tam/{os.getpid()}-{random.randrange(1 << 32):08x}"
     try:
         git("fetch", "--quiet", "--no-tags", "--no-write-fetch-head", "origin", f"+refs/tsumind/*:{tam}/*", *them)
         sha = git("rev-parse", "--verify", "--quiet", f"{tam}/dieu-phoi^{{commit}}", duoc=(0, 1)).strip()
+        # Ruleset không bảo vệ được ref này: bị xoá hay ép ghi thì dừng, không coi là "chưa có bảng".
+        if thay and (not sha or git("merge-base", thay, sha, duoc=(0, 1)).strip() != thay):
+            raise Loi(f"bảng trên GitHub {'đã mất' if not sha else 'không nối tiếp'} bản máy này từng thấy ({thay[:12]}): có người xoá hoặc ép ghi. Hỏi chủ dự án; "
+                      + (f"khôi phục bằng `git push origin {thay[:12]}:{REF}`" if not sha else f"chấp nhận bản mới thì `git update-ref -d {THAY}`"), 2)
         if not sha:
             return rong(), ""
         try:
@@ -282,6 +288,7 @@ def doc(*them):
             b = None
         if not hop_le(b):
             raise Loi(f"bảng điều phối hỏng hoặc do bản `tsu-phoi` khác ghi: cài lại `tsu-phoi`, vẫn lỗi thì xem `git log -p {sha[:12]}`", 2)
+        git("update-ref", THAY, sha)
         return b, sha
     finally:
         for r in git("for-each-ref", "--format=%(refname)", tam + "/", duoc=(0, 1, 128)).split():
@@ -298,6 +305,7 @@ def day(b, cu, ai, loi_nhan):
     r = git("push", "--porcelain", "--no-verify", "origin", f"{moi}:{REF}", duoc=(0, 1))
     dong = next((d for d in r.split("\n") if f":{REF}\t" in d), "!")  # "<cờ>\t<nguồn>:<đích>\t<kết quả>"
     if dong[0] in "* =":
+        git("update-ref", THAY, moi)
         return True
     if "protected" in dong or "declined" in dong or "denied" in dong:
         raise Loi("GitHub không cho ghi bảng điều phối: kiểm quyền ghi và ruleset của repo", 2)
@@ -436,7 +444,14 @@ def kiem_nhanh(b, ai, sha, chinh):
 
 
 def l_kiem(a):
-    may, chinh = may_nay(), nhanh_chinh()
+    if a.nhanh:  # CI của PR: máy suy từ tiền tố nhánh
+        may = a.nhanh.split("/")[0]
+        if may not in MAY:
+            print("tsu-phoi: nhánh không có tiền tố máy, bỏ qua", file=sys.stderr)
+            return 0
+    else:
+        may = may_nay()
+    chinh = nhanh_chinh()
     b, _ = doc(f"+refs/heads/{chinh}:refs/remotes/origin/{chinh}")
     loi, y = [], []
     if a.pre_push:
@@ -453,7 +468,7 @@ def l_kiem(a):
                 x, z = kiem_nhanh(b, (may, ref[11:]), p[1], chinh)
                 loi, y = loi + x, y + z
     else:
-        loi, y = kiem_nhanh(b, (may, git("branch", "--show-current").strip()), "HEAD", chinh)
+        loi, y = kiem_nhanh(b, (may, a.nhanh or git("branch", "--show-current").strip()), "HEAD", chinh)
     for d in loi:
         print(f"  CHẶN: {sach(d.replace('`', ''), 400)}", file=sys.stderr)
     for d in y:
@@ -521,7 +536,9 @@ def main(ts=None):
     p.add_argument("--nhanh", required=True)
     p.add_argument("--ly-do", required=True)
     them("so-adr", l_so_adr)
-    them("kiem", l_kiem).add_argument("--pre-push", action="store_true")
+    p = them("kiem", l_kiem)
+    p.add_argument("--pre-push", action="store_true")
+    p.add_argument("--nhanh")
     them("cai", l_cai)
     a = ap.parse_args(ts)
     try:

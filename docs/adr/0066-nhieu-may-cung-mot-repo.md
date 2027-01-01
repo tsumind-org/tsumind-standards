@@ -22,16 +22,18 @@ ADR-0065 mục 4 nêu điều kiện để mở: bảng nhận vùng tệp mà m
 6. **Nhiều phiên `Điều phối` cùng lúc**: được, mỗi máy một phiên trong một repo. Không có khoá vai: thứ cần độc quyền là vùng tệp và thẻ gộp, không phải vai.
 7. **Phiên chết**: vùng và thẻ tự hết hạn. Máy khác chỉ coi là hết hạn sau thêm 5 phút, phòng đồng hồ lệch. Thu hồi sớm chỉ khi chủ dự án bảo trong phiên đó, phải có lý do, bảng ghi lại.
    Cùng máy thì trả thay được bằng `tsu-phoi tra --nhanh`.
-8. **Cổng**: hook `pre-push` do `tsu-phoi cai` cài, và `duyet-pr.py --gop` hỏi thẻ ngay trước khi gộp. Không đọc được bảng thì không đẩy, không gộp.
+8. **Cổng**: hook `pre-push` do `tsu-phoi cai` cài (nhắc sớm), bước `tsu-phoi kiem --nhanh` ở CI của PR, và `duyet-pr.py --gop` hỏi thẻ ngay trước khi gộp. Không đọc được bảng thì không đẩy, không gộp.
+9. **Bảng mất hay bị ép ghi**: ruleset của GitHub không phủ `refs/tsumind/*`. Mỗi máy nhớ bản mới nhất từng thấy; bảng trên GitHub mất hoặc không nối tiếp bản đó thì mọi lệnh dừng, in cách khôi phục.
 
 ## 3. Hệ quả
 
 - (+) Bốn máy làm song song các phần khác nhau của cùng repo; đụng nhau thì biết lúc nhận vùng, không phải lúc gộp.
 - (+) Không cần dịch vụ riêng: chỉ dùng git và quyền ghi sẵn có.
 - (-) Hook `pre-push` nằm ở từng bản clone và bỏ qua được bằng `--no-verify`. Đây là hàng rào chống nhầm giữa các máy tin nhau, không phải hàng rào an ninh.
-- (-) Gộp bằng nút trên web không hỏi thẻ.
+- (-) Gộp bằng nút trên web, hay từ máy chưa cài lại `duyet-pr.py`, không hỏi thẻ. Khi đó chỉ còn bước CI.
+- (-) Thẻ phải giữ cả lúc chờ CI, vì số phiên bản nằm trong PR. Chỉ cầm khi PR đã rà xong.
 - (-) Hai vùng không giao nhau vẫn có thể hỏng nhau về nghĩa (đổi hàm ở tệp này, gọi ở tệp kia). Cầm thẻ xong phải merge nhánh chính và chạy lại test trước khi gộp.
-- (-) Nội dung bảng ai đọc được repo cũng thấy: không ghi bí mật, dữ liệu cá nhân.
+- (-) Nội dung bảng ai đọc được repo cũng thấy: không ghi bí mật, dữ liệu cá nhân, lỗi bảo mật chưa vá.
 
 ## 4. Phương án đã loại
 

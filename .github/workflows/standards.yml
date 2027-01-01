@@ -130,6 +130,12 @@ jobs:
       - name: Kiểm thử bảng điều phối nhiều máy (ADR-0066)
         run: python3 -I scripts/test-tsu-phoi.py
 
+      - name: PR không đụng vùng máy khác đang giữ (ADR-0066)
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          NHANH: ${{ github.head_ref }}
+        run: python3 -I scripts/tsu-phoi.py kiem --nhanh "$NHANH"
+
       - name: Kiểm thử tên phiên (ADR-0065)
         run: python3 -I scripts/terminal/test-ten-phien.py
 

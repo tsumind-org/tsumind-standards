@@ -60,6 +60,7 @@ LOGIN_AGENT = TAI_KHOAN_AGENT = ""  # login GitHub trả về; nhãn cho `gh aut
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIEM = os.path.join(HERE, "kiem-tai-khoan-may.sh")
 NHAT_KY = os.path.expanduser("~/.local/share/tsumind/duyet-pr.log")
+REPO_CO_BANG = "repo-co-bang-dieu-phoi.txt"  # cạnh nhật ký: repo đã từng thấy bảng của `tsu-phoi`
 GIOI_HAN_DIFF_TEP = 300  # API diff GitHub từ chối PR nhiều hơn số tệp này (HTTP 406, KN-0036)
 CHECK_DAT = {"success", "neutral", "skipped"}
 LOAI_DUNG = ("ruleset", "CODEOWNERS", "khoá/chứng thư", "deploy/updater/ký", "phát hành/ký/updater", "quyền/hook Claude Code",
@@ -551,21 +552,34 @@ def duyet(repo: str, pr: int, da_ra: str, thu: bool, ra_doc_lap: str = "", gop: 
 
 
 def kiem_the_gop(repo: str, nhanh: str) -> None:
-    """Thẻ gộp của `tsu-phoi` (ADR-0066) còn hạn và thuộc nhánh khác thì không gộp. Repo chưa có bảng, thẻ trống hay hết hạn thì cho qua.
+    """Thẻ gộp của `tsu-phoi` (ADR-0066) còn hạn và thuộc nhánh khác thì không gộp. Repo chưa từng có bảng, thẻ trống hay hết hạn thì cho qua.
+    Bảng từng có mà nay mất thì không gộp: nếu không, xoá ref là tắt được cổng.
     Máy khác chỉ coi thẻ hết hạn sau thêm 5 phút, khớp DU_PHONG ở tsu-phoi.py."""
     ma, out = chay(["gh", "api", f"repos/{repo}/contents/bang.json?ref=refs/tsumind/dieu-phoi"], token_user=TAI_KHOAN_AGENT)
+    so = os.path.join(os.path.dirname(NHAT_KY), REPO_CO_BANG)
+    try:
+        with open(so, encoding="utf-8") as f:
+            tung_co = repo.lower() in f.read().split()
+    except FileNotFoundError:
+        tung_co = False
+    except (OSError, ValueError):
+        tung_co = True
     try:
         j = json.loads(out or "")
         if ma != 0:
-            if str(j.get("status")) == "404":
+            if str(j.get("status")) == "404" and not tung_co:
                 return
             raise ValueError
+        if not tung_co:
+            os.makedirs(os.path.dirname(so), mode=0o700, exist_ok=True)
+            with open(so, "a", encoding="utf-8") as f:
+                f.write(repo.lower() + "\n")
         the = json.loads(base64.b64decode(j["content"]))["the"]
         if the is None or the["het"] + 300 <= time.time() or the["nhanh"] == nhanh:
             return
         giu = re.sub(r"[^\w ./+-]", "?", f"máy {the['may']} nhánh {the['nhanh']}")[:160]
-    except (ValueError, KeyError, TypeError, AttributeError):
-        raise TruotRaoChan("đã Approve nhưng không đọc được thẻ gộp ở `refs/tsumind/dieu-phoi` - không gộp, chạy lại sau", 2) from None
+    except (ValueError, KeyError, TypeError, AttributeError, OSError):
+        raise TruotRaoChan("đã Approve nhưng không đọc được thẻ gộp ở `refs/tsumind/dieu-phoi` (hoặc bảng đã bị xoá) - không gộp, chạy `tsu-phoi xem`", 2) from None
     raise TruotRaoChan(f"đã Approve nhưng thẻ gộp đang ở {giu} - chờ họ `tsu-phoi tra` rồi chạy lại với --gop (ADR-0066)")
 
 
