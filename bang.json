@@ -22,23 +22,6 @@
    "het": 1798870607
   },
   {
-   "may": "asus",
-   "nhanh": "asus/docs/nhac-han-moi-phien",
-   "vung": [
-    "scripts/agent-hooks/README.md",
-    "scripts/agent-hooks/test-ap-mau-quyen.py",
-    "docs/AGENT_PROTOCOL.md",
-    "docs/API_ACCESS.md",
-    "docs/PLAN.md",
-    "docs/SECURITY_BASELINE.md",
-    "scripts/agent-hooks/nhac-han.py",
-    "scripts/agent-hooks/test-nhac-han.py",
-    "scripts/agent-hooks/so-han.py"
-   ],
-   "viec": "Nhac han o moi phien",
-   "het": 1798872464
-  },
-  {
    "may": "dell",
    "nhanh": "dell/docs/bo-ba-cum",
    "vung": [
@@ -65,11 +48,7 @@
    "het": 1798872930
   }
  ],
- "the": {
-  "may": "asus",
-  "nhanh": "asus/docs/nhac-han-moi-phien",
-  "het": 1798835300
- },
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -103,6 +82,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798829944,
+   "may": "asus",
+   "nhanh": "asus/docs/nhac-han-moi-phien",
+   "viec": "tra",
+   "cua": [
+    "asus",
+    "asus/docs/nhac-han-moi-phien"
+   ]
+  },
   {
    "luc": 1798829900,
    "may": "asus",
