@@ -36,6 +36,22 @@
    ],
    "viec": "Nhac han o moi phien",
    "het": 1798870461
+  },
+  {
+   "may": "dell",
+   "nhanh": "dell/docs/bo-ba-cum",
+   "vung": [
+    "scripts/check-ba-cum.py",
+    "scripts/test-check-ba-cum.py",
+    "scripts/check-standards.sh",
+    ".github/workflows/standards.yml",
+    "docs/APPLE_CICD.md",
+    "templates/trang-tai-ve/README.md",
+    "templates/legal/TERMS_OF_USE.md",
+    "templates/legal/OWNER_INFO.md"
+   ],
+   "viec": "Bỏ ba cụm từ trong lời giới thiệu",
+   "het": 1798870971
   }
  ],
  "the": null,
@@ -72,6 +88,22 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798827771,
+   "may": "dell",
+   "nhanh": "dell/docs/bo-ba-cum",
+   "viec": "nhan",
+   "vung": [
+    "scripts/check-ba-cum.py",
+    "scripts/test-check-ba-cum.py",
+    "scripts/check-standards.sh",
+    ".github/workflows/standards.yml",
+    "docs/APPLE_CICD.md",
+    "templates/trang-tai-ve/README.md",
+    "templates/legal/TERMS_OF_USE.md",
+    "templates/legal/OWNER_INFO.md"
+   ]
+  },
   {
    "luc": 1798827407,
    "may": "dell",
