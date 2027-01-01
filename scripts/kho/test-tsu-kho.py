@@ -205,6 +205,12 @@ try:
         chk(f"keystore kèm khoá khác ({ten}): mã 2, không báo khớp", dc(f"ks-{ten}", pem1, ly_do) == 2)
     cat_tep("ks-ban-sao", a__jks=p1, c__env=b"KS=" + base64.b64encode(p1), mat_khau=BM)
     chk("keystore và bản base64 của chính nó: khớp", dc("ks-ban-sao", pem1) == 0)
+    cong = subprocess.run(["openssl", "x509", "-noout", "-pubkey"], input=pem1.encode(), capture_output=True, check=True).stdout
+    cat_tep("ks-b64", a__jks__b64=base64.b64encode(p1), cong__pem=cong, mat_khau=BM)
+    chk("tệp .jks.b64 và khoá công khai PEM đi kèm: khớp", dc("ks-b64", pem1) == 0)
+    cat_tep("ks-dai", a__jks=p1, anh__json=b'{"anh":"' + base64.b64encode(bytes(range(256)) * 3000) + b'"}', mat_khau=BM)
+    luc = time.monotonic()
+    chk("dòng base64 1 MB: khớp và không treo", dc("ks-dai", pem1) == 0 and time.monotonic() - luc < 60)
     chk("chứng chỉ công khai bị cắt hoặc hỏng: mã 2, không phải lệch", dc("ks", pem1[:300], "bị cắt") == 2 and dc("ks", pem1.replace(pem1[100:160], "A" * 60), "hỏng") == 2)
     cat_tep("ks-cu", upload__jks=b"\xfe\xed\xfe\xed" + bytes(40), mat_khau=BM)
     chk("keystore JKS cũ: mã 2, nói rõ", dc("ks-cu", h1) == 2 and "JKS" in goi("van-tay", f"{A}/ky-cap-nhat/ks-cu")[1])
