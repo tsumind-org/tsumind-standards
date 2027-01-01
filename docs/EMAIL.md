@@ -1,4 +1,4 @@
-# THƯ ĐIỆN TỬ `*@tsumind.com`, `*@tsudev.com` - nhận, gửi, DNS, danh mục địa chỉ (v1.4.1)
+# THƯ ĐIỆN TỬ `*@tsumind.com`, `*@tsudev.com` - nhận, gửi, DNS, danh mục địa chỉ (v1.4.2)
 
 > **Bất khả xâm phạm cho mọi project/tool/phần mềm TsuMIND.** Mọi địa chỉ `*@tsumind.com`, `*@tsudev.com` xuất hiện trong mã, tài liệu,
 > website, ứng dụng, hồ sơ cửa hàng, manifest gói `MUST` có trong danh mục mục 3 và `MUST` nhận được thư. Mọi thư gửi
@@ -105,7 +105,11 @@ tạo địa chỉ riêng, trừ khi có lý do (lọc thư theo sản phẩm).
 5. Bỏ địa chỉ: gỡ khỏi mọi tài liệu/mã trước (`grep -rhoE "[A-Za-z0-9._%+-]+@(tsumind|tsudev)\.com"`), giữ luật thêm **ít nhất
    90 ngày** (thư cũ, bản app đã cài vẫn trỏ tới), rồi mới xoá luật và dòng trong bảng.
 
-## 5. DNS thư điện tử của `tsudev.com` (giá trị chuẩn - chỉ phiên điều phối được sửa)
+## 5. DNS thư điện tử của `tsumind.com` và `tsudev.com` (giá trị chuẩn - chỉ phiên điều phối được sửa)
+
+`tsumind.com` (đo 01/01/2027) có đủ các bản ghi trong bảng, thay tên miền tương ứng; khác ở bốn chỗ: DS ở nhà đăng ký Cloudflare, DKIM Resend là khoá riêng (`p=MIGf…CvgRZ…`),
+chính sách MTA-STS ở `https://mta-sts.tsumind.com/.well-known/mta-sts.txt` do Worker `tsumind-mta-sts` phục vụ, báo cáo TLS gửi `tls-rpt@tsumind.com`.
+Cấu hình nguồn: `iac/zone-tsumind/zone.json` ở `tsumind-infra`. Bảng dưới ghi theo `tsudev.com`:
 
 | Bản ghi                          | Giá trị                                                                  | Vai trò                               |
 | -------------------------------- | ------------------------------------------------------------------------ | ------------------------------------- |
@@ -227,6 +231,7 @@ query($z:String!,$s:Time!,$e:Time!){viewer{zones(filter:{zoneTag:$z}){
 
 ## 10. Lịch sử
 
+- **v1.4.2 - 01/01/2027**: mục 5 thêm giá trị DNS của `tsumind.com`.
 - **v1.4.1 - 01/01/2027**: `tsumind.com` đã xác minh ở Resend; thư an ninh và báo nhầm antivirus gửi từ `security@tsumind.com`; DKIM theo tên miền của `From`; mục 8.1 lấy token từ kho.
 - **v1.4.0 - 31/12/2026**: MTA-STS chuyển `enforce` ở hai tên miền.
 - **v1.2.0 - 16/12/2026** (LO-0044): địa chỉ công bố chuyển sang `@tsumind.com` (mục 3.1, đo luật + MX + nhật ký); `@tsudev.com` chỉ còn nhận
