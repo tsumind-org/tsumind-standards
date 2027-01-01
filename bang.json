@@ -16,6 +16,27 @@
    ],
    "viec": "ADR-0072: sửa theo rà độc lập",
    "het": 1798875564
+  },
+  {
+   "may": "dell",
+   "nhanh": "dell/feat/khoa-khoi-phuc",
+   "vung": [
+    "docs/adr/0073-khoa-khoi-phuc-o-ngan-rieng.md",
+    "docs/adr/0060-kho-khoa-ma-hoa-tren-onedrive.md",
+    "docs/adr/0052-*",
+    "docs/adr/0007-*",
+    "docs/adr/0053-loc-ip-cho-token-dung-tren-may.md",
+    "docs/adr/0058-agent-chi-dung-token-tu-kho.md",
+    "docs/MACHINE_REBUILD.md",
+    "docs/API_ACCESS.md",
+    "scripts/kho/tsu-kho.py",
+    "scripts/kho/test-tsu-kho.py",
+    "scripts/kv/**",
+    "scripts/agent-hooks/phase-context.py",
+    "scripts/theo-doi-ip.py"
+   ],
+   "viec": "ngăn riêng cho khoá khôi phục (ADR-0073)",
+   "het": 1798884969
   }
  ],
  "the": null,
@@ -62,6 +83,27 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798841769,
+   "may": "dell",
+   "nhanh": "dell/feat/khoa-khoi-phuc",
+   "viec": "nhan",
+   "vung": [
+    "docs/adr/0073-khoa-khoi-phuc-o-ngan-rieng.md",
+    "docs/adr/0060-kho-khoa-ma-hoa-tren-onedrive.md",
+    "docs/adr/0052-*",
+    "docs/adr/0007-*",
+    "docs/adr/0053-loc-ip-cho-token-dung-tren-may.md",
+    "docs/adr/0058-agent-chi-dung-token-tu-kho.md",
+    "docs/MACHINE_REBUILD.md",
+    "docs/API_ACCESS.md",
+    "scripts/kho/tsu-kho.py",
+    "scripts/kho/test-tsu-kho.py",
+    "scripts/kv/**",
+    "scripts/agent-hooks/phase-context.py",
+    "scripts/theo-doi-ip.py"
+   ]
+  },
   {
    "luc": 1798841133,
    "may": "dell",
@@ -1030,12 +1072,6 @@
     "scripts/tsu-phoi.py",
     "scripts/viec-trung.py"
    ]
-  },
-  {
-   "luc": 1798804184,
-   "may": "dell",
-   "nhanh": "dell/docs/ket-qua-kn-t9g0z",
-   "viec": "giu"
   }
  ]
 }
