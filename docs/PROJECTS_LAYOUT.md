@@ -156,6 +156,8 @@ Quy tắc:
    - `scripts/cau-hinh-phat-hanh.py --kiem <owner mới>/<repo>`: ruleset thẻ có thể mất người được vượt, khi đó không ai tạo được thẻ `v*`. Chủ dự án thêm lại tay.
    - Bật lại secret scanning, push protection, CodeQL default setup; đối chiếu Environment và secret với ảnh chụp trước khi chuyển.
    - Nơi ghim **ID chủ** của token OIDC: `versionsRaiseOidc.ts` ở `tsumind-org/tsumind`, phải sửa và triển khai trước lần phát hành kế.
+   - `CODEOWNERS` trỏ team của org cũ thì hết hiệu lực: tạo team ở org mới rồi sửa tệp, kiểm bằng `gh api repos/<owner>/<repo>/codeowners/errors`.
+   - Lệnh kiểm chữ ký Sigstore ghi danh tính theo owner: bản mới dùng owner mới, bản đã phát hành vẫn kiểm bằng owner cũ.
    - Org cũ để trống, `MUST NOT` xoá và `MUST NOT` tạo lại repo cùng tên: bản đã phát hành còn tải gói qua tên cũ.
 
 ### 7.4. Dời thư mục

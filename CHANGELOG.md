@@ -10,7 +10,7 @@ Mới nhất trên cùng.
 
 ## 13.193.0 - 01/01/2027
 
-- `cau-hinh-phat-hanh.py --kiem` báo TRƯỢT khi ruleset thẻ mất người được vượt (không ai tạo được thẻ `v*`, gặp ở Tmy LINK sau khi đổi chủ). `--ghi` không tự thêm lại, chủ dự án đặt tay.
+- `cau-hinh-phat-hanh.py --kiem` báo TRƯỢT khi ruleset thẻ mất người được vượt (quản trị không tạo được thẻ `v*`, gặp ở Tmy LINK sau khi đổi chủ). `--ghi` không tự thêm lại, chủ dự án đặt tay.
 - `PROJECTS_LAYOUT.md` v2.2.0 mục 7.3 điểm 4: việc phải làm khi repo chuyển chủ.
 - Tmy LINK nay ở `tsumind-org/tmylink`; org `TsuTmyLINK` để trống, không xoá, không tạo lại repo trùng tên.
 

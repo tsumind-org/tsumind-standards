@@ -119,12 +119,12 @@ def siet(ten: str, cu: dict) -> tuple[dict, list[str]]:
 
 
 def thieu_nguoi_vuot(ten: str, cu: dict) -> list[str]:
-    """Khuôn có người vượt mà ruleset không có: không ai tạo được thẻ. Chỉ báo, `--ghi` không thêm vì đó là nới quyền."""
+    """Khuôn có người vượt mà ruleset không có: quản trị không tạo được thẻ. Chỉ báo, `--ghi` không thêm vì đó là nới quyền."""
     khoa = lambda a: (a.get("actor_type"), a.get("actor_id"))
     co = {khoa(a) for a in cu.get("bypass_actors") or []}
     if all(khoa(a) in co for a in KHUON[ten]["vuot"]):
         return []
-    return ["thiếu người vượt Repository admin nên không ai tạo được thẻ v* (hay gặp sau khi repo đổi chủ); "
+    return ["thiếu người vượt Repository admin theo khuôn nên quản trị không tạo được thẻ v* (hay gặp sau khi repo đổi chủ); "
             "chủ dự án thêm tay: Settings > Rules > Rulesets, mục Bypass list"]
 
 
