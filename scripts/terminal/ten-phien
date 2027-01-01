@@ -42,7 +42,7 @@ def dung(loi):
 
 def loi_mo(vai, ten, repo, may, phieu):
     bang = "`./agents.sh dp`" if repo.lower() == "xanuicam/ubnd" else (
-        "`python3 ~/.claude/hooks/kiem-mot-may.py`, rồi `tsu-phoi xem`; repo chưa bật bảng thì không chạy `tsu-phoi nhan`, làm theo ADR-0055")
+        "`python3 ~/.claude/hooks/kiem-mot-may.py`, rồi `tsu-phoi xem`; in `CHƯA BẬT` thì không chạy `tsu-phoi nhan`, làm theo ADR-0055")
     d = [
         f"Bạn là phiên `{ten}`, repo `{repo}`, nhãn máy `{may}`.",
         f"1. Chạy `git fetch`, rồi đọc `AGENTS.md`, phần lưu ý đầu `logs/STATE.md` ở `origin/main`, `logs/state/{may}.md` nếu có.",

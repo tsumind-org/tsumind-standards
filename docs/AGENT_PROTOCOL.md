@@ -919,7 +919,7 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
 
 ### 7.6. Nhiều máy trong một repo (MUST - chủ dự án 25/12/2026 và 01/01/2027, ADR-0055, ADR-0066)
 
-**Repo đã bật bảng điều phối** (`tsu-phoi xem` in được vùng hay thẻ của ai đó, hoặc phiên này vừa nhận vùng): nhiều máy cùng ghi được, theo đúng thứ tự sau.
+**Repo đã bật bảng điều phối** (`tsu-phoi xem` in `Bảng điều phối: ĐÃ BẬT`, kể cả khi chưa ai giữ vùng): nhiều máy cùng ghi được, theo đúng thứ tự sau.
 
 | Bước | Lệnh |
 | --- | --- |
@@ -949,7 +949,7 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
 Số máy gợi ý: repo nhỏ một máy; trò chơi hai (lối chơi, hình và âm thanh); sản phẩm hai đến ba (lõi, giao diện, website). Thêm máy chỉ nhanh hơn khi có thêm phần việc tách rời:
 phần hay chạm nhau thì giao một máy.
 
-**Repo chưa bật bảng**: một máy ghi, theo năm điểm sau.
+**Repo chưa bật bảng** (`tsu-phoi xem` in `CHƯA BẬT`): một máy ghi, theo năm điểm sau.
 
 1. Một repo, tại một thời điểm, chỉ một máy có phiên ghi. Nhiều phiên trên cùng máy vẫn theo mục 3 và đầu mục 7.
 2. Máy khác chỉ đọc, hoặc gửi phiếu bằng nhánh riêng chỉ thêm tệp trong `logs/handover/`. `MUST NOT` sửa mã, tài liệu chuẩn, `STATE.md`, số phiên bản hay ADR.
