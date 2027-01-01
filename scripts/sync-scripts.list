@@ -38,6 +38,7 @@ don-ban-build.sh
 keo-moi-repo.sh
 trang-thai-sao-luu.sh
 nang-phien-ban.py
+thay-doi.py
 kiem-deploy.py
 quet-osv.py
 luu-y.py

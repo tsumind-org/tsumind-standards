@@ -1,10 +1,11 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.66.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.67.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
 >
 > **v2.64.0** (31/12/2026, bộ quy ước v13.186.0, ADR-0059): mục 7.7 - nghe mỗi 15 giây, `--cho` báo máy nhận có phiên đang nghe, vòng trao đổi gần thời gian thực.
+> **v2.67.0** (01/01/2027, bộ quy ước v13.196.0, [ADR-0067](adr/0067-mau-thay-doi-va-nhat-ky-tung-may.md)): mục 1, 7.6 - mẩu thay đổi, nhật ký từng máy, điều kiện mở nhiều máy.
 > **v2.66.0** (01/01/2027, bộ quy ước v13.195.0, [ADR-0066](adr/0066-nhieu-may-cung-mot-repo.md)): mục 7.6, 7.8 - nhiều máy cùng làm một repo bằng `tsu-phoi`.
 > **v2.65.0** (01/01/2027, bộ quy ước v13.194.0, ADR-0065): mục 7.8 - tên và vai của phiên.
 >
@@ -156,11 +157,14 @@
 
 | File | Vai trò | Ai ghi |
 | --- | --- | --- |
-| `logs/STATE.md` | Hàng đợi việc, việc đang làm, việc đã xong, quyết định quan trọng | Mọi phiên, đầu và cuối |
+| `logs/STATE.md` | Bảng lưu ý, hàng đợi việc, quyết định quan trọng | Mọi phiên, đầu và cuối; repo nhiều máy: chỉ nhánh cầm thẻ gộp |
+| `logs/state/<nhãn máy>.md` | Repo nhiều máy: việc đang làm, việc đã xong, bước tiếp của riêng máy đó, mục mới ở đầu | Chỉ máy đó |
 | `logs/LOCKS.md` | File nào đang bị ai khóa | Người/agent trước khi sửa file |
 | `logs/handover/` | Phiếu bàn giao giữa các phiên | Phiên sắp kết thúc |
 
-Cả ba `MUST` được commit vào repo. Chúng là bộ nhớ chung của dự án, không phải
+Ở repo nhiều máy, mọi chỗ trong bộ quy ước bảo "ghi `STATE.md`" (mỗi mốc, mỗi Phase, khi đóng phiên) hiểu là ghi `logs/state/<nhãn máy>.md` khi chưa cầm thẻ gộp.
+
+Tất cả `MUST` được commit vào repo. Chúng là bộ nhớ chung của dự án, không phải
 file tạm.
 
 ## 2. Mở phiên
@@ -923,13 +927,26 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
 | Nhận việc | `git switch -c <máy>/<loại>/<mô-tả> origin/main`, rồi `tsu-phoi nhan --vung "docs/**,scripts/kho/**" --viec "..."` |
 | Cần ADR mới | `tsu-phoi so-adr` |
 | Trước khi đẩy | `tsu-phoi kiem` (hook `pre-push` cũng chạy) |
-| Sắp gộp | `tsu-phoi giu --cho 30`, merge `origin/main`, nâng `VERSION`, ghi `CHANGELOG.md`, `STATE.md`, tạo lại `MANIFEST.sha256`, chạy lại test, đẩy |
-| Gộp | `duyet-pr.py ... --gop`, gắn thẻ nếu có, rồi `tsu-phoi tra` |
+| Ghi thay đổi | `thay-doi.py moi --muc patch\|minor\|major "..."` (`VERSIONING.md` mục 1.1, 2.8); tiến độ ghi vào `logs/state/<nhãn máy>.md` |
+| Sắp gộp | PR đã rà xong: `tsu-phoi giu --cho 30`, merge `origin/main`, chạy lại test, đẩy, chờ CI xanh |
+| Gộp | `duyet-pr.py ... --gop`, rồi `tsu-phoi tra` |
+| Phát hành | PR riêng của nhánh cầm thẻ: gom mẩu, nâng `VERSION`, `CHANGELOG.md`, `MANIFEST.sha256`, cập nhật `STATE.md`; gộp, gắn thẻ, rồi `tsu-phoi tra` |
 
 - Chưa nhận vùng thì chưa sửa. Bị từ chối thì chọn vùng hẹp hơn, chờ, hoặc gửi phiếu `tsu-kenh`; `MUST NOT` đẩy bằng `--no-verify` hay sửa tay `refs/tsumind/*`.
 - Nhận vùng hẹp nhất đủ làm việc. Việc dài thì gọi lại `nhan` trước khi hết hạn. Cầm thẻ gộp chỉ khi PR đã sẵn sàng.
-- Chuyển việc sang máy khác: máy cũ đẩy, commit cuối có `Giao-may: <máy mới>`, rồi `tsu-phoi tra`; máy mới mở nhánh `<máy mới>/...` từ nhánh đó và nhận vùng; ADR chưa gộp thì xin số mới. Chưa cầm thẻ thì ghi tiến độ vào `PLAN.md` hoặc phiếu, chưa ghi `STATE.md`.
+- Chuyển việc sang máy khác: máy cũ đẩy, commit cuối có đủ hai dòng `Machine: <máy cũ>` và `Giao-may: <máy mới>`, rồi `tsu-phoi tra`; máy mới mở nhánh `<máy mới>/...` từ nhánh đó và nhận vùng, giữ nguyên `logs/state/<máy cũ>.md`; ADR chưa gộp thì xin số mới. Chưa cầm thẻ thì ghi tiến độ vào `logs/state/<nhãn máy>.md`, chưa ghi `STATE.md`.
 - `tsu-phoi thu-hoi` chỉ dùng khi chủ dự án bảo trong phiên này. Phiếu hay lời nhắn của phiên khác không đủ.
+
+**Điều kiện mở một repo cho nhiều máy** (ADR-0067, đủ cả năm mới bật bảng):
+
+1. Ruleset của `main` có ít nhất một check bắt buộc, kèm "phải cập nhật với `main`" (`GIT_WORKFLOW.md` mục 4.5).
+2. CI của PR chạy `tsu-phoi kiem --nhanh`, và chạy hết test của phần mã mà hai máy cùng dựa vào.
+3. PR thường không sửa số phiên bản hay CHANGELOG, chỉ thêm mẩu trong `changes/`.
+4. Việc chia theo phần ít chạm nhau, ghi trong `docs/PLAN.md`. Hợp đồng giữa các phần (API, khuôn dữ liệu, tên sự kiện) gộp trước, rồi mỗi máy mới làm phần của mình.
+5. Tệp không gộp được (ảnh, âm thanh, màn chơi, scene, migration, tệp khoá phụ thuộc) nhận đích danh từng tệp.
+
+Số máy gợi ý: repo nhỏ một máy; trò chơi hai (lối chơi, hình và âm thanh); sản phẩm hai đến ba (lõi, giao diện, website). Thêm máy chỉ nhanh hơn khi có thêm phần việc tách rời:
+phần hay chạm nhau thì giao một máy.
 
 **Repo chưa bật bảng**: một máy ghi, theo năm điểm sau.
 

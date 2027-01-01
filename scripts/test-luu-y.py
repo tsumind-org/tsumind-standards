@@ -65,6 +65,10 @@ with tempfile.TemporaryDirectory() as g:
     ghi("logs/handover/a.md", "nhắc khoá cũ\n")
     m, ra = chay("--tim", "KHOÁ CŨ")
     ca("tìm cả phần lưu trữ và phiếu", m == 0 and "STATE_LUU_TRU.md:1" in ra and "handover/a.md:1" in ra)
+    os.makedirs(g + "/logs/state")
+    ghi("logs/state/lm.md", "# lm\nkhoá cũ ở máy\n")
+    ca("tìm cả nhật ký từng máy", "logs/state/lm.md:2" in chay("--tim", "khoá cũ")[1])
+    ca("hook trỏ tới nhật ký từng máy", "`logs/state/lm.md`" in hook())
     ca("tìm không thấy => mã 1", chay("--tim", "zzz")[0] == 1)
 
 print(f"{dat}/{tong} đạt")

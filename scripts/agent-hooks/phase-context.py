@@ -473,6 +473,10 @@ def main():
         if os.path.isfile(os.path.join(root, s)):
             out += luu_y(os.path.join(root, s), s)
             break
+    nhat_ky = sorted(glob.glob(os.path.join(root, "logs", "state", "*.md")), key=os.path.getmtime, reverse=True)
+    if nhat_ky:
+        out.append("- Nhat ky tung may (doc muc dau tep cua may minh): "
+                   + ", ".join(f"`{os.path.relpath(p, root)}`" for p in nhat_ky[:6]))
     ho = sorted(glob.glob(os.path.join(root, "logs", "handover", "*.md")))
     if ho:
         out.append(f"- Phieu ban giao moi nhat: `{os.path.relpath(ho[-1], root)}`")

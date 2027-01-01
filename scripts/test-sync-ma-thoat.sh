@@ -10,7 +10,13 @@ mkdir -p "$TMP/tsumind-standards-main" "$TMP/bin"
 (cd "$TMP/tsumind-standards-main" && find . -type f ! -name MANIFEST.sha256 -print0 | sort -z | xargs -0 sha256sum > "$TMP/m" && mv "$TMP/m" MANIFEST.sha256)
 tar -czf "$TMP/goi.tar.gz" -C "$TMP" tsumind-standards-main
 printf '#!/bin/sh\ncat "%s"\n' "$TMP/goi.tar.gz" > "$TMP/bin/curl"
-chmod +x "$TMP/bin/curl"
+# git giả: thẻ không theo thứ tự, có thẻ sai khuôn; $THE_HONG thì như mất mạng.
+cat > "$TMP/bin/git" <<'GIT'
+#!/bin/sh
+[ -z "${THE_HONG:-}" ] || exit 128
+for t in v9.9.9 v13.10.0 v13.9.0 v99 v14.0.0-beta.1 v2.0.0; do printf '%040d\trefs/tags/%s\n' 0 "$t"; done
+GIT
+chmod +x "$TMP/bin/curl" "$TMP/bin/git"
 fails=0
 
 ca() { # $1 mô tả, $2 nội dung package.json (rỗng = không có), $3 chuỗi phải có
@@ -29,6 +35,19 @@ ca() { # $1 mô tả, $2 nội dung package.json (rỗng = không có), $3 chu�
 
 ca "không có package.json" "" "tokens đã đổi"
 ca "package.json không có script token" '{"scripts": {"test": "x"}}' "tokens đã đổi"
+ca "không truyền --ref: lấy thẻ cao nhất đúng khuôn" "" "@ v13.10.0 ..."
+d="$(mktemp -d -p "$TMP")"; mkdir -p "$d/scripts"; cp "$ROOT/scripts/sync-standards.sh" "$d/scripts/"
+chay() { (cd "$d" && PATH="$TMP/bin:$PATH" bash scripts/sync-standards.sh "$@" 2>&1); }
+if ! out="$(THE_HONG=1 chay)" && grep -q 'không lấy được danh sách' <<<"$out" && [[ ! -e "$d/.standards" ]]; then
+  echo "ĐẠT: không lấy được thẻ thì dừng, không ghi gì"
+else
+  echo "TRƯỢT: không lấy được thẻ"; fails=$((fails + 1))
+fi
+if out="$(THE_HONG=1 chay --ref v1.0.0)" && grep -qF '@ v1.0.0 ...' <<<"$out" && out="$(THE_HONG=1 chay --check)" && grep -qF '@ v1.0.0 ...' <<<"$out"; then
+  echo "ĐẠT: --ref và --check theo nhãn ghim không cần danh sách thẻ"
+else
+  echo "TRƯỢT: --ref hoặc --check theo nhãn ghim"; tail -4 <<<"$out"; fails=$((fails + 1))
+fi
 ca "package.json có script token" '{"scripts": {"tokens:check": "x"}}' "liên quan trong package.json: tokens:check"
 # ADR-0061: tạo CLAUDE.md khi repo có AGENTS.md mà chưa có; đã có thì giữ nguyên; không có AGENTS.md thì không tạo.
 for co_san in khong co khong-agents; do

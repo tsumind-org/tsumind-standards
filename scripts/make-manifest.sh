@@ -2,8 +2,8 @@
 # make-manifest.sh - sinh MANIFEST.sha256 cho toàn bộ file quy ước.
 #
 # MANIFEST là thứ cho phép repo con phát hiện mình đã lệch bản quy ước nào,
-# và phát hiện file bị sửa tay sau khi đồng bộ. Chạy lại sau MỌI thay đổi nội
-# dung quy ước, trước khi commit.
+# và phát hiện file bị sửa tay sau khi đồng bộ. Chỉ chạy ở PR phát hành, sau
+# `thay-doi.py gom --ghi` (docs/VERSIONING.md mục 1.1).
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."

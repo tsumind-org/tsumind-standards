@@ -3,6 +3,7 @@
 - **Trạng thái**: CHẤP NHẬN - chủ dự án yêu cầu trực tiếp ngày 01/01/2027, bộ quy ước `v13.195.0`
 - **Ngày**: 01/01/2027
 - **Thay**: [ADR-0055](0055-mot-repo-mot-may-co-phien-ghi.md) mục 2.1 điểm 1, 2, 5, 6 và [ADR-0065](0065-ten-va-vai-cua-phien.md) mục 2 điểm 3, **chỉ ở repo đã bật bảng**. Repo chưa bật vẫn theo hai ADR đó
+- **Bị thay một phần**: mục 2 điểm 4 (phần số phiên bản) và hai hệ quả về thẻ gộp, `STATE.md` bởi [ADR-0067](0067-mau-thay-doi-va-nhat-ky-tung-may.md)
 - **Liên quan**: [ADR-0059](0059-kenh-phieu-chung-cho-moi-may.md), `AGENT_PROTOCOL.md` mục 7.6, 7.8
 
 ## 1. Bối cảnh
@@ -26,7 +27,7 @@ ADR-0065 mục 4 nêu điều kiện để mở: bảng nhận vùng tệp mà m
    Nhánh Dependabot không nhận vùng được nên bỏ qua CI và chỉ cần thẻ đang trống. `giu` xét lại vùng của nhánh trước khi cấp thẻ. Không đọc được bảng thì không đẩy, không gộp.
 9. **Bảng mất hay bị ép ghi**: ruleset của GitHub không phủ `refs/tsumind/*`. Mỗi máy nhớ bản mới nhất từng thấy; bảng trên GitHub mất hoặc không nối tiếp bản đó thì mọi lệnh dừng, in cách khôi phục.
 10. **Chuyển việc sang máy khác** (thay ADR-0055 mục 2.1 điểm 5): máy cũ đẩy nhánh, commit cuối có dòng `Giao-may: <máy mới>`, rồi `tsu-phoi tra`;
-    máy mới mở nhánh tiền tố của mình từ nhánh đó, nhận vùng, làm tiếp. ADR chưa gộp thì xin số mới, vì số cũ đã cấp cho nhánh cũ.
+    máy mới mở nhánh tiền tố của mình từ nhánh đó, nhận vùng, làm tiếp. Nhật ký `logs/state/<máy cũ>.md` đi theo nhánh thì giữ y nguyên bản lúc giao. ADR chưa gộp thì xin số mới, vì số cũ đã cấp cho nhánh cũ.
 
 ## 3. Hệ quả
 
