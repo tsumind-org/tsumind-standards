@@ -1190,3 +1190,18 @@ Mỗi tin nhắn một bước, chờ chủ dự án xác nhận. Việc thuộc
 - [ ] Giai đoạn 8
 
 Nghiệm thu: mọi giai đoạn đạt dòng "Xong khi" của phiếu, hoặc có lý do giữ lại được chủ dự án đồng ý.
+
+## Phase XT1 - Xoá 15 token Cloudflare UBND đã vô hiệu hoá (⏰ 16/01/2027, chủ dự án yêu cầu 02/01/2027)
+
+Ngày 02/01/2027 đã vô hiệu hoá (bật lại được), chưa xoá. Phiếu báo các máy: agent-kb #75.
+
+- Cloudflare Tunnel API Token for xanuicam.vn (10 token): `21aebf`, `d4b123`, `2ac303`, `d983be`, `b3d74b`, `93eb68`, `f913ad`, `ab49d3`, `4a1483`, `2ac3b1`
+- `20261111-token` (`6e385e`), `20260819-WAF-RateLimit-Management` (`4bb141`), `-Management2` (`2cc0eb`), `Cloudflare Agent Token - 2026-08-25` (`8998e5`), `20270101-R2-Account-Token` (`0ad97f`, token tài khoản)
+
+- [ ] Ngay sau khi PR #694 gộp: sửa dòng nhắc hạn trong `AGENTS.md` mục 2 theo `AGENT_PROTOCOL.md` mục 7.5 mới
+- [ ] Từ 16/01/2027: kiểm không có lỗi 401/403, website, CI, sao lưu và đường hầm của UBND chạy bình thường; hỏi phiên điều phối UBND
+- [ ] Token nào phải bật lại thì bật, ghi lý do, không xoá
+- [ ] Xoá phần còn lại: xoá không khôi phục được, chế độ auto chặn thao tác này nên chủ dự án tự bấm hoặc cho phép lúc làm
+- [ ] Đọc lại danh sách token, ghi kết quả vào `logs/STATE.md`
+
+Nghiệm thu: 15 token không còn trên dashboard (hoặc có lý do giữ lại), dịch vụ UBND vẫn chạy.
