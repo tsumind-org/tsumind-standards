@@ -98,7 +98,7 @@
 - [ADR-0065](adr/0065-ten-va-vai-cua-phien.md) - **tên và vai của phiên** khi nhiều máy cùng hoạt động: `<Vai> <Dự án> <MÁY>`, lệnh `ten-phien`, mỗi repo một phiên điều phối, `v13.194.0`
 - [ADR-0066](adr/0066-nhieu-may-cung-mot-repo.md) - **nhiều máy cùng làm một repo**: nhận vùng tệp, thẻ gộp, cấp số ADR bằng `tsu-phoi`, `v13.195.0`
 - [ADR-0067](adr/0067-mau-thay-doi-va-nhat-ky-tung-may.md) - **mỗi PR một mẩu thay đổi**, số phiên bản chỉ sinh lúc phát hành, nhật ký trạng thái theo từng máy, điều kiện mở repo cho nhiều máy, `v13.196.0`
-- [ADR-0068](adr/0068-tmux-bat-buoc.md) - **bắt buộc tmux trên máy chạy agent**, phiên điều phối và phiên chạy dài mở trong tmux, giao diện là tuỳ chọn, `v13.198.0`
+- [ADR-0068](adr/0068-tmux-bat-buoc.md) - **bắt buộc tmux trên máy chạy agent**, phiên điều phối và phiên chạy dài mở trong tmux, `v13.198.0`; giao diện terminal giống nhau trên mọi máy, `v@BAN_KE@`
 - [ADR-0069](adr/0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md) - **ngoại lệ "quảng cáo có thưởng"**: chỉ bản quốc tế của trò chơi có tên, gói app riêng, không mở ở Việt Nam; khối `rewarded_ads`, `v13.199.0`
 - [ADR-0070](adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md) - **ngoại lệ "sao lưu ván chơi vào Google Drive của người chơi"**: đăng nhập Google tuỳ chọn, chưa có Facebook; khối `game_cloud_save`, `v13.199.0`
 - [ADR-0071](adr/0071-lop-hoc-co-tai-khoan-giao-vien.md) - ngoại lệ cho website lớp học TsuClass có tài khoản giáo viên và máy chủ giữ tên, điểm học sinh

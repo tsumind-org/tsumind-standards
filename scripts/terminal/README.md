@@ -66,13 +66,18 @@ và `~/.bashrc` dòng dưới, rồi mở lại tmux. `cai-may.sh --kiem` in LƯ
 case "${LANG:-}" in *[Uu][Tt][Ff]-8*|*[Uu][Tt][Ff]8*) ;; *) export LANG=vi_VN.UTF-8 ;; esac
 ```
 
-**Dấu nhắc gọn (tuỳ chọn, cần `starship`)**: `~/.config/starship.toml`
+### 1.1. Giao diện chung (bắt buộc, ADR-0068 mục 2 điểm 4)
 
-```toml
-add_newline = false
-command_timeout = 300
-format = "$directory$git_branch$git_status$nodejs$rust$golang$python$cmd_duration$line_break$character"
-```
+Màu `One Half Dark`, phông `JetBrainsMono NF` cỡ 11, dấu nhắc `starship`. `cai-may.sh` cài `starship.toml` và báo phần còn thiếu.
+
+1. `starship`: `sudo apt install starship` (Ubuntu từ 25.04). Không có `sudo` thì lấy từ kho Ubuntu, `apt` tự kiểm chữ ký:
+
+   ```bash
+   d="$(mktemp -d)" && cd "$d" && apt-get download starship && dpkg -x starship_*.deb . && install -m 755 usr/bin/starship ~/.local/bin/starship
+   ```
+
+2. Phông: tải `JetBrainsMono.zip` ở trang phát hành `ryanoasis/nerd-fonts`, đối chiếu `SHA-256.txt` cùng bản, chọn các tệp `JetBrainsMonoNerdFont-*.ttf` rồi bấm chuột phải, chọn **Cài đặt**.
+3. `python3 -I scripts/terminal/giao-dien.py --ghi` đặt dòng nạp vào `~/.bashrc` và sửa Windows Terminal (sao lưu `settings.json` trước). Mở cửa sổ mới để thấy thay đổi.
 
 ## 2. Dùng
 
