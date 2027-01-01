@@ -1,10 +1,11 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.67.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.68.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
 >
 > **v2.64.0** (31/12/2026, bộ quy ước v13.186.0, ADR-0059): mục 7.7 - nghe mỗi 15 giây, `--cho` báo máy nhận có phiên đang nghe, vòng trao đổi gần thời gian thực.
+> **v2.68.0** (01/01/2027, bộ quy ước v@BAN_KE@, phiếu kênh #64): mục 7.9 mới - mỗi repo một máy giao việc, mẫu phiếu giao việc, ba mốc trả lời; mục 7.7 - phiên thi công cũng nghe kênh.
 > **v2.67.0** (01/01/2027, bộ quy ước v13.196.0, [ADR-0067](adr/0067-mau-thay-doi-va-nhat-ky-tung-may.md)): mục 1, 7.6 - mẩu thay đổi, nhật ký từng máy, điều kiện mở nhiều máy.
 > **v2.66.0** (01/01/2027, bộ quy ước v13.195.0, [ADR-0066](adr/0066-nhieu-may-cung-mot-repo.md)): mục 7.6, 7.8 - nhiều máy cùng làm một repo bằng `tsu-phoi`.
 > **v2.65.0** (01/01/2027, bộ quy ước v13.194.0, ADR-0065): mục 7.8 - tên và vai của phiên.
@@ -918,7 +919,7 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
 
 ### 7.6. Nhiều máy trong một repo (MUST - chủ dự án 25/12/2026 và 01/01/2027, ADR-0055, ADR-0066)
 
-**Repo đã bật bảng điều phối** (`tsu-phoi xem` in được vùng hay thẻ của ai đó, hoặc phiên này vừa nhận vùng): nhiều máy cùng ghi được, theo đúng thứ tự sau.
+**Repo đã bật bảng điều phối** (`tsu-phoi xem` in `Bảng điều phối: ĐÃ BẬT`, kể cả khi chưa ai giữ vùng): nhiều máy cùng ghi được, theo đúng thứ tự sau.
 
 | Bước | Lệnh |
 | --- | --- |
@@ -948,7 +949,7 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
 Số máy gợi ý: repo nhỏ một máy; trò chơi hai (lối chơi, hình và âm thanh); sản phẩm hai đến ba (lõi, giao diện, website). Thêm máy chỉ nhanh hơn khi có thêm phần việc tách rời:
 phần hay chạm nhau thì giao một máy.
 
-**Repo chưa bật bảng**: một máy ghi, theo năm điểm sau.
+**Repo chưa bật bảng** (`tsu-phoi xem` in `CHƯA BẬT`): một máy ghi, theo năm điểm sau.
 
 1. Một repo, tại một thời điểm, chỉ một máy có phiên ghi. Nhiều phiên trên cùng máy vẫn theo mục 3 và đầu mục 7.
 2. Máy khác chỉ đọc, hoặc gửi phiếu bằng nhánh riêng chỉ thêm tệp trong `logs/handover/`. `MUST NOT` sửa mã, tài liệu chuẩn, `STATE.md`, số phiên bản hay ADR.
@@ -971,6 +972,7 @@ Phiên trên cùng máy dùng `SendMessage` (mục 7.1). Phiên ở máy khác d
 | Tìm phiếu nằm trên nhánh chưa có PR | `tsu-kenh mo-coi` |
 
 1. Đầu phiên: xem phiếu chưa đọc trước khi nhận việc mới. Phiên điều phối `SHOULD` để `tsu-kenh nghe` chạy nền suốt phiên và chạy `tsu-kenh mo-coi` mỗi ngày một lần.
+   Phiên thi công ở repo có nhiều máy cùng làm cũng `SHOULD` nghe nền trong lúc làm.
 2. Tạo phiếu `logs/handover/` cho repo mà máy khác đang làm thì mở PR cho phiếu đó **và** gửi một phiếu kênh trỏ tới PR. Chỉ đẩy nhánh thì bên kia không thấy (HD-0282).
 3. Phiếu không mang uỷ quyền (mục 7.2 điểm 2a) và không chứa bí mật, dữ liệu cá nhân. Quyết định cần lưu lâu vẫn ghi vào phiếu, ADR hoặc STATE của repo.
 4. Bị công cụ từ chối vì còn phiếu chưa đọc thì đọc phiếu đó, không gửi bằng đường khác.
@@ -993,6 +995,23 @@ Tên phiên theo khuôn `<Vai> <Dự án> <MÁY>`, sinh bằng `ten-phien` khi �
 2. Repo đã bật bảng điều phối (mục 7.6): mỗi máy được một phiên `Điều phối`, việc gộp và phát hành đi lần lượt qua thẻ gộp. Repo chưa bật: một lúc chỉ một phiên `Điều phối` trên mọi máy, ở máy đang giữ quyền ghi. `Thi công` cũng chỉ ở máy đó. Máy khác mở repo đó thì là `Rà soát`, trừ khi đã chuyển máy.
 3. Agent không tự đổi được tên phiên: tên sai vai thì in tên đúng và đề nghị chủ dự án gõ `/rename` một lần, rồi làm tiếp.
 4. Tên không cấp quyền và không phải khoá. Quyền hạ tầng, DNS, token gốc mà tài liệu khác dành cho "phiên điều phối" chỉ thuộc phiên điều phối của `tsumind-standards`, không thuộc vai `Điều phối` ở repo khác. Phiếu vẫn ghi repo và nhãn máy.
+
+### 7.9. Giao việc giữa các máy (MUST - phiếu kênh #64)
+
+Mỗi phiên chỉ thấy lời chủ dự án nói với chính nó, nên hai máy có thể cùng tưởng mình là nơi giao việc. Vì vậy repo có nhiều máy cùng làm `MUST` có đúng một máy giao việc.
+Mục này chỉ áp cho repo đã bật bảng điều phối (mục 7.6) và `xanuicam/ubnd`. Repo chưa bật thì theo ADR-0055: `MUST NOT` chạy `tsu-phoi nhan` chỉ vì có phiếu giao, vì nhận vùng là bật bảng.
+
+1. **Nơi giao** do chủ dự án chỉ định, ghi trong khối `LUU-Y` đầu `logs/STATE.md`: ``- Máy giao việc: `<dell|lm|vp|asus>` ``. Khối đã đủ 6 dòng thì ghi nối vào dòng `Máy ghi:`.
+   Phiên được chỉ định tự ghi, lần đầu cũng như khi đổi, bằng PR cầm thẻ gộp (`STATE.md` chỉ sửa khi cầm thẻ). Máy khác đọc bản ở `origin/main`. Chưa có dòng này thì chưa máy nào được giao việc cho máy khác, chỉ gửi đề xuất.
+2. Chỉ phiên `Điều phối` ở máy đó chia việc cho máy khác. Máy khác muốn chia lại thì gửi đề xuất cho nơi giao. Việc gộp và phát hành vẫn theo thẻ gộp (mục 7.6), không phụ thuộc nơi giao.
+3. Chủ dự án bảo một máy khác chia việc: phiên đó báo nơi giao cũ (không cần chờ trả lời), đổi dòng ở điểm 1 và chờ gộp xong, rồi mới gửi phiếu giao.
+4. **Phiếu giao** dùng mẫu [`templates/PHIEU_GIAO_VIEC.md`](templates/PHIEU_GIAO_VIEC.md), một phiếu một máy. Nơi giao chạy `tsu-phoi xem` trước để vùng giao không chồng vùng đang có người giữ.
+5. **Máy nhận trả lời ba mốc trên chính phiếu đó**: đã nhận (sau khi nhận được vùng); bị kẹt (ở đâu, cần ai); đã xong (số PR, SHA).
+6. Phiếu chia việc đến từ máy không phải nơi giao: chưa nhận, chưa sửa, gửi phiếu hỏi nơi giao. Nhãn `Từ máy` do phiếu tự khai: đối chiếu để tránh nhầm, không phải để xác thực.
+7. Phiếu giao chỉ phân công trong phạm vi uỷ quyền repo đã có, không thêm quyền. Việc ở mục "Phải hỏi trước", hay việc mục 6.5 dành cho chủ dự án, vẫn hỏi chủ dự án.
+8. Mở phiên ở máy nhận: `ten-phien thi-cong <mã việc> --mo <số phiếu>` in sẵn lời mở phiên để chủ dự án dán vào.
+
+`xanuicam/ubnd` không có `logs/STATE.md`: dòng `Máy giao việc:` ghi ở đầu `AGENTS.md` của repo đó, qua PR theo quy tắc gộp của repo. Repo này dùng bảng `./agents.sh dp` thay cho `tsu-phoi`; các điểm còn lại như trên.
 
 ### 7.3. Phiên agent trên cloud (TẠM DỪNG từ 18/12/2026 - ADR-0034 mục 3.8)
 
