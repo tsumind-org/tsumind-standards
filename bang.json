@@ -9,6 +9,18 @@
    ],
    "viec": "phát hành 13.198.0",
    "het": 1798856185
+  },
+  {
+   "may": "dell",
+   "nhanh": "dell/feat/giao-viec-giua-cac-may",
+   "vung": [
+    "docs/AGENT_PROTOCOL.md",
+    "docs/templates/PHIEU_GIAO_VIEC.md",
+    "scripts/terminal/ten-phien",
+    "scripts/terminal/test-ten-phien.py"
+   ],
+   "viec": "giao việc giữa các máy (phiếu kênh 64)",
+   "het": 1798856757
   }
  ],
  "the": {
@@ -34,6 +46,18 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798813557,
+   "may": "dell",
+   "nhanh": "dell/feat/giao-viec-giua-cac-may",
+   "viec": "nhan",
+   "vung": [
+    "docs/AGENT_PROTOCOL.md",
+    "docs/templates/PHIEU_GIAO_VIEC.md",
+    "scripts/terminal/ten-phien",
+    "scripts/terminal/test-ten-phien.py"
+   ]
+  },
   {
    "luc": 1798813064,
    "may": "asus",
