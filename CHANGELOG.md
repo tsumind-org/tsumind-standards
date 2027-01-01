@@ -8,6 +8,10 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.190.2 - 01/01/2027
+
+- `TESTING_QUALITY.md` mục 5: làm rõ cách cố định ngày trong test, sau khi hai repo đỏ đúng ngày 01/01/2027 vì ngày ghi cứng.
+
 ## 13.190.1 - 01/01/2027
 
 - `duyet-pr.py`: thông báo nhánh cũ và commit lạ chỉ cách dùng `@dependabot recreate` cho PR Dependabot, không còn gợi ý `update-branch`.

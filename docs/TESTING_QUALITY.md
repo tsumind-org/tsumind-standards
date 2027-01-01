@@ -1,4 +1,6 @@
-# CHUẨN KIỂM THỬ VÀ CHẤT LƯỢNG MÃ (v2.11.0)
+# CHUẨN KIỂM THỬ VÀ CHẤT LƯỢNG MÃ (v2.11.1)
+
+> **v2.11.1** (01/01/2027, bộ quy ước v13.190.2): mục 5 cách cố định ngày trong test.
 
 > **v2.11.0** (01/01/2027, bộ quy ước v13.187.0, phiếu KN-0110 từ `tsumind-giai-do-nui-cam`): mục 8.1 cổng "không chậm dần" và danh sách kiểm chạy mượt.
 
@@ -75,6 +77,8 @@ Không phụ thuộc tỉ lệ bao phủ, những chỗ sau `MUST` có test:
 - Một test khẳng định **một hành vi**.
 - `MUST NOT` có test phụ thuộc thứ tự chạy, phụ thuộc thời gian thật, hay phụ
   thuộc mạng. Cố định đồng hồ, giả lập mạng.
+  Ngày ghi cứng chỉ dùng khi giờ "hiện tại" cũng được truyền vào. Mã đọc giờ máy thì sửa để nhận giờ từ ngoài (tham số hoặc đồng hồ giả)
+  rồi truyền ngày cố định trong test. Ngày 01/01/2027 test ghi cứng "Tháng 12/2026" (`app-lich`) và mốc "tương lai" đã tới ngày (`qulythuchi`) cùng đỏ dù mã không đổi, chặn cả PR vá bảo mật.
 - **Giá trị giả trong test** (XD-0018): `MUST NOT` gán chuỗi literal cho biến tên `password`, `passwd`, `pwd`, `secret`, `token`. Dùng tên trung tính và giá trị rõ
   là giả (`test-only-not-real-01`), vì bộ quét bí mật bên ngoài chặn PR và agent không tự đóng cảnh báo đó được.
 - `MUST NOT` có `sleep` cố định trong E2E. Chờ theo điều kiện.
