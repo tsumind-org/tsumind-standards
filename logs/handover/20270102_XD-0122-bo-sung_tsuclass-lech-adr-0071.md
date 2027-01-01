@@ -33,5 +33,7 @@
 - **Đã làm** (phiên điều phối, 02/01/2027), sửa thẳng vào ADR-0071 đề xuất:
   - Đăng nhập: nhận Cloudflare Access cho `/system`, chỉ danh sách email người vận hành. Khu `/teacher` cũ phải gỡ trước khi nhập dữ liệu thật.
   - Dữ liệu: đã thêm danh mục dữ liệu vận hành và thời hạn. Thêm một yêu cầu: nhật ký không chứa điểm hay tên đầy đủ của học sinh. Repo kiểm lại nhật ký sửa lớp theo câu này.
-  - Xoá: giữ thiết kế hiện tại, quản trị viên trường xoá lớp và tài khoản. Repo xác nhận ai xoá được trường.
+  - Xoá: giữ thiết kế hiện tại, quản trị viên trường xoá lớp và tài khoản. Repo đã xác nhận: chỉ quản trị hệ thống xoá được trường, sau khi khoá và chờ đủ hạn.
+  - Nhật ký: repo xác nhận không chứa tên hay điểm học sinh. Bản trước của danh sách (tối đa 30 ngày) có tên và điểm nên ADR ghi thành mục dữ liệu riêng.
+  - Gỡ `/teacher` cũ: task 24.12 của repo.
 - **Còn lại**: ADR vẫn là ĐỀ XUẤT; theo dõi tiếp ở phiếu XD-0122.

@@ -26,6 +26,8 @@ tên và điểm học sinh. ADR-0008 cấm cả hai việc: có tài khoản v�
 - Giáo viên: họ tên, email, trường, vai trò, khoá công khai của passkey. Học sinh: tên hiển thị trong lớp và điểm.
 - Dữ liệu vận hành: bộ câu hỏi, mã tài khoản nội bộ, bản băm của mã mời và mã khôi phục, nhật ký quản trị (tối đa 365 ngày), nhật ký sửa lớp và đăng nhập (tối đa 180 ngày). Nhật ký `MUST NOT` chứa
   điểm hay tên đầy đủ của học sinh. Địa chỉ IP chỉ ở bộ nhớ để giới hạn tần suất, không lưu.
+- Bản trước của danh sách lớp, giữ tối đa 30 ngày để khôi phục, có tên và điểm học sinh. Đây là dữ liệu học sinh chứ không phải nhật ký: cùng mức bảo vệ và quyền xem như bản đang dùng, xoá lớp thì
+  xoá theo đúng hạn này, và trang quyền riêng tư phải nêu.
 - `MUST NOT` thu: ngày sinh, địa chỉ, số điện thoại, ảnh, mã định danh của học sinh, vị trí, dữ liệu sức khoẻ.
 - Giao diện nhập danh sách lớp nhắc giáo viên có thể dùng tên gọi ngắn hoặc số thứ tự thay cho họ tên đầy đủ.
 - Không quảng cáo, không đo lường, không script của bên thứ ba.
