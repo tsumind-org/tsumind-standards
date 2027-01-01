@@ -9,6 +9,12 @@
 
 Người chơi có tài khoản Google cần được xếp hạng và giữ tiến độ khi đổi máy. Người không có tài khoản vẫn phải chơi đủ và lưu được điểm.
 
+Lời chủ dự án ngày 02/01/2027 (nguyên văn phần quyết định):
+
+> "bắt buộc mọi lập trình viên/agent trong quá trình xây dựng/phát triển các dự án/project/repo/phần mềm/tool/app trò chơi phải tuân thủ
+> nguyên tắc xây dựng/phát triển hoàn thiện tính năng đăng nhập bằng tài khoản Google và tính năng "Không có tài khoản, tham gia chế độ
+> khách" nhưng chế độ khách sẽ không được xếp hạng/đồng bộ dữ liệu trên hệ thống [...] (hoặc có thể sử dụng tên nút chuyên nghiệp hơn [...])"
+
 ## 2. Quyết định
 
 Áp cho **mọi** sản phẩm là trò chơi, trên mọi nền tảng đang phát triển. Lập trình viên và agent `MUST` hoàn thiện cả hai lối vào.
@@ -52,6 +58,22 @@ Nghị định 147/2024/NĐ-CP đặt điều kiện cho trò chơi điện tử
 số điện thoại Việt Nam, quy định riêng cho người dưới 16 tuổi. Trò chơi có đăng nhập và xếp hạng trên máy chủ có thể thuộc diện này
 (**cần xác minh** bằng văn bản gốc). Dữ liệu người chơi còn theo Luật 91/2025. Phase TC1 `MUST` trình chủ dự án kết luận trước khi mở xếp hạng
 cho người chơi ở Việt Nam. Agent không tự nộp hồ sơ (ADR-0062).
+
+### 2.6. Trẻ em
+
+Không hỏi tuổi chỉ để bật đăng nhập sao lưu (ADR-0070 mục 2.6). Xếp hạng giữ dữ liệu trên máy chủ nên trẻ em cần người đại diện đồng ý
+(`LEGAL_COMPLIANCE.md`; mốc tuổi của NĐ 147/2024 khác mốc của luật dữ liệu cá nhân, **cần xác minh**). Phase TC1 chốt cách xin đồng ý trước khi mở.
+
+### 2.7. Sửa điểm nào của ADR cũ
+
+| ADR | Điểm sửa | Giữ nguyên |
+| --- | --- | --- |
+| ADR-0008 mục 2.1, 2.2 | Trò chơi được đăng nhập Google; xếp hạng là đường mạng mới, chỉ mở sau Phase TC1 | E1-E5, cấm telemetry và SDK theo dõi |
+| ADR-0044 mục 4 | Không đổi: danh sách app công việc không dính tới trò chơi | toàn bộ |
+| ADR-0070 mục 2.1, 2.5, 4 | Nút ở màn hình đầu; cho phép xếp hạng theo mục 2.4; mọi trò chơi được duyệt sẵn | `drive.appdata`, ba máy chủ Google, cấm Facebook |
+
+- Nơi lưu điểm xếp hạng: máy chủ dùng chung do Phase TC1 thiết kế, **không** phải Drive của người chơi. Chưa có máy chủ thì chưa có xếp hạng.
+- `network-egress.json` và cổng mạng: sao lưu dùng khối `game_cloud_save` sẵn có; khối cho xếp hạng do Phase TC1 thêm, trước đó cổng vẫn từ chối.
 
 ## 3. Áp dụng
 
