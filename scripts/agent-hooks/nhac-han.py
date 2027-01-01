@@ -37,6 +37,8 @@ def noi_dung(ngay):
 
 
 def main():
+    if not sys.stdin.isatty():
+        sys.stdin.buffer.read()  # doc het dau vao de phia goi khong gap EPIPE
     tep = os.path.expanduser(os.environ.get("TSU_NHAC_HAN", "~/.local/share/tsumind/nhac-han.ngay"))
     ngay = hom_nay()
     sys.stdout.reconfigure(encoding="utf-8")

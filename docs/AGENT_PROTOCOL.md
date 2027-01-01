@@ -912,7 +912,7 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
 
 1. **Áp dụng cho mọi lập trình viên và agent, mọi repo, suốt quá trình xây dựng và phát triển sản phẩm.** Không còn giới hạn ở phiên điều phối.
 2. **Tạo hoặc thay token**: đặt hạn khi nền tảng cho đặt (không để token vĩnh viễn), ghi ngay vào sổ hạn bằng `so-han.py them` (tên trên dashboard, trang quản lý, nơi thay).
-   Nền tảng không đặt được hạn thì ghi `khong-han` kèm nơi dùng.
+   Nền tảng không đặt được hạn thì vẫn ghi vào sổ một hạn xoay nhân tạo theo `docs/API_ACCESS.md`, không ghi `khong-han` (sổ không nhắc dòng đó). Không đổi chu kỳ xoay tối đa hay quy trình khi lộ khoá.
 3. **Kiểm hạn**: đầu phiên và trước việc cần token, xem sổ hạn (`so-han.py kiem`). Dùng token chưa có trong sổ thì bổ sung dòng sổ.
 4. **Nhắc trước ba ngày**: token còn từ 3 ngày trở xuống hoặc đã quá hạn thì agent `MUST` nhắc chủ dự án, mỗi token một dòng: tên trên dashboard, ngày hết hạn, trang tạo lại, nơi thay,
    tài liệu hướng dẫn. Mỗi ngày một lần trên mỗi máy (hook `nhac-han.py` tự chèn ở lượt nhắn đầu tiên trong ngày), không lặp ở lượt sau; vẫn nhắc hằng ngày tới khi đã thay và sửa sổ.
