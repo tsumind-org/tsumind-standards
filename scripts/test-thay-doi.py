@@ -91,13 +91,101 @@ class ThayDoi(unittest.TestCase):
         self.nhanh("x", "patch", "docs/b.md")
         self.viet("VERSION", "1.2.4\n")
         self.luu("y")
-        self.assertIn("PR sửa VERSION", self.chay("kiem", "--goc", "main", ma=1))
+        self.assertIn("còn 1 mẩu", self.chay("kiem", "--goc", "main", ma=1))
 
     def test_version_khong_tang(self):
         self.git("switch", "-q", "-c", "x")
         self.viet("VERSION", "1.2.2\n")
         self.luu("x")
-        self.assertIn("không tăng", self.chay("kiem", "--goc", "main", ma=1))
+        self.assertIn("không có mẩu nào để phát hành", self.chay("kiem", "--goc", "main", ma=1))
+
+    def main_co_mau(self, muc="minor"):
+        """main có một mẩu chờ, đứng ở nhánh mới `y`."""
+        self.nhanh("x", muc, "docs/b.md", "việc x")
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "x")
+        self.git("switch", "-q", "-c", "y")
+
+    def test_lach_bang_changelog_va_xoa_mau(self):
+        self.main_co_mau()
+        self.viet("CHANGELOG.md", self.doc("CHANGELOG.md") + "\n")
+        self.git("rm", "-q", "changes/x.md")
+        self.viet("scripts/a.sh", "x\n")
+        self.luu("y")
+        ra = self.chay("kiem", "--goc", "main", ma=1)
+        self.assertIn("chưa có mẩu", ra)
+        self.assertIn("không được xoá", ra)
+
+    def test_lach_bang_nang_version(self):
+        self.main_co_mau()
+        self.viet("VERSION", "1.2.4\n")
+        self.git("rm", "-q", "changes/x.md")
+        self.viet("scripts/a.sh", "x\n")
+        self.luu("y")
+        ra = self.chay("kiem", "--goc", "main", ma=1)
+        for chu in ("phải là 1.3.0", "CHANGELOG.md thiếu", "không kèm thay đổi khác: scripts/a.sh"):
+            self.assertIn(chu, ra)
+
+    def test_lach_khi_het_mau(self):
+        self.git("switch", "-q", "-c", "y")
+        self.viet("CHANGELOG.md", self.doc("CHANGELOG.md").replace("- cũ", "- cu"))
+        self.luu("chi sua chu")
+        self.chay("kiem", "--goc", "main")
+        self.viet("scripts/a.sh", "x\n")
+        self.luu("y")
+        self.assertIn("chưa có mẩu", self.chay("kiem", "--goc", "main", ma=1))
+
+    def test_phat_hanh_kem_sua_ngam(self):
+        self.main_co_mau()
+        self.chay("gom", "--ghi")
+        self.viet("MANIFEST.sha256", "m\n")
+        self.viet("logs/STATE.md", "s\n")
+        self.luu("phat hanh")
+        self.chay("kiem", "--goc", "main")
+        self.viet("docs/b.md", self.doc("docs/b.md") + "thêm\n")
+        self.luu("kem")
+        self.assertIn("không kèm thay đổi khác: docs/b.md", self.chay("kiem", "--goc", "main", ma=1))
+
+    def test_pr_thuong_sua_manifest_hoac_them_muc(self):
+        self.nhanh("x", "patch", "docs/b.md")
+        self.viet("MANIFEST.sha256", "m\n")
+        self.viet("CHANGELOG.md", "# CHANGELOG\n\n## 1.2.4 - x\n\n## 1.2.3 - 01/01/2026\n\n- cũ\n")
+        self.luu("y")
+        ra = self.chay("kiem", "--goc", "main", ma=1)
+        self.assertIn("MANIFEST", ra)
+        self.assertIn("thêm, bớt mục", ra)
+
+    def test_sua_mau_cu_khong_thay_duoc_mau_moi(self):
+        self.main_co_mau()
+        self.viet("changes/x.md", "muc: patch\n\n- việc x\n")
+        self.viet("docs/c.md", "x\n")
+        self.luu("y")
+        ra = self.chay("kiem", "--goc", "main", ma=1)
+        self.assertIn("chưa có mẩu", ra)
+        self.assertIn("sửa mẩu đã gộp", ra)
+
+    def test_plan_can_mau(self):
+        self.git("switch", "-q", "-c", "x")
+        self.viet("docs/PLAN.md", "b\n")
+        self.luu("x")
+        self.assertIn("docs/PLAN.md", self.chay("kiem", "--goc", "main", ma=1))
+
+    def test_major_moi_tao_phai_dien(self):
+        self.git("switch", "-q", "-c", "x")
+        self.assertIn("điền các bước", self.chay("moi", "--muc", "major", "phá"))
+        self.assertIn("bước cụ thể", self.chay("kiem", ma=1))
+        self.viet("changes/x.md", self.doc("changes/x.md").replace("1. ", "1. Chạy lại"))
+        self.chay("kiem")
+
+    def test_khoi_ma_va_tieu_de(self):
+        self.viet("changes/a.md", "muc: patch\n\n- một\n\n### Thêm\n\n- ba\n\n```bash\n# chú thích\n### sâu\n```\n")
+        self.viet("changes/b.md", "muc: patch\n\n- hai\n\n### Thêm\n\n- bốn\n")
+        self.luu("x")
+        self.chay("gom", "--ghi")
+        cl = self.doc("CHANGELOG.md")
+        self.assertEqual(cl.count("### Thêm"), 1)
+        vt = [cl.index(x) for x in ("- một", "- hai", "### Thêm", "- ba", "### sâu", "- bốn", "## 1.2.3")]
+        self.assertEqual(vt, sorted(vt))
 
     def test_xoa_mau_cua_pr_khac(self):
         self.nhanh("x", "patch", "docs/b.md")
@@ -116,7 +204,8 @@ class ThayDoi(unittest.TestCase):
 
     def test_khuon_sai(self):
         for ten, s in [("a.md", "- thiếu mức\n"), ("a.md", "muc: to\n\n- x\n"), ("a.md", "muc: patch\n\nkhông gạch\n"),
-                       ("a.md", "muc: patch\n\n## 9.9.9\n- x\n"), ("a.md", "muc: major\n\n- x\n"), ("a.txt", "muc: patch\n\n- x\n"),
+                       ("a.md", "muc: patch\n\n## 9.9.9\n- x\n"), ("a.md", "muc: patch\n\n# 9\n- x\n"), ("a.md", "muc: patch\n\n- x\n```\n"),
+                       ("a.md", "muc: patch\n\n- x\n```\n## 9\n```\n"), ("a.md", "muc: major\n\n- x ### Hướng dẫn nâng cấp\n"), ("a.md", "muc: major\n\n- x\n"), ("a.txt", "muc: patch\n\n- x\n"),
                        ("a/b.md", "muc: patch\n\n- x\n"), ("a.md", "muc: patch\n\n- x\n<<<<<<< HEAD\n")]:
             with self.subTest(s=s, ten=ten):
                 self.viet("changes/" + ten, s)

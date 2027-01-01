@@ -39,7 +39,7 @@ THAY = "refs/tsumind-thay/dieu-phoi"  # bản mới nhất máy này từng th�
 TEP = "bang.json"
 MAY = ("dell", "lm", "vp", "asus")
 MAY_THEO_TEN = {"tsumind-dev": "vp", "tsumind-dell": "dell"}
-# Tệp PR nào cũng đụng: chỉ sửa khi cầm thẻ gộp, nên số phiên bản luôn tăng theo đúng thứ tự gộp.
+# Chỉ sửa khi cầm thẻ gộp: số phiên bản luôn tăng theo đúng thứ tự gộp. PR thường ở repo dùng mẩu thay đổi không đụng ba tệp đầu (ADR-0067).
 THEO_THE = ("VERSION", "CHANGELOG.md", "MANIFEST.sha256", "logs/STATE.md")
 TU_DO = ("logs/handover/**", "changes/**")  # phiếu và mẩu thay đổi: mỗi nhánh một tệp riêng (ADR-0067)
 NHAT_KY = "logs/state/"  # mỗi máy chỉ ghi `logs/state/<nhãn máy>.md` của mình
@@ -207,7 +207,7 @@ def xet(b, ai, gio, tep, adr_moi=()):
         if khop(t, TU_DO) or t == f"{NHAT_KY}{ai[0]}.md":
             continue
         if t.startswith(NHAT_KY):
-            loi.append(f"`{t}` là nhật ký của máy khác: chỉ ghi `{NHAT_KY}{ai[0]}.md`")
+            loi.append(f"`{t}` là nhật ký của máy khác: chỉ ghi `{NHAT_KY}{ai[0]}.md`. Nhận việc bằng `Giao-may:` thì giữ nguyên bản máy cũ giao, hoặc trả tệp về bản nhánh chính")
             continue
         if t in THEO_THE:
             if not co_the:
@@ -442,7 +442,7 @@ def l_giu(a):
         print(f"  LƯU Ý: đã cầm thẻ nhưng {e}. Tự `git fetch` trước khi merge", file=sys.stderr)
     vs = git("show", f"refs/remotes/origin/{chinh}:VERSION", duoc=(0, 128)).strip()
     print(f"ĐÃ CẦM THẺ GỘP tới {gio_chu(t['het'])}. Merge `origin/{chinh}` vào nhánh"
-          + (f", nâng VERSION từ {sach(vs)}" if vs else "") + ", gộp xong thì `tsu-phoi tra`.")
+          + (f" (VERSION đang là {sach(vs)}; chỉ PR phát hành đổi số)" if vs else "") + ", gộp xong thì `tsu-phoi tra`.")
     return 0
 
 
@@ -479,13 +479,35 @@ def l_so_adr(a):
     return 0
 
 
+def duoc_giao(may, goc, sha):
+    """{nhãn máy giao: [commit]} của các commit `Giao-may: <may>` trên nhánh."""
+    ra = {}
+    for d in git("log", "--format=%H%x1f%(trailers:key=Giao-may,valueonly,separator=%x2C)%x1f%(trailers:key=Machine,valueonly,separator=%x2C)",
+                 f"{goc}..{sha}").splitlines():
+        c, toi, tu = d.split("\x1f")
+        if toi.strip() == may:
+            ra.setdefault(tu.strip(), []).append(c)
+    return ra
+
+
+def giu_nguyen(t, giao, sha):
+    """Nhật ký của máy giao việc đi theo nhánh được, miễn là y nguyên bản lúc giao."""
+    nay = git("rev-parse", "-q", "--verify", f"{sha}:{t}", duoc=(0, 1, 128)).strip()
+    return bool(nay) and any(git("rev-parse", "-q", "--verify", f"{c}:{t}", duoc=(0, 1, 128)).strip() == nay
+                             for c in giao.get(t[len(NHAT_KY):-3], []))
+
+
 def kiem_nhanh(b, ai, sha, chinh):
     goc = f"refs/remotes/origin/{chinh}"
     if not git("merge-base", goc, sha, duoc=(0, 1)).strip():
         return [], [f"`{sach(ai[1])}` không chung gốc với `{chinh}`: không so được"]
     def ten(*ts):
         return [t for t in git("diff", "--name-only", "--no-renames", "-z", *ts, f"{goc}...{sha}").split("\0") if t]
-    return xet(b, ai, time.time(), ten(), sorted({so_adr(t) for t in ten("--diff-filter=A")} - {0}))
+    tep = ten()
+    if any(t.startswith(NHAT_KY) for t in tep):
+        giao = duoc_giao(ai[0], goc, sha)
+        tep = [t for t in tep if not (t.startswith(NHAT_KY) and giu_nguyen(t, giao, sha))]
+    return xet(b, ai, time.time(), tep, sorted({so_adr(t) for t in ten("--diff-filter=A")} - {0}))
 
 
 def l_kiem(a):

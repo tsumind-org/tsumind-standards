@@ -15,9 +15,9 @@ Mặt khác, không repo trò chơi nào có luật trên `main`, và năm repo 
 ## 2. Quyết định
 
 1. **Mẩu thay đổi**: PR thường thêm một tệp `changes/<nhánh>.md` gồm mức `patch`, `minor` hoặc `major` và các dòng mô tả. PR thường `MUST NOT` sửa `VERSION`, `CHANGELOG.md`, `MANIFEST.sha256` ở bộ quy ước.
-2. **Số phiên bản chỉ sinh ở PR phát hành**: `thay-doi.py gom --ghi` lấy mức cao nhất trong các mẩu, ghi CHANGELOG, xoá mẩu. Nhiều PR gộp vào một bản được. Sản phẩm đánh số theo ngày thì `nang-phien-ban.py` tự gom.
-3. **MANIFEST giữa hai bản** không được đối chiếu. Repo con luôn đồng bộ theo thẻ, và thẻ chỉ gắn khi `changes/` đã hết mẩu, nên phép so của repo con không đổi.
-4. **Nhật ký theo máy**: mỗi máy chỉ ghi `logs/state/<nhãn máy>.md`. `logs/STATE.md` giữ bảng lưu ý và hàng đợi, chỉ nhánh cầm thẻ sửa. Hook đầu phiên trỏ tới cả hai.
+2. **Số phiên bản chỉ sinh ở PR phát hành**: `thay-doi.py gom --ghi` lấy mức cao nhất trong các mẩu, ghi CHANGELOG, xoá mẩu. Nhiều PR gộp vào một bản được. CI tính lại số và đối chiếu từng dòng với các mẩu ở nhánh gốc, nên PR phát hành không mang kèm thay đổi khác. Sản phẩm đánh số theo ngày thì `nang-phien-ban.py` tự gom.
+3. **MANIFEST giữa hai bản** không được đối chiếu, nên không ai đồng bộ từ `main`: `sync-standards.sh` không kèm `--ref` lấy thẻ phát hành cao nhất, và thẻ chỉ gắn khi `changes/` đã hết mẩu. Script cũ ở repo con dừng với lỗi không khớp MANIFEST, không ghi gì; truyền `--ref v<bản>` một lần.
+4. **Nhật ký theo máy**: mỗi máy chỉ ghi `logs/state/<nhãn máy>.md`. `logs/STATE.md` giữ bảng lưu ý và hàng đợi, chỉ nhánh cầm thẻ sửa. Nhận việc bằng `Giao-may:` thì nhật ký máy cũ đi theo nhánh, giữ y nguyên bản lúc giao. Hook đầu phiên trỏ tới cả hai.
 5. **Check bắt buộc trước khi mở nhiều máy**: ruleset của `main` có ít nhất một check và đòi nhánh cập nhật với `main`. `ruleset-mau.py --them-check` chỉ thêm, không nới luật đang có; chủ dự án chạy `--ghi`.
 6. **Thẻ gộp giữ nguyên** để gộp lần lượt. PR thường chỉ cầm từ lúc cập nhật với `main` tới khi gộp, không phải nâng số.
 7. **Merge queue** để sau: chỉ có ở repo Public, và mọi workflow cho ra check bắt buộc phải có trigger `merge_group` trước.
@@ -38,4 +38,4 @@ Mặt khác, không repo trò chơi nào có luật trên `main`, và năm repo 
 
 ## 5. Kiểm chứng
 
-`scripts/test-thay-doi.py` (có ca hai nhánh cùng thêm mẩu rồi gộp không xung đột), `scripts/test-nang-phien-ban.py`, `scripts/test-tsu-phoi.py`, `scripts/test-luu-y.py`, `ruleset-mau.py --tu-kiem`.
+`scripts/test-thay-doi.py` (có ca hai nhánh cùng thêm mẩu rồi gộp không xung đột), `scripts/test-nang-phien-ban.py`, `scripts/test-tsu-phoi.py`, `scripts/test-luu-y.py`, `scripts/test-sync-ma-thoat.sh`, `ruleset-mau.py --tu-kiem`.

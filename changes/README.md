@@ -9,6 +9,6 @@ python3 scripts/thay-doi.py kiem --goc origin/main
 
 - Mức: `patch` sửa câu chữ hay lỗi, `minor` thêm quy tắc hay công cụ, `major` phá vỡ (phải có mục `### Hướng dẫn nâng cấp`).
 - Người phát hành chạy `gom --ghi`: mẩu được ghép vào `CHANGELOG.md` rồi xoá. Không tự xoá mẩu của PR khác.
-- PR chỉ đổi `logs/`, `.github/`, `docs/PLAN*` thì không cần mẩu.
+- PR chỉ đổi `logs/`, `.github/`, `proposals/`, `exceptions/` thì không cần mẩu. Mẩu đã gộp thì không sửa, cần nói thêm thì thêm mẩu mới.
 
 Quy trình đầy đủ: [`docs/VERSIONING.md`](../docs/VERSIONING.md) mục 1.1.

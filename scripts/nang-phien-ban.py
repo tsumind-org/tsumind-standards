@@ -250,7 +250,7 @@ def main():
                 i = s.find(MUC_CHO)
                 if i >= 0 and re.search(r"^- ", re.split(r"^## ", s[i + len(MUC_CHO):], maxsplit=1, flags=re.M)[0], re.M):
                     raise Loi("CHANGELOG.md còn nội dung ở `%s` trong khi đã dùng changes/: chuyển nó thành một mẩu" % MUC_CHO)
-                s = chen_mau(s, md.than_gop(mau), moi, nay)
+                s = chen_mau(s, md.than_gop(mau).replace(md.CHO, "v" + ghep(moi)), moi, nay)
             else:
                 s = sua_nhat_ky(s, moi, nay)
             if s is not None:

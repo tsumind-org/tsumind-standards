@@ -4,3 +4,4 @@ muc: minor
 - `nang-phien-ban.py` tự gom mẩu ở repo sản phẩm; repo không có `changes/` chạy như cũ.
 - Nhật ký trạng thái theo từng máy ở `logs/state/<máy>.md`; `logs/STATE.md` giữ bảng lưu ý và hàng đợi.
 - Năm điều kiện trước khi mở một repo cho nhiều máy (`AGENT_PROTOCOL.md` mục 7.6); `ruleset-mau.py --them-check` thêm check bắt buộc cho `main`.
+- `sync-standards.sh` không kèm `--ref` lấy thẻ phát hành cao nhất thay vì `main`. Repo con còn script cũ thì truyền `--ref v<bản>` một lần.

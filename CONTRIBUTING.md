@@ -35,15 +35,14 @@ Hai file trong `proposals/` là ví dụ mẫu về mức chi tiết mong đợi
    node scripts/build-tokens.mjs
    node scripts/check-contrast.mjs
    ```
-4. Cập nhật [`VERSION`](VERSION) theo [`docs/VERSIONING.md`](docs/VERSIONING.md) mục 1.
-5. Ghi vào [`CHANGELOG.md`](CHANGELOG.md). Thay đổi phá vỡ **bắt buộc** có mục
+4. Không sửa `VERSION`, `CHANGELOG.md`, `MANIFEST.sha256`: ba tệp này chỉ đổi ở PR phát hành ([`docs/VERSIONING.md`](docs/VERSIONING.md) mục 1.1).
+5. Ghi một mẩu thay đổi: `python3 scripts/thay-doi.py moi --muc patch|minor|major "..."`. Thay đổi phá vỡ **bắt buộc** có mục
    "Hướng dẫn nâng cấp" với các bước cụ thể, không mô tả chung chung.
 6. **Kiểm thử (MUST)**: đổi hành vi của script/cổng (`scripts/`, `templates/`) phải kèm ca kiểm thử trong
    `scripts/test-*.sh` (hoặc `scripts/agent-hooks/test-*.py`, `*.test.mjs`) cùng PR; sửa lỗi kèm ca hồi quy trượt
    khi chưa sửa. CI chạy mọi bộ test ở `.github/workflows/standards.yml`.
-7. Sinh lại manifest và chạy cổng kiểm (gồm shellcheck 0 cảnh báo, mục 6e):
+7. Chạy cổng kiểm (gồm shellcheck 0 cảnh báo, mục 6e):
    ```bash
-   ./scripts/make-manifest.sh
    ./scripts/check-standards.sh
    ```
 8. Mở PR theo mẫu. Mọi PR vào `main` cần 1 lượt duyệt và mọi check xanh (ADR-0011).
@@ -79,5 +78,5 @@ written in Vietnamese; issues and pull requests in English are welcome.
 - **Pull requests**: branch from `main`, keep one topic per PR, use Conventional Commits (`type(scope): ...`).
 - **Requirements for acceptance**: every change to the behaviour of a script or gate comes with a test case in
   `scripts/test-*.sh` (bug fixes come with a regression test); `./scripts/check-standards.sh` passes (including
-  `shellcheck -S warning` with zero warnings); `VERSION`, `CHANGELOG.md` and `MANIFEST.sha256`
-  (`./scripts/make-manifest.sh`) are updated; all CI checks are green and one reviewer approves.
+  `shellcheck -S warning` with zero warnings); a change fragment is added under `changes/`
+  (`python3 scripts/thay-doi.py moi`; `VERSION`, `CHANGELOG.md` and `MANIFEST.sha256` change only in release PRs); all CI checks are green and one reviewer approves.

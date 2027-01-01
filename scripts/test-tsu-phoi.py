@@ -187,6 +187,31 @@ class NhieuMay(unittest.TestCase):
         for d in ds:  # không để lại ref tạm
             self.assertEqual(self.git(d, "for-each-ref", "refs/tsumind-tam"), "")
 
+    def test_giao_may_mang_theo_nhat_ky(self):
+        self.nhanh(self.dell, "dell/feat/b")
+        self.dat(self.dell, "nhan", "--vung", "scripts/**")
+        self.sua(self.dell, "logs/state/dell.md", "việc của dell\n")
+        self.git(self.dell, "commit", "-q", "--allow-empty", "-m", "giao\n\nMachine: dell\nGiao-may: asus")
+        self.git(self.dell, "push", "-q", "origin", "dell/feat/b")
+        self.dat(self.dell, "tra")
+        self.git(self.asus, "fetch", "-q")
+        self.git(self.asus, "switch", "-qc", "asus/feat/b", "origin/dell/feat/b")
+        self.dat(self.asus, "nhan", "--vung", "scripts/**")
+        self.sua(self.asus, "scripts/a.py", "a\n")
+        self.dat(self.asus, "giu")
+        self.dat(self.asus, "tra")
+        self.dat(self.asus, "nhan", "--vung", "scripts/**")
+        self.sua(self.asus, "logs/state/dell.md", "asus sửa hộ\n")
+        ma, ra = self.chay(self.asus, "giu")
+        self.assertEqual(ma, 1, ra)
+        self.assertIn("nhật ký của máy khác", ra)
+        # Chưa ai giao thì mang theo cũng không được.
+        self.nhanh(self.asus, "asus/feat/c")
+        self.git(self.asus, "reset", "-q", "--hard", "origin/main")
+        self.dat(self.asus, "nhan", "--vung", "docs/**")
+        self.sua(self.asus, "logs/state/dell.md", "việc của dell\n")
+        self.assertEqual(self.chay(self.asus, "giu")[0], 1)
+
     def test_hai_luot_giong_het(self):
         """Hai lượt ghi cùng nhánh, cùng giây, cùng nội dung: đúng một lượt được nhận."""
         cu = os.getcwd()
