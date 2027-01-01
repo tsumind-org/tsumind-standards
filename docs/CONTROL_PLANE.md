@@ -47,7 +47,7 @@
 - Mỗi vùng là **một Worker riêng, một bản dựng riêng**: mã quản trị không có trong bundle công khai (cổng kiểm quét
   bundle, mục 9). Lộ mã nguồn bundle công khai không lộ được bề mặt quản trị.
 - Tên miền mới chỉ dưới `tsumind.com`; `MUST NOT` mở thêm vùng điều hành thứ hai (`admin.`, `quantri.`...) ở website
-  sản phẩm - website sản phẩm được điều hành TỪ `console.` theo mục 5. Ngoại lệ duy nhất: tên miền quản trị ở mục 4 ADR-0037.
+  sản phẩm - website sản phẩm được điều hành TỪ `console.` theo mục 5. Ngoại lệ: tên miền quản trị ở mục 4 ADR-0037 và khu quản trị của website lớp học ở mục 4 ADR-0071.
 
 ## 2. Cổng xác thực tập trung `id.tsumind.com`
 
@@ -63,7 +63,7 @@
    Giới hạn tần suất theo tài khoản + IP (`CF-Connecting-IP`), lưu bền; Turnstile khi có dấu hiệu dò; thông báo đăng
    nhập lạ (thiết bị/quốc gia mới) theo `AUTH_AND_ACCOUNT.md`.
 5. **Mật khẩu chỉ ở máy chủ có Argon2id** (dịch vụ danh tính); Worker của `id.` chỉ là BFF, không đọc băm mật khẩu.
-6. **Một cổng cho cả hệ** ([`AUTH_AND_ACCOUNT.md`](AUTH_AND_ACCOUNT.md) mục 2.1; trừ trang quản trị có tên ở ADR-0037 và app có tên ở ADR-0044): website `*.tsumind.com` không có trang
+6. **Một cổng cho cả hệ** ([`AUTH_AND_ACCOUNT.md`](AUTH_AND_ACCOUNT.md) mục 2.1; trừ trang quản trị có tên ở ADR-0037, app có tên ở ADR-0044 và website lớp học có tên ở ADR-0071): website `*.tsumind.com` không có trang
    đăng nhập riêng, app cài đặt không có ô nhập tài khoản hay nút/SDK nhà cung cấp; mọi sản phẩm dùng OIDC + PKCE qua
    trình duyệt hệ thống. Giao diện đăng nhập chỉ sửa ở một nơi.
 
@@ -101,7 +101,7 @@ từ máy đã đăng ký, mọi lượt dùng ghi nhật ký + cảnh báo cao)
 
 Website sản phẩm (trang giới thiệu, tài liệu, máy chủ API riêng) `MUST`:
 
-1. **Không có trang quản trị riêng** (trừ sản phẩm có tên ở mục 4 ADR-0037). Nội dung, cấu hình, cờ tính năng, thông báo bảo trì, công tắc tắt khẩn cấp do
+1. **Không có trang quản trị riêng** (trừ sản phẩm có tên ở mục 4 ADR-0037 hoặc ADR-0071). Nội dung, cấu hình, cờ tính năng, thông báo bảo trì, công tắc tắt khẩn cấp do
    `console.` ghi vào nguồn trung tâm; website đọc bản đã công bố (API công khai hoặc tệp tĩnh đã ký).
 2. **Đăng ký vào sổ website** của `console.` (tên miền, repo, nơi chạy, URL kiểm sức khoẻ, người phụ trách) và công bố
    `https://<tên miền>/.well-known/tsudev/site.json`: `{ "product", "version", "commit", "built_at" }` - không bí mật.
@@ -146,8 +146,8 @@ Website sản phẩm (trang giới thiệu, tài liệu, máy chủ API riêng) 
 - [ ] Route điều hành từ chối khẳng định danh tính `aud` khác `console` (test).
 - [ ] Thao tác nguy hiểm không step-up ⇒ 401/403; có step-up ⇒ ghi nhật ký kèm lý do.
 - [ ] Chuỗi băm nhật ký kiểm toán: sửa/xoá một dòng ⇒ trigger chặn; kiểm toàn vẹn chạy theo lịch.
-- [ ] Không sản phẩm nào ngoài cổng có trang/ô đăng nhập, trừ trang quản trị có tên ở ADR-0037 và app có tên ở ADR-0044 (phiếu `RA_SOAT_DANG_NHAP` mỗi repo đã đóng).
+- [ ] Không sản phẩm nào ngoài cổng có trang/ô đăng nhập, trừ trang quản trị có tên ở ADR-0037, app có tên ở ADR-0044, website lớp học có tên ở ADR-0071 (phiếu `RA_SOAT_DANG_NHAP` mỗi repo đã đóng).
 - [ ] `id.`: hai issuer (`tsumind.com/oidc`, `tsudev.com/oidc`) đều chạy tới TM11; passkey cũ đăng nhập được; cookie `__Host-`; CSP + Trusted Types; Observatory A+.
 - [ ] Backend gọi thẳng (không qua Worker) ⇒ bị đếm (`ghi`) / 403 (`chan`).
-- [ ] Website sản phẩm: có `site.json`, không có trang quản trị (trừ ADR-0037), nhận lệnh ký đúng và từ chối lệnh ký sai/hết hạn/phát lại.
+- [ ] Website sản phẩm: có `site.json`, không có trang quản trị (trừ ADR-0037, ADR-0071), nhận lệnh ký đúng và từ chối lệnh ký sai/hết hạn/phát lại.
 - [ ] Thư diễn tập tới được hộp thư chủ dự án < 2 phút.

@@ -6,7 +6,7 @@ Chép `network-egress.json` vào gốc repo sản phẩm, sửa theo sản phẩ
 | --- | --- |
 | `v` | Luôn `1` |
 | `product` | Mã sản phẩm (trùng `app-integrity.json`) |
-| `kind` | Tuỳ chọn: `app` (mặc định) hoặc `library` - thư viện/crate/gói dùng chung không có updater: `update_hosts` được để `[]` (khai đúng sự thật, không thêm `github.com` cho qua cổng) |
+| `kind` | Tuỳ chọn: `app` (mặc định) hoặc `library` - thư viện/crate/gói dùng chung không có updater: `update_hosts` được để `[]` (khai đúng sự thật, không thêm `github.com` cho qua cổng). Ba loại website có bảng duyệt riêng: `event-web`, `hub-web` (ADR-0054), `class-web` (ADR-0071) |
 | `update_hosts` | E1 + E2: máy chủ bản kê phiên bản + nơi tải gói đã ký. Tên miền khớp cả miền con. `kind: app` bắt buộc khác rỗng |
 | `store` | E3: `play`, `msstore` (ghi chú, cổng không dùng) |
 | `local_network` | E4: `true` nếu có đồng bộ nội bộ `LOCAL_SYNC.md` (cho phép IP riêng, `.local`, quyền Wi-Fi Android) |
