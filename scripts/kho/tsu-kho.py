@@ -605,12 +605,13 @@ def chuan(du):
 
 def boc_base64(du, sau=3):
     """Dữ liệu mã hoá base64 nằm trong một tệp (keystore trong .env, khoá bọc nhiều lớp, khoá ngắt dòng), kể cả lồng nhau."""
-    chu = re.sub(r"-----BEGIN ([A-Z ]*PRIVATE KEY|CERTIFICATE)-----.*?-----END \1-----", "", chuan(du), flags=re.S)
+    chu = re.sub(r"-----BEGIN ([A-Z ]*(?:PRIVATE KEY|PUBLIC KEY|CERTIFICATE|CERTIFICATE REQUEST))-----.*?-----END \1-----", "", chuan(du), flags=re.S)
     # Hai cách đọc: từng dòng riêng, và ghép các dòng liền nhau. Ghép nhầm thì cách kia vẫn thấy.
+    # Chặn đầu (?<!...) là bắt buộc: thiếu nó, một dòng base64 dài được thử lại từ mọi vị trí (16 KB mất một phút).
     co = set(re.findall(r"[0-9A-Za-z+/]{200,}={0,2}", chu))
-    co |= {re.sub(r"\s+", "", x) for x in re.findall(r"(?:[0-9A-Za-z+/]{40,}\r?\n[ \t]*)+[0-9A-Za-z+/]+={0,2}", chu)}
+    co |= {re.sub(r"\s+", "", x) for x in re.findall(r"(?<![0-9A-Za-z+/])(?:[0-9A-Za-z+/]{40,}\r?\n[ \t]*)+[0-9A-Za-z+/]+={0,2}", chu)}
     ra = []
-    for x in co:
+    for x in sorted(co):
         r = b64(x + "=" * (-len(x) % 4))
         if r:
             ra += [r, *(boc_base64(r, sau - 1) if sau else [])]
@@ -762,7 +763,8 @@ def cong_khai_cua(muc, phien):
                 ra.setdefault(("chung-chi", x), n)
             if not ks:
                 thieu.append(f"{n}: keystore không mở được bằng mật khẩu trong mục, hoặc không có khoá riêng kèm chứng chỉ")
-        elif "(base64 #" not in n and re.search(r"\.(jks|keystore|p12|pfx|bks)\b", n, re.I):
+        elif "(base64 #" not in n and re.search(r"\.(jks|keystore|p12|pfx|bks)\b", n, re.I) \
+                and not any(k.startswith(f"{n} (base64 #") and d[:1] in (b"\x30", b"\xfe", b"\xce") for k, d in tep.items()):  # a.jks.b64: phần bóc ra đã được xét
             thieu.append(f"{n}: tên là keystore nhưng không nhận ra định dạng")
     return ra, thieu
 
