@@ -1,4 +1,6 @@
-# CHUẨN KIỂM THỬ VÀ CHẤT LƯỢNG MÃ (v2.11.1)
+# CHUẨN KIỂM THỬ VÀ CHẤT LƯỢNG MÃ (v2.12.0)
+
+> **v2.12.0** (01/01/2027, bộ quy ước v13.191.0, phiếu KN-TDSBJ): mục 5 thử ô nhập tiếng Việt bằng bàn phím thật.
 
 > **v2.11.1** (01/01/2027, bộ quy ước v13.190.2): mục 5 cách cố định ngày trong test.
 
@@ -114,6 +116,9 @@ Không phụ thuộc tỉ lệ bao phủ, những chỗ sau `MUST` có test:
   alpha thường; dùng BlendMode nâng cao thì `MUST` thử máy thật GPU Mali và Adreno trước phát hành.
 - **Thử trên máy thật của chủ dự án** (KN-0060): dùng tài liệu/ảnh THỬ riêng, kiểm lại từng lựa chọn trong bộ chọn tệp hệ thống (thứ tự có
   thể đổi khi có ảnh mới) - không nhập nhầm dữ liệu cá nhân vào app thử; xong thì gỡ app thử.
+- **Ô nhập tiếng Việt trên điện thoại** (`MUST`, KN-TDSBJ): `tester.enterText` đưa thẳng chữ vào ô, không đi qua bàn phím, nên test xanh không chứng minh gõ được dấu.
+  (1) Trước lần phát hành đầu và khi đổi cấu hình ô nhập, thử trên điện thoại thật bằng ít nhất hai bàn phím, cả Telex và VNI. (2) Có test khoá cấu hình ô nhập gửi xuống
+  hệ điều hành (Flutter: đọc `tester.testTextInput.setClientArgs`). Quy tắc khai ô: `DESIGN_SYSTEM.md` mục 5.2.
 - **Mã chạy trên Cloudflare Workers** (`MUST`, KN-0065, tsutmylink): test chạy `environment: 'node'` không chứng minh mã chạy được trên workerd.
   Trước khi lên production phải có một lượt kiểm trên workerd (`@cloudflare/vitest-pool-workers`) hoặc gọi THẬT trên staging qua đường xác
   thực. Ca đã gặp: `fetch` với `redirect: 'error'` khi Worker có `compatibility_date` trước 2026-12-22 và không bật cờ `fetch_redirect_error`

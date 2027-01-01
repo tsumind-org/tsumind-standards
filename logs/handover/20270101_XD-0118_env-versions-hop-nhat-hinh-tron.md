@@ -3,7 +3,7 @@
 - **Mã phiếu**: XD-0118
 - **Từ**: TsuGameLabs/tsumind-hop-nhat-hinh-tron (máy `dell`) - **Đến**: tsumind-org/tsumind-standards
 - **Thời điểm**: 01/01/2027
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG (01/01/2027)
 - **Ưu tiên / hạn**: trước khi đăng bản 1.0.0
 
 ## 1. Bối cảnh
@@ -14,12 +14,13 @@ API liệt kê Environment của repo trả về rỗng, trong khi `tsumind-lat-
 
 ## 2. Việc cần làm
 
-- [ ] Chạy `scripts/dat-versions-env.sh --oidc TsuGameLabs/tsumind-hop-nhat-hinh-tron`, rồi kiểm bằng `--kiem --oidc`.
-- [ ] Báo nếu kênh của sản phẩm `hop-nhat-hinh-tron` ở máy chủ bản kê chưa được đăng ký cho đường OIDC.
+- [x] Chạy `scripts/dat-versions-env.sh --oidc TsuGameLabs/tsumind-hop-nhat-hinh-tron`, rồi kiểm bằng `--kiem --oidc`.
+- [x] Báo nếu kênh của sản phẩm `hop-nhat-hinh-tron` ở máy chủ bản kê chưa được đăng ký cho đường OIDC.
 
 ## 3. Kết quả
 
-(bên nhận điền)
+Đã tạo Environment `versions` (nhánh `main` và thẻ `v*`, không secret). `--kiem --oidc` đạt, ruleset thẻ đã có. Khai báo repo ở mã nguồn máy chủ bản kê đã có;
+chưa kiểm bản đang chạy trên production, lượt nâng bản kê đầu tiên sẽ cho biết.
 
 ## 4. Bài học rút ra
 

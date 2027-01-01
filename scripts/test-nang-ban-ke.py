@@ -283,6 +283,15 @@ class T(unittest.TestCase):
         loi, _ = nbk.kiem_da_noi(CFG, "26.12.0101", http_fn=lambda *a, **k: (200, ""))
         self.assertTrue(any("không có tag_name" in x for x in loi), loi)
 
+    def test_github_tra_loi_hong(self):
+        """Thân rỗng, không phải JSON hay sai kiểu là lỗi, không phải 'chưa có bản nào'."""
+        for than in ("", "<html>", "null"):
+            with self.subTest(than=than), self.assertRaisesRegex(nbk.Loi, "không phải danh sách"):
+                nbk.latest_prerelease(CFG, http_fn=lambda *a, **k: (200, than))
+        for than in ("[]", "null", "1"):
+            with self.subTest(than=than), self.assertRaisesRegex(nbk.Loi, "không có tag_name"):
+                nbk.latest_release(CFG, http_fn=lambda *a, **k: (200, than))
+
     def test_run_github(self):
         g = Gia({MANIFEST: ban_ke("26.12.0101")})
         self.assertRegex(nbk.run_channel(CFG, "github", "26.12.0101", TOKEN, http_fn=g), r"bỏ qua github: bản kê đang ở 26\.12\.0101")
