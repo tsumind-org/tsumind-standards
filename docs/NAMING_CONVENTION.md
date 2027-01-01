@@ -128,7 +128,7 @@ TM7). Tên không có tiền tố `Tsu` giữ nguyên. Cột cuối là định 
 | Guard | TsuGuard | **TsuGuard** | `tsuguard` | `guard.tsumind.com` | `TSUGUARD_` | - |
 | Link (thư viện) | Tsu Link | **TsuLink** | `tsulink` | - | `TSULINK_` | `com.tsudev.tsulink` → `com.tsumind.tsulink` |
 | Lotus Share | Lotus Share | Lotus Share | `lotus-share` | `lotus.tsumind.com` | `LOTUS_SHARE_` | `com.tsudev.lotus*` → `com.tsumind.lotus*` |
-| Sound Db | Sound Db | Sound Db | `sound-db` | `sound.tsumind.com` | `SOUND_DB_` | `com.tsudev.sounddb` → `com.tsumind.sounddb` |
+| Sound dB | Sound dB | Sound dB | `sound-db` | `sound.tsumind.com` | `SOUND_DB_` | `com.tsudev.sounddb` → `com.tsumind.sounddb` |
 | Quly Thu Chi | Quly Thu Chi | Quly Thu Chi | `qulythuchi` | `qulythuchi.tsumind.com` | `QULYTHUCHI_` | `com.tsudev.qulythuchi` → `com.tsumind.qulythuchi` |
 | La bàn | La bàn | La bàn | `app-la-ban` | `compass.tsumind.com` | `COMPASS_` | `com.tsudev.laban` → `com.tsumind.laban` |
 | Giao diện Flutter dùng chung | `tsudev_ui` | `tsumind_ui` | `tsudev-ui-flutter` → `tsumind-ui-flutter` | - | - | `tsudev_ui` → `tsumind_ui`; gói cũ giữ bản cuối re-export |

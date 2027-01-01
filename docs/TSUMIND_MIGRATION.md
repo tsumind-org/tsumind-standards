@@ -315,7 +315,7 @@ không bao giờ in giá trị (`SECURITY_BASELINE.md` mục 12). Hết việc: 
 | `disk.tsudev.com` | TsuDisk |
 | `files.tsudev.com` | TsuFiles |
 | `lotus.tsudev.com` | Lotus Share |
-| `sound.tsudev.com` | Sound Db |
+| `sound.tsudev.com` | Sound dB |
 | `qulythuchi.tsudev.com` | Quly Thu Chi |
 | `compass.tsudev.com` | La bàn |
 | `contact.tsudev.com` | TsuContact |
@@ -979,7 +979,7 @@ export default {
 |---|---|
 | `X-Content-Type-Options` | `nosniff` |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
-| `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), payment=()` (mở riêng cho sản phẩm cần, ví dụ La bàn/Sound Db) |
+| `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), payment=()` (mở riêng cho sản phẩm cần, ví dụ La bàn/Sound dB) |
 | `X-Frame-Options` | `SAMEORIGIN` (hoặc dùng CSP `frame-ancestors`) |
 | `Cross-Origin-Opener-Policy` | `same-origin` (kiểm tra tương thích popup OAuth) |
 | `Content-Security-Policy` | Bắt đầu bằng `Content-Security-Policy-Report-Only`, sau đó chuyển sang thi hành. Ví dụ nền: `default-src 'self'; script-src 'self' 'nonce-<random>'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://id.tsumind.com; frame-ancestors 'self'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests` |
