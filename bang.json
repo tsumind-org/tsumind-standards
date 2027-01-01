@@ -12,6 +12,25 @@
    ],
    "viec": "ca test giữ danh sách tệp dùng chung khớp tsu-phoi",
    "het": 1798858220
+  },
+  {
+   "may": "dell",
+   "nhanh": "dell/feat/tro-choi-quoc-te-va-dang-nhap",
+   "vung": [
+    "docs/PRODUCT_POLICY.md",
+    "docs/AUTH_AND_ACCOUNT.md",
+    "docs/APP_INTEGRITY.md",
+    "docs/STORE_SUBMISSION.md",
+    "docs/LEGAL_COMPLIANCE.md",
+    "AGENTS.md",
+    "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
+    "docs/adr/0056-chan-dung-khi-bi-can-thiep.md",
+    "scripts/check-network-egress.sh",
+    "scripts/test-check-network-egress.sh",
+    "scripts/check-install-update.sh"
+   ],
+   "viec": "ADR trò chơi: quảng cáo có thưởng bản quốc tế, đăng nhập Google tuỳ chọn, ADR-0056",
+   "het": 1798858414
   }
  ],
  "the": null,
@@ -33,6 +52,25 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798815214,
+   "may": "dell",
+   "nhanh": "dell/feat/tro-choi-quoc-te-va-dang-nhap",
+   "viec": "nhan",
+   "vung": [
+    "docs/PRODUCT_POLICY.md",
+    "docs/AUTH_AND_ACCOUNT.md",
+    "docs/APP_INTEGRITY.md",
+    "docs/STORE_SUBMISSION.md",
+    "docs/LEGAL_COMPLIANCE.md",
+    "AGENTS.md",
+    "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
+    "docs/adr/0056-chan-dung-khi-bi-can-thiep.md",
+    "scripts/check-network-egress.sh",
+    "scripts/test-check-network-egress.sh",
+    "scripts/check-install-update.sh"
+   ]
+  },
   {
    "luc": 1798815020,
    "may": "asus",
