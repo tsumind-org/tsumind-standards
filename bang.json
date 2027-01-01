@@ -36,7 +36,11 @@
    "het": 1798860055
   }
  ],
- "the": null,
+ "the": {
+  "may": "dell",
+  "nhanh": "dell/feat/nhip-khung-hinh",
+  "het": 1798822819
+ },
  "adr": [
   {
    "so": 66,
@@ -60,6 +64,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798817419,
+   "may": "dell",
+   "nhanh": "dell/feat/nhip-khung-hinh",
+   "viec": "giu"
+  },
   {
    "luc": 1798816855,
    "may": "dell",
