@@ -2,8 +2,8 @@
 
 > Áp dụng cho MỌI phần mềm / tool / app / trò chơi / website sản phẩm của hệ sinh thái TsuMIND, ở mọi giai đoạn xây
 > dựng và phát triển. Quyết định của chủ dự án ngày **19/11/2026**. Tài liệu này nói **sản phẩm phải như thế nào**;
-> **v8.6.0** (02/01/2027, bộ quy ước v@BAN_KE@, chủ dự án giao chọn): mục 3.7 - sản phẩm không dùng ba cụm "mã nguồn mở", "không quảng cáo", "miễn phí", cổng `check-ba-cum.py`.
-> **v8.5.0** (02/01/2027, bộ quy ước v@BAN_KE@, chủ dự án duyệt, [ADR-0071](adr/0071-lop-hoc-co-tai-khoan-giao-vien.md)): mục 7 - website lớp học TsuClass có tài khoản giáo viên, máy chủ giữ dữ liệu lớp.
+> **v8.6.0** (02/01/2027, bộ quy ước v13.200.0, chủ dự án giao chọn): mục 3.7 - sản phẩm không dùng ba cụm "mã nguồn mở", "không quảng cáo", "miễn phí", cổng `check-ba-cum.py`.
+> **v8.5.0** (02/01/2027, bộ quy ước v13.200.0, chủ dự án duyệt, [ADR-0071](adr/0071-lop-hoc-co-tai-khoan-giao-vien.md)): mục 7 - website lớp học TsuClass có tài khoản giáo viên, máy chủ giữ dữ liệu lớp.
 > **v8.4.0** (01/01/2027, bộ quy ước v13.199.0, chủ dự án duyệt, [ADR-0069](adr/0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md), [ADR-0070](adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md)): mục 1, 3, 7 - trò chơi có tên trong ADR được có bản quốc tế với quảng cáo có thưởng và được sao lưu ván chơi vào Google Drive của người chơi.
 > **v8.3.0** (28/12/2026, bộ quy ước v13.177.0, chủ dự án chốt 27/12/2026, phiếu `HD-0289`): mục 2, 5.1 - Lotus Share làm iOS song song.
 > **v8.2.0** (26/12/2026, bộ quy ước v13.161.0, chủ dự án duyệt, [ADR-0057](adr/0057-o-ban-do-tu-may-chu-rieng.md)): mục 7 N2 - La bàn được tải ô bản đồ từ máy chủ riêng không lưu nhật ký.
@@ -177,7 +177,7 @@ của Apple ở lõi. `MUST NOT` chứng chỉ doanh nghiệp, dịch vụ "ký 
 
 - `MUST NOT` dùng trong nội dung công khai (website, app, cửa hàng, README) khi TsuMIND chưa có pháp nhân tương ứng: "tổ chức phi lợi nhuận", "non-profit organization",
   "quỹ từ thiện". Được dùng: "không thu thập dữ liệu" khi khớp mã.
-- **Không dùng ba cụm từ** (v@BAN_KE@, chủ dự án 02/01/2027): nội dung giới thiệu (website, app, README, trang cửa hàng, siêu dữ liệu, dữ liệu có cấu trúc) `MUST NOT` dùng
+- **Không dùng ba cụm từ** (v13.200.0, chủ dự án 02/01/2027): nội dung giới thiệu (website, app, README, trang cửa hàng, siêu dữ liệu, dữ liệu có cấu trúc) `MUST NOT` dùng
   "mã nguồn mở", "không quảng cáo", "miễn phí" hay cách nói tương đương, kể cả tiếng Anh, `isAccessibleForFree`, giá `0` trong `offers`. Giới thiệu bằng việc sản phẩm làm được.
   Chỉ đổi cách nói: chính sách không SDK quảng cáo, không bán gì ở mục 3 giữ nguyên, trừ ngoại lệ ADR-0069.
   - Cách viết thay: "Giấy phép AGPL-3.0", "Không thu tiền", "Không gắn mã của bên quảng cáo" (chỉ ở trang quyền riêng tư và điều khoản, nơi phải cam kết rõ).
