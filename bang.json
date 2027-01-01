@@ -19,10 +19,13 @@
     "scripts/agent-hooks/phase-context.py",
     "scripts/theo-doi-ip.py",
     "scripts/kho/test-khoi-phuc.py",
-    ".github/workflows/standards.yml"
+    ".github/workflows/standards.yml",
+    "scripts/check-standards.sh",
+    "docs/SECURITY_BASELINE.md",
+    "scripts/kho/README.md"
    ],
-   "viec": "gắn test khôi phục vào CI",
-   "het": 1798886062
+   "viec": "ADR-0073 khoá khôi phục",
+   "het": 1798886763
   }
  ],
  "the": null,
@@ -69,6 +72,17 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798843563,
+   "may": "dell",
+   "nhanh": "dell/feat/khoa-khoi-phuc",
+   "viec": "nhan",
+   "vung": [
+    "scripts/check-standards.sh",
+    "docs/SECURITY_BASELINE.md",
+    "scripts/kho/README.md"
+   ]
+  },
   {
    "luc": 1798843531,
    "may": "dell",
@@ -1028,16 +1042,6 @@
     "docs/BRAND_GUIDELINES.md",
     "docs/certification/openssf-best-practices.md",
     "docs/ONBOARDING.md"
-   ]
-  },
-  {
-   "luc": 1798804753,
-   "may": "dell",
-   "nhanh": "dell/docs/ket-qua-kn-t9g0z",
-   "viec": "tra",
-   "cua": [
-    "dell",
-    "dell/docs/ket-qua-kn-t9g0z"
    ]
   }
  ]
