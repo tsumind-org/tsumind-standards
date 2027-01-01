@@ -38,6 +38,8 @@
 #      LƯU Ý tới hết 28/02/2027, TRƯỢT từ 01/03/2027.
 #   J. "update_gate.test" (test "bản cũ thấy yêu cầu cập nhật") trỏ tệp có thật. Ở PR: LƯU Ý, để repo chưa làm cổng vẫn đồng bộ được.
 #      Khi chạy theo thẻ phát hành (GITHUB_REF = refs/tags/...) hoặc có cờ --phat-hanh: TRƯỢT ngay - app chưa có cổng cập nhật thì không phát hành (8.1).
+#   K. (ADR-0056) "platforms" có android/windows/linux ⇒ "update_gate.tamper_test" trỏ tệp mã test của màn chặn khi app đang bị can thiệp
+#      (APP_INTEGRITY.md 2.3.1), hoặc {"na": lý do}. Thiếu ⇒ LƯU Ý (chưa có hạn, chờ mô-đun chung); khai mà sai ⇒ TRƯỢT ngay.
 #   F, G, H: LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027 (STANDARDS_TODAY chỉ nhận khi STANDARDS_TEST=1).
 # Ngoài phạm vi đọc (electron-builder, Velopack, MSIX, bộ cài tự viết khác): tự rà theo INSTALL_LOCATIONS.md mục 3.
 # Macro (#define X "..."/#define X = "..." của Inno, !define X "..."/!define X giá_trị của NSIS) được thế trước khi kiểm.
@@ -332,6 +334,15 @@ if os.path.isfile("app-integrity.json"):
                 bao_han('app-integrity.json: thiếu "update_gate.unofficial_test" - test modal "Phiên bản không chính thức" (chữ ký gói khác khoá ghim, APP_INTEGRITY.md 2.3) hoặc {"na": lý do}')
             elif not trong_repo(ut) or not os.path.exists(ut):
                 loi.append(f'app-integrity.json: "update_gate.unofficial_test" trỏ tới {ut} - không tồn tại trong repo')
+        # K. dừng khi app đang bị can thiệp có test (ADR-0056)
+        if any(isinstance(x, str) and x.strip().lower().startswith(("android", "windows", "linux")) for x in pf):
+            tt = g.get("tamper_test")
+            if tt is None:
+                luu.append('app-integrity.json: thiếu "update_gate.tamper_test" - test màn chặn khi app đang bị can thiệp (APP_INTEGRITY.md 2.3.1) hoặc {"na": lý do}; mô-đun chung chưa phát hành thì chưa phải làm')
+            elif isinstance(tt, dict) and isinstance(tt.get("na"), str) and tt["na"].strip():
+                pass
+            elif not (isinstance(tt, str) and tt.isprintable() and tt.endswith(DUOI_TEST) and trong_repo(tt) and _np(tt) in TEP):
+                loi.append(f'app-integrity.json: "update_gate.tamper_test" = {tt!a} - phải là tệp mã test có thật, do git theo dõi, hoặc {{"na": lý do}}')
     elif d is not None:
         loi.append("app-integrity.json: phải là object JSON")
     if len(loi) == l0:

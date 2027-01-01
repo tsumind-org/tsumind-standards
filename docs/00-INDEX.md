@@ -88,7 +88,7 @@
 - [ADR-0053](adr/0053-loc-ip-cho-token-dung-tren-may.md) - **lọc IP nguồn cho token dùng trên máy**, danh sách IP chỉ nằm trong kho
 - [ADR-0054](adr/0054-duong-mang-website-chinh-hub-web.md) - **website chính khai đường mạng loại `hub-web`**, chủ dự án duyệt từng máy chủ
 - [ADR-0055](adr/0055-mot-repo-mot-may-co-phien-ghi.md) - **mỗi repo một lúc chỉ một máy có phiên ghi**, kiểm bản cũ bằng `kiem-mot-may.py` trước khi sửa
-- [ADR-0056](adr/0056-chan-dung-khi-bi-can-thiep.md) - **chặn dùng khi app bị can thiệp**: ĐỀ XUẤT, chờ chủ dự án chọn phương án
+- [ADR-0056](adr/0056-chan-dung-khi-bi-can-thiep.md) - **app dừng khi đang bị can thiệp** (trình gỡ lỗi, Frida); máy root, Xposed chỉ cảnh báo; chờ mô-đun chung
 - [ADR-0057](adr/0057-o-ban-do-tu-may-chu-rieng.md) - **ngoại lệ "ô bản đồ từ máy chủ riêng của hệ"**: La bàn tải bản đồ, máy chủ không lưu nhật ký; khối `map_tiles`, `v13.161.0`
 - [ADR-0059](adr/0059-kenh-phieu-chung-cho-moi-may.md) - **kênh phiếu chung cho mọi máy** trên Issues của repo riêng tư, công cụ `tsu-kenh`, `v13.168.0`
 - [ADR-0060](adr/0060-kho-khoa-ma-hoa-tren-onedrive.md) - **kho khoá ký, token, cấu hình mã hoá trên OneDrive**, agent tự cất và tự dùng qua `tsu-kho`, `v13.174.0`
