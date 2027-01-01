@@ -21,10 +21,11 @@
     "scripts/test-tsu-phoi.py",
     "scripts/thay-doi.py",
     ".github/workflows/standards.yml",
-    "docs/adr/0066-nhieu-may-cung-mot-repo.md"
+    "docs/adr/0066-nhieu-may-cung-mot-repo.md",
+    "scripts/test-thay-doi.py"
    ],
    "viec": "vá tsu-phoi",
-   "het": 1798853587
+   "het": 1798855043
   }
  ],
  "the": null,
@@ -46,6 +47,20 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798811843,
+   "may": "asus",
+   "nhanh": "asus/fix/va-tsu-phoi",
+   "viec": "nhan",
+   "vung": [
+    "scripts/tsu-phoi.py",
+    "scripts/test-tsu-phoi.py",
+    "scripts/thay-doi.py",
+    "scripts/test-thay-doi.py",
+    ".github/workflows/standards.yml",
+    "docs/adr/0066-nhieu-may-cung-mot-repo.md"
+   ]
+  },
   {
    "luc": 1798810387,
    "may": "asus",
