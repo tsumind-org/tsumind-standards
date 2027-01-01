@@ -17,10 +17,12 @@
     "scripts/kho/test-tsu-kho.py",
     "scripts/kv/**",
     "scripts/agent-hooks/phase-context.py",
-    "scripts/theo-doi-ip.py"
+    "scripts/theo-doi-ip.py",
+    "scripts/kho/test-khoi-phuc.py",
+    ".github/workflows/standards.yml"
    ],
-   "viec": "ngăn riêng cho khoá khôi phục (ADR-0073)",
-   "het": 1798884969
+   "viec": "gắn test khôi phục vào CI",
+   "het": 1798886062
   }
  ],
  "the": null,
@@ -67,6 +69,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798842862,
+   "may": "dell",
+   "nhanh": "dell/feat/khoa-khoi-phuc",
+   "viec": "nhan",
+   "vung": [
+    "scripts/kho/test-khoi-phuc.py",
+    ".github/workflows/standards.yml"
+   ]
+  },
   {
    "luc": 1798842640,
    "may": "asus",
@@ -1025,17 +1037,6 @@
    "nhanh": "asus/feat/tmux-bat-buoc",
    "viec": "adr",
    "so": 68
-  },
-  {
-   "luc": 1798804521,
-   "may": "asus",
-   "nhanh": "asus/feat/tmux-bat-buoc",
-   "viec": "nhan",
-   "vung": [
-    "scripts/terminal/**",
-    "docs/DISK_AND_WSL_SAFETY.md",
-    "docs/MACHINE_REBUILD.md"
-   ]
   }
  ]
 }
