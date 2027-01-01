@@ -1,26 +1,7 @@
 {
  "v": 1,
- "vung": [
-  {
-   "may": "dell",
-   "nhanh": "dell/feat/chan-can-thiep",
-   "vung": [
-    "docs/APP_INTEGRITY.md",
-    "docs/PLAN.md",
-    "docs/adr/0056-chan-dung-khi-bi-can-thiep.md",
-    "scripts/check-install-update.sh",
-    "scripts/test-check-install-update.sh",
-    "scripts/test-check-app-integrity.sh"
-   ],
-   "viec": "ADR-0056 chặn can thiệp",
-   "het": 1798866563
-  }
- ],
- "the": {
-  "may": "dell",
-  "nhanh": "dell/feat/chan-can-thiep",
-  "het": 1798829362
- },
+ "vung": [],
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -49,6 +30,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798824011,
+   "may": "dell",
+   "nhanh": "dell/feat/chan-can-thiep",
+   "viec": "tra",
+   "cua": [
+    "dell",
+    "dell/feat/chan-can-thiep"
+   ]
+  },
   {
    "luc": 1798823962,
    "may": "dell",
