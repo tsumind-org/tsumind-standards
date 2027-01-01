@@ -190,7 +190,7 @@ class T(unittest.TestCase):
 
     def test_oidc_chon_cach_xac_thuc(self):
         """main: có bí mật riêng thì dùng nó; không có mà job có id-token thì OIDC; không có gì thì lỗi."""
-        ok = {MANIFEST: (200, {"products": {}}), REL: (200, {"draft": False, "prerelease": False}), EP: (200, {}), EP_OIDC: (200, {}),
+        ok = {MANIFEST: (200, {"products": {}}), REL: (200, {"tag_name": "v26.12.0101", "draft": False, "prerelease": False}), EP: (200, {}), EP_OIDC: (200, {}),
               "https://oidc.gia.example/": (200, {"value": "oidc-gia-not-real-1"})}
         a = ["--channel", "github", "--version", "26.12.0101"]
         self._oidc()
@@ -283,19 +283,34 @@ class T(unittest.TestCase):
         loi, _ = nbk.kiem_da_noi(CFG, "26.12.0101", http_fn=lambda *a, **k: (200, ""))
         self.assertTrue(any("không có tag_name" in x for x in loi), loi)
 
+    def test_github_tra_loi_hong(self):
+        """Thân rỗng, không phải JSON hay sai kiểu là lỗi, không phải 'chưa có bản nào'."""
+        for than in ("", "<html>", "null"):
+            with self.subTest(than=than), self.assertRaisesRegex(nbk.Loi, "không phải danh sách"):
+                nbk.latest_prerelease(CFG, http_fn=lambda *a, **k: (200, than))
+        for than in ("[]", "null", "1"):
+            with self.subTest(than=than), self.assertRaisesRegex(nbk.Loi, "không có tag_name"):
+                nbk.latest_release(CFG, http_fn=lambda *a, **k: (200, than))
+        for than in ("", "<html>", "{}", "null", "[]", "1", '{"tag_name": "v1.0"}'):
+            with self.subTest(than=than), self.assertRaisesRegex(nbk.Loi, "không có tag_name"):
+                nbk.resolve_channel_url(CFG, "github", "26.12.0101", http_fn=lambda *a, **k: (200, than))
+        for than in ("", "<html>", "{}", "null", "[]", "1"):
+            with self.subTest(than=than), self.assertRaisesRegex(nbk.Loi, "không phải manifest"):
+                nbk.resolve_channel_url(CFG, "scoop", "26.12.0101", http_fn=lambda *a, **k: (200, than))
+
     def test_run_github(self):
         g = Gia({MANIFEST: ban_ke("26.12.0101")})
         self.assertRegex(nbk.run_channel(CFG, "github", "26.12.0101", TOKEN, http_fn=g), r"bỏ qua github: bản kê đang ở 26\.12\.0101")
         self.assertEqual(len(g.calls), 1)
-        self.assertRegex(nbk.run_channel(CFG, "github", "26.12.0101", TOKEN, http_fn=Gia({MANIFEST: ban_ke("26.11.2501"), REL: (200, {"draft": True})})), "nháp")
-        g = Gia({MANIFEST: ban_ke("26.11.2501"), REL: (200, {"draft": False}), EP: (200, {})})
+        self.assertRegex(nbk.run_channel(CFG, "github", "26.12.0101", TOKEN, http_fn=Gia({MANIFEST: ban_ke("26.11.2501"), REL: (200, {"tag_name": "v26.12.0101", "draft": True})})), "nháp")
+        g = Gia({MANIFEST: ban_ke("26.11.2501"), REL: (200, {"tag_name": "v26.12.0101", "draft": False}), EP: (200, {})})
         self.assertRegex(nbk.run_channel(CFG, "github", "26.12.0101", TOKEN, http_fn=g), "đã nâng github")
         self.assertIn(b"releases/tag/v26.12.0101", g.calls[-1][3])
 
     def test_run_ban_ke_loi_van_goi(self):
         def hong():
             raise nbk.Loi("mạng")
-        g = Gia({MANIFEST: hong, REL: (200, {}), EP: (200, {})})
+        g = Gia({MANIFEST: hong, REL: (200, {"tag_name": "v26.12.0101"}), EP: (200, {})})
         self.assertRegex(nbk.run_channel(CFG, "github", "26.12.0101", TOKEN, http_fn=g), "đã nâng")
 
     def test_run_kenh_khac(self):
@@ -343,7 +358,7 @@ class T(unittest.TestCase):
     def test_lo0031_ma_may_doc_khong_phu_thuoc_cau_chu(self):
         g = Gia({MANIFEST: (200, ban_ke("26.12.0100")), REL: (404, {})})
         self.assertEqual(nbk.resolve_channel_url(CFG, "github", "26.12.0101", http_fn=g)["ma"], nbk.MA_THIEU_RELEASE)
-        nhap = Gia({REL: (200, {"draft": True})})
+        nhap = Gia({REL: (200, {"tag_name": "v26.12.0101", "draft": True})})
         self.assertEqual(nbk.resolve_channel_url(CFG, "github", "26.12.0101", http_fn=nhap)["ma"], nbk.MA_RELEASE_NHAP)
         goc = nbk.resolve_channel_url
 
@@ -359,7 +374,7 @@ class T(unittest.TestCase):
                 nbk.run_channel(CFG, "github", "26.12.0101", "test-token-not-real", http_fn=g, bat_buoc_release=True, sleep=cho.append)
             self.assertEqual(len(cho), 2)
             # Release nháp: không phải "thiếu Release" ⇒ không thử lại, không lỗi, chỉ bỏ qua
-            g2 = Gia({MANIFEST: (200, ban_ke("26.12.0100")), REL: (200, {"prerelease": True})})
+            g2 = Gia({MANIFEST: (200, ban_ke("26.12.0100")), REL: (200, {"tag_name": "v26.12.0101", "prerelease": True})})
             cho2 = []
             self.assertIn("bỏ qua", nbk.run_channel(CFG, "github", "26.12.0101", "test-token-not-real", http_fn=g2,
                                                     bat_buoc_release=True, sleep=cho2.append))
@@ -496,19 +511,19 @@ class T(unittest.TestCase):
     def test_hd0212_run_channel_pre(self):
         bk_pre = lambda pre: (200, {"products": {"tsudisk": {"channels": {"github": {"latest_pre": pre, "url_pre": URL_PRE}}}}})
         # kênh chỉ có latest_pre (chưa có bản chính thức), thấp hơn ⇒ kiểm Release pre-release ⇒ nâng
-        g = Gia({MANIFEST: bk_pre("26.12.1501-beta.1"), REL_PRE: (200, {"draft": False, "prerelease": True}), EP: (200, {})})
+        g = Gia({MANIFEST: bk_pre("26.12.1501-beta.1"), REL_PRE: (200, {"tag_name": "v" + PRE_V, "draft": False, "prerelease": True}), EP: (200, {})})
         self.assertIn("đã nâng github latest_pre", nbk.run_channel(CFG, "github", PRE_V, TOKEN, http_fn=g))
         # bản kê đã >= ⇒ bỏ qua, không POST (beta.10 > beta.2 theo số)
         g = Gia({MANIFEST: bk_pre("26.12.1501-beta.10")})
         self.assertIn("bỏ qua github", nbk.run_channel(CFG, "github", PRE_V, TOKEN, http_fn=g))
         self.assertFalse([c for c in g.calls if c[0] == "POST"])
         # Release không đánh dấu pre-release ⇒ bỏ qua với mã riêng; còn nháp ⇒ bỏ qua
-        g = Gia({MANIFEST: (200, {"products": {}}), REL_PRE: (200, {"draft": False, "prerelease": False})})
+        g = Gia({MANIFEST: (200, {"products": {}}), REL_PRE: (200, {"tag_name": "v" + PRE_V, "draft": False, "prerelease": False})})
         self.assertEqual(nbk.resolve_channel_url(CFG, "github", PRE_V, http_fn=g)["ma"], nbk.MA_KHONG_PHAI_THU)
-        g = Gia({REL_PRE: (200, {"draft": True, "prerelease": True})})
+        g = Gia({REL_PRE: (200, {"tag_name": "v" + PRE_V, "draft": True, "prerelease": True})})
         self.assertEqual(nbk.resolve_channel_url(CFG, "github", PRE_V, http_fn=g)["ma"], nbk.MA_RELEASE_NHAP)
         # bản chính thức không bị ảnh hưởng bởi latest_pre trên bản kê
-        g = Gia({MANIFEST: bk_pre("26.12.1501-beta.9"), REL: (200, {"draft": False, "prerelease": False}), EP: (200, {})})
+        g = Gia({MANIFEST: bk_pre("26.12.1501-beta.9"), REL: (200, {"tag_name": "v26.12.0101", "draft": False, "prerelease": False}), EP: (200, {})})
         self.assertIn("đã nâng github", nbk.run_channel(CFG, "github", "26.12.0101", TOKEN, http_fn=g))
         self.assertEqual(json.loads([c for c in g.calls if c[0] == "POST"][0][3])["latest"], "26.12.0101")
 
@@ -559,7 +574,7 @@ class T(unittest.TestCase):
         return rc, ra.getvalue() + loi.getvalue()
 
     def test_hd0212_main(self):
-        ok = {MANIFEST: (200, {"products": {}}), REL_PRE: (200, {"draft": False, "prerelease": True}), EP: (200, {})}
+        ok = {MANIFEST: (200, {"products": {}}), REL_PRE: (200, {"tag_name": "v" + PRE_V, "draft": False, "prerelease": True}), EP: (200, {})}
         # tu-dong + bản thử ⇒ chỉ github, kênh khác in "bỏ qua", không gọi máy chủ cho chúng
         g = Gia(dict(ok))
         rc, out = self._main(["--channel", "tu-dong", "--version", PRE_V], g)

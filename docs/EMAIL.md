@@ -1,4 +1,4 @@
-# THƯ ĐIỆN TỬ `*@tsumind.com`, `*@tsudev.com` - nhận, gửi, DNS, danh mục địa chỉ (v1.4.2)
+# THƯ ĐIỆN TỬ `*@tsumind.com`, `*@tsudev.com` - nhận, gửi, DNS, danh mục địa chỉ (v1.5.0)
 
 > **Bất khả xâm phạm cho mọi project/tool/phần mềm TsuMIND.** Mọi địa chỉ `*@tsumind.com`, `*@tsudev.com` xuất hiện trong mã, tài liệu,
 > website, ứng dụng, hồ sơ cửa hàng, manifest gói `MUST` có trong danh mục mục 3 và `MUST` nhận được thư. Mọi thư gửi
@@ -7,7 +7,7 @@
 > Nguồn gốc: phiếu điều phối `tsumind` `logs/handover/20261123-EM1_ra-soat-email-toan-he.md` (đo đạc 23-25/11/2026).
 
 > **Địa chỉ CÔNG BỐ là `@tsumind.com`** (bảng mục 3.1: `security`, `contact`, `privacy`). `@tsudev.com` (mục 3.2) chỉ còn để
-> NHẬN thư cũ và để GỬI thư chưa có địa chỉ ở tên miền mới (mục 6, và `ptsam@` của b4djl1h-cmdb); `tsumind.com` đã xác minh ở Resend. `MUST NOT` công bố địa chỉ không có trong mục 3.1:
+> NHẬN thư cũ, và để b4djl1h-cmdb gửi từ `ptsam@`; thư khác `MUST` gửi từ `@tsumind.com`, dịch vụ cũ đổi ở lần triển khai kế (mục 6). `MUST NOT` công bố địa chỉ chỉ để gửi hoặc không có trong mục 3.1:
 > `tsumind.com` từ chối (550) mọi địa chỉ chưa có luật.
 
 ## 1. Tóm tắt cho agent (đọc trước khi đụng tới email)
@@ -61,10 +61,12 @@ Mã nguồn / người gửi tay ──▶ Resend (API hoặc SMTP smtp.resend.c
 | `privacy@tsumind.com`    | Quyền riêng tư, yêu cầu xoá dữ liệu (`LEGAL_COMPLIANCE.md`): `PRIVACY.md`, cửa hàng | MX nhận (250); chưa có thư nào trong 30 ngày |
 | `abuse@`, `postmaster@`, `admin@` | Vai trò RFC 2142/5321                                                | Luật bật                                    |
 | `tls-rpt@tsumind.com`    | Báo cáo TLS-RPT                                                               | Luật bật                                    |
+| `no-reply@tsumind.com`   | Địa chỉ GỬI thư giao dịch (mục 6); `MUST NOT` công bố                         | Thư thử `delivered` 01/01/2027              |
+| `notifications@tsumind.com` | Địa chỉ GỬI thư thông báo (mục 6); `MUST NOT` công bố                      | Thư thử `delivered` 01/01/2027              |
 
 `contact@tsumind.com` là địa chỉ liên hệ công khai chính. `info@tsumind.com` không tạo (ADR-0043): `MUST NOT` dùng.
 
-`tsumind.com` KHÔNG có `conduct@`, `no-reply@`, `notifications@`, `pkg@`... (đo: 550 "Address does not exist") - cần thì làm mục 4 trước.
+`tsumind.com` KHÔNG có `conduct@`, `pkg@`... (đo: 550 "Address does not exist") - cần thì làm mục 4 trước.
 
 ### 3.2. Địa chỉ cũ `@tsudev.com` - giữ để nhận, `MUST NOT` công bố mới (đã gửi thử `delivered` 25/11/2026)
 
@@ -85,9 +87,9 @@ Mọi địa chỉ dưới đây có luật `tsudev: <địa chỉ> - <mục đ�
 | `tsufiles-donut@tsudev.com` | chuyển tiếp | TsuFiles                                                                          |
 | `ban@tsudev.com`            | chuyển tiếp | b4djl1h-cmdb                                                                      |
 | `ptsam@tsudev.com`          | chuyển tiếp | b4djl1h-cmdb - địa chỉ GỬI qua Resend (thư trả lời quay về đây)                   |
-| `notifications@tsudev.com`  | chuyển tiếp | Địa chỉ GỬI thư thông báo qua Resend                                              |
-| `no-reply@tsudev.com`       | chuyển tiếp | Địa chỉ GỬI thư giao dịch (xác minh, quên mật khẩu, OTP) - **cách viết chuẩn**    |
-| `noreply@tsudev.com`        | chuyển tiếp | Biệt danh cũ của `no-reply@` - giữ cho mã cũ; mã mới `MUST` dùng `no-reply@`      |
+| `notifications@tsudev.com`  | chuyển tiếp | Địa chỉ gửi cũ, chỉ còn nhận; mã mới gửi từ `notifications@tsumind.com` (mục 6)   |
+| `no-reply@tsudev.com`       | chuyển tiếp | Địa chỉ gửi cũ, chỉ còn nhận; mã mới gửi từ `no-reply@tsumind.com` (mục 6)        |
+| `noreply@tsudev.com`        | chuyển tiếp | Biệt danh cũ của `no-reply@`, giữ cho mã cũ; `MUST NOT` dùng trong mã mới         |
 | `tls-rpt@tsudev.com`        | chuyển tiếp | Báo cáo TLS-RPT (RFC 8460) cho MTA-STS, khoảng 1-3 thư/ngày                       |
 | `dmarc@tsudev.com`          | **bỏ (drop)** | Giữ chỗ - KHÔNG nằm trong `rua`; báo cáo DMARC do Cloudflare DMARC Management nhận (mục 5.2) |
 
@@ -152,12 +154,12 @@ làm Gmail trả `421 4.7.28 ... unusual rate of unsolicited mail ... temporaril
 
 | Loại thư                                   | `From`                                   | `Reply-To`              |
 | ------------------------------------------ | ---------------------------------------- | ----------------------- |
-| Giao dịch (xác minh, OTP, quên mật khẩu)   | `<Tên sản phẩm> <no-reply@tsudev.com>`   | `contact@tsumind.com`   |
-| Thông báo (cảnh báo)                       | `<Tên sản phẩm> <notifications@tsudev.com>` | `contact@tsumind.com` |
+| Giao dịch (xác minh, OTP, quên mật khẩu)   | `<Tên sản phẩm> <no-reply@tsumind.com>`  | `contact@tsumind.com`   |
+| Thông báo (cảnh báo)                       | `<Tên sản phẩm> <notifications@tsumind.com>` | `contact@tsumind.com` |
 | An ninh, báo nhầm antivirus (gửi tay)      | `TsuMIND Security <security@tsumind.com>` | `security@tsumind.com`  |
 
 `tsumind.com` đã xác minh ở Resend, có đủ DKIM, SPF ở `send.tsumind.com` và DMARC `p=reject` (đo 01/01/2027; ba thư báo nhầm gửi từ `security@tsumind.com` cùng ngày đều `delivered`).
-Hai dòng đầu còn `@tsudev.com` vì `no-reply@`, `notifications@` chưa có luật nhận ở `tsumind.com`: làm mục 4 trước rồi mới đổi. Dịch vụ đã lỡ gửi từ `no-reply@tsumind.com` là sai lệch tạm thời so với mục 3: giữ `Reply-To` như bảng trên cho tới khi có luật nhận; dịch vụ khác không làm theo.
+Từ 01/01/2027 `no-reply@` và `notifications@` đã nhận được thư ở `tsumind.com`. Dịch vụ còn gửi từ `@tsudev.com` đổi sang địa chỉ trong bảng ở lần triển khai kế và giữ `Reply-To`.
 
 - Mã nguồn: API Resend (`POST https://api.resend.com/emails`) với khoá ở biến môi trường `RESEND_API_KEY`, `MUST NOT`
   commit khoá; trên máy, khoá chỉ lấy từ kho (`SECURITY_BASELINE.md` mục 12.7) và chỉ có quyền gửi, giới hạn đúng tên miền. Tên hiển thị dùng `TsuMIND`
@@ -231,6 +233,7 @@ query($z:String!,$s:Time!,$e:Time!){viewer{zones(filter:{zoneTag:$z}){
 
 ## 10. Lịch sử
 
+- **v1.5.0 - 01/01/2027**: `no-reply@tsumind.com`, `notifications@tsumind.com` có luật nhận (mục 3.1); thư giao dịch và thông báo gửi từ `@tsumind.com` (mục 6).
 - **v1.4.2 - 01/01/2027**: mục 5 thêm giá trị DNS của `tsumind.com`.
 - **v1.4.1 - 01/01/2027**: `tsumind.com` đã xác minh ở Resend; thư an ninh và báo nhầm antivirus gửi từ `security@tsumind.com`; DKIM theo tên miền của `From`; mục 8.1 lấy token từ kho.
 - **v1.4.0 - 31/12/2026**: MTA-STS chuyển `enforce` ở hai tên miền.

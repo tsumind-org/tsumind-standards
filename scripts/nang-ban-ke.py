@@ -251,7 +251,8 @@ def latest_release(cfg, gh_token="", http_fn=http):
         raise Loi(f"GET releases/latest {cfg['repo']} -> 404 và GET repos/{cfg['repo']} -> {st2} - repo không đọc được (token/tên repo)")
     if st != 200:
         raise Loi(f"GET releases/latest {cfg['repo']} -> {st}")
-    tag = _json(t).get("tag_name")
+    d = _json(t)
+    tag = d.get("tag_name") if isinstance(d, dict) else None
     if not tag:  # thân rỗng hoặc hỏng: không được hiểu thành "chưa có bản chính thức"
         raise Loi(f"GET releases/latest {cfg['repo']} -> 200 nhưng không có tag_name")
     v = tag[1:] if isinstance(tag, str) and tag.startswith("v") else ""
@@ -361,8 +362,8 @@ def latest_prerelease(cfg, gh_token="", http_fn=http):
     if st != 200:
         raise Loi(f"GET releases {cfg['repo']} -> {st}")
     try:
-        ds = json.loads(t) if t else []
-    except ValueError:
+        ds = json.loads(t)  # thân rỗng là trả lời hỏng, không phải "chưa có bản nào" (danh sách rỗng là `[]`)
+    except (TypeError, ValueError):
         ds = None
     if not isinstance(ds, list):
         raise Loi(f"GET releases {cfg['repo']}: kết quả không phải danh sách")
@@ -396,6 +397,8 @@ def resolve_channel_url(cfg, channel, version, gh_token="", http_fn=http):
         if st != 200:
             raise Loi(f"GET releases/tags/v{version} -> {st}")
         rel = _json(t)
+        if not isinstance(rel, dict) or rel.get("tag_name") != f"v{version}":  # thân hỏng không được coi là đã xuất bản
+            raise Loi(f"GET releases/tags/v{version} -> 200 nhưng không có tag_name v{version}")
         if rel.get("draft"):
             return {"skip": f"Release v{version} còn nháp", "ma": MA_RELEASE_NHAP}
         if pre and rel.get("prerelease") is not True:
@@ -419,6 +422,8 @@ def resolve_channel_url(cfg, channel, version, gh_token="", http_fn=http):
         if st != 200:
             raise Loi(f"GET {SCOOP_BUCKET} {f} -> {st}")
         m = _json(t)
+        if not isinstance(m, dict) or not m:
+            raise Loi(f"GET {SCOOP_BUCKET} {f} -> 200 nhưng không phải manifest")
         url = scoop_download_url(m, cfg, version)
         if not url:
             return {"skip": f"bucket Scoop đang ở {m.get('version', '?')} hoặc url khác tệp mong đợi, chưa phải {version}", "ma": MA_SCOOP_LECH}

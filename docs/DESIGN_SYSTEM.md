@@ -1,7 +1,8 @@
-# QUY ƯỚC GIAO DIỆN TOÀN PROJECT (DESIGN SYSTEM) - v5.4.0
+# QUY ƯỚC GIAO DIỆN TOÀN PROJECT (DESIGN SYSTEM) - v5.5.0
 
 > Áp dụng cho MỌI website, tool, phần mềm desktop (Electron/C#/Python/C++), app trong hệ sinh thái.
 > Nguồn giá trị duy nhất: `tokens/design-tokens.json` (lớp nền chung) và `tokens/products/<id>.json` (lớp bản sắc).
+> **v5.5.0** (01/01/2027, bộ quy ước v13.191.0, phiếu KN-0114): ô nhận tiếng Việt trên Android không khai kiểu mật khẩu (mục 5.2).
 > **v5.4.0** (24/12/2026, bộ quy ước v13.143.0, [ADR-0051](adr/0051-giao-dien-website-dung-chung.md), chủ dự án): website các sản phẩm **được dùng chung một
 > giao diện** `tokens/web-default.json`; sản phẩm muốn khác thì khai riêng (mục 1.2). Bỏ luật cấm trùng bố cục.
 > **v5.2.0** (13/12/2026, bộ quy ước v13.90.0, phiếu XD-0061, chủ dự án): **chọn màu chủ đạo bất kỳ, không tránh trùng** + bảng màu
@@ -392,6 +393,17 @@ sạch, hiện đại, tối giản, có bóng và kính vừa đủ. Giá trị
 - `MUST NOT` tự đặt mã gradient, bóng hay độ mờ ở repo con. Flutter dùng widget của gói `tsumind_ui`.
 - Website `SHOULD` dùng cùng kiểu nút chính và giao diện website chung (mục 1.2, `PRODUCT_POLICY.md` mục 5.1).
 - App đã phát hành chuyển ở lần phát hành kế có sửa giao diện. Repo fork chỉ áp cho màn hình của mình.
+
+### 5.2. Ô nhập phải gõ được tiếng Việt trên Android (`MUST`, v5.5.0, phiếu KN-0114)
+
+Luyện Gõ Phím 1.0.0-1.2.0 không gõ được dấu trên Android. Ô nhập dùng `enableSuggestions: false`, và Flutter chuyển cờ này thành loại ô "mật khẩu hiện chữ" của Android.
+Bàn phím tiếng Việt thường tắt Telex/VNI ở loại ô đó.
+
+- Ô nhận tiếng Việt `MUST NOT` khai kiểu mật khẩu. Flutter: không dùng `enableSuggestions: false`, `TextInputType.visiblePassword`. Android gốc: không dùng
+  `textVisiblePassword`. Muốn tắt tự sửa từ thì chỉ dùng `autocorrect: false`.
+- Ô mật khẩu, mã kích hoạt, mã khôi phục được miễn; ghi lý do cạnh dòng mã.
+- Nơi so khớp hoặc đếm ký tự tiếng Việt `MUST` đưa chuỗi về dạng dựng sẵn (NFC) trước.
+- Cách thử: [`TESTING_QUALITY.md`](TESTING_QUALITY.md) mục 5.
 
 ## 6. Quy ước tên phiên bản phát hành (app/tool/phần mềm - KHÔNG áp dụng website)
 
