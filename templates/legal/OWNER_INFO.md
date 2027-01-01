@@ -22,7 +22,7 @@
 
 ## 3. Danh mục website và ứng dụng
 
-| STT | Sản phẩm | Nền tảng | Tên miền hoặc cửa hàng | Miễn phí | Thu thập dữ liệu cá nhân? |
+| STT | Sản phẩm | Nền tảng | Tên miền hoặc cửa hàng | Thu tiền? | Thu thập dữ liệu cá nhân? |
 | --- | --- | --- | --- | --- | --- |
 | 1 | [OWNER] | [Windows/macOS/Linux/Android/iOS/Web] | [OWNER] | [OWNER] | [Có: loại dữ liệu / Không] |
 
@@ -36,5 +36,5 @@ công khai và cập nhật với cơ quan quản lý khi pháp luật yêu cầ
 
 ## 5. Cộng đồng đóng góp
 
-[OWNER: chọn một] Mã nguồn mở nhận đóng góp theo [CLA / DCO]. Thông tin người đóng góp (tên, email trong lịch sử git, issue, PR)
+[OWNER: chọn một] Mã nguồn công khai nhận đóng góp theo [CLA / DCO]. Thông tin người đóng góp (tên, email trong lịch sử git, issue, PR)
 được xử lý theo `/privacy`.

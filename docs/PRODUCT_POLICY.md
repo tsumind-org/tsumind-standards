@@ -174,7 +174,13 @@ của Apple ở lõi. `MUST NOT` chứng chỉ doanh nghiệp, dịch vụ "ký 
 #### 3.7.4. Không khai sai về pháp lý
 
 - `MUST NOT` dùng trong nội dung công khai (website, app, cửa hàng, README) khi TsuMIND chưa có pháp nhân tương ứng: "tổ chức phi lợi nhuận", "non-profit organization",
-  "quỹ từ thiện". Được dùng: "miễn phí", "mã nguồn mở" (chỉ dự án OPEN), "không quảng cáo", "không thu thập dữ liệu".
+  "quỹ từ thiện". Được dùng: "không thu thập dữ liệu" khi khớp mã.
+- **Không dùng ba cụm từ** (v@BAN_KE@, chủ dự án 02/01/2027): nội dung giới thiệu (website, app, README, trang cửa hàng, siêu dữ liệu, dữ liệu có cấu trúc) `MUST NOT` dùng
+  "mã nguồn mở", "không quảng cáo", "miễn phí" hay cách nói tương đương, kể cả tiếng Anh, `isAccessibleForFree`, giá `0` trong `offers`. Giới thiệu bằng việc sản phẩm làm được.
+  Chỉ đổi cách nói: chính sách không SDK quảng cáo, không bán gì ở mục 3 giữ nguyên, trừ ngoại lệ ADR-0069.
+  - Cách viết thay: "Giấy phép AGPL-3.0", "Không thu tiền", "Không gắn mã của bên quảng cáo" (chỉ ở trang quyền riêng tư và điều khoản, nơi phải cam kết rõ).
+  - Giữ nguyên: văn bản giấy phép, NOTICE, ghi công; tờ khai bắt buộc của cửa hàng (giá, có chứa quảng cáo); hồ sơ SignPath, OpenSSF; tài liệu cho người làm dự án.
+  - Cổng `.standards/scripts/check-ba-cum.py` (mục 5t): LƯU Ý tới hết 14/02/2027, TRƯỢT từ 15/02/2027. Miễn theo dòng `BACUM-MAY: <lý do>` hoặc tệp `.standards-ba-cum-bo-qua`.
 
 #### 3.7.5. Nghĩa vụ pháp lý (Việt Nam)
 
@@ -199,7 +205,7 @@ nhãn theo **trạng thái hiển thị thật của repo GitHub** chứa mã ng
 
 | Repo GitHub | Nhãn | Được hiện | `MUST NOT` |
 | --- | --- | --- | --- |
-| **Public** | **OPEN** | Tên giấy phép, chữ "mã nguồn mở", số người đóng góp (không liên kết), lệnh cài sao chép được (mục 3.10 điểm 3) | Nút/liên kết/biểu tượng tới repo, Org, Releases, hồ sơ GitHub (mục 3.10, từ v7.4.0) |
+| **Public** | **OPEN** | Tên giấy phép, số người đóng góp (không liên kết), lệnh cài sao chép được (mục 3.10 điểm 3) | Nút/liên kết/biểu tượng tới repo, Org, Releases, hồ sơ GitHub (mục 3.10, từ v7.4.0) |
 | **Private** | **PRIVATE** | Chỉ phần **giới thiệu**: tên, mô tả, ảnh, nền tảng, website sản phẩm, lệnh cài/tải từ kênh công khai (repo `*-releases` công khai, `PACKAGING.md`) | Nút/liên kết tới repo nguồn hay tổ chức chứa repo private (và mọi liên kết GitHub của hệ, mục 3.10), chữ "mã nguồn mở"/"open source", tệp mã nguồn đính kèm, liên kết studio/nội bộ |
 
 - Nguồn sự thật là GitHub, **không khai tay**: build đọc `visibility` của từng repo (`gh api repos/<owner>/<repo>
@@ -208,10 +214,10 @@ nhãn theo **trạng thái hiển thị thật của repo GitHub** chứa mã ng
   OPEN được liên kết repo). Repo đổi trạng thái ⇒ build kế tiếp tự đổi nhãn.
 - Chuyển repo private → public là quyết định của chủ dự án (rà bí mật/lịch sử trước - `SECURITY_BASELINE`).
 - Nhãn là thông tin, không phải nút: chữ hiển thị tiếng Anh `OPEN` / `PRIVATE`, nhãn đọc màn hình tiếng Việt ("mã nguồn
-  mở" / "mã nguồn riêng tư"). Chữ trên nhãn `MUST` đạt **≥ 4.5:1 trên MỌI điểm** của nền (kể cả nền chuyển sắc và lớp
+  công khai" / "mã nguồn riêng tư"). Chữ trên nhãn `MUST` đạt **≥ 4.5:1 trên MỌI điểm** của nền (kể cả nền chuyển sắc và lớp
   kính), ở cả Sáng/Tối; hiệu ứng kính/bóng/chuyển động tắt khi `prefers-reduced-transparency`, `prefers-reduced-motion`,
   `prefers-contrast: more` (`ACCESSIBILITY.md`).
-- Mọi câu "mã nguồn mở" chỉ được nói về dự án mang nhãn **OPEN**.
+- Chữ "mã nguồn công khai" chỉ được nói về dự án mang nhãn **OPEN**; không dùng "mã nguồn mở" (mục 3.7.4).
 ### 3.8. Không thông báo làm phiền (v3.0.0 - chủ dự án 26/11/2026, phiếu `20261126-LG4`)
 
 **Định hướng:** mọi sản phẩm TsuMIND không quảng cáo (mục 3) **và không làm phiền**: người dùng mở app là để làm việc của
