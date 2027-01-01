@@ -785,7 +785,7 @@ Mục tiêu: mọi task/Phase hoàn thành không để sót lỗi, dù nhỏ nh
    trên trình duyệt, và gửi liên kết không thay cho việc chờ chủ dự án bấm.
 7. Dòng `[OWNER]` hoặc 👤 trong STATE, PLAN, phiếu cũng ghi kèm liên kết khi có. Repo Public thì chỉ ghi liên kết không lộ thông tin riêng.
 
-Mẫu: "Duyệt triển khai Sound Db: <liên kết lượt chạy>. Đăng nhập `nguyentrangtinhsu`, bấm Review deployments, chọn `production`, bấm Approve and deploy. Xong tôi kiểm trang thật."
+Mẫu: "Duyệt triển khai Sound dB: <liên kết lượt chạy>. Đăng nhập `nguyentrangtinhsu`, bấm Review deployments, chọn `production`, bấm Approve and deploy. Xong tôi kiểm trang thật."
 
 ### 6.9. Không chủ động gửi hồ sơ cho cơ quan nhà nước (MUST - ADR-0062, chủ dự án 25/12/2026)
 

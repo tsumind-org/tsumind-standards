@@ -360,7 +360,7 @@
   --highlight: #AACDFE;
 }
 
-/* Sound Db - tsumind-org/sound-db | bố cục do-luong | bo góc chuan | hoạ tiết song-am | font mã Chivo Mono */
+/* Sound dB - tsumind-org/sound-db | bố cục do-luong | bo góc chuan | hoạ tiết song-am | font mã Chivo Mono */
 :root[data-product="sounddb"] {
   --text-link: #3E6102;
   --primary: #4B7403;

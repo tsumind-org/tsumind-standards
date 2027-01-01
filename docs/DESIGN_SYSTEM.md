@@ -72,7 +72,7 @@ tương tác** (viền nút phụ, viền ô nhập): chính nó nói cho ngư�
 
 - **Biểu tượng trên nền trạng thái (từ v4.1.0).** Ngưỡng 3:1 của `icon-nav`/`icon-info` `MUST` đo trên **nền thật
   phía sau biểu tượng ở MỌI trạng thái**: thường, đang chọn (viên/pill chỉ báo của thanh điều hướng, tab, chip),
-  hover, nhấn, vô hiệu, cả Sáng và Tối. Lỗi điển hình (đo 24/11/2026 ở Sound Db, Quly Thu Chi): thanh điều hướng
+  hover, nhấn, vô hiệu, cả Sáng và Tối. Lỗi điển hình (đo 24/11/2026 ở Sound dB, Quly Thu Chi): thanh điều hướng
   dưới vẽ biểu tượng đang chọn màu **trắng** trên viên chỉ báo màu nhạt ⇒ gần như mất hình. Quy tắc:
   biểu tượng đang chọn dùng `on-primary` trên viên `primary`, HOẶC `primary` trên viên `bg-subtle`/`primary` 12-16%
   độ phủ - không trộn. Flutter `NavigationBar`: đặt **cả** `indicatorColor` và `iconTheme` theo `WidgetState.selected`,
@@ -80,7 +80,7 @@ tương tác** (viền nút phụ, viền ô nhập): chính nó nói cho ngư�
   ảnh vàng (golden) hoặc test đo tương phản cho thanh điều hướng ở 2 chế độ.
 - **Tương phản biểu tượng/menu với nền - BẮT BUỘC TUYỆT ĐỐI, có cổng (từ v5.2.0, XD-0061, chủ dự án 13/12/2026).** Mọi biểu
   tượng, icon, mục menu, nhãn tab, chip, nút phân đoạn `MUST` tương phản với **nền thật ngay sau nó** (biểu tượng ≥ 3:1, chữ
-  ≥ 4.5:1) ở mọi trạng thái và cả Sáng/Tối; `MUST NOT` trùng hoặc gần màu nền. Lỗi đã lặp ba lần dù quy tắc có sẵn (Sound Db, Quly
+  ≥ 4.5:1) ở mọi trạng thái và cả Sáng/Tối; `MUST NOT` trùng hoặc gần màu nền. Lỗi đã lặp ba lần dù quy tắc có sẵn (Sound dB, Quly
   Thu Chi 24/11 → TsuScan 13/12) ⇒ repo có app/website `MUST` chạy trong CI:
   - cổng tĩnh `python3 -I .standards/scripts/check-giao-dien-app.py <mã giao diện> <tệp chuỗi>`: Flutter `NavigationBarThemeData`
     có `indicatorColor` mà thiếu `iconTheme`, `NavigationRailThemeData`/`NavigationRail` thiếu `selectedIconTheme`, `NavigationBar(...)`
@@ -157,7 +157,7 @@ chủ dự án đã chốt tay (lớp cũ `tsudev` - `ECOSYSTEM_IDENTITY.md` m�
 | `compass` | La bàn | 47 | `#FF843F` / `#AE4C05` | do-luong | tron | vong-dong-tam | Montserrat | Chivo Mono |
 | `swico` | TsuSwico | 253.5 | `#5CA8FE` / `#0268C2` | cong-cu | sac | mach-in | Space Grotesk | Chivo Mono |
 | `trafficmonitor` | TsuTramon | 105 | `#B3A90F` / `#716A04` | trinh-dien | mem | duong-bieu-do | JetBrains Mono | JetBrains Mono |
-| `sounddb` | Sound Db | 130 | `#7DB530` / `#4B7403` | do-luong | chuan | song-am | Space Grotesk | Chivo Mono |
+| `sounddb` | Sound dB | 130 | `#7DB530` / `#4B7403` | do-luong | chuan | song-am | Space Grotesk | Chivo Mono |
 | `qulythuchi` | Quly Thu Chi | 160 | `#39BA81` / `#05794F` | bang-dieu-khien | mem | cot-tang-truong | Be Vietnam Pro | JetBrains Mono |
 | `disk` | TsuDisk | 183 | `#24B9A8` / `#04776B` | cong-cu | chuan | khoi-phan-vung | Montserrat | Chivo Mono |
 | `cwico` | TsuCwico | 212 | `#0EB5CE` / `#087485` | trinh-dien | sac | luoi-quet | Be Vietnam Pro | JetBrains Mono |

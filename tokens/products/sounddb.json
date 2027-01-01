@@ -1,7 +1,7 @@
 {
   "$schema": "./product.schema.json",
   "id": "sounddb",
-  "name": "Sound Db",
+  "name": "Sound dB",
   "repo": "tsumind-org/sound-db",
   "seed": {
     "hex": "#06A17F",
