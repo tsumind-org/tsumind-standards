@@ -3,7 +3,8 @@
 - **Trạng thái**: ĐÃ CHẤP NHẬN - 02/12/2026, chủ dự án quyết (phiếu `20261202-NB1` mục 2: D-NB1 "Tuyệt đối - chỉ kiểm phiên bản",
   D-NB2, D-NB5). Bộ quy ước `v12.0.0` (MAJOR)
 - **Ngày**: 02/12/2026
-- **Sửa bởi**: [ADR-0044](0044-he-thong-lam-viec-nhom-cua-to-chuc.md) (23/12/2026) - ngoại lệ đích danh cho hệ thống làm việc nhóm của tổ chức; [ADR-0057](0057-o-ban-do-tu-may-chu-rieng.md) (26/12/2026) - ngoại lệ ô bản đồ của La bàn
+- **Sửa bởi**: [ADR-0044](0044-he-thong-lam-viec-nhom-cua-to-chuc.md) (23/12/2026) - ngoại lệ đích danh cho hệ thống làm việc nhóm của tổ chức; [ADR-0057](0057-o-ban-do-tu-may-chu-rieng.md) (26/12/2026) - ngoại lệ ô bản đồ của La bàn;
+  [ADR-0069](0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md), [ADR-0070](0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md) (01/01/2027) - ngoại lệ đích danh cho trò chơi: quảng cáo có thưởng ở bản quốc tế, sao lưu ván chơi vào Google Drive của người chơi
 - **Thay thế một phần**: `PRODUCT_POLICY.md` (v4.x) mục 3.4, 6, 7.1 (N2, N4, N6, N7), 7.4, 7.6, 7.7; `APP_INTEGRITY.md` I1, I3, I4 (vế chứng thực),
   I5, mục 3, 4; `AUTH_AND_ACCOUNT.md` và `CROSS_DEVICE_LOGIN.md` (thành LỊCH SỬ với người dùng sản phẩm)
 - **Liên quan**: `LOCAL_SYNC.md` (E4), `DISTRIBUTION_TRUST.md` 2.5 (gói ký), `LEGAL_COMPLIANCE.md`, `SECURITY_BASELINE.md` 12.4, ADR-0009
@@ -33,10 +34,10 @@ Mọi đường khác `MUST NOT`. Thêm đường mới vào danh sách đóng �
 
 ### 2.2. `MUST NOT` trong sản phẩm
 
-- Tài khoản/đăng nhập (TsuMIND, Google, GitHub, Apple...) để dùng sản phẩm (trừ tài khoản do tổ chức cấp ở sản phẩm có tên tại mục 4 [ADR-0044](0044-he-thong-lam-viec-nhom-cua-to-chuc.md)); mã cài đặt gửi đi; "sản phẩm đã dùng".
+- Tài khoản/đăng nhập (TsuMIND, Google, GitHub, Apple...) để dùng sản phẩm (trừ tài khoản do tổ chức cấp ở sản phẩm có tên tại mục 4 [ADR-0044](0044-he-thong-lam-viec-nhom-cua-to-chuc.md), và đăng nhập Google tuỳ chọn để sao lưu ở trò chơi có tên tại mục 4 ADR-0070); mã cài đặt gửi đi; "sản phẩm đã dùng".
 - Telemetry, phân tích sử dụng, báo lỗi/crash qua mạng (kể cả khi người dùng bật). Thay bằng **"Xuất báo lỗi ra tệp"**: app ghi tệp chẩn
   đoán cục bộ (không nội dung người dùng), người dùng tự xem rồi tự gửi qua email/GitHub nếu muốn.
-- Cấu hình từ xa, cờ tính năng từ xa, thử nghiệm A/B, quảng cáo, SDK bên thứ ba có mạng (Firebase, Sentry, Crashlytics, Amplitude,
+- Cấu hình từ xa, cờ tính năng từ xa, thử nghiệm A/B, quảng cáo (trừ quảng cáo có thưởng ở bản quốc tế của trò chơi có tên tại mục 4 ADR-0069), SDK bên thứ ba có mạng (Firebase, Sentry, Crashlytics, Amplitude,
   Mixpanel, Google Analytics, Supabase, AppCenter, OneSignal...). Riêng gói nhắn tin FCM: theo ADR-0044 mục 2.2, chỉ sản phẩm có tên ở đó.
 - Phông chữ, biểu tượng, thư viện JS/CSS tải lúc chạy từ CDN (đóng gói sẵn trong bản phát hành).
 - API AI/đám mây/dịch/OCR nhận dữ liệu người dùng; WebView tải trang ngoài kèm dữ liệu người dùng; mở URL có dữ liệu người dùng trong tham số.

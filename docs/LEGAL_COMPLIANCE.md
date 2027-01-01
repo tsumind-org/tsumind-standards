@@ -103,7 +103,7 @@ Cột "Việc [OWNER]" dưới đây là thông tin để chủ dự án tự c�
 | --- | --- | --- |
 | Miễn/ân hạn đánh giá tác động (V1 Điều 38 khoản 2, 3) | Điều 38 chỉ nêu **doanh nghiệp nhỏ, khởi nghiệp, hộ kinh doanh, doanh nghiệp siêu nhỏ**. **Cá nhân không đăng ký kinh doanh không nằm trong danh sách miễn**, nên `MUST` coi là phải lập hồ sơ cho tới khi có ý kiến chính thức khác. Đăng ký hộ kinh doanh cũng **không** bỏ được hồ sơ chuyển xuyên biên giới (Mẫu 09), và **không** được miễn hồ sơ xử lý nếu trực tiếp xử lý dữ liệu nhạy cảm (V2 Điều 41 khoản 2). Tài liệu này coi lịch sử đăng nhập là dữ liệu nhạy cảm, nên theo cách hiểu đó TsuMIND vẫn phải lập cả hai hồ sơ. Đây là điểm cần luật sư/Bộ Công an xác nhận (người đọc luật có thể suy ra khác) | Xin ý kiến bằng văn bản; quyết định có nộp Mẫu 02a/02b không |
 | Nhân sự bảo vệ DLCN (Điều 33 khoản 2) | Chủ dự án tự đảm nhiệm là khả thi **nếu** đáp ứng V2 Điều 13 khoản 2 (cao đẳng, 02 năm, đã đào tạo); phải chỉ định bằng văn bản | Quyết định người đảm nhiệm, đào tạo, ký thoả thuận bảo mật |
-| Mức xử lý dữ liệu | Chính sách sản phẩm: **dữ liệu chỉ ở thiết bị** (`PRODUCT_POLICY.md`), không đồng bộ đám mây. Dữ liệu cá nhân phát sinh chủ yếu ở cổng tài khoản (`id.`), thanh toán, nhật ký an ninh. Phạm vi nhỏ nhưng **không loại trừ** nghĩa vụ | Liệt kê trong `DPIA_DOSSIER.md` mục 3 |
+| Mức xử lý dữ liệu | Chính sách sản phẩm: **dữ liệu chỉ ở thiết bị** (`PRODUCT_POLICY.md`), không đồng bộ đám mây; ngoại lệ đích danh: trò chơi ở mục 4 ADR-0069 (SDK quảng cáo, chỉ bản quốc tế) và ADR-0070 (Drive của chính người chơi). Dữ liệu cá nhân phát sinh chủ yếu ở cổng tài khoản (`id.`), thanh toán, nhật ký an ninh. Phạm vi nhỏ nhưng **không loại trừ** nghĩa vụ | Liệt kê trong `DPIA_DOSSIER.md` mục 3 |
 | Thông báo Bộ Công Thương (V5 Điều 23) | Từng bán Pro qua web ⇒ đã coi là nền tảng kinh doanh trực tiếp có đặt hàng trực tuyến. Gỡ Pro (ADR-0030) ⇒ website không còn bán hàng hoá/dịch vụ; giữ, sửa đổi hay chấm dứt thông báo là việc [OWNER] xác minh với Sở Công Thương. Điều kiện chủ thể cá nhân: bài học DK2 (AKB `tsudev#LES-20261124-2353-23b4`) cho thấy cá nhân có MST vẫn nộp được qua `dichvucong.moit.gov.vn`; đó là kinh nghiệm theo NĐ cũ, **cần xác minh** theo V5. | Quyết giữ/sửa đổi/chấm dứt thông báo; cân nhắc **đăng ký hộ kinh doanh hoặc doanh nghiệp** trước khi mở rộng |
 | Cộng đồng đóng góp | Người đóng góp là chủ thể dữ liệu (tên, email trong lịch sử git, issue, PR). Cần giấy phép/CLA và đoạn thông báo DLCN cho người đóng góp | Chọn CLA hoặc DCO; ghi vào `CONTRIBUTING` của từng repo (việc TM7) |
 | Chuyển dữ liệu ra nước ngoài | Hạ tầng Cloudflare, Resend, GitHub nằm ngoài Việt Nam: cần Mẫu 09, nộp kèm Mẫu 01a/01b, nếu có dữ liệu cá nhân của người dùng Việt Nam đi qua | Chốt danh sách nhà cung cấp ở TM4 |
@@ -119,7 +119,7 @@ Cột "Việc [OWNER]" dưới đây là thông tin để chủ dự án tự c�
    ghi nhật ký; không tự trả lời ngoài thẩm quyền, báo chủ dự án ngay.
 5. **Đổi tên miền/tên ứng dụng (TM10):** sửa đổi thông báo TMĐT trong 20 ngày làm việc (chỉ khi chủ dự án giao, ADR-0062); cập nhật chính sách, chân trang, hồ sơ
    đánh giá tác động nếu hạ tầng đổi; cập nhật cửa hàng ứng dụng.
-6. **Quảng cáo, thông báo làm phiền:** vẫn theo `PRODUCT_POLICY.md` (không quảng cáo, không bán gì, không donate).
+6. **Quảng cáo, thông báo làm phiền:** vẫn theo `PRODUCT_POLICY.md` (không quảng cáo, không bán gì, không donate); ngoại lệ bản quốc tế của trò chơi: ADR-0069, không mở ở Việt Nam.
 
 ## 7. Việc chủ dự án `[OWNER]`
 

@@ -105,7 +105,7 @@ cho tới khi có Apple Developer Program:
 4. Hồ sơ Play `MUST` đủ: chính sách quyền riêng tư (URL `https://tsumind.com/...`), mục **An toàn dữ liệu**, xếp hạng
    nội dung (IARC), đối tượng mục tiêu, quyền truy cập app cho người duyệt, tuyên bố quyền nhạy cảm (nếu xin).
 5. Tài khoản Play cá nhân mới phải qua **thử nghiệm kín** trước bản chính thức; hồ sơ điền theo
-   [`STORE_SUBMISSION.md`](STORE_SUBMISSION.md) mục 4.1. Không SDK quảng cáo, không quyền `AD_ID`
+   [`STORE_SUBMISSION.md`](STORE_SUBMISSION.md) mục 4.1. Không SDK quảng cáo (trừ bản quốc tế theo ADR-0069), không quyền `AD_ID`
    ([`PRODUCT_POLICY.md`](PRODUCT_POLICY.md) mục 3).
 6. Không xin quyền thừa; quyền nhạy cảm (SMS, nhật ký cuộc gọi, vị trí nền, `REQUEST_INSTALL_PACKAGES`,
    `MANAGE_EXTERNAL_STORAGE`) chỉ khi là chức năng cốt lõi và có tờ khai.

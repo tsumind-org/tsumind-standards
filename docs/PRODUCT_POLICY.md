@@ -1,7 +1,8 @@
-# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v8.3.0)
+# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v8.4.0)
 
 > Áp dụng cho MỌI phần mềm / tool / app / trò chơi / website sản phẩm của hệ sinh thái TsuMIND, ở mọi giai đoạn xây
 > dựng và phát triển. Quyết định của chủ dự án ngày **19/11/2026**. Tài liệu này nói **sản phẩm phải như thế nào**;
+> **v8.4.0** (01/01/2027, bộ quy ước v@BAN_KE@, chủ dự án duyệt, [ADR-0069](adr/0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md), [ADR-0070](adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md)): mục 1, 3, 7 - trò chơi có tên trong ADR được có bản quốc tế với quảng cáo có thưởng và được sao lưu ván chơi vào Google Drive của người chơi.
 > **v8.3.0** (28/12/2026, bộ quy ước v13.177.0, chủ dự án chốt 27/12/2026, phiếu `HD-0289`): mục 2, 5.1 - Lotus Share làm iOS song song.
 > **v8.2.0** (26/12/2026, bộ quy ước v13.161.0, chủ dự án duyệt, [ADR-0057](adr/0057-o-ban-do-tu-may-chu-rieng.md)): mục 7 N2 - La bàn được tải ô bản đồ từ máy chủ riêng không lưu nhật ký.
 > **v8.1.0** (24/12/2026, bộ quy ước v13.143.0, chủ dự án, [ADR-0051](adr/0051-giao-dien-website-dung-chung.md)): mục 5.1 - website các sản phẩm được dùng chung một giao diện.
@@ -106,6 +107,7 @@
      thêm ngôn ngữ sau này chỉ là thêm một tệp.
    - Sản phẩm đã phát hành có vi/en: gỡ EN ở **lần phát hành kế** (PR riêng `refactor(i18n)`); chuỗi mới không dịch EN; lựa chọn đã lưu
      `en` ⇒ coi như tiếng Việt. Repo fork giữ bản dịch kế thừa nguyên văn từ upstream, chỉ đổi mặc định sang tiếng Việt (ADR-0021 3.2).
+   - Ngoại lệ: bản quốc tế của trò chơi có tên ở mục 4 [ADR-0069](adr/0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md) dùng ngôn ngữ của nước mở bán; bản Việt Nam vẫn chỉ tiếng Việt.
 2. **Giao diện (màu):** lần chạy đầu `MUST` là **Hệ thống** - đi theo chế độ sáng/tối của hệ điều hành và đổi ngay
    khi hệ điều hành đổi. Thay mặc định "Tối" của v3.4.0 (`DESIGN_SYSTEM.md` mục 1, `ECOSYSTEM_IDENTITY.md` mục 4.1).
    Người dùng chọn Sáng/Tối ⇒ lưu lại.
@@ -152,6 +154,8 @@ của Apple ở lõi. `MUST NOT` chứng chỉ doanh nghiệp, dịch vụ "ký 
      do bị cửa hàng/antivirus từ chối hơn, và sản phẩm không phát sinh chi phí vận hành quảng cáo.
    - Tờ khai cửa hàng: Play Console "Ứng dụng có chứa quảng cáo không?" = **Không**; App Store nhãn quyền riêng tư không
      có mục "Quảng cáo của bên thứ ba".
+   - **Ngoại lệ duy nhất**: bản quốc tế của trò chơi có tên ở mục 4 [ADR-0069](adr/0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md) được có quảng cáo có thưởng do người chơi tự bấm. Đó là gói app riêng, không mở ở Việt Nam, khai
+     "Có chứa quảng cáo" = Có; quyền `AD_ID` và quảng cáo cá nhân hoá vẫn bị cấm. Bản Việt Nam giữ nguyên mọi điều cấm ở trên.
 2. **Không bán gì** (v7.0.0, chủ dự án 10/12/2026): mọi tính năng miễn phí cho mọi người. Không gói trả phí, không mua trong ứng dụng,
    không quyền lợi nào đổi lấy tiền (kể cả huy hiệu, chủ đề màu, biểu tượng). TsuMIND Pro (v1.3.0-v6.0.0) **đã gỡ**: repo còn mã Pro
    (màn mua, kiểm giấy phép `.tsulic`, Play Billing/IAP, mã sản phẩm cửa hàng, chủ đề/huy hiệu Pro, nhắc gia hạn, chuỗi "Pro") `MUST`
@@ -380,7 +384,7 @@ sản phẩm `MUST` có từ phiên bản đầu, không để "làm sau":
   mã đọc dữ liệu không tin cậy, cảnh báo = lỗi, crypto-agility): [`LANGUAGE_SELECTION.md`](LANGUAGE_SELECTION.md) mục 5.2.
 - Dữ liệu nhạy cảm mã hoá khi lưu (Keystore/Keychain/DPAPI); đồng bộ chỉ trực tiếp giữa thiết bị (`LOCAL_SYNC.md`);
   chỉ TLS; ghim khoá ký cập nhật; chống can thiệp và bắt buộc cập nhật theo [`APP_INTEGRITY.md`](APP_INTEGRITY.md).
-- **Không tài khoản/đăng nhập trong sản phẩm** (ADR-0008; ngoại lệ duy nhất: app có tên ở mục 4 ADR-0035, hiện không có); không mua bán, không kiểm quyền lợi (ADR-0030); lối ra ngoài app qua danh sách
+- **Không tài khoản/đăng nhập trong sản phẩm** (ADR-0008; ngoại lệ: app có tên ở mục 4 ADR-0044, trò chơi có tên ở mục 4 ADR-0070 được đăng nhập Google tuỳ chọn để sao lưu); không mua bán, không kiểm quyền lợi (ADR-0030); lối ra ngoài app qua danh sách
   trắng URL ghim trong mã (mục 3.9).
 - Chuỗi cung ứng: phụ thuộc ghim phiên bản + lockfile, Dependabot, cổng audit trong CI, gitleaks, CodeQL, SBOM,
   Sigstore, chứng thực nguồn gốc dựng.
@@ -393,7 +397,8 @@ sản phẩm `MUST` có từ phiên bản đầu, không để "làm sau":
 ## 7. Dữ liệu chỉ ở thiết bị - đồng bộ trực tiếp giữa thiết bị (v2.0.0)
 
 Quyết định của chủ dự án ngày **25/11/2026** (thay quyết định 19/11/2026 "đồng bộ/sao lưu đám mây là Pro", phiếu
-`20261125-SYN1`): dữ liệu người dùng **không bao giờ** lên internet, máy chủ TsuMIND hay tài khoản nền tảng thứ ba. Đồng
+`20261125-SYN1`): dữ liệu người dùng **không bao giờ** lên internet, máy chủ TsuMIND hay tài khoản nền tảng thứ ba (ngoại lệ duy nhất: trò chơi có tên ở
+mục 4 [ADR-0070](adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md), người chơi tự bật sao lưu ván chơi vào Drive của chính mình). Đồng
 bộ giữa các thiết bị qua cùng Wi-Fi/Bluetooth/mã QR theo [`LOCAL_SYNC.md`](LOCAL_SYNC.md), **miễn phí cho mọi người**.
 Quyền lợi Pro Q3 "đồng bộ + sao lưu đám mây" và dịch vụ TsuDEV Sync bị **bỏ**. Mọi sản phẩm chưa có người dùng thật trên
 đường đồng bộ đám mây (TsuDEV Sync chưa deploy) ⇒ không cần ân hạn chuyển tiếp: gỡ ở bản phát hành kế tiếp, xoá dữ liệu
@@ -410,7 +415,7 @@ thử nghiệm trên máy chủ sản phẩm (nếu có).
 | N5 | **Mang dữ liệu đi tự do** | Xuất/nhập **ra tệp** `.tsubak` (định dạng mở, mã hoá tuỳ chọn - `LOCAL_SYNC.md` mục 9) miễn phí mãi; không khoá dữ liệu của người dùng |
 | N6 | **Bảo mật** | Theo `SECURITY_BASELINE.md` + mục 6 + `APP_INTEGRITY.md`: không mã cài đặt, `MUST NOT` IMEI/MAC/vân tay thiết bị. Mật mã chỉ dùng thư viện chuẩn (libsodium, RustCrypto, rustls, .NET BCL). Log cục bộ không chứa dữ liệu người dùng. Không SDK theo dõi/phân tích/crash |
 | N7 | **0 đồng** | Không máy chủ nhận dữ liệu ⇒ không chi phí theo số người dùng; máy chủ của hệ chỉ phục vụ tệp tĩnh (bản kê có chữ ký, trang tải, website) trên hạn mức miễn phí (`FREE_TIER_STACK.md`) |
-| N8 | Không quảng cáo | Giữ nguyên mục 3.1 |
+| N8 | Không quảng cáo | Giữ nguyên mục 3.1, kể cả ngoại lệ ADR-0069 cho bản quốc tế của trò chơi |
 
 ### 7.2-7.6. (Bỏ từ v7.0.0) Gói, giá, mã sản phẩm cửa hàng, `.tsulic`, màn mua, nhắc gia hạn
 
@@ -421,16 +426,17 @@ từ v5.0.0). Nội dung v6.0.0 xem lịch sử git; định danh trên chỉ đ
 
 ### 7.7. (LỊCH SỬ từ v5.0.0) Đăng nhập tài khoản
 
-Bỏ theo ADR-0008 (chủ dự án 02/12/2026, D-NB1): sản phẩm **không có** tài khoản/đăng nhập (trừ app có tên ở mục 4 ADR-0044, tài khoản do tổ chức cấp). Sản phẩm đã phát hành có đăng nhập ⇒ bản kế
+Bỏ theo ADR-0008 (chủ dự án 02/12/2026, D-NB1): sản phẩm **không có** tài khoản/đăng nhập (trừ app có tên ở mục 4 ADR-0044, tài khoản do tổ chức cấp; trò chơi có tên ở mục 4 ADR-0070 được đăng nhập Google tuỳ chọn để sao lưu vào Drive của chính người chơi, không tạo tài khoản TsuMIND). Sản phẩm đã phát hành có đăng nhập ⇒ bản kế
 tiếp gỡ; dữ liệu tài khoản trên máy chủ xoá theo Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 (thông báo trước, cho xuất nếu người dùng yêu
 cầu, ghi nhật ký xoá - ADR-0008 mục 3). Trang `/privacy` của sản phẩm nêu: không thu thập, không gửi dữ liệu người dùng; mạng chỉ dùng để
-kiểm phiên bản/tải bản cập nhật; không mua bán trong app (ADR-0030). Bảng dữ liệu tài khoản v2.0.0 xem lịch sử git.
+kiểm phiên bản/tải bản cập nhật; không mua bán trong app (ADR-0030). Trò chơi có tên ở mục 4 ADR-0069 hoặc ADR-0070 `MUST NOT` dùng nguyên câu này: trang
+phải nêu đúng thứ Google thu ở bản quốc tế và việc sao lưu vào Drive của người chơi. Bảng dữ liệu tài khoản v2.0.0 xem lịch sử git.
 
 ## 8. Checklist nghiệm thu
 
-- [ ] Chỉ tiếng Việt (ADR-0021): lần chạy đầu tiếng Việt kể cả hệ thống `en`, giao diện = Hệ thống; có test (mục 1.4).
+- [ ] Chỉ tiếng Việt (ADR-0021; trừ bản quốc tế theo ADR-0069): lần chạy đầu tiếng Việt kể cả hệ thống `en`, giao diện = Hệ thống; có test (mục 1.4).
 - [ ] Chuỗi giao diện trong một tệp chuỗi `vi`, không chuỗi viết cứng; không tệp ngôn ngữ thứ hai (trừ bản dịch kế thừa của fork).
-- [ ] Không SDK quảng cáo, không quyền `AD_ID`; tờ khai cửa hàng "không quảng cáo".
+- [ ] Không SDK quảng cáo, không quyền `AD_ID`; tờ khai cửa hàng "không quảng cáo" (bản quốc tế theo ADR-0069: đủ mục 2, 3 của ADR đó, đã soi APK/AAB của cả hai bản).
 - [ ] Không thông báo làm phiền (mục 3.8): 0 lời mời đăng nhập/mua/đánh giá tự hiện; không xin quyền thông báo lúc mở đầu.
 - [ ] Không bán gì (mục 3, ADR-0030): 0 mã Pro, Play Billing/IAP, mã sản phẩm cửa hàng, `.tsulic`, chủ đề/huy hiệu Pro,
   nhắc gia hạn, chuỗi "Pro"; tờ khai cửa hàng "không có mua hàng trong ứng dụng".
@@ -441,11 +447,11 @@ kiểm phiên bản/tải bản cập nhật; không mua bán trong app (ADR-003
 - [ ] Website sản phẩm có hero có hình, ảnh từng tính năng, video giới thiệu, ảnh theo nền tảng (mục 5).
 - [ ] Website sản phẩm riêng `<ten>.tsumind.com` làm đầu tiên (ADR-0009), tối giản, đủ khối bắt buộc, bố cục đã khai, đúng logo và tên của chính sản phẩm (mục 5.1).
 - [ ] Ngắt mạng (chế độ máy bay) vẫn đủ mọi tính năng trừ kiểm cập nhật; **0 byte dữ liệu người dùng rời máy** (đo bằng proxy: chỉ
-  E1-E5 của ADR-0008); `network-egress.json` + `check-network-egress.sh` đạt.
-- [ ] Không còn mã đồng bộ/sao lưu đám mây, không thư viện `tsusync`, không thông báo "nhiều thiết bị" (mục 7.3).
+  E1-E5 của ADR-0008); `network-egress.json` + `check-network-egress.sh` đạt. Trò chơi có tên ở mục 4 ADR-0069/0070: đo lúc chưa bấm xem quảng cáo và chưa đăng nhập.
+- [ ] Không còn mã đồng bộ/sao lưu đám mây (trừ trò chơi có tên ở mục 4 ADR-0070), không thư viện `tsusync`, không thông báo "nhiều thiết bị" (mục 7.3).
 - [ ] Đồng bộ giữa thiết bị qua TsuLink đạt `LOCAL_SYNC.md` mục 10 (nếu sản phẩm có dữ liệu người dùng); xuất/nhập
   `.tsubak` có test.
 - [ ] Cổng phiên bản + modal khoá + cập nhật một chạm đạt `APP_INTEGRITY.md` mục 8.
-- [ ] Không tài khoản/đăng nhập (trừ sản phẩm có tên ở mục 4 ADR-0035, hiện không có), không báo lỗi qua mạng; `/privacy` nêu đúng mục 7.7 (v5.0.0).
+- [ ] Không tài khoản/đăng nhập (trừ sản phẩm có tên ở mục 4 ADR-0044, ADR-0070), không báo lỗi qua mạng; `/privacy` nêu đúng mục 7.7 (v5.0.0).
 - [ ] Số đo phản hồi thao tác chính < 100 ms ghi trong PR (N1).
 - [ ] Phiếu rà soát bảo mật + THREAT_MODEL cập nhật (app bị sửa, URL ngoài danh sách trắng, ghép đôi giả, liệt kê thiết bị, đường mạng ngoài E1-E5).

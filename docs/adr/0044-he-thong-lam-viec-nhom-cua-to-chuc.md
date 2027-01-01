@@ -67,7 +67,8 @@ Trước đó chỉ dùng máy chủ thử với dữ liệu giả.
   máy chủ API hay máy chủ FCM (kể cả miền cha `googleapis.com`) khai ở danh sách khác.
 - **Thoát 1**: nhắc máy chủ API mà chưa khai `org_workspace`, kể cả khi đã khai miền cha `tsumind.com`; miền con của nó; `http://`, `ws://` hay `Uri.http` tới nó; CSP của website
   trỏ tới nó, kể cả `*.tsumind.com`; gói Firebase ngoài nhắn tin và lõi; nhắc `fcm.googleapis.com` ngoài `server/` của sản phẩm có `push_wake` (repo có
-  khối này thì cả `oauth2.googleapis.com`).
+  khối này thì cả `oauth2.googleapis.com`). `www.googleapis.com` chỉ được xuất hiện trong `server/` dưới dạng tên phạm vi quyền
+  `https://www.googleapis.com/auth/firebase.messaging`, không phải máy chủ được gọi.
 
 Cổng là kiểm tĩnh: không chứng minh được W1-W8 hay nội dung tin đẩy. Cổng cũng không bắt website gọi API bằng mã, tên máy chủ ghép chuỗi, hay SDK lấy từ kho
 git lạ. Những điểm đó do test của repo và bản rà độc lập bảo đảm. Bản dựng phát hành `MUST NOT` gọi máy chủ thử; repo `MUST` có test cho điều này.
