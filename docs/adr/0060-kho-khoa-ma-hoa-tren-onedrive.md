@@ -36,9 +36,10 @@ chưa có bản sao nào. Hỏng ổ cứng là mất khoá ký, tức mất kh�
 
    `<owner>/<repo>` đúng như trên GitHub. `<tên>` nói **nền tảng và mục đích**, không ghi ngày hay số bản (công cụ tự thêm). Khoá và mật khẩu của nó nằm chung một mục, vì cả mục đã mã hoá.
 4. **Ai mở được**: mỗi máy đã được tin có một khoá riêng, chỉ nằm trên máy đó; chủ dự án mở được bằng khoá khôi phục cất ngoài máy (chính là khoá giải mã sao lưu, `SECURITY_BASELINE.md` 12.12 điểm 6).
-   **Chủ dự án chốt 02/01/2027** (phiếu kênh #79): khoá khôi phục do chủ dự án tự giữ ở Bitwarden Password Manager và bản giấy, agent không đọc; mỗi máy mở kho bằng khoá riêng. `dell` mở được mục của cả bốn máy,
+   **Chủ dự án chốt 02/01/2027** (phiếu kênh #79): mỗi máy mở kho bằng khoá riêng. `dell` mở được mục của cả bốn máy,
    `lm`, `vp`, `asus` chỉ mở mục của mình và mục của dự án máy đó đang làm. Mục của khách (`xanuicam`) không theo lựa chọn này.
-   Hai loại khoá này `MUST NOT` nằm trên OneDrive. Danh sách máy được tin nằm trên từng máy, không đọc từ OneDrive.
+   Khoá khôi phục để ở ngăn riêng trên Bitwarden, bản đã mã hoá trong kho này và bản giấy; agent chỉ lấy khi khôi phục hoặc diễn tập ([ADR-0073](0073-khoa-khoi-phuc-o-ngan-rieng.md), v@BAN_KE@).
+   Khoá máy, và bản rõ của khoá khôi phục, `MUST NOT` nằm trên OneDrive. Danh sách máy được tin nằm trên từng máy, không đọc từ OneDrive.
 5. **Chống thay tệp**: mỗi tệp có chữ ký của máy ghi, ký cả đường dẫn. Chữ ký sai, máy lạ, mất bản mới nhất, hoặc hai tệp cùng số bản thì công cụ dừng, không tự chọn bản khác.
    **Giới hạn**: chỉ máy đã từng thấy bản mới nhất mới biết là nó bị mất. Máy mới, hoặc máy chưa thấy bản đó, sẽ dùng bản cũ hơn mà không báo. Việc cần chắc là bản mới thì đối chiếu số bản với máy ghi.
    Chữ ký chỉ chứng minh máy nào ghi, không chứng minh đó là khoá của sản phẩm: `doi-chieu` suy phần công khai từ khoá riêng rồi so với bản đã phát hành (`v13.192.0`).
@@ -50,7 +51,7 @@ chưa có bản sao nào. Hỏng ổ cứng là mất khoá ký, tức mất kh�
 
 - Khoá ký, khoá updater của sản phẩm **đã phát hành** `MUST NOT` tự thay: người đã cài sẽ không nhận được bản cập nhật. Việc đó do chủ dự án quyết (`SECURITY_BASELINE.md` 12.3 điểm 4).
 - Environment ký trên CI vẫn chỉ chủ dự án duyệt, bằng tay (ADR-0022). Agent có khoá không có nghĩa là được bỏ bước duyệt đó hay phát hành ngoài quy trình.
-- Agent không mở khoá khôi phục, không giữ mật khẩu chính Bitwarden, không dùng `bw`.
+- Agent chỉ dùng khoá khôi phục qua các lệnh của ADR-0073, không giữ mật khẩu chính Bitwarden, không dùng `bw`.
 - Bí mật của khách (`ubnd*`...) vẫn tách: chỉ phiên của repo đó dùng mục của repo đó, không trộn token giữa hai hệ.
 - Không in giá trị bí mật ở bất kỳ đâu; không để bản rõ trên OneDrive hay ổ Windows.
 

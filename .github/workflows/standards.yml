@@ -77,6 +77,7 @@ jobs:
           bash ./scripts/sao-luu/test-sao-luu-khoa-ky.sh | tee /dev/stderr | grep -q 'ĐẠT hết'
           bash ./scripts/sao-luu/test-keo-khoa-ky.sh | tee /dev/stderr | grep -q 'ĐẠT hết'
           python3 ./scripts/kho/test-tsu-kho.py | tee /dev/stderr | grep -q 'ĐẠT hết'
+          python3 ./scripts/kho/test-khoi-phuc.py | tee /dev/stderr | grep -q 'ĐẠT hết'
 
       - name: Script kiểm máy agent mới dựng (KN-0071)
         run: bash ./scripts/test-kiem-may.sh

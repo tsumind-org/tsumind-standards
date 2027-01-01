@@ -13,7 +13,7 @@ Lọc IP chặn được người lấy trộm token rồi dùng ở nơi khác;
 1. **Nhắc điền IP.** Lập trình viên và agent khi tạo, hoặc hướng dẫn chủ dự án tạo, token dùng trên máy `MUST` nhắc điền IP hợp lệ nếu nền tảng hỗ trợ.
 2. **Ngoại lệ phải có lý do.** Token không lọc IP `MUST` ghi lý do vào cột ghi chú của sổ hạn: `CI doi IP`, `nen tang khong ho tro`, `cho theo doi`.
 3. **Không ghi IP thật** của chủ dự án vào repo, commit, PR, phiếu, tin nhắn, AKB, nhật ký hay câu trả lời. Danh sách chỉ nằm trong kho: bó `ip-tsumind-hop-le`, project
-   `tsumind-dieu-phoi`, biến `IP_NHA` và `IP_CO_QUAN`. `MUST NOT` thêm IP mạng di động: nhiều thuê bao dùng chung và đổi liên tục.
+   `tsumind-ghi`, biến `IP_NHA` và `IP_CO_QUAN`. `MUST NOT` thêm IP mạng di động: nhiều thuê bao dùng chung và đổi liên tục.
 4. **IP đổi.** Chủ dự án sửa danh sách trong kho, agent cập nhật token con bằng token gốc. Token gốc cũng bị chặn thì chủ dự án sửa nó trên trang nền tảng.
    `MUST NOT` gỡ lọc hay mở `0.0.0.0/0` để chạy tạm.
 5. **Đang dùng mạng ngoài danh sách** (kể cả điện thoại phát): agent vẫn viết mã, đẩy GitHub; tạm dừng việc cần token có lọc IP và nói rõ lý do.

@@ -20,7 +20,7 @@ Mỗi tệp còn là một chỗ lộ, không thu hồi tập trung được và
 4. Token mới hay vừa xoay: cập nhật kho **trước**, `tsu-kv xac-minh <bó>` báo `sống`, chuyển nơi dùng, rồi mới thu hồi token cũ. Nền tảng chưa có API kiểm thì chạy một
    lệnh chỉ đọc bằng token mới. Kết quả `không rõ` (mạng, lọc IP) không phải căn cứ để xoay hay thu hồi.
 5. Kho không truy cập được thì **dừng và báo**, không tự lùi về tệp cũ. Khôi phục sự cố có chủ dự án tham gia là trường hợp riêng.
-6. Phiên điều phối chạy `tsu-kv --tai-khoan may-dieu-phoi xac-minh` mỗi tuần và sau mỗi lần xoay; bó chết hoặc lệch thì sửa trong ngày.
+6. Phiên điều phối chạy `tsu-kv --tai-khoan may-agent-ghi xac-minh` mỗi tuần và sau mỗi lần xoay; bó chết hoặc lệch thì sửa trong ngày.
 
 ## 3. Ngoại lệ (danh sách đóng, thêm dòng phải sửa ADR này)
 
