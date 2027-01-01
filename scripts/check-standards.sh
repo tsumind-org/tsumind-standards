@@ -1383,8 +1383,17 @@ if [[ $IS_CENTRAL == 1 ]]; then
   echo "7. MANIFEST.sha256"
   SHA_CMD="sha256sum"
   command -v sha256sum >/dev/null 2>&1 || SHA_CMD="shasum -a 256"
+  if md_ra="$(python3 -I scripts/thay-doi.py kiem 2>&1)"; then
+    pass "$md_ra"
+  else
+    fail "mẩu thay đổi trong changes/ sai khuôn"
+    printf '%s\n' "$md_ra" | sed 's/^/        /' >&2
+  fi
   if [[ ! -f MANIFEST.sha256 ]]; then
     fail "thiếu MANIFEST.sha256 - chạy: ./scripts/make-manifest.sh"
+  elif compgen -G 'changes/*.md' | grep -qvx 'changes/README.md'; then
+    # Giữa hai bản: PR thường không sửa MANIFEST. Repo con luôn đối chiếu theo thẻ, mà thẻ chỉ gắn khi hết mẩu.
+    pass "MANIFEST.sha256 sinh lúc phát hành - đang có mẩu thay đổi chờ gom (VERSIONING 1.1)"
   elif $SHA_CMD --check MANIFEST.sha256 >/dev/null 2>&1; then
     pass "MANIFEST.sha256 khớp toàn bộ file quy ước"
   else

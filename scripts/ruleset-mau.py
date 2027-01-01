@@ -19,10 +19,14 @@ bảo mật/kiểm thử/quy ước, không dạng matrix/workflow tái sử d�
 (4) mọi ruleset của repo vẫn còn check khác và tên có trong ít nhất một ruleset. Thiếu một ⇒ từ chối cả lần chạy, mã 2 (fail-closed).
 Mọi lần `--ghi` thành công ghi một dòng kiểm toán vào `~/.local/share/tsumind/ruleset-sao-luu/kiem-toan.tsv`.
 
+`--them-check TÊN` (lặp được, cần đúng một --repo): bắt buộc thêm check, nhánh phải cập nhật với `main` mới gộp được (`strict`). Repo
+chưa có ruleset nhánh nào thì tạo `main-protection` theo mẫu. Chỉ nhận tên đã chạy và ĐẠT ở mọi PR trong 5 PR gộp gần nhất có chạy CI, do
+GitHub Actions sinh: check không chạy ở mọi PR (lọc theo đường dẫn) mà thành bắt buộc thì PR treo mãi.
+
 Điều kiện tiên quyết (ADR-0011 2.4): tài khoản người duyệt có quyền `write` trở lên trên repo - thiếu ⇒ bỏ qua repo đó, báo.
 
 Chạy:  python3 scripts/ruleset-mau.py [--org tsumind-org] [--repo <tên> ...] [--doi-check CU=MOI ...]
-                                     [--bo-check TÊN ... [--ref <nhánh>]] (--kiem | --ghi)
+                                     [--bo-check TÊN ... [--ref <nhánh>]] [--them-check TÊN ...] (--kiem | --ghi)
        GH_TOKEN của tài khoản admin org: đặt sẵn `GH_TOKEN=$(gh auth token --user tsumind-dev)` trước lệnh.
        --tu-kiem: kiểm thử hàm biến đổi (không mạng).
 Mã thoát: 0 khớp mẫu / đã ghi xong, 1 còn repo lệch (với --kiem) hoặc ghi lỗi, 2 lỗi dùng/mạng.
@@ -45,6 +49,7 @@ NGUOI_DUYET = "nguyentrangtinhsu"
 MOT_NGUOI = frozenset({"tsumind-org/tsu2015"})
 # ADR-0011 mục 2.8: repo -> tiền tố tên deploy key DUY NHẤT được đẩy thẳng nhánh chính. Thêm repo cần chủ dự án quyết định cho đúng repo đó.
 KHOA_BOT = {"tsumind-org/scoop-bucket": "tsumind-bot excavator"}
+ACTIONS = 15368  # integration_id của GitHub Actions
 SAO_LUU = os.path.expanduser("~/.local/share/tsumind/ruleset-sao-luu")
 GIU_KHOA = ("name", "target", "enforcement", "conditions", "rules", "bypass_actors")
 KIEM_TOAN = os.path.join(SAO_LUU, "kiem-toan.tsv")
@@ -156,6 +161,53 @@ def bien_doi(rs: dict, doi_check: dict[str, str] | None = None,
         doi.append("bỏ bypass " + ",".join(sorted({str(b.get("actor_type")) for b in bo})))
         moi["bypass_actors"] = giu
     return moi, doi
+
+
+def them_bat_buoc(rs: dict, ten: set[str]) -> list[str]:
+    """Thêm check bắt buộc vào ruleset (sửa tại chỗ). Không đụng check đang có; bật `strict`."""
+    doi: list[str] = []
+    luat = next((x for x in rs["rules"] if x.get("type") == "required_status_checks"), None)
+    if luat is None:
+        luat = {"type": "required_status_checks", "parameters": {"required_status_checks": [], "do_not_enforce_on_create": False}}
+        rs["rules"].append(luat)
+    p = luat["parameters"]
+    co = {c.get("context") for c in p["required_status_checks"]}
+    for t in sorted(ten - co):
+        p["required_status_checks"].append({"context": t, "integration_id": ACTIONS})
+        doi.append(f"thêm check bắt buộc `{t}`")
+    if p.get("strict_required_status_checks_policy") is not True:
+        p["strict_required_status_checks_policy"] = True
+        doi.append("nhánh phải cập nhật với main mới được gộp")
+    return doi
+
+
+def ruleset_moi(ten: set[str]) -> dict:
+    """Ruleset `main-protection` theo mẫu ADR-0011 2.1 cho repo chưa có gì."""
+    rs = {"name": "main-protection", "target": "branch", "enforcement": "active", "bypass_actors": [],
+          "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+          "rules": [{"type": "deletion"}, {"type": "non_fast_forward"},
+                    {"type": "pull_request", "parameters": {
+                        "required_approving_review_count": 1, "dismiss_stale_reviews_on_push": True, "require_last_push_approval": True,
+                        "require_code_owner_review": False, "required_review_thread_resolution": True,
+                        "allowed_merge_methods": ["merge", "squash", "rebase"]}}]}
+    them_bat_buoc(rs, ten)
+    return rs
+
+
+def check_on_dinh(repo: str, ten: set[str]) -> str | None:
+    """None khi mọi tên đều chạy và đạt ở mọi PR gộp gần đây; ngược lại là lý do từ chối."""
+    so = 0
+    for pr in gh_json(f"repos/{repo}/pulls?state=closed&sort=updated&direction=desc&per_page=30"):
+        if not pr.get("merged_at") or so == 5:
+            continue
+        ds = gh_json(f"repos/{repo}/commits/{pr['head']['sha']}/check-runs?per_page=100").get("check_runs", [])
+        if not ds:
+            continue
+        so += 1
+        dat = {c["name"] for c in ds if c.get("conclusion") == "success" and (c.get("app") or {}).get("id") == ACTIONS}
+        if ten - dat:
+            return f"PR #{pr['number']} không có check đạt: " + ", ".join(f"`{t}`" for t in sorted(ten - dat))
+    return None if so >= 3 else f"mới có {so} PR gộp có chạy CI (cần ít nhất 3)"
 
 
 def kiem_ref(repo: str, ref: str | None) -> tuple[str, str] | None:
@@ -310,7 +362,44 @@ def tu_kiem() -> int:
           and hop_le_bo_check("Windows (vios-test)", "x") is not None)
     print(("ĐẠT " if ok else "TRƯỢT ") + json.dumps(doi + doi2, ensure_ascii=False))
     hong += not ok
-    print(f"{len(ca) + 5 - hong}/{len(ca) + 5} đạt")
+    # Thêm check bắt buộc: giữ check cũ kèm integration_id, không lặp, bật strict, chạy lại không đổi gì; ruleset mới tự đạt mẫu.
+    rs = {"rules": [{"type": "required_status_checks", "parameters": {"strict_required_status_checks_policy": False,
+          "required_status_checks": [{"context": "Cũ", "integration_id": 7}]}}]}
+    d1, d2 = them_bat_buoc(rs, {"Cũ", "Mới"}), them_bat_buoc(rs, {"Cũ", "Mới"})
+    p = rs["rules"][0]["parameters"]
+    tao = ruleset_moi({"Mới"})
+    ok = (len(d1) == 2 and d2 == [] and p["strict_required_status_checks_policy"] is True
+          and p["required_status_checks"] == [{"context": "Cũ", "integration_id": 7}, {"context": "Mới", "integration_id": ACTIONS}]
+          and bien_doi(tao)[1] == [] and tao["bypass_actors"] == [] and {x["type"] for x in tao["rules"]} ==
+          {"deletion", "non_fast_forward", "pull_request", "required_status_checks"})
+    print(("ĐẠT " if ok else "TRƯỢT ") + json.dumps(d1, ensure_ascii=False))
+    hong += not ok
+    # Chỉ nhận check chạy và đạt ở mọi PR gộp gần đây, do GitHub Actions sinh.
+    global gh_json
+    that = gh_json
+
+    def gia(bang):
+        def doc(duong):
+            if "/pulls?" in duong:
+                return [{"number": i, "merged_at": "x", "head": {"sha": str(i)}} for i in range(len(bang))]
+            return {"check_runs": bang[int(duong.split("/commits/")[1].split("/")[0])]}
+        return doc
+
+    def run(ten, kq="success", app=ACTIONS):
+        return {"name": ten, "conclusion": kq, "app": {"id": app}}
+
+    ket = []
+    try:
+        for bang in ([[run("A")]] * 3, [[run("A")]] * 2, [[run("A")], [run("B")], [run("A")]], [[run("A", "skipped")]] * 3,
+                     [[run("A", app=9)]] * 3, [[run("A")], [], [run("A")], [run("A")]]):
+            gh_json = gia(bang)
+            ket.append(check_on_dinh("o/r", {"A"}) is None)
+    finally:
+        gh_json = that
+    ok = ket == [True, False, False, False, False, True]
+    print(("ĐẠT " if ok else "TRƯỢT ") + f"chỉ nhận check ổn định {ket}")
+    hong += not ok
+    print(f"{len(ca) + 7 - hong}/{len(ca) + 7} đạt")
     return 1 if hong else 0
 
 
@@ -320,6 +409,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--repo", action="append", default=[])
     ap.add_argument("--doi-check", action="append", default=[], metavar="CU=MOI")
     ap.add_argument("--bo-check", action="append", default=[], metavar="TÊN")
+    ap.add_argument("--them-check", action="append", default=[], metavar="TÊN")
     ap.add_argument("--ref", default=None, help="nhánh để kiểm job đã gỡ (mặc định nhánh mặc định của repo)")
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--kiem", action="store_true")
@@ -394,8 +484,21 @@ def main(argv: list[str] | None = None) -> int:
         if thieu:
             print("LỖI: --bo-check không có trong ruleset nào (gõ sai tên?): " + ", ".join(f"`{t}`" for t in thieu), file=sys.stderr)
             return 2
+    them_check = {x.strip() for x in a.them_check if x.strip()}
+    if them_check:
+        if len(a.repo) != 1 or doi_check or bo_check:
+            print("LỖI: --them-check cần đúng một --repo và không đi cùng --doi-check, --bo-check", file=sys.stderr)
+            return 2
+        try:
+            ly_do = check_on_dinh(f"{a.org}/{a.repo[0]}", them_check)
+        except RuntimeError as e:
+            ly_do = str(e)[:160]
+        if ly_do:
+            print(f"LỖI: --them-check bị từ chối - {ly_do}", file=sys.stderr)
+            return 2
     lech = loi = tay = 0
     for ten in repos:
+        da_them = False
         repo = f"{a.org}/{ten}"
         try:
             ds = gh_json(f"repos/{repo}/rulesets?per_page=100")
@@ -435,6 +538,10 @@ def main(argv: list[str] | None = None) -> int:
                 loi += 1
                 continue
             moi, doi = bien_doi(rs, doi_check, bo_check, repo in MOT_NGUOI, giu_khoa_bot, repo in KHOA_BOT)
+            if them_check and not da_them and rs.get("enforcement") == "active" and any(
+                    x.get("type") == "pull_request" for x in rs.get("rules", [])):
+                doi += them_bat_buoc(moi, them_check)
+                da_them = True
             if any(d.startswith("TỪ CHỐI") for d in doi):
                 print(f"{repo} #{tom['id']}: " + "; ".join(doi) + " - không ghi ruleset này")
                 loi += 1
@@ -474,7 +581,17 @@ def main(argv: list[str] | None = None) -> int:
                 except OSError as e:
                     print(f"  CẢNH BÁO: đã ghi ruleset nhưng không ghi được kiểm toán {KIEM_TOAN}: {e}")
                     loi += 1
-        if not bao_ve:
+        if not bao_ve and them_check and not any(t.get("target") == "branch" for t in ds):
+            print(f"{repo}: chưa có ruleset nhánh - tạo `main-protection`, bắt buộc " + ", ".join(f"`{t}`" for t in sorted(them_check)))
+            lech += 1
+            if quyen not in ("admin", "maintain", "write"):
+                print(f"{repo}: BỎ QUA - {NGUOI_DUYET} quyền `{quyen}` (cần write+, ADR-0011 2.4)")
+                loi += 1
+            elif a.ghi:
+                ma, out = gh(["-X", "POST", f"repos/{repo}/rulesets", "--input", "-"], nhap=json.dumps(ruleset_moi(them_check)))
+                print(f"  LỖI GHI (mã {ma}): {out[:160]}" if ma else "  ĐÃ TẠO")
+                loi += 1 if ma else 0
+        elif not bao_ve:
             print(f"{repo}: LỆCH - không có ruleset nhánh `active` nào có luật pull_request (tạo theo ADR-0011 2.1, sửa tay)")
             lech += 1
             tay += 1

@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  merge_group:
   workflow_dispatch:
 
 # Đặc quyền tối thiểu - SECURITY_BASELINE.md mục 5
@@ -24,6 +25,12 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26.15.1'
+
+      - name: Mỗi PR một mẩu thay đổi (VERSIONING 1.1)
+        if: github.event_name == 'pull_request'
+        env:
+          GOC: origin/${{ github.base_ref }}
+        run: python3 -I scripts/thay-doi.py kiem --goc "$GOC"
 
       - name: tokens.css phải khớp design-tokens.json
         run: node scripts/build-tokens.mjs --check
@@ -109,6 +116,12 @@ jobs:
 
       - name: Tính bản kế và nâng số phiên bản (VERSIONING 2.8, HD-0252)
         run: python3 -I scripts/test-nang-phien-ban.py
+
+      - name: Mẩu thay đổi và gom lúc phát hành (VERSIONING 1.1)
+        run: python3 -I scripts/test-thay-doi.py
+
+      - name: Ruleset chỉ siết, không nới (ADR-0011)
+        run: python3 -I scripts/ruleset-mau.py --tu-kiem
 
       - name: Kiểm deploy website theo nội dung (TESTING_QUALITY 6.2, UB4)
         run: python3 -I scripts/test-kiem-deploy.py

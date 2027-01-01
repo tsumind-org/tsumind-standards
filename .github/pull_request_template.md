@@ -21,10 +21,9 @@
 - [ ] `./scripts/check-standards.sh` đạt
 - [ ] `node scripts/build-tokens.mjs --check` đạt (nếu đụng token)
 - [ ] `node scripts/check-contrast.mjs` đạt (nếu đụng màu)
-- [ ] `./scripts/make-manifest.sh` đã chạy lại
 - [ ] `gitleaks detect --redact` sạch
-- [ ] `VERSION` đã cập nhật theo `docs/VERSIONING.md` mục 1
-- [ ] `CHANGELOG.md` đã ghi; nếu là `MAJOR` thì đã có mục "Hướng dẫn nâng cấp"
+- [ ] Có mẩu thay đổi trong `changes/` (`python3 scripts/thay-doi.py moi --muc ...`), không tự sửa `VERSION`, `CHANGELOG.md`, `MANIFEST.sha256`
+- [ ] PR phát hành: `thay-doi.py gom --ghi`, `make-manifest.sh`, không kèm thay đổi nào khác
 
 ## Rủi ro và đường lùi
 
