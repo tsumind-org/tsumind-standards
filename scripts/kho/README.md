@@ -4,7 +4,7 @@ Quyết định và ranh giới: [ADR-0060](../../docs/adr/0060-kho-khoa-ma-hoa-
 
 ## 1. Cài một lần mỗi máy
 
-Cần `age` và `ssh-keygen`. `<age1...>` là khoá **công khai** của bản sao lưu, `sao-luu-khoa-ky.sh --cai-dat` in ra; chủ dự án giữ khoá riêng của nó ở ngoài máy.
+Cần `age`, `ssh-keygen` và `openssl`. `<age1...>` là khoá **công khai** của bản sao lưu, `sao-luu-khoa-ky.sh --cai-dat` in ra; chủ dự án giữ khoá riêng của nó ở ngoài máy.
 
 ```bash
 bash scripts/kho/cai-kho.sh
@@ -34,6 +34,19 @@ tsu-kho cat tsumind-org/tsulich/ky-phat-hanh/android-upload upload.jks key.prope
 # Dùng: tệp nằm ở $KHO_VAO, biến cất bằng --bien hoặc trong tệp .env của mục được nạp vào môi trường
 tsu-kho chay tsumind-org/tsulich/ky-phat-hanh/android-upload -- bash tools/ky-apk.sh
 ```
+
+Trước khi nạp khoá vào CI hay ký lần đầu, đối chiếu với sản phẩm đã phát hành (`SECURITY_BASELINE.md` 12.15 điểm 13). Hai lệnh này chỉ in phần công khai:
+
+```bash
+# Dấu vân tay, suy từ khoá riêng trong mục
+tsu-kho van-tay tsumind-org/tsulich/ky-cap-nhat/tauri-updater
+
+# So với khoá công khai: 0 khớp, 1 lệch, 2 không kiểm được
+tsu-kho doi-chieu tsumind-org/tsulich/ky-cap-nhat/tauri-updater --cong-khai app/src-tauri/tauri.conf.json
+```
+
+`--cong-khai` nhận tệp `.pub` của minisign, `tauri.conf.json`, chứng chỉ PEM, hoặc kết quả `keytool -printcert -jarfile` và `apksigner verify --print-certs` đã ghi ra tệp.
+Keystore kiểu JKS cũ chưa đọc được (mã 2): kiểm bằng `keytool`.
 
 - Lệnh sau `--` phải là công cụ thật (ký, dựng, triển khai). Lệnh chỉ để xem nội dung bị từ chối.
 - Mục đã có thì `tao` và `cat` từ chối, để không ai vô tình thay khoá. Thay thật thì thêm `--ban-moi`; khoá của sản phẩm đã phát hành thì chủ dự án quyết.

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """test-tsu-kho.py - kiểm tsu-kho với HOME giả, kho giả, khoá giả. Không mạng, không chạm OneDrive hay khoá thật."""
+import base64
+import hashlib
 import os
 import shutil
 import signal
@@ -118,6 +120,70 @@ try:
         and goi("chay", TK, "--phien", "1", "--", "sh", "-c", f'[ "$CF_API_TOKEN" = {BM} ]')[0] == 0)
     chk("liệt kê lọc đúng repo", goi("liet-ke", "tsumind-org/app")[1] == "")
     chk("--kiem đạt", goi("kiem")[0] == 0)
+
+    # Phần công khai suy từ khoá riêng
+    def minisign_gia(mk, hat=None, sai_nua=False):
+        """(khoá riêng dạng Tauri, khoá công khai base64, id) - khoá thử, mã hoá theo đúng định dạng minisign."""
+        hat = hat or os.urandom(32)
+        der = subprocess.run(["openssl", "pkey", "-inform", "DER", "-pubout", "-outform", "DER"], input=bytes.fromhex("302e020100300506032b657004220420") + hat, stdout=subprocess.PIPE, check=True).stdout
+        kid, pk, muoi = os.urandom(8), der[-32:], os.urandom(32)
+        sk = hat + (bytes(32) if sai_nua else pk)
+        ro = kid + sk + hashlib.blake2b(b"Ed" + kid + sk, digest_size=32).digest()
+        # ops 2^20, mem 2^25 như Tauri: N = 2^15, r = 8, p = 1
+        dong = hashlib.scrypt(mk.encode(), salt=muoi, n=1 << 15, r=8, p=1, maxmem=1 << 26, dklen=104)
+        r = b"EdScB2" + muoi + (1 << 20).to_bytes(8, "little") + (1 << 25).to_bytes(8, "little") + bytes(x ^ y for x, y in zip(ro, dong))
+        bo = lambda b, c: base64.b64encode(f"untrusted comment: {c}\n{base64.b64encode(b).decode()}\n".encode()).decode()
+        return bo(r, "rsign encrypted secret key"), bo(b"Ed" + kid + pk, "minisign public key"), base64.b64encode(b"Ed" + kid + pk).decode(), kid[::-1].hex().upper()
+
+    def cat_tep(ten, **tep):
+        d = T / "vt" / ten
+        d.mkdir(parents=True)
+        for k, v in tep.items():
+            (d / k.replace("__", ".")).write_bytes(v if isinstance(v, bytes) else v.encode())
+        return goi("cat", f"{A}/ky-cap-nhat/{ten}", *map(str, sorted(d.iterdir())))[0] == 0
+
+    ck = T / "cong-khai"
+    def dc(ten, noi_dung):
+        ck.write_bytes(noi_dung if isinstance(noi_dung, bytes) else noi_dung.encode())
+        return goi("doi-chieu", f"{A}/ky-cap-nhat/{ten}", "--cong-khai", str(ck))[0]
+
+    sk1, pub1, tho1, id1 = minisign_gia(BM)
+    sk2, pub2, tho2, _ = minisign_gia(BM)
+    cat_tep("env", __env=f"TAURI_SIGNING_PRIVATE_KEY={sk1}\nTAURI_SIGNING_PRIVATE_KEY_PASSWORD='{BM}'\n")
+    ma, ra = goi("van-tay", f"{A}/ky-cap-nhat/env")
+    chk("van-tay: khoá Tauri có mật khẩu, in đúng phần công khai", ma == 0 and tho1 in ra and id1 in ra and sk1 not in ra)
+    chk("doi-chieu: khớp, nhận cả bốn cách ghi khoá công khai", [dc("env", x) for x in (pub1, tho1, f"untrusted comment: x\n{tho1}\n", f'{{"plugins":{{"updater":{{"pubkey":"{pub1}"}}}}}}')] == [0] * 4)
+    chk("doi-chieu: khoá khác là mã 1", dc("env", pub2) == 1)
+    chk("doi-chieu: tệp không có hoặc có hai khoá công khai là mã 2", dc("env", "khong co gi") == 2 and dc("env", f"{tho1}\n{tho2}\n") == 2)
+    cat_tep("json", goi__json=f'{{"key":"{sk1}","password":"{BM}","public_key":"{pub2}"}}')
+    chk("không tin khoá công khai để cạnh: suy từ khoá riêng", dc("json", pub1) == 0 and dc("json", pub2) == 1)
+    cat_tep("sai-mk", k__key=sk1, mat_khau="khac")
+    chk("sai mật khẩu: mã 2, không phải khớp hay lệch", dc("sai-mk", pub1) == 2 and goi("van-tay", f"{A}/ky-cap-nhat/sai-mk")[0] == 2)
+    cat_tep("hai", a__key=sk1, b__key=sk2, mat_khau=BM)
+    chk("mục có hai khoá cùng loại: mã 2, không đoán", dc("hai", pub1) == 2)
+    cat_tep("ghep", k__key=minisign_gia(BM, sai_nua=True)[0], mat_khau=BM)
+    chk("nửa công khai ghép sai trong khoá riêng: mã 2", goi("van-tay", f"{A}/ky-cap-nhat/ghep")[0] == 2)
+    chk("mục không có khoá: mã 2", dc("x-khong-co", pub1) == 2 and goi("van-tay", TK)[0] == 2)
+
+    def ks(ten, *them):
+        k, c = T / f"{ten}.k", T / f"{ten}.c"
+        subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-subj", f"/CN={ten}", "-keyout", str(k), "-out", str(c)], stderr=subprocess.DEVNULL, check=True)
+        p12 = subprocess.run(["openssl", "pkcs12", "-export", "-inkey", str(k), "-in", str(c), "-passout", f"pass:{BM}", *them], stdout=subprocess.PIPE, check=True).stdout
+        pem = c.read_text()
+        return p12, pem, hashlib.sha256(base64.b64decode("".join(pem.split("\n")[1:-2]))).hexdigest()
+
+    p1, pem1, h1 = ks("mot")
+    _, pem2, h2 = ks("hai")
+    cat_tep("ks", upload__jks=p1, key__properties=f"storePassword={BM}\nkeyAlias=upload\n")
+    hai_cham = ":".join(h1[i:i + 2] for i in range(0, 64, 2)).upper()
+    chk("keystore Android: nhận PEM, vân tay, kết quả keytool và apksigner", [dc("ks", x) for x in (pem1, h1, f"\t SHA256: {hai_cham}\n", f"Signer #1 certificate SHA-256 digest: {h1}\nSigner #1 public key SHA-256 digest: {h2}\n")] == [0] * 4)
+    chk("keystore Android: chứng chỉ khác là mã 1", dc("ks", pem2) == 1 and dc("ks", h2) == 1)
+    chk("so khác loại (keystore với khoá minisign): mã 2", dc("ks", pub1) == 2)
+    kem = subprocess.run(["openssl", "pkcs12", "-export", "-inkey", str(T / "mot.k"), "-in", str(T / "mot.c"), "-certfile", str(T / "hai.c"), "-passout", f"pass:{BM}"], stdout=subprocess.PIPE, check=True).stdout
+    cat_tep("ks-kem", upload__jks=kem, mat_khau=BM)
+    chk("chứng chỉ không có khoá riêng đi kèm thì không tính", dc("ks-kem", h1) == 0 and dc("ks-kem", h2) == 1)
+    cat_tep("ks-cu", upload__jks=b"\xfe\xed\xfe\xed" + bytes(40), mat_khau=BM)
+    chk("keystore JKS cũ: mã 2, nói rõ", dc("ks-cu", h1) == 2 and "JKS" in goi("van-tay", f"{A}/ky-cap-nhat/ks-cu")[1])
 
     # Khôi phục khi mất máy: chỉ cần age và khoá của chủ dự án
     r = subprocess.run(f'age -d -i "{chu}" "{f}" | tar -xO khoa.jks', shell=True, stdout=subprocess.PIPE, text=True)

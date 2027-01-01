@@ -1,4 +1,4 @@
-# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.51.0)
+# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.52.0)
 
 > **Bất khả xâm phạm.** File này là chuẩn tối thiểu, không phải danh sách gợi ý.
 >
@@ -977,6 +977,10 @@ Khoá ký giấy phép (`tsu-lic`) `MUST NOT` vào kho nào trong bảng này; c
       không chứng minh chủ dự án còn khoá riêng.
     - Token ở Bitwarden: `tsu-kv so-sanh` khớp và `tsu-kv xac-minh` báo sống (mục 12.7 điểm 2).
     - Bản cũ là bản rõ trên OneDrive: vẫn theo điểm 5 (báo, mở phiếu `XK`); cất rồi xoá là chưa đủ.
+13. **Đối chiếu trước khi dùng** (v3.52.0): trước khi nạp khoá ký vào CI, và trước lần ký phát hành đầu bằng mục vừa cất, `MUST` chạy `tsu-kho doi-chieu <mục> --cong-khai <tệp>` và phải được mã 0.
+    Sản phẩm đã phát hành thì `<tệp>` lấy từ **bản đã phát hành** (chứng chỉ của gói, khoá công khai trong app), không lấy từ tệp `.pub` để cạnh khoá. Mã 1 là lệch: dừng và báo chủ dự án. Mã 2 là chưa kiểm được: kiểm bằng cách khác rồi mới ký.
+14. **Repo riêng tư gói Free** (v3.52.0): GitHub chỉ cho Environment secret, giới hạn nhánh/thẻ và người duyệt ở repo **công khai**. `MUST NOT` coi Environment là rào chắn khoá ký ở repo riêng tư gói Free;
+    ký ở repo phát hành công khai có Environment. Trước khi đổi repo đang giữ khoá ký sang riêng tư `MUST` chuyển bước ký đi trước.
 
 ---
 
