@@ -49,9 +49,10 @@ Gói Bitwarden Free cho 3 project, 3 machine account, và mỗi người chỉ s
 3. 👤 Thu hồi **mọi** access token của `may-dieu-phoi`, đổi tên tài khoản thành `may-khoi-phuc`, bỏ quyền ở `tsumind-doc` và `tsumind-ghi`.
 4. 👤 Đổi tên project (đã trống) thành `tsumind-khoi-phuc`; kiểm `may-agent-doc`, `may-agent-ghi` không có quyền ở đó.
 5. 👤 Dán khoá khôi phục vào mục `KHOI_PHUC__AGE_SECRET_KEY`; tạo access token `may-khoi-phuc` cho `dell`, đặt bằng `tsu-kv dat-khoa may-khoi-phuc` ở terminal riêng.
-6. Agent ở `dell`: `doi-chu` nếu khoá nhận đang khai khác khoá trong ngăn, `cat-lai` các mục của máy, `dien-tap`, rồi `cat-khoi-phuc` và `dien-tap --nguon onedrive`.
+6. Agent ở `dell`: `doi-chu` nếu khoá nhận đang khai khác khoá trong ngăn, `cat-lai` các mục của máy, `dien-tap <owner>/<repo>` cho các mục đó, rồi `cat-khoi-phuc`. Khoá nhận vừa đổi thì mục do ba máy kia ghi chưa mở được cho tới hết bước 7.
 7. Ba máy còn lại: `doi-chu --khong-doi-chieu` nếu khoá nhận đang khai khác, rồi `cat-lai` các mục của máy đó.
-8. Bốn máy: xoá tệp access token cũ của `may-dieu-phoi` và dòng tương ứng trong sổ hạn.
+8. Agent ở `dell`: `dien-tap` cả kho hai lần, `--nguon bitwarden` và `--nguon onedrive`. Cả hai đạt mới coi là chuyển xong.
+9. Bốn máy: xoá tệp access token cũ của `may-dieu-phoi` và dòng tương ứng trong sổ hạn.
 
 ADR này chỉ nói về kho khoá (`tsu-kho`). Bản sao lưu cả thư mục của từng máy (`scripts/sao-luu/sao-luu-khoa-ky.sh`, mục 12.12) vẫn do chủ dự án mở và diễn tập như cũ.
 

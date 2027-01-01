@@ -1063,11 +1063,14 @@ def go_may(ten):
         # Bản từng nhận qua --khoa-cu cũng thôi dùng, kể cả khi tệp đang tạm vắng mặt trong kho.
         for k in [k for k in tin.get("da_kiem", {}) if MAU.match(k.rsplit("/", 1)[-1])["may"] == ten]:
             tin.setdefault("da_go", {})[k] = tin["da_kiem"].pop(k)
+        chi_ky = ten in tin.get("may_chi_ky", {})
         for ds in (tin["may_tin"], tin.get("may_chi_ky", {})):
             ds.pop(ten, None)
         ghi_json(TIN, tin)
         con = [k for k, ds in moi_muc(tin)[0].items() if MAU.match(max(ds)[1].name)["may"] == ten]
     print(f"Đã thôi tin máy {ten}. Máy đó vẫn mở được các bản đã cất trước đây: xoay token, và chạy cat-lai cho các mục còn dùng.")
+    if chi_ky:
+        print(f"Máy {ten} trước giờ chỉ được tin chữ ký: them-may lại thì phải kèm --chi-ky, nếu không nó mở được mọi mục cất về sau.")
     if con:
         print(f"Bản mới nhất do {ten} ghi nên không dùng được nữa, phải cất bản mới bằng --ban-moi: {', '.join(sorted(con))}")
 
@@ -1132,15 +1135,10 @@ def khoa_tu_bitwarden(viec, ly_do):
 
 def khoa_tu_kho(tin):
     """Bản mã hoá trong kho OneDrive: chỉ máy đã chạy cat-khoi-phuc mở được."""
-    v, f = chon(tin, MUC_KP)
-    try:
-        ro = mo(tin, f)
-    except KhongMo:
-        # Bản mới nhất do máy khác cất riêng cho nó: lùi về bản mới nhất của chính máy này. Khoá đã đổi thì bước so khoá chủ sẽ chặn.
-        cua_minh = [x for n, x in cac_ban(tin, MUC_KP) if n < v and MAU.match(x.name)["may"] == tin["may"]]
-        if not cua_minh:
-            raise
-        ro = mo(tin, cua_minh[-1])
+    # Mỗi máy cất bản riêng cho nó, nên tìm bản của chính máy này trước: bản mới hơn của máy khác, hay tệp lạ ai đó đặt vào, không chặn được.
+    # Khoá đã đổi thì bước so khoá chủ sẽ chặn.
+    cua_minh = [f for _, f in cac_ban(tin, MUC_KP) if MAU.match(f.name)["may"] == tin["may"]]
+    ro = mo(tin, cua_minh[-1] if cua_minh else chon(tin, MUC_KP)[1])
     with tarfile.open(fileobj=io.BytesIO(ro)) as g:
         try:
             return dung_khuon(g.extractfile("khoa").read())
@@ -1252,8 +1250,8 @@ def khoi_phuc(mot, tat_ca, ly_do, nguon, thay_may, thieu_may):
             if ten not in biet and not {**tin.get("da_go", {}), **tin.get("da_kiem", {})}.get(ten_ky(f, tin)):
                 la.add(ten)
     if la and not thieu_may:
-        raise Loi(f"Kho có bản do máy chưa được tin ghi: {', '.join(sorted(la))}. Chạy them-may cho từng máy trước, nếu không thì chúng mất quyền mở mục vừa cất lại. "
-                  "Máy đó không còn dùng nữa thì thêm --thieu-may.")
+        raise Loi(f"Kho có bản do máy chưa được tin ghi: {', '.join(sorted(la))}. Chạy them-may cho từng máy trước (máy không được mở mục của máy khác thì kèm --chi-ky). "
+                  "Thêm --thieu-may để bỏ qua: mục có bất kỳ bản nào của máy chưa tin sẽ trượt.")
     print(f"Máy mở được mục sau khi cất lại: {', '.join(sorted(t for t in tin['may_tin'] if t not in tin.get('may_chi_ky', {})))}")
     thay, la_lan_dau = doc_thay(), 0
     with khoa_khoi_phuc("khoi-phuc", ly_do, nguon) as (khoa, _, them), khoa_may():
@@ -1281,7 +1279,7 @@ def khoi_phuc(mot, tat_ca, ly_do, nguon, thay_may, thieu_may):
         if la_lan_dau:
             print("(*) máy này chưa từng thấy mục đó nên không tự biết có bản mới hơn đã bị xoá hay không: so số bản với 'liet-ke' ở máy còn chạy, hoặc thùng rác OneDrive.")
         if xong:
-            print("Máy khác chưa tin khoá của máy này thì chạy them-may ở đó, nếu không sẽ không dùng được bản vừa cất.")
+            print("Máy khác chưa tin khoá của máy này thì chạy them-may ở đó (kèm --chi-ky nếu máy này không được mở mục của chúng), nếu không sẽ không dùng được bản vừa cất.")
         them.append(f"{xong} mục cất lại, {len(hong)} trượt")
         bo = 0 if mot else len([k for k in muc if k.startswith("xanuicam/")])
         if bo:
