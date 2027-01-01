@@ -5,10 +5,18 @@
    "may": "dell",
    "nhanh": "dell/docs/adr-tsuclass",
    "vung": [
-    "docs/adr/0071-lop-hoc-co-tai-khoan-giao-vien.md"
+    "docs/adr/0071-lop-hoc-co-tai-khoan-giao-vien.md",
+    "AGENTS.md",
+    "docs/AUTH_AND_ACCOUNT.md",
+    "docs/PRODUCT_POLICY.md",
+    "docs/LEGAL_COMPLIANCE.md",
+    "docs/CONTROL_PLANE.md",
+    "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
+    "scripts/check-network-egress.sh",
+    "scripts/test-check-network-egress.sh"
    ],
-   "viec": "ADR-0071 đề xuất TsuClass",
-   "het": 1798867981
+   "viec": "ADR-0071 TsuClass chap nhan",
+   "het": 1798869001
   }
  ],
  "the": null,
@@ -45,6 +53,22 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798825801,
+   "may": "dell",
+   "nhanh": "dell/docs/adr-tsuclass",
+   "viec": "nhan",
+   "vung": [
+    "AGENTS.md",
+    "docs/AUTH_AND_ACCOUNT.md",
+    "docs/PRODUCT_POLICY.md",
+    "docs/LEGAL_COMPLIANCE.md",
+    "docs/CONTROL_PLANE.md",
+    "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
+    "scripts/check-network-egress.sh",
+    "scripts/test-check-network-egress.sh"
+   ]
+  },
   {
    "luc": 1798824781,
    "may": "dell",
