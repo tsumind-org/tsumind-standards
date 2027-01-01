@@ -50,7 +50,7 @@
  "the": {
   "may": "asus",
   "nhanh": "asus/docs/dang-nhap-tro-choi",
-  "het": 1798849805
+  "het": 1798850426
  },
  "adr": [
   {
@@ -95,6 +95,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798845026,
+   "may": "asus",
+   "nhanh": "asus/docs/dang-nhap-tro-choi",
+   "viec": "giu"
+  },
   {
    "luc": 1798844405,
    "may": "asus",
@@ -1055,15 +1061,6 @@
    "may": "dell",
    "nhanh": "dell/feat/mau-thay-doi",
    "viec": "giu"
-  },
-  {
-   "luc": 1798806028,
-   "may": "dell",
-   "nhanh": "dell/feat/mau-thay-doi",
-   "viec": "nhan",
-   "vung": [
-    "docs/DESIGN_SYSTEM.md"
-   ]
   }
  ]
 }
