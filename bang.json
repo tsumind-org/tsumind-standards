@@ -9,6 +9,36 @@
    ],
    "viec": "gộp PR 676",
    "het": 1798847378
+  },
+  {
+   "may": "dell",
+   "nhanh": "dell/feat/mau-thay-doi",
+   "vung": [
+    ".github/pull_request_template.md",
+    ".github/workflows/standards.yml",
+    "AGENTS.md",
+    "docs/AGENT_PROTOCOL.md",
+    "docs/GIT_WORKFLOW.md",
+    "docs/PROJECT_STRUCTURE.md",
+    "docs/VERSIONING.md",
+    "docs/adr/0066-nhieu-may-cung-mot-repo.md",
+    "docs/adr/0067-mau-thay-doi-va-nhat-ky-tung-may.md",
+    "scripts/agent-hooks/phase-context.py",
+    "scripts/check-standards.sh",
+    "scripts/luu-y.py",
+    "scripts/nang-phien-ban.py",
+    "scripts/ruleset-mau.py",
+    "scripts/sync-scripts.list",
+    "scripts/test-luu-y.py",
+    "scripts/test-nang-phien-ban.py",
+    "scripts/test-thay-doi.py",
+    "scripts/test-tsu-phoi.py",
+    "scripts/thay-doi.py",
+    "scripts/tsu-phoi.py",
+    "scripts/viec-trung.py"
+   ],
+   "viec": "ADR-0067 mẩu thay đổi",
+   "het": 1798847395
   }
  ],
  "the": {
@@ -29,6 +59,36 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798804195,
+   "may": "dell",
+   "nhanh": "dell/feat/mau-thay-doi",
+   "viec": "nhan",
+   "vung": [
+    ".github/pull_request_template.md",
+    ".github/workflows/standards.yml",
+    "AGENTS.md",
+    "docs/AGENT_PROTOCOL.md",
+    "docs/GIT_WORKFLOW.md",
+    "docs/PROJECT_STRUCTURE.md",
+    "docs/VERSIONING.md",
+    "docs/adr/0066-nhieu-may-cung-mot-repo.md",
+    "docs/adr/0067-mau-thay-doi-va-nhat-ky-tung-may.md",
+    "scripts/agent-hooks/phase-context.py",
+    "scripts/check-standards.sh",
+    "scripts/luu-y.py",
+    "scripts/nang-phien-ban.py",
+    "scripts/ruleset-mau.py",
+    "scripts/sync-scripts.list",
+    "scripts/test-luu-y.py",
+    "scripts/test-nang-phien-ban.py",
+    "scripts/test-thay-doi.py",
+    "scripts/test-tsu-phoi.py",
+    "scripts/thay-doi.py",
+    "scripts/tsu-phoi.py",
+    "scripts/viec-trung.py"
+   ]
+  },
   {
    "luc": 1798804184,
    "may": "dell",
