@@ -14,6 +14,16 @@
    ],
    "viec": "giao việc giữa các máy (phiếu kênh 64)",
    "het": 1798857237
+  },
+  {
+   "may": "asus",
+   "nhanh": "asus/test/dung-chung-thay-doi",
+   "vung": [
+    "scripts/thay-doi.py",
+    "scripts/test-thay-doi.py"
+   ],
+   "viec": "ca test giữ danh sách tệp dùng chung khớp tsu-phoi",
+   "het": 1798858028
   }
  ],
  "the": {
@@ -39,6 +49,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798814828,
+   "may": "asus",
+   "nhanh": "asus/test/dung-chung-thay-doi",
+   "viec": "nhan",
+   "vung": [
+    "scripts/thay-doi.py",
+    "scripts/test-thay-doi.py"
+   ]
+  },
   {
    "luc": 1798814245,
    "may": "dell",
