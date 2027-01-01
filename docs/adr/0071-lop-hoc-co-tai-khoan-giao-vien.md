@@ -44,7 +44,7 @@ Vì không có lớp xác thực thứ hai, máy chủ `MUST`:
   Đổi email của tài khoản thì gỡ cả `sub` lẫn mọi passkey và thu hồi mọi phiên, để người giữ email cũ không vào lại được.
 - Giới hạn tần suất, mức mặc định (đổi thì ghi lý do vào `docs/THREAT_MODEL.md` của repo): mỗi email tối đa 5 mã và 10 lần nhập sai trong một giờ, 15 mã và 20 lần nhập sai trong một ngày, tính chung mọi trình duyệt; mỗi IP tối đa 100 yêu cầu đăng nhập
   trong 10 phút, vì cả trường thường chung một IP. Chạm trần theo email thì trang vẫn trả cùng một câu như khi gửi được. Giới hạn theo email `MUST NOT` khoá đường Google, passkey hay phiên đang mở.
-  Chạm trần ngày thì báo cho quản trị viên của trường. Rủi ro còn lại được chấp nhận: người biết email của một giáo viên có thể cố ý dùng hết trần của email đó, và trong ngày ấy giáo viên phải vào bằng Google hoặc passkey.
+  Chạm trần ngày thì báo cho quản trị viên của trường. Rủi ro còn lại được chấp nhận: người biết email của một giáo viên có thể cố ý dùng hết trần của email đó, và trong ngày ấy giáo viên phải vào bằng Google hoặc passkey. Giáo viên không có cả hai thì nhờ quản trị viên của trường bấm mở lại trần cho email đó; mỗi lần mở được ghi nhật ký.
   Trang đăng nhập nêu hai lối này ngay dưới ô nhập mã.
   Bộ đếm đặt ở nơi dùng chung như Durable Object; biến trong bộ nhớ của Workers tách theo từng bản chạy nên không tính.
 - Phiên ở cookie `__Host-`, `HttpOnly`, `Secure`, `SameSite=Lax`, tối đa 8 giờ; yêu cầu ghi phải kiểm `Origin`. Khoá tài khoản, đổi vai trò, đổi email thì thu hồi mọi phiên ngay.
@@ -97,7 +97,7 @@ Học sinh vào phòng bằng mã PIN, không có tài khoản, nên máy chủ 
 - Xoá là xoá mềm: biến mất khỏi giao diện ngay, khôi phục được trong 30 ngày, sau đó máy chủ tự xoá hẳn. Xoá tài khoản thì thu hồi phiên và quyền vào ngay lúc đó.
 - Quản trị viên trường xoá hẳn trước hạn được, khi có yêu cầu của phụ huynh hoặc giáo viên.
 - Bản sao lưu mã hoá giữ tối đa 30 ngày. Khôi phục từ bản sao lưu thì `MUST` xoá lại những gì đã xoá hẳn trước đó,
-  dựa vào sổ xoá: chỉ có mã nội bộ và thời điểm xoá, không có tên, cất ngoài cơ sở dữ liệu được sao lưu, giữ 60 ngày.
+  dựa vào sổ xoá: chỉ có mã nội bộ, thời điểm và người xoá (cũng là mã nội bộ), không có tên, cất ngoài cơ sở dữ liệu được sao lưu, giữ 60 ngày.
 - Trang quyền riêng tư nêu đủ: dữ liệu thu, ba bên ở mục 2.4, các thời hạn trên, cách yêu cầu xoá. Nêu rõ thời gian dài nhất từ lúc bấm xoá tới khi hết mọi bản sao là 60 ngày.
 
 ### 2.6. Ba điều kiện trước khi nhập dữ liệu thật
@@ -123,7 +123,7 @@ Học sinh vào phòng bằng mã PIN, không có tài khoản, nên máy chủ 
   Địa chỉ `.internal` của service binding được chấp nhận khi có dấu `/` ngay sau tên máy chủ (`https://kho.internal/${duong}`); nối chuỗi liền sau tên thì trượt, vì không biết chắc máy chủ là gì.
 - `check-central-login.sh`: repo khai trang đăng nhập của mình ở `.central-login-allow` với luật `L5-trang-dang-nhap`, lý do nhắc ADR này. `MUST NOT` khai các luật khác (ô mật khẩu, SDK nhà cung cấp, WebView, password grant).
 - Cổng tĩnh không kiểm được mục 2.2, 2.5 và 2.6: repo phải có phép thử riêng và lượt rà độc lập. Cổng cũng không biết tệp nào chạy ở trình duyệt, không thấy chuỗi ghép qua nhiều dòng hay nhiều biến,
-  không báo khi thiếu hẳn CSP, không tính được giá trị của biến hay `${...}` trong `script-src`, chuỗi CSP ghép bằng dấu `+`, mảng lồng nhau, tên máy chủ một chữ như `intranet`, tệp `.mts`,
+  không báo khi thiếu hẳn CSP, không tính được giá trị của biến hay `${...}` trong `script-src`, chuỗi CSP ghép bằng dấu `+`, mảng lồng nhau, tên máy chủ một chữ như `intranet`, tệp `.mts`, giá trị CSP đặt qua `new Set`, biểu thức điều kiện, phép gán `csp["connect-src"] = ...` hay `.push(...)`, CSP đứng sau ` // ` trên cùng dòng,
   và không xét `img-src`, `frame-src`, `form-action`. Vì vậy repo `MUST` có hai phép thử: gói JavaScript gửi tới trình duyệt không chứa tên `api.resend.com`, `oauth2.googleapis.com`; và tiêu đề CSP của trang đã dựng đúng mục 2.2.
 
 ## 4. Sản phẩm được duyệt

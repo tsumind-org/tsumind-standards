@@ -771,6 +771,10 @@ def csp_lop_ngoai(chi_thi, sau):
         giu = NOI_SUY.sub(lambda k: "\x00" * len(k.group(0)), sau)  # dấu nháy trong ${...} không kết thúc chuỗi
         doan = tach(sau[:re.search(r"[;\n\"`]|$", giu).start()])
         doan = CSP_TU_KHOA.sub(" ", doan)
+        # từ khoá lạ hay gõ sai: trình duyệt bỏ qua nó nhưng vẫn cho máy chủ đứng sau, nên không được coi là hết chuỗi
+        la = re.search(r"(?<=\s)'(?!(?:unsafe|wasm)-)[\w+/=-]+'(?=\s|$)", doan)
+        if la:
+            return la.group(0)
         gia_tri = [re.split(r"(?<![\\\w])'(?!(?:unsafe|wasm)-)", doan, maxsplit=1)[0]]
     else:
         return None  # biểu thức chính quy, tên biến hay lời gọi hàm, không phải giá trị CSP
@@ -917,7 +921,7 @@ for rel in files():
                 viol.append(f"{rel}:{n}: script đăng nhập của Google - chuyển hướng phía máy chủ, không nhúng script bên thứ ba (ADR-0071 mục 2.2)")
         for mt in CSP_LOP.finditer(text):
             dau = text.rfind("\n", 0, mt.start()) + 1
-            if COMMENT_LINE.match(text[dau:mt.end()]) or re.search(r"\s//\s", text[dau:mt.start()]):
+            if COMMENT_LINE.match(text[dau:mt.end()]) or re.search(r"\s//\s", text[max(dau, mt.start() - 300):mt.start()]):
                 continue
             nguon = csp_lop_ngoai(mt.group(1).lower(), text[mt.end():mt.end() + 2000])
             if nguon:

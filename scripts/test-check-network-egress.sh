@@ -378,6 +378,9 @@ printf "/*\n  Content-Security-Policy: default-src 'self'; script-src 'self' htt
 for m in 203.0.113.9 my_host.evil.com localhost:3000; do
   printf "/*\n  Content-Security-Policy: default-src 'self'; connect-src 'self' $m\n" > "$d/public/_headers"; expect 1 "class-web: connect-src $m trong _headers" "$d" "chỉ dùng 'self'"
 done
+for m in "script-src 'self' 'inline-speculation-rules' https://cdn.la.io" "script-src 'trusted-types-eval' https://cdn.la.io" "script-src 'sha1-abc' https://cdn.la.io" "connect-src 'sefl' https://api.resend.com"; do
+  printf "/*\n  Content-Security-Policy: $m\n" > "$d/public/_headers"; expect 1 "class-web: từ khoá CSP lạ che máy chủ: $m" "$d" "chỉ dùng 'self'"
+done
 printf "/*\n  Content-Security-Policy: default-src 'self'; script-src 'self'; connect-src 'self'\n" > "$d/public/_headers"; expect 0 "class-web: _headers đúng" "$d"
 d=$(mk app-noi); echo 'fetch("https://kho.internal/x")' > "$d/src/b.ts"; expect 1 "app thường: .internal vẫn trượt" "$d" "kho.internal"
 d=$(cw cw-http); echo 'fetch("http://api.resend.com/a")' > "$d/src/b.ts"; expect 1 "class-web: http tới máy chủ duyệt vẫn trượt" "$d" "không mã hoá"
