@@ -23,7 +23,7 @@ Trang Tải về:
   <section class="may may--windows" id="tai-windows" data-may="windows">
     <h2>TsuVidu cho Windows</h2>
     <a class="nut nut--chinh" href="...">Tải cho Windows</a>
-    <p>Phiên bản 26.12.2801 · 12 MB · miễn phí</p>
+    <p>Phiên bản 26.12.2801 · 12 MB</p>
     <ol><li>Mở tệp vừa tải.</li><li>Bấm Cài đặt.</li></ol>
   </section>
   <section class="may may--android" id="tai-android" data-may="android">...</section>

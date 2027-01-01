@@ -12,7 +12,14 @@ tsu-kho cai-dat --goc "/mnt/c/Users/<user>/OneDrive/TsuMIND-kho-khoa" --chu <age
 ```
 
 Máy thứ hai trở đi: lệnh trên in khoá công khai của máy. Ở **mỗi** máy kia chạy `tsu-kho them-may <tên> "<khoá công khai>"`, và ngược lại. Lấy khoá công khai từ chính phiên trên máy đó;
-`MUST NOT` lấy từ tệp để sẵn trên OneDrive. Mục cất trước khi tin nhau thì máy mới chưa mở được: ở máy mở được chạy `tsu-kho cat-lai <mục>`.
+`MUST NOT` lấy từ tệp để sẵn trên OneDrive.
+
+`them-may` cho máy kia **mở được mọi mục** máy này cất từ lúc đó. Chỉ cần dùng mục máy kia ghi, không muốn cho nó mở mục của mình thì thêm `--chi-ky`. Chủ dự án chốt 02/01/2027: `dell` mở được mục của cả bốn máy; `lm`, `vp`, `asus` chỉ mở mục của mình và mục của dự án máy đó đang làm. Chưa có lệnh cho mở riêng từng mục, nên ở `dell` và giữa ba máy kia với nhau dùng `--chi-ky`.
+`--chi-ky` chỉ có hiệu lực ở máy chạy lệnh: **mọi máy mở được mục đều phải đặt** cho máy đó, không thì `cat-lai` ở máy còn lại sẽ mở mục cho nó. Bản `tsu-kho` trước `v@BAN_KE@` không có lựa chọn này: chạy lại `bash scripts/kho/cai-kho.sh` trước.
+
+Mục do máy `--chi-ky` ghi thì sửa và `cat-lai` **ở chính máy đó**. Cất từ máy khác làm máy đó mất quyền mở mục của mình, nên lệnh từ chối; chỉ thêm `--thay-may` khi máy đó hỏng hoặc thôi dùng mục.
+
+Đổi từ `--chi-ky` sang mở được: `go-may` rồi `them-may` lại; mục có bản mới nhất do máy đó ghi thì `cat-lai --thay-may` TRƯỚC khi gỡ. Mục cất trước khi tin nhau thì máy mới chưa mở được: ở máy mở được chạy `tsu-kho cat-lai <mục>`.
 
 ## 2. Dùng hằng ngày
 
@@ -58,7 +65,7 @@ Lệnh thấy khoá minisign, keystore PKCS12, JKS và PEM, kể cả khi ghi ba
 ## 3. Kiểm và khôi phục
 
 - `tsu-kho kiem`: mọi bản còn chữ ký đúng, không mục nào mất, không có tệp rõ, tệp lạ hay liên kết trong kho. Dòng LƯU Ý là bản cất trước khi máy này được tin. Lệnh chỉ thấy thư mục trên máy; biểu tượng OneDrive cho biết tệp đã tải lên chưa.
-- **Máy hỏng, vẫn ở trong tay mình**: chờ OneDrive đồng bộ xong, ở các máy còn lại chạy `tsu-kho cat-lai <mục>` cho mục có bản mới nhất do máy đó ghi (xem `liet-ke`), rồi `tsu-kho go-may <tên>`.
+- **Máy hỏng, vẫn ở trong tay mình**: chờ OneDrive đồng bộ xong, ở các máy còn lại chạy `tsu-kho cat-lai <mục>` (máy đó là `--chi-ky` thì thêm `--thay-may`) cho mục có bản mới nhất do máy đó ghi (xem `liet-ke`), rồi `tsu-kho go-may <tên>`.
 - **Máy bị mất, bị trộm hoặc không rõ ở đâu**: `tsu-kho go-may <tên>` **trước**. Bản máy đó ghi thì không dùng nữa, kể cả bản có vẻ đúng: lấy lại từ nguồn khác rồi `cat --ban-moi`, và xoay mọi token máy đó mở được.
   `MUST NOT` chạy `cat-lai` ở ca này, vì nó đổi bản do kẻ gian ghi thành bản có chữ ký của máy bạn.
 - Sau khi gỡ mà bản cũ của máy đó mới đồng bộ về thì mục bị kẹt ("chưa được tin"). Chỉ khi chắc bản đó do máy thật ghi trước khi mất: `them-may` lại với **khoá công khai cũ**, rồi `go-may` lần nữa.
