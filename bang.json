@@ -24,7 +24,11 @@
    "het": 1798852825
   }
  ],
- "the": null,
+ "the": {
+  "may": "dell",
+  "nhanh": "dell/chore/phat-hanh-v13-197-0",
+  "het": 1798815032
+ },
  "adr": [
   {
    "so": 66,
@@ -43,6 +47,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798809632,
+   "may": "dell",
+   "nhanh": "dell/chore/phat-hanh-v13-197-0",
+   "viec": "giu"
+  },
   {
    "luc": 1798809625,
    "may": "dell",
