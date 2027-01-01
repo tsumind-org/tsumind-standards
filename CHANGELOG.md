@@ -8,6 +8,11 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.192.0 - 01/01/2027
+
+- `tsu-kho van-tay` và `tsu-kho doi-chieu`: suy phần công khai từ khoá riêng trong kho và so với khoá của sản phẩm đã phát hành, không in giá trị bí mật. Cần thêm `openssl`.
+- `SECURITY_BASELINE.md` mục 12.15 điểm 13-14: đối chiếu khoá trước khi nạp vào CI và trước lần ký đầu; không dựa vào Environment để giữ khoá ký ở repo riêng tư gói Free.
+
 ## 13.191.0 - 01/01/2027
 
 - `SECURITY_BASELINE.md` mục 12.15 điểm 10-12: bảng "cần gì, lấy ở đâu" cho token, khoá ký, cấu hình, bí mật CI; bảng bí mật trong `AGENTS.md` của repo riêng tư; điều kiện trước khi bỏ bản cũ.

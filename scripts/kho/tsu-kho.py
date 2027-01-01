@@ -9,6 +9,8 @@
   tsu-kho cat <mục> [--ban-moi] --bien <TEN>            cất một token đọc từ stdin
   tsu-kho cat-lai <mục>                                 cất lại bản mới nhất cho danh sách máy hiện tại (sau them-may; trước go-may chỉ khi máy hỏng còn trong tay)
   tsu-kho chay <mục> [--phien N] -- <lệnh>              chạy lệnh với tệp ở $KHO_VAO và biến đã cất bằng --bien hoặc trong tệp .env của mục
+  tsu-kho van-tay <mục> [--phien N]                     in phần CÔNG KHAI suy từ khoá riêng đã cất (minisign/Tauri, chứng chỉ trong keystore PKCS12)
+  tsu-kho doi-chieu <mục> --cong-khai <tệp> [--phien N] khoá đã cất có đúng là khoá mà tệp công khai nói tới không: 0 khớp, 1 LỆCH, 2 không kiểm được
   tsu-kho liet-ke [<owner>[/<repo>]]                    tên mục, phiên bản, máy ghi, ngày; mã 1 khi có mục MẤT hoặc chữ ký sai
   tsu-kho kiem                                          mã 0 khi mọi BẢN còn chữ ký đúng, không mục nào mất, không có tệp lạ trong kho
 
@@ -16,6 +18,7 @@
 Tệp trong kho: <owner>/<repo>/<loại>/<repo>__<loại>__<tên>__v0001__<máy>__<UTC>.tar.age, kèm .sig
 """
 import argparse
+import base64
 import contextlib
 import datetime
 import fcntl
@@ -582,6 +585,242 @@ def chay(muc, lenh, phien):
     return ma if ma >= 0 else 128 - ma
 
 
+MINISIGN = re.compile(r"(?<![0-9A-Za-z+/])(?:dW50cnVzdGVkIGNvbW1lbnQ6[0-9A-Za-z+/]{60,1000}|RW[0-9A-Za-z+/]{54,1000})={0,2}(?![0-9A-Za-z+/=])")  # bản Tauri bọc thêm base64, hoặc dòng thô
+
+
+# --- Suy phần công khai từ khoá riêng: chỉ phần công khai được in, khoá riêng và mật khẩu chỉ ở bộ nhớ của tiến trình này ---
+
+def b64(chuoi):
+    try:
+        return base64.b64decode(chuoi, validate=True)
+    except ValueError:
+        return b""
+
+
+def chuan(du):
+    """Văn bản để dò khoá: giải UTF-16 có BOM, đổi \\n viết bằng chữ thành xuống dòng thật. Không bao giờ trượt."""
+    chu = du.decode("utf-16" if du[:2] in (b"\xff\xfe", b"\xfe\xff") else "latin-1", "replace")
+    return chu.replace("\\r", "\n").replace("\\n", "\n").replace("\\/", "/")
+
+
+def boc_base64(du, sau=3):
+    """Dữ liệu mã hoá base64 nằm trong một tệp (keystore trong .env, khoá bọc nhiều lớp, khoá ngắt dòng), kể cả lồng nhau."""
+    chu = re.sub(r"-----BEGIN ([A-Z ]*(?:PRIVATE KEY|PUBLIC KEY|CERTIFICATE|CERTIFICATE REQUEST))-----.*?-----END \1-----", "", chuan(du), flags=re.S)
+    # Hai cách đọc: từng dòng riêng, và ghép các dòng liền nhau. Ghép nhầm thì cách kia vẫn thấy.
+    # Chặn đầu (?<!...) là bắt buộc: thiếu nó, một dòng base64 dài được thử lại từ mọi vị trí (16 KB mất một phút).
+    co = set(re.findall(r"[0-9A-Za-z+/]{200,}={0,2}", chu))
+    co |= {re.sub(r"\s+", "", x) for x in re.findall(r"(?<![0-9A-Za-z+/])(?:[0-9A-Za-z+/]{40,}\r?\n[ \t]*)+[0-9A-Za-z+/]+={0,2}", chu)}
+    ra = []
+    for x in sorted(co):
+        r = b64(x + "=" * (-len(x) % 4))
+        if r:
+            ra += [r, *(boc_base64(r, sau - 1) if sau else [])]
+    return ra
+
+
+def chuoi_trong(du):
+    """[(tên, giá trị)] có thể là khoá hoặc mật khẩu trong một tệp: cả tệp, từng dòng, phần sau dấu =, mọi chuỗi trong JSON."""
+    try:
+        chu = du.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return []
+    ra = [("", chu.strip())]
+    with contextlib.suppress(ValueError, RecursionError):
+        cho = [("", json.loads(chu))]
+        while cho:
+            k, x = cho.pop()
+            if isinstance(x, dict):
+                cho += [(str(a), b) for a, b in x.items()]
+            elif isinstance(x, list):
+                cho += [(k, b) for b in x]
+            elif isinstance(x, str):
+                ra.append((k, x))
+        return ra
+    for d in chu.splitlines():
+        d = d.strip()
+        k, co, g = d.partition("=")
+        ra.append(("", d))
+        if co:
+            g = g.strip()
+            ra.append((k.strip(), g[1:-1] if len(g) > 1 and g[0] == g[-1] and g[0] in "'\"" else g))
+    return ra
+
+
+def minisign_trong(ds, dai, dau):
+    """Các khối minisign đúng độ dài và phần đầu trong danh sách chuỗi; khoá của Tauri bọc thêm một lớp base64."""
+    ra = set()
+    for _, x in ds:
+        if len(x) > 4096:
+            continue
+        r = b64(x)
+        if r.startswith(b"untrusted comment:"):
+            dong = r.decode("utf-8", "replace").splitlines()
+            r = b64(dong[1].strip()) if len(dong) > 1 else b""
+        if len(r) == dai and re.match(dau, r, re.S):
+            ra.add(r)
+    return ra
+
+
+def scrypt_sodium(mk, muoi, ops, mem):
+    """Tham số theo crypto_pwhash_scryptsalsa208sha256 của libsodium, như minisign và Tauri dùng."""
+    ops = max(ops, 32768)
+    it_ops = ops < mem // 32
+    tran = ops // 32 if it_ops else mem // 1024
+    n = 1
+    while n < 63 and (1 << n) <= tran // 2:
+        n += 1
+    p = 1 if it_ops else min(0x3FFFFFFF, (ops // 4) >> n) // 8
+    if n > 20 or p != 1:  # minisign và Tauri đều ra p = 1; p lớn chỉ kéo dài thời gian mở
+        raise Loi("Khoá minisign có tham số scrypt bất thường, không mở.")
+    return hashlib.scrypt(mk.encode(), salt=muoi, n=1 << n, r=8, p=p, maxmem=(1 << n) * 1024 + (1 << 26), dklen=104)
+
+
+def openssl(*a, vao, mk=None):
+    """Trả stdout, hoặc None khi trượt. Mật khẩu đi qua ống riêng, không nằm ở dòng lệnh hay biến môi trường."""
+    doc = None
+    try:
+        lenh = ["openssl", *a]
+        if mk is not None:
+            doc, ghi = os.pipe()
+            with os.fdopen(ghi, "wb") as g:
+                g.write(mk.encode() + b"\n")
+            lenh += ["-passin", f"fd:{doc}"]
+        r = subprocess.run(lenh, input=vao, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, pass_fds=[doc] if mk is not None else ())
+        return r.stdout if r.returncode == 0 else None
+    except FileNotFoundError:
+        raise Loi("Thiếu openssl")
+    finally:
+        if doc is not None:
+            os.close(doc)
+
+
+def mo_minisign(r, mat_khau):
+    """Khoá công khai (base64) của khoá riêng minisign; None khi không mật khẩu nào mở được."""
+    for mk in mat_khau if r[2:4] == b"Sc" else [None]:
+        ro = r[54:]
+        if mk is not None:
+            dong = scrypt_sodium(mk, r[6:38], int.from_bytes(r[38:46], "little"), int.from_bytes(r[46:54], "little"))
+            ro = bytes(x ^ y for x, y in zip(ro, dong))
+        kid, sk, tong = ro[:8], ro[8:72], ro[72:]
+        if hashlib.blake2b(r[:2] + kid + sk, digest_size=32).digest() != tong and (mk is not None or any(tong)):
+            continue
+        # Suy lại từ hạt giống: nửa sau của sk chỉ là bản chép khoá công khai, có thể bị ghép sai.
+        cong = openssl("pkey", "-inform", "DER", "-pubout", "-outform", "DER", vao=bytes.fromhex("302e020100300506032b657004220420") + sk[:32])
+        if not cong or cong[-32:] != sk[32:]:
+            raise Loi("Khoá minisign hỏng: nửa công khai không khớp nửa riêng.")
+        return base64.b64encode(b"Ed" + kid + sk[32:]).decode()
+    return None
+
+
+def khoi_pem(du, loai):
+    return re.findall(rb"-----BEGIN " + loai + rb"-----.+?-----END " + loai + rb"-----", du or b"", re.S)
+
+
+def mo_pkcs12(du, mat_khau):
+    """SHA-256 của các chứng chỉ CÓ khoá riêng đi kèm; None khi không mở được."""
+    for mk in mat_khau:
+        for cu in ((), ("-legacy",)):
+            ra = openssl("pkcs12", "-nodes", *cu, vao=du, mk=mk)
+            if ra is None:
+                continue
+            rieng = {openssl("pkey", "-pubout", vao=k) for k in khoi_pem(ra, rb"PRIVATE KEY")} - {None}
+            return {hashlib.sha256(b64(b"".join(c.split(b"\n")[1:-1]))).hexdigest() for c in khoi_pem(ra, rb"CERTIFICATE") if openssl("x509", "-noout", "-pubkey", vao=c) in rieng}
+    return None
+
+
+def cong_khai_cua(muc, phien):
+    """({(loại, giá trị): tên tệp}, [điều không kiểm được]) suy từ khoá RIÊNG trong mục, không tin tệp .pub để cạnh."""
+    tin = doc_tin()
+    v, f = chon(tin, muc, phien)
+    with tarfile.open(fileobj=io.BytesIO(mo(tin, f))) as t:
+        tep = {i.name: t.extractfile(i).read() for i in t if i.isfile()}
+    nho(muc, v)
+    # Mỗi khối base64 được xét như một tệp nữa trong mục.
+    tep |= {f"{n} (base64 #{i})": r for n, d in list(tep.items()) for i, r in enumerate(boc_base64(d), 1)}
+    chuoi = {n: chuoi_trong(d) for n, d in tep.items()}
+    for n, d in tep.items():
+        chuoi[n] += [("", x) for x in MINISIGN.findall(chuan(d))]
+    # Tên có vẻ là mật khẩu thì thử trước: mỗi lần thử tốn vài giây với khoá Tauri, tới nửa phút với khoá do minisign sinh.
+    ung = [(not re.search(r"pass|pw|mat|mk", f"{n} {k}", re.I), x) for n, ds in chuoi.items() for k, x in ds if len(x) <= 256 and "\n" not in x]
+    mat_khau = list(dict.fromkeys(x for _, x in sorted(ung, key=lambda u: u[0])))[:24] + [""]
+    ra, thieu, da_xet = {}, [], set()
+    for n, du in tep.items():
+        for r in minisign_trong(chuoi[n], 158, rb"Ed..B2") - da_xet:
+            da_xet.add(r)
+            k = mo_minisign(r, mat_khau)
+            if k:
+                ra.setdefault(("minisign", k), n)
+            else:
+                thieu.append(f"{n}: khoá minisign, không mật khẩu nào trong mục mở được")
+        # Khoá riêng nằm ngoài các dạng đọc được thì phải nói ra: im lặng là báo KHỚP khi mục còn một khoá khác.
+        if re.search(r"-----BEGIN [A-Z ]*PRIVATE KEY-----", chuan(du)):
+            thieu.append(f"{n}: khoá riêng dạng PEM, chưa hỗ trợ")
+        if du[:4] in (b"\xfe\xed\xfe\xed", b"\xce\xce\xce\xce"):
+            thieu.append(f"{n}: keystore kiểu JKS cũ, chưa hỗ trợ (đổi sang PKCS12 bằng keytool -importkeystore)")
+        elif du[:1] == b"\x30" and du[1:2] >= b"\x80" and not openssl("x509", "-inform", "DER", "-noout", "-pubkey", vao=du):  # DER: nhận theo nội dung, vì bản sao hay mang đuôi .bak
+            ks = mo_pkcs12(du, mat_khau)
+            for x in ks or ():
+                ra.setdefault(("chung-chi", x), n)
+            if not ks:
+                thieu.append(f"{n}: keystore không mở được bằng mật khẩu trong mục, hoặc không có khoá riêng kèm chứng chỉ")
+        elif "(base64 #" not in n and re.search(r"\.(jks|keystore|p12|pfx|bks)\b", n, re.I) \
+                and not any(k.startswith(f"{n} (base64 #") and d[:1] in (b"\x30", b"\xfe", b"\xce") for k, d in tep.items()):  # a.jks.b64: phần bóc ra đã được xét
+            thieu.append(f"{n}: tên là keystore nhưng không nhận ra định dạng")
+    return ra, thieu
+
+
+def nhan(loai, x):
+    return f"minisign\tid {b64(x)[2:10][::-1].hex().upper()}\t{x}" if loai == "minisign" else f"chứng chỉ\tSHA-256\t{x}"
+
+
+def van_tay(muc, phien):
+    ra, thieu = cong_khai_cua(muc, phien)
+    for (loai, x), n in sorted(ra.items()):
+        print(f"{n}\t{nhan(loai, x)}")
+    for x in thieu:
+        print(f"KHÔNG KIỂM ĐƯỢC  {x}", file=sys.stderr)
+    if not ra and not thieu:
+        raise Loi("Mục không có khoá minisign hay keystore PKCS12 nào.")
+    return 2 if thieu else 0
+
+
+def doc_cong_khai(tep):
+    """Đúng một khoá công khai trong tệp: khoá minisign, tauri.conf.json, chứng chỉ PEM, hoặc kết quả apksigner/keytool in ra."""
+    du = Path(tep).read_bytes()
+    if len(du) > 1 << 20:
+        raise Loi(f"{tep}: lớn hơn 1 MB, không phải tệp khoá công khai. Không đối chiếu.")
+    chu = chuan(du)
+    ra = {("minisign", base64.b64encode(r).decode()) for r in minisign_trong(chuoi_trong(du) + [("", x) for x in MINISIGN.findall(chu)], 42, rb"Ed")}
+    pem = khoi_pem(du, rb"CERTIFICATE")
+    if du.count(b"-----BEGIN CERTIFICATE-----") != len(pem):
+        raise Loi(f"{tep}: chứng chỉ bị cắt. Không đối chiếu.")
+    for c in pem:
+        der = openssl("x509", "-outform", "DER", vao=c + b"\n")
+        if not der:
+            raise Loi(f"{tep}: chứng chỉ hỏng. Không đối chiếu.")
+        ra.add(("chung-chi", hashlib.sha256(der).hexdigest()))
+    dong = [d for d in chu.splitlines() if "certificate SHA-256 digest" in d] or chu.splitlines()
+    for d in dong:
+        for x in re.findall(r"(?<![0-9A-Za-z:+/=])(?:[0-9A-Fa-f]{2}:){31}[0-9A-Fa-f]{2}(?![0-9A-Za-z:+/=])|(?<![0-9A-Za-z:+/=])[0-9A-Fa-f]{64}(?![0-9A-Za-z:+/=])", d):
+            ra.add(("chung-chi", x.replace(":", "").lower()))
+    if len(ra) != 1:
+        raise Loi(f"{tep}: cần đúng một khoá công khai, thấy {len(ra)}. Không đối chiếu.")
+    return ra.pop()
+
+
+def doi_chieu(muc, tep, phien):
+    can = doc_cong_khai(tep)
+    co, thieu = cong_khai_cua(muc, phien)
+    cung = [x for x in co if x[0] == can[0]]
+    if thieu or len(cung) != 1:
+        raise Loi(f"KHÔNG KIỂM ĐƯỢC, đừng ký. {'; '.join(thieu) or f'Mục có {len(cung)} khoá cùng loại, cần đúng một.'}")
+    if cung[0] != can:
+        print(f"LỆCH, KHÔNG ĐƯỢC KÝ.\n  tệp công khai:  {nhan(*can)}\n  khoá trong kho: {nhan(*cung[0])}\t({co[cung[0]]})")
+        return 1
+    print(f"KHỚP: {co[can]}\t{nhan(*can)}")
+    return 0
+
+
 def ini_cua_windows(f):
     try:
         du = f.read_bytes()[:4096]
@@ -744,6 +983,8 @@ def main(a):
     x = s.add_parser("cat"); x.add_argument("muc"); x.add_argument("tep", nargs="*"); x.add_argument("--bien"); x.add_argument("--ban-moi", action="store_true")
     x = s.add_parser("cat-lai"); x.add_argument("muc")
     x = s.add_parser("chay"); x.add_argument("muc"); x.add_argument("--phien", type=int)
+    x = s.add_parser("van-tay"); x.add_argument("muc"); x.add_argument("--phien", type=int)
+    x = s.add_parser("doi-chieu"); x.add_argument("muc"); x.add_argument("--cong-khai", required=True); x.add_argument("--phien", type=int)
     x = s.add_parser("liet-ke"); x.add_argument("loc", nargs="?", default="")
     s.add_parser("kiem")
     n = p.parse_args(a)
@@ -752,9 +993,15 @@ def main(a):
             raise Loi("Lệnh này không nhận phần sau --")
         return {"cai-dat": lambda: cai_dat(n.goc, n.chu), "them-may": lambda: them_may(n.ten, n.khoa), "go-may": lambda: go_may(n.ten), "cat-lai": lambda: cat_lai(n.muc),
                 "tao": lambda: tao(n.muc, lenh, n.ban_moi), "cat": lambda: cat(n.muc, n.tep, n.bien, n.ban_moi),
-                "chay": lambda: chay(n.muc, lenh, n.phien), "liet-ke": lambda: liet_ke(n.loc), "kiem": kiem}[n.l]() or 0
+                "chay": lambda: chay(n.muc, lenh, n.phien), "van-tay": lambda: van_tay(n.muc, n.phien), "doi-chieu": lambda: doi_chieu(n.muc, n.cong_khai, n.phien),
+                "liet-ke": lambda: liet_ke(n.loc), "kiem": kiem}[n.l]() or 0
     except (Loi, OSError, ValueError, tarfile.TarError) as e:
         print(f"tsu-kho: {e}", file=sys.stderr)
+        return 2
+    except Exception as e:  # mã 1 của doi-chieu nghĩa là LỆCH; lỗi lạ không được mang mã đó, và không in nội dung
+        if n.l not in ("van-tay", "doi-chieu"):
+            raise
+        print(f"tsu-kho: KHÔNG KIỂM ĐƯỢC ({type(e).__name__})", file=sys.stderr)
         return 2
 
 
