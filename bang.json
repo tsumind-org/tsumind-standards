@@ -59,7 +59,11 @@
    "het": 1798847817
   }
  ],
- "the": null,
+ "the": {
+  "may": "dell",
+  "nhanh": "dell/feat/mau-thay-doi",
+  "het": 1798812011
+ },
  "adr": [
   {
    "so": 66,
@@ -78,6 +82,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798806611,
+   "may": "dell",
+   "nhanh": "dell/feat/mau-thay-doi",
+   "viec": "giu"
+  },
   {
    "luc": 1798806028,
    "may": "dell",
