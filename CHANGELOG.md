@@ -10,7 +10,7 @@ Mới nhất trên cùng.
 
 ## 13.190.3 - 01/01/2027
 
-- `EMAIL.md`: `tsumind.com` đã xác minh ở Resend, thư an ninh và báo nhầm antivirus gửi từ `security@tsumind.com`; khoá trên máy chỉ lấy từ kho.
+- `EMAIL.md`: `tsumind.com` đã xác minh ở Resend, thư an ninh và báo nhầm antivirus gửi từ `security@tsumind.com`; DKIM theo tên miền của `From`; khoá và token trên máy chỉ lấy từ kho.
 
 ## 13.190.2 - 01/01/2027
 

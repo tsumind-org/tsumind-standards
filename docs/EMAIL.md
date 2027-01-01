@@ -7,7 +7,7 @@
 > Nguồn gốc: phiếu điều phối `tsumind` `logs/handover/20261123-EM1_ra-soat-email-toan-he.md` (đo đạc 23-25/11/2026).
 
 > **Địa chỉ CÔNG BỐ là `@tsumind.com`** (bảng mục 3.1: `security`, `contact`, `privacy`). `@tsudev.com` (mục 3.2) chỉ còn để
-> NHẬN thư cũ và để GỬI hai loại thư chưa có địa chỉ ở tên miền mới (mục 6); `tsumind.com` đã xác minh ở Resend. `MUST NOT` công bố địa chỉ không có trong mục 3.1:
+> NHẬN thư cũ và để GỬI thư chưa có địa chỉ ở tên miền mới (mục 6, và `ptsam@` của b4djl1h-cmdb); `tsumind.com` đã xác minh ở Resend. `MUST NOT` công bố địa chỉ không có trong mục 3.1:
 > `tsumind.com` từ chối (550) mọi địa chỉ chưa có luật.
 
 ## 1. Tóm tắt cho agent (đọc trước khi đụng tới email)
@@ -17,7 +17,7 @@
 2. **Gửi thư từ mã nguồn?** Chỉ qua **Resend**, `From` theo bảng mục 6. `MUST NOT` dùng SMTP Gmail/Outlook/máy
    chủ tự dựng với `From: *@tsumind.com` hay `*@tsudev.com` - DMARC `p=reject` sẽ làm thư bị TỪ CHỐI im lặng.
 3. **`MUST NOT` sửa** SPF gốc, `_dmarc`, `_mta-sts`, `_smtp._tls`, MX, `resend._domainkey`, `cf2024-1._domainkey` của
-   `tsudev.com` từ một dự án con, kể cả khi tài liệu cũ của dự án bảo thế. Cần thay ⇒ viết phiếu cho phiên điều phối.
+   `tsumind.com` và `tsudev.com` từ một dự án con, kể cả khi tài liệu cũ của dự án bảo thế. Cần thay ⇒ viết phiếu cho phiên điều phối.
 4. **Địa chỉ ví dụ/dữ liệu test** dùng tên miền dành riêng `example.com` / `example.test` (RFC 2606), `MUST NOT` dùng
    `@tsumind.com`/`@tsudev.com` (agent khác sẽ tưởng là địa chỉ thật).
 5. **`MUST NOT`** ghi địa chỉ hộp thư cá nhân đích (nơi nhận chuyển tiếp) vào repo, AKB, log, issue, PR.
@@ -126,7 +126,7 @@ tạo địa chỉ riêng, trừ khi có lý do (lọc thư theo sản phẩm).
   tên miền con riêng như `send.` của Resend, hoặc thêm `include:` vào bản duy nhất (qua phiên điều phối).
 - `MUST NOT` hạ `p=reject` xuống `quarantine`/`none`. Tài liệu dự án nào còn hướng dẫn khác (ví dụ `p=quarantine;
   rua=mailto:ban@…`) là lỗi thời - sửa tài liệu, không sửa DNS.
-- Dịch vụ gửi mới `MUST` ký DKIM `d=tsudev.com` (hoặc tên miền con của nó) trước khi gửi thư thật.
+- Dịch vụ gửi mới `MUST` ký DKIM với `d=` đúng tên miền của `From` (hoặc tên miền con của nó) trước khi gửi thư thật.
 - Đổi chính sách MTA-STS (testing ⇒ enforce, đổi MX) ⇒ sửa Worker **và** tăng `id` trong `_mta-sts` cùng lúc.
 
 ### 5.2. Báo cáo tự động (DMARC, TLS-RPT) - bài học 24/11/2026
@@ -153,7 +153,7 @@ làm Gmail trả `421 4.7.28 ... unusual rate of unsolicited mail ... temporaril
 | An ninh, báo nhầm antivirus (gửi tay)      | `TsuMIND Security <security@tsumind.com>` | `security@tsumind.com`  |
 
 `tsumind.com` đã xác minh ở Resend, có đủ DKIM, SPF ở `send.tsumind.com` và DMARC `p=reject` (đo 01/01/2027; ba thư báo nhầm gửi từ `security@tsumind.com` cùng ngày đều `delivered`).
-Hai dòng đầu còn `@tsudev.com` vì `no-reply@`, `notifications@` chưa có luật nhận ở `tsumind.com`: làm mục 4 trước rồi mới đổi. Dịch vụ đã gửi từ `no-reply@tsumind.com` `MUST` đặt `Reply-To` là địa chỉ nhận được thư.
+Hai dòng đầu còn `@tsudev.com` vì `no-reply@`, `notifications@` chưa có luật nhận ở `tsumind.com`: làm mục 4 trước rồi mới đổi. Dịch vụ đã lỡ gửi từ `no-reply@tsumind.com` là sai lệch tạm thời so với mục 3: giữ `Reply-To` như bảng trên cho tới khi có luật nhận; dịch vụ khác không làm theo.
 
 - Mã nguồn: API Resend (`POST https://api.resend.com/emails`) với khoá ở biến môi trường `RESEND_API_KEY`, `MUST NOT`
   commit khoá; trên máy, khoá chỉ lấy từ kho (`SECURITY_BASELINE.md` mục 12.7) và chỉ có quyền gửi, giới hạn đúng tên miền. Tên hiển thị dùng `TsuMIND`
@@ -161,9 +161,9 @@ Hai dòng đầu còn `@tsudev.com` vì `no-reply@`, `notifications@` chưa có 
 - Thư giao dịch `SHOULD` có cả bản `text` lẫn `html`; thư hàng loạt (bản tin) `MUST` có `List-Unsubscribe` +
   `List-Unsubscribe-Post: List-Unsubscribe=One-Click` (yêu cầu của Gmail/Yahoo từ 2024) và tôn trọng huỷ đăng ký.
 - `MUST NOT` gửi `From: *@resend.dev` hay tên miền tạm cho sản phẩm thật.
-- **Trả lời từ Gmail bằng địa chỉ `@tsudev.com`** (👤 chủ dự án): Gmail ⇒ Cài đặt ⇒ Tài khoản ⇒ "Gửi thư bằng địa chỉ"
+- **Trả lời từ Gmail bằng địa chỉ `@tsumind.com`** (👤 chủ dự án): Gmail ⇒ Cài đặt ⇒ Tài khoản ⇒ "Gửi thư bằng địa chỉ"
   ⇒ SMTP `smtp.resend.com`, cổng `465` (SSL), tên người dùng `resend`, mật khẩu = khoá Resend "Sending access" riêng cho
-  việc này. `MUST NOT` chọn "gửi qua máy chủ Gmail" (DKIM `gmail.com` ⇒ trượt DMARC ⇒ bị từ chối).
+  việc này, giới hạn `tsumind.com`. `MUST NOT` chọn "gửi qua máy chủ Gmail" (DKIM `gmail.com` ⇒ trượt DMARC ⇒ bị từ chối).
 
 ### 6.1. Hộp thư nhận chuyển tiếp (Gmail của chủ dự án)
 
@@ -190,9 +190,9 @@ Hai dòng đầu còn `@tsudev.com` vì `no-reply@`, `notifications@` chưa có 
 
 ### 8.1. Quyền truy cập
 
-- Token API thường của chủ dự án (`~/.config/tsudev/cloudflare*.env`) **không** có quyền Email Routing (`10000
-  Authentication error`). Token OAuth của wrangler (`~/.config/.wrangler/config/default.toml`, sau `wrangler login`)
-  **có** `email_routing:write` - hết hạn mỗi giờ, làm mới bằng `npx wrangler whoami`. DNS dùng token `cloudflare-dns.env`.
+- Đọc hay sửa luật Email Routing và DNS chỉ ở phiên điều phối, token lấy từ kho bằng `tsu-kv chay <bó> -- <lệnh>`
+  (`SECURITY_BASELINE.md` mục 12.7); `MUST NOT` đọc tệp token hay dùng phiên `wrangler login`. Token thiếu quyền Email
+  Routing trả `10000 Authentication error`: báo phiên điều phối.
 - Đọc luật: `GET /zones/<zone>/email/routing/rules`, catch-all: `.../rules/catch_all`, địa chỉ đích:
   `GET /accounts/<account>/email/routing/addresses`. In ra phải **che** địa chỉ đích.
 
@@ -227,7 +227,7 @@ query($z:String!,$s:Time!,$e:Time!){viewer{zones(filter:{zoneTag:$z}){
 
 ## 10. Lịch sử
 
-- **v1.4.1 - 01/01/2027**: `tsumind.com` đã xác minh ở Resend; thư an ninh và báo nhầm antivirus gửi từ `security@tsumind.com`.
+- **v1.4.1 - 01/01/2027**: `tsumind.com` đã xác minh ở Resend; thư an ninh và báo nhầm antivirus gửi từ `security@tsumind.com`; DKIM theo tên miền của `From`; mục 8.1 lấy token từ kho.
 - **v1.4.0 - 31/12/2026**: MTA-STS chuyển `enforce` ở hai tên miền.
 - **v1.2.0 - 16/12/2026** (LO-0044): địa chỉ công bố chuyển sang `@tsumind.com` (mục 3.1, đo luật + MX + nhật ký); `@tsudev.com` chỉ còn nhận
   thư cũ và gửi qua Resend; bộ lọc Gmail phủ `@tsumind.com`.
