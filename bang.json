@@ -2,51 +2,6 @@
  "v": 1,
  "vung": [
   {
-   "may": "dell",
-   "nhanh": "dell/feat/mau-thay-doi",
-   "vung": [
-    ".github/pull_request_template.md",
-    ".github/workflows/standards.yml",
-    "AGENTS.md",
-    "docs/AGENT_PROTOCOL.md",
-    "docs/GIT_WORKFLOW.md",
-    "docs/PROJECT_STRUCTURE.md",
-    "docs/VERSIONING.md",
-    "docs/adr/0066-nhieu-may-cung-mot-repo.md",
-    "docs/adr/0067-mau-thay-doi-va-nhat-ky-tung-may.md",
-    "scripts/agent-hooks/phase-context.py",
-    "scripts/check-standards.sh",
-    "scripts/luu-y.py",
-    "scripts/nang-phien-ban.py",
-    "scripts/ruleset-mau.py",
-    "scripts/sync-scripts.list",
-    "scripts/test-luu-y.py",
-    "scripts/test-nang-phien-ban.py",
-    "scripts/test-thay-doi.py",
-    "scripts/test-tsu-phoi.py",
-    "scripts/thay-doi.py",
-    "scripts/tsu-phoi.py",
-    "scripts/viec-trung.py",
-    "changes/README.md",
-    "changes/dell-feat-mau-thay-doi.md",
-    "logs/state/dell.md",
-    "scripts/sync-standards.sh",
-    "scripts/test-sync-ma-thoat.sh",
-    "scripts/make-manifest.sh",
-    "docs/SYNC.md",
-    "CONTRIBUTING.md",
-    "README.md",
-    "docs/EMAIL.md",
-    "docs/BRAND_GUIDELINES.md",
-    "docs/certification/openssf-best-practices.md",
-    "docs/ONBOARDING.md",
-    "docs/certification/openssf-best-practices.json",
-    "docs/DESIGN_SYSTEM.md"
-   ],
-   "viec": "mẩu thay đổi",
-   "het": 1798849228
-  },
-  {
    "may": "asus",
    "nhanh": "asus/feat/tmux-bat-buoc",
    "vung": [
@@ -59,11 +14,7 @@
    "het": 1798847817
   }
  ],
- "the": {
-  "may": "dell",
-  "nhanh": "dell/feat/mau-thay-doi",
-  "het": 1798812011
- },
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -82,6 +33,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798806860,
+   "may": "dell",
+   "nhanh": "dell/feat/mau-thay-doi",
+   "viec": "tra",
+   "cua": [
+    "dell",
+    "dell/feat/mau-thay-doi"
+   ]
+  },
   {
    "luc": 1798806611,
    "may": "dell",
