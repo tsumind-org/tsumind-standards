@@ -67,7 +67,7 @@ node scripts/build-tokens.mjs       # sinh lại tokens.css + products.css từ 
 node scripts/check-contrast.mjs     # kiểm mọi cặp màu lớp nền đạt ngưỡng WCAG
 node scripts/gen-product-palette.mjs <id>  # sinh màu nhấn của một sản phẩm từ hue/chroma
 node scripts/check-products.mjs     # lớp bản sắc: WCAG, đúng danh mục, khớp tài liệu
-./scripts/make-manifest.sh          # sinh lại MANIFEST.sha256 sau khi đổi nội dung
+./scripts/make-manifest.sh          # sinh lại MANIFEST.sha256, chỉ ở PR phát hành
 ```
 
 Quy tắc không có cổng canh chỉ là lời khuyên. Bảng token v1.0.0 từng vi phạm
@@ -77,11 +77,10 @@ lý do `check-contrast.mjs` tồn tại.
 ## Đổi quy ước
 
 1. Tách nhánh, sửa file tương ứng.
-2. Cập nhật [`VERSION`](VERSION) theo [`docs/VERSIONING.md`](docs/VERSIONING.md) mục 1.
-3. Ghi vào [`CHANGELOG.md`](CHANGELOG.md). Thay đổi phá vỡ thì phải có mục
-   **Hướng dẫn nâng cấp**.
-4. Chạy `./scripts/make-manifest.sh` và `./scripts/check-standards.sh`.
-5. Mở PR. Chi tiết: [`CONTRIBUTING.md`](CONTRIBUTING.md).
+2. Ghi một mẩu thay đổi: `python3 scripts/thay-doi.py moi --muc patch|minor|major "..."`. Thay đổi phá vỡ thì phải có mục
+   **Hướng dẫn nâng cấp**. Số phiên bản và CHANGELOG do PR phát hành ghi ([`docs/VERSIONING.md`](docs/VERSIONING.md) mục 1.1).
+3. Chạy `./scripts/check-standards.sh`.
+4. Mở PR. Chi tiết: [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Vì sao Public
 

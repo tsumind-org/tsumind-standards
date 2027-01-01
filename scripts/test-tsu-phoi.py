@@ -83,6 +83,8 @@ class Thuan(unittest.TestCase):
         self.assertEqual(len(m.xet(b, A, GIO, ["docs/x.md"])[0]), 1)  # máy khác đang dùng bảng thì phải nhận vùng
         m.ap_nhan(b, A, GIO, ["docs/**"])
         self.assertEqual(m.xet(b, A, GIO, ["docs/x.md", "logs/handover/p.md"]), ([], []))
+        self.assertEqual(m.xet(b, A, GIO, ["changes/a.md", f"logs/state/{A[0]}.md"]), ([], []))
+        self.assertIn("máy khác", m.xet(b, A, GIO, ["logs/state/may-la.md"])[0][0])
         self.assertIn("máy dell", m.xet(b, A, GIO, ["scripts/a.py"])[0][0])
         self.assertIn("chưa nhận", m.xet(b, A, GIO, ["tokens/a"])[0][0])
         self.assertIn("thẻ gộp", m.xet(b, A, GIO, ["VERSION"])[0][0])
@@ -184,6 +186,51 @@ class NhieuMay(unittest.TestCase):
             self.assertEqual(sorted(x[0] for x in kq), [0, 1, 1, 1], kq)
         for d in ds:  # không để lại ref tạm
             self.assertEqual(self.git(d, "for-each-ref", "refs/tsumind-tam"), "")
+
+    def test_giao_may_mang_theo_nhat_ky(self):
+        self.nhanh(self.dell, "dell/feat/b")
+        self.dat(self.dell, "nhan", "--vung", "scripts/**")
+        self.sua(self.dell, "logs/state/dell.md", "việc của dell\n")
+        self.git(self.dell, "commit", "-q", "--allow-empty", "-m", "giao\n\nMachine: dell\nGiao-may: asus")
+        self.git(self.dell, "push", "-q", "origin", "dell/feat/b")
+        self.dat(self.dell, "tra")
+        self.git(self.asus, "fetch", "-q")
+        self.git(self.asus, "switch", "-qc", "asus/feat/b", "origin/dell/feat/b")
+        self.dat(self.asus, "nhan", "--vung", "scripts/**")
+        self.sua(self.asus, "scripts/a.py", "a\n")
+        self.dat(self.asus, "giu")
+        self.dat(self.asus, "tra")
+        self.dat(self.asus, "nhan", "--vung", "scripts/**")
+        # Giao tiếp cho lm: nhật ký của dell vẫn đi theo, không cần dell giao lại.
+        self.git(self.asus, "commit", "-q", "--allow-empty", "-m", "giao\n\nMachine: asus\nGiao-may: lm")
+        cu = os.getcwd()
+        os.chdir(self.asus)
+        giao = m.duoc_giao("lm", "origin/main", "HEAD")
+        self.assertEqual(sorted(giao), ["asus", "dell"])
+        self.assertTrue(m.giu_nguyen("logs/state/dell.md", giao, "HEAD"))
+        self.assertEqual(m.duoc_giao("vp", "origin/main", "HEAD"), {})
+        os.chdir(cu)
+        self.sua(self.asus, "logs/state/dell.md", "asus sửa hộ\n")
+        ma, ra = self.chay(self.asus, "giu")
+        self.assertEqual(ma, 1, ra)
+        self.assertIn("nhật ký của máy khác", ra)
+        # Chưa ai giao thì mang theo cũng không được.
+        self.nhanh(self.asus, "asus/feat/c")
+        self.git(self.asus, "reset", "-q", "--hard", "origin/main")
+        self.dat(self.asus, "nhan", "--vung", "docs/**")
+        self.sua(self.asus, "logs/state/dell.md", "việc của dell\n")
+        self.assertEqual(self.chay(self.asus, "giu")[0], 1)
+
+    def test_hook_khong_tro_vao_worktree(self):
+        """Worktree bị xoá sau khi gộp: hook phải trỏ vào bản ở cây chính."""
+        self.sua(self.dell, "scripts/tsu-phoi.py", "x\n")
+        w = os.path.join(os.path.dirname(self.dell), "wt")
+        self.git(self.dell, "worktree", "add", "-q", "--detach", w)
+        chinh = os.path.join(os.path.realpath(self.dell), "scripts/tsu-phoi.py")
+        self.assertEqual(m.duong_cong_cu(os.path.join(os.path.realpath(w), "scripts/tsu-phoi.py")), chinh)
+        self.assertEqual(m.duong_cong_cu(chinh), chinh)
+        with tempfile.TemporaryDirectory() as d:  # bản cài ngoài git giữ nguyên
+            self.assertEqual(m.duong_cong_cu(os.path.join(d, "tsu-phoi")), os.path.join(d, "tsu-phoi"))
 
     def test_hai_luot_giong_het(self):
         """Hai lượt ghi cùng nhánh, cùng giây, cùng nội dung: đúng một lượt được nhận."""
