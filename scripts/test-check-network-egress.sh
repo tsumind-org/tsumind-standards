@@ -314,6 +314,7 @@ d=$(cw cw-nt "$CW" tsuclass ',"neutral_hosts":["api.la.io"]'); expect 2 "class-w
 d=$(cw cw-gsi); echo 's.src = "https://accounts.google.com/gsi/client";' > "$d/src/b.ts"; expect 1 "class-web: cấm nhúng script Google" "$d" "script đăng nhập"
 d=$(cw cw-csp); echo "const c = \"connect-src 'self' https://api.resend.com\";" > "$d/src/csp.ts"; expect 1 "class-web: trang không gọi thẳng máy chủ đã duyệt" "$d" "không gọi thẳng"
 d=$(cw cw-noi); echo 'env.STORE.fetch("https://kho.internal/x")' > "$d/src/b.ts"; expect 0 "class-web: service binding .internal" "$d"
+printf '%s\n' 'env.STORE.fetch(`https://kho.internal${path}`)' > "$d/src/b.ts"; expect 1 "class-web: nối chuỗi liền sau .internal vẫn trượt" "$d" "máy chủ động"
 d=$(mk app-noi); echo 'fetch("https://kho.internal/x")' > "$d/src/b.ts"; expect 1 "app thường: .internal vẫn trượt" "$d" "kho.internal"
 d=$(cw cw-http); echo 'fetch("http://api.resend.com/a")' > "$d/src/b.ts"; expect 1 "class-web: http tới máy chủ duyệt vẫn trượt" "$d" "không mã hoá"
 d=$(cw cw-sdk); echo '{"dependencies":{"@sentry/nextjs":"8.0.0"}}' > "$d/package.json"; expect 1 "class-web vẫn cấm SDK telemetry" "$d"

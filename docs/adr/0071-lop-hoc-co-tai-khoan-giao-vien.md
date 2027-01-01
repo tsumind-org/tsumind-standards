@@ -95,6 +95,7 @@ Vì không có lớp xác thực thứ hai, máy chủ `MUST`:
 
 - `check-network-egress.sh`: repo khai `"kind": "class-web"`. Khuôn `server_egress` như `hub-web` của ADR-0054: từng máy chủ và `from` phải khớp bảng mục 4, không mở đích bằng danh sách khác, `scan_exclude` chỉ nhận `scripts/`.
   Riêng `class-web` cấm thêm script đăng nhập của Google và máy chủ bên thứ ba trong `connect-src`.
+  Địa chỉ `.internal` của service binding được chấp nhận khi có dấu `/` ngay sau tên máy chủ (`https://kho.internal/${duong}`); nối chuỗi liền sau tên thì vẫn trượt, vì không biết chắc máy chủ là gì.
 - `check-central-login.sh`: repo khai trang đăng nhập của mình ở `.central-login-allow` với luật `L5-trang-dang-nhap`, lý do nhắc ADR này. `MUST NOT` khai `L1-o-mat-khau` hay `L4-password-grant`.
 - Cổng tĩnh không kiểm được mục 2.2, 2.5 và 2.6: repo phải có phép thử riêng và lượt rà độc lập.
 
