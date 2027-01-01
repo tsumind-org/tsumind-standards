@@ -368,7 +368,7 @@ Máy mới: khai nhãn (bước 1) và clone đủ repo, gồm `agent-kb`, **tr�
 
 Tên máy dạng `TSUMIND-<TÊN>`, cả tên không quá 15 ký tự. Nhãn máy (`dell`, `lm`, `vp`, `asus`) không đổi, nên phiếu, nhánh và ADR-0055 không bị ảnh hưởng.
 
-1. Khai nhãn trước: `git config --global tsumind.may <nhãn>`. Thêm tên mới vào `MAY_THEO_TEN` ở `kiem-mot-may.py`, `tsu-kenh.py`, `tsu-phieu.py`.
+1. Khai nhãn trước: `git config --global tsumind.may <nhãn>`. Thêm tên mới vào `MAY_THEO_TEN` ở `kiem-mot-may.py`, `tsu-kenh.py`, `tsu-phieu.py`, `ten-phien`.
 2. Thêm khoá tên mới vào mục `may` của `danh-sach.json` (mục 20), cùng danh sách với tên cũ. Khoá cũ giữ tới khi máy đã khởi động lại.
 3. Không cần gỡ tay khoá restic còn sót: mỗi lượt sao lưu phải chạy `restic unlock` trước (kiểm script của máy có bước này), và khoá quá 30 phút không làm mới được coi là đã chết dù khác tên máy. Không dùng `--remove-all` (ADR-0040).
    Máy có tệp dấu `khong-ap-dung` thì sửa tên máy trong tệp đó, nếu không dấu mất hiệu lực.
