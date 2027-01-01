@@ -41,7 +41,11 @@
    "het": 1798850076
   }
  ],
- "the": null,
+ "the": {
+  "may": "dell",
+  "nhanh": "dell/chore/phat-hanh-13.200.0",
+  "het": 1798848293
+ },
  "adr": [
   {
    "so": 66,
@@ -85,6 +89,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798842893,
+   "may": "dell",
+   "nhanh": "dell/chore/phat-hanh-13.200.0",
+   "viec": "giu"
+  },
   {
    "luc": 1798842876,
    "may": "dell",
@@ -1049,18 +1059,6 @@
     "changes/README.md",
     "changes/dell-feat-mau-thay-doi.md",
     "logs/state/dell.md"
-   ]
-  },
-  {
-   "luc": 1798804617,
-   "may": "asus",
-   "nhanh": "asus/feat/tmux-bat-buoc",
-   "viec": "nhan",
-   "vung": [
-    "scripts/terminal/**",
-    "docs/DISK_AND_WSL_SAFETY.md",
-    "docs/MACHINE_REBUILD.md",
-    "docs/adr/0068-tmux-bat-buoc.md"
    ]
   }
  ]
