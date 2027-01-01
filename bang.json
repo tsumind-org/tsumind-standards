@@ -22,10 +22,14 @@
     "docs/DISTRIBUTION_TRUST.md",
     "docs/adr/0056*",
     "templates/legal/PRIVACY_POLICY.md",
-    "docs/LOCAL_SYNC.md"
+    "docs/LOCAL_SYNC.md",
+    "docs/adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md",
+    "scripts/check-store-declarations.py",
+    "scripts/test-check-store-declarations.py",
+    "templates/AGENTS.downstream.md"
    ],
-   "viec": "ngoại lệ sao lưu ván chơi ADR-0070",
-   "het": 1798862383
+   "viec": "sửa góp ý rà trò chơi",
+   "het": 1798864082
   },
   {
    "may": "dell",
@@ -65,6 +69,18 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798820882,
+   "may": "dell",
+   "nhanh": "dell/feat/tro-choi-quoc-te-va-dang-nhap",
+   "viec": "nhan",
+   "vung": [
+    "docs/adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md",
+    "scripts/check-store-declarations.py",
+    "scripts/test-check-store-declarations.py",
+    "templates/AGENTS.downstream.md"
+   ]
+  },
   {
    "luc": 1798819815,
    "may": "dell",
