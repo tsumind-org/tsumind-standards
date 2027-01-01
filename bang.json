@@ -48,10 +48,19 @@
     "docs/APPLE_CICD.md",
     "templates/trang-tai-ve/README.md",
     "templates/legal/TERMS_OF_USE.md",
-    "templates/legal/OWNER_INFO.md"
+    "templates/legal/OWNER_INFO.md",
+    "docs/adr/0068-tmux-bat-buoc.md",
+    "scripts/terminal/cai-may.sh",
+    "scripts/terminal/test-cai-may.sh",
+    "scripts/terminal/README.md",
+    "scripts/terminal/starship.toml",
+    "scripts/terminal/giao-dien.py",
+    "scripts/terminal/test-giao-dien.py",
+    "docs/DISK_AND_WSL_SAFETY.md",
+    "docs/MACHINE_REBUILD.md"
    ],
-   "viec": "Bỏ ba cụm từ trong lời giới thiệu",
-   "het": 1798870971
+   "viec": "Giao diện terminal bắt buộc",
+   "het": 1798871716
   }
  ],
  "the": null,
@@ -88,6 +97,23 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798828516,
+   "may": "dell",
+   "nhanh": "dell/docs/bo-ba-cum",
+   "viec": "nhan",
+   "vung": [
+    "docs/adr/0068-tmux-bat-buoc.md",
+    "scripts/terminal/cai-may.sh",
+    "scripts/terminal/test-cai-may.sh",
+    "scripts/terminal/README.md",
+    "scripts/terminal/starship.toml",
+    "scripts/terminal/giao-dien.py",
+    "scripts/terminal/test-giao-dien.py",
+    "docs/DISK_AND_WSL_SAFETY.md",
+    "docs/MACHINE_REBUILD.md"
+   ]
+  },
   {
    "luc": 1798827771,
    "may": "dell",
