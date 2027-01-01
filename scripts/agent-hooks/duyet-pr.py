@@ -60,6 +60,7 @@ LOGIN_AGENT = TAI_KHOAN_AGENT = ""  # login GitHub trả về; nhãn cho `gh aut
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIEM = os.path.join(HERE, "kiem-tai-khoan-may.sh")
 NHAT_KY = os.path.expanduser("~/.local/share/tsumind/duyet-pr.log")
+REPO_CO_BANG = "repo-co-bang-dieu-phoi.txt"  # cạnh nhật ký: repo đã từng thấy bảng của `tsu-phoi`
 GIOI_HAN_DIFF_TEP = 300  # API diff GitHub từ chối PR nhiều hơn số tệp này (HTTP 406, KN-0036)
 CHECK_DAT = {"success", "neutral", "skipped"}
 LOAI_DUNG = ("ruleset", "CODEOWNERS", "khoá/chứng thư", "deploy/updater/ký", "phát hành/ký/updater", "quyền/hook Claude Code",
@@ -550,6 +551,45 @@ def duyet(repo: str, pr: int, da_ra: str, thu: bool, ra_doc_lap: str = "", gop: 
     return sha, noi_dung, ban_quyen
 
 
+def kiem_the_gop(repo: str, nhanh: str, cua_bot: bool) -> None:
+    """Thẻ gộp của `tsu-phoi` (ADR-0066) phải còn hạn và thuộc đúng nhánh của PR. Repo chưa từng có bảng thì cho qua;
+    PR do Dependabot mở không cầm thẻ được nên chỉ cần thẻ đang trống.
+    Bảng từng có mà nay mất thì không gộp: nếu không, xoá ref là tắt được cổng.
+    Máy khác chỉ coi thẻ hết hạn sau thêm 5 phút, khớp DU_PHONG ở tsu-phoi.py."""
+    ma, out = chay(["gh", "api", f"repos/{repo}/contents/bang.json?ref=refs/tsumind/dieu-phoi"], token_user=TAI_KHOAN_AGENT)
+    so = os.path.join(os.path.dirname(NHAT_KY), REPO_CO_BANG)
+    try:
+        with open(so, encoding="utf-8") as f:
+            tung_co = repo.lower() in f.read().split()
+    except FileNotFoundError:
+        tung_co = False
+    except (OSError, ValueError):
+        tung_co = True
+    try:
+        j = json.loads(out or "")
+        if ma != 0:
+            if str(j.get("status")) == "404" and not tung_co:
+                return
+            raise ValueError
+        if not tung_co:
+            os.makedirs(os.path.dirname(so), mode=0o700, exist_ok=True)
+            with open(so, "a", encoding="utf-8") as f:
+                f.write(repo.lower() + "\n")
+        the = json.loads(base64.b64decode(j["content"]))["the"]
+        gio = time.time()
+        if the is not None and the["nhanh"] == nhanh and the["het"] > gio:
+            return
+        trong = the is None or the["nhanh"] == nhanh or the["het"] + 300 <= gio
+        if trong and cua_bot:
+            return
+        giu = "" if trong else re.sub(r"[^\w ./+-]", "?", f"máy {the['may']} nhánh {the['nhanh']}")[:160]
+    except (ValueError, KeyError, TypeError, AttributeError, OSError):
+        raise TruotRaoChan("đã Approve nhưng không đọc được thẻ gộp ở `refs/tsumind/dieu-phoi` (hoặc bảng đã bị xoá) - không gộp, chạy `tsu-phoi xem`", 2) from None
+    if not giu:
+        raise TruotRaoChan("đã Approve nhưng nhánh PR chưa cầm thẻ gộp (hoặc đã hết hạn) - chạy `tsu-phoi giu`, merge nhánh chính, chờ CI rồi chạy lại với --gop (ADR-0066)")
+    raise TruotRaoChan(f"đã Approve nhưng thẻ gộp đang ở {giu} - chờ họ `tsu-phoi tra` rồi chạy lại với --gop (ADR-0066)")
+
+
 def gop(repo: str, pr: int, sha: str) -> str:
     """Gộp PR đã Approve bằng tài khoản agent, ghim head SHA. Trả cách gộp. GitHub từ chối ⇒ TruotRaoChan(1)."""
     r = gh_json(f"repos/{repo}")
@@ -558,7 +598,8 @@ def gop(repo: str, pr: int, sha: str) -> str:
     # Chỉ gộp khi GitHub báo `clean`: tài khoản agent là admin org, nếu repo còn bypass/`enforce_admins=false` thì PUT merge qua được
     # cả ở `blocked`/`behind` = vượt ruleset ngầm (rà độc lập 05/12/2026). Trạng thái tính chậm sau Approve ⇒ thử lại vài lần.
     for lan in range(6):
-        tt = gh_json(f"repos/{repo}/pulls/{pr}").get("mergeable_state")
+        p = gh_json(f"repos/{repo}/pulls/{pr}")
+        tt = p.get("mergeable_state")
         if tt in GOP_DUOC:
             break
         if lan == 5 or tt not in ("unknown", "blocked", None):
@@ -572,6 +613,7 @@ def gop(repo: str, pr: int, sha: str) -> str:
             raise TruotRaoChan(f"đã Approve nhưng PR ở trạng thái `{tt}` (cần clean) - không gộp; `behind` ⇒ {CACH_CAP_NHAT}"
                                + them)
         ngu(5)
+    kiem_the_gop(repo, (p.get("head") or {}).get("ref") or "", (p.get("user") or {}).get("login") in BOT_DEPENDABOT)
     ma, out = chay(["gh", "api", "-X", "PUT", f"repos/{repo}/pulls/{pr}/merge", "-f", f"sha={sha}", "-f", f"merge_method={cach}"],
                    token_user=TAI_KHOAN_AGENT)
     if ma != 0:

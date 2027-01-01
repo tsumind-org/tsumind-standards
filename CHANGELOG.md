@@ -8,6 +8,17 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.195.0 - 01/01/2027
+
+Nhiều máy cùng làm một repo mà không đụng nhau (ADR-0066, chủ dự án yêu cầu 01/01/2027).
+
+- Lệnh mới `tsu-phoi`: nhận vùng tệp có hạn, một thẻ gộp có hạn cho số phiên bản và phát hành, cấp số ADR không trùng. Bảng nằm ở ref `refs/tsumind/dieu-phoi` của từng repo, không chạy CI.
+- Repo đã bật bảng: mỗi máy được mở một phiên `Điều phối`. Repo chưa bật vẫn theo ADR-0055 và ADR-0065.
+- Repo đã bật bảng: `duyet-pr.py --gop` chỉ gộp khi nhánh PR đang cầm thẻ còn hạn; không đọc được bảng hoặc bảng bị xoá thì không gộp. CI của PR kiểm vùng tệp. `kiem-mot-may.py` không báo `DỪNG` vì nhánh máy khác đã nhận vùng.
+- `cai-may.sh` cài thêm `tsu-phieu`, `tsu-kenh`, `tsu-phoi`. Mẫu quyền cho phép `tsu-kenh` và các lệnh `tsu-phoi`, trừ `thu-hoi`.
+- `AGENT_PROTOCOL.md` v2.66.0 mục 7.6, 7.8.
+- **Mỗi máy cần làm**: chạy `cai-may.sh` để cài `tsu-phoi` và hook mới, rồi `tsu-phoi cai` trong từng bản clone làm chung.
+
 ## 13.194.0 - 01/01/2027
 
 Máy lập trình thứ tư, nhãn `asus` (KN-T9G0Z). Tên và vai của phiên khi nhiều máy cùng hoạt động (ADR-0065).

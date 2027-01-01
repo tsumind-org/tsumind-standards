@@ -96,6 +96,7 @@
 - [ADR-0063](adr/0063-ten-environment-va-tach-buoc-ky.md) - **một bộ tên GitHub Environment** (`release` để ký, `production` để triển khai), tách job dựng khỏi job ký, `v13.178.0`
 - [ADR-0064](adr/0064-may-chay-ci-du-phong.md) - **máy chạy CI dự phòng** cho repo Private khi hết phút GitHub Actions; quyền agent tự khắc phục khi vướng giới hạn và điều không được làm, `v13.179.0`
 - [ADR-0065](adr/0065-ten-va-vai-cua-phien.md) - **tên và vai của phiên** khi nhiều máy cùng hoạt động: `<Vai> <Dự án> <MÁY>`, lệnh `ten-phien`, mỗi repo một phiên điều phối, `v13.194.0`
+- [ADR-0066](adr/0066-nhieu-may-cung-mot-repo.md) - **nhiều máy cùng làm một repo**: nhận vùng tệp, thẻ gộp, cấp số ADR bằng `tsu-phoi`, `v13.195.0`
 - [ADR-0061](adr/0061-claude-md-di-cung-repo-bo-tang-owner.md) - **`CLAUDE.md` đi cùng repo**, nhập `AGENTS.md`; bỏ tầng owner; cổng 5w, `v13.175.0`
 - [ADR-0058](adr/0058-agent-chi-dung-token-tu-kho.md) - **agent chỉ dùng token lấy từ kho Bitwarden**, ngoại lệ là danh sách đóng, cổng 5v, `v13.163.0`
 - Các ADR khác: [`adr/`](adr/) (0001-0007, 0013-0017).
