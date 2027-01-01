@@ -36,4 +36,5 @@
   - Xoá: giữ thiết kế hiện tại, quản trị viên trường xoá lớp và tài khoản. Repo đã xác nhận: chỉ quản trị hệ thống xoá được trường, sau khi khoá và chờ đủ hạn.
   - Nhật ký: repo xác nhận không chứa tên hay điểm học sinh. Bản trước của danh sách (tối đa 30 ngày) có tên và điểm nên ADR ghi thành mục dữ liệu riêng.
   - Gỡ `/teacher` cũ: task 24.12 của repo.
-- **Còn lại**: ADR vẫn là ĐỀ XUẤT; theo dõi tiếp ở phiếu XD-0122.
+- **Cập nhật sau đó cùng ngày**: chủ dự án đã duyệt ADR-0071 và đổi cách đăng nhập (Google hoặc mã qua email, không bắt buộc passkey). Giáo viên chỉ xoá được lớp riêng chưa giao cho trường quản lý.
+- **Còn lại**: lúc viết phiếu này ADR còn là ĐỀ XUẤT; theo dõi tiếp ở phiếu XD-0122.

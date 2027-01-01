@@ -735,6 +735,27 @@ WV2_DEP = {
     "pubspec.yaml": re.compile(r"^\s*webview_windows\s*:", re.M),
     ".csproj": re.compile(r'Include="Microsoft\.Web\.WebView2"'),
 }
+# class-web (ADR-0071): connect-src, script-src, default-src chỉ nhận 'self', băm, nonce; không nhận tên máy chủ nào.
+GSI_RE = re.compile(r"(?i)//accounts\.google\.com\.?(?::\d+)?/+(?:\./+)*gsi\b")
+CSP_LOP = re.compile(r"(?i)\b((?:connect|script|default)-src(?:-elem)?)(?![\w-])")
+CSP_TU_KHOA = re.compile(r"(?i)'(?:self|none|nonce-|sha\d+-|unsafe-|wasm-|strict-|report-)[^']*'")
+CSP_NGUON = re.compile(r"(?i)(?:https?|wss?):[^\s\"'`;,\]]*|(?<![\w/*.])\*(?![*/])[\w.:-]*|(?<![\w./$-])[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b(?!\s*\()")
+
+def csp_lop_ngoai(chi_thi, sau):
+    """Nguồn đầu tiên không được phép trong phần giá trị đứng sau tên chỉ thị; None nếu không có. Nhận chuỗi, mảng và `"tên": [...]`."""
+    m = re.match(r"[\"'`]?\s*[:,]\s*", sau)
+    mang = False
+    if m:
+        sau = sau[m.end():]
+        mang = sau[:1] == "[" or "," in m.group(0)
+        sau = sau[1:] if sau[:1] in "[\"`" and sau[:2] != "\"'" else sau.removeprefix('"')
+    doan = re.split(r"\]" if mang else r"[;\n\"`]", sau, maxsplit=1)[0]
+    doan = CSP_TU_KHOA.sub(" ", doan)
+    if chi_thi.startswith("connect") and "${" in doan:
+        return "${...}"
+    x = CSP_NGUON.search(re.sub(r"\$\{[^}]*\}", " ", doan))
+    return x.group(0) if x else None
+
 CSP_BARE = {"*", "https:", "http:", "wss:", "ws:"}
 CSP_SRC = re.compile(r"(?i)^(?:(?:https?|wss?)://)?(\*\.)?[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)+\.?(:\d+|:\*)?(/\S*)?$")
 
@@ -846,8 +867,8 @@ for rel in files():
                 if web_duyet and h.lower() in srv_hosts and KHONG_MA_HOA.match(mt.group(0)):
                     viol.append(f"{rel}:{n}: '{mt.group(0)}' không mã hoá - phải https/wss (ADR-{so_web})")
                     continue
-                if kind == "class-web" and h.lower() == "accounts.google.com" and re.match(r"/+gsi\b", ln[mt.end():], re.I):
-                    viol.append(f"{rel}:{n}: script đăng nhập của Google - chuyển hướng phía máy chủ, không nhúng script bên thứ ba (ADR-0071 mục 2.2)")
+                if kind == "class-web" and re.match(r"[\"'`]\s*(?:\+|\.concat\b)", ln[mt.end():]):
+                    viol.append(f"{rel}:{n}: máy chủ động '{mt.group(0)}' + ... không xác minh được - đặt dấu / ngay sau tên máy chủ (ADR-0071 mục 3)")
                     continue
                 if not host_ok(h):
                     viol.append(f"{rel}:{n}: máy chủ '{h}' ngoài network-egress.json (E1-E5)")
@@ -861,6 +882,19 @@ for rel in files():
                 loi = "không mã hoá tới máy chủ phát/quản trị/API/bản đồ - phải https (ADR-0037, ADR-0044, ADR-0057 mục 3)"
             if loi:
                 viol.append(f"{rel}:{n}: {loi}")
+
+    if kind == "class-web" and (ext in CODE_EXT or ext in (".toml", ".json", ".jsonc") or base == "_headers"):
+        for n, ln in enumerate(text.splitlines(), 1):
+            if not COMMENT_LINE.match(ln) and GSI_RE.search(ln):
+                viol.append(f"{rel}:{n}: script đăng nhập của Google - chuyển hướng phía máy chủ, không nhúng script bên thứ ba (ADR-0071 mục 2.2)")
+        for mt in CSP_LOP.finditer(text):
+            dau = text.rfind("\n", 0, mt.start()) + 1
+            if COMMENT_LINE.match(text[dau:mt.end()]):
+                continue
+            nguon = csp_lop_ngoai(mt.group(1).lower(), text[mt.end():mt.end() + 2000])
+            if nguon:
+                viol.append(f"{rel}:{text.count(chr(10), 0, mt.start()) + 1}: CSP {mt.group(1)} có nguồn '{nguon}' - trang lớp học chỉ dùng 'self', "
+                            "không gọi thẳng máy chủ bên thứ ba (ADR-0071 mục 2.2)")
 
     if "connect-src" in text and (ext in {".html", ".htm", ".astro", ".ts", ".js", ".mjs", ".toml", ".json"} or base == "_headers"):
         for mt in re.finditer(r"connect-src([^;\"'\n]*(?:'[^']*'[^;\"'\n]*)*)", text):
@@ -886,8 +920,7 @@ for rel in files():
                     continue
                 if thuoc(h, may_qt) or rel.startswith("admin/") and thuoc(h, admin_hosts):  # máy chủ quản trị: loi_0037 đã báo theo dòng
                     continue
-                if kind == "class-web" and h.lower() in srv_hosts:
-                    viol.append(f"{rel}:{line}: CSP connect-src '{t}' - trang lớp học không gọi thẳng máy chủ bên thứ ba, chỉ máy chủ gọi (ADR-0071 mục 2.2)")
+                if kind == "class-web":  # đã xét ở khối riêng phía trên
                     continue
                 if web_duyet and h.lower() in srv_hosts and ("*." in t or KHONG_MA_HOA.match(t)):
                     viol.append(f"{rel}:{line}: CSP connect-src '{t}' rộng hơn máy chủ đã duyệt - viết đúng tên, https/wss (ADR-{so_web})")

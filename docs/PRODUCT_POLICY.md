@@ -398,7 +398,7 @@ sản phẩm `MUST` có từ phiên bản đầu, không để "làm sau":
 ## 7. Dữ liệu chỉ ở thiết bị - đồng bộ trực tiếp giữa thiết bị (v2.0.0)
 
 Quyết định của chủ dự án ngày **25/11/2026** (thay quyết định 19/11/2026 "đồng bộ/sao lưu đám mây là Pro", phiếu
-`20261125-SYN1`): dữ liệu người dùng **không bao giờ** lên internet, máy chủ TsuMIND hay tài khoản nền tảng thứ ba (chỉ hai ngoại lệ: website lớp học có tên ở mục 4 [ADR-0071](adr/0071-lop-hoc-co-tai-khoan-giao-vien.md); trò chơi có tên ở
+`20261125-SYN1`): dữ liệu người dùng **không bao giờ** lên internet, máy chủ TsuMIND hay tài khoản nền tảng thứ ba (ngoại lệ đích danh: app của tổ chức có tên ở mục 4 [ADR-0044](adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md); website lớp học có tên ở mục 4 [ADR-0071](adr/0071-lop-hoc-co-tai-khoan-giao-vien.md); trò chơi có tên ở
 mục 4 [ADR-0070](adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md), người chơi tự bật sao lưu ván chơi vào Drive của chính mình). Đồng
 bộ giữa các thiết bị qua cùng Wi-Fi/Bluetooth/mã QR theo [`LOCAL_SYNC.md`](LOCAL_SYNC.md), **miễn phí cho mọi người**.
 Quyền lợi Pro Q3 "đồng bộ + sao lưu đám mây" và dịch vụ TsuDEV Sync bị **bỏ**. Mọi sản phẩm chưa có người dùng thật trên

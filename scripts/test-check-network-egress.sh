@@ -315,6 +315,40 @@ d=$(cw cw-gsi); echo 's.src = "https://accounts.google.com/gsi/client";' > "$d/s
 d=$(cw cw-csp); echo "const c = \"connect-src 'self' https://api.resend.com\";" > "$d/src/csp.ts"; expect 1 "class-web: trang không gọi thẳng máy chủ đã duyệt" "$d" "không gọi thẳng"
 d=$(cw cw-noi); echo 'env.STORE.fetch("https://kho.internal/x")' > "$d/src/b.ts"; expect 0 "class-web: service binding .internal" "$d"
 printf '%s\n' 'env.STORE.fetch(`https://kho.internal${path}`)' > "$d/src/b.ts"; expect 1 "class-web: nối chuỗi liền sau .internal vẫn trượt" "$d" "máy chủ động"
+for m in 'fetch("https://kho.internal" + duong)' 'fetch("https://api.resend.com" + ".evil.com/x")' "fetch('https://kho.internal'.concat(d))"; do
+  printf '%s\n' "$m" > "$d/src/b.ts"; expect 1 "class-web: nối sau dấu nháy vẫn trượt ($m)" "$d" "máy chủ động"
+done
+echo 'fetch("https://kho.internal/" + duong)' > "$d/src/b.ts"; expect 0 "class-web: nối sau dấu / thì đạt" "$d"
+echo 's.src = "//accounts.google.com/gsi/client";' > "$d/src/b.ts"; expect 1 "class-web: script Google dạng //" "$d" "script đăng nhập"
+echo 's.src = "https://accounts.google.com:443/./gsi/client";' > "$d/src/b.ts"; expect 1 "class-web: script Google có cổng" "$d" "script đăng nhập"
+echo 'const ok = 1;' > "$d/src/b.ts"
+while IFS= read -r m; do
+  printf '%s\n' "$m" > "$d/src/csp.tsx"; expect 1 "class-web CSP trượt: $m" "$d" "chỉ dùng 'self'"
+done <<'CSP_XAU'
+const c = "connect-src 'self' https://api.resend.com.";
+const c = { "connect-src": ["'self'", "https://api.resend.com"] };
+const c = ["connect-src", "'self'", "https://api.resend.com"].join(" ");
+const c = "connect-src 'self' https://id.tsumind.com";
+const c = "connect-src 'self' https://x.internal";
+const c = "connect-src 'self' api.resend.com";
+const c = "default-src *; connect-src 'self'";
+const c = "default-src 'self'; script-src 'self' https://cdn.la.io";
+const c = `connect-src 'self' ${them}`;
+const c = { "connect-src": "https://api.resend.com" };
+const c = "connect-src 'self' wss:";
+CSP_XAU
+while IFS= read -r m; do
+  printf '%s\n' "$m" > "$d/src/csp.tsx"; expect 0 "class-web CSP đạt: $m" "$d"
+done <<'CSP_TOT'
+const c = "default-src 'self'; connect-src 'self'; img-src 'self' data:";
+const c = { "connect-src": ["'self'"], "img-src": ["data:"] }; a.b(c * 2);
+const c = ["connect-src 'self'", `script-src ${["'self'"].concat(bam).join(" ")}`, "frame-ancestors 'none'"];
+const c = `script-src 'self' 'nonce-${n}' 'strict-dynamic'`;
+if (/script-src[^;]*unsafe-inline/.test(policy)) loi.push("script-src có unsafe-inline");
+CSP_TOT
+rm "$d/src/csp.tsx"; mkdir -p "$d/public"
+printf "/*\n  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.la.io\n" > "$d/public/_headers"; expect 1 "class-web: script-src lạ trong _headers" "$d" "chỉ dùng 'self'"
+printf "/*\n  Content-Security-Policy: default-src 'self'; script-src 'self'; connect-src 'self'\n" > "$d/public/_headers"; expect 0 "class-web: _headers đúng" "$d"
 d=$(mk app-noi); echo 'fetch("https://kho.internal/x")' > "$d/src/b.ts"; expect 1 "app thường: .internal vẫn trượt" "$d" "kho.internal"
 d=$(cw cw-http); echo 'fetch("http://api.resend.com/a")' > "$d/src/b.ts"; expect 1 "class-web: http tới máy chủ duyệt vẫn trượt" "$d" "không mã hoá"
 d=$(cw cw-sdk); echo '{"dependencies":{"@sentry/nextjs":"8.0.0"}}' > "$d/package.json"; expect 1 "class-web vẫn cấm SDK telemetry" "$d"
