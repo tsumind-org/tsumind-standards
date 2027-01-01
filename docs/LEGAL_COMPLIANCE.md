@@ -119,7 +119,7 @@ Cột "Việc [OWNER]" dưới đây là thông tin để chủ dự án tự c�
    ghi nhật ký; không tự trả lời ngoài thẩm quyền, báo chủ dự án ngay.
 5. **Đổi tên miền/tên ứng dụng (TM10):** sửa đổi thông báo TMĐT trong 20 ngày làm việc (chỉ khi chủ dự án giao, ADR-0062); cập nhật chính sách, chân trang, hồ sơ
    đánh giá tác động nếu hạ tầng đổi; cập nhật cửa hàng ứng dụng.
-6. **Quảng cáo, thông báo làm phiền:** vẫn theo `PRODUCT_POLICY.md` (không quảng cáo, không bán gì, không donate).
+6. **Quảng cáo, thông báo làm phiền:** vẫn theo `PRODUCT_POLICY.md` (không quảng cáo, không bán gì, không donate); ngoại lệ bản quốc tế của trò chơi: ADR-0069, không mở ở Việt Nam.
 
 ## 7. Việc chủ dự án `[OWNER]`
 

@@ -135,7 +135,7 @@ Agent tự mở **hai hồ sơ Edge tách riêng**, 👤 đăng nhập vào từ
 
 - [ ] Tên, mô tả, ảnh khớp với app thật; không hứa tính năng chưa có; không dùng nhãn hiệu người khác trong tên/ảnh.
 - [ ] Chính sách quyền riêng tư công khai (URL tsumind.com) khớp từng dòng với tờ khai dữ liệu và với mã (SDK, quyền).
-- [ ] Không quảng cáo (`PRODUCT_POLICY.md` mục 3); thanh toán đúng kênh (mục 3.3, 4.3).
+- [ ] Không quảng cáo (`PRODUCT_POLICY.md` mục 3); bản quốc tế của trò chơi theo [ADR-0069](adr/0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md): khai "Có chứa quảng cáo" = Có, An toàn dữ liệu khai đủ phần SDK thu, từ 13 tuổi, chưa chọn Việt Nam; thanh toán đúng kênh (mục 3.3, 4.3).
 - [ ] Quyền xin tối thiểu, mỗi quyền nhạy cảm có lý do + video minh hoạ nếu nền tảng yêu cầu.
 - [ ] App chạy được không cần tài khoản, hoặc có tài khoản thử cho người duyệt (ghi ở trường "Quyền truy cập app").
 - [ ] Phiên bản, tên tệp, chữ ký đúng `VERSIONING.md` và `DISTRIBUTION_TRUST.md`.

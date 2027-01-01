@@ -358,7 +358,8 @@ git grep -lP '\x{2014}' -- . | grep -v '^migrations/'
   [ADR-0044](docs/adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md) (hiện chỉ TsuTmyLINK, tài khoản do đơn vị cấp) (khuôn
   [ADR-0035](docs/adr/0035-app-cong-vu-dung-dinh-danh-don-vi.md) hiện không ai dùng). Riêng TsuTmyLINK được tải danh bạ công khai có chữ ký, sửa từ
   trang quản trị riêng ([ADR-0037](docs/adr/0037-danh-ba-ky-so-va-may-chu-quan-tri-rieng.md)); La bàn được tải ô bản đồ từ máy chủ riêng không lưu nhật ký
-  ([ADR-0057](docs/adr/0057-o-ban-do-tu-may-chu-rieng.md)). Repo sản phẩm khai `network-egress.json`, cổng `.standards/scripts/check-network-egress.sh` phải đạt. Quy tắc
+  ([ADR-0057](docs/adr/0057-o-ban-do-tu-may-chu-rieng.md)). Trò chơi có tên ở mục 4 [ADR-0070](docs/adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md) được đăng nhập Google tuỳ chọn để sao lưu
+  ván chơi vào Drive của chính người chơi. Repo sản phẩm khai `network-egress.json`, cổng `.standards/scripts/check-network-egress.sh` phải đạt. Quy tắc
   "một cổng đăng nhập" `v9.0.0` (`check-central-login.sh`) chỉ còn dùng khi gỡ đăng nhập cũ.
 - **Thứ tự nền tảng tuyệt đối** (từ `v12.0.0`, [ADR-0009](docs/adr/0009-thu-tu-nen-tang-website-windows-android.md)): website giới thiệu
   riêng (tối giản) → Windows hoàn thiện (`.exe` + `winget`/`scoop`) → Android. Linux/macOS/iOS **dừng**, không job
@@ -367,7 +368,8 @@ git grep -lP '\x{2014}' -- . | grep -v '^migrations/'
   tảng đang phát triển - không thẻ/modal/ghi chú "Tạm dừng phát triển" của Linux/macOS/iOS; cổng `check-nen-tang-dung.py`
   ([`docs/PRODUCT_POLICY.md`](docs/PRODUCT_POLICY.md) mục 5.1 điểm 4a).
 - Mọi sản phẩm **không quảng cáo, không thông báo làm phiền**: `MUST NOT` tự hiện modal,
-  thông báo, biểu ngữ hay chấm đỏ mời mua hay xin đánh giá. Chi tiết:
+  thông báo, biểu ngữ hay chấm đỏ mời mua hay xin đánh giá. Ngoại lệ duy nhất về quảng cáo: bản quốc tế của trò chơi có tên
+  ở mục 4 [ADR-0069](docs/adr/0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md), chỉ quảng cáo có thưởng, không mở ở Việt Nam. Chi tiết:
   [`docs/PRODUCT_POLICY.md`](docs/PRODUCT_POLICY.md) mục 3.8.
 - **Không donate, ủng hộ, đồng hành; không GitHub** (từ `v13.128.0`, [ADR-0047](docs/adr/0047-khong-nhan-tien-ung-ho.md), chủ dự án 23/12/2026): website, app, cửa hàng, README `MUST NOT` có nút,
   liên kết, chữ hay cấu hình kêu gọi góp tiền; website và app cũng không có liên kết hay chữ giới thiệu GitHub. Cổng 5s `check-ung-ho.py`, 5n `check-lien-ket-github.py`.

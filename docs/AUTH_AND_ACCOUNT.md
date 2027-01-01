@@ -1,9 +1,12 @@
-# XÁC THỰC VÀ KIẾN TRÚC TÀI KHOẢN - mọi project/tool/phần mềm TsuMIND (v5.1.0)
+# XÁC THỰC VÀ KIẾN TRÚC TÀI KHOẢN - mọi project/tool/phần mềm TsuMIND (v5.2.0)
 
 > **⚠️ LỊCH SỬ với người dùng sản phẩm từ 02/12/2026 (bộ quy ước v12.0.0, [ADR-0008](adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md))**: sản
 > phẩm TsuMIND **không có** tài khoản/đăng nhập cho người dùng. KHÔNG áp tài liệu này cho mã mới của sản phẩm; chỉ dùng để gỡ đúng chỗ ở
 > sản phẩm đã phát hành (phiếu con NB1R) và cho cổng quản trị của chủ dự án (`CONTROL_PLANE.md`). Mọi chỗ nhắc Pro, quyền lợi, huy hiệu
 > bên dưới cũng đã bỏ theo [ADR-0030](adr/0030-go-pro-chi-ung-ho-mo-ngoai-app-qua-modal.md) (10/12/2026).
+>
+> **v5.2.0** (01/01/2027, bộ quy ước v@BAN_KE@): trò chơi có tên ở mục 4 [ADR-0070](adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md) được đăng nhập Google tuỳ chọn để sao lưu ván chơi vào Drive của chính người chơi. Việc đó
+> không tạo tài khoản TsuMIND, không đi qua `id.tsumind.com`, nên tài liệu này không áp cho nó; làm theo ADR.
 
 > Đăng nhập, đăng ký, liên kết nhà cung cấp, trạng thái tài khoản, và cơ chế
 > **Xác minh tài khoản**. Đây là chuẩn bắt buộc, không phải gợi ý.
@@ -181,7 +184,7 @@ Ngoài ba lối vào bắt buộc, màn đăng nhập của cổng có thêm, d�
 | **Quét để đăng nhập** (QR) | `MUST` khi IdP bật API chéo thiết bị | Chuẩn riêng [`CROSS_DEVICE_LOGIN.md`](CROSS_DEVICE_LOGIN.md) |
 
 Danh sách lối vào `MUST` lấy từ IdP (như nút Apple, mục 3.2); RP `MUST NOT` gõ cứng. Mục này chính là đề xuất được
-duyệt (chủ dự án, 24/11/2026) cho câu "`MUST NOT` thêm nhà cung cấp khác" ở trên; Facebook, X, Zalo vẫn bị cấm.
+duyệt (chủ dự án, 24/11/2026) cho câu "`MUST NOT` thêm nhà cung cấp khác" ở trên; Facebook, X, Zalo vẫn bị cấm, ở trò chơi cũng vậy (ADR-0070 mục 2.5).
 
 ### 3.1. Phạm vi quyền xin của nhà cung cấp liên kết
 

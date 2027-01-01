@@ -285,7 +285,7 @@ d=$(hw hw-quet-nha "[$HR]"); echo 'fetch("https://id.tsumind.com/a")' > "$d/src/
 d=$(hw hw-noi-suy "[$HR]"); echo 'const u = `https://api.${X}/a`;' > "$d/src/b.ts"; expect 1 "hub-web: tiền tố máy chủ rồi nội suy vẫn trượt" "$d" "máy chủ động"
 d=$(hw hw-http "[$HR]"); echo 'fetch("http://api.resend.com/a")' > "$d/src/b.ts"; expect 1 "hub-web: http tới máy chủ duyệt vẫn trượt" "$d" "không mã hoá"
 d=$(hw hw-csp-sao "[$HR]"); echo "const c = \"connect-src 'self' https://*.api.resend.com\";" > "$d/src/csp.ts"; expect 1 "hub-web: CSP ký tự đại diện quanh máy chủ duyệt" "$d" "rộng hơn"
-for k in org_identity signed_feed org_workspace map_tiles; do
+for k in org_identity signed_feed org_workspace map_tiles rewarded_ads game_cloud_save; do
   d=$(hw "hw-$k" "[$HR]" tsumind '["tsumind.com"]' ",\"$k\":{}"); expect 2 "hub-web: không nhận $k" "$d" "chỉ hợp lệ"
 done
 d=$(hw hw-sdk "[$HR]"); echo '{"dependencies":{"@sentry/nextjs":"8.0.0"}}' > "$d/package.json"; expect 1 "hub-web vẫn cấm SDK telemetry" "$d"
@@ -404,6 +404,95 @@ d=$(bd bd-br); sed -i 's/"allow_open_in_browser":\[\]/"allow_open_in_browser":["
 d=$(mk bd-ngoai); echo 'fetch("https://compass-map.tsumind.com/x")' > "$d/src/a.ts"; expect 1 "sản phẩm khác gọi máy chủ bản đồ" "$d" "chưa khai map_tiles"
 d=$(mk bd-ten); echo 'fetch("https://compass-map2.tsumind.com/x")' > "$d/src/a.ts"; expect 0 "tên gần giống máy chủ bản đồ không bị bắt nhầm" "$d"
 d=$(bd bd-sdk); printf 'dependencies:\n  firebase_core: ^3.0.0\n' > "$d/pubspec.yaml"; expect 1 "map_tiles vẫn cấm SDK mạng bên thứ ba" "$d" "SDK"
+
+# "rewarded_ads" - quảng cáo có thưởng ở bản quốc tế của trò chơi (ADR-0069), bảng duyệt THẬT
+QC='{"adr":"docs/adr/0009-tro.md","dir":"app-quoc-te","purpose":"quảng cáo có thưởng"}'
+GO='<uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove"/>
+<uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID" tools:node="remove"/>
+<uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION" tools:node="remove"/>
+<uses-permission android:name="android.permission.ACCESS_ADSERVICES_TOPICS" tools:node="remove"/>'
+tro() { # tro <tên> <"khoá":JSON> [product] [kind] [nội dung adr]
+  local d; d=$(mk "$1"); echo "${5:-Ngoại lệ theo ADR-0069 và ADR-0070 của bộ quy ước.}" > "$d/docs/adr/0009-tro.md"
+  printf '{"v":1,"product":"%s","kind":"%s","update_hosts":["tsumind.com"],"allow_open_in_browser":[],"exceptions":[],"scan_exclude":[],%s}\n' \
+    "${3:-hop-nhat-hinh-tron}" "${4:-app}" "$2" > "$d/network-egress.json"
+  mkdir -p "$d/app/lib"; printf 'name: app\ndependencies:\n  flutter:\n    sdk: flutter\n' > "$d/app/pubspec.yaml"; echo "$d"
+}
+qc() { # qc <tên> [rewarded_ads JSON] [product] [kind] [nội dung adr]
+  local d q; d=$(tro "$1" "\"rewarded_ads\":${2:-$QC}" "${@:3}"); q="$d/app-quoc-te"; mkdir -p "$q/lib" "$q/android/app/src/main"
+  printf 'name: app_quoc_te\ndependencies:\n  google_mobile_ads: ^7.0.0\n' > "$q/pubspec.yaml"
+  printf 'packages:\n  google_mobile_ads:\n    dependency: "direct main"\n' > "$q/pubspec.lock"
+  printf '<manifest>\n%s\n<application android:allowBackup="false"><meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="gia"/></application>\n</manifest>\n' "$GO" > "$q/android/app/src/main/AndroidManifest.xml"
+  printf "import 'package:google_mobile_ads/google_mobile_ads.dart';\nvoid f() => RewardedAd.load(\n  request: const AdRequest(\n    nonPersonalizedAds: true,\n  ),\n);\n" > "$q/lib/qc.dart"
+  echo "$d"
+}
+MF=app-quoc-te/android/app/src/main/AndroidManifest.xml
+d=$(qc qc-dat); expect 0 "rewarded_ads: đủ điều kiện" "$d" "LƯU Ý: rewarded_ads"
+d=$(qc qc-sp "$QC" gia); expect 2 "rewarded_ads: sản phẩm chưa duyệt" "$d" "mục 4 ADR-0069"
+d=$(qc qc-lib "$QC" hop-nhat-hinh-tron library); expect 2 "rewarded_ads: kind library" "$d" "chỉ hợp lệ"
+d=$(qc qc-la "${QC/\{/\{\"hosts\":[],}"); expect 2 "rewarded_ads: trường lạ" "$d" "trường lạ"
+d=$(qc qc-adr "$QC" hop-nhat-hinh-tron app "Không nhắc ngoại lệ."); expect 2 "rewarded_ads: adr không nhắc ADR-0069" "$d" "phải nhắc"
+d=$(qc qc-null null); expect 2 "rewarded_ads: null" "$d" "đối tượng"
+d=$(qc qc-md "${QC/quảng cáo có thưởng/ }"); expect 2 "rewarded_ads: thiếu mục đích" "$d" "mục đích"
+for k in khong-co . .. ../app /app app-quoc-te/../app app-quoc-te/ ""; do
+  d=$(qc qc-dir "${QC/app-quoc-te/$k}"); expect 2 "rewarded_ads: dir '$k'" "$d" "rewarded_ads.dir"
+done
+d=$(qc qc-goc); printf 'dependencies:\n  google_mobile_ads: ^7.0.0\n' > "$d/app/pubspec.yaml"; expect 1 "SDK quảng cáo ở bản Việt Nam" "$d" "app/pubspec.yaml"
+d=$(qc qc-khoa); cp "$d/app-quoc-te/pubspec.lock" "$d/app/"; expect 1 "SDK bị kéo vào pubspec.lock bản Việt Nam" "$d" "app/pubspec.lock:2"
+d=$(qc qc-nhap); echo "import 'package:google_mobile_ads/google_mobile_ads.dart';" > "$d/app/lib/a.dart"; expect 1 "import SDK ngoài dir" "$d" "ngoài gói app quốc tế"
+for k in BannerAd InterstitialAd RewardedInterstitialAd AppOpenAd NativeAd AdManagerInterstitialAd AdWidget; do
+  d=$(qc qc-kieu); echo "final x = $k;" > "$d/app-quoc-te/lib/b.dart"; expect 1 "kiểu quảng cáo $k" "$d" "'$k' bị cấm"
+done
+d=$(qc qc-npa); sed -i 's/nonPersonalizedAds: true/nonPersonalizedAds: false/' "$d/app-quoc-te/lib/qc.dart"; expect 1 "AdRequest cá nhân hoá" "$d" "nonPersonalizedAds"
+d=$(qc qc-npa2); echo "final r = AdRequest(); final t = AdRequest(nonPersonalizedAds: true);" > "$d/app-quoc-te/lib/b.dart"; expect 1 "một trong hai AdRequest thiếu cờ" "$d" "b.dart:1"
+d=$(qc qc-loai); sed -i 's/"scan_exclude":\[\]/"scan_exclude":["app-quoc-te\/"]/' "$d/network-egress.json"; echo "final x = BannerAd;" > "$d/app-quoc-te/lib/b.dart"; expect 1 "scan_exclude không che được dir" "$d" "BannerAd"
+for q in com.google.android.gms.permission.AD_ID ACCESS_ADSERVICES_AD_ID ACCESS_ADSERVICES_ATTRIBUTION ACCESS_ADSERVICES_TOPICS; do
+  d=$(qc qc-go); sed -i "/$q\"/d" "$d/$MF"; expect 1 "thiếu dòng gỡ $q" "$d" "thiếu <uses-permission"
+done
+d=$(qc qc-go-chu); sed -i 's/^<uses-permission.*AD_ID.*/<!-- & -->/' "$d/$MF"; expect 1 "dòng gỡ quyền nằm trong chú thích" "$d" "thiếu <uses-permission"
+d=$(qc qc-adid); mkdir -p "$d/app/android"; echo '<manifest><uses-permission android:name="com.google.android.gms.permission.AD_ID"/></manifest>' > "$d/app/android/AndroidManifest.xml"; expect 1 "bản Việt Nam xin AD_ID" "$d" "quyền com.google"
+d=$(qc qc-ma); mkdir -p "$d/app/android"; echo '<manifest><meta-data android:name="com.google.android.gms.ads.APPLICATION_ID"/></manifest>' > "$d/app/android/AndroidManifest.xml"; expect 1 "mã AdMob ở bản Việt Nam" "$d" "mã ứng dụng AdMob"
+for k in gma_mediation_unity applovin_max unity_ads_plugin; do
+  d=$(qc qc-hg); echo "  $k: ^1.0.0" >> "$d/app-quoc-te/pubspec.yaml"; expect 1 "gói hoà giải $k trong dir" "$d" "$k"
+done
+for k in update_hosts allow_open_in_browser; do
+  d=$(qc qc-may); sed -i "s/\"$k\":\[/&\"googleads.g.doubleclick.net\",/; s/,\]/]/" "$d/network-egress.json"; expect 2 "máy chủ quảng cáo khai ở $k" "$d" "máy chủ quảng cáo"
+done
+d=$(tro qc-chua '"local_network":false'); printf 'dependencies:\n  google_mobile_ads: ^7.0.0\n' > "$d/app/pubspec.yaml"; expect 1 "chưa khai rewarded_ads mà có SDK" "$d" "google_mobile_ads"
+
+# "game_cloud_save" - sao lưu ván chơi vào Google Drive của người chơi (ADR-0070), bảng duyệt THẬT
+GD='{"adr":"docs/adr/0009-tro.md","hosts":["accounts.google.com","oauth2.googleapis.com","www.googleapis.com"],"purpose":"sao lưu ván chơi"}'
+gd() { # gd <tên> [game_cloud_save JSON] [product] [kind] [nội dung adr]
+  local d; d=$(tro "$1" "\"game_cloud_save\":${2:-$GD}" "${@:3}")
+  printf "const q = 'https://www.googleapis.com/auth/drive.appdata';\nconst g = 'https://www.googleapis.com/drive/v3/files';\nconst t = 'https://oauth2.googleapis.com/token';\n" > "$d/app/lib/kho.dart"
+  printf 'dependencies:\n  google_sign_in: ^7.0.0\n' > "$d/app/pubspec.yaml"; echo "$d"
+}
+d=$(gd gd-dat); expect 0 "game_cloud_save: đủ điều kiện" "$d" "LƯU Ý: game_cloud_save"
+d=$(gd gd-sp "$GD" gia); expect 2 "game_cloud_save: sản phẩm chưa duyệt" "$d" "mục 4 ADR-0070"
+d=$(gd gd-lib "$GD" hop-nhat-hinh-tron library); expect 2 "game_cloud_save: kind library" "$d" "chỉ hợp lệ"
+d=$(gd gd-la "${GD/\{/\{\"scopes\":[],}"); expect 2 "game_cloud_save: trường lạ" "$d" "trường lạ"
+d=$(gd gd-adr "$GD" hop-nhat-hinh-tron app "Không nhắc ngoại lệ."); expect 2 "game_cloud_save: adr không nhắc ADR-0070" "$d" "phải nhắc"
+d=$(gd gd-null null); expect 2 "game_cloud_save: null" "$d" "đối tượng"
+d=$(gd gd-md "${GD/sao lưu ván chơi/ }"); expect 2 "game_cloud_save: thiếu mục đích" "$d" "mục đích"
+for k in graph.facebook.com x.accounts.google.com google.com; do
+  d=$(gd gd-may "${GD/\"accounts.google.com\"/\"$k\"}"); expect 2 "game_cloud_save: máy chủ $k" "$d" "không phải máy chủ đã duyệt"
+done
+d=$(gd gd-rong '{"adr":"docs/adr/0009-tro.md","hosts":[],"purpose":"x"}'); expect 2 "game_cloud_save: hosts rỗng" "$d" "khác rỗng"
+d=$(gd gd-thieu "${GD/\"oauth2.googleapis.com\",/}"); expect 1 "mã gọi máy chủ Google chưa liệt kê" "$d" "chưa khai ở game_cloud_save.hosts"
+for k in www.googleapis.com googleapis.com google.com; do
+  d=$(gd gd-noi); sed -i "s/\"update_hosts\":\[/&\"$k\",/" "$d/network-egress.json"; expect 2 "khai $k ở update_hosts" "$d" "chỉ khai ở"
+done
+d=$(gd gd-con); echo "const a = 'https://x.www.googleapis.com/a';" > "$d/app/lib/b.dart"; expect 1 "miền con máy chủ Google" "$d" "miền con"
+d=$(gd gd-http); echo "const a = 'http://www.googleapis.com/a';" > "$d/app/lib/b.dart"; expect 1 "http tới máy chủ Google" "$d" "không mã hoá"
+d=$(gd gd-uri); echo "final a = Uri.http('www.googleapis.com', '/a');" > "$d/app/lib/b.dart"; expect 1 "Uri.http tới máy chủ Google" "$d" "không mã hoá"
+for k in drive drive.file drive.appdata.readonly userinfo.email; do
+  d=$(gd gd-pv); echo "const a = 'https://www.googleapis.com/auth/$k';" > "$d/app/lib/b.dart"; expect 1 "phạm vi quyền $k" "$d" "ngoài drive.appdata"
+done
+d=$(gd gd-pvt); echo 'final a = DriveApi.driveFileScope;' > "$d/app/lib/b.dart"; expect 1 "hằng DriveApi.driveFileScope" "$d" "ngoài drive.appdata"
+d=$(gd gd-pvd); echo 'final a = DriveApi.driveAppdataScope;' > "$d/app/lib/b.dart"; expect 0 "hằng DriveApi.driveAppdataScope" "$d"
+d=$(gd gd-fb); echo '  flutter_facebook_auth: ^7.0.0' >> "$d/app/pubspec.yaml"; expect 1 "gói Facebook vẫn cấm" "$d" "flutter_facebook_auth"
+d=$(tro gd-chua '"local_network":false'); printf 'dependencies:\n  google_sign_in: ^7.0.0\n' > "$d/app/pubspec.yaml"; expect 1 "google_sign_in mà chưa khai" "$d" "chưa khai game_cloud_save"
+d=$(tro gd-keo '"local_network":false'); printf 'packages:\n  google_sign_in_android:\n    dependency: transitive\n' > "$d/app/pubspec.lock"; expect 1 "google_sign_in bị kéo theo qua pubspec.lock" "$d" "google_sign_in_android"
+d=$(tro gd-goi '"local_network":false'); echo "const a = 'https://www.googleapis.com/drive/v3/files';" > "$d/app/lib/b.dart"; expect 1 "gọi Drive mà chưa khai" "$d" "ngoài network-egress.json"
 
 # Rà độc lập XD-0075: miền đơn vị đã gỡ vẫn bị cấm (TB1)
 for k in update_hosts allow_open_in_browser neutral_hosts; do

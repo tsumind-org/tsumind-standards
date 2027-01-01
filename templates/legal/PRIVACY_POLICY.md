@@ -35,6 +35,7 @@ bảo vệ tài khoản và xoá sau [OWNER: số ngày]. [OWNER: bỏ đoạn n
 | Đo lường, cải thiện sản phẩm | Đồng ý hoặc dữ liệu đã khử nhận dạng |
 | Thông báo cập nhật bảo mật bắt buộc | Nghĩa vụ vận hành an toàn (không phải quảng cáo) |
 
+<!-- Bản quốc tế của trò chơi theo ADR-0069 KHÔNG dùng câu dưới đây: viết trang riêng, nêu Google thu gì qua SDK quảng cáo và cách từ chối. -->
 Chúng tôi **không** gửi quảng cáo và **không** tự hiện thông báo mời đăng nhập, mời mua gói hay xin đánh giá.
 
 ## 4. Đồng ý
