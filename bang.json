@@ -37,7 +37,11 @@
    "het": 1798862893
   }
  ],
- "the": null,
+ "the": {
+  "may": "dell",
+  "nhanh": "dell/docs/lien-ket-duyet",
+  "het": 1798825215
+ },
  "adr": [
   {
    "so": 66,
@@ -61,6 +65,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798819815,
+   "may": "dell",
+   "nhanh": "dell/docs/lien-ket-duyet",
+   "viec": "giu"
+  },
   {
    "luc": 1798819693,
    "may": "dell",
