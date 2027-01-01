@@ -27,9 +27,21 @@
    "so": 70,
    "may": "dell",
    "nhanh": "dell/feat/tro-choi-quoc-te-va-dang-nhap"
+  },
+  {
+   "so": 71,
+   "may": "dell",
+   "nhanh": "dell/docs/adr-tsuclass"
   }
  ],
  "ls": [
+  {
+   "luc": 1798824765,
+   "may": "dell",
+   "nhanh": "dell/docs/adr-tsuclass",
+   "viec": "adr",
+   "so": 71
+  },
   {
    "luc": 1798824718,
    "may": "dell",
