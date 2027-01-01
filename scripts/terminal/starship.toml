@@ -1,0 +1,3 @@
+add_newline = false
+command_timeout = 300
+format = "$directory$git_branch$git_status$nodejs$rust$golang$python$cmd_duration$line_break$character"
