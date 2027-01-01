@@ -1,6 +1,16 @@
 {
  "v": 1,
- "vung": [],
+ "vung": [
+  {
+   "may": "dell",
+   "nhanh": "dell/docs/ket-qua-kn-t9g0z",
+   "vung": [
+    "logs/STATE_LUU_TRU.md"
+   ],
+   "viec": "gộp PR 676",
+   "het": 1798847378
+  }
+ ],
  "the": null,
  "adr": [
   {
@@ -15,6 +25,15 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798804178,
+   "may": "dell",
+   "nhanh": "dell/docs/ket-qua-kn-t9g0z",
+   "viec": "nhan",
+   "vung": [
+    "logs/STATE_LUU_TRU.md"
+   ]
+  },
   {
    "luc": 1798803967,
    "may": "asus",
