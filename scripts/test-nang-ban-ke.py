@@ -263,7 +263,7 @@ class T(unittest.TestCase):
 
     def test_tra_loi_dut_giua_chung(self):
         """Thân ngắn hơn Content-Length hoặc dòng trạng thái hỏng là lỗi tạm (Loi), không văng traceback."""
-        for tra in (b"HTTP/1.1 200 OK\r\nContent-Length: 50\r\n\r\n{", b"rac\r\n\r\n",
+        for tra in (b"HTTP/1.1 200 OK\r\nContent-Length: 50\r\n\r\n{", b"gia-tri-giu-kin\r\n\r\n",
                     b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n32\r\n{"):
             with self.subTest(tra=tra), socket.create_server(("127.0.0.1", 0)) as s:
                 def phuc_vu():
@@ -273,9 +273,15 @@ class T(unittest.TestCase):
                         c.sendall(tra)
                 t = threading.Thread(target=phuc_vu, daemon=True)
                 t.start()
-                with self.assertRaises(nbk.Loi):
+                with self.assertRaises(nbk.Loi) as loi:
                     _HTTP_THAT("GET", f"http://127.0.0.1:{s.getsockname()[1]}/", timeout=5)
                 t.join(5)
+                self.assertNotIn("giu-kin", str(loi.exception))
+
+    def test_latest_release_than_rong(self):
+        """200 mà thân rỗng là lỗi, không phải 'chưa có bản chính thức' (cổng không được đạt nhầm)."""
+        loi, _ = nbk.kiem_da_noi(CFG, "26.12.0101", http_fn=lambda *a, **k: (200, ""))
+        self.assertTrue(any("không có tag_name" in x for x in loi), loi)
 
     def test_run_github(self):
         g = Gia({MANIFEST: ban_ke("26.12.0101")})

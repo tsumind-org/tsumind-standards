@@ -220,7 +220,9 @@ def http(method, url, headers=None, body=None, timeout=30):
         except Exception:
             t = ""
         return e.code, t
-    except (urllib.error.URLError, OSError, httpclient.HTTPException) as e:
+    except httpclient.HTTPException as e:  # chỉ nêu tên lỗi: BadStatusLine mang nguyên dòng máy chủ gửi, có thể là token OIDC
+        raise Loi(f"{method} {url} trả lời đứt hoặc hỏng ({type(e).__name__})") from None
+    except (urllib.error.URLError, OSError) as e:
         raise Loi(f"{method} {url} lỗi mạng: {e}")
 
 
@@ -250,6 +252,8 @@ def latest_release(cfg, gh_token="", http_fn=http):
     if st != 200:
         raise Loi(f"GET releases/latest {cfg['repo']} -> {st}")
     tag = _json(t).get("tag_name")
+    if not tag:  # thân rỗng hoặc hỏng: không được hiểu thành "chưa có bản chính thức"
+        raise Loi(f"GET releases/latest {cfg['repo']} -> 200 nhưng không có tag_name")
     v = tag[1:] if isinstance(tag, str) and tag.startswith("v") else ""
     if not VERSION_RE.fullmatch(v):
         raise Loi(f"Release mới nhất '{tag}' không phải bản chính thức vYY.M.DDNN")
