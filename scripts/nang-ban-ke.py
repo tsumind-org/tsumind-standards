@@ -9,6 +9,9 @@ Chỉ thư viện chuẩn Python 3.9+.
   python3 -I .standards/scripts/nang-ban-ke.py --kiem-da-noi --version <V> [--config app-integrity.json]
   python3 -I .standards/scripts/nang-ban-ke.py --kiem-sau --version <V> [--config app-integrity.json] [--retries 5] [--retry-delay 60]
 
+Xác thực (APP_INTEGRITY.md 2.1.3 điểm 1a): có TSU_VERSIONS_TOKEN thì dùng bí mật riêng của sản phẩm; không có mà job khai `permissions:
+  id-token: write` thì xin token OIDC ngắn hạn của GitHub và gọi /api/versions/raise-oidc/ - không có bí mật dài hạn để giữ hay xoay.
+
 --kiem-da-noi (HD-0211, APP_INTEGRITY.md 8.1 "cổng đã nối", chạy TRƯỚC khi ký/xuất bản, không cần token): TRƯỢT khi repo đã có Release
   chính thức mà bản kê công khai thiếu `latest` kênh `github` của sản phẩm, hay `latest` đó thấp hơn Release chính thức mới nhất (bản trước
   chưa từng nâng ⇒ cổng cập nhật chưa bao giờ hoạt động), hoặc không đọc được bản kê. Bản chính thức đầu tiên: LƯU Ý (job nang-latest +
@@ -44,6 +47,8 @@ import urllib.parse
 import urllib.request
 
 ENDPOINT = "https://tsumind.com/api/versions/raise"
+ENDPOINT_OIDC = "https://tsumind.com/api/versions/raise-oidc"  # cũng là `audience` máy chủ đòi
+OIDC = object()  # truyền thay token: xin token OIDC mới cho mỗi lượt gọi
 MANIFEST_URL = "https://tsumind.com/.well-known/tsudev/versions.json"
 VERSION_RE = re.compile(r"[0-9]{2}\.(?:[1-9]|1[0-2])\.[0-3][0-9][0-9]{2}")  # luôn dùng fullmatch (`$` nhận cả "\n" cuối - LO-0030)
 PRE_RE = re.compile(VERSION_RE.pattern + r"-beta\.([1-9][0-9]{0,2})")  # bản thử máy chủ nhận (HD-0212), luôn fullmatch
@@ -63,6 +68,10 @@ ASSET_RE = re.compile(r"^[A-Za-z0-9._-]*\{version\}[A-Za-z0-9._-]*$")
 
 class Loi(Exception):
     pass
+
+
+class LoiCoDinh(Loi):
+    """Thử lại cũng không khác (thiếu quyền, cấu hình sai)."""
 
 
 def load_config(raw, env_repo):
@@ -166,6 +175,24 @@ def token_sach(ten):
     if v and not re.fullmatch(r"[\x21-\x7e]+", v):
         raise Loi(f"{ten} có ký tự không in được (dài {len(v)}) - đặt lại secret, không in giá trị")
     return v
+
+
+def oidc_san_sang():
+    """Runner chỉ đặt hai biến này khi job có `permissions: id-token: write`."""
+    return os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL", "").startswith("https://") and bool(os.environ.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN"))
+
+
+def xin_oidc(http_fn):
+    """Token OIDC của GitHub Actions. Lỗi chỉ nêu mã HTTP: thân trả lời có thể mang token."""
+    if not oidc_san_sang():
+        raise LoiCoDinh("không xin được token OIDC: job thiếu `permissions: id-token: write`")
+    url = f"{os.environ['ACTIONS_ID_TOKEN_REQUEST_URL']}&audience={urllib.parse.quote(ENDPOINT_OIDC, safe='')}"
+    st, t = http_fn("GET", url, {"authorization": f"Bearer {os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']}"})
+    b = _json(t) if st == 200 else None
+    tk = b.get("value") if isinstance(b, dict) else None
+    if not isinstance(tk, str) or not re.fullmatch(r"[\x21-\x7e]+", tk):
+        raise (Loi if st == 429 or st >= 500 else LoiCoDinh)(f"GitHub không cấp token OIDC (HTTP {st})")
+    return tk
 
 
 class _KhongChuyenHuong(urllib.request.HTTPRedirectHandler):
@@ -397,7 +424,7 @@ MA_TAM = (429, 502, 503, 504)
 
 
 def loi_tam(st, b):
-    return st in MA_TAM and b.get("error") in (None, "", "upstream_unavailable")
+    return st in MA_TAM and b.get("error") in (None, "", "upstream_unavailable", "oidc_keys_unavailable")
 
 
 def raise_latest(cfg, channel, version, url, token, http_fn=http, retries=3, retry_delay=120.0, log=lambda m: None, sleep=time.sleep):
@@ -411,17 +438,24 @@ def raise_latest(cfg, channel, version, url, token, http_fn=http, retries=3, ret
     if pre and channel != PRE_CHANNEL:
         raise Loi(f"bản thử chỉ nâng kênh {PRE_CHANNEL} (máy chủ trả 400 pre_channel_unsupported cho {channel})")
     if not token:
-        raise Loi("thiếu TSU_VERSIONS_TOKEN (Environment `versions`)")
+        raise Loi("thiếu TSU_VERSIONS_TOKEN (Environment `versions`) và job cũng không có `permissions: id-token: write` để dùng OIDC")
     safe = assert_allowed_url(url)
-    che = che_bang(token)
-    ep = f"{ENDPOINT}/{urllib.parse.quote(cfg['product'])}/{channel}"
+    oidc = token is OIDC
+    che = str if oidc else che_bang(token)
+    ep = f"{ENDPOINT_OIDC if oidc else ENDPOINT}/{urllib.parse.quote(cfg['product'])}/{channel}"
     body = json.dumps({("latest_pre" if pre else "latest"): version, "url": safe}).encode()
     attempt = 0
     while True:
         try:
-            st, t = http_fn("POST", ep, {"x-versions-token": token, "content-type": "application/json"}, body)
+            if oidc:  # xin lại mỗi lượt: token sống ngắn hơn chuỗi thử lại
+                tk = xin_oidc(http_fn)
+                che = che_bang(tk)
+                dau = {"x-versions-oidc": tk}
+            else:
+                dau = {"x-versions-token": token}
+            st, t = http_fn("POST", ep, {**dau, "content-type": "application/json"}, body)
         except Loi as e:  # lỗi mạng/quá giờ: gửi lại an toàn, máy chủ ghi đè cùng giá trị
-            if attempt >= retries:
+            if attempt >= retries or isinstance(e, LoiCoDinh):
                 raise Loi(che(str(e)))
             attempt += 1
             log(che(f"{e} - thử lại sau {int(retry_delay)} giây ({attempt}/{retries})"))
@@ -435,7 +469,7 @@ def raise_latest(cfg, channel, version, url, token, http_fn=http, retries=3, ret
         if not isinstance(b, dict):  # `null`, mảng, chuỗi vẫn là JSON hợp lệ
             b = {}
         if st == 409 and b.get("error") == "version_not_newer":
-            hien = str(b.get("current", "?"))
+            hien = che(str(b.get("current", "?")))
             if attempt and hien == version:  # lượt trước đã ghi xong nhưng mất câu trả lời
                 return "raised", None
             return "higher", hien
@@ -523,7 +557,9 @@ def main(argv):
     except Loi as e:
         print(f"[nang-ban-ke] {che(e)}", file=sys.stderr)
         return 1
-    che_v = che_bang(token)
+    che_v = che_bang(token or os.environ.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN", ""))
+    if not token and oidc_san_sang():
+        token = OIDC
     che_g = che_bang(os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or "")
     che = lambda m: che_g(che_v(m))
     say = lambda m: print(f"[nang-ban-ke] {che(m)}", flush=True)

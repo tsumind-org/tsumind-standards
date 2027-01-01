@@ -28,6 +28,7 @@ RAW = {
 CFG = nbk.load_config(RAW, "tsumind-org/tsudisk")
 MANIFEST = nbk.MANIFEST_URL
 EP = "https://tsumind.com/api/versions/raise/tsudisk/github"
+EP_OIDC = "https://tsumind.com/api/versions/raise-oidc/"
 REL = "https://api.github.com/repos/tsumind-org/tsudisk/releases/tags/v26.12.0101"
 URL = "https://github.com/tsumind-org/tsudisk/releases/tag/v26.12.0101"
 LATEST = "https://api.github.com/repos/tsumind-org/tsudisk/releases/latest"
@@ -128,6 +129,80 @@ class T(unittest.TestCase):
         self.assertIn("401", str(c.exception))
         with self.assertRaisesRegex(nbk.Loi, "TSU_VERSIONS_TOKEN"):
             nbk.raise_latest(CFG, "github", "26.12.0101", URL, "", Gia({}))
+
+    def _oidc(self, url="https://oidc.gia.example/xin?v=1"):
+        goc = {k: os.environ.get(k) for k in ("ACTIONS_ID_TOKEN_REQUEST_URL", "ACTIONS_ID_TOKEN_REQUEST_TOKEN")}
+
+        def tra():
+            for k, v in goc.items():
+                os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+        self.addCleanup(tra)
+        os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"], os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"] = url, "yeu-cau-gia-not-real"
+
+    def test_oidc_raise(self):
+        self._oidc()
+        so, dem = [0], [0]
+
+        def cap():
+            so[0] += 1
+            return 200, {"value": f"oidc-gia-not-real-{so[0]}"}
+
+        def nhan():
+            dem[0] += 1
+            return (503, {"error": "oidc_keys_unavailable"}) if dem[0] == 1 else (200, {})
+        g = Gia({"https://oidc.gia.example/": cap, EP_OIDC: nhan})
+        self.assertEqual(nbk.raise_latest(CFG, "github", "26.12.0101", URL, nbk.OIDC, g, sleep=lambda x: None), ("raised", None))
+        xin = [c for c in g.calls if c[0] == "GET"]
+        post = [c for c in g.calls if c[0] == "POST"]
+        self.assertTrue(xin[0][1].endswith("&audience=https%3A%2F%2Ftsumind.com%2Fapi%2Fversions%2Fraise-oidc"))
+        self.assertEqual([c[2]["x-versions-oidc"] for c in post], ["oidc-gia-not-real-1", "oidc-gia-not-real-2"])  # token mới mỗi lượt
+        self.assertFalse([c for c in post if "x-versions-token" in c[2] or "authorization" in c[2]])
+        self.assertTrue(all(c[1].startswith(EP_OIDC) for c in post))
+        # máy chủ dội lại token ⇒ che
+        with self.assertRaises(nbk.Loi) as c:
+            nbk.raise_latest(CFG, "github", "26.12.0101", URL, nbk.OIDC, Gia({"https://oidc.gia.example/": cap, EP_OIDC: lambda: (401, f"bad oidc-gia-not-real-{so[0]}")}))
+        self.assertNotIn("oidc-gia-not-real", str(c.exception))
+        # GitHub từ chối hoặc trả thứ lạ ⇒ lỗi chỉ có mã, không có thân, không POST
+        for tra_loi in ((403, "than-tra-loi-bi-mat"), (200, {"value": ""}), (200, [1]), (200, {"value": "a b\nc"})):
+            g = Gia({"https://oidc.gia.example/": tra_loi})
+            with self.assertRaisesRegex(nbk.Loi, "không cấp token OIDC") as c:
+                nbk.raise_latest(CFG, "github", "26.12.0101", URL, nbk.OIDC, g, sleep=lambda x: self.fail("lỗi cố định không được chờ thử lại"))
+            self.assertNotIn("bi-mat", str(c.exception))
+            self.assertFalse([x for x in g.calls if x[0] == "POST"])
+        # 409 dội lại token ở `current` cũng phải che
+        tra = nbk.raise_latest(CFG, "github", "26.12.0101", URL, nbk.OIDC,
+                               Gia({"https://oidc.gia.example/": cap, EP_OIDC: lambda: (409, {"error": "version_not_newer", "current": f"oidc-gia-not-real-{so[0]}"})}))
+        self.assertEqual(tra[0], "higher")
+        self.assertNotIn("oidc-gia-not-real", tra[1])
+        # GitHub lỗi tạm ⇒ thử lại
+        lan = [0]
+
+        def cap_cham():
+            lan[0] += 1
+            return (503, "") if lan[0] == 1 else (200, {"value": "oidc-gia-not-real-9"})
+        self.assertEqual(nbk.raise_latest(CFG, "github", "26.12.0101", URL, nbk.OIDC,
+                                          Gia({"https://oidc.gia.example/": cap_cham, EP_OIDC: (200, {})}), sleep=lambda x: None), ("raised", None))
+        self._oidc("http://khong-https.example/?v=1")
+        self.assertFalse(nbk.oidc_san_sang())
+
+    def test_oidc_chon_cach_xac_thuc(self):
+        """main: có bí mật riêng thì dùng nó; không có mà job có id-token thì OIDC; không có gì thì lỗi."""
+        ok = {MANIFEST: (200, {"products": {}}), REL: (200, {"draft": False, "prerelease": False}), EP: (200, {}), EP_OIDC: (200, {}),
+              "https://oidc.gia.example/": (200, {"value": "oidc-gia-not-real-1"})}
+        a = ["--channel", "github", "--version", "26.12.0101"]
+        self._oidc()
+        g = Gia(ok)
+        self.assertEqual(self._main(a, g)[0], 0)
+        self.assertEqual([c[1].startswith(EP) for c in g.calls if c[0] == "POST"], [True])
+        g = Gia(ok)
+        rc, out = self._main(a, g, token=None)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual([c[1].startswith(EP_OIDC) for c in g.calls if c[0] == "POST"], [True])
+        self.assertNotIn("not-real", out)
+        del os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]
+        rc, out = self._main(a, Gia(ok), token=None)
+        self.assertEqual(rc, 1)
+        self.assertIn("id-token: write", out)
 
     def test_raise_thu_lai(self):
         n = [0]
@@ -440,13 +515,13 @@ class T(unittest.TestCase):
         with self.assertRaisesRegex(nbk.Loi, "không phải danh sách"):
             nbk.latest_prerelease(CFG, http_fn=Gia({RELS: (200, {"message": "x"})}))
 
-    def _main(self, argv, g):
+    def _main(self, argv, g, token=TOKEN):
         goc, goc_pre = nbk.latest_release, nbk.latest_prerelease
         goc_run = nbk.run_channel
         nbk.latest_release = lambda cfg, gh_token="", http_fn=None: goc(cfg, gh_token, g)
         nbk.latest_prerelease = lambda cfg, gh_token="", http_fn=None: goc_pre(cfg, gh_token, g)
         nbk.run_channel = lambda *a, **k: goc_run(*a, **{**k, "http_fn": g, "sleep": lambda x: None})
-        os.environ["TSU_VERSIONS_TOKEN"] = TOKEN
+        os.environ["TSU_VERSIONS_TOKEN"] = token or ""
         os.environ["GITHUB_REPOSITORY"] = "tsumind-org/tsudisk"
         ra, loi = io.StringIO(), io.StringIO()
         try:

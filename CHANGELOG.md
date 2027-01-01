@@ -8,6 +8,12 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.190.0 - 01/01/2027
+
+- `nang-ban-ke.py`: nâng bản kê bằng token OIDC ngắn hạn của GitHub khi job có `id-token: write` và không truyền `TSU_VERSIONS_TOKEN`; repo đang dùng bí mật riêng không phải đổi gì.
+- `dat-versions-env.sh --oidc`: tạo và kiểm Environment `versions` không có secret.
+- Mẫu `templates/versions-raise/` và `APP_INTEGRITY.md` mục 2.1.3 điểm 1a: repo mới dùng OIDC, không giữ bí mật dài hạn.
+
 ## 13.189.0 - 01/01/2027
 
 - `VERSIONING.md` mục 2.8 điểm 6 (`SHOULD`): phần không cần bí mật mà `release.yml` kiểm nên được CI của PR kiểm trước, vì thẻ đã đẩy thì không xoá được. Khoá ký không được vào CI của PR.

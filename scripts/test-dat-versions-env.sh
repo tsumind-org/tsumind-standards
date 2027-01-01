@@ -31,7 +31,7 @@ if [[ "$1" == api ]]; then
   exit 1
 fi
 if [[ "$1 $2" == "secret set" ]]; then v="$(cat)"; echo "${#v}" > "$S/secret_len"; echo TSU_VERSIONS_TOKEN > "$S/secret"; exit 0; fi
-if [[ "$1 $2" == "secret list" ]]; then cat "$S/secret" "$S/secret_khac" 2>/dev/null; exit 0; fi
+if [[ "$1 $2" == "secret list" ]]; then [[ -f "$S/nolist" ]] && exit 1; cat "$S/secret" "$S/secret_khac" 2>/dev/null; exit 0; fi
 exit 1
 GH
 chmod +x "$TMP/bin/gh"
@@ -100,5 +100,16 @@ if [[ $rc == 1 ]] && grep -q "secret khác (DEPLOY_TOKEN)" <<< "$out" && grep -q
 s="$TMP/s8"; mkdir -p "$s"; touch "$s/env"
 out="$(TSU_VERSIONS_TOKEN="$TOK" GH_TOKEN=x run "$s" tsumind-org/d)" && rc=0 || rc=$?
 if [[ $rc == 0 ]] && ! grep -q -- "-X PUT" "$s/log"; then ok "Environment đã có ⇒ không PUT ghi đè"; else sai "không PUT lại" "$out"; fi
+
+# 9. --oidc: không cần token, không đặt secret, ĐẠT khi Environment trống; còn secret ⇒ TRƯỢT
+s="$TMP/s9"; mkdir -p "$s"
+out="$(env -u TSU_VERSIONS_TOKEN -u VERSIONS_RAISE_SECRET -u VERSIONS_RAISE_TOKEN GH_TOKEN=x STATE="$s" PATH="$TMP/bin:$PATH" bash "$SCRIPT" --oidc tsumind-org/e 2>&1)" && rc=0 || rc=$?
+if [[ $rc == 0 && ! -f "$s/secret" && "$(wc -l < "$s/pol")" == 2 ]] && grep -q "ĐẠT  tsumind-org/e.*OIDC" <<< "$out"; then ok "--oidc ĐẠT không cần secret"; else sai "--oidc" "$out"; fi
+echo TSU_VERSIONS_TOKEN > "$s/secret"
+out="$(GH_TOKEN=x run "$s" --kiem --oidc tsumind-org/e)" && rc=0 || rc=$?
+if [[ $rc == 1 ]] && grep -q "còn secret (TSU_VERSIONS_TOKEN)" <<< "$out"; then ok "--kiem --oidc bắt secret còn sót"; else sai "--kiem --oidc" "$out"; fi
+rm "$s/secret"; touch "$s/nolist"
+out="$(GH_TOKEN=x run "$s" --kiem --oidc tsumind-org/e)" && rc=0 || rc=$?
+if [[ $rc == 1 ]] && grep -q "không đọc được danh sách secret" <<< "$out"; then ok "không đọc được danh sách secret ⇒ không báo ĐẠT"; else sai "--oidc không đọc được" "$out"; fi
 
 exit $FAILED
