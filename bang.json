@@ -29,10 +29,20 @@
     "scripts/viec-trung.py",
     "changes/README.md",
     "changes/dell-feat-mau-thay-doi.md",
-    "logs/state/dell.md"
+    "logs/state/dell.md",
+    "scripts/sync-standards.sh",
+    "scripts/test-sync-ma-thoat.sh",
+    "scripts/make-manifest.sh",
+    "docs/SYNC.md",
+    "CONTRIBUTING.md",
+    "README.md",
+    "docs/EMAIL.md",
+    "docs/BRAND_GUIDELINES.md",
+    "docs/certification/openssf-best-practices.md",
+    "docs/ONBOARDING.md"
    ],
    "viec": "mẩu thay đổi ADR-0067",
-   "het": 1798847908
+   "het": 1798848242
   },
   {
    "may": "asus",
@@ -66,6 +76,24 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798805042,
+   "may": "dell",
+   "nhanh": "dell/feat/mau-thay-doi",
+   "viec": "nhan",
+   "vung": [
+    "scripts/sync-standards.sh",
+    "scripts/test-sync-ma-thoat.sh",
+    "scripts/make-manifest.sh",
+    "docs/SYNC.md",
+    "CONTRIBUTING.md",
+    "README.md",
+    "docs/EMAIL.md",
+    "docs/BRAND_GUIDELINES.md",
+    "docs/certification/openssf-best-practices.md",
+    "docs/ONBOARDING.md"
+   ]
+  },
   {
    "luc": 1798804753,
    "may": "dell",
