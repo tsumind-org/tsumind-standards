@@ -50,7 +50,7 @@ def tao_nguon(thu_muc, dau=b""):
         if nd is not None:
             open(os.path.join(thu_muc, p), "wb").write(nd)
     for p in ("scripts/agent-hooks/ap-mau-quyen.py", "scripts/agent-hooks/dau-vet-ai-guard.py", "templates/claude-permissions.json",
-              "scripts/kiem-quyen-claude.py", "scripts/agent-hooks/nhac-han.py"):
+              "scripts/kiem-quyen-claude.py"):
         shutil.copy(os.path.join(GOC_REPO, p), os.path.join(thu_muc, p))
     with open(os.path.join(thu_muc, "scripts", "agent-hooks", "quyen-guard.py"), "ab") as f:
         f.write(dau)
