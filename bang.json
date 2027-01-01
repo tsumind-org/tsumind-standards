@@ -16,28 +16,9 @@
    ],
    "viec": "ADR-0072: sửa theo rà độc lập",
    "het": 1798875564
-  },
-  {
-   "may": "dell",
-   "nhanh": "dell/fix/ten-sound-db",
-   "vung": [
-    "docs/AGENT_PROTOCOL.md",
-    "docs/DESIGN_SYSTEM.md",
-    "docs/NAMING_CONVENTION.md",
-    "docs/TSUMIND_MIGRATION.md",
-    "tokens/products.css",
-    "tokens/products/sounddb.json",
-    "docs/MACHINE_REBUILD.md"
-   ],
-   "viec": "thêm câu về máy --chi-ky",
-   "het": 1798878048
   }
  ],
- "the": {
-  "may": "dell",
-  "nhanh": "dell/fix/ten-sound-db",
-  "het": 1798840897
- },
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -76,6 +57,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798835689,
+   "may": "dell",
+   "nhanh": "dell/fix/ten-sound-db",
+   "viec": "tra",
+   "cua": [
+    "dell",
+    "dell/fix/ten-sound-db"
+   ]
+  },
   {
    "luc": 1798835497,
    "may": "dell",
@@ -1041,16 +1032,6 @@
    "viec": "nhan",
    "vung": [
     "logs/STATE_LUU_TRU.md"
-   ]
-  },
-  {
-   "luc": 1798803967,
-   "may": "asus",
-   "nhanh": "asus/feat/nhieu-may-cung-repo",
-   "viec": "tra",
-   "cua": [
-    "asus",
-    "asus/feat/nhieu-may-cung-repo"
    ]
   }
  ]
