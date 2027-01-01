@@ -1,6 +1,20 @@
 {
  "v": 1,
- "vung": [],
+ "vung": [
+  {
+   "may": "dell",
+   "nhanh": "dell/feat/chan-can-thiep",
+   "vung": [
+    "docs/APP_INTEGRITY.md",
+    "docs/PLAN.md",
+    "docs/adr/0056-chan-dung-khi-bi-can-thiep.md",
+    "scripts/check-install-update.sh",
+    "scripts/test-check-install-update.sh"
+   ],
+   "viec": "ADR-0056 chặn can thiệp",
+   "het": 1798865424
+  }
+ ],
  "the": {
   "may": "dell",
   "nhanh": "dell/phieu/xd-0122",
@@ -34,6 +48,19 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798822224,
+   "may": "dell",
+   "nhanh": "dell/feat/chan-can-thiep",
+   "viec": "nhan",
+   "vung": [
+    "docs/APP_INTEGRITY.md",
+    "docs/PLAN.md",
+    "docs/adr/0056-chan-dung-khi-bi-can-thiep.md",
+    "scripts/check-install-update.sh",
+    "scripts/test-check-install-update.sh"
+   ]
+  },
   {
    "luc": 1798822195,
    "may": "dell",
