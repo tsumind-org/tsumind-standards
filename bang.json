@@ -2,15 +2,6 @@
  "v": 1,
  "vung": [
   {
-   "may": "asus",
-   "nhanh": "asus/chore/phat-hanh-13.198.0",
-   "vung": [
-    "docs/DISK_AND_WSL_SAFETY.md"
-   ],
-   "viec": "phát hành 13.198.0",
-   "het": 1798856185
-  },
-  {
    "may": "dell",
    "nhanh": "dell/feat/giao-viec-giua-cac-may",
    "vung": [
@@ -25,11 +16,7 @@
    "het": 1798857237
   }
  ],
- "the": {
-  "may": "asus",
-  "nhanh": "asus/chore/phat-hanh-13.198.0",
-  "het": 1798818464
- },
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -48,6 +35,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798814218,
+   "may": "asus",
+   "nhanh": "asus/chore/phat-hanh-13.198.0",
+   "viec": "tra",
+   "cua": [
+    "asus",
+    "asus/chore/phat-hanh-13.198.0"
+   ]
+  },
   {
    "luc": 1798814037,
    "may": "dell",
