@@ -19,7 +19,7 @@
 
 **Dữ liệu trong ứng dụng ở lại trên thiết bị của bạn** và không đồng bộ lên đám mây của TsuMIND. Đồng bộ giữa thiết bị (nếu có) đi
 trực tiếp qua mạng nội bộ, Bluetooth hoặc mã QR. [OWNER: giữ nguyên nếu đúng với từng sản phẩm.
-Trò chơi có quảng cáo bản quốc tế (ADR-0069) hoặc sao lưu Google Drive (ADR-0070) phải viết lại đoạn này cho đúng.
+Trò chơi có quảng cáo bản quốc tế (ADR-0069) hoặc đăng nhập Google, sao lưu Drive, xếp hạng (ADR-0070, ADR-0072) phải viết lại đoạn này cho đúng.
 Website lớp học có tài khoản giáo viên (ADR-0071) phải viết lại cả đoạn này lẫn mục về trẻ em.]
 
 Ngoài lịch sử đăng nhập và nhật ký hoạt động nêu dưới đây, chúng tôi **không chủ động thu thập dữ liệu cá nhân nhạy cảm** (sinh trắc học, vị trí chính xác, sức khoẻ, tài chính chi tiết...).

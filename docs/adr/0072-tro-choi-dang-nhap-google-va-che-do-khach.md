@@ -1,0 +1,113 @@
+# ADR-0072: Mọi trò chơi có đăng nhập Google và chế độ khách
+
+- **Trạng thái**: ĐÃ CHẤP NHẬN - chủ dự án yêu cầu trực tiếp 02/01/2027 ở phiên bộ quy ước
+- **Ngày**: 02/01/2027
+- **Liên quan**: [ADR-0008](0008-du-lieu-tuyet-doi-o-thiet-bi.md), [ADR-0070](0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md),
+  [`INSTALL_LOCATIONS.md`](../INSTALL_LOCATIONS.md) mục 1, [`LEGAL_COMPLIANCE.md`](../LEGAL_COMPLIANCE.md)
+
+## 1. Bối cảnh
+
+Người chơi có tài khoản Google cần được xếp hạng và giữ tiến độ khi đổi máy. Người không có tài khoản vẫn phải chơi đủ và lưu được điểm.
+
+Lời chủ dự án ngày 02/01/2027 (nguyên văn phần quyết định):
+
+> "bắt buộc mọi lập trình viên/agent trong quá trình xây dựng/phát triển các dự án/project/repo/phần mềm/tool/app trò chơi phải tuân thủ
+> nguyên tắc xây dựng/phát triển hoàn thiện tính năng đăng nhập bằng tài khoản Google và tính năng "Không có tài khoản, tham gia chế độ
+> khách" nhưng chế độ khách sẽ không được xếp hạng/đồng bộ dữ liệu trên hệ thống [...] (hoặc có thể sử dụng tên nút chuyên nghiệp hơn [...])"
+
+## 2. Quyết định
+
+Áp cho **mọi** sản phẩm là trò chơi, trên mọi nền tảng đang phát triển. Lập trình viên và agent `MUST` hoàn thiện cả hai lối vào.
+
+### 2.1. Màn hình chọn lối vào
+
+- Lần mở đầu tiên hiện hai nút ngang hàng: **"Đăng nhập bằng Google"** và **"Chơi với tư cách khách"**.
+- Dưới nút khách có một dòng: "Điểm chỉ lưu trên máy này, không đồng bộ. Gỡ trò chơi là mất." Khi đã có xếp hạng (mục 2.4) thêm chữ "không xếp hạng".
+- Đã chọn khách thì `MUST NOT` hỏi hay nhắc đăng nhập lại. Nút đăng nhập còn ở Cài đặt và màn hình bảng xếp hạng.
+- Trước khi mở trang của Google có hộp thoại ngắn: gửi gì, lưu ở đâu, xoá thế nào. Không mạng thì lối khách vẫn chạy.
+- Không nhà cung cấp nào khác. Facebook vẫn bị cấm.
+
+### 2.2. Chế độ khách
+
+- Chơi đủ mọi nội dung. Điểm, kỷ lục, tiến độ và bảng điểm trên máy chỉ lưu ở thiết bị.
+- `MUST NOT` gọi mạng tới Google hay máy chủ xếp hạng, không cấp định danh, không xếp hạng trên hệ thống, không đồng bộ.
+- Gỡ hoặc cài lại trò chơi thì dữ liệu khách mất. Android: `allowBackup="false"`. Windows: trình gỡ cài đặt xoá thư mục dữ liệu khách
+  (ngoại lệ của `INSTALL_LOCATIONS.md` mục 1 điểm 3). Website: mất khi xoá dữ liệu trình duyệt.
+- Android thêm `dataExtractionRules` chặn chuyển dữ liệu máy sang máy. Trình gỡ Windows chỉ xoá khi người dùng gỡ thật, không xoá khi chạy
+  trong lúc cập nhật. Bản Scoop hay di động không chạy trình gỡ, nên Cài đặt `MUST` có nút "Xoá dữ liệu trên máy này".
+- Dữ liệu tách riêng cho khách và cho từng tài khoản. Đăng nhập tài khoản khác `MUST NOT` tự ghép dữ liệu của tài khoản trước; ghép dữ liệu
+  khách chỉ sau khi người chơi xác nhận. Đăng xuất không biến dữ liệu tài khoản thành dữ liệu khách.
+- **Cập nhật** phiên bản `MUST NOT` làm mất dữ liệu khách.
+- Nhận ra tài khoản mà không lấy định danh: app sinh một mã ngẫu nhiên, cất trong `appDataFolder` của người chơi và dùng mã đó đặt tên kho
+  trên máy. `MUST NOT` lưu email, tên hay `sub` vào việc này.
+- Dữ liệu đã có trên máy khi nâng lên bản có hai lối vào, mà chưa đăng nhập, là dữ liệu khách. Ghi chú phát hành `MUST` nói rõ từ bản này
+  gỡ trò chơi là mất.
+- Gỡ trò chơi xoá mã truy cập trong kho khoá; kho của tài khoản theo quy tắc chung của `INSTALL_LOCATIONS.md`.
+- "Không đồng bộ" nghĩa là không gửi lên Drive hay máy chủ. Xuất, nhập tệp và TsuLink vẫn được.
+- Bản Scoop và di động ghi thêm dưới nút khách: xoá bằng nút trong Cài đặt.
+- Khách đăng nhập sau: giữ dữ liệu trên máy, được sao lưu khi đã xác nhận ghép, nhưng điểm đạt ở chế độ khách không đưa lên bảng xếp hạng.
+  Điểm khách mang dấu nguồn gốc, giữ qua sao lưu và khôi phục; chỉ ván bắt đầu sau khi đăng nhập mới được gửi, máy chủ vẫn tự kiểm.
+
+### 2.3. Đăng nhập Google: sao lưu
+
+Theo ADR-0070 (thư mục `drive.appdata`, không máy chủ của hệ). Chủ dự án duyệt sẵn cho mọi trò chơi: khi làm, agent thêm dòng vào bảng
+mục 4 ADR-0070 trong PR của bộ quy ước, không cần hỏi lại. Thứ tự bắt buộc: PR thêm dòng, phát hành bộ quy ước, repo trò chơi đồng bộ,
+rồi mới dựng được (cổng đọc bảng ở `.standards/`). `check-central-login.sh` khai ngoại lệ theo ADR-0070 mục 3. Mục này thay ADR-0070 ở điểm "nút đăng nhập chỉ nằm trong Cài đặt".
+
+Trò chơi chạy trên trình duyệt: mã truy cập chỉ giữ trong bộ nhớ (không `localStorage`, không cookie), CSP chỉ mở máy chủ Google cần cho
+việc này, không One Tap hay tự bật đăng nhập; tải lại trang thì người chơi bấm đăng nhập lại.
+
+Mỗi trò chơi, và bản quốc tế `.global` của nó, dùng **dự án Google Cloud riêng** để hai bản không đọc được dữ liệu sao lưu của nhau
+(ADR-0069 mục 2.2). Trang quyền riêng tư của bản quốc tế nêu cả đăng nhập và sao lưu Drive.
+
+### 2.4. Đăng nhập Google: xếp hạng trên hệ thống
+
+Xếp hạng cần máy chủ nhận dữ liệu người chơi, là đường mạng mới. Điều kiện:
+
+1. Dữ liệu tối thiểu: mã người chơi là HMAC-SHA256 của `sub` Google với khoá chỉ có ở máy chủ, tách theo từng trò chơi, không công khai;
+   biệt danh; điểm; thời điểm. Không email, tên thật, ảnh. Biệt danh mặc định ngẫu nhiên, đổi được, có lọc, báo cáo, gỡ và thời hạn lưu.
+2. Quyền Google thêm duy nhất là `openid`. Máy chủ kiểm chữ ký, `iss`, `aud`, `exp`, `nonce` của ID token rồi tự tính mã người chơi, không
+   nhận mã do máy gửi; không tin điểm do máy gửi lên mà không kiểm.
+3. Người chơi xoá được dữ liệu xếp hạng ngay trong trò chơi và trên website (yêu cầu của cửa hàng).
+4. Trang quyền riêng tư, mục An toàn dữ liệu và hồ sơ cửa hàng khai đúng việc này.
+5. Máy chủ dùng gói miễn phí, vùng gần Việt Nam. Thiết kế một lần, dùng chung (Phase TC1 ở `PLAN.md`), kèm sửa `check-network-egress.sh`.
+   Chưa xong Phase này thì trò chơi `MUST NOT` gửi điểm đi đâu; bảng điểm chỉ ở máy.
+
+### 2.5. Pháp lý trước khi mở xếp hạng tại Việt Nam
+
+Nghị định 147/2024/NĐ-CP đặt điều kiện cho trò chơi điện tử trên mạng: giấy phép hoặc giấy xác nhận của doanh nghiệp, xác thực người chơi bằng
+số điện thoại Việt Nam, quy định riêng cho người dưới 16 tuổi. Trò chơi có đăng nhập và xếp hạng trên máy chủ có thể thuộc diện này
+(**cần xác minh** bằng văn bản gốc). Dữ liệu người chơi còn theo Luật 91/2025. Phase TC1 `MUST` trình chủ dự án kết luận trước khi mở xếp hạng
+cho người chơi ở Việt Nam. Phase này xác minh cả trò chơi không xếp hạng. Agent không tự nộp hồ sơ (ADR-0062).
+
+### 2.6. Trẻ em
+
+Không hỏi tuổi chỉ để bật đăng nhập sao lưu (ADR-0070 mục 2.6). Xếp hạng giữ dữ liệu trên máy chủ nên trẻ em cần người đại diện đồng ý
+(`LEGAL_COMPLIANCE.md`; mốc tuổi của NĐ 147/2024 khác mốc của luật dữ liệu cá nhân, **cần xác minh**). Phase TC1 chốt cách xin đồng ý trước khi mở.
+
+### 2.7. Sửa điểm nào của ADR cũ
+
+| ADR | Điểm sửa | Giữ nguyên |
+| --- | --- | --- |
+| ADR-0008 mục 2.1, 2.2 | Trò chơi được đăng nhập Google; xếp hạng là đường mạng mới, chỉ mở sau Phase TC1 | E1-E5, cấm telemetry và SDK theo dõi |
+| ADR-0044 mục 4 | Không đổi: danh sách app công việc không dính tới trò chơi | toàn bộ |
+| ADR-0070 mục 2.1, 2.5, 4 | Nút ở màn hình đầu; cho phép xếp hạng theo mục 2.4; mọi trò chơi được duyệt sẵn | `drive.appdata`, ba máy chủ Google, cấm Facebook |
+
+- Nơi lưu điểm xếp hạng: máy chủ dùng chung do Phase TC1 thiết kế, **không** phải Drive của người chơi. Chưa có máy chủ thì chưa có xếp hạng.
+- `network-egress.json` và cổng mạng: sao lưu dùng khối `game_cloud_save` sẵn có; khối cho xếp hạng do Phase TC1 thêm. Cổng hiện chặn
+  `openid` và máy chủ chưa khai nhưng **không** chặn miền con của `tsumind.com`, nên trò chơi `MUST` có phép thử rằng không gửi điểm đi đâu.
+
+## 3. Áp dụng
+
+Bản quốc tế theo ADR-0069 cũng là trò chơi, cũng có hai lối vào.
+
+- Làm theo Phase TC0, không chờ xếp hạng (Phase TC1).
+- Trò chơi mới: có hai lối vào từ bản đầu. Trò chơi đã có: thêm ở Phase kế tiếp, trước lần phát hành kế (trừ bản vá bảo mật hoặc lỗi nghiêm trọng).
+- Test bắt buộc: chế độ khách không có lượt mạng nào tới Google và máy chủ xếp hạng; cập nhật giữ điểm; gỡ cài đặt xoá dữ liệu khách; từ chối
+  quyền hay mất mạng không mất dữ liệu; đổi tài khoản không trộn dữ liệu.
+
+## 4. Hệ quả
+
+- (+) Ai cũng chơi được; người có tài khoản giữ được tiến độ và sẽ có xếp hạng.
+- (-) Xếp hạng là dữ liệu người dùng đầu tiên mà hệ phải giữ cho trò chơi: thêm nghĩa vụ bảo vệ, xoá dữ liệu và pháp lý.
+- (-) Đảo một phần ADR-0070 (không bảng xếp hạng, nút chỉ trong Cài đặt) và thêm ngoại lệ cho ADR-0008.

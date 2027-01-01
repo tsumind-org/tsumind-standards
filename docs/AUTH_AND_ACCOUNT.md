@@ -1,9 +1,11 @@
-# XÁC THỰC VÀ KIẾN TRÚC TÀI KHOẢN - mọi project/tool/phần mềm TsuMIND (v5.3.0)
+# XÁC THỰC VÀ KIẾN TRÚC TÀI KHOẢN - mọi project/tool/phần mềm TsuMIND (v5.4.0)
 
 > **⚠️ LỊCH SỬ với người dùng sản phẩm từ 02/12/2026 (bộ quy ước v12.0.0, [ADR-0008](adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md))**: sản
 > phẩm TsuMIND **không có** tài khoản/đăng nhập cho người dùng. KHÔNG áp tài liệu này cho mã mới của sản phẩm; chỉ dùng để gỡ đúng chỗ ở
 > sản phẩm đã phát hành (phiếu con NB1R) và cho cổng quản trị của chủ dự án (`CONTROL_PLANE.md`). Mọi chỗ nhắc Pro, quyền lợi, huy hiệu
 > bên dưới cũng đã bỏ theo [ADR-0030](adr/0030-go-pro-chi-ung-ho-mo-ngoai-app-qua-modal.md) (10/12/2026).
+>
+> **v5.4.0** (02/01/2027, bộ quy ước v@BAN_KE@): **mọi trò chơi** `MUST` có "Đăng nhập bằng Google" và "Chơi với tư cách khách", không đi qua `id.tsumind.com`; làm theo [ADR-0072](adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md), không theo tài liệu này.
 >
 > **v5.3.0** (02/01/2027, bộ quy ước v13.200.0): website lớp học có tên ở mục 4 [ADR-0071](adr/0071-lop-hoc-co-tai-khoan-giao-vien.md) có tài khoản giáo viên riêng, không đi qua `id.tsumind.com`; làm theo ADR, không theo tài liệu này.
 >
@@ -708,6 +710,8 @@ sự cố gắn tài khoản, để máy chủ đánh giá trạng thái tài kh
 tự tìm tới** (Cài đặt › Tài khoản, `https://tsumind.com/privacy#dang-nhap`), không bằng lời nhắc tự hiện.
 
 #### 14.4.1. Cấm (`MUST NOT`)
+
+Ngoại lệ: màn hình chọn lối vào của trò chơi ở lần mở đầu ([ADR-0072](adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md) mục 2.1).
 
 Sản phẩm `MUST NOT` tự hiển thị, vào bất kỳ thời điểm nào (lần mở đầu, khi có mạng trở lại, sau tác vụ lõi, theo hẹn
 giờ, khi hết phiên ngoại tuyến 7 ngày), bất kỳ bề mặt nào mời/nhắc đăng nhập hay liên kết tài khoản nhà cung cấp:
