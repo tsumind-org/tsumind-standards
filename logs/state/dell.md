@@ -2,6 +2,13 @@
 
 Chỉ máy `dell` ghi. Mục mới ở đầu. Hàng đợi chung ở `logs/STATE.md`.
 
+## 02/01/2027 - phát hành `13.200.0`
+
+- Đã gộp #694, #695, #697, #698.
+- Chủ dự án chốt: khoá khôi phục kho do chủ dự án tự giữ, agent không đọc; `dell` mở được mục của cả bốn máy, máy khác chỉ mở mục cần dùng; TsuClass không cần bước xác nhận của phụ huynh, học sinh chỉ có họ tên và ngày sinh.
+- #696 của `asus` (ADR-0072) rà chưa đạt: tài liệu gốc còn luật cũ, trình gỡ tự xoá dữ liệu khách. Đã gửi 12 điểm ở kênh #82.
+- Bài học: trường quyền mới trong tệp cấu hình mà bản công cụ cũ bỏ qua im lặng thì đặt ở trường riêng, để bản cũ hỏng về phía an toàn.
+
 ## 02/01/2027 - phát hành `13.199.0`
 
 - Đã gộp #685, #686, #688, #689, #690, #691, #692.

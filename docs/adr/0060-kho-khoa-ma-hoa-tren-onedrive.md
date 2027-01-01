@@ -36,6 +36,8 @@ chưa có bản sao nào. Hỏng ổ cứng là mất khoá ký, tức mất kh�
 
    `<owner>/<repo>` đúng như trên GitHub. `<tên>` nói **nền tảng và mục đích**, không ghi ngày hay số bản (công cụ tự thêm). Khoá và mật khẩu của nó nằm chung một mục, vì cả mục đã mã hoá.
 4. **Ai mở được**: mỗi máy đã được tin có một khoá riêng, chỉ nằm trên máy đó; chủ dự án mở được bằng khoá khôi phục cất ngoài máy (chính là khoá giải mã sao lưu, `SECURITY_BASELINE.md` 12.12 điểm 6).
+   **Chủ dự án chốt 02/01/2027** (phiếu kênh #79): khoá khôi phục do chủ dự án tự giữ ở Bitwarden Password Manager và bản giấy, agent không đọc; mỗi máy mở kho bằng khoá riêng. `dell` mở được mục của cả bốn máy,
+   `lm`, `vp`, `asus` chỉ mở mục của mình và mục của dự án máy đó đang làm. Mục của khách (`xanuicam`) không theo lựa chọn này.
    Hai loại khoá này `MUST NOT` nằm trên OneDrive. Danh sách máy được tin nằm trên từng máy, không đọc từ OneDrive.
 5. **Chống thay tệp**: mỗi tệp có chữ ký của máy ghi, ký cả đường dẫn. Chữ ký sai, máy lạ, mất bản mới nhất, hoặc hai tệp cùng số bản thì công cụ dừng, không tự chọn bản khác.
    **Giới hạn**: chỉ máy đã từng thấy bản mới nhất mới biết là nó bị mất. Máy mới, hoặc máy chưa thấy bản đó, sẽ dùng bản cũ hơn mà không báo. Việc cần chắc là bản mới thì đối chiếu số bản với máy ghi.

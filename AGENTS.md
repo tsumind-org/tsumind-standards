@@ -139,8 +139,8 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
   không đồng bộ hai chiều; một lượt mỗi ngày trong khung 21 giờ. Chỉ phiên điều phối repo này nhắc, tối đa một lần mỗi ngày, từ 21 giờ: `scripts/trang-thai-sao-luu.sh --ngan` mã khác 0
   ⇒ báo chủ dự án bật LM, cắm sạc, nối cáp/mạng (quá 72 giờ: kèm nhắc `git push`). Chi tiết: `docs/AGENT_PROTOCOL.md` mục 7.4, `docs/DISK_AND_WSL_SAFETY.md` mục 7.
 
-- **Nhắc hạn token chỉ ở phiên điều phối** (chủ dự án 24/12/2026, từ `v13.140.0`, HD-0257): từ 3 ngày trước hạn, mỗi ngày một lần. Phiên khác `MUST NOT` nhắc xoay hay gia hạn
-  khoá, kể cả ở phần tổng kết; nguy cơ lộ khoá, phiếu `XK` còn mở, lỗi 401/403 chặn việc thì vẫn báo ngay. Chi tiết: `docs/AGENT_PROTOCOL.md` mục 7.5.
+- **Nhắc hạn token ở mọi phiên** (chủ dự án 02/01/2027, từ `v13.200.0`, thay HD-0257): tạo hay thay token thì đặt hạn và ghi sổ `so-han.py`; từ 3 ngày trước hạn nhắc chủ dự án, mỗi ngày một lần
+  trên mỗi máy. Nguy cơ lộ khoá, phiếu `XK` còn mở, lỗi 401/403 chặn việc thì báo ngay. Chi tiết: `docs/AGENT_PROTOCOL.md` mục 7.5.
 
 - **Cần chủ dự án duyệt hay thao tác ⇒ gửi liên kết** (từ `v13.160.0`, chủ dự án 25/12/2026): mỗi lần cần chủ dự án duyệt, chấp nhận, cấp quyền hay bấm một bước, agent `MUST` gửi ngay
   liên kết mở thẳng tới chỗ bấm, kèm tài khoản đăng nhập và tên nút. Địa chỉ phải kiểm trước, không đoán, không chứa bí mật. Không có trang thì gửi lệnh để chép. Chi tiết: `docs/AGENT_PROTOCOL.md` mục 6.8.
@@ -361,6 +361,9 @@ git grep -lP '\x{2014}' -- . | grep -v '^migrations/'
   ([ADR-0057](docs/adr/0057-o-ban-do-tu-may-chu-rieng.md)). Trò chơi có tên ở mục 4 [ADR-0070](docs/adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md) được đăng nhập Google tuỳ chọn để sao lưu
   ván chơi vào Drive của chính người chơi. Website lớp học TsuClass có tài khoản giáo viên do trường hoặc quản trị hệ thống cấp ([ADR-0071](docs/adr/0071-lop-hoc-co-tai-khoan-giao-vien.md)). Repo sản phẩm khai `network-egress.json`, cổng `.standards/scripts/check-network-egress.sh` phải đạt. Quy tắc
   "một cổng đăng nhập" `v9.0.0` (`check-central-login.sh`) chỉ còn dùng khi gỡ đăng nhập cũ.
+- **Trò chơi: đăng nhập Google và chế độ khách** ([ADR-0072](docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md), chủ dự án
+  02/01/2027): mọi trò chơi `MUST` có "Đăng nhập bằng Google" và "Chơi với tư cách khách". Khách chỉ lưu điểm trên máy, không xếp hạng,
+  không đồng bộ, gỡ trò chơi là mất. Xếp hạng trên hệ thống chỉ mở sau Phase TC1.
 - **Thứ tự nền tảng tuyệt đối** (từ `v12.0.0`, [ADR-0009](docs/adr/0009-thu-tu-nen-tang-website-windows-android.md)): website giới thiệu
   riêng (tối giản) → Windows hoàn thiện (`.exe` + `winget`/`scoop`) → Android. Linux/macOS/iOS **dừng**, không job
   CI `macos-*`; tới lúc cần ⇒ hỏi chủ dự án ngày rồi ghi Phase `⏰` vào PLAN. Riêng Lotus Share làm Linux và iOS song song.
@@ -373,6 +376,7 @@ git grep -lP '\x{2014}' -- . | grep -v '^migrations/'
   [`docs/PRODUCT_POLICY.md`](docs/PRODUCT_POLICY.md) mục 3.8.
 - **Không donate, ủng hộ, đồng hành; không GitHub** (từ `v13.128.0`, [ADR-0047](docs/adr/0047-khong-nhan-tien-ung-ho.md), chủ dự án 23/12/2026): website, app, cửa hàng, README `MUST NOT` có nút,
   liên kết, chữ hay cấu hình kêu gọi góp tiền; website và app cũng không có liên kết hay chữ giới thiệu GitHub. Cổng 5s `check-ung-ho.py`, 5n `check-lien-ket-github.py`.
+- **Không dùng ba cụm "mã nguồn mở", "không quảng cáo", "miễn phí"** trên website, app, cửa hàng, README của sản phẩm (từ `v13.200.0`, chủ dự án 02/01/2027): cổng 5t `check-ba-cum.py`. Chi tiết: `docs/PRODUCT_POLICY.md` mục 3.7.
 - Mọi sản phẩm phải đủ bộ logo/favicon/icon và siêu dữ liệu nối về `tsumind.com`.
   Chi tiết: [`docs/BRAND_ASSETS.md`](docs/BRAND_ASSETS.md) mục 12 và
   [`docs/ECOSYSTEM_IDENTITY.md`](docs/ECOSYSTEM_IDENTITY.md).

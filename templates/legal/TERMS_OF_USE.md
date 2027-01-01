@@ -18,7 +18,7 @@ Bạn từ đủ 18 tuổi hoặc có năng lực hành vi phù hợp. Người 
 
 TsuMIND cấp giấy phép cá nhân, không độc quyền, không chuyển nhượng, có thể thu hồi. Không được: phân phối lại ngoài giấy phép,
 dịch ngược trái pháp luật, gỡ thông tin bản quyền, vượt cơ chế bảo vệ và chứng thực cập nhật, dùng để phát tán mã độc, tấn công,
-thu thập dữ liệu trái phép. Thành phần mã nguồn mở theo giấy phép riêng tại [OWNER: URL "Giấy phép bên thứ ba"].
+thu thập dữ liệu trái phép. Thành phần của bên thứ ba theo giấy phép riêng tại [OWNER: URL "Giấy phép bên thứ ba"].
 
 ## 4. Tài khoản
 
@@ -26,9 +26,9 @@ Một cổng đăng nhập duy nhất của hệ sinh thái. Bạn giữ bí m�
 Chúng tôi xác thực thông tin khi đăng ký tài khoản số và có thể cung cấp thông tin người dùng cho lực lượng chuyên trách bảo vệ an
 ninh mạng thuộc Bộ Công an khi có yêu cầu hợp pháp (Luật ANM Điều 25 khoản 2).
 
-## 5. Miễn phí, không nhận tiền
+## 5. Không thu tiền
 
-Mọi sản phẩm miễn phí. TsuMIND không bán gói hay quyền lợi nào và không nhận tiền ủng hộ dưới bất kỳ hình thức nào. Ai nhân danh TsuMIND để xin tiền là giả mạo.
+TsuMIND không thu tiền khi bạn tải hay dùng sản phẩm, không bán gói hay quyền lợi nào và không nhận tiền ủng hộ dưới bất kỳ hình thức nào. Ai nhân danh TsuMIND để xin tiền là giả mạo.
 
 ## 6. Nội dung do người dùng tạo (nếu có)
 

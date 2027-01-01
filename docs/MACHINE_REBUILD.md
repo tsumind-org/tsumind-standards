@@ -2,7 +2,7 @@
 
 | Mục | Nội dung |
 | --- | --- |
-| **Phiên bản** | 1.11.0 (01/01/2027) |
+| **Phiên bản** | 1.12.0 (02/01/2027) |
 | **Nguồn** | ADR-0042 mục 2.8; lần dựng lại thật 22/12/2026 sau sự cố SSD (LM-078..098, PC-053..060, KN-0069) |
 | **Liên quan** | ADR-0040 (sao lưu LM), `SECURITY_BASELINE.md` 12.1, 12.9, 12.12, 12.13, `AGENT_PROTOCOL.md` 7.2 + 7.4, `PROJECTS_LAYOUT.md` |
 | **Mục tiêu** | RTO <= 4 giờ; không mất nhánh/việc dở nào còn trong snapshot; không lộ bí mật; không xung đột với GitHub |
@@ -155,6 +155,7 @@ Chỉ dùng để **đọc** ổ và chẩn đoán; phiên có người trên LM
    `wsl --shutdown` mới có hiệu lực (chủ dự án chạy - agent không tắt WSL của chính mình); kiểm `nproc`.
 3. Windows: `LongPathsEnabled=1`, `git config --global core.longpaths true`; Windows Terminal mặc định Ubuntu; `%USERPROFILE%\.local\bin` vào PATH.
 4. `sudo apt install tmux fzf` và `sudo loginctl enable-linger $USER` (👤, bắt buộc theo [ADR-0068](adr/0068-tmux-bat-buoc.md)); clone `tsumind-standards` → `scripts/terminal/cai-may.sh` (👤, ghi vào thư mục hook) → `test-tmux.sh`, `test-nang.sh` (máy có swap phải 9/9 - LM-079).
+   Giao diện terminal: cài `starship` và phông JetBrainsMono Nerd Font theo `scripts/terminal/README.md` mục 1.1, rồi `python3 -I scripts/terminal/giao-dien.py --ghi`.
 5. Gộp `settings.json` theo `scripts/agent-hooks/README.md` + `ap-mau-quyen.py --ghi`: 👤 chạy (12.9); agent chỉ soạn script và chạy `--kiem`.
 6. Cài `mo-trinh-duyet` trước (mục 20.1), rồi `gh auth login` từng tài khoản trong `tai-khoan-may.tsv`, đặt active đúng vai ⇒ `kiem-tai-khoan-may.sh` OK. Bẫy: đăng nhập nhầm tài khoản `ngoai-pham-vi` trước.
 7. VHDX mới tạo KHÔNG sparse: giữ nguyên, chỉ xét `--set-sparse` theo ADR-0039 (khi đã có bản sao đầy đủ ở máy khác).
@@ -347,7 +348,7 @@ Máy đang chạy công cụ kéo bản cũ: cài và kiểm bản mới trướ
 👤 Lấy khoá giải mã cất ngoài máy, lấy bản `.age` mới nhất từ máy kéo, rồi trên máy mới: `sao-luu-khoa-ky.sh --khoi-phuc <tệp.age> <thư mục trống>`. Kiểm xong mới chép vào
 `~/.config/tsumind`. Máy bị mất do trộm hoặc nghi lộ: coi mọi khoá trong đó là đã lộ, xoay theo `SECURITY_BASELINE.md` mục 12.
 
-Khoá, token, cấu hình trong kho OneDrive (ADR-0060): cài `tsu-kho` theo `scripts/kho/README.md` mục 1, rồi ở máy còn sống chạy `them-may` rồi `cat-lai` cho các mục cần dùng. Không còn máy nào
+Khoá, token, cấu hình trong kho OneDrive (ADR-0060): cài `tsu-kho` theo `scripts/kho/README.md` mục 1, rồi ở máy còn sống chạy `them-may` (kèm `--chi-ky` hay không theo `SECURITY_BASELINE.md` mục 12.15 điểm 6) rồi `cat-lai` cho các mục cần dùng. Máy thêm bằng `--chi-ky` thì `cat-lai` ở máy khác không mở được mục cho nó: phải cất lại giá trị ngay tại máy đó. Không còn máy nào
 thì 👤 mở bằng khoá khôi phục (README mục 3). Máy bị mất thì gỡ ở mọi máy còn lại theo README mục 3.
 
 ### 22.4. Thu hồi quyền kéo
@@ -385,6 +386,7 @@ Tên máy dạng `TSUMIND-<TÊN>`, cả tên không quá 15 ký tự. Nhãn máy
 | --- | --- | --- |
 | 1.10.0 | 01/01/2027 | Máy thứ tư nhãn `asus`; mục 14 bước 0; mục 18 điểm 9-12 (KN-T9G0Z) |
 | 1.11.0 | 01/01/2027 | Mục 14 bước 4: tmux, fzf, linger bắt buộc (ADR-0068) |
+| 1.12.0 | 02/01/2027 | Mục 14 bước 4: giao diện terminal chung (ADR-0068) |
 | 1.9.0 | 30/12/2026 | Mục 23 đổi tên máy |
 | 1.8.0 | 27/12/2026 | Mục 22 sao lưu khoá ký giữa hai máy (KN-0079, KN-0091, KN-0095); mục 9 `sudo -A` và `gh` khi mất mạng (LM-124, LM-127) |
 | 1.6.0 | 25/12/2026 | Mục 20.1 liên kết đăng nhập không tự mở trình duyệt (HD-0270); mục 9 thêm bẫy gọi Windows từ WSL (KN-0078) |

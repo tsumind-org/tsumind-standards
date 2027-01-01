@@ -933,6 +933,33 @@ else
   fi
 fi
 
+# 5t. Lời giới thiệu không dùng "mã nguồn mở", "không quảng cáo", "miễn phí" (PRODUCT_POLICY.md mục 3.7.4). LƯU Ý tới hết 14/02/2027, TRƯỢT từ 15/02/2027.
+#     Logic + test: scripts/check-ba-cum.py, test-check-ba-cum.py.
+echo
+echo "5t. Lời giới thiệu không dùng ba cụm từ đã bỏ (PRODUCT_POLICY.md mục 3.7.4)"
+BC_GATE="$STD_DIR/scripts/check-ba-cum.py"
+if [[ $IS_CENTRAL == 1 ]]; then
+  pass "bộ quy ước trung tâm (không quét chính nơi định nghĩa quy tắc)"
+elif [[ ! -f "$BC_GATE" ]]; then
+  warn "thiếu $BC_GATE - nâng bộ quy ước lên >= v13.200.0 (./scripts/sync-standards.sh)"
+else
+  bc_out="$(python3 -I -X utf8 "$BC_GATE" --root "$ROOT" --han 20270215 2>&1)"; bc_rc=$?
+  bc_mien="$(printf '%s\n' "$bc_out" | sed -n 's/^LƯU Ý //p' | head -1)"
+  [[ -n "$bc_mien" ]] && warn "ba cụm từ: $bc_mien"
+  if [[ $bc_rc == 0 ]]; then
+    pass "lời giới thiệu không còn ba cụm từ đã bỏ (check-ba-cum.py)"
+  else
+    bc_n="$(printf '%s\n' "$bc_out" | grep -c '^VI PHẠM' || true)"
+    bc_tom="$(printf '%s\n' "$bc_out" | sed -n 's/^VI PHẠM //p' | head -3 | cut -c1-140 | paste -sd ';' -)"
+    [[ -n "$bc_tom" ]] || bc_tom="cổng lỗi: $(printf '%s\n' "$bc_out" | tail -2 | paste -sd ' ' -)"
+    if [[ $bc_rc == 3 ]]; then
+      warn "$bc_n chỗ còn dùng cụm từ đã bỏ (hạn 15/02/2027, sau đó chặn merge; chạy python3 -I -X utf8 $BC_GATE --root . xem đủ): $bc_tom"
+    else
+      fail "$bc_n chỗ còn dùng cụm từ đã bỏ (PRODUCT_POLICY.md 3.7.4): $bc_tom"
+    fi
+  fi
+fi
+
 # 5u. Hồ sơ cửa hàng khớp mã (STORE_SUBMISSION.md mục 3.1, HD-0271): tên gói, quyền, giới hạn ký tự, tờ khai dữ liệu so network-egress.json. LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027.
 #     Phần cần mạng và ngày đối chiếu chính sách chỉ chạy lúc sắp gửi: check-store-declarations.py --truoc-khi-gui.
 echo

@@ -16,6 +16,7 @@ repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 HOOKS="${TSU_HOOKS_DIR:-$HOME/.claude/hooks}"
 BIN="${TSU_BIN_DIR:-$HOME/.local/bin}"
 TMUXD="${TSU_TMUX_DIR:-$HOME/.config/tmux}"
+CAUHINH="${TSU_CONFIG_DIR:-$HOME/.config}"
 mode=cai
 case "${1:-}" in
   "") ;; --kiem) mode=kiem ;; --de) mode=de ;;
@@ -32,7 +33,7 @@ done
 muc+=("$repo/scripts/kiem-tai-khoan-may.sh|$HOOKS/kiem-tai-khoan-may.sh|700")
 for t in da nang can-xem ccx cc-ls ten-phien; do muc+=("$repo/scripts/terminal/$t|$BIN/$t|755"); done
 for t in tsu-phieu tsu-kenh tsu-phoi; do muc+=("$repo/scripts/$t.py|$BIN/$t|755"); done
-muc+=("$repo/scripts/terminal/tmux.conf|$TMUXD/tmux.conf|644")
+muc+=("$repo/scripts/terminal/tmux.conf|$TMUXD/tmux.conf|644" "$repo/scripts/terminal/starship.toml|$CAUHINH/starship.toml|644")
 
 thieu=(); lech=(); du=0
 for m in "${muc[@]}"; do
@@ -80,6 +81,8 @@ if command -v loginctl >/dev/null 2>&1; then
 else
   echo "LƯU Ý  máy không có loginctl: không kiểm được linger"
 fi
+# Giao diện chung (ADR-0068 mục 2 điểm 4): script này chỉ kiểm; đặt bằng giao-dien.py --ghi.
+gd="$(python3 -I "$repo/scripts/terminal/giao-dien.py" --kiem 2>&1)" || { printf '%s\n' "${gd:-THIẾU  giao diện terminal: không kiểm được}"; nen_tmux=$((nen_tmux+1)); }
 echo "--- ${du} đủ, $((${#thieu[@]} + nen_tmux)) thiếu, ${#lech[@]} lệch"
 
 [ "$mode" = kiem ] && { [ $((${#thieu[@]} + ${#lech[@]})) -eq 0 ] && [ -z "$nen" ] && [ "$nen_tmux" = 0 ]; exit $?; }

@@ -57,7 +57,7 @@ Mục đích ưu tiên (chủ dự án 03/12/2026): **sản phẩm hiện ra khi
    Sản phẩm có tên miền ngoài `tsumind.com` (khách, `ubnd*`) mới xác minh riêng.
 2. **Website sản phẩm MUST có** (repo sản phẩm làm, `PRODUCT_POLICY.md` mục 5.1): `sitemap.xml`; `robots.txt` có dòng `Sitemap: <URL tuyệt đối>`;
    `<title>`, `meta description`, `og:title`/`og:description`/`og:image` đúng tên sản phẩm; `canonical`; JSON-LD `SoftwareApplication` (`name`,
-   `operatingSystem`, `applicationCategory`, `offers` giá `0`, `downloadUrl`). Mẫu đang chạy: tsufiles `website/src/pages/sitemap.xml.ts` +
+   `operatingSystem`, `applicationCategory`, `downloadUrl`; không có `offers` giá `0`, `PRODUCT_POLICY.md` mục 3.7.4). Mẫu đang chạy: tsufiles `website/src/pages/sitemap.xml.ts` +
    `website/public/robots.txt`.
 3. **Nộp + theo dõi** (phiên điều phối): nộp sitemap từng sản phẩm khi website ra mắt/đổi URL (phiếu `WEB` báo); theo dõi báo cáo lập chỉ mục
    + Security issues; lỗi thuộc repo nào ⇒ phiếu `LO` tới repo đó.

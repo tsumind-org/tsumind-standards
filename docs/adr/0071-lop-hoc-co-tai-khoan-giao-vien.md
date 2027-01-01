@@ -8,7 +8,7 @@
 ## 1. Bối cảnh
 
 TsuClass là website lớp học: giáo viên đăng nhập, dùng chung lớp giữa nhiều thiết bị và nhiều giáo viên trong một trường, học sinh vào phòng bằng mã PIN. Máy chủ giữ họ tên và email giáo viên,
-tên và điểm học sinh. ADR-0008 cấm cả hai việc: có tài khoản và để máy chủ giữ dữ liệu người dùng. ADR-0044 dành cho công việc nội bộ của tổ chức, không xét tới dữ liệu của trẻ em, nên không dùng lại được.
+tên, ngày sinh và điểm học sinh. ADR-0008 cấm cả hai việc: có tài khoản và để máy chủ giữ dữ liệu người dùng. ADR-0044 dành cho công việc nội bộ của tổ chức, không xét tới dữ liệu của trẻ em, nên không dùng lại được.
 
 Người dùng là giáo viên và quản trị viên trường, không rành công nghệ. Họ phải vào được chỉ bằng tài khoản Google hoặc địa chỉ email sẵn có, không phải cài đặt gì.
 
@@ -20,6 +20,7 @@ Người dùng là giáo viên và quản trị viên trường, không rành c�
 - Quản trị hệ thống cấp quyền cho email của quản trị viên trường và giáo viên; quản trị viên trường cấp quyền cho giáo viên trong đúng trường mình. Cấp quyền là nhập họ tên, email và vai trò, không cần mã mời.
 - Khu quản trị hệ thống (`/system`) đứng sau Cloudflare Access, chỉ cho danh sách email người vận hành. Mã qua email ở khu này do Cloudflare gửi.
   Máy chủ `MUST` tự kiểm JWT của Access ở từng yêu cầu, không chỉ dựa vào việc trang nằm sau Access. Cho phép bật lớp xác thực thứ hai ở khu này.
+  Phiên Access ở khu này tối đa 1 giờ. Thao tác nhạy cảm vẫn theo quy tắc mã trong 5 phút ở mục 2.2: máy chủ gửi mã tới email lấy từ JWT của Access đã kiểm (`MUST NOT` lấy từ nội dung yêu cầu), mã gắn với email và thao tác đó, dùng một lần.
 - Khu `/teacher` cũ (đăng nhập qua Access) `MUST` gỡ trước khi nhập dữ liệu thật, để giáo viên chỉ còn một trang đăng nhập.
 
 ### 2.2. Đăng nhập
@@ -67,12 +68,13 @@ Học sinh vào phòng bằng mã PIN, không có tài khoản, nên máy chủ 
 
 ### 2.3. Dữ liệu tối thiểu
 
-- Giáo viên: họ tên, email, trường, vai trò, mã `sub` của Google, khoá công khai của passkey nếu có. Học sinh: tên hiển thị trong lớp và điểm.
+- Giáo viên: họ tên, email, trường, vai trò, mã `sub` của Google, khoá công khai của passkey nếu có. Học sinh: họ tên hoặc tên gọi, ngày sinh (không bắt buộc) và điểm.
+- **Ngày sinh học sinh** (chủ dự án 02/01/2027): chỉ giáo viên và quản trị viên trường có quyền với lớp đó xem được. `MUST NOT` hiện ở phòng PIN, trả về cho học sinh hay ghi vào nhật ký.
 - Dữ liệu vận hành: bộ câu hỏi, mã tài khoản nội bộ, bản băm của mã đăng nhập (xoá khi dùng xong hoặc hết hạn), nhật ký quản trị (tối đa 365 ngày), nhật ký sửa lớp và đăng nhập (tối đa 180 ngày). Nhật ký `MUST NOT` chứa
-  điểm hay tên đầy đủ của học sinh. Địa chỉ IP và email trong bộ đếm giới hạn tần suất chỉ ở dạng băm có khoá,
+  điểm, ngày sinh hay tên đầy đủ của học sinh. Địa chỉ IP và email trong bộ đếm giới hạn tần suất chỉ ở dạng băm có khoá,
   tự xoá trong 24 giờ sau lần đếm cuối, không đưa vào nhật ký. Sổ các lần xoá chỉ giữ mã nội bộ, thời điểm và người xoá, tối đa 60 ngày như mục 2.5.
-- Bản trước của danh sách lớp, giữ tối đa 30 ngày để khôi phục, có tên và điểm học sinh. Đây là dữ liệu học sinh chứ không phải nhật ký: cùng mức bảo vệ và quyền xem như bản đang dùng, và trang quyền riêng tư phải nêu.
-- `MUST NOT` thu: ngày sinh, địa chỉ, số điện thoại, ảnh, mã định danh của học sinh, vị trí, dữ liệu sức khoẻ.
+- Bản trước của danh sách lớp, giữ tối đa 30 ngày để khôi phục, có tên, ngày sinh và điểm học sinh. Đây là dữ liệu học sinh chứ không phải nhật ký: cùng mức bảo vệ và quyền xem như bản đang dùng, và trang quyền riêng tư phải nêu.
+- `MUST NOT` thu: địa chỉ, số điện thoại, ảnh, mã định danh của học sinh, vị trí, dữ liệu sức khoẻ.
 - Giao diện nhập danh sách lớp nhắc giáo viên có thể dùng tên gọi ngắn hoặc số thứ tự thay cho họ tên đầy đủ.
 - Không quảng cáo, không đo lường, không script của bên thứ ba.
 
@@ -111,8 +113,10 @@ Học sinh vào phòng bằng mã PIN, không có tài khoản, nên máy chủ 
 
 ### 2.7. Dữ liệu trẻ em và pháp lý
 
-- Trước khi nhập dữ liệu thật, đối chiếu phần dữ liệu cá nhân của trẻ em trong `LEGAL_COMPLIANCE.md`: căn cứ xử lý, ai lấy sự đồng ý của cha mẹ hoặc người giám hộ, và vai trò của trường với TsuMIND.
-  Tài liệu đó hiện chỉ có câu "nếu hướng tới trẻ em thì cần quy trình riêng" và chưa có quy trình. Soạn quy trình này là việc phải xong trước khi nhập dữ liệu thật.
+- **Chủ dự án chốt 02/01/2027**: không có bước xác nhận đồng ý của cha mẹ hay người giám hộ trong sản phẩm, và việc đó không chặn nhập dữ liệu thật. Đổi lại chỉ nhập họ tên, ngày sinh và điểm, không nhập thông tin nhạy cảm.
+  Ba điều kiện kỹ thuật ở mục 2.6 vẫn phải đạt trước.
+- Rủi ro còn lại: `LEGAL_COMPLIANCE.md` ghi dữ liệu trẻ em cần sự đồng ý của người đại diện (Luật 91/2025 Điều 24 khoản 2). Sản phẩm không lấy thay, nên trang quyền riêng tư `MUST` nêu rõ dữ liệu nào của học sinh được lưu,
+  ai xem được, lưu bao lâu và cách yêu cầu xoá. Agent `MUST NOT` viết rằng đã có sự đồng ý khi chưa có.
 - Nghi lộ dữ liệu thì báo chủ dự án ngay và làm theo mục xử lý sự cố của `SECURITY_BASELINE.md`.
 - Đổi loại dữ liệu thu thập phải sửa trang quyền riêng tư và tài liệu dữ liệu của repo trong cùng PR; thêm loại dữ liệu ngoài mục 2.3 hoặc thêm bên ở mục 2.4 phải sửa ADR này.
 
