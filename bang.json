@@ -82,9 +82,21 @@
    "so": 71,
    "may": "dell",
    "nhanh": "dell/docs/adr-tsuclass"
+  },
+  {
+   "so": 72,
+   "may": "asus",
+   "nhanh": "asus/docs/dang-nhap-tro-choi"
   }
  ],
  "ls": [
+  {
+   "luc": 1798831588,
+   "may": "asus",
+   "nhanh": "asus/docs/dang-nhap-tro-choi",
+   "viec": "adr",
+   "so": 72
+  },
   {
    "luc": 1798831561,
    "may": "dell",
