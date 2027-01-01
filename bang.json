@@ -1,6 +1,16 @@
 {
  "v": 1,
- "vung": [],
+ "vung": [
+  {
+   "may": "asus",
+   "nhanh": "asus/chore/phat-hanh-13.198.0",
+   "vung": [
+    "docs/DISK_AND_WSL_SAFETY.md"
+   ],
+   "viec": "phát hành 13.198.0",
+   "het": 1798856185
+  }
+ ],
  "the": null,
  "adr": [
   {
@@ -20,6 +30,15 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798812985,
+   "may": "asus",
+   "nhanh": "asus/chore/phat-hanh-13.198.0",
+   "viec": "nhan",
+   "vung": [
+    "docs/DISK_AND_WSL_SAFETY.md"
+   ]
+  },
   {
    "luc": 1798812974,
    "may": "asus",
