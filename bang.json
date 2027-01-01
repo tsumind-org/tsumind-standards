@@ -2,18 +2,6 @@
  "v": 1,
  "vung": [
   {
-   "may": "asus",
-   "nhanh": "asus/test/dung-chung-thay-doi",
-   "vung": [
-    "scripts/thay-doi.py",
-    "scripts/test-thay-doi.py",
-    "scripts/tsu-phoi.py",
-    "scripts/test-tsu-phoi.py"
-   ],
-   "viec": "ca test giữ danh sách tệp dùng chung khớp tsu-phoi",
-   "het": 1798858220
-  },
-  {
    "may": "dell",
    "nhanh": "dell/feat/tro-choi-quoc-te-va-dang-nhap",
    "vung": [
@@ -38,11 +26,7 @@
    "het": 1798859122
   }
  ],
- "the": {
-  "may": "asus",
-  "nhanh": "asus/test/dung-chung-thay-doi",
-  "het": 1798820901
- },
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -66,6 +50,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798816066,
+   "may": "asus",
+   "nhanh": "asus/test/dung-chung-thay-doi",
+   "viec": "tra",
+   "cua": [
+    "asus",
+    "asus/test/dung-chung-thay-doi"
+   ]
+  },
   {
    "luc": 1798815922,
    "may": "dell",
