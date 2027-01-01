@@ -45,6 +45,12 @@ class T(unittest.TestCase):
             self.dat(may, url)
             self.assertEqual(self.chay(*a), (0, mong))
 
+    def test_nhac_tmux(self):
+        self.dat("dell", "https://github.com/a/b.git")
+        for vai, tmux, nhac in (("dieu-phoi", "", True), ("dieu-phoi", "/tmp/x,1,0", False), ("thi-cong", "", False)):
+            r = subprocess.run([sys.executable, LENH, vai], cwd=self.d, env={**self.moi, "TMUX": tmux}, capture_output=True, encoding="utf-8")
+            self.assertEqual((r.returncode, "ADR-0068" in r.stderr), (0, nhac), (vai, tmux))
+
     def test_tu_choi(self):
         self.dat("dell", "https://github.com/a/b.git")
         for a in ([], ["sep"], ["thi-cong", "x y"], ["thi-cong", "$(id)"], ["thi-cong", "A", "B"]):
