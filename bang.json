@@ -23,6 +23,22 @@
    ],
    "viec": "gắn test khôi phục vào CI",
    "het": 1798886062
+  },
+  {
+   "may": "dell",
+   "nhanh": "dell/chore/phat-hanh-13.200.0",
+   "vung": [
+    "AGENTS.md",
+    "docs/AUTH_AND_ACCOUNT.md",
+    "docs/DISK_AND_WSL_SAFETY.md",
+    "docs/PRODUCT_POLICY.md",
+    "docs/SECURITY_BASELINE.md",
+    "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
+    "scripts/check-standards.sh",
+    "scripts/kho/README.md"
+   ],
+   "viec": "phát hành 13.200.0",
+   "het": 1798850076
   }
  ],
  "the": null,
@@ -69,6 +85,22 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798842876,
+   "may": "dell",
+   "nhanh": "dell/chore/phat-hanh-13.200.0",
+   "viec": "nhan",
+   "vung": [
+    "AGENTS.md",
+    "docs/AUTH_AND_ACCOUNT.md",
+    "docs/DISK_AND_WSL_SAFETY.md",
+    "docs/PRODUCT_POLICY.md",
+    "docs/SECURITY_BASELINE.md",
+    "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
+    "scripts/check-standards.sh",
+    "scripts/kho/README.md"
+   ]
+  },
   {
    "luc": 1798842862,
    "may": "dell",
@@ -1030,13 +1062,6 @@
     "docs/MACHINE_REBUILD.md",
     "docs/adr/0068-tmux-bat-buoc.md"
    ]
-  },
-  {
-   "luc": 1798804525,
-   "may": "asus",
-   "nhanh": "asus/feat/tmux-bat-buoc",
-   "viec": "adr",
-   "so": 68
   }
  ]
 }
