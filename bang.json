@@ -19,7 +19,7 @@
  "the": {
   "may": "dell",
   "nhanh": "dell/feat/chan-can-thiep",
-  "het": 1798828214
+  "het": 1798828805
  },
  "adr": [
   {
@@ -49,6 +49,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798823405,
+   "may": "dell",
+   "nhanh": "dell/feat/chan-can-thiep",
+   "viec": "giu"
+  },
   {
    "luc": 1798823363,
    "may": "dell",
