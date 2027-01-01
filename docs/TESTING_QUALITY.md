@@ -1,6 +1,6 @@
 # CHUẨN KIỂM THỬ VÀ CHẤT LƯỢNG MÃ (v2.13.0)
 
-> **v2.13.0** (01/01/2027, bộ quy ước v@BAN_KE@, phiếu KN-0122 từ `tsumind-hop-nhat-hinh-tron`): mục 8.1 ngưỡng khung hình dùng được cho cả màn 90 Hz, thêm sáu điểm
+> **v2.13.0** (01/01/2027, bộ quy ước v13.199.0, phiếu KN-0122 từ `tsumind-hop-nhat-hinh-tron`): mục 8.1 ngưỡng khung hình dùng được cho cả màn 90 Hz, thêm sáu điểm
 > vào danh sách kiểm.
 
 > **v2.12.0** (01/01/2027, bộ quy ước v13.191.0, phiếu KN-0114): mục 5 thử ô nhập tiếng Việt bằng bàn phím thật.

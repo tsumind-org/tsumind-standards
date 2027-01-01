@@ -2,7 +2,7 @@
 
 > Áp dụng cho MỌI phần mềm / tool / app / trò chơi / website sản phẩm của hệ sinh thái TsuMIND, ở mọi giai đoạn xây
 > dựng và phát triển. Quyết định của chủ dự án ngày **19/11/2026**. Tài liệu này nói **sản phẩm phải như thế nào**;
-> **v8.4.0** (01/01/2027, bộ quy ước v@BAN_KE@, chủ dự án duyệt, [ADR-0069](adr/0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md), [ADR-0070](adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md)): mục 1, 3, 7 - trò chơi có tên trong ADR được có bản quốc tế với quảng cáo có thưởng và được sao lưu ván chơi vào Google Drive của người chơi.
+> **v8.4.0** (01/01/2027, bộ quy ước v13.199.0, chủ dự án duyệt, [ADR-0069](adr/0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md), [ADR-0070](adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md)): mục 1, 3, 7 - trò chơi có tên trong ADR được có bản quốc tế với quảng cáo có thưởng và được sao lưu ván chơi vào Google Drive của người chơi.
 > **v8.3.0** (28/12/2026, bộ quy ước v13.177.0, chủ dự án chốt 27/12/2026, phiếu `HD-0289`): mục 2, 5.1 - Lotus Share làm iOS song song.
 > **v8.2.0** (26/12/2026, bộ quy ước v13.161.0, chủ dự án duyệt, [ADR-0057](adr/0057-o-ban-do-tu-may-chu-rieng.md)): mục 7 N2 - La bàn được tải ô bản đồ từ máy chủ riêng không lưu nhật ký.
 > **v8.1.0** (24/12/2026, bộ quy ước v13.143.0, chủ dự án, [ADR-0051](adr/0051-giao-dien-website-dung-chung.md)): mục 5.1 - website các sản phẩm được dùng chung một giao diện.

@@ -7,14 +7,18 @@
 - Máy ghi: `dell` (28/12/2026). Hàng đợi: `BG-0050`, rồi `BG-0049` mục 3, uỷ quyền ở mục 0 và BG-0026 mục 0. Phase XK-DP (`XD-0096` ở `tsumind-infra`): mỗi tin nhắn một bước. Phiếu riêng tư BG-0027 ở `tsumind-infra`, không chép ra ngoài.
 - Từ `v13.195.0` (ADR-0066) nhiều máy cùng ghi repo này: `tsu-phoi nhan` trước khi sửa, `tsu-phoi giu` trước khi chọn số bản và gộp, `tsu-phoi so-adr` lấy số ADR. Repo chưa bật bảng vẫn một máy ghi (ADR-0055), chạy `kiem-mot-may.py`.
 - Environment ký chỉ `nguyentrangtinhsu` duyệt, bằng tay (`v13.141.0`). Agent không duyệt thay.
-- Kho Bitwarden: đã nối `vp`; `lm` báo đã nối 26/12/2026 (khoá máy hết hạn 26/03/2027); `dell` đọc được kho 28/12/2026. Token chỉ lấy từ kho (ADR-0058): `tsu-kv xac-minh` xem bó nào sống; tối 26/12 không còn bó lệch.
+- Kho Bitwarden: cả bốn máy đã nối; khoá máy `lm` hết hạn 26/03/2027, `asus` 01/04/2027. Token chỉ lấy từ kho (ADR-0058): `tsu-kv xac-minh` xem bó nào sống; `dell` kiểm 02/01/2027 không có bó cần sửa.
 - Website được dùng chung giao diện `tokens/web-default.json` (ADR-0051). Trước khi bỏ trường nào trong `tokens/products/<id>.json`, repo đó phải biết gộp giá trị mặc định.
-- Repo UBND thuộc phiên khác: chỉ gửi phiếu. Nhắc hạn token chỉ ở phiên này; gần nhất 04/01/2027.
+- Repo UBND thuộc phiên khác: chỉ gửi phiếu. Nhắc hạn token chỉ ở phiên này; gần nhất 07/01/2027.
 <!-- LUU-Y:CUOI -->
 
 > Bảng trên: tối đa 6 dòng, mỗi dòng 300 ký tự, chỉ giữ điều còn hiệu lực (`scripts/luu-y.py --kiem`). Lịch sử trước 23/12/2026 và việc đã xong ở
 > `logs/STATE_LUU_TRU.md`; tìm mọi nơi bằng `python3 scripts/luu-y.py --tim <chữ>`.
 
+> **02/01/2027 - `13.199.0`** (`dell`): chặn app bị can thiệp (ADR-0056 phương án B, #692); quảng cáo có thưởng ở bản quốc tế và sao lưu Google Drive cho trò chơi
+> (ADR-0069, ADR-0070, #691); máy giao việc (#685); ngưỡng khung hình 90 Hz (#688); liên kết duyệt PR (#689). **Bước tiếp**: báo `lm` (kênh #60, #65, #70); mô-đun chung dò can thiệp.
+> Chờ chủ dự án: terminal giống `asus`, bỏ ba cụm từ quảng bá (kênh #68), máy giao việc, ngoại lệ TsuClass (XD-0122). Dọn build: 0 GB (không build).
+>
 > **01/01/2027 - `13.197.0`** (`dell`): trò chơi được lùi khoá cập nhật tới hết ván, tối đa 10 phút, chủ dự án đồng ý (`APP_INTEGRITY.md` mục 2.2.3, #680).
 > **Bước tiếp**: `lm` sửa game-kit cho đủ bốn điều kiện (kênh #55); rà PR của `asus` (kênh #52). Dọn build: 0 GB (không build).
 >
