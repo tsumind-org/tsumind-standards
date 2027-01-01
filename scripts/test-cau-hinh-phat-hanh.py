@@ -104,7 +104,8 @@ ktra("siết giữ luật và phạm vi có thêm", {r["type"] for r in m["rules
      and "refs/tags/x*" in m["conditions"]["ref_name"]["include"])
 ktra("có bản sao ruleset cũ", any(f.endswith(".json") for f in os.listdir(c.SAO_LUU)))
 chat = copy.deepcopy(DU[1]); chat["bypass_actors"] = []
-g = Gia([DU[0], chat], ENV, [THE]); ma, _ = chay(g, "--ghi", R); ktra("ruleset chặt hơn khuôn: không nới", ma == 0 and not g.ghi)
+g = Gia([DU[0], chat], ENV, [THE]); ma, ra = chay(g, "--ghi", R); ktra("mất người vượt: báo TRƯỢT, không tự nới", ma == 1 and not g.ghi and "thiếu người vượt" in ra)
+g = Gia([DU[0], chat], ENV, [THE]); ma, ra = chay(g, "--kiem", R); ktra("--kiem thấy mất người vượt", ma == 1 and ra.count("thiếu người vượt") == 1)
 nhanh = dict(copy.deepcopy(DU[0]), target="branch")
 g = Gia([nhanh, *DU], ENV, [THE]); ma, _ = chay(g, "--ghi", R); ktra("ruleset nhánh trùng tên: không đụng", ma == 0 and not g.ghi)
 g = Gia([DU[0], DU[0], DU[1]], ENV, [THE]); ma, _ = chay(g, "--ghi", R); ktra("hai ruleset cùng tên: dừng, không ghi", ma == 1 and not g.ghi)
