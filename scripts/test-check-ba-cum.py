@@ -21,7 +21,7 @@ class Mau(unittest.TestCase):
     def test_bat(self):
         for d in ("Mã nguồn mở AGPL-3.0", "phần mềm nguồn mở", "Open source, AGPL-3.0", "a free, open-source app", "opensource app", "Không quảng cáo",
                   "không có quảng cáo", "không chứa bất kỳ quảng cáo", "No ads, no tracking", "ad-free", "MIỄN PHÍ", "Sao lưu ra tệp (miễn phí)", "free of charge",
-                  "100% free", "get it for free", "for free on Windows", "Miễn&nbsp;phí", "không hề có quảng cáo", "không bao giờ hiện quảng cáo", "không hiển thị quảng cáo",
+                  "100% free", "get it for free", "Download for free now", "Miễn&#xa0;phí", "for free on Windows", "Miễn&nbsp;phí", "không hề có quảng cáo", "không bao giờ hiện quảng cáo", "không hiển thị quảng cáo",
                   '"offers": {"price": 0, "priceCurrency": "VND"}', "isAccessibleForFree: true", "offers: { price: '0' }", '"price": "0.00"', unicodedata.normalize("NFD", "miễn phí")):
             self.assertTrue(c.vi_pham(d), d)
 

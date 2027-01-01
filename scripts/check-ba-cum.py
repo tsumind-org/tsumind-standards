@@ -37,9 +37,9 @@ chung.TEP_MIEN = TEP_MIEN
 MAU = re.compile(
     r"(?i:\bnguồn\s+mở\b(?!\s+(?:rộng|khoá|khóa|tệp|file|máy)))|(?i:\bopen[\s-]?source\b(?!\.org))"
     r"|(?i:\bkhông\s+(?:(?:hề|bao\s+giờ)\s+)?(?:(?:có|chứa|hiện|hiển\s+thị|gắn|chèn|kèm)\s+)?(?:bất\s+kỳ\s+)?quảng\s+cáo\b(?!\s+độc\s+hại))|(?i:\b(?:no|without)\s+ads\b|\bad[\s-]free\b)"
-    r"|(?i:\bmiễn\s+phí\b)|(?i:\bfree\s+of\s+charge\b|\b(?:completely|100%)\s+free\b|\bfor\s+free\b(?!\s+(?!(?:and|at|forever|from|in|on|to|with)\b)[a-z]))"
+    r"|(?i:\bmiễn\s+phí\b)|(?i:\bfree\s+of\s+charge\b|\b(?:completely|100%)\s+free\b|\bfor\s+free\b(?!\s+(?!(?:and|at|forever|from|in|now|on|to|today|with)\b)[a-z]))"
     r"|\bisAccessibleForFree\b|(?i:[\"']?\bprice[\"']?\s*:\s*[\"']0(?:\.0+)?[\"'])"
-    r"|(?i:[\"']price[\"']\s*:\s*0(?:\.0+)?\s*[,}].*priceCurrency|priceCurrency.*[\"']price[\"']\s*:\s*0(?:\.0+)?\s*(?:[,}]|$))"
+    r"|(?i:[\"']price[\"']\s*:\s*0(?:\.0+)?\s*[,}].{0,300}?priceCurrency|priceCurrency.{0,300}?[\"']price[\"']\s*:\s*0(?:\.0+)?\s*(?:[,}]|$))"
 )
 MAY = re.compile(r"BACUM-MAY\s*:\s*(\S.*)?")
 BO_THEM = re.compile(
@@ -57,7 +57,7 @@ OWNER_HE = {"tsumind-org", "tsugamelabs", "tsutmylink", "tsumind-dev"}
 
 
 def vi_pham(dong: str) -> bool:
-    return bool(MAU.search(CAU_GIAY_PHEP.sub("", unicodedata.normalize("NFC", re.sub(r"&nbsp;|&#160;", " ", dong)))))
+    return bool(MAU.search(CAU_GIAY_PHEP.sub("", unicodedata.normalize("NFC", re.sub(r"&nbsp;|&#160;|&#[xX][aA]0;", " ", dong)))))
 
 
 def owner(goc: Path) -> str:

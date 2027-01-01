@@ -341,6 +341,12 @@ try:
     goi("cat", CUALM, "--bien", "G_TOKEN", vao="g", may="lm")
     chk("--chi-ky: máy này mở được mục máy kia ghi", goi("chay", CUALM, "--", "sh", "-c", '[ "$G_TOKEN" = g ]')[0] == 0)
     chk("--chi-ky: máy kia không mở được mục máy này cất", goi("chay", RIENG, "--", "true")[0] == 0 and goi("chay", RIENG, "--", "true", may="lm")[0] == 2)
+    ma, ra = goi("cat-lai", CUALM)[:2]
+    chk("--chi-ky: cat-lai mục của máy kia bị từ chối, máy kia vẫn mở được mục của mình",
+        ma == 2 and goi("chay", CUALM, "--", "true", may="lm")[0] == 0)
+    chk("--chi-ky: tao --ban-moi mục của máy kia bị từ chối trước khi chạy lệnh",
+        goi("tao", CUALM, "--ban-moi", "--", "sh", "-c", 'echo x > "$KHO_RA/a"; touch "$HOME/da-chay"')[0] == 2 and not list(Path(T).rglob("da-chay")))
+    chk("--chi-ky: --thay-may thì cất được", goi("cat-lai", CUALM, "--thay-may")[0] == 0 and goi("chay", CUALM, "--", "true")[0] == 0)
     chk("--chi-ky: cat-lai cũng không mở cho máy kia", goi("cat-lai", RIENG)[0] == 0 and goi("chay", RIENG, "--", "true", may="lm")[0] == 2)
     ma, ra = goi("kiem")
     chk("--chi-ky: --kiem đạt và nêu tên máy", ma == 0 and "Máy chỉ tin chữ ký" in ra and "lm" in ra)

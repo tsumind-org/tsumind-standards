@@ -8,7 +8,7 @@
 ## 1. Bối cảnh
 
 TsuClass là website lớp học: giáo viên đăng nhập, dùng chung lớp giữa nhiều thiết bị và nhiều giáo viên trong một trường, học sinh vào phòng bằng mã PIN. Máy chủ giữ họ tên và email giáo viên,
-tên và điểm học sinh. ADR-0008 cấm cả hai việc: có tài khoản và để máy chủ giữ dữ liệu người dùng. ADR-0044 dành cho công việc nội bộ của tổ chức, không xét tới dữ liệu của trẻ em, nên không dùng lại được.
+tên, ngày sinh và điểm học sinh. ADR-0008 cấm cả hai việc: có tài khoản và để máy chủ giữ dữ liệu người dùng. ADR-0044 dành cho công việc nội bộ của tổ chức, không xét tới dữ liệu của trẻ em, nên không dùng lại được.
 
 Người dùng là giáo viên và quản trị viên trường, không rành công nghệ. Họ phải vào được chỉ bằng tài khoản Google hoặc địa chỉ email sẵn có, không phải cài đặt gì.
 
@@ -20,6 +20,7 @@ Người dùng là giáo viên và quản trị viên trường, không rành c�
 - Quản trị hệ thống cấp quyền cho email của quản trị viên trường và giáo viên; quản trị viên trường cấp quyền cho giáo viên trong đúng trường mình. Cấp quyền là nhập họ tên, email và vai trò, không cần mã mời.
 - Khu quản trị hệ thống (`/system`) đứng sau Cloudflare Access, chỉ cho danh sách email người vận hành. Mã qua email ở khu này do Cloudflare gửi.
   Máy chủ `MUST` tự kiểm JWT của Access ở từng yêu cầu, không chỉ dựa vào việc trang nằm sau Access. Cho phép bật lớp xác thực thứ hai ở khu này.
+  Phiên Access ở khu này tối đa 1 giờ. Thao tác nhạy cảm vẫn theo quy tắc mã trong 5 phút ở mục 2.2: máy chủ gửi mã tới email lấy từ JWT của Access đã kiểm (`MUST NOT` lấy từ nội dung yêu cầu), mã gắn với email và thao tác đó, dùng một lần.
 - Khu `/teacher` cũ (đăng nhập qua Access) `MUST` gỡ trước khi nhập dữ liệu thật, để giáo viên chỉ còn một trang đăng nhập.
 
 ### 2.2. Đăng nhập

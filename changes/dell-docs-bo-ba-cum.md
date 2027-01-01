@@ -8,3 +8,5 @@ muc: minor
 - `AGENTS.md`: nhắc hạn token ở mọi phiên (khớp `AGENT_PROTOCOL.md` mục 7.5), thêm câu về ba cụm từ. `SECURITY_BASELINE.md` mục 12.8 nêu ngoại lệ ADR-0071.
 - ADR-0071 (chủ dự án 02/01/2027): TsuClass được lưu ngày sinh học sinh, không có bước xác nhận của phụ huynh, vẫn không nhập thông tin nhạy cảm.
 - `CERTIFICATION.md` mục 2.2: JSON-LD không còn `offers` giá `0`.
+- `tsu-kho`: máy chỉ tin chữ ký của máy kia thì không cất đè mục do máy kia ghi (máy kia sẽ mất quyền mở mục của mình); cần thật sự thì thêm `--thay-may`.
+- ADR-0071 mục 2.1: khu `/system` của TsuClass giữ phiên Access tối đa 1 giờ, thao tác nhạy cảm đòi mã email trong 5 phút.

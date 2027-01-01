@@ -85,8 +85,12 @@ def ghi_wt(tep, d):
     sao = tep.with_name(f"{tep.name}.bak-{time.strftime('%Y%m%d-%H%M%S')}")
     shutil.copyfile(tep, sao)
     tam = tep.with_name(tep.name + ".tsu-tam")
-    tam.write_bytes(nd)
-    os.replace(tam, tep)
+    try:
+        tam.write_bytes(nd)
+        os.replace(tam, tep)
+    except OSError:
+        tam.unlink(missing_ok=True)
+        raise
     print(f"ĐÃ GHI {tep} (sao lưu {sao.name})")
 
 
@@ -94,6 +98,7 @@ def main(doi):
     if doi not in (["--kiem"], ["--ghi"]):
         print(__doc__)
         return 0 if doi in (["-h"], ["--help"]) else 2
+    sys.stdout.reconfigure(errors="backslashreplace")  # tên hồ sơ có thể chứa ký tự không in được
     ghi = doi == ["--ghi"]
     thieu = []
     if not shutil.which("starship"):
