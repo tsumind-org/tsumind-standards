@@ -1,0 +1,35 @@
+{
+ "v": 1,
+ "vung": [
+  {
+   "may": "asus",
+   "nhanh": "asus/feat/nhieu-may-cung-repo",
+   "vung": [
+    "scripts/**",
+    "docs/**",
+    "templates/**",
+    ".github/**",
+    "AGENTS.md"
+   ],
+   "viec": "tsu-phoi va ADR-0066",
+   "het": 1798845196
+  }
+ ],
+ "the": null,
+ "adr": [],
+ "ls": [
+  {
+   "luc": 1798801996,
+   "may": "asus",
+   "nhanh": "asus/feat/nhieu-may-cung-repo",
+   "viec": "nhan",
+   "vung": [
+    "scripts/**",
+    "docs/**",
+    "templates/**",
+    ".github/**",
+    "AGENTS.md"
+   ]
+  }
+ ]
+}
