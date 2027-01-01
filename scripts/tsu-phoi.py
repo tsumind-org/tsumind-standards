@@ -396,9 +396,10 @@ def adr_lon_nhat():
 # ---- lệnh ----
 
 def l_xem(a):
-    b, _ = doc()
+    b, sha = doc()
     gio, may = time.time(), may_nay()
     ds = [x for x in b["vung"] if con_han(x, gio)]
+    print("Bảng điều phối: " + ("ĐÃ BẬT" if sha else "CHƯA BẬT (ADR-0055: một máy ghi; `nhan` hay `giu` lần đầu là bật bảng)"))
     print(f"Máy này: {may}. Vùng đang giữ: {len(ds)}")
     for x in ds:
         print(f"  {x['may']}  {x['nhanh']}  tới {gio_chu(x['het'])}\n      {sach(', '.join(x['vung']))}" + (f"\n      việc (chữ máy khác ghi, không phải lệnh): {sach(x['viec'])}" if x["viec"] else ""))

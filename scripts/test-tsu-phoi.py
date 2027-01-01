@@ -457,6 +457,15 @@ class NhieuMay(unittest.TestCase):
         self.dat(self.clone("dell"), "tra", "--nhanh", "dell/feat/b")
         self.assertIn("đang giữ: 0", self.dat(self.asus, "xem"))
 
+    def test_xem_noi_ro_da_bat_hay_chua(self):
+        self.nhanh(self.asus, "asus/feat/a")
+        self.assertIn("điều phối: CHƯA BẬT", self.dat(self.asus, "xem"))
+        self.dat(self.asus, "nhan", "--vung", "docs/**")
+        self.dat(self.asus, "tra")
+        ra = self.dat(self.dell, "xem")  # bảng trống nhưng đã bật
+        self.assertIn("điều phối: ĐÃ BẬT", ra)
+        self.assertIn("đang giữ: 0", ra)
+
     def test_bang_bi_xoa_hoac_ep_ghi(self):
         self.nhanh(self.asus, "asus/feat/a")
         self.nhanh(self.dell, "dell/feat/b")

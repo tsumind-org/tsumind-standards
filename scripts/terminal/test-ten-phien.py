@@ -45,6 +45,27 @@ class T(unittest.TestCase):
             self.dat(may, url)
             self.assertEqual(self.chay(*a), (0, mong))
 
+    def test_loi_mo(self):
+        self.dat("asus", "https://github.com/tsumind-org/tsumind.git")
+        ma, ra = self.chay("thi-cong", "W1", "--mo", "64")
+        self.assertEqual(ma, 0)
+        for x in ("`Thi công Website TsuMIND ASUS W1`", "tsu-kenh doc 64 --het", "logs/state/asus.md", "không thêm quyền", "tsu-phoi xem", "hỏi nơi giao", "trả lời `đã nhận`", "không chạy `tsu-phoi nhan`", "hooks/kiem-mot-may.py", "origin/main"):
+            self.assertIn(x, ra)
+        ma, ra = self.chay("thi-cong", "--mo")
+        self.assertEqual(ma, 0)
+        self.assertNotIn("tsu-kenh doc", ra)
+        ra = self.chay("ra-soat", "--mo", "64")[1]
+        self.assertIn("không sửa tệp", ra)
+        self.assertNotIn("4. Nhận vùng", ra)
+        self.dat("asus", "https://github.com/xanuicam/ubnd.git")
+        ra = self.chay("thi-cong", "--mo", "63")[1]
+        self.assertIn("./agents.sh dp", ra)
+        self.assertNotIn("tsu-phoi", ra)
+        self.assertIn("ghi trong `AGENTS.md`", ra)
+        self.assertNotIn("logs/", ra)  # repo này không có logs/STATE.md
+        for a in (["--mo"], ["thi-cong", "--mo", ""], ["thi-cong", "--mo", "0"], ["thi-cong", "--mo", "$(id)"], ["thi-cong", "--mo", "1", "2"], ["thi-cong", "--mo", "1\n"]):
+            self.assertEqual(self.chay(*a), (2, ""), a)
+
     def test_nhac_tmux(self):
         self.dat("dell", "https://github.com/a/b.git")
         for vai, tmux, nhac in (("dieu-phoi", "", True), ("dieu-phoi", "/tmp/x,1,0", False), ("thi-cong", "", False)):

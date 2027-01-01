@@ -218,6 +218,7 @@
 | [`templates/MO_NGOAI_APP.md`](templates/MO_NGOAI_APP.md) | Modal xác nhận mở ra ngoài app, danh sách trắng URL, ca test (ADR-0030) | Mẫu |
 | [`templates/HANDOVER.md`](templates/HANDOVER.md) | Mẫu phiếu bàn giao | Mẫu |
 | [`templates/PHAT-TRIEN.md`](templates/PHAT-TRIEN.md) | Mẫu `docs/vi/PHAT-TRIEN.md`: target x64, vòng Debug x64, chạy tay ARM64 (`TESTING_QUALITY.md` 9) | Mẫu |
+| [`templates/PHIEU_GIAO_VIEC.md`](templates/PHIEU_GIAO_VIEC.md) | Mẫu phiếu giao việc giữa các máy (`AGENT_PROTOCOL.md` 7.9) | Mẫu |
 | [`templates/PHIEU_TRAO_DOI.md`](templates/PHIEU_TRAO_DOI.md) | Mẫu phiếu trao đổi liên dự án `KN`/`XD`/`HD`/`LO` (`AGENT_PROTOCOL.md` 7.2) | Mẫu |
 | [`templates/PHIEU_WEBSITE_CHINH.md`](templates/PHIEU_WEBSITE_CHINH.md) | Mẫu phiếu `WEB` gửi website chính `tsumind.com` | Mẫu |
 | [`templates/ADR.md`](templates/ADR.md) | Mẫu ghi quyết định kiến trúc | Mẫu |
