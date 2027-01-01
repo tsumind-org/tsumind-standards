@@ -6,7 +6,8 @@
 #   scripts/dat-versions-env.sh --chi-moi-truong tsumind-org/<repo>   # tạo Environment + 2 chính sách, KHÔNG đặt secret
 #     (mã thoát 1 với dòng "chưa có secret" là BÌNH THƯỜNG ở bước này - secret do tsumind đặt sau)
 #   tsu-kv --tai-khoan may-agent-ghi chay versions-raise-<sp> -- scripts/dat-versions-env.sh tsumind-org/<repo>
-#   scripts/dat-versions-env.sh --kiem tsumind-org/<repo>     # chỉ đọc: Environment, chính sách nhánh/thẻ, TÊN secret
+#   scripts/dat-versions-env.sh --oidc tsumind-org/<repo>     # repo nâng bằng OIDC: tạo Environment + 2 chính sách, kiểm KHÔNG có secret nào
+#   scripts/dat-versions-env.sh --kiem [--oidc] tsumind-org/<repo>     # chỉ đọc: Environment, chính sách nhánh/thẻ, TÊN secret
 #
 # Bí mật RIÊNG từng sản phẩm (HD-0210, VR1/HD-0065): phiên website chính `tsumind` cấp bằng `scripts/bi-mat-nang-ban-ke.sh --dat <sp>
 # <repo> <kênh,...>` (sinh, đặt secret repo, đăng ký băm ở máy chủ). Cách thường dùng: `--chi-moi-truong` rồi gửi phiếu cho tsumind.
@@ -21,11 +22,13 @@ ENV_NAME=versions
 SECRET=TSU_VERSIONS_TOKEN
 KIEM=0
 CHI_MT=0
+OIDC=0
 repos=()
 for a in "$@"; do
   case "$a" in
     --kiem) KIEM=1 ;;
     --chi-moi-truong) CHI_MT=1 ;;
+    --oidc) OIDC=1; CHI_MT=1 ;;
     -h|--help) sed -n '2,/^set -euo/p' "$0" | sed '$d'; exit 0 ;;
     -*) echo "tham số lạ: $a" >&2; exit 2 ;;
     *)
@@ -33,7 +36,7 @@ for a in "$@"; do
       repos+=("$a") ;;
   esac
 done
-[[ ${#repos[@]} -gt 0 ]] || { echo "dùng: $0 [--kiem|--chi-moi-truong] <owner/repo>..." >&2; exit 2; }
+[[ ${#repos[@]} -gt 0 ]] || { echo "dùng: $0 [--kiem|--chi-moi-truong|--oidc] <owner/repo>..." >&2; exit 2; }
 
 if [[ -z "${GH_TOKEN:-}" ]]; then
   GH_TOKEN="$(gh auth token --user tsumind-dev 2>/dev/null || true)"
@@ -68,14 +71,21 @@ kiem_repo() {
   grep -qx 'tag:v\*' <<< "$pol" || { echo "  TRƯỢT $r: thiếu chính sách thẻ v*"; ok=1; }
   thua="$(grep -vx -e 'branch:main' -e 'tag:v\*' <<< "$pol" | grep -v '^$' | paste -sd ' ' - || true)"
   [[ -z "$thua" ]] || { echo "  TRƯỢT $r: chính sách triển khai thừa ($thua) - chỉ được branch:main + tag:v*"; ok=1; }
-  names="$(gh secret list --env "$ENV_NAME" -R "$r" --json name --jq '.[].name' 2>/dev/null || true)"
-  grep -qx "$SECRET" <<< "$names" || { echo "  TRƯỢT $r: Environment $ENV_NAME chưa có secret $SECRET"; ok=1; }
-  khac="$(grep -vx "$SECRET" <<< "$names" | grep -v '^$' | paste -sd ' ' - || true)"
-  [[ -z "$khac" ]] || { echo "  TRƯỢT $r: Environment $ENV_NAME có secret khác ($khac) - chỉ được giữ $SECRET"; ok=1; }
+  names="$(gh secret list --env "$ENV_NAME" -R "$r" --json name --jq '.[].name' 2>/dev/null)" || { names=""; echo "  TRƯỢT $r: không đọc được danh sách secret của Environment $ENV_NAME"; ok=1; }
+  if [[ $OIDC == 1 ]]; then
+    khac="$(grep -v '^$' <<< "$names" | paste -sd ' ' - || true)"
+    [[ -z "$khac" ]] || { echo "  TRƯỢT $r: Environment $ENV_NAME còn secret ($khac) - đường OIDC không dùng secret, gỡ khi lượt nâng bằng OIDC đã chạy được"; ok=1; }
+  else
+    grep -qx "$SECRET" <<< "$names" || { echo "  TRƯỢT $r: Environment $ENV_NAME chưa có secret $SECRET"; ok=1; }
+    khac="$(grep -vx "$SECRET" <<< "$names" | grep -v '^$' | paste -sd ' ' - || true)"
+    [[ -z "$khac" ]] || { echo "  TRƯỢT $r: Environment $ENV_NAME có secret khác ($khac) - chỉ được giữ $SECRET"; ok=1; }
+  fi
   # Chính sách thẻ v* chỉ cô lập được khi thẻ v* có ruleset (chặn người ghi repo đẩy thẻ trỏ commit nhánh phụ có workflow bị sửa).
   rs="$(gh api "repos/$r/rulesets" --jq '.[] | select(.target == "tag" and .enforcement == "active") | .name' 2>/dev/null || true)"
   [[ -n "$rs" ]] || { echo "  TRƯỢT $r: chưa có ruleset thẻ đang bật bảo vệ v* (APP_INTEGRITY.md 2.1.3 điểm 1)"; ok=1; }
-  [[ $ok == 0 ]] && echo "  ĐẠT  $r: Environment $ENV_NAME (main + v*), chỉ secret $SECRET, ruleset thẻ có"
+  local mo_ta="chỉ secret $SECRET"
+  [[ $OIDC == 0 ]] || mo_ta="không secret (OIDC)"
+  [[ $ok == 0 ]] && echo "  ĐẠT  $r: Environment $ENV_NAME (main + v*), $mo_ta, ruleset thẻ có"
   return $ok
 }
 
