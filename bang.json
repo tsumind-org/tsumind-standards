@@ -28,7 +28,11 @@
    "het": 1798855043
   }
  ],
- "the": null,
+ "the": {
+  "may": "asus",
+  "nhanh": "asus/fix/va-tsu-phoi",
+  "het": 1798817823
+ },
  "adr": [
   {
    "so": 66,
@@ -47,6 +51,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798812423,
+   "may": "asus",
+   "nhanh": "asus/fix/va-tsu-phoi",
+   "viec": "giu"
+  },
   {
    "luc": 1798811843,
    "may": "asus",
