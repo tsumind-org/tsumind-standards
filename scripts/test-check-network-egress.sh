@@ -315,10 +315,12 @@ d=$(cw cw-gsi); echo 's.src = "https://accounts.google.com/gsi/client";' > "$d/s
 d=$(cw cw-csp); echo "const c = \"connect-src 'self' https://api.resend.com\";" > "$d/src/csp.ts"; expect 1 "class-web: trang không gọi thẳng máy chủ đã duyệt" "$d" "không gọi thẳng"
 d=$(cw cw-noi); echo 'env.STORE.fetch("https://kho.internal/x")' > "$d/src/b.ts"; expect 0 "class-web: service binding .internal" "$d"
 printf '%s\n' 'env.STORE.fetch(`https://kho.internal${path}`)' > "$d/src/b.ts"; expect 1 "class-web: nối chuỗi liền sau .internal vẫn trượt" "$d" "máy chủ động"
-for m in 'fetch("https://kho.internal" + duong)' 'fetch("https://api.resend.com" + ".evil.com/x")' "fetch('https://kho.internal'.concat(d))"; do
+for m in 'fetch("https://kho.internal" + duong)' 'fetch("https://api.resend.com" + ".evil.com/x")' "fetch('https://kho.internal'.concat(d))" \
+  'fetch(("https://kho.internal") + d)' 'fetch("https://kho.internal:443" + d)' 'fetch(["https://kho.internal", d].join(""))'; do
   printf '%s\n' "$m" > "$d/src/b.ts"; expect 1 "class-web: nối sau dấu nháy vẫn trượt ($m)" "$d" "máy chủ động"
 done
 echo 'fetch("https://kho.internal/" + duong)' > "$d/src/b.ts"; expect 0 "class-web: nối sau dấu / thì đạt" "$d"
+echo 'const a = "http://localhost" + duong, b = ["https://kho.internal/", d].join("");' > "$d/src/b.ts"; expect 0 "class-web: máy cục bộ và join sau dấu / thì đạt" "$d"
 echo 's.src = "//accounts.google.com/gsi/client";' > "$d/src/b.ts"; expect 1 "class-web: script Google dạng //" "$d" "script đăng nhập"
 echo 's.src = "https://accounts.google.com:443/./gsi/client";' > "$d/src/b.ts"; expect 1 "class-web: script Google có cổng" "$d" "script đăng nhập"
 echo 'const ok = 1;' > "$d/src/b.ts"
@@ -336,6 +338,24 @@ const c = "default-src 'self'; script-src 'self' https://cdn.la.io";
 const c = `connect-src 'self' ${them}`;
 const c = { "connect-src": "https://api.resend.com" };
 const c = "connect-src 'self' wss:";
+const c = { connectSrc: ["'self'", "https://api.resend.com"] };
+const c = { scriptSrc: ["'self'", "https://cdn.la.io"] };
+const c = { scriptSrcElem: ["'self'", 'cdn.la.io'] };
+const c = { defaultSrc: "'self' https://cdn.la.io" };
+const c = "connect-src 'self' 203.0.113.9";
+const c = "connect-src 'self' my_host.evil.com";
+const c = "connect-src 'self' localhost:3000";
+const c = "connect-src 'self' [2001:db8::1]";
+const c = "script-src 'self' 'unsafe-inline'";
+const c = "script-src 'self' 'unsafe-eval'";
+const c = "script-src 'self' data:";
+const c = { scriptSrc: ["'self'", "blob:"] };
+const c = { scriptSrc: ["'self'", "'unsafe-inline'"] };
+const c = "default-src 'self' 'unsafe-inline'";
+const c = `script-src 'self' ${dev ? "'unsafe-eval'" : ""}`;
+const c = `script-src 'self' ${dev ? "x" : ""} https://cdn.la.io`;
+const c = 'script-src \'self\' \'unsafe-inline\'';
+const c = 'connect-src \'self\' api.resend.com';
 CSP_XAU
 while IFS= read -r m; do
   printf '%s\n' "$m" > "$d/src/csp.tsx"; expect 0 "class-web CSP đạt: $m" "$d"
@@ -345,9 +365,19 @@ const c = { "connect-src": ["'self'"], "img-src": ["data:"] }; a.b(c * 2);
 const c = ["connect-src 'self'", `script-src ${["'self'"].concat(bam).join(" ")}`, "frame-ancestors 'none'"];
 const c = `script-src 'self' 'nonce-${n}' 'strict-dynamic'`;
 if (/script-src[^;]*unsafe-inline/.test(policy)) loi.push("script-src có unsafe-inline");
+const c = { connectSrc: ["'self'"], scriptSrc: ["'self'", "'nonce-abc'"], imgSrc: ["data:"] };
+const c = { scriptSrc: cfg.them }; const scriptSrc = policy.value;
+const c = { "script-src": [nguon.self, "'self'"] };
+const c = 'connect-src \'self\''; const d = foo.bar;
+const c = 1; // connect-src xem README.md
+const c = "script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:";
+const c = policy.split("connect-src")[1].trim().value;
 CSP_TOT
 rm "$d/src/csp.tsx"; mkdir -p "$d/public"
 printf "/*\n  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.la.io\n" > "$d/public/_headers"; expect 1 "class-web: script-src lạ trong _headers" "$d" "chỉ dùng 'self'"
+for m in 203.0.113.9 my_host.evil.com localhost:3000; do
+  printf "/*\n  Content-Security-Policy: default-src 'self'; connect-src 'self' $m\n" > "$d/public/_headers"; expect 1 "class-web: connect-src $m trong _headers" "$d" "chỉ dùng 'self'"
+done
 printf "/*\n  Content-Security-Policy: default-src 'self'; script-src 'self'; connect-src 'self'\n" > "$d/public/_headers"; expect 0 "class-web: _headers đúng" "$d"
 d=$(mk app-noi); echo 'fetch("https://kho.internal/x")' > "$d/src/b.ts"; expect 1 "app thường: .internal vẫn trượt" "$d" "kho.internal"
 d=$(cw cw-http); echo 'fetch("http://api.resend.com/a")' > "$d/src/b.ts"; expect 1 "class-web: http tới máy chủ duyệt vẫn trượt" "$d" "không mã hoá"

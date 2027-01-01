@@ -736,25 +736,53 @@ WV2_DEP = {
     ".csproj": re.compile(r'Include="Microsoft\.Web\.WebView2"'),
 }
 # class-web (ADR-0071): connect-src, script-src, default-src chỉ nhận 'self', băm, nonce; không nhận tên máy chủ nào.
+NOI_SAU = re.compile(r"(?::\d+)?[\"'`]\s*\)*\s*(?:\+|\.concat\b|,[^\]]*\]\s*\.join\(\s*(?:\"\"|''|``)\s*\))")
 GSI_RE = re.compile(r"(?i)//accounts\.google\.com\.?(?::\d+)?/+(?:\./+)*gsi\b")
-CSP_LOP = re.compile(r"(?i)\b((?:connect|script|default)-src(?:-elem)?)(?![\w-])")
-CSP_TU_KHOA = re.compile(r"(?i)'(?:self|none|nonce-|sha\d+-|unsafe-|wasm-|strict-|report-)[^']*'")
-CSP_NGUON = re.compile(r"(?i)(?:https?|wss?):[^\s\"'`;,\]]*|(?<![\w/*.])\*(?![*/])[\w.:-]*|(?<![\w./$-])[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\b(?!\s*\()")
+CSP_LOP = re.compile(r"(?i)\b((?:connect|script|default)(?:-src(?:-(?:elem|attr))?|src(?:elem|attr)?))(?![\w-])")
+CSP_TU_KHOA = re.compile(r"(?i)'(?:self|none|strict-dynamic|report-sample|nonce-[^'\s]*|sha(?:256|384|512)-[^'\s]*)\\?'")
+CSP_NGUON = re.compile(r"(?i)'(?:unsafe|wasm)-[\w-]+\\?'|(?<![\w-])(?:data|blob|filesystem|mediastream):(?!:)|(?:https?|wss?):[^\s\"'`;,\]]*"
+                       r"|(?<![\w/*.])\*(?![*/])[\w.:-]*|(?<![\w./$-])(?:localhost\b|\d{1,3}(?:\.\d{1,3}){3}\b|\[[0-9a-f]*:[0-9a-f:.]+\])"
+                       r"|(?<![\w./$-])[a-z0-9_-]+(?:\.[a-z0-9_-]+)*\.[a-z]{2,}\b(?!\s*\()")
+NOI_SUY = re.compile(r"\$\{(?:[^{}]|\{[^{}]*\})*\}")
+CHUOI_MA = re.compile(r'"([^"\n]*)"|`([^`]*)`|\'((?:\\.|[^\'\\\n])*)\'')
 
 def csp_lop_ngoai(chi_thi, sau):
-    """Nguồn đầu tiên không được phép trong phần giá trị đứng sau tên chỉ thị; None nếu không có. Nhận chuỗi, mảng và `"tên": [...]`."""
-    m = re.match(r"[\"'`]?\s*[:,]\s*", sau)
-    mang = False
+    """Nguồn đầu tiên không được phép trong phần giá trị đứng sau tên chỉ thị; None nếu không có.
+    Nhận chuỗi CSP (`connect-src 'self' ...`), cặp `"connect-src": ...` hay `connectSrc: ...` với giá trị là chuỗi hoặc mảng, và mảng có tên chỉ thị ở đầu.
+    Chỉ đọc chữ nằm trong chuỗi, nên tên biến như `cfg.them` không bị coi là tên máy chủ."""
+    bieu_thuc = []  # mã trong ${...}: chỉ xét các chuỗi bên trong
+
+    def tach(doan):
+        bieu_thuc.extend(NOI_SUY.findall(doan))
+        return NOI_SUY.sub("${}", doan)
+
+    def chuoi(doan):
+        return [next(g for g in x.groups() if g is not None) for x in CHUOI_MA.finditer(doan)]
+
+    m = re.match(r"[\"'`]?\s*([:,])\s*", sau)
     if m:
-        sau = sau[m.end():]
-        mang = sau[:1] == "[" or "," in m.group(0)
-        sau = sau[1:] if sau[:1] in "[\"`" and sau[:2] != "\"'" else sau.removeprefix('"')
-    doan = re.split(r"\]" if mang else r"[;\n\"`]", sau, maxsplit=1)[0]
-    doan = CSP_TU_KHOA.sub(" ", doan)
-    if chi_thi.startswith("connect") and "${" in doan:
+        con = sau[m.end():]
+        if con[:1] == "[" or m.group(1) == ",":
+            gia_tri = chuoi(tach(re.split(r"\](?![\"'`])", con[1:] if con[:1] == "[" else con, maxsplit=1)[0]))
+        else:
+            x = CHUOI_MA.match(con)
+            gia_tri = chuoi(tach(x.group(0))) if x else []
+    elif "-" in chi_thi and re.match(r"\s|\$\{", sau):
+        giu = NOI_SUY.sub(lambda k: "\x00" * len(k.group(0)), sau)  # dấu nháy trong ${...} không kết thúc chuỗi
+        doan = tach(sau[:re.search(r"[;\n\"`]|$", giu).start()])
+        doan = CSP_TU_KHOA.sub(" ", doan)
+        gia_tri = [re.split(r"(?<![\\\w])'(?!(?:unsafe|wasm)-)", doan, maxsplit=1)[0]]
+    else:
+        return None  # biểu thức chính quy, tên biến hay lời gọi hàm, không phải giá trị CSP
+    if chi_thi.startswith("connect") and any("${" in g for g in gia_tri):
         return "${...}"
-    x = CSP_NGUON.search(re.sub(r"\$\{[^}]*\}", " ", doan))
-    return x.group(0) if x else None
+    for bt in bieu_thuc:
+        gia_tri += chuoi(bt)
+    for g in gia_tri:
+        x = CSP_NGUON.search(CSP_TU_KHOA.sub(" ", g.replace("${}", "")))
+        if x:
+            return x.group(0)
+    return None
 
 CSP_BARE = {"*", "https:", "http:", "wss:", "ws:"}
 CSP_SRC = re.compile(r"(?i)^(?:(?:https?|wss?)://)?(\*\.)?[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)+\.?(:\d+|:\*)?(/\S*)?$")
@@ -867,7 +895,7 @@ for rel in files():
                 if web_duyet and h.lower() in srv_hosts and KHONG_MA_HOA.match(mt.group(0)):
                     viol.append(f"{rel}:{n}: '{mt.group(0)}' không mã hoá - phải https/wss (ADR-{so_web})")
                     continue
-                if kind == "class-web" and re.match(r"[\"'`]\s*(?:\+|\.concat\b)", ln[mt.end():]):
+                if kind == "class-web" and h.lower() not in ("localhost", "127.0.0.1") and NOI_SAU.match(ln[mt.end():]):
                     viol.append(f"{rel}:{n}: máy chủ động '{mt.group(0)}' + ... không xác minh được - đặt dấu / ngay sau tên máy chủ (ADR-0071 mục 3)")
                     continue
                 if not host_ok(h):
@@ -883,17 +911,17 @@ for rel in files():
             if loi:
                 viol.append(f"{rel}:{n}: {loi}")
 
-    if kind == "class-web" and (ext in CODE_EXT or ext in (".toml", ".json", ".jsonc") or base == "_headers"):
+    if kind == "class-web" and (ext in CODE_EXT or ext in (".toml", ".json", ".jsonc", ".html", ".htm", ".astro") or base == "_headers"):
         for n, ln in enumerate(text.splitlines(), 1):
             if not COMMENT_LINE.match(ln) and GSI_RE.search(ln):
                 viol.append(f"{rel}:{n}: script đăng nhập của Google - chuyển hướng phía máy chủ, không nhúng script bên thứ ba (ADR-0071 mục 2.2)")
         for mt in CSP_LOP.finditer(text):
             dau = text.rfind("\n", 0, mt.start()) + 1
-            if COMMENT_LINE.match(text[dau:mt.end()]):
+            if COMMENT_LINE.match(text[dau:mt.end()]) or re.search(r"\s//\s", text[dau:mt.start()]):
                 continue
             nguon = csp_lop_ngoai(mt.group(1).lower(), text[mt.end():mt.end() + 2000])
             if nguon:
-                viol.append(f"{rel}:{text.count(chr(10), 0, mt.start()) + 1}: CSP {mt.group(1)} có nguồn '{nguon}' - trang lớp học chỉ dùng 'self', "
+                viol.append(f"{rel}:{text.count(chr(10), 0, mt.start()) + 1}: CSP {mt.group(1)} có nguồn '{nguon}' - trang lớp học chỉ dùng 'self', băm hoặc nonce, "
                             "không gọi thẳng máy chủ bên thứ ba (ADR-0071 mục 2.2)")
 
     if "connect-src" in text and (ext in {".html", ".htm", ".astro", ".ts", ".js", ".mjs", ".toml", ".json"} or base == "_headers"):

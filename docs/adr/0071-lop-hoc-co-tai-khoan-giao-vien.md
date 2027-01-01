@@ -42,23 +42,26 @@ Vì không có lớp xác thực thứ hai, máy chủ `MUST`:
 - Lần đầu vào bằng Google thì gắn tài khoản với mã `sub`, từ đó so theo `sub`. Chỉ tự gắn khi Google là bên quản lý địa chỉ đó: email `@gmail.com`, hoặc `hd` trùng tên miền của email. Trường hợp khác phải nhập
   mã gửi qua email một lần trước khi gắn. `sub` khác với `sub` đã gắn thì từ chối; quản trị viên gỡ gắn được, gỡ thì thu hồi mọi phiên.
   Đổi email của tài khoản thì gỡ cả `sub` lẫn mọi passkey và thu hồi mọi phiên, để người giữ email cũ không vào lại được.
-- Giới hạn tần suất, mức mặc định (đổi thì ghi lý do vào `docs/THREAT_MODEL.md` của repo): mỗi email tối đa 5 mã và 10 lần nhập sai trong một giờ, tính chung mọi trình duyệt; mỗi IP tối đa 100 yêu cầu đăng nhập
+- Giới hạn tần suất, mức mặc định (đổi thì ghi lý do vào `docs/THREAT_MODEL.md` của repo): mỗi email tối đa 5 mã và 10 lần nhập sai trong một giờ, 15 mã và 20 lần nhập sai trong một ngày, tính chung mọi trình duyệt; mỗi IP tối đa 100 yêu cầu đăng nhập
   trong 10 phút, vì cả trường thường chung một IP. Chạm trần theo email thì trang vẫn trả cùng một câu như khi gửi được. Giới hạn theo email `MUST NOT` khoá đường Google, passkey hay phiên đang mở.
+  Chạm trần ngày thì báo cho quản trị viên của trường. Rủi ro còn lại được chấp nhận: người biết email của một giáo viên có thể cố ý dùng hết trần của email đó, và trong ngày ấy giáo viên phải vào bằng Google hoặc passkey.
+  Trang đăng nhập nêu hai lối này ngay dưới ô nhập mã.
   Bộ đếm đặt ở nơi dùng chung như Durable Object; biến trong bộ nhớ của Workers tách theo từng bản chạy nên không tính.
 - Phiên ở cookie `__Host-`, `HttpOnly`, `Secure`, `SameSite=Lax`, tối đa 8 giờ; yêu cầu ghi phải kiểm `Origin`. Khoá tài khoản, đổi vai trò, đổi email thì thu hồi mọi phiên ngay.
 - Thêm passkey phải xác nhận bằng mã gửi qua email hoặc passkey đã có, rồi gửi thư báo cho chủ tài khoản. Thiếu bước này, người dùng nhờ máy đang mở phiên có thể gắn passkey của họ và vào lại mãi.
 - Thao tác nhạy cảm đòi nhập mã gửi qua email (hoặc passkey) trong 5 phút gần nhất: thêm passkey, gỡ gắn Google, cấp hay đổi vai trò quản trị viên, đổi email, xoá tài khoản, xuất toàn bộ dữ liệu của trường, xoá hẳn trước hạn. Xoá lớp chỉ cần hỏi lại,
   vì khôi phục được.
-- Trang không gọi thẳng máy chủ của bên thứ ba: CSP `connect-src 'self'`; `script-src` chỉ có `'self'`, băm hoặc nonce.
+- Trang không gọi thẳng máy chủ của bên thứ ba: CSP `connect-src 'self'`; `script-src` và `default-src` chỉ có `'self'`, `'none'`, băm hoặc nonce (được kèm `'strict-dynamic'`), không có `'unsafe-inline'`, `'unsafe-eval'`, `data:`, `blob:`.
 
 #### Phòng của học sinh (mã PIN)
 
 Học sinh vào phòng bằng mã PIN, không có tài khoản, nên máy chủ `MUST`:
 
 - Sinh PIN ngẫu nhiên bằng bộ sinh an toàn, ít nhất 6 chữ số, không trùng phòng đang mở. PIN hết hiệu lực khi đóng phòng, và chậm nhất 12 giờ sau khi mở.
-- Trả lời giống nhau khi PIN sai và khi phòng đã đóng. Giới hạn số PIN sai: 30 lần trong 10 phút mỗi IP, và có trần chung cho cả hệ thống để chặn dò từ nhiều IP; chạm trần thì chỉ chậm lại việc vào phòng mới,
+- Trả lời giống nhau khi PIN sai và khi phòng đã đóng. Giới hạn số PIN sai: 30 lần trong 10 phút mỗi IP, và trần chung cho cả hệ thống 1000 lần trong 10 phút để chặn dò từ nhiều IP (đổi số thì ghi lý do vào `docs/THREAT_MODEL.md` của repo); chạm trần thì chỉ chậm lại việc vào phòng mới,
   không đẩy học sinh đang ở trong phòng ra.
-- Học sinh chỉ thấy phần cần cho hoạt động đang chạy. `MUST NOT` trả về email giáo viên, tên trường, điểm đã lưu hay danh sách lớp đầy đủ. Hoạt động cần chọn tên thì chỉ trả tên gọi trong lớp, không kèm điểm.
+- Học sinh chỉ thấy phần cần cho hoạt động đang chạy. `MUST NOT` trả về email giáo viên, tên trường, điểm đã lưu hay danh sách lớp đầy đủ, tức là tên kèm điểm, mã nội bộ, hoặc học sinh của lớp khác.
+  Chỉ hoạt động mà giáo viên bật chọn tên mới trả danh sách tên gọi của đúng lớp đó, và chỉ những tên chưa có người chọn.
   Giáo viên chủ động chiếu bảng xếp hạng của lượt chơi thì được.
 - Giáo viên đóng phòng, đổi PIN và mời một người ra khỏi phòng được.
 
@@ -66,8 +69,8 @@ Học sinh vào phòng bằng mã PIN, không có tài khoản, nên máy chủ 
 
 - Giáo viên: họ tên, email, trường, vai trò, mã `sub` của Google, khoá công khai của passkey nếu có. Học sinh: tên hiển thị trong lớp và điểm.
 - Dữ liệu vận hành: bộ câu hỏi, mã tài khoản nội bộ, bản băm của mã đăng nhập (xoá khi dùng xong hoặc hết hạn), nhật ký quản trị (tối đa 365 ngày), nhật ký sửa lớp và đăng nhập (tối đa 180 ngày). Nhật ký `MUST NOT` chứa
-  điểm hay tên đầy đủ của học sinh. Địa chỉ IP chỉ nằm trong bộ đếm giới hạn tần suất dưới dạng băm có khoá,
-  tự xoá trong 24 giờ, không đưa vào nhật ký.
+  điểm hay tên đầy đủ của học sinh. Địa chỉ IP và email trong bộ đếm giới hạn tần suất chỉ ở dạng băm có khoá,
+  tự xoá trong 24 giờ sau lần đếm cuối, không đưa vào nhật ký. Sổ các lần xoá chỉ giữ mã nội bộ, thời điểm và người xoá, tối đa 60 ngày như mục 2.5.
 - Bản trước của danh sách lớp, giữ tối đa 30 ngày để khôi phục, có tên và điểm học sinh. Đây là dữ liệu học sinh chứ không phải nhật ký: cùng mức bảo vệ và quyền xem như bản đang dùng, và trang quyền riêng tư phải nêu.
 - `MUST NOT` thu: ngày sinh, địa chỉ, số điện thoại, ảnh, mã định danh của học sinh, vị trí, dữ liệu sức khoẻ.
 - Giao diện nhập danh sách lớp nhắc giáo viên có thể dùng tên gọi ngắn hoặc số thứ tự thay cho họ tên đầy đủ.
@@ -120,7 +123,8 @@ Học sinh vào phòng bằng mã PIN, không có tài khoản, nên máy chủ 
   Địa chỉ `.internal` của service binding được chấp nhận khi có dấu `/` ngay sau tên máy chủ (`https://kho.internal/${duong}`); nối chuỗi liền sau tên thì trượt, vì không biết chắc máy chủ là gì.
 - `check-central-login.sh`: repo khai trang đăng nhập của mình ở `.central-login-allow` với luật `L5-trang-dang-nhap`, lý do nhắc ADR này. `MUST NOT` khai các luật khác (ô mật khẩu, SDK nhà cung cấp, WebView, password grant).
 - Cổng tĩnh không kiểm được mục 2.2, 2.5 và 2.6: repo phải có phép thử riêng và lượt rà độc lập. Cổng cũng không biết tệp nào chạy ở trình duyệt, không thấy chuỗi ghép qua nhiều dòng hay nhiều biến,
-  và không báo khi thiếu hẳn CSP. Vì vậy repo `MUST` có hai phép thử: gói JavaScript gửi tới trình duyệt không chứa tên `api.resend.com`, `oauth2.googleapis.com`; và tiêu đề CSP của trang đã dựng đúng mục 2.2.
+  không báo khi thiếu hẳn CSP, không tính được giá trị của biến hay `${...}` trong `script-src`, chuỗi CSP ghép bằng dấu `+`, mảng lồng nhau, tên máy chủ một chữ như `intranet`, tệp `.mts`,
+  và không xét `img-src`, `frame-src`, `form-action`. Vì vậy repo `MUST` có hai phép thử: gói JavaScript gửi tới trình duyệt không chứa tên `api.resend.com`, `oauth2.googleapis.com`; và tiêu đề CSP của trang đã dựng đúng mục 2.2.
 
 ## 4. Sản phẩm được duyệt
 
