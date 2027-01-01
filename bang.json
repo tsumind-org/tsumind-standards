@@ -26,10 +26,14 @@
     "docs/PRODUCT_POLICY.md",
     "AGENTS.md",
     "docs/SECURITY_BASELINE.md",
-    "scripts/kho/**"
+    "scripts/kho/**",
+    "docs/adr/0060-kho-khoa-ma-hoa-tren-onedrive.md",
+    "docs/adr/0071-lop-hoc-co-tai-khoan-giao-vien.md",
+    "docs/CERTIFICATION.md",
+    "docs/LEGAL_COMPLIANCE.md"
    ],
-   "viec": "ba cụm từ, dòng nhắc hạn, tsu-kho tách tin chữ ký",
-   "het": 1798873806
+   "viec": "chốt khoá khôi phục, dữ liệu học sinh",
+   "het": 1798874529
   }
  ],
  "the": null,
@@ -66,6 +70,18 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798831329,
+   "may": "dell",
+   "nhanh": "dell/docs/bo-ba-cum",
+   "viec": "nhan",
+   "vung": [
+    "docs/adr/0060-kho-khoa-ma-hoa-tren-onedrive.md",
+    "docs/adr/0071-lop-hoc-co-tai-khoan-giao-vien.md",
+    "docs/CERTIFICATION.md",
+    "docs/LEGAL_COMPLIANCE.md"
+   ]
+  },
   {
    "luc": 1798830606,
    "may": "dell",
