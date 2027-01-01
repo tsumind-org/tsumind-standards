@@ -965,12 +965,17 @@ Sự cố 05/12/2026: deploy key của bot excavator (scoop-bucket) và bot cậ
 | Khoá ký phát hành | `tsu-kho` | `<owner>/<repo>/ky-phat-hanh/<tên>` | `tsu-kho chay <mục> -- <lệnh>` | bản sao lưu khoá ký (mục 12.12), chủ dự án khôi phục |
 | Khoá ký cập nhật | `tsu-kho` | `<owner>/<repo>/ky-cap-nhat/<tên>` | `tsu-kho chay <mục> -- <lệnh>` | như trên |
 | Cấu hình, dữ liệu có bí mật | `tsu-kho` | `<owner>/<repo>/cau-hinh/<tên>` hoặc `du-lieu/<tên>` | `tsu-kho chay <mục> -- <lệnh>` | như trên |
-| Bí mật CI production | GitHub Environment của từng repo | theo workflow | chỉ workflow đọc | tạo lại từ nơi gốc |
+| Bí mật CI production | GitHub Environment của từng repo | theo workflow | chỉ workflow đọc | khoá ký: nạp lại đúng khoá cũ từ `tsu-kho`, `MUST NOT` sinh khoá mới; token: tạo token mới, thu hồi token cũ |
 | Mật khẩu, 2FA, khoá khôi phục của chủ dự án | Bitwarden Password Manager và bản giấy | chủ dự án đặt | chỉ chủ dự án | bản giấy |
 
+    Token chưa có trong Bitwarden thì `tsu-kho` là nơi gốc (ADR-0060 mục 2 điểm 7). Danh sách ngoại lệ ở ADR-0058 mục 3 giữ nguyên. Bí mật của dự án khách ở kho riêng của khách, `MUST NOT` đưa vào kho TsuMIND.
+    Khoá ký giấy phép (`tsu-lic`) `MUST NOT` vào kho nào trong bảng này; chủ dự án giữ.
 11. Repo `SHOULD` có bảng "Bí mật dùng ở repo này" trong `AGENTS.md` (mẫu `templates/AGENTS.downstream.md` mục B.1). Repo công khai `MUST NOT` ghi tên bó hay tên mục, chỉ trỏ tới repo riêng tư giữ bảng.
-12. Khoá, token còn nằm rải rác ở nơi cũ (thư mục trên OneDrive, tệp trong nhà, tệp văn phòng) thì cất vào nơi gốc rồi mới bỏ bản cũ. Trước khi bỏ bản cũ `MUST` mở được bản mới bằng **chính khoá khôi phục
-    chủ dự án đang giữ**, và chủ dự án đồng ý cho từng nơi. Thử bằng khoá tạm chỉ chứng minh tệp mã hoá lành, không chứng minh chủ dự án còn khoá riêng.
+12. Khoá, token còn nằm rải rác ở nơi cũ (thư mục trên OneDrive, tệp trong nhà, tệp văn phòng) thì cất vào nơi gốc rồi mới bỏ bản cũ. Chỉ bỏ bản cũ khi chủ dự án đồng ý cho từng nơi và:
+    - Mục ở `tsu-kho`: 👤 chủ dự án đã tự mở được bản mới bằng **chính khoá khôi phục đang giữ**, trong terminal riêng. Agent `MUST NOT` xin, đọc hay dùng khoá này (mục 12.12). Thử bằng khoá tạm chỉ chứng minh tệp mã hoá lành,
+      không chứng minh chủ dự án còn khoá riêng.
+    - Token ở Bitwarden: `tsu-kv so-sanh` khớp và `tsu-kv xac-minh` báo sống (mục 12.7 điểm 2).
+    - Bản cũ là bản rõ trên OneDrive: vẫn theo điểm 5 (báo, mở phiếu `XK`); cất rồi xoá là chưa đủ.
 
 ---
 

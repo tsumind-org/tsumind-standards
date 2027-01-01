@@ -7,7 +7,7 @@
 > Nguồn gốc: phiếu điều phối `tsumind` `logs/handover/20261123-EM1_ra-soat-email-toan-he.md` (đo đạc 23-25/11/2026).
 
 > **Địa chỉ CÔNG BỐ là `@tsumind.com`** (bảng mục 3.1: `security`, `contact`, `privacy`). `@tsudev.com` (mục 3.2) chỉ còn để
-> NHẬN thư cũ, và để b4djl1h-cmdb gửi từ `ptsam@`; mọi thư khác gửi từ `@tsumind.com` (mục 6). `MUST NOT` công bố địa chỉ không có trong mục 3.1:
+> NHẬN thư cũ, và để b4djl1h-cmdb gửi từ `ptsam@`; thư khác `MUST` gửi từ `@tsumind.com`, dịch vụ cũ đổi ở lần triển khai kế (mục 6). `MUST NOT` công bố địa chỉ chỉ để gửi hoặc không có trong mục 3.1:
 > `tsumind.com` từ chối (550) mọi địa chỉ chưa có luật.
 
 ## 1. Tóm tắt cho agent (đọc trước khi đụng tới email)
@@ -87,9 +87,9 @@ Mọi địa chỉ dưới đây có luật `tsudev: <địa chỉ> - <mục đ�
 | `tsufiles-donut@tsudev.com` | chuyển tiếp | TsuFiles                                                                          |
 | `ban@tsudev.com`            | chuyển tiếp | b4djl1h-cmdb                                                                      |
 | `ptsam@tsudev.com`          | chuyển tiếp | b4djl1h-cmdb - địa chỉ GỬI qua Resend (thư trả lời quay về đây)                   |
-| `notifications@tsudev.com`  | chuyển tiếp | Địa chỉ GỬI thư thông báo qua Resend                                              |
-| `no-reply@tsudev.com`       | chuyển tiếp | Địa chỉ GỬI thư giao dịch (xác minh, quên mật khẩu, OTP) - **cách viết chuẩn**    |
-| `noreply@tsudev.com`        | chuyển tiếp | Biệt danh cũ của `no-reply@` - giữ cho mã cũ; mã mới `MUST` dùng `no-reply@`      |
+| `notifications@tsudev.com`  | chuyển tiếp | Địa chỉ gửi cũ, chỉ còn nhận; mã mới gửi từ `notifications@tsumind.com` (mục 6)   |
+| `no-reply@tsudev.com`       | chuyển tiếp | Địa chỉ gửi cũ, chỉ còn nhận; mã mới gửi từ `no-reply@tsumind.com` (mục 6)        |
+| `noreply@tsudev.com`        | chuyển tiếp | Biệt danh cũ của `no-reply@`, giữ cho mã cũ; `MUST NOT` dùng trong mã mới         |
 | `tls-rpt@tsudev.com`        | chuyển tiếp | Báo cáo TLS-RPT (RFC 8460) cho MTA-STS, khoảng 1-3 thư/ngày                       |
 | `dmarc@tsudev.com`          | **bỏ (drop)** | Giữ chỗ - KHÔNG nằm trong `rua`; báo cáo DMARC do Cloudflare DMARC Management nhận (mục 5.2) |
 

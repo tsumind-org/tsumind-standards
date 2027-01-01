@@ -11,9 +11,9 @@ Mới nhất trên cùng.
 ## 13.191.0 - 01/01/2027
 
 - `SECURITY_BASELINE.md` mục 12.15 điểm 10-12: bảng "cần gì, lấy ở đâu" cho token, khoá ký, cấu hình, bí mật CI; bảng bí mật trong `AGENTS.md` của repo riêng tư; điều kiện trước khi bỏ bản cũ.
-- `DESIGN_SYSTEM.md` mục 5.2, `TESTING_QUALITY.md` mục 5 (phiếu KN-TDSBJ): ô nhận tiếng Việt trên Android không khai kiểu mật khẩu, thử Telex và VNI bằng bàn phím thật trước lần phát hành đầu.
+- `DESIGN_SYSTEM.md` mục 5.2, `TESTING_QUALITY.md` mục 5 (phiếu KN-0114): ô nhận tiếng Việt trên Android không khai kiểu mật khẩu, thử Telex và VNI bằng bàn phím thật trước lần phát hành đầu.
 - `EMAIL.md` v1.5.0: `no-reply@tsumind.com`, `notifications@tsumind.com` đã nhận được thư; thư giao dịch và thông báo gửi từ `@tsumind.com`.
-- `nang-ban-ke.py`: GitHub trả thân rỗng hoặc sai kiểu khi hỏi danh sách bản phát hành thì báo lỗi, không coi là "chưa có bản nào".
+- `nang-ban-ke.py`: GitHub trả thân rỗng hoặc sai kiểu khi hỏi bản phát hành hay manifest Scoop thì báo lỗi, không coi là "chưa có bản nào" hoặc "đã xuất bản".
 
 ## 13.190.4 - 01/01/2027
 
