@@ -22,10 +22,14 @@
     "scripts/terminal/test-giao-dien.py",
     "docs/DISK_AND_WSL_SAFETY.md",
     "docs/MACHINE_REBUILD.md",
-    "scripts/sync-scripts.list"
+    "scripts/sync-scripts.list",
+    "docs/PRODUCT_POLICY.md",
+    "AGENTS.md",
+    "docs/SECURITY_BASELINE.md",
+    "scripts/kho/**"
    ],
-   "viec": "Bỏ ba cụm",
-   "het": 1798872930
+   "viec": "ba cụm từ, dòng nhắc hạn, tsu-kho tách tin chữ ký",
+   "het": 1798873806
   }
  ],
  "the": null,
@@ -62,6 +66,18 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798830606,
+   "may": "dell",
+   "nhanh": "dell/docs/bo-ba-cum",
+   "viec": "nhan",
+   "vung": [
+    "docs/PRODUCT_POLICY.md",
+    "AGENTS.md",
+    "docs/SECURITY_BASELINE.md",
+    "scripts/kho/**"
+   ]
+  },
   {
    "luc": 1798830585,
    "may": "dell",
