@@ -20,10 +20,11 @@
     "docs/adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md",
     "docs/adr/0021-chi-tieng-viet-uu-tien-toc-do.md",
     "docs/DISTRIBUTION_TRUST.md",
-    "docs/adr/0056*"
+    "docs/adr/0056*",
+    "templates/legal/PRIVACY_POLICY.md"
    ],
-   "viec": "ngoại lệ trò chơi ADR-0069, 0070",
-   "het": 1798859122
+   "viec": "quảng cáo có thưởng bản quốc tế, sao lưu Drive",
+   "het": 1798859993
   }
  ],
  "the": null,
@@ -50,6 +51,15 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798816793,
+   "may": "dell",
+   "nhanh": "dell/feat/tro-choi-quoc-te-va-dang-nhap",
+   "viec": "nhan",
+   "vung": [
+    "templates/legal/PRIVACY_POLICY.md"
+   ]
+  },
   {
    "luc": 1798816066,
    "may": "asus",
