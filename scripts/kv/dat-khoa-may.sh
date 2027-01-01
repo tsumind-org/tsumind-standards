@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # dat-khoa-may.sh - CHỦ DỰ ÁN chạy ở terminal thật: nối một máy vào kho bí mật, đủ ba tài khoản (ADR-0052 mục 3, mẫu của máy LM ở LM-135).
-#   bash scripts/kv/dat-khoa-may.sh <dell|lm|vp> [tài khoản...]     mặc định: may-agent-doc may-agent-ghi may-dieu-phoi
+#   bash scripts/kv/dat-khoa-may.sh <dell|lm|vp|asus> [tài khoản...]     mặc định: may-agent-doc may-agent-ghi may-dieu-phoi
 # Với từng tài khoản: in tên token cần tạo và hạn, nhận token qua `tsu-kv dat-khoa` (nhập ẩn), dọn clipboard, so project, ghi sổ hạn.
 # Script không tạo token (chỉ tạo được trên web, cần 2FA), không nhận token qua đối số, không in giá trị.
 # Mã thoát: 0 đủ | 1 có tài khoản chưa đạt | 2 lỗi dùng, hoặc agent gọi
@@ -15,7 +15,7 @@ if [ -n "${CLAUDECODE:-}${CLAUDE_CODE_SESSION_ID:-}" ]; then
   echo "Việc này chỉ chủ dự án làm, ở terminal riêng ngoài Claude Code (SECURITY_BASELINE 12.7 điểm 3)." >&2; exit 2
 fi
 MAY="${1:-}"
-case "$MAY" in dell | lm | vp) shift ;; *) sed -n '2,3p' "$0" >&2; exit 2 ;; esac
+case "$MAY" in dell | lm | vp | asus) shift ;; *) sed -n '2,3p' "$0" >&2; exit 2 ;; esac
 [ -t 0 ] && [ -t 1 ] || { echo "Cần terminal thật để nhập ẩn, không qua ống hay tiền tố '!'." >&2; exit 2; }
 [ $# -gt 0 ] || set -- may-agent-doc may-agent-ghi may-dieu-phoi
 

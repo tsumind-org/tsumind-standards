@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tsu-kenh - kênh phiếu chung cho mọi máy của hệ (dell, lm, vp), chạy trên Issues của repo riêng tư (ADR-0059).
+"""tsu-kenh - kênh phiếu chung cho mọi máy của hệ (dell, lm, vp, asus), chạy trên Issues của repo riêng tư (ADR-0059).
 
 Mỗi phiếu là một issue, GitHub tự cấp số nên hai máy gửi cùng lúc không tranh số. Trả lời là bình luận của issue đó.
 
@@ -37,12 +37,12 @@ import time
 import unicodedata
 from pathlib import Path
 
-MAY = ("dell", "lm", "vp")
+MAY = ("dell", "lm", "vp", "asus")
 MAY_THEO_TEN = {"tsumind-dev": "vp", "tsumind-dell": "dell"}
 REPO = os.environ.get("TSU_KENH_REPO", "tsumind-org/agent-kb")
 TAI_KHOAN = set(os.environ.get("TSU_KENH_TAI_KHOAN", "tsumind-dev").split(","))
 TT = Path(os.environ.get("TSU_KENH_TT", Path.home() / ".local/state/tsumind/kenh"))
-DAU = re.compile(r"^Từ máy: (dell|lm|vp)$", re.M)
+DAU = re.compile(r"^Từ máy: (dell|lm|vp|asus)$", re.M)
 REPO_RE = re.compile(r"^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$")
 PHIEU_RE = re.compile(r"/\d{8}_[A-Z]{2,4}-[0-9A-Z]+[^/]*\.md$")  # khuôn ADR-0017
 # Luật riêng của hệ (`.gitleaks.toml` bộ quy ước), không có trong luật mặc định của gitleaks. Không có danh sách miễn: bị chặn nhầm thì viết lại câu.
@@ -74,7 +74,7 @@ def nhan_may() -> str:
         v = v or MAY_THEO_TEN.get(socket.gethostname().split(".")[0].lower(), "")
     v = v.strip().lower()
     if v not in MAY:
-        raise Loi("chưa khai nhãn máy: `git config --global tsumind.may dell|lm|vp`", 2)
+        raise Loi("chưa khai nhãn máy: `git config --global tsumind.may dell|lm|vp|asus`", 2)
     return v
 
 
@@ -376,7 +376,7 @@ def lenh_tra_loi(a, may: str) -> int:
     nd = doc_noi_dung(a.tep)
     quet_bi_mat(nd)
     i = lay_phieu(a.so, may)
-    ben_kia = {n.split(":")[1] for n in nhan(i) if re.fullmatch(r"(tu|den):(dell|lm|vp)", n)} - {may}
+    ben_kia = {n.split(":")[1] for n in nhan(i) if re.fullmatch(r"(tu|den):(dell|lm|vp|asus)", n)} - {may}
     chan_khi_con_phieu(may, ben_kia)
     if chua_doc(i, may, TrangThai().moc(a.so)):
         raise Loi(f"phiếu #{a.so} còn mục chưa đọc: chạy `tsu-kenh doc {a.so}` trước")

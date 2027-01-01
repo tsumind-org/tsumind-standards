@@ -61,7 +61,7 @@ Bitwarden Secrets Manager (gói Free, máy chủ US) giữ token nền tảng; a
 **1.3 Đưa access token vào máy** - mở cửa sổ WSL RIÊNG (không phải phiên agent):
 
 ```bash
-bash scripts/kv/dat-khoa-may.sh vp    # hoặc dell, lm: làm lần lượt ba tài khoản, gồm cả bước 1.2 điểm 5, dọn clipboard và sổ hạn
+bash scripts/kv/dat-khoa-may.sh vp    # hoặc dell, lm, asus: làm lần lượt ba tài khoản, gồm cả bước 1.2 điểm 5, dọn clipboard và sổ hạn
 ```
 
 Làm tay từng tài khoản:

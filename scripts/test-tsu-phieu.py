@@ -75,9 +75,9 @@ def main() -> int:
             return "".join(run(em, *lenh).stdout.splitlines()[:1])
         (base / "ban-do.tsv").write_text("PRJ-0101\tapp\n")
         for lenh, tien in ((("moi", "RS", "hai-may", "--repo", str(a), "--xem-truoc"), "RS"), (("prj",), "PRJ")):
-            ra_may = [may(m, *lenh) for m in ("vp", "dell", "lm")]
+            ra_may = [may(m, *lenh) for m in ("vp", "dell", "lm", "asus")]
             du = [int(x.rsplit("-", 1)[1]) % 4 if x.startswith(tien) else -1 for x in ra_may]
-            ca(f"ba máy cấp {tien} cùng lúc không trùng", du == [1, 2, 3], str(ra_may))
+            ca(f"bốn máy cấp {tien} cùng lúc không trùng", du == [1, 2, 3, 0], str(ra_may))
         day = [may("dell", "moi", "RS", f"lien-tiep-{i}", "--repo", str(a)) for i in range(3)]
         ca("cùng máy cấp liên tiếp: đúng dãy của máy, không lặp", day == ["RS-0002", "RS-0006", "RS-0010"], str(day))
         ca("máy chưa khai nhãn ⇒ cảnh báo", "chưa khai nhãn" in r1.stderr, r1.stderr)
