@@ -2,22 +2,6 @@
  "v": 1,
  "vung": [
   {
-   "may": "asus",
-   "nhanh": "asus/docs/dang-nhap-tro-choi",
-   "vung": [
-    "docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md",
-    "docs/adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md",
-    "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
-    "docs/AUTH_AND_ACCOUNT.md",
-    "docs/INSTALL_LOCATIONS.md",
-    "docs/PLAN.md",
-    "docs/APP_INTEGRITY.md",
-    "templates/legal/PRIVACY_POLICY.md"
-   ],
-   "viec": "ADR-0072: sửa theo rà độc lập",
-   "het": 1798875564
-  },
-  {
    "may": "dell",
    "nhanh": "dell/feat/khoa-khoi-phuc",
    "vung": [
@@ -83,6 +67,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798842640,
+   "may": "asus",
+   "nhanh": "asus/docs/dang-nhap-tro-choi",
+   "viec": "tra",
+   "cua": [
+    "asus",
+    "asus/docs/dang-nhap-tro-choi"
+   ]
+  },
   {
    "luc": 1798841769,
    "may": "dell",
@@ -1041,36 +1035,6 @@
     "scripts/terminal/**",
     "docs/DISK_AND_WSL_SAFETY.md",
     "docs/MACHINE_REBUILD.md"
-   ]
-  },
-  {
-   "luc": 1798804195,
-   "may": "dell",
-   "nhanh": "dell/feat/mau-thay-doi",
-   "viec": "nhan",
-   "vung": [
-    ".github/pull_request_template.md",
-    ".github/workflows/standards.yml",
-    "AGENTS.md",
-    "docs/AGENT_PROTOCOL.md",
-    "docs/GIT_WORKFLOW.md",
-    "docs/PROJECT_STRUCTURE.md",
-    "docs/VERSIONING.md",
-    "docs/adr/0066-nhieu-may-cung-mot-repo.md",
-    "docs/adr/0067-mau-thay-doi-va-nhat-ky-tung-may.md",
-    "scripts/agent-hooks/phase-context.py",
-    "scripts/check-standards.sh",
-    "scripts/luu-y.py",
-    "scripts/nang-phien-ban.py",
-    "scripts/ruleset-mau.py",
-    "scripts/sync-scripts.list",
-    "scripts/test-luu-y.py",
-    "scripts/test-nang-phien-ban.py",
-    "scripts/test-thay-doi.py",
-    "scripts/test-tsu-phoi.py",
-    "scripts/thay-doi.py",
-    "scripts/tsu-phoi.py",
-    "scripts/viec-trung.py"
    ]
   }
  ]
