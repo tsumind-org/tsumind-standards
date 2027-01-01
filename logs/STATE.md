@@ -16,7 +16,7 @@
 > `logs/STATE_LUU_TRU.md`; tìm mọi nơi bằng `python3 scripts/luu-y.py --tim <chữ>`.
 
 > **01/01/2027 - `13.185.4` đến `13.190.2`** (`dell`): `ap-mau-quyen` gỡ biến ghim mã phiên bản mô hình, `tsu-kenh nghe` 15 giây, cổng chạy mượt cho trò chơi (KN-0110), `trinh-duyet-nop` thêm `wdsi`.
-> Đã công bố tsuscan `26.12.3102`, tsudisk `26.12.3101`. Còn NHÁP vì cờ antivirus: tsucontact `26.12.3102`, tsuswico `26.12.3101`, sound-db `26.12.3102` (hạn nộp 02/01/2027).
+> Đã công bố tsuscan `26.12.3102`, tsudisk `26.12.3101`. Còn NHÁP vì cờ antivirus: tsucontact `26.12.3102`, tsuswico `26.12.3101`, sound-db `26.12.3102`. 01/01/2027 đã gửi DeepInstinct, Arctic Wolf, Skyhigh từ `security@tsumind.com`; còn Microsoft cho tsucontact (hạn 02/01/2027, chờ chủ dự án). Đo lại 04/01-08/01.
 > **Chờ 👤**: tsucwico tạo khoá updater 2026B (ADR-0006 của repo đó) rồi mới gắn thẻ; cho `dell` vào kho khoá (kênh #41) để gửi thư báo nhầm; hồ sơ Edge cũ của phiên `dell-google`.
 > **Bước tiếp**: kênh #40 (`lm`), báo các repo chuyển nâng bản kê sang OIDC (`13.190.0`), đo lại antivirus 02-08/01/2027. Dọn build: 0 GB (không build).
 > Đã gộp bản vá phụ thuộc ở tsutramon, app-la-ban, tsucwico, app-lich (#88; #89 đang chờ CI), qulythuchi và 3 PR phiếu `tsumind-infra`. Hoãn TypeScript 7 ở app-la-ban (`typescript-eslint` chưa hỗ trợ). `ws` còn `8.23.1` ở `tsumind-game-kit`.
