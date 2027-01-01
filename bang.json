@@ -22,10 +22,11 @@
    "may": "asus",
    "nhanh": "asus/docs/nhac-han-moi-phien",
    "vung": [
-    "scripts/agent-hooks/README.md"
+    "scripts/agent-hooks/README.md",
+    "scripts/agent-hooks/test-ap-mau-quyen.py"
    ],
-   "viec": "Nhac han token o moi phien + phase xoa token",
-   "het": 1798870013
+   "viec": "Sua du lieu thu",
+   "het": 1798870346
   }
  ],
  "the": null,
@@ -62,6 +63,15 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798827146,
+   "may": "asus",
+   "nhanh": "asus/docs/nhac-han-moi-phien",
+   "viec": "nhan",
+   "vung": [
+    "scripts/agent-hooks/test-ap-mau-quyen.py"
+   ]
+  },
   {
    "luc": 1798826813,
    "may": "asus",
