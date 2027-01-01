@@ -39,6 +39,17 @@
    ],
    "viec": "ADR-0067 mẩu thay đổi",
    "het": 1798847395
+  },
+  {
+   "may": "asus",
+   "nhanh": "asus/feat/tmux-bat-buoc",
+   "vung": [
+    "scripts/terminal/**",
+    "docs/DISK_AND_WSL_SAFETY.md",
+    "docs/MACHINE_REBUILD.md"
+   ],
+   "viec": "bắt buộc tmux, kiểm máy",
+   "het": 1798847721
   }
  ],
  "the": {
@@ -59,6 +70,17 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798804521,
+   "may": "asus",
+   "nhanh": "asus/feat/tmux-bat-buoc",
+   "viec": "nhan",
+   "vung": [
+    "scripts/terminal/**",
+    "docs/DISK_AND_WSL_SAFETY.md",
+    "docs/MACHINE_REBUILD.md"
+   ]
+  },
   {
    "luc": 1798804195,
    "may": "dell",
