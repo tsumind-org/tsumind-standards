@@ -241,7 +241,7 @@ không kiểm được (5, 7) đạt dòng Xong khi riêng.
    runner lấy bằng `gh api` rồi đưa thẳng qua ống dẫn, không in ra. **Xong khi** agent đọc được nhật ký và mã thoát 0.
 8. **Thư mục tạm của phiên** (KN-0073): `python3 -I scripts/thu-muc-tam.py --cai`, rồi mở terminal mới. **Xong khi** `--kiem` thoát 0 và không ghi "phiên này mở trước khi đặt".
 
-9. **PostgreSQL, Redis** (máy cần chạy test với cơ sở dữ liệu): cài bằng apt, chạy qua systemd, chỉ nghe loopback. Cấu hình để ở tệp riêng trong `conf.d`, không sửa tệp gốc của gói.
+9. **PostgreSQL, Redis** (máy cần chạy test với cơ sở dữ liệu): cài bằng apt, chạy qua systemd, chỉ nghe loopback. Cấu hình để ở tệp riêng trong `conf.d`. Redis không tự nạp thư mục đó: thêm một dòng `include` vào `redis.conf`. Xong thì kiểm địa chỉ đang nghe bằng `ss -ltn`.
    Role PostgreSQL theo tài khoản Linux, có `CREATEDB`, không superuser. `synchronous_commit=off` chỉ dùng cho máy lập trình. **Xong khi** `ss -ltn` chỉ thấy hai cổng đó ở `127.0.0.1`/`[::1]`.
 10. **Trình quản lý phiên bản như `mise`** dùng được thay cho điểm 4 nếu `node --version` đúng `docs/toolchains.json` ở cả shell không tương tác. Dịch vụ hệ thống vẫn theo điểm 2.
 11. **Tăng tốc dựng** (`mold`, `sccache`, `ccache`): được dùng, không bắt buộc. `MUST NOT` đặt `MAKEFLAGS=-j$(nproc)` toàn cục: mỗi phiên agent sẽ chiếm hết nhân, trái hàng đợi `nang`.
@@ -363,6 +363,8 @@ Xoá đúng dòng `keo-khoa-ky` khỏi `~/.ssh/authorized_keys` ở máy cho ké
 | liên kết trỏ ra ngoài | khoá thật nằm ngoài `~/.config/tsumind` nên không được sao lưu | chép tệp thật vào thư mục |
 
 ## 23. Đổi tên máy
+
+Máy mới: khai nhãn (bước 1) và clone đủ repo, gồm `agent-kb`, **trước khi** cấp mã phiếu đầu tiên. Thiếu một trong hai thì số cấp ra có thể trùng số cũ.
 
 Tên máy dạng `TSUMIND-<TÊN>`, cả tên không quá 15 ký tự. Nhãn máy (`dell`, `lm`, `vp`, `asus`) không đổi, nên phiếu, nhánh và ADR-0055 không bị ảnh hưởng.
 

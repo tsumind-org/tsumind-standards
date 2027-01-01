@@ -5,7 +5,7 @@ Mã phiếu: `<LOAI>-<NNNN>` (vd. `HD-0042`), số tuần tự TOÀN HỆ theo t
 từng repo: `<LOAI>-<NNNN>.<repo>`. Tệp: `logs/handover/YYYYMMDD_<MÃ>_<chu-de>.md`. Phiên không có sổ (máy khác, đám mây):
 mã tạm `<LOAI>-T<4 ký tự Crockford base32>`, đổi sang số chính bằng `chinh-thuc` khi về máy agent.
 
-Mỗi máy một dãy số riêng (XD-0100): số chia 4 dư 1 = vp, 2 = dell, 3 = lm. Hai máy cấp cùng lúc không trùng. Nhãn máy:
+Mỗi máy một dãy số riêng (XD-0100): số chia 4 dư 1 = vp, 2 = dell, 3 = lm, 0 = asus. Hai máy cấp cùng lúc không trùng. Nhãn máy:
 `git config --global tsumind.may <nhãn>` (ADR-0055).
 
 Cấp mã luôn `git fetch` mọi repo của máy trước (ADR-0055, HD-0263). Repo nhận không fetch được: `moi` cấp mã tạm, lệnh khác dừng (mã 2).

@@ -40,10 +40,10 @@ Trước mỗi thao tác `MUST` kiểm và ghi kết quả vào nhật ký:
    `HKCU\Software\Microsoft\Windows\CurrentVersion\Lxss\*\BasePath`.
 
 6. **Chia lại ổ có chứa VHDX** (KN-T9G0Z). Quy trình ghép từ một lần làm thật và D1, D2; bản ghép **chưa chạy thử trọn vẹn**:
-   1. Chỉ đọc: bố cục phân vùng, nội dung từng ổ kể cả thùng rác, BitLocker, pagefile, app và dịch vụ trỏ tới ổ sắp xoá.
+   1. Chỉ đọc: bố cục phân vùng, nội dung từng ổ kể cả thùng rác, BitLocker, pagefile, app và dịch vụ trỏ tới ổ sắp xoá. Pagefile nằm trên ổ sắp xoá thì chuyển đi và khởi động lại trước.
    2. Đủ D1. Cắm sạc; không có DISM hay Windows Update đang chạy.
-   3. 👤 xác nhận cầm khoá khôi phục BitLocker, rồi tắt WSL theo điểm 2. Từ đây script chạy trên Windows, agent trong WSL không theo được.
-   4. Ngay trước khi xoá, script kiểm lại số thứ tự phân vùng và ổ thật sự trống. Khác lúc lập kế hoạch thì dừng, không sửa gì.
+   3. 👤 xác nhận cầm khoá khôi phục BitLocker, tắt WSL theo điểm 2, rồi tự chạy script trên Windows. Agent trong WSL không theo được từ bước này.
+   4. Ngay trước khi xoá, script kiểm lại: WSL vẫn tắt và không tiến trình nào giữ `ext4.vhdx`; số đĩa, GUID, kích thước, số thứ tự phân vùng đúng như kế hoạch; ổ sắp xoá thật sự trống. Một điều sai thì dừng, không sửa gì.
    5. Xoá, nới, tạo lại; ghi nhật ký trước và sau. Không đụng phân vùng Recovery.
    6. Kiểm kích thước, sức khoẻ ổ, `manage-bde -status`; mở WSL, xem nhật ký kernel có lỗi ext4 không. Ổ tạo lại có khoá BitLocker mới: chờ `Protection On` rồi mới cất dữ liệu, và cất khoá mới.
 
@@ -98,7 +98,7 @@ Mỗi nguyên tắc D1-D4 sản phẩm đã cài `MUST` có test tích hợp tro
 | Mã độc | CIM `root/Microsoft/Windows/Defender` (`MSFT_MpThreatDetection`), `MpCmdRun.exe -Scan -ScanType 3 -File <đường dẫn> -DisableRemediation` | Tệp bị Defender chặn đọc ⇒ WSL báo "Invalid argument" |
 | Phần cứng | CIM `MSFT_PhysicalDisk`, `chkdsk C: /scan`, `[IO.DriveInfo]` | `Get-PhysicalDisk \| Format-Table` hỏng khi module Utility hỏng |
 | Interop | `wsl.exe` từ distro khác: output UTF-16 ⇒ `tr -d '\0'`; truyền script qua tệp trong `%TEMP%` | stdin heredoc có lúc không tới |
-| Thu hồi trước khi nén | `wsl.exe -u root --exec /usr/sbin/fstrim -av` | `--exec` không có `/usr/sbin` trong PATH: gọi `fstrim` trần báo `execvpe failed`. Trim trượt là điều kiện DỪNG, vì nén sẽ gần như không thu hồi (KN-0030) |
+| Thu hồi trước khi nén | `wsl.exe -u root --exec /usr/sbin/fstrim -av` (👤 chạy, hoặc agent khi chủ dự án cho phép: `MACHINE_REBUILD.md` mục 18 điểm 12) | `--exec` không có `/usr/sbin` trong PATH: gọi `fstrim` trần báo `execvpe failed`. Trim trượt là điều kiện DỪNG, vì nén sẽ gần như không thu hồi (KN-0030) |
 | Xuất distro | `wsl --export <distro> -` từ distro PHỤ hoặc Windows, khi distro chính đã dừng (ADR-0025 mục 3) | Lệnh **dừng distro đang chạy** ngay khi bắt đầu: xuất từ bên trong chính nó là tự giết tiến trình nhận dữ liệu + mọi phiên agent |
 
 ## 4. Phân công sản phẩm (phiếu con WR1)
