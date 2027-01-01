@@ -22,7 +22,7 @@ Lời chủ dự án ngày 02/01/2027 (nguyên văn phần quyết định):
 ### 2.1. Màn hình chọn lối vào
 
 - Lần mở đầu tiên hiện hai nút ngang hàng: **"Đăng nhập bằng Google"** và **"Chơi với tư cách khách"**.
-- Dưới nút khách có một dòng: "Điểm chỉ lưu trên máy này, không xếp hạng, không đồng bộ. Gỡ trò chơi là mất."
+- Dưới nút khách có một dòng: "Điểm chỉ lưu trên máy này, không đồng bộ. Gỡ trò chơi là mất." Khi đã có xếp hạng (mục 2.4) thêm chữ "không xếp hạng".
 - Đã chọn khách thì `MUST NOT` hỏi hay nhắc đăng nhập lại. Nút đăng nhập còn ở Cài đặt và màn hình bảng xếp hạng.
 - Trước khi mở trang của Google có hộp thoại ngắn: gửi gì, lưu ở đâu, xoá thế nào. Không mạng thì lối khách vẫn chạy.
 - Không nhà cung cấp nào khác. Facebook vẫn bị cấm.
@@ -33,20 +33,28 @@ Lời chủ dự án ngày 02/01/2027 (nguyên văn phần quyết định):
 - `MUST NOT` gọi mạng tới Google hay máy chủ xếp hạng, không cấp định danh, không xếp hạng trên hệ thống, không đồng bộ.
 - Gỡ hoặc cài lại trò chơi thì dữ liệu khách mất. Android: `allowBackup="false"`. Windows: trình gỡ cài đặt xoá thư mục dữ liệu khách
   (ngoại lệ của `INSTALL_LOCATIONS.md` mục 1 điểm 3). Website: mất khi xoá dữ liệu trình duyệt.
+- Android thêm `dataExtractionRules` chặn chuyển dữ liệu máy sang máy. Trình gỡ Windows chỉ xoá khi người dùng gỡ thật, không xoá khi chạy
+  trong lúc cập nhật. Bản Scoop hay di động không chạy trình gỡ, nên Cài đặt `MUST` có nút "Xoá dữ liệu trên máy này".
+- Dữ liệu tách riêng cho khách và cho từng tài khoản. Đăng nhập tài khoản khác `MUST NOT` tự ghép dữ liệu của tài khoản trước; ghép dữ liệu
+  khách chỉ sau khi người chơi xác nhận. Đăng xuất không biến dữ liệu tài khoản thành dữ liệu khách.
 - **Cập nhật** phiên bản `MUST NOT` làm mất dữ liệu khách.
-- Khách đăng nhập sau: giữ dữ liệu trên máy, được sao lưu, nhưng điểm đã đạt ở chế độ khách không đưa lên bảng xếp hạng.
+- Khách đăng nhập sau: giữ dữ liệu trên máy, được sao lưu khi đã xác nhận ghép, nhưng điểm đạt ở chế độ khách không đưa lên bảng xếp hạng.
+  Điểm khách mang dấu nguồn gốc, giữ qua sao lưu và khôi phục; chỉ ván bắt đầu sau khi đăng nhập mới được gửi, máy chủ vẫn tự kiểm.
 
 ### 2.3. Đăng nhập Google: sao lưu
 
 Theo ADR-0070 (thư mục `drive.appdata`, không máy chủ của hệ). Chủ dự án duyệt sẵn cho mọi trò chơi: khi làm, agent thêm dòng vào bảng
-mục 4 ADR-0070 trong PR của bộ quy ước, không cần hỏi lại. Mục này thay ADR-0070 ở điểm "nút đăng nhập chỉ nằm trong Cài đặt".
+mục 4 ADR-0070 trong PR của bộ quy ước, không cần hỏi lại. Thứ tự bắt buộc: PR thêm dòng, phát hành bộ quy ước, repo trò chơi đồng bộ,
+rồi mới dựng được (cổng đọc bảng ở `.standards/`). `check-central-login.sh` khai ngoại lệ theo ADR-0070 mục 3. Mục này thay ADR-0070 ở điểm "nút đăng nhập chỉ nằm trong Cài đặt".
 
 ### 2.4. Đăng nhập Google: xếp hạng trên hệ thống
 
 Xếp hạng cần máy chủ nhận dữ liệu người chơi, là đường mạng mới. Điều kiện:
 
-1. Dữ liệu tối thiểu: mã người chơi suy một chiều từ `sub` của Google, biệt danh do người chơi tự đặt, điểm, thời điểm. Không email, tên thật, ảnh.
-2. Quyền Google thêm duy nhất là `openid`. Máy chủ kiểm mã định danh của Google và không tin điểm do máy gửi lên mà không kiểm.
+1. Dữ liệu tối thiểu: mã người chơi là HMAC-SHA256 của `sub` Google với khoá chỉ có ở máy chủ, tách theo từng trò chơi, không công khai;
+   biệt danh; điểm; thời điểm. Không email, tên thật, ảnh. Biệt danh mặc định ngẫu nhiên, đổi được, có lọc, báo cáo, gỡ và thời hạn lưu.
+2. Quyền Google thêm duy nhất là `openid`. Máy chủ kiểm chữ ký, `iss`, `aud`, `exp`, `nonce` của ID token rồi tự tính mã người chơi, không
+   nhận mã do máy gửi; không tin điểm do máy gửi lên mà không kiểm.
 3. Người chơi xoá được dữ liệu xếp hạng ngay trong trò chơi và trên website (yêu cầu của cửa hàng).
 4. Trang quyền riêng tư, mục An toàn dữ liệu và hồ sơ cửa hàng khai đúng việc này.
 5. Máy chủ dùng gói miễn phí, vùng gần Việt Nam. Thiết kế một lần, dùng chung (Phase TC1 ở `PLAN.md`), kèm sửa `check-network-egress.sh`.
@@ -73,13 +81,16 @@ Không hỏi tuổi chỉ để bật đăng nhập sao lưu (ADR-0070 mục 2.6
 | ADR-0070 mục 2.1, 2.5, 4 | Nút ở màn hình đầu; cho phép xếp hạng theo mục 2.4; mọi trò chơi được duyệt sẵn | `drive.appdata`, ba máy chủ Google, cấm Facebook |
 
 - Nơi lưu điểm xếp hạng: máy chủ dùng chung do Phase TC1 thiết kế, **không** phải Drive của người chơi. Chưa có máy chủ thì chưa có xếp hạng.
-- `network-egress.json` và cổng mạng: sao lưu dùng khối `game_cloud_save` sẵn có; khối cho xếp hạng do Phase TC1 thêm, trước đó cổng vẫn từ chối.
+- `network-egress.json` và cổng mạng: sao lưu dùng khối `game_cloud_save` sẵn có; khối cho xếp hạng do Phase TC1 thêm. Cổng hiện chặn
+  `openid` và máy chủ chưa khai nhưng **không** chặn miền con của `tsumind.com`, nên trò chơi `MUST` có phép thử rằng không gửi điểm đi đâu.
 
 ## 3. Áp dụng
 
-- Trò chơi mới: có hai lối vào từ bản đầu. Trò chơi đã có: thêm ở Phase kế tiếp, trước lần phát hành kế.
+Bản quốc tế theo ADR-0069 cũng là trò chơi, cũng có hai lối vào.
+
+- Trò chơi mới: có hai lối vào từ bản đầu. Trò chơi đã có: thêm ở Phase kế tiếp, trước lần phát hành kế (trừ bản vá bảo mật hoặc lỗi nghiêm trọng).
 - Test bắt buộc: chế độ khách không có lượt mạng nào tới Google và máy chủ xếp hạng; cập nhật giữ điểm; gỡ cài đặt xoá dữ liệu khách; từ chối
-  quyền hay mất mạng không mất dữ liệu.
+  quyền hay mất mạng không mất dữ liệu; đổi tài khoản không trộn dữ liệu.
 
 ## 4. Hệ quả
 

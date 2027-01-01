@@ -1208,7 +1208,8 @@ Nghiệm thu: 15 token không còn trên dashboard (hoặc có lý do giữ lạ
 ## Phase TC1 - Xếp hạng trò chơi dùng chung (ADR-0072, chủ dự án yêu cầu 02/01/2027)
 
 - [ ] Xác minh Nghị định 147/2024 bằng văn bản gốc; trình chủ dự án kết luận trước khi mở xếp hạng tại Việt Nam.
-- [ ] Thiết kế máy chủ xếp hạng (gói miễn phí, dữ liệu tối thiểu, chống điểm giả, xoá dữ liệu), `THREAT_MODEL` trước mã.
-- [ ] Sửa `check-network-egress.sh` và test: máy chủ xếp hạng, quyền `openid`, mọi trò chơi.
+- [ ] Thiết kế máy chủ xếp hạng (gói miễn phí, dữ liệu tối thiểu, chống điểm giả, xoá dữ liệu, biệt danh có lọc và báo cáo), `THREAT_MODEL` trước mã.
+- [ ] Sửa `check-network-egress.sh` và test: máy chủ xếp hạng, quyền `openid`, mọi trò chơi, chặn miền con `tsumind.com` chưa khai.
+- [ ] Cách xin đồng ý cho trẻ em; trang xoá dữ liệu; trang quyền riêng tư, An toàn dữ liệu, hồ sơ cửa hàng.
 - [ ] `tsumind-game-kit`: hai lối vào, kho điểm khách, phép thử ở ADR-0072 mục 3.
 

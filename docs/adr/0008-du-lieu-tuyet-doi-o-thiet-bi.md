@@ -35,9 +35,7 @@ Mọi đường khác `MUST NOT`. Thêm đường mới vào danh sách đóng �
 
 ### 2.2. `MUST NOT` trong sản phẩm
 
-Trò chơi có ngoại lệ đăng nhập Google và xếp hạng theo [ADR-0072](0072-tro-choi-dang-nhap-google-va-che-do-khach.md).
-
-- Tài khoản/đăng nhập (TsuMIND, Google, GitHub, Apple...) để dùng sản phẩm (trừ tài khoản do tổ chức cấp ở sản phẩm có tên tại mục 4 [ADR-0044](0044-he-thong-lam-viec-nhom-cua-to-chuc.md), và đăng nhập Google tuỳ chọn để sao lưu ở trò chơi có tên tại mục 4 ADR-0070, và tài khoản giáo viên ở website lớp học có tên tại mục 4 ADR-0071); mã cài đặt gửi đi; "sản phẩm đã dùng".
+- Tài khoản/đăng nhập (TsuMIND, Google, GitHub, Apple...) để dùng sản phẩm (trừ tài khoản do tổ chức cấp ở sản phẩm có tên tại mục 4 [ADR-0044](0044-he-thong-lam-viec-nhom-cua-to-chuc.md), và đăng nhập Google tuỳ chọn ở trò chơi theo [ADR-0072](0072-tro-choi-dang-nhap-google-va-che-do-khach.md) (xếp hạng chỉ mở sau Phase TC1), và tài khoản giáo viên ở website lớp học có tên tại mục 4 ADR-0071); mã cài đặt gửi đi; "sản phẩm đã dùng".
 - Telemetry, phân tích sử dụng, báo lỗi/crash qua mạng (kể cả khi người dùng bật). Thay bằng **"Xuất báo lỗi ra tệp"**: app ghi tệp chẩn
   đoán cục bộ (không nội dung người dùng), người dùng tự xem rồi tự gửi qua email/GitHub nếu muốn.
 - Cấu hình từ xa, cờ tính năng từ xa, thử nghiệm A/B, quảng cáo (trừ quảng cáo có thưởng ở bản quốc tế của trò chơi có tên tại mục 4 ADR-0069), SDK bên thứ ba có mạng (Firebase, Sentry, Crashlytics, Amplitude,

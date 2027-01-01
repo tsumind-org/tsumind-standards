@@ -1,4 +1,4 @@
-# VỊ TRÍ CÀI ĐẶT VÀ DỮ LIỆU CHUẨN (v1.4.2)
+# VỊ TRÍ CÀI ĐẶT VÀ DỮ LIỆU CHUẨN (v1.5.0)
 
 > **Bắt buộc cho mọi phần mềm, app, trò chơi, công cụ chạy trên máy người dùng của hệ TsuMIND** (chủ dự án 02/12/2026, quyết định
 > D-NB3 phiếu `20261202-NB1`, Phase CN2, bộ quy ước v13.22.0). Mục tiêu: mọi sản phẩm cài ở **cùng một kiểu chỗ** trên ổ hệ thống, theo
@@ -249,4 +249,4 @@ Bản đã phát hành đang lưu chỗ khác bảng mục 2 ⇒ bản kế ti�
   22/12/2026, **từ 23/12/2026 TRƯỢT** (cả khi workflow phát hành chưa gọi cổng).
 - `docs/ARCHITECTURE.md` của repo ghi bảng ba thư mục thật (chương trình, dữ liệu, bộ đệm) + công cụ đóng gói.
 - Test (`MUST` khi app tự tính đường dẫn): đường dẫn dữ liệu dựng từ API hệ điều hành ra đúng `TsuMIND\<Sp>`; không nằm dưới thư mục
-  chương trình; bước chép mục 6 (nếu có). Kiểm tay mỗi bản phát hành lớn trên Windows thật: cài không UAC, gỡ không xoá dữ liệu.
+  chương trình; bước chép mục 6 (nếu có). Kiểm tay mỗi bản phát hành lớn trên Windows thật: cài không UAC, gỡ không xoá dữ liệu (trò chơi: xoá dữ liệu khách, ADR-0072).

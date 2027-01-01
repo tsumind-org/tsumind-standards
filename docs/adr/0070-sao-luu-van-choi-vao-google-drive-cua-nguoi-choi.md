@@ -19,6 +19,8 @@ không có máy chủ nào nhận dữ liệu người chơi; ai không đăng n
 - Không đăng nhập thì chơi đủ mọi thứ. Đăng nhập không kèm phần thưởng.
 - Trước khi mở trang của Google phải có hộp thoại ngắn nói rõ sao lưu gì, lưu ở đâu, xoá thế nào.
 
+(Vị trí nút đã sửa bởi ADR-0072 mục 2.1: có ở màn hình đầu.)
+
 ### 2.2. Dữ liệu và quyền
 
 - App gọi thẳng từ máy tới Google, không qua máy chủ của hệ, không qua `id.tsumind.com`. Đây không phải tài khoản TsuMIND.
@@ -43,6 +45,8 @@ Website của trò chơi chỉ hướng dẫn cách làm trong app và trong tra
 - **Chưa làm đăng nhập Facebook.** Facebook chỉ cho biết người dùng là ai, không có nơi lưu ván chơi, nên phải có máy chủ riêng giữ dữ liệu; SDK của Meta lại tự gửi dữ liệu. SDK Facebook vẫn bị cấm.
 - Không bảng xếp hạng, không danh sách bạn, không Google Play Games.
 
+(Bảng xếp hạng đã sửa bởi ADR-0072 mục 2.4.)
+
 ### 2.6. Trẻ em và khai báo
 
 - Không hỏi tuổi chỉ để bật nút. Tài khoản Google của trẻ do phụ huynh quản lý thì Google quyết định cho hay không; app coi từ chối là bình thường.
@@ -61,7 +65,7 @@ Website của trò chơi chỉ hướng dẫn cách làm trong app và trong tra
 
 ## 4. Sản phẩm được duyệt
 
-Mỗi dòng `MUST` do chủ dự án duyệt. Agent không tự thêm. Trò chơi chưa có dòng ở đây thì không hiện nút đăng nhập.
+Mỗi dòng `MUST` do chủ dự án duyệt. Agent không tự thêm. (Đã sửa bởi ADR-0072 mục 2.3: mọi trò chơi được duyệt sẵn, agent thêm dòng.) Trò chơi chưa có dòng ở đây thì không hiện nút đăng nhập.
 
 | Trò chơi | `product` | Duyệt |
 | --- | --- | --- |
