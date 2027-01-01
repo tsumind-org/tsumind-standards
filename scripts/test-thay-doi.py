@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Kiểm thử thay-doi.py trên kho git tạm: gộp song song không xung đột, gom đúng số, cổng PR không bỏ lọt."""
+import importlib.util
 import os
 import pathlib
 import re
@@ -249,6 +250,22 @@ class ThayDoi(unittest.TestCase):
 
     def test_moi_tren_main(self):
         self.assertIn("tách nhánh", self.chay("moi", "--muc", "patch", "x", ma=1))
+
+    def test_danh_sach_dung_chung_khop_tsu_phoi(self):
+        def nap(ten):
+            spec = importlib.util.spec_from_file_location(ten.replace("-", "_"), SC.with_name(ten + ".py"))
+            m = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(m)
+            return m
+
+        phoi, td = nap("tsu-phoi"), nap("thay-doi")
+        mau = phoi.THEO_THE + phoi.NONG + phoi.TU_DO
+        # Mỗi mẫu của tsu-phoi thành tệp ví dụ ở gốc và ở thư mục con; tệp nào tsu-phoi từ chối thì thay-doi phải lọc.
+        vi_du = {g.replace("**/", d).replace("**", "x.md") for g in mau for d in ("", "a/b/")}
+        for t in sorted(vi_du):
+            if phoi.khop(t, mau):
+                with self.subTest(tep=t):
+                    self.assertTrue(t in td.SO_SACH or t.startswith(td.DUNG_CHUNG) or t.rsplit("/", 1)[-1] in td.TEP_KHOA)
 
 
 if __name__ == "__main__":
