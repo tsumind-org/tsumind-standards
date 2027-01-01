@@ -13,10 +13,13 @@
     "docs/CONTROL_PLANE.md",
     "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
     "scripts/check-network-egress.sh",
-    "scripts/test-check-network-egress.sh"
+    "scripts/test-check-network-egress.sh",
+    "docs/ECOSYSTEM_IDENTITY.md",
+    "templates/network-egress.README.md",
+    "templates/legal/PRIVACY_POLICY.md"
    ],
-   "viec": "ADR-0071 TsuClass chap nhan",
-   "het": 1798869001
+   "viec": "ADR-0071 TsuClass",
+   "het": 1798870607
   },
   {
    "may": "asus",
@@ -69,6 +72,17 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798827407,
+   "may": "dell",
+   "nhanh": "dell/docs/adr-tsuclass",
+   "viec": "nhan",
+   "vung": [
+    "docs/ECOSYSTEM_IDENTITY.md",
+    "templates/network-egress.README.md",
+    "templates/legal/PRIVACY_POLICY.md"
+   ]
+  },
   {
    "luc": 1798827261,
    "may": "asus",
