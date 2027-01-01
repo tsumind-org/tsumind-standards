@@ -1,6 +1,22 @@
 {
  "v": 1,
- "vung": [],
+ "vung": [
+  {
+   "may": "dell",
+   "nhanh": "dell/chore/phat-hanh-13-199",
+   "vung": [
+    "docs/AGENT_PROTOCOL.md",
+    "docs/APP_INTEGRITY.md",
+    "docs/AUTH_AND_ACCOUNT.md",
+    "docs/PRODUCT_POLICY.md",
+    "docs/TESTING_QUALITY.md",
+    "docs/adr/0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md",
+    "docs/adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md"
+   ],
+   "viec": "phát hành 13.199.0",
+   "het": 1798867246
+  }
+ ],
  "the": null,
  "adr": [
   {
@@ -30,6 +46,21 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798824046,
+   "may": "dell",
+   "nhanh": "dell/chore/phat-hanh-13-199",
+   "viec": "nhan",
+   "vung": [
+    "docs/AGENT_PROTOCOL.md",
+    "docs/APP_INTEGRITY.md",
+    "docs/AUTH_AND_ACCOUNT.md",
+    "docs/PRODUCT_POLICY.md",
+    "docs/TESTING_QUALITY.md",
+    "docs/adr/0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md",
+    "docs/adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md"
+   ]
+  },
   {
    "luc": 1798824011,
    "may": "dell",
