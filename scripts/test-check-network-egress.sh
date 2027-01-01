@@ -291,6 +291,36 @@ done
 d=$(hw hw-sdk "[$HR]"); echo '{"dependencies":{"@sentry/nextjs":"8.0.0"}}' > "$d/package.json"; expect 1 "hub-web vẫn cấm SDK telemetry" "$d"
 d=$(hw hw-csp "[$HR]"); echo "const c = \"connect-src 'self' https:\";" > "$d/src/csp.ts"; expect 1 "hub-web vẫn cấm nguồn CSP trần" "$d"
 
+# kind "class-web" (ADR-0071, phiếu XD-0122): cùng khuôn hub-web, bảng duyệt riêng
+cw() { # cw <tên> [server_egress JSON] [product] [trường thêm] [nội dung adr]
+  local d; d=$(mk "$1"); echo "${5:-Tài khoản giáo viên theo ADR-0071.}" > "$d/docs/ARCHITECTURE.md"
+  printf '{"v":1,"product":"%s","kind":"class-web","adr":"docs/ARCHITECTURE.md","update_hosts":["tsumind.com"],"allow_open_in_browser":[],"server_egress":%s%s}\n' \
+    "${3:-tsuclass}" "${2:-$CW}" "${4:-}" > "$d/network-egress.json"
+  printf '%s\n' 'const u = new URL("https://accounts.google.com/o/oauth2/v2/auth");' 'await fetch("https://oauth2.googleapis.com/token")' 'await fetch("https://api.resend.com/emails")' > "$d/src/auth.ts"; echo "$d"
+}
+CW='[{"hosts":["accounts.google.com"],"from":"browser","purpose":"trang đăng nhập Google"},{"hosts":["oauth2.googleapis.com","api.resend.com"],"from":"server","purpose":"đổi mã, gửi mã"}]'
+d=$(cw cw-dat); expect 0 "class-web: ba máy chủ đã duyệt" "$d"; expect 0 "class-web: in lưu ý" "$d" "class-web - cổng tĩnh"
+echo 'fetch("https://api.la.io/x")' > "$d/src/b.ts"; expect 1 "class-web: máy chủ chưa khai vẫn trượt" "$d" "api.la.io"
+d=$(cw cw-sp "$CW" gia); expect 2 "class-web: product chưa duyệt" "$d" "ADR-0071"
+d=$(cw cw-hub "$CW" tsumind); expect 2 "class-web: product của bảng ADR-0054 không dùng được" "$d" "ADR-0071"
+d=$(cw cw-nguoc); sed -i 's/class-web/hub-web/' "$d/network-egress.json"; expect 2 "hub-web: product của bảng ADR-0071 không dùng được" "$d" "ADR-0054"
+d=$(cw cw-tg '[{"hosts":["api.telegram.org"],"from":"server","purpose":"x"}]'); expect 2 "class-web: máy chủ chỉ có ở bảng ADR-0054" "$d" "ADR-0071"
+d=$(cw cw-from '[{"hosts":["api.resend.com"],"from":"browser","purpose":"x"}]'); expect 2 "class-web: from khác bảng duyệt" "$d"
+d=$(cw cw-con '[{"hosts":["x.api.resend.com"],"from":"server","purpose":"x"}]'); expect 2 "class-web: tên miền con không có dòng riêng" "$d"
+d=$(cw cw-adr "$CW" tsuclass "" "Theo ADR-0054."); expect 2 "class-web: adr không nhắc ADR-0071" "$d" "ADR-0071"
+d=$(cw cw-loai "$CW" tsuclass ',"scan_exclude":["packages/ui/.storybook/*"]'); expect 2 "class-web: scan_exclude chỉ nhận scripts/" "$d" "scan_exclude"
+d=$(cw cw-loai-ok "$CW" tsuclass ',"scan_exclude":["scripts/*"]'); expect 0 "class-web: loại được scripts/" "$d"
+d=$(cw cw-nt "$CW" tsuclass ',"neutral_hosts":["api.la.io"]'); expect 2 "class-web: neutral_hosts không mở được đích" "$d" "không dùng"
+d=$(cw cw-gsi); echo 's.src = "https://accounts.google.com/gsi/client";' > "$d/src/b.ts"; expect 1 "class-web: cấm nhúng script Google" "$d" "script đăng nhập"
+d=$(cw cw-csp); echo "const c = \"connect-src 'self' https://api.resend.com\";" > "$d/src/csp.ts"; expect 1 "class-web: trang không gọi thẳng máy chủ đã duyệt" "$d" "không gọi thẳng"
+d=$(cw cw-noi); echo 'env.STORE.fetch("https://kho.internal/x")' > "$d/src/b.ts"; expect 0 "class-web: service binding .internal" "$d"
+d=$(mk app-noi); echo 'fetch("https://kho.internal/x")' > "$d/src/b.ts"; expect 1 "app thường: .internal vẫn trượt" "$d" "kho.internal"
+d=$(cw cw-http); echo 'fetch("http://api.resend.com/a")' > "$d/src/b.ts"; expect 1 "class-web: http tới máy chủ duyệt vẫn trượt" "$d" "không mã hoá"
+d=$(cw cw-sdk); echo '{"dependencies":{"@sentry/nextjs":"8.0.0"}}' > "$d/package.json"; expect 1 "class-web vẫn cấm SDK telemetry" "$d"
+for k in org_identity org_workspace game_cloud_save; do
+  d=$(cw "cw-$k" "$CW" tsuclass ",\"$k\":{}"); expect 2 "class-web: không nhận $k" "$d" "chỉ hợp lệ"
+done
+
 # "org_identity" - app công vụ dùng định danh đơn vị (ADR-0035, phiếu XD-0068)
 oi() { # oi <tên> [org_identity JSON] [product] [kind] [nội dung adr]
   local d; d=$(mk "$1"); echo "${5:-Ngoại lệ theo ADR-0035 của bộ quy ước.}" > "$d/docs/adr/0015-ubnd.md"
