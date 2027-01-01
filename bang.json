@@ -1,6 +1,16 @@
 {
  "v": 1,
- "vung": [],
+ "vung": [
+  {
+   "may": "dell",
+   "nhanh": "dell/docs/adr-tsuclass",
+   "vung": [
+    "docs/adr/0071-lop-hoc-co-tai-khoan-giao-vien.md"
+   ],
+   "viec": "ADR-0071 đề xuất TsuClass",
+   "het": 1798867981
+  }
+ ],
  "the": null,
  "adr": [
   {
@@ -35,6 +45,15 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798824781,
+   "may": "dell",
+   "nhanh": "dell/docs/adr-tsuclass",
+   "viec": "nhan",
+   "vung": [
+    "docs/adr/0071-lop-hoc-co-tai-khoan-giao-vien.md"
+   ]
+  },
   {
    "luc": 1798824765,
    "may": "dell",
