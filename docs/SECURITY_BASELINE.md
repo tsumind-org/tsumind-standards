@@ -968,8 +968,9 @@ Sự cố 05/12/2026: deploy key của bot excavator (scoop-bucket) và bot cậ
 | Bí mật CI production | GitHub Environment của từng repo | theo workflow | chỉ workflow đọc | khoá ký: nạp lại đúng khoá cũ từ `tsu-kho`, `MUST NOT` sinh khoá mới; token: tạo token mới, thu hồi token cũ |
 | Mật khẩu, 2FA, khoá khôi phục của chủ dự án | Bitwarden Password Manager và bản giấy | chủ dự án đặt | chỉ chủ dự án | bản giấy |
 
-    Token chưa có trong Bitwarden thì `tsu-kho` là nơi gốc (ADR-0060 mục 2 điểm 7). Danh sách ngoại lệ ở ADR-0058 mục 3 giữ nguyên. Bí mật của dự án khách ở kho riêng của khách, `MUST NOT` đưa vào kho TsuMIND.
-    Khoá ký giấy phép (`tsu-lic`) `MUST NOT` vào kho nào trong bảng này; chủ dự án giữ.
+Token chưa có trong Bitwarden thì `tsu-kho` là nơi gốc (ADR-0060 mục 2 điểm 7). Danh sách ngoại lệ ở ADR-0058 mục 3 giữ nguyên. Bí mật của dự án khách ở kho riêng của khách, `MUST NOT` đưa vào kho TsuMIND.
+Khoá ký giấy phép (`tsu-lic`) `MUST NOT` vào kho nào trong bảng này; chủ dự án giữ.
+
 11. Repo `SHOULD` có bảng "Bí mật dùng ở repo này" trong `AGENTS.md` (mẫu `templates/AGENTS.downstream.md` mục B.1). Repo công khai `MUST NOT` ghi tên bó hay tên mục, chỉ trỏ tới repo riêng tư giữ bảng.
 12. Khoá, token còn nằm rải rác ở nơi cũ (thư mục trên OneDrive, tệp trong nhà, tệp văn phòng) thì cất vào nơi gốc rồi mới bỏ bản cũ. Chỉ bỏ bản cũ khi chủ dự án đồng ý cho từng nơi và:
     - Mục ở `tsu-kho`: 👤 chủ dự án đã tự mở được bản mới bằng **chính khoá khôi phục đang giữ**, trong terminal riêng. Agent `MUST NOT` xin, đọc hay dùng khoá này (mục 12.12). Thử bằng khoá tạm chỉ chứng minh tệp mã hoá lành,
