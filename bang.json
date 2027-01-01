@@ -9,10 +9,11 @@
     "docs/PLAN.md",
     "docs/adr/0056-chan-dung-khi-bi-can-thiep.md",
     "scripts/check-install-update.sh",
-    "scripts/test-check-install-update.sh"
+    "scripts/test-check-install-update.sh",
+    "scripts/test-check-app-integrity.sh"
    ],
    "viec": "ADR-0056 chặn can thiệp",
-   "het": 1798865424
+   "het": 1798866563
   }
  ],
  "the": {
@@ -48,6 +49,15 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798823363,
+   "may": "dell",
+   "nhanh": "dell/feat/chan-can-thiep",
+   "viec": "nhan",
+   "vung": [
+    "scripts/test-check-app-integrity.sh"
+   ]
+  },
   {
    "luc": 1798822814,
    "may": "dell",
