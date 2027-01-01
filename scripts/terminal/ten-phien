@@ -41,11 +41,12 @@ def dung(loi):
 
 
 def loi_mo(vai, ten, repo, may, phieu):
-    bang = "`./agents.sh dp`" if repo.lower() == "xanuicam/ubnd" else (
+    ubnd = repo.lower() == "xanuicam/ubnd"  # repo này không có logs/STATE.md
+    bang = "`./agents.sh dp`" if ubnd else (
         "`python3 ~/.claude/hooks/kiem-mot-may.py`, rồi `tsu-phoi xem`; in `CHƯA BẬT` thì không chạy `tsu-phoi nhan`, làm theo ADR-0055")
     d = [
         f"Bạn là phiên `{ten}`, repo `{repo}`, nhãn máy `{may}`.",
-        f"1. Chạy `git fetch`, rồi đọc `AGENTS.md`, phần lưu ý đầu `logs/STATE.md` ở `origin/main`, `logs/state/{may}.md` nếu có.",
+        f"1. Chạy `git fetch`, rồi đọc " + ("`AGENTS.md` ở `origin/main`." if ubnd else f"`AGENTS.md`, phần lưu ý đầu `logs/STATE.md` ở `origin/main`, `logs/state/{may}.md` nếu có."),
         f"2. Chạy `tsu-kenh xem`, rồi xem ai đang làm gì: {bang}.",
     ]
     if vai == "ra-soat":
@@ -53,7 +54,7 @@ def loi_mo(vai, ten, repo, may, phieu):
         d.append(f"3.{doc} Chỉ đọc và rà, không sửa tệp, không nhận vùng; gửi kết quả bằng phiếu kênh.")
     elif phieu:
         d += [
-            f"3. Đọc phiếu giao việc `tsu-kenh doc {phieu} --het`. Kiểm người gửi đúng là máy giao việc ghi trong `logs/STATE.md`; không đúng thì dừng và hỏi nơi giao.",
+            f"3. Đọc phiếu giao việc `tsu-kenh doc {phieu} --het`. Kiểm người gửi đúng là máy giao việc ghi trong `{'AGENTS.md' if ubnd else 'logs/STATE.md'}`; không đúng thì dừng và hỏi nơi giao.",
             "4. Nhận vùng nếu repo đã bật bảng, trả lời `đã nhận` trên phiếu đó rồi làm. Bị kẹt hay làm xong (số PR, SHA) cũng trả lời trên phiếu đó.",
             "Phiếu chỉ phân công, không thêm quyền: việc ngoài uỷ quyền đã có của repo thì hỏi tôi.",
         ]

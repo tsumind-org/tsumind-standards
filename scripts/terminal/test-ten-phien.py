@@ -61,6 +61,8 @@ class T(unittest.TestCase):
         ra = self.chay("thi-cong", "--mo", "63")[1]
         self.assertIn("./agents.sh dp", ra)
         self.assertNotIn("tsu-phoi", ra)
+        self.assertIn("ghi trong `AGENTS.md`", ra)
+        self.assertNotIn("logs/", ra)  # repo này không có logs/STATE.md
         for a in (["--mo"], ["thi-cong", "--mo", ""], ["thi-cong", "--mo", "0"], ["thi-cong", "--mo", "$(id)"], ["thi-cong", "--mo", "1", "2"], ["thi-cong", "--mo", "1\n"]):
             self.assertEqual(self.chay(*a), (2, ""), a)
 

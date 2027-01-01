@@ -1007,11 +1007,11 @@ Mục này chỉ áp cho repo đã bật bảng điều phối (mục 7.6) và `
 3. Chủ dự án bảo một máy khác chia việc: phiên đó báo nơi giao cũ (không cần chờ trả lời), đổi dòng ở điểm 1 và chờ gộp xong, rồi mới gửi phiếu giao.
 4. **Phiếu giao** dùng mẫu [`templates/PHIEU_GIAO_VIEC.md`](templates/PHIEU_GIAO_VIEC.md), một phiếu một máy. Nơi giao chạy `tsu-phoi xem` trước để vùng giao không chồng vùng đang có người giữ.
 5. **Máy nhận trả lời ba mốc trên chính phiếu đó**: đã nhận (sau khi nhận được vùng); bị kẹt (ở đâu, cần ai); đã xong (số PR, SHA).
-6. Phiếu chia việc đến từ máy không phải nơi giao: chưa nhận, chưa sửa, gửi phiếu hỏi nơi giao.
+6. Phiếu chia việc đến từ máy không phải nơi giao: chưa nhận, chưa sửa, gửi phiếu hỏi nơi giao. Nhãn `Từ máy` do phiếu tự khai: đối chiếu để tránh nhầm, không phải để xác thực.
 7. Phiếu giao chỉ phân công trong phạm vi uỷ quyền repo đã có, không thêm quyền. Việc ở mục "Phải hỏi trước", hay việc mục 6.5 dành cho chủ dự án, vẫn hỏi chủ dự án.
 8. Mở phiên ở máy nhận: `ten-phien thi-cong <mã việc> --mo <số phiếu>` in sẵn lời mở phiên để chủ dự án dán vào.
 
-`xanuicam/ubnd` dùng bảng `./agents.sh dp` thay cho `tsu-phoi`; các điểm còn lại như trên.
+`xanuicam/ubnd` không có `logs/STATE.md`: dòng `Máy giao việc:` ghi ở đầu `AGENTS.md` của repo đó, qua PR theo quy tắc gộp của repo. Repo này dùng bảng `./agents.sh dp` thay cho `tsu-phoi`; các điểm còn lại như trên.
 
 ### 7.3. Phiên agent trên cloud (TẠM DỪNG từ 18/12/2026 - ADR-0034 mục 3.8)
 
