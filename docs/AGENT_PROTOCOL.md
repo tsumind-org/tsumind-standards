@@ -908,16 +908,17 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
 9. **Kéo mã hằng ngày** (từ `v13.184.0`, ADR-0040 mục 2.7): máy nào cập nhật nhiều repo cùng lúc `MUST` dùng `scripts/keo-moi-repo.sh` của repo bộ quy ước (xem trước: `--thu`). Công cụ chỉ tua nhanh nhánh
    chính, gặp tệp sửa dở hay commit riêng thì để nguyên và báo. `MUST NOT` `reset --hard`, `stash` hộ hay chép thư mục repo giữa hai máy. Kéo từ GitHub không thay lượt sao lưu 21:00.
 
-### 7.5. Nhắc tạo lại token, khoá (MUST - chủ dự án 24/12/2026, HD-0247, HD-0257)
+### 7.5. Xoay token và nhắc hạn (MUST - chủ dự án 02/01/2027; thay HD-0247, HD-0257)
 
-1. **Nơi và lúc nhắc**: chỉ phiên điều phối `tsumind-standards`, khi token còn từ 3 ngày trở xuống, mỗi ngày MỘT lần tính chung mọi phiên. Hook `nhac-han.py` đọc sổ hạn và tự chèn lời nhắc
-   ở lượt nhắn đầu tiên trong ngày (giờ Việt Nam). Quá hạn mà chưa thay thì vẫn nhắc mỗi ngày một lần tới khi sửa sổ.
-2. Agent báo chủ dự án ngay trong câu trả lời đó, mỗi token một dòng: tên trên dashboard, ngày hết hạn, trang tạo lại, nơi thay, tài liệu hướng dẫn. Không lặp ở lượt sau hay ở phần tổng kết.
-3. Phiên khác `MUST NOT` nhắc, hỏi hay liệt kê việc xoay hoặc gia hạn khoá, kể cả trong STATE, phiếu, mô tả PR. Ngày hết hạn chỉ ghi ở sổ hạn; token không có hạn thì không nhắc.
-4. **Không phải nhắc hạn, vẫn báo NGAY ở phiên phát hiện**: dấu hiệu cụ thể của nguy cơ lộ hoặc mất an toàn (`SECURITY_BASELINE.md` mục 12.3), và lỗi 401/403 hoặc thiếu quyền đang chặn việc.
-   Phiếu `XK` còn MỞ thì mọi phiên của repo đó vẫn nhắc theo mục 12.3 điểm 2, không bị điểm 3 cấm.
-5. Tạo hoặc thay token ⇒ `so-han.py them` ngay, điền tên trên dashboard, trang quản lý và nơi thay (cột ghi chú). Hook báo sổ bị thiếu ⇒ dựng lại sổ từ tài liệu và API chỉ đọc, chỉ siêu dữ liệu.
-6. Mục này đổi lúc nhắc, không đổi chu kỳ xoay tối đa hay quy trình khi lộ khoá.
+1. **Áp dụng cho mọi lập trình viên và agent, mọi repo, suốt quá trình xây dựng và phát triển sản phẩm.** Không còn giới hạn ở phiên điều phối.
+2. **Tạo hoặc thay token**: đặt hạn khi nền tảng cho đặt (không để token vĩnh viễn), ghi ngay vào sổ hạn bằng `so-han.py them` (tên trên dashboard, trang quản lý, nơi thay).
+   Nền tảng không đặt được hạn thì vẫn ghi vào sổ một hạn xoay nhân tạo theo `docs/API_ACCESS.md`, không ghi `khong-han` (sổ không nhắc dòng đó). Không đổi chu kỳ xoay tối đa hay quy trình khi lộ khoá.
+3. **Kiểm hạn**: đầu phiên và trước việc cần token, xem sổ hạn (`so-han.py kiem`). Dùng token chưa có trong sổ thì bổ sung dòng sổ.
+4. **Nhắc trước ba ngày**: token còn từ 3 ngày trở xuống hoặc đã quá hạn thì agent `MUST` nhắc chủ dự án, mỗi token một dòng: tên trên dashboard, ngày hết hạn, trang tạo lại, nơi thay,
+   tài liệu hướng dẫn. Mỗi ngày một lần trên mỗi máy (hook `nhac-han.py` tự chèn ở lượt nhắn đầu tiên trong ngày), không lặp ở lượt sau; vẫn nhắc hằng ngày tới khi đã thay và sửa sổ.
+5. **Xoay**: token agent tự quản thì tự xoay trước hạn (mục 6.7), kiểm nơi dùng rồi mới thu hồi token cũ. Token chỉ chủ dự án tạo được thì dẫn từng bước (mục 6.8).
+6. **Token không nhận ra hoặc lâu không dùng**: vô hiệu hoá trước (bật lại được), theo dõi ít nhất 14 ngày rồi mới xoá; nền tảng không có nút tạm tắt thì hỏi chủ dự án trước khi thu hồi.
+7. **Vẫn báo NGAY, không đợi lịch nhắc**: dấu hiệu lộ hoặc mất an toàn (`SECURITY_BASELINE.md` mục 12.3), lỗi 401/403 hay thiếu quyền đang chặn việc. Phiếu `XK` còn mở thì nhắc theo mục 12.3 điểm 2.
 
 ### 7.6. Nhiều máy trong một repo (MUST - chủ dự án 25/12/2026 và 01/01/2027, ADR-0055, ADR-0066)
 

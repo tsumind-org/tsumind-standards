@@ -10,7 +10,7 @@ Cot (TSV, dong dau la tieu de):
 noi quan ly (vd. "Cloudflare > Manage Account > Account API Tokens" hoac "My Profile > API Tokens"). So cu 9 cot van doc duoc.
 Ngay: YYYY-MM-DD hoac DD/MM/YYYY. `ngay_het_han` = `khong-han` (token vo han - can dat han theo 12.6) hoac `khong-ro`.
 Nhac tu 3 ngay truoc han (HD-0257), luon tinh tu `ngay_het_han`; cot `nhac_tao_lai` cua so cu bi bo qua.
-Mot noi nhac duy nhat: `nhac-han.py` o phien dieu phoi, moi ngay mot lan.
+Mot noi nhac duy nhat: `nhac-han.py` o moi phien, moi may moi ngay mot lan.
 
 Dung:
   python3 so-han.py kiem [--ngay N]        # liet ke dong sap het han (<= N ngay, mac dinh 3) / da het
