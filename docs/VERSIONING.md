@@ -31,7 +31,7 @@ của mọi repo con đều đổi theo. Đó là định nghĩa của phá vỡ
 
 ### 1.1. Quy trình phát hành bộ quy ước
 
-Từ `v@BAN_KE@` (ADR-0067) việc sửa và việc phát hành là hai PR khác nhau. Nhờ vậy nhiều máy mở PR cùng lúc mà không ai phải sửa lại số phiên bản.
+Từ `v13.196.0` (ADR-0067) việc sửa và việc phát hành là hai PR khác nhau. Nhờ vậy nhiều máy mở PR cùng lúc mà không ai phải sửa lại số phiên bản.
 
 **PR thường** (ai cũng mở được):
 
