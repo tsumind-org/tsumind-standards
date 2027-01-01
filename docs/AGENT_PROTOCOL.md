@@ -5,7 +5,7 @@
 > các tài liệu khác; đây là quy trình.
 >
 > **v2.64.0** (31/12/2026, bộ quy ước v13.186.0, ADR-0059): mục 7.7 - nghe mỗi 15 giây, `--cho` báo máy nhận có phiên đang nghe, vòng trao đổi gần thời gian thực.
-> **v2.67.0** (01/01/2027, bộ quy ước v@BAN_KE@, [ADR-0067](adr/0067-mau-thay-doi-va-nhat-ky-tung-may.md)): mục 1, 7.6 - mẩu thay đổi, nhật ký từng máy, điều kiện mở nhiều máy.
+> **v2.67.0** (01/01/2027, bộ quy ước v13.196.0, [ADR-0067](adr/0067-mau-thay-doi-va-nhat-ky-tung-may.md)): mục 1, 7.6 - mẩu thay đổi, nhật ký từng máy, điều kiện mở nhiều máy.
 > **v2.66.0** (01/01/2027, bộ quy ước v13.195.0, [ADR-0066](adr/0066-nhieu-may-cung-mot-repo.md)): mục 7.6, 7.8 - nhiều máy cùng làm một repo bằng `tsu-phoi`.
 > **v2.65.0** (01/01/2027, bộ quy ước v13.194.0, ADR-0065): mục 7.8 - tên và vai của phiên.
 >

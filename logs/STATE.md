@@ -15,6 +15,8 @@
 > Bảng trên: tối đa 6 dòng, mỗi dòng 300 ký tự, chỉ giữ điều còn hiệu lực (`scripts/luu-y.py --kiem`). Lịch sử trước 23/12/2026 và việc đã xong ở
 > `logs/STATE_LUU_TRU.md`; tìm mọi nơi bằng `python3 scripts/luu-y.py --tim <chữ>`.
 
+> **01/01/2027 - `13.196.0`** (`dell`): mỗi PR một mẩu ở `changes/`, số bản chỉ sinh ở PR phát hành, nhật ký theo máy ở `logs/state/` (ADR-0067, #678).
+>
 > **01/01/2027 - `13.195.0`** (`asus`): `tsu-phoi` và ADR-0066, nhiều máy cùng làm một repo. Báo trước ba máy bằng phiếu kênh #52.
 > **Bước tiếp**: mỗi máy cài lại công cụ và hook (`cai-may.sh`), chạy `tsu-phoi cai`; xem phiếu #52 có ai báo vướng không. Dọn build: 0 GB (không build).
 >
