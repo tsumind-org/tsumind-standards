@@ -26,10 +26,11 @@
     "docs/NAMING_CONVENTION.md",
     "docs/TSUMIND_MIGRATION.md",
     "tokens/products.css",
-    "tokens/products/sounddb.json"
+    "tokens/products/sounddb.json",
+    "docs/MACHINE_REBUILD.md"
    ],
-   "viec": "đổi cách viết Sound dB",
-   "het": 1798877211
+   "viec": "thêm câu về máy --chi-ky",
+   "het": 1798878048
   }
  ],
  "the": null,
@@ -71,6 +72,15 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798834848,
+   "may": "dell",
+   "nhanh": "dell/fix/ten-sound-db",
+   "viec": "nhan",
+   "vung": [
+    "docs/MACHINE_REBUILD.md"
+   ]
+  },
   {
    "luc": 1798834814,
    "may": "dell",
@@ -1039,12 +1049,6 @@
    "nhanh": "dell/feat/mau-thay-doi",
    "viec": "adr",
    "so": 67
-  },
-  {
-   "luc": 1798802628,
-   "may": "asus",
-   "nhanh": "asus/feat/nhieu-may-cung-repo",
-   "viec": "giu"
   }
  ]
 }
