@@ -130,6 +130,10 @@ try:
         sk = hat + (bytes(32) if sai_nua else pk)
         ro = kid + sk + hashlib.blake2b(b"Ed" + kid + sk, digest_size=32).digest()
         # ops 2^20, mem 2^25 như Tauri: N = 2^15, r = 8, p = 1
+        if mk is None:
+            r = b"Ed\0\0B2" + bytes(48) + ro
+            bo = lambda b, c: base64.b64encode(f"untrusted comment: {c}\n{base64.b64encode(b).decode()}\n".encode()).decode()
+            return bo(r, "k"), bo(b"Ed" + kid + pk, "k"), "", ""
         dong = hashlib.scrypt(mk.encode(), salt=muoi, n=1 << 15, r=8, p=1, maxmem=1 << 26, dklen=104)
         r = b"EdScB2" + muoi + (1 << 20).to_bytes(8, "little") + (1 << 25).to_bytes(8, "little") + bytes(x ^ y for x, y in zip(ro, dong))
         bo = lambda b, c: base64.b64encode(f"untrusted comment: {c}\n{base64.b64encode(b).decode()}\n".encode()).decode()
@@ -165,6 +169,14 @@ try:
     chk("mục có hai khoá cùng loại: mã 2, không đoán", dc("hai", pub1, "2 khoá cùng loại") == 2)
     cat_tep("giua-dong", a__key=sk1, b__yml=f"khoa: <{sk2}>", mat_khau=BM)
     chk("khoá thứ hai nằm giữa dòng vẫn được thấy: mã 2", dc("giua-dong", pub1, "2 khoá cùng loại") == 2)
+    tho = lambda sk: base64.b64decode(sk).decode()
+    for ten, them in (("json-xuong-dong", {"b__json": __import__("json").dumps({"k": tho(sk2)})}), ("ngat-dong", {"b__key": "\n".join(sk2[i:i + 76] for i in range(0, len(sk2), 76))}),
+                      ("utf16", {"b__key": tho(sk2).encode("utf-16")})):
+        cat_tep(ten, a__key=sk1, mat_khau=BM, **them)
+        chk(f"khoá minisign thứ hai ({ten}): mã 2", dc(ten, pub1, "2 khoá cùng loại") == 2)
+    sk0, pub0, *_ = minisign_gia(None)
+    cat_tep("khong-mk", k__key=sk0)
+    chk("khoá minisign không mật khẩu: suy được", dc("khong-mk", pub0) == 0 and dc("khong-mk", pub1) == 1)
     cat_tep("ghep", k__key=minisign_gia(BM, sai_nua=True)[0], mat_khau=BM)
     chk("nửa công khai ghép sai trong khoá riêng: mã 2", goi("van-tay", f"{A}/ky-cap-nhat/ghep")[0] == 2)
     chk("mục không có khoá: mã 2", goi("doi-chieu", TK, "--cong-khai", str(ck))[0] == 2 and goi("van-tay", TK)[0] == 2 and dc("x-khong-co", pub1) == 2)
@@ -186,10 +198,13 @@ try:
     kem = subprocess.run(["openssl", "pkcs12", "-export", "-inkey", str(T / "mot.k"), "-in", str(T / "mot.c"), "-certfile", str(T / "hai.c"), "-passout", f"pass:{BM}"], stdout=subprocess.PIPE, check=True).stdout
     cat_tep("ks-kem", upload__jks=kem, mat_khau=BM)
     chk("chứng chỉ không có khoá riêng đi kèm thì không tính", dc("ks-kem", h1) == 0 and dc("ks-kem", h2) == 1)
-    for ten, them, ly_do in (("bak", {"upload__jks__bak": p2}, "2 khoá cùng loại"), ("khong-duoi", {"upload": p2}, "2 khoá cùng loại"), ("rac", {"b__jks": b"rac"}, "không nhận ra"),
+    for ten, them, ly_do in (("bak", {"upload__jks__bak": p2}, "2 khoá cùng loại"), ("khong-duoi", {"upload": p2}, "2 khoá cùng loại"), ("rac", {"b__jks": b"rac"}, "không nhận ra"), ("env64", {"c__env": b"KS=" + base64.b64encode(p2)}, "2 khoá cùng loại"),
+                             ("pem64", {"c__env": b"K=" + base64.b64encode((T / "hai.k").read_bytes())}, "dạng PEM"),
                              ("pem", {"b__pem": (T / "hai.k").read_bytes()}, "dạng PEM")):
         cat_tep(f"ks-{ten}", a__jks=p1, mat_khau=BM, **them)
         chk(f"keystore kèm khoá khác ({ten}): mã 2, không báo khớp", dc(f"ks-{ten}", pem1, ly_do) == 2)
+    cat_tep("ks-ban-sao", a__jks=p1, c__env=b"KS=" + base64.b64encode(p1), mat_khau=BM)
+    chk("keystore và bản base64 của chính nó: khớp", dc("ks-ban-sao", pem1) == 0)
     chk("chứng chỉ công khai bị cắt hoặc hỏng: mã 2, không phải lệch", dc("ks", pem1[:300], "bị cắt") == 2 and dc("ks", pem1.replace(pem1[100:160], "A" * 60), "hỏng") == 2)
     cat_tep("ks-cu", upload__jks=b"\xfe\xed\xfe\xed" + bytes(40), mat_khau=BM)
     chk("keystore JKS cũ: mã 2, nói rõ", dc("ks-cu", h1) == 2 and "JKS" in goi("van-tay", f"{A}/ky-cap-nhat/ks-cu")[1])

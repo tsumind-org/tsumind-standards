@@ -597,6 +597,26 @@ def b64(chuoi):
         return b""
 
 
+def chuan(du):
+    """Văn bản để dò khoá: giải UTF-16 có BOM, đổi \\n viết bằng chữ thành xuống dòng thật. Không bao giờ trượt."""
+    chu = du.decode("utf-16" if du[:2] in (b"\xff\xfe", b"\xfe\xff") else "latin-1", "replace")
+    return chu.replace("\\r", "\n").replace("\\n", "\n").replace("\\/", "/")
+
+
+def boc_base64(du, sau=3):
+    """Dữ liệu mã hoá base64 nằm trong một tệp (keystore trong .env, khoá bọc nhiều lớp, khoá ngắt dòng), kể cả lồng nhau."""
+    chu = re.sub(r"-----BEGIN ([A-Z ]*PRIVATE KEY|CERTIFICATE)-----.*?-----END \1-----", "", chuan(du), flags=re.S)
+    # Hai cách đọc: từng dòng riêng, và ghép các dòng liền nhau. Ghép nhầm thì cách kia vẫn thấy.
+    co = set(re.findall(r"[0-9A-Za-z+/]{200,}={0,2}", chu))
+    co |= {re.sub(r"\s+", "", x) for x in re.findall(r"(?:[0-9A-Za-z+/]{40,}\r?\n[ \t]*)+[0-9A-Za-z+/]+={0,2}", chu)}
+    ra = []
+    for x in co:
+        r = b64(x + "=" * (-len(x) % 4))
+        if r:
+            ra += [r, *(boc_base64(r, sau - 1) if sau else [])]
+    return ra
+
+
 def chuoi_trong(du):
     """[(tên, giá trị)] có thể là khoá hoặc mật khẩu trong một tệp: cả tệp, từng dòng, phần sau dấu =, mọi chuỗi trong JSON."""
     try:
@@ -714,31 +734,35 @@ def cong_khai_cua(muc, phien):
     with tarfile.open(fileobj=io.BytesIO(mo(tin, f))) as t:
         tep = {i.name: t.extractfile(i).read() for i in t if i.isfile()}
     nho(muc, v)
+    # Mỗi khối base64 được xét như một tệp nữa trong mục.
+    tep |= {f"{n} (base64 #{i})": r for n, d in list(tep.items()) for i, r in enumerate(boc_base64(d), 1)}
     chuoi = {n: chuoi_trong(d) for n, d in tep.items()}
     for n, d in tep.items():
-        chuoi[n] += [("", x) for x in MINISIGN.findall(d.decode("latin-1"))]
-    # Tên có vẻ là mật khẩu thì thử trước: mỗi lần thử tốn vài giây với khoá minisign.
+        chuoi[n] += [("", x) for x in MINISIGN.findall(chuan(d))]
+    # Tên có vẻ là mật khẩu thì thử trước: mỗi lần thử tốn vài giây với khoá Tauri, tới nửa phút với khoá do minisign sinh.
     ung = [(not re.search(r"pass|pw|mat|mk", f"{n} {k}", re.I), x) for n, ds in chuoi.items() for k, x in ds if len(x) <= 256 and "\n" not in x]
     mat_khau = list(dict.fromkeys(x for _, x in sorted(ung, key=lambda u: u[0])))[:24] + [""]
-    ra, thieu = {}, []
+    ra, thieu, da_xet = {}, [], set()
     for n, du in tep.items():
-        for r in minisign_trong(chuoi[n], 158, rb"Ed(Sc|\0\0)B2"):
+        for r in minisign_trong(chuoi[n], 158, rb"Ed..B2") - da_xet:
+            da_xet.add(r)
             k = mo_minisign(r, mat_khau)
             if k:
-                ra[("minisign", k)] = n
+                ra.setdefault(("minisign", k), n)
             else:
                 thieu.append(f"{n}: khoá minisign, không mật khẩu nào trong mục mở được")
         # Khoá riêng nằm ngoài các dạng đọc được thì phải nói ra: im lặng là báo KHỚP khi mục còn một khoá khác.
-        if re.search(rb"-----BEGIN [A-Z ]*PRIVATE KEY-----", du):
+        if re.search(r"-----BEGIN [A-Z ]*PRIVATE KEY-----", chuan(du)):
             thieu.append(f"{n}: khoá riêng dạng PEM, chưa hỗ trợ")
         if du[:4] in (b"\xfe\xed\xfe\xed", b"\xce\xce\xce\xce"):
             thieu.append(f"{n}: keystore kiểu JKS cũ, chưa hỗ trợ (đổi sang PKCS12 bằng keytool -importkeystore)")
         elif du[:1] == b"\x30" and du[1:2] >= b"\x80" and not openssl("x509", "-inform", "DER", "-noout", "-pubkey", vao=du):  # DER: nhận theo nội dung, vì bản sao hay mang đuôi .bak
             ks = mo_pkcs12(du, mat_khau)
-            ra.update({("chung-chi", x): n for x in ks or ()})
+            for x in ks or ():
+                ra.setdefault(("chung-chi", x), n)
             if not ks:
                 thieu.append(f"{n}: keystore không mở được bằng mật khẩu trong mục, hoặc không có khoá riêng kèm chứng chỉ")
-        elif re.search(r"\.(jks|keystore|p12|pfx|bks)\b", n, re.I):
+        elif "(base64 #" not in n and re.search(r"\.(jks|keystore|p12|pfx|bks)\b", n, re.I):
             thieu.append(f"{n}: tên là keystore nhưng không nhận ra định dạng")
     return ra, thieu
 
@@ -763,7 +787,7 @@ def doc_cong_khai(tep):
     du = Path(tep).read_bytes()
     if len(du) > 1 << 20:
         raise Loi(f"{tep}: lớn hơn 1 MB, không phải tệp khoá công khai. Không đối chiếu.")
-    chu = du.decode("utf-8", "replace")
+    chu = chuan(du)
     ra = {("minisign", base64.b64encode(r).decode()) for r in minisign_trong(chuoi_trong(du) + [("", x) for x in MINISIGN.findall(chu)], 42, rb"Ed")}
     pem = khoi_pem(du, rb"CERTIFICATE")
     if du.count(b"-----BEGIN CERTIFICATE-----") != len(pem):
