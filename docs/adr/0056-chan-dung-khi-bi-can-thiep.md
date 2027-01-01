@@ -1,7 +1,7 @@
 # ADR-0056: Chặn dùng app khi có dấu hiệu can thiệp
 
-- **Trạng thái**: ĐỀ XUẤT 25/12/2026 - chờ chủ dự án chọn phương án ở mục 3. Chưa chấp nhận thì `APP_INTEGRITY.md` mục 0.1 và I7 giữ nguyên, repo sản phẩm `MUST NOT` tự thêm mã chặn.
-- **Sẽ sửa nếu chấp nhận**: `APP_INTEGRITY.md` mục 0.1, 2.3, 3
+- **Trạng thái**: CHẤP NHẬN phương án B - chủ dự án đồng ý trực tiếp ngày 01/01/2027. Đề xuất ngày 25/12/2026.
+- **Đã sửa theo**: `APP_INTEGRITY.md` mục 0.1, 2.3, 2.3.1, 3; I7 giữ nguyên. Repo sản phẩm `MUST NOT` tự viết mã dò, chờ mô-đun chung.
 - **Phiếu**: HD-0261 (chủ dự án yêu cầu 24/12/2026)
 
 ## 1. Bối cảnh
@@ -24,15 +24,15 @@ gỡ lỗi. Hai bên mâu thuẫn nên cần quyết định mới.
 - App ngân hàng Việt Nam phải tự dừng khi gặp máy root, trình gỡ lỗi, giả lập (Thông tư 77/2025/TT-NHNN, theo báo chí, chưa đối chiếu bản gốc). Quy định này không áp cho sản phẩm TsuMIND.
 - Mọi phép kiểm trong app đều vượt được bởi người đã sửa app (`APP_INTEGRITY.md` mục 0). Không hứa "tuyệt đối".
 
-## 3. Phương án, chờ chủ dự án chọn
+## 3. Phương án (đã chọn B)
 
 | Phương án | Chặn dùng khi | Người bị ảnh hưởng |
 | --- | --- | --- |
 | A. Giữ như hiện nay | Chữ ký gói sai | Chỉ người dùng bản sửa |
-| **B. Chặn khi app đang bị can thiệp** (đề xuất) | A, thêm: trình gỡ lỗi đang gắn vào app, Frida hoặc Xposed trong tiến trình. Máy root: hiện cảnh báo một lần, vẫn dùng được | Gần như chỉ người đang can thiệp |
+| **B. Chặn khi app đang bị can thiệp** (đã chọn) | A, thêm: trình gỡ lỗi đang gắn vào app, Frida hoặc Xposed trong tiến trình. Máy root: hiện cảnh báo một lần, vẫn dùng được | Gần như chỉ người đang can thiệp |
 | C. Chặn rộng | B, thêm: máy root, máy ảo | Cả người dùng bình thường có máy root hoặc chạy app trên máy tính |
 
-Đề xuất B: chặn đúng hành vi can thiệp, ít khoá nhầm. C khiến người dùng hợp lệ mất app mà người biết sửa app vẫn vượt được.
+Lý do chọn B: chặn đúng hành vi can thiệp, ít khoá nhầm. C khiến người dùng hợp lệ mất app mà người biết sửa app vẫn vượt được.
 
 ## 4. Rào giữ nguyên ở mọi phương án
 
@@ -42,6 +42,8 @@ gỡ lỗi. Hai bên mâu thuẫn nên cần quyết định mới.
 4. Chỉ áp cho bản phát hành; bản dựng thử và CI không chặn.
 5. Windows, Linux: chỉ xét trình gỡ lỗi đang gắn vào chính app. Quyền quản trị hay công cụ có trên máy không phải dấu hiệu.
 
-## 5. Sau khi chấp nhận
+## 5. Thi hành
 
-Sửa `APP_INTEGRITY.md`, thêm trường khai và luật vào `check-install-update.sh` có hạn, viết mô-đun dùng chung ở `tsumind_ui`, rồi mới gửi phiếu con. Không để từng repo tự viết.
+1. `APP_INTEGRITY.md` mục 2.3.1 và trường `update_gate.tamper_test` (luật K của `check-install-update.sh`): LƯU Ý tới hết 30/04/2027, TRƯỢT từ 01/05/2027.
+2. Viết mô-đun dùng chung: `tsumind_ui` cho Flutter, một crate Rust cho Tauri.
+3. Hai mô-đun phát hành rồi mới gửi phiếu con. Tới 01/04/2027 chưa phát hành được thì phiên điều phối lùi hạn ở điểm 1, không để repo con bị chặn vì việc của bộ quy ước.
