@@ -67,7 +67,11 @@
    "het": 1798877211
   }
  ],
- "the": null,
+ "the": {
+  "may": "dell",
+  "nhanh": "dell/docs/bo-ba-cum",
+  "het": 1798839899
+ },
  "adr": [
   {
    "so": 66,
@@ -106,6 +110,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798834499,
+   "may": "dell",
+   "nhanh": "dell/docs/bo-ba-cum",
+   "viec": "giu"
+  },
   {
    "luc": 1798834011,
    "may": "dell",
@@ -1071,12 +1081,6 @@
    "nhanh": "asus/feat/nhieu-may-cung-repo",
    "viec": "adr",
    "so": 66
-  },
-  {
-   "luc": 1798801999,
-   "may": "asus",
-   "nhanh": "asus/feat/nhieu-may-cung-repo",
-   "viec": "giu"
   }
  ]
 }
