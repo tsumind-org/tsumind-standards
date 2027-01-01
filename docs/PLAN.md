@@ -55,7 +55,7 @@ Gõ **"tiếp hàng đợi"** = lấy mục đầu tiên chưa xong và không b
 | Q13 | TM-L | Làm phẳng thư mục bộ quy ước | vừa | CHỈ khi không còn phiên/nhánh/worktree mở (kiểm `ListAgents`) |
 | Q14 | TM8 D-11 | ADR gộp đổi tên repo `tsudev-standards` → `tsumind-standards` (thư mục máy) cùng TM-L | vừa | Sau Q13 |
 | Q15 | TM7, TM11, CT6, CT7 | Nghiệm thu từng repo; gỡ tài nguyên thay thế sau 30 ngày (D-10); khoá chuẩn; đổi tên remote tuỳ chọn | kết thúc | Theo lịch, giữ vĩnh viễn `tsudev.com` + redirect |
-| Q16 | ADR-0056 mục 5 | Mô-đun chung dò can thiệp: `tsumind_ui` (Flutter), crate Rust (Tauri); phát hành rồi mới gửi phiếu con | vừa | Phát hành xong mới đặt hạn chặn cho luật K |
+| Q16 | ADR-0056 mục 5 | Mô-đun chung dò can thiệp: `tsumind_ui` (Flutter), crate Rust (Tauri); phát hành rồi mới gửi phiếu con | vừa | Phát hành xong mới đặt hạn chặn cho luật K; có mô-đun cho công nghệ mới thì rà lại các repo đang khai `na` |
 
 ### Danh sách chờ chủ dự án (agent không làm thay được - nhắc ở đầu phiên, không chặn hàng đợi)
 

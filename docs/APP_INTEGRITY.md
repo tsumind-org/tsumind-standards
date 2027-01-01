@@ -321,11 +321,12 @@ thức** (mở trang tải trên tsumind.com) và **Xuất dữ liệu**.
 
 `MUST` với app Android, Windows, Linux dựng bằng Flutter hoặc Tauri, tính từ khi mô-đun chung tương ứng phát hành: `tsumind_ui` (Flutter), một crate Rust (Tauri). Trước đó repo con chưa
 phải làm gì. Repo sản phẩm `MUST NOT` tự viết mã dò. App .NET, C++ và công nghệ khác chưa có mô-đun chung: khai `{"na": "chưa có mô-đun chung cho <công nghệ>"}`.
+Công cụ dòng lệnh chạy một lượt rồi thoát cũng khai `na`.
 
 | Nền tảng | Chặn khi | Cách dò được phép |
 | --- | --- | --- |
 | Android | Trình gỡ lỗi đang gắn vào app | `Debug.isDebuggerConnected()`, `TracerPid` khác 0 trong `/proc/self/status` |
-| Android | Frida nằm trong tiến trình của app | Đọc `/proc/self/maps` của chính app, so **tên tệp** (phần sau dấu `/` cuối) với danh sách cố định trong mô-đun chung, vd. `frida-agent*.so`, `frida-gadget*.so`, `libfrida-gadget.so`. `MUST NOT` tìm chữ `frida` ở cả dòng |
+| Android | Frida nằm trong tiến trình của app | Đọc `/proc/self/maps` của chính app, so **tên tệp** (phần sau dấu `/` cuối, bỏ tiền tố `memfd:` và hậu tố ` (deleted)`) với danh sách cố định trong mô-đun chung, vd. `frida-agent*.so`, `frida-gadget*.so`, `libfrida-gadget.so`. `MUST NOT` tìm chữ `frida` ở cả dòng, `MUST NOT` so theo `jit-cache` (Android tự tạo ở mọi app) |
 | Android | Không chặn, chỉ cảnh báo một lần: có Xposed | Thử tìm lớp `XposedBridge`. Xposed đời cũ nạp vào mọi app trên máy, kể cả khi người dùng chỉ dùng nó cho app khác |
 | Android | Không chặn, chỉ cảnh báo một lần: máy đã root | Có tệp `su` ở các thư mục hệ thống cố định (`/system/bin`, `/system/xbin`, `/sbin`, `/vendor/bin`). `MUST NOT` chạy `su`, `MUST NOT` liệt kê app đã cài, `MUST NOT` kết luận chỉ từ `test-keys` |
 | Windows | Trình gỡ lỗi đang gắn vào app | Chỉ `IsDebuggerPresent()`. Các hàm dò sâu hơn dễ bị antivirus coi là mã độc |
@@ -343,6 +344,7 @@ phải làm gì. Repo sản phẩm `MUST NOT` tự viết mã dò. App .NET, C++
 7. Đây là lớp làm khó, không phải rào bảo mật: người sửa app vẫn bỏ được đoạn kiểm này. `MUST NOT` dựa vào nó để bảo vệ khoá hay quyền lợi, `MUST NOT` quảng bá là "chống hack tuyệt đối".
 8. Nhiều màn cùng đủ điều kiện thì chỉ hiện một, theo thứ tự: "Phiên bản không chính thức" (2.3), bắt buộc cập nhật (I2), màn chặn này, cảnh báo root. Màn cập nhật `MUST` luôn bấm được, để
    bản dò nhầm còn đường sửa.
+9. Giới hạn đã biết: app Android chạy trong `proot` (Termux, UserLAnd) hoặc dưới `strace` bị chặn cho tới khi chạy ngoài các công cụ đó.
 
 | | Câu chữ |
 | --- | --- |
@@ -351,7 +353,7 @@ phải làm gì. Repo sản phẩm `MUST NOT` tự viết mã dò. App .NET, C++
 | Nút | Kiểm tra lại / Xuất dữ liệu |
 | Cảnh báo máy root hoặc có Xposed | Máy này đã mở quyền can thiệp hệ thống, nên ứng dụng khác có thể đọc được dữ liệu của bạn. Bạn vẫn dùng ứng dụng bình thường. |
 
-Test bắt buộc: thấy dấu hiệu hai lần ⇒ màn chặn đúng câu chữ, đủ hai nút; chỉ thấy một lần ⇒ không chặn; không đọc được ⇒ không chặn; hết dấu hiệu rồi bấm Kiểm tra lại ⇒ dùng tiếp; máy root hoặc có Xposed ⇒ cảnh báo
+Test bắt buộc: thấy dấu hiệu hai lần ⇒ màn chặn đúng câu chữ, đủ hai nút; chỉ thấy một lần ⇒ không chặn; không đọc được ⇒ không chặn; dòng `/memfd:frida-agent-64.so (deleted)` ⇒ chặn, `/memfd:jit-cache (deleted)` ⇒ không chặn; hết dấu hiệu rồi bấm Kiểm tra lại ⇒ dùng tiếp; máy root hoặc có Xposed ⇒ cảnh báo
 đúng một lần, không chặn; đang đòi cập nhật ⇒ hiện màn cập nhật; bản dựng thử ⇒ không kiểm. Khai `update_gate.tamper_test` (đường dẫn tệp test, hoặc `{"na": "<lý do>"}`) trong `app-integrity.json`; cổng 8.1 (luật K) chỉ LƯU Ý khi thiếu, khai sai thì TRƯỢT.
 Hạn chặn đặt ở bản sau, khi mô-đun chung đã phát hành.
 
@@ -690,7 +692,7 @@ chưa đạt. Repo có sản phẩm phát hành khai tệp gốc `app-integrity.
     "badge": { "icons": "<thư mục biểu tượng đã ghép huy hiệu>", "test": "<đường dẫn test huy hiệu vàng/đỏ>" },
     "silent_test": "<đường dẫn test 6 ca cập nhật một chạm mục 2.7 (bắt buộc khi silent_update = true)>",
     "no_skip_test": { "test": "<tệp test>", "case": "<nguyên văn tên ca: có bản mới, chưa dưới mức tối thiểu, khoá và không có nút bỏ qua>" },
-    "unofficial_test": "<đường dẫn test modal Phiên bản không chính thức mục 2.3 (android/windows), hoặc {\"na\": lý do}",
+    "unofficial_test": "<đường dẫn test modal Phiên bản không chính thức mục 2.3 (android/windows), hoặc {\"na\": lý do}>",
     "tamper_test": "<đường dẫn test màn chặn khi bị can thiệp mục 2.3.1, hoặc {\"na\": lý do}>",
     "relaunch": { "test": "<test luồng tự mở lại mục 2.7.2>", "device_check": "<DD/MM/YYYY - máy đã thử thật>" }
   },
