@@ -72,6 +72,7 @@ ban_tmux="$(tmux -V 2>/dev/null)" || ban_tmux=""
 so_tmux="$(sed -nE 's/^tmux (next-)?([0-9]+\.[0-9]+).*/\2/p' <<<"$ban_tmux")"
 if [ -z "$so_tmux" ] || [ "$(printf '3.3\n%s\n' "$so_tmux" | sort -V | head -n 1)" != 3.3 ]; then
   bao_nen "tmux từ 3.3 (đang có: ${ban_tmux:-chưa cài})" "sudo apt install tmux"
+  echo "       Ubuntu dưới 24.04 chỉ có tmux cũ hơn: phải nâng bản Ubuntu"
 fi
 command -v fzf >/dev/null 2>&1 || [ -x "$BIN/fzf" ] || bao_nen "fzf (lệnh da cần)" "sudo apt install fzf"
 if command -v loginctl >/dev/null 2>&1; then

@@ -40,6 +40,9 @@ moi() { # tên ca, mã thoát muốn
 for v in "tmux 3.2a" "tmux 2.9" "lạ"; do gia tmux "$v"; moi "$v: THIẾU" 1; done
 for v in "tmux 3.3a" "tmux 3.10" "tmux next-3.7"; do gia tmux "$v"; moi "$v: đủ" 0; done
 gia loginctl no; moi "chưa bật linger: THIẾU" 1; gia loginctl yes
+# máy không có fzf: PATH chỉ còn lệnh hệ thống, trừ fzf
+mkdir "$t.gia/he"; ln -s /usr/bin/* "$t.gia/he/" 2>/dev/null; rm -f "$t.gia/he/fzf" "$t.gia/he/tmux" "$t.gia/he/loginctl" "$t.gia/fzf"
+cu="$PATH"; export PATH="$t.gia:$t.gia/he"; moi "thiếu fzf: THIẾU" 1; gia fzf 0; moi "có lại fzf: đủ" 0; export PATH="$cu"
 if [ -e "$t/hooks/test-statusline.py" ]; then c=có; else c=không; fi; ok "không cài tệp test-*" "$c" không
 
 echo "# sửa tay" >> "$t/hooks/statusline.py"

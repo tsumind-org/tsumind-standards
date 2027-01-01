@@ -154,7 +154,7 @@ Chỉ dùng để **đọc** ổ và chẩn đoán; phiên có người trên LM
 2. `%UserProfile%\.wslconfig` (máy 16 GB, 2 nhân 4 luồng): `memory=9GB`, `processors=3`, `vmIdleTimeout=-1`, `[general] instanceIdleTimeout=-1`;
    `wsl --shutdown` mới có hiệu lực (chủ dự án chạy - agent không tắt WSL của chính mình); kiểm `nproc`.
 3. Windows: `LongPathsEnabled=1`, `git config --global core.longpaths true`; Windows Terminal mặc định Ubuntu; `%USERPROFILE%\.local\bin` vào PATH.
-4. `sudo apt install tmux fzf` (👤, bắt buộc theo [ADR-0068](adr/0068-tmux-bat-buoc.md)); clone `tsumind-standards` → `scripts/terminal/cai-may.sh` (👤, ghi vào thư mục hook) → `test-tmux.sh`, `test-nang.sh` (máy có swap phải 9/9 - LM-079).
+4. `sudo apt install tmux fzf` và `sudo loginctl enable-linger $USER` (👤, bắt buộc theo [ADR-0068](adr/0068-tmux-bat-buoc.md)); clone `tsumind-standards` → `scripts/terminal/cai-may.sh` (👤, ghi vào thư mục hook) → `test-tmux.sh`, `test-nang.sh` (máy có swap phải 9/9 - LM-079).
 5. Gộp `settings.json` theo `scripts/agent-hooks/README.md` + `ap-mau-quyen.py --ghi`: 👤 chạy (12.9); agent chỉ soạn script và chạy `--kiem`.
 6. Cài `mo-trinh-duyet` trước (mục 20.1), rồi `gh auth login` từng tài khoản trong `tai-khoan-may.tsv`, đặt active đúng vai ⇒ `kiem-tai-khoan-may.sh` OK. Bẫy: đăng nhập nhầm tài khoản `ngoai-pham-vi` trước.
 7. VHDX mới tạo KHÔNG sparse: giữ nguyên, chỉ xét `--set-sparse` theo ADR-0039 (khi đã có bản sao đầy đủ ở máy khác).
@@ -384,7 +384,7 @@ Tên máy dạng `TSUMIND-<TÊN>`, cả tên không quá 15 ký tự. Nhãn máy
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
 | 1.10.0 | 01/01/2027 | Máy thứ tư nhãn `asus`; mục 14 bước 0; mục 18 điểm 9-12 (KN-T9G0Z) |
-| 1.11.0 | 01/01/2027 | Mục 14 bước 4: tmux, fzf bắt buộc (ADR-0068) |
+| 1.11.0 | 01/01/2027 | Mục 14 bước 4: tmux, fzf, linger bắt buộc (ADR-0068) |
 | 1.9.0 | 30/12/2026 | Mục 23 đổi tên máy |
 | 1.8.0 | 27/12/2026 | Mục 22 sao lưu khoá ký giữa hai máy (KN-0079, KN-0091, KN-0095); mục 9 `sudo -A` và `gh` khi mất mạng (LM-124, LM-127) |
 | 1.6.0 | 25/12/2026 | Mục 20.1 liên kết đăng nhập không tự mở trình duyệt (HD-0270); mục 9 thêm bẫy gọi Windows từ WSL (KN-0078) |

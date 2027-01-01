@@ -25,6 +25,6 @@ chặn ghi clipboard, chữ có dấu) đã nằm trong `tmux.conf` chuẩn và 
 ## 4. Hệ quả
 
 - (+) Đóng nhầm cửa sổ không mất phiên; mở lại bằng `da`.
-- (+) Máy thiếu điều kiện bị báo ngay lúc kiểm, kèm lệnh cần chạy.
+- (+) Máy thiếu tmux, fzf hoặc linger bị báo ngay lúc kiểm, kèm lệnh cần chạy; locale chỉ nhắc, không tính là thiếu.
 - (-) Windows khởi động lại hoặc `wsl --shutdown` vẫn mất mọi phiên tmux. Vẫn phải chốt tiến độ vào tệp.
 - (-) Điểm 2 chỉ được nhắc khi chạy `ten-phien dieu-phoi`, không có cổng chặn: chặn cứng sẽ hỏng phiên trên web và IDE.
