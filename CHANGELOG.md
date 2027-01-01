@@ -8,6 +8,12 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.190.4 - 01/01/2027
+
+- `nang-ban-ke.py`: trả lời mạng đứt giữa chừng nay là lỗi tạm được thử lại; trước đây dừng bằng traceback hoặc nhận nhầm dữ liệu thiếu. Thông báo lỗi không mang nội dung máy chủ gửi;
+  cổng "đã nối" báo lỗi khi GitHub trả 200 thân rỗng, không hiểu nhầm thành chưa có bản chính thức.
+- `EMAIL.md` mục 5: thêm giá trị DNS thư điện tử của `tsumind.com`.
+
 ## 13.190.3 - 01/01/2027
 
 - `EMAIL.md`: `tsumind.com` đã xác minh ở Resend, thư an ninh và báo nhầm antivirus gửi từ `security@tsumind.com`; DKIM theo tên miền của `From`; khoá và token trên máy chỉ lấy từ kho.
