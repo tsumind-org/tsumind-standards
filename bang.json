@@ -23,10 +23,16 @@
    "nhanh": "asus/docs/nhac-han-moi-phien",
    "vung": [
     "scripts/agent-hooks/README.md",
-    "scripts/agent-hooks/test-ap-mau-quyen.py"
+    "scripts/agent-hooks/test-ap-mau-quyen.py",
+    "docs/AGENT_PROTOCOL.md",
+    "docs/API_ACCESS.md",
+    "docs/PLAN.md",
+    "docs/SECURITY_BASELINE.md",
+    "scripts/agent-hooks/nhac-han.py",
+    "scripts/agent-hooks/test-nhac-han.py"
    ],
-   "viec": "Sua du lieu thu",
-   "het": 1798870346
+   "viec": "Nhac han o moi phien",
+   "het": 1798870461
   }
  ],
  "the": null,
@@ -63,6 +69,22 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798827261,
+   "may": "asus",
+   "nhanh": "asus/docs/nhac-han-moi-phien",
+   "viec": "nhan",
+   "vung": [
+    "docs/AGENT_PROTOCOL.md",
+    "docs/API_ACCESS.md",
+    "docs/PLAN.md",
+    "docs/SECURITY_BASELINE.md",
+    "scripts/agent-hooks/README.md",
+    "scripts/agent-hooks/nhac-han.py",
+    "scripts/agent-hooks/test-ap-mau-quyen.py",
+    "scripts/agent-hooks/test-nhac-han.py"
+   ]
+  },
   {
    "luc": 1798827146,
    "may": "asus",
