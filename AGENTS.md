@@ -240,7 +240,8 @@ Chi tiết: [`docs/AGENT_PROTOCOL.md`](docs/AGENT_PROTOCOL.md).
   `tsudev-files` (nay `tsufiles`) `MUST NOT` được tạo, fork hay đổi tên lại thành, ở cả
   `tsumind-org` lẫn `tsudev-tsudev` - updater, Scoop/winget và link Release cũ chỉ còn chạy
   nhờ chuyển hướng của các tên này.
-  Áp cả cho `TsuTmyLINK/tsutmylink` (nay `TsuTmyLINK/tmylink`, từ `v13.187.0`): `MUST NOT` tạo, fork hay đổi tên lại thành.
+  Áp cả cho `TsuTmyLINK/tsutmylink` và `TsuTmyLINK/tmylink` (nay `tsumind-org/tmylink`, từ 01/01/2027): `MUST NOT` tạo, fork hay đổi tên lại thành.
+  Org `TsuTmyLINK` để trống, `MUST NOT` xoá.
   **Cấp tài khoản** (từ `v10.8.0`, D-19): tên `tsudev-tsudev` (nay là tài khoản giữ tên; tài khoản làm việc của chủ dự án là
   `tsumind-dev`, trước 23/12/2026 là `tsumind-tsudev`) và mọi tên tài khoản/org đã đổi đi cũng bất khả xâm phạm - `MUST NOT` đổi tên, xoá hay tạo repo trùng tên cũ
   trong tài khoản giữ tên. `CODEOWNERS`/ruleset/updater chỉ dùng team/org, không tên người (`GIT_WORKFLOW.md` mục 7).
