@@ -23,29 +23,9 @@
    ],
    "viec": "gắn test khôi phục vào CI",
    "het": 1798886062
-  },
-  {
-   "may": "dell",
-   "nhanh": "dell/chore/phat-hanh-13.200.0",
-   "vung": [
-    "AGENTS.md",
-    "docs/AUTH_AND_ACCOUNT.md",
-    "docs/DISK_AND_WSL_SAFETY.md",
-    "docs/PRODUCT_POLICY.md",
-    "docs/SECURITY_BASELINE.md",
-    "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
-    "scripts/check-standards.sh",
-    "scripts/kho/README.md"
-   ],
-   "viec": "phát hành 13.200.0",
-   "het": 1798850076
   }
  ],
- "the": {
-  "may": "dell",
-  "nhanh": "dell/chore/phat-hanh-13.200.0",
-  "het": 1798848293
- },
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -89,6 +69,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798843531,
+   "may": "dell",
+   "nhanh": "dell/chore/phat-hanh-13.200.0",
+   "viec": "tra",
+   "cua": [
+    "dell",
+    "dell/chore/phat-hanh-13.200.0"
+   ]
+  },
   {
    "luc": 1798842893,
    "may": "dell",
@@ -1048,17 +1038,6 @@
    "cua": [
     "dell",
     "dell/docs/ket-qua-kn-t9g0z"
-   ]
-  },
-  {
-   "luc": 1798804708,
-   "may": "dell",
-   "nhanh": "dell/feat/mau-thay-doi",
-   "viec": "nhan",
-   "vung": [
-    "changes/README.md",
-    "changes/dell-feat-mau-thay-doi.md",
-    "logs/state/dell.md"
    ]
   }
  ]
