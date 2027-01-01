@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """kiem-mot-may.py - trước khi sửa tệp đầu tiên: bản trên máy có cũ hơn GitHub không, máy khác có đang làm repo này không (ADR-0055).
+Nhánh máy khác đã nhận vùng bằng `tsu-phoi` (ADR-0066) thì chỉ là lưu ý, không DỪNG.
 
   kiem-mot-may.py [--repo DIR] [--mot-dong] [--khong-fetch] [--han GIÂY]
 Chỉ đọc: `git fetch --prune` cập nhật ref theo dõi (và thẻ, FETCH_HEAD), không chạm tệp, nhánh cục bộ hay commit nào. `--mot-dong` dùng cho hook SessionStart.
@@ -8,6 +9,7 @@ Không thấy được phiên ở máy khác chưa đẩy gì: vì vậy ADR-005
 Mã thoát: 0 được sửa, 1 DỪNG (in lý do), 2 không kiểm được (không phải repo git, chưa fetch được).
 """
 import argparse
+import json
 import os
 import re
 import signal
@@ -149,6 +151,16 @@ def nhanh_may_khac(root, chinh, minh, bay_gio, dang=""):
     return ra
 
 
+def dang_nhan(root, bay_gio):
+    """{(máy, nhánh)} có vùng còn hạn trong bảng của `tsu-phoi` (ADR-0066). Bảng được `git fetch` lấy về sau khi chạy `tsu-phoi cai`; không có
+    hoặc không đọc được thì coi như chưa ai nhận, tức là giữ luật chặt của ADR-0055."""
+    try:
+        b = json.loads(git(root, "cat-file", "blob", "refs/tsumind/dieu-phoi:bang.json", ma_duoc=(0, 128)) or "{}")
+        return {(x["may"], x["nhanh"]) for x in b.get("vung", []) if x["het"] > bay_gio}
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return set()
+
+
 def kiem(root, fetch=True, han=30, bay_gio=None):
     """Trả (dừng, lưu ý, tóm tắt). Ném Loi khi không kiểm được."""
     bay_gio = bay_gio or time.time()
@@ -196,9 +208,12 @@ def kiem(root, fetch=True, han=30, bay_gio=None):
     minh = nhan_may(root)
     if not minh:
         dung.append("chưa khai nhãn máy: `git config --global tsumind.may dell|lm|vp|asus`")
+    nhan = dang_nhan(root, bay_gio)
     for ten, may, gio, giao in nhanh_may_khac(root, chinh, minh, bay_gio, dang):
         if giao:
             y.append(f"nhánh `{sach(ten)}` máy `{may}` đã giao cho máy này")
+        elif (may, ten) in nhan:
+            y.append(f"máy `{may}` đang giữ vùng cho nhánh `{sach(ten)}`: `tsu-phoi xem`, nhận vùng khác bằng `tsu-phoi nhan` rồi mới sửa")
         elif not may:
             y.append(f"nhánh `{sach(ten)}` ({gio} giờ trước) không rõ máy nào làm: xem `git log` trước khi nhận việc cùng chỗ")
         else:

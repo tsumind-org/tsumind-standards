@@ -2,6 +2,7 @@
 
 - **Trạng thái**: ĐÃ CHẤP NHẬN - chủ dự án yêu cầu ngày 25/12/2026 (phiếu HD-0263)
 - **Ngày**: 25/12/2026
+- **Bổ sung**: repo đã bật bảng điều phối thì theo [ADR-0066](0066-nhieu-may-cung-mot-repo.md) thay cho mục 2.1 điểm 1, 2, 6 (01/01/2027)
 - **Thay**: ADR-0048 mục 2.1 điểm 4 (chỉ cấm trùng phạm vi việc) và bổ sung điểm 5
 - **Liên quan**: ADR-0017 (mã phiếu), ADR-0048, ADR-0052, `AGENT_PROTOCOL.md` mục 2 và 7.6
 
