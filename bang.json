@@ -33,7 +33,11 @@
    "het": 1798878048
   }
  ],
- "the": null,
+ "the": {
+  "may": "dell",
+  "nhanh": "dell/fix/ten-sound-db",
+  "het": 1798840897
+ },
  "adr": [
   {
    "so": 66,
@@ -72,6 +76,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798835497,
+   "may": "dell",
+   "nhanh": "dell/fix/ten-sound-db",
+   "viec": "giu"
+  },
   {
    "luc": 1798834848,
    "may": "dell",
@@ -1042,13 +1052,6 @@
     "asus",
     "asus/feat/nhieu-may-cung-repo"
    ]
-  },
-  {
-   "luc": 1798803956,
-   "may": "dell",
-   "nhanh": "dell/feat/mau-thay-doi",
-   "viec": "adr",
-   "so": 67
   }
  ]
 }
