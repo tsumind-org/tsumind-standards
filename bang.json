@@ -27,10 +27,15 @@
     "docs/adr/0056-chan-dung-khi-bi-can-thiep.md",
     "scripts/check-network-egress.sh",
     "scripts/test-check-network-egress.sh",
-    "scripts/check-install-update.sh"
+    "scripts/check-install-update.sh",
+    "docs/adr/0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md",
+    "docs/adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md",
+    "docs/adr/0021-chi-tieng-viet-uu-tien-toc-do.md",
+    "docs/DISTRIBUTION_TRUST.md",
+    "docs/adr/0056*"
    ],
-   "viec": "ADR trò chơi: quảng cáo có thưởng bản quốc tế, đăng nhập Google tuỳ chọn, ADR-0056",
-   "het": 1798858414
+   "viec": "ngoại lệ trò chơi ADR-0069, 0070",
+   "het": 1798859122
   }
  ],
  "the": {
@@ -61,6 +66,29 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798815922,
+   "may": "dell",
+   "nhanh": "dell/feat/tro-choi-quoc-te-va-dang-nhap",
+   "viec": "nhan",
+   "vung": [
+    "docs/adr/0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md",
+    "docs/adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md",
+    "docs/adr/0021-chi-tieng-viet-uu-tien-toc-do.md",
+    "docs/DISTRIBUTION_TRUST.md",
+    "docs/PRODUCT_POLICY.md",
+    "docs/AUTH_AND_ACCOUNT.md",
+    "docs/APP_INTEGRITY.md",
+    "docs/STORE_SUBMISSION.md",
+    "docs/LEGAL_COMPLIANCE.md",
+    "AGENTS.md",
+    "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
+    "docs/adr/0056*",
+    "scripts/check-network-egress.sh",
+    "scripts/test-check-network-egress.sh",
+    "scripts/check-install-update.sh"
+   ]
+  },
   {
    "luc": 1798815501,
    "may": "asus",
