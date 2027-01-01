@@ -18,7 +18,8 @@
 | Người đóng góp mã nguồn | tên, email trong lịch sử git, issue, PR | Khi bạn đóng góp công khai |
 
 **Dữ liệu trong ứng dụng ở lại trên thiết bị của bạn** và không đồng bộ lên đám mây của TsuMIND. Đồng bộ giữa thiết bị (nếu có) đi
-trực tiếp qua mạng nội bộ, Bluetooth hoặc mã QR. [OWNER: giữ nguyên nếu đúng với từng sản phẩm.]
+trực tiếp qua mạng nội bộ, Bluetooth hoặc mã QR. [OWNER: giữ nguyên nếu đúng với từng sản phẩm.
+Trò chơi có quảng cáo bản quốc tế (ADR-0069) hoặc sao lưu Google Drive (ADR-0070) phải viết lại đoạn này cho đúng.]
 
 Ngoài lịch sử đăng nhập và nhật ký hoạt động nêu dưới đây, chúng tôi **không chủ động thu thập dữ liệu cá nhân nhạy cảm** (sinh trắc học, vị trí chính xác, sức khoẻ, tài chính chi tiết...).
 Sản phẩm nào cần sẽ thông báo và xin đồng ý riêng, nêu rõ đó là dữ liệu nhạy cảm (NĐ 356 Điều 6 khoản 4).
@@ -35,6 +36,7 @@ bảo vệ tài khoản và xoá sau [OWNER: số ngày]. [OWNER: bỏ đoạn n
 | Đo lường, cải thiện sản phẩm | Đồng ý hoặc dữ liệu đã khử nhận dạng |
 | Thông báo cập nhật bảo mật bắt buộc | Nghĩa vụ vận hành an toàn (không phải quảng cáo) |
 
+<!-- Bản quốc tế của trò chơi theo ADR-0069 KHÔNG dùng câu dưới đây: viết trang riêng, nêu Google thu gì qua SDK quảng cáo và cách từ chối. -->
 Chúng tôi **không** gửi quảng cáo và **không** tự hiện thông báo mời đăng nhập, mời mua gói hay xin đánh giá.
 
 ## 4. Đồng ý

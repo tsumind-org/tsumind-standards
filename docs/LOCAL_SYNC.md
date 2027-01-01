@@ -18,7 +18,7 @@
 
 | # | Luật |
 | :-: | :-- |
-| L1 | **Không đi qua internet.** Không máy chủ trung gian, không relay, không STUN/TURN công cộng (kể cả của Google), không API lưu trữ đám mây (Drive, iCloud, OneDrive, Dropbox, GitHub Gist...). Chỉ địa chỉ mạng nội bộ (RFC 1918, link-local, IPv6 ULA/link-local); địa chỉ công cộng ⇒ từ chối kết nối. |
+| L1 | **Không đi qua internet.** Không máy chủ trung gian, không relay, không STUN/TURN công cộng (kể cả của Google), không API lưu trữ đám mây (Drive, iCloud, OneDrive, Dropbox, GitHub Gist...). Chỉ địa chỉ mạng nội bộ (RFC 1918, link-local, IPv6 ULA/link-local); địa chỉ công cộng ⇒ từ chối kết nối. Sao lưu ván chơi vào Google Drive của trò chơi có tên ở mục 4 [ADR-0070](adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md) là đường riêng, không thuộc TsuLink. |
 | L2 | **Ghép đôi bắt buộc.** Chỉ thiết bị đã ghép đôi (mục 3) mới đồng bộ được; thiết bị lạ khám phá được nhưng bị bỏ qua. Không có chế độ "tự nhận từ mọi thiết bị". |
 | L3 | **Mã hoá + xác thực hai chiều.** TLS 1.3 hai chiều (mTLS), cả hai bên ghim vân tay chứng thư đã ghép đôi. **Không có chế độ `http`** (khác Lotus Share mục 5.2). |
 | L4 | **Chỉ nghe khi người dùng mở màn đồng bộ.** Cổng TCP mở khi màn "Đồng bộ thiết bị" đang mở; tự đóng sau 10 phút không hoạt động hoặc khi rời màn. Không dịch vụ nền nghe thường trực. |

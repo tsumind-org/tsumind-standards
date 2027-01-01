@@ -135,11 +135,11 @@ Agent tự mở **hai hồ sơ Edge tách riêng**, 👤 đăng nhập vào từ
 
 - [ ] Tên, mô tả, ảnh khớp với app thật; không hứa tính năng chưa có; không dùng nhãn hiệu người khác trong tên/ảnh.
 - [ ] Chính sách quyền riêng tư công khai (URL tsumind.com) khớp từng dòng với tờ khai dữ liệu và với mã (SDK, quyền).
-- [ ] Không quảng cáo (`PRODUCT_POLICY.md` mục 3); thanh toán đúng kênh (mục 3.3, 4.3).
+- [ ] Không quảng cáo (`PRODUCT_POLICY.md` mục 3); bản quốc tế của trò chơi theo [ADR-0069](adr/0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md): khai "Có chứa quảng cáo" = Có, An toàn dữ liệu khai đủ phần SDK thu, từ 13 tuổi, chưa chọn Việt Nam; thanh toán đúng kênh (mục 3.3, 4.3).
 - [ ] Quyền xin tối thiểu, mỗi quyền nhạy cảm có lý do + video minh hoạ nếu nền tảng yêu cầu.
 - [ ] App chạy được không cần tài khoản, hoặc có tài khoản thử cho người duyệt (ghi ở trường "Quyền truy cập app").
 - [ ] Phiên bản, tên tệp, chữ ký đúng `VERSIONING.md` và `DISTRIBUTION_TRUST.md`.
-- [ ] Ngôn ngữ hồ sơ: chỉ tiếng Việt, mặc định `vi-VN` (ADR-0021); trường bắt buộc tiếng Anh của cửa hàng điền tối thiểu.
+- [ ] Ngôn ngữ hồ sơ: chỉ tiếng Việt, mặc định `vi-VN` (ADR-0021); trường bắt buộc tiếng Anh của cửa hàng điền tối thiểu. Bản quốc tế theo ADR-0069 dùng ngôn ngữ của nước đã mở bán.
 - [ ] Không có câu chữ/lựa chọn "do AI thực hiện"; người khai là chủ dự án; câu hỏi về tính năng AI của app trả lời
       đúng mã (mục 0.1).
 
@@ -175,7 +175,8 @@ Không gồm dự án của khách và hồ sơ chứng nhận, huy hiệu (`CER
 
 - Mỗi lượt CI (mục 5u của `check-standards.sh`): tên gói và mọi quyền trong mã phải được khai trong hồ sơ, tên và mô tả đúng giới hạn ký tự. Nhắc quyền ở câu
   phủ định ("đã gỡ", "không xin") không tính là khai. Từ `v13.167.0`: `network-egress.json` có `map_tiles`, `org_workspace` hay `org_identity` thì bảng hồ sơ
-  phải trả lời câu "có thu thập hoặc chia sẻ dữ liệu", và không được trả lời "Không" (cổng chỉ đọc dòng bảng). LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027.
+  phải trả lời câu "có thu thập hoặc chia sẻ dữ liệu", và không được trả lời "Không" (cổng chỉ đọc dòng bảng).
+  `game_cloud_save` (ADR-0070) cũng vậy. Có `rewarded_ads` (ADR-0069) thì hồ sơ phải có ít nhất một dòng trả lời "Có" cho bản quốc tế; dòng của bản Việt Nam được trả lời "Không" khi đúng thật. LƯU Ý tới hết 31/01/2027, TRƯỢT từ 01/02/2027.
 - Ngay trước khi gửi, chạy thêm trên manifest đã gộp của gói (dạng XML: `bundletool dump manifest --bundle=<tệp.aab>` với `.aab`, `apkanalyzer manifest print` với `.apk`):
 
   ```bash
@@ -232,7 +233,7 @@ quyền truy cập cho người duyệt) sai với bản mới - gom một đợ
    sách, ảnh, mô tả, quyền...), thời lượng dự kiến. Cần 👤 đăng nhập thì chờ 👤 xác nhận sẵn sàng rồi mới mở trình duyệt; hồ sơ agent còn đăng nhập và đủ quyền thì làm luôn.
 2. **Chuẩn bị**: cập nhật `docs/store/google-play.md` (khuôn bảng mục 2) từ nguồn sự thật trong repo - `docs/store/IDENTITY.md`,
    `network-egress.json`, manifest gộp của bản release (vd. `processReleaseMainManifest`: không quyền `INTERNET` ⇒ An toàn dữ liệu
-   "không thu thập, không chia sẻ"). Đọc trang trợ giúp chính thức của Google cho mỗi mục khai trong chính phiên đó, ghi ngày đọc
+   "không thu thập, không chia sẻ"; trò chơi ở mục 4 ADR-0069/0070 khai theo mục 2.3 hoặc 2.6 của ADR đó). Đọc trang trợ giúp chính thức của Google cho mỗi mục khai trong chính phiên đó, ghi ngày đọc
    vào cột "Ngày đối chiếu chính sách". Khai báo `MUST` khớp hành vi thật của đúng bản gửi, không theo trí nhớ hay hồ sơ cũ.
    **Câu hỏi chung: tải bản kê phiên bản từ `tsumind.com` có để lại dữ liệu người dùng không?** (đọc mã `main` của `tsumind` ngày 24/12/2026,
    DP-0010). App chỉ gửi yêu cầu `GET` tới bản kê, không kèm định danh; app có gửi header

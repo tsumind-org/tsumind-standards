@@ -225,6 +225,12 @@ class Thu(unittest.TestCase):
         for m in ('{"v": 1, "update_hosts": ["tsumind.com"]}', '{"map_tiles": null}'):
             self.ghi("network-egress.json", m)
             self.assertEqual(self.chay()[0], 0, m)
+        self.ghi("network-egress.json", '{"v": 1, "rewarded_ads": {"dir": "app-quoc-te"}}')  # bản Việt Nam khai "Không" đúng, bản quốc tế phải "Có"
+        (self.r / "docs/store/IDENTITY.md").write_text("Gói `com.tsumind.thu`.\n", encoding="utf-8")
+        self.lech("rewarded_ads")
+        f = self.r / "docs/store/google-play.md"
+        f.write_text(f.read_text(encoding="utf-8") + f"| Bản quốc tế, {vi} | Có | mã | {ngay()} |\n", encoding="utf-8")
+        self.assertEqual(self.chay()[0], 0, "rewarded_ads")
         for m in ("{", "[]"):
             self.ghi("network-egress.json", m)
             self.lech("network-egress.json: không đọc được")
