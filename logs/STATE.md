@@ -15,13 +15,19 @@
 > Bảng trên: tối đa 6 dòng, mỗi dòng 300 ký tự, chỉ giữ điều còn hiệu lực (`scripts/luu-y.py --kiem`). Lịch sử trước 23/12/2026 và việc đã xong ở
 > `logs/STATE_LUU_TRU.md`; tìm mọi nơi bằng `python3 scripts/luu-y.py --tim <chữ>`.
 
+> **01/01/2027 - `13.197.0`** (`dell`): trò chơi được lùi khoá cập nhật tới hết ván, tối đa 10 phút, chủ dự án đồng ý (`APP_INTEGRITY.md` mục 2.2.3, #680).
+> **Bước tiếp**: `lm` sửa game-kit cho đủ bốn điều kiện (kênh #55); rà PR của `asus` (kênh #52). Dọn build: 0 GB (không build).
+>
+> **01/01/2027 - `13.196.0`** (`dell`): mỗi PR một mẩu ở `changes/`, số bản chỉ sinh ở PR phát hành, nhật ký theo máy ở `logs/state/` (ADR-0067, #678).
+>
 > **01/01/2027 - `13.195.0`** (`asus`): `tsu-phoi` và ADR-0066, nhiều máy cùng làm một repo. Báo trước ba máy bằng phiếu kênh #52.
 > **Bước tiếp**: mỗi máy cài lại công cụ và hook (`cai-may.sh`), chạy `tsu-phoi cai`; xem phiếu #52 có ai báo vướng không. Dọn build: 0 GB (không build).
 >
 > **01/01/2027 - `13.191.0` đến `13.193.0`** (`dell`): bảng nơi lưu khoá và token, ô nhập tiếng Việt; `tsu-kho van-tay`, `doi-chieu` (khoá trong kho so với khoá công khai đã phát hành); `cau-hinh-phat-hanh.py --kiem` báo repo mất người được tạo thẻ,
 > việc phải làm khi repo chuyển chủ (`PROJECTS_LAYOUT.md` mục 7.3 điểm 4). Microsoft đã nhận hồ sơ báo nhầm của tsucontact (xem kết quả 04/01-08/01/2027). Khoá updater 2026B của tsucwico đã tạo và cất kho, thẻ `v27.1.0101` đã đẩy.
-> Tmy LINK chuyển về `tsumind-org/tmylink` (phiếu kênh #50): thư mục trên `dell` đã dời, `tsumind` #889 và `scoop-bucket` #98 đã gộp, `tsumind` #892 chờ CI.
-> **`13.194.0`** (PR #675): máy thứ tư nhãn `asus`, ADR-0065 tên và vai của phiên, lệnh `ten-phien`. Gộp xong: gắn thẻ, mỗi máy cài lại `tsu-kenh`, `tsu-phieu`, `ten-phien` và hook; `dell` chạy `tsu-kenh cai`; điền kết quả phiếu KN-T9G0Z.
+> Tmy LINK chuyển về `tsumind-org/tmylink` (phiếu kênh #50): thư mục trên `dell` đã dời; `tsumind` #889, #892 và `scoop-bucket` #98 đã gộp, chờ lượt triển khai website kế tiếp.
+> **`13.194.0`** (PR #675, đã gắn thẻ): máy thứ tư nhãn `asus`, ADR-0065 tên và vai của phiên, lệnh `ten-phien`. Phiếu dựng máy của `asus` đã gộp (#673) và đóng. Mỗi máy còn phải cài lại `tsu-kenh`, `tsu-phieu`, `ten-phien` và hook.
+> ADR-0066 đã gộp (#677). `dell` làm bước kế: mỗi PR một mẩu thay đổi, nhật ký từng máy (ADR-0067, nhánh `dell/feat/mau-thay-doi`).
 > **Chờ 👤**: duyệt Environment `ky-updater` cho hai lượt tsucwico (ký tuyên bố khoá 53122275885, Release 53122285206), CHƯA Publish; kho khoá giữa các máy (phiếu kênh #45, #48).
 > **Bước tiếp**: sau khi ký xong, đưa chữ ký tuyên bố vào tsucwico và phiếu `WEB`, website triển khai TRƯỚC Publish, thử nâng cấp trên Windows Sandbox; ADR-0006 bước 4 hạn 31/03/2027. Dọn build: 0 GB (không build).
 >
@@ -76,153 +82,6 @@
 >
 > **28/12/2026 - `13.175.0`** (`dell`, mục 1 của `BG-0049`): `KN-0097`, `HD-0288`, `KN-0099` làm xong phần mã và tài liệu (ADR-0061, cổng 5w, ngưỡng nén 200K). Đo lại bốn ca nạp `CLAUDE.md` trên `dell`: khớp phiếu.
 > 👤 Áp lại bộ hook một lần ở mỗi máy (lệnh ở `scripts/agent-hooks/README.md`). **Bước tiếp**: đổi `~/projects/CLAUDE.md` sang mẫu mới ở từng máy, rút gọn `AGENTS.md` (391 dòng), rồi mục 2 của `BG-0049`. Dọn build: 0 GB (không build).
->
-> **27/12/2026 - `13.171.0` đến `13.173.0`**: `LM-134` xong (nhắc kho đầu phiên, lịch kiểm token thứ Hai, đã cài trên `vp`), `HD-0265` xong, `KN-0095` và mục 2, 7 của `KN-0091` xong; mỗi bản đều rà độc lập.
-> Bộ quy ước đã dời sang `~/projects/tsumind-org/tsumind-standards`, đường cũ là symlink. #602 đã gộp. Bộ hook đã áp lại trên `vp`.
-> **Bước tiếp**: chạy lại `sao-luu-khoa-ky.sh --cai-dat` trên `vp`, `lm`; máy `dell` đổi sang `keo-khoa-ky.sh` chung (`MACHINE_REBUILD.md` mục 22); mục 4 của `KN-0091`; phiếu kênh #5 của `lm` (tệp L1b). `XD-0110` xong: đã nộp sitemap `guard` ở Google và Bing 27/12/2026.
-> 👤 Còn chờ: xác nhận mục 3 của `KN-0091` (thứ tự nền tảng và tên miền trò chơi), diễn tập khôi phục khoá lần đầu. Dọn build: 0 GB (không build).
->
-> **27/12/2026 - rà phiếu từ DELL và LM** (chủ dự án yêu cầu): kênh phiếu trực tiếp của ADR-0048 mục 2.2 chỉ nối DELL và LM, `TSUMIND-DEV` không đọc được, nên `LM-133`, `LM-134`, `LM-135` chưa kiểm được từ máy này.
-> Hai phiếu gửi cho máy `vp` còn bỏ sót: `XD-0102` (ở `tsumind-infra`, cho `tsucwico`, đang chặn giai đoạn 2 của `XD-0096`) và `HD-0282` (chỉ có trên nhánh `lm/phieu/HD-0282` của `linux-packages`, chưa có PR).
->
-> **27/12/2026 - `13.169.0`**: đọc xong `LM-133`, `LM-134`, `LM-135` qua phiếu `KN-0091` (`tsumind-infra` #48). `LM-133` đóng, `LM-135` xong phía LM, `LM-134` làm phần tài liệu.
-> **Bước tiếp** (cần rà độc lập): hook báo trạng thái kho đầu phiên, câu lỗi `tsu-kv.py`, lịch `tsu-kv xac-minh`, `dat-khoa-may.sh`; mục 2, 3, 4, 7, 8 của `KN-0091`.
-> Chủ dự án quyết 27/12/2026: **giữ quy tắc hiện hành về khoá ký phát hành**, không theo đề xuất ở mục 1 của `KN-0091`. **Đã thay cùng ngày** bằng ADR-0060 (`13.174.0`): agent tạo, cất, dùng khoá ký của repo mình qua `tsu-kho`.
-> CI `tsumind-infra` hết hạn mức tháng (chủ dự án xác nhận): PR #46, #47, #48 chờ hạn mức mới, chạy lại CI rồi mới gộp, không vượt cổng.
->
-> **27/12/2026 - `13.168.0`** (chủ dự án duyệt): kênh phiếu chung ba máy `tsu-kenh` (ADR-0059) trên Issues của `agent-kb`. `HD-0282`: gỡ gói ở `linux-packages` #70, 👤 duyệt lượt `xuat-ban` để kho công khai bỏ gói.
-> `TSUMIND-DEV` đã dời 34 repo sang `~/projects/<owner>/<repo>`, 0 lỗi, còn symlink ở đường cũ tới khoảng 27/01/2027. Chưa dời: `tsumind`, bộ quy ước này và repo UBND vì có phiên đang mở; đã nhắn và gửi phiếu.
-> Nhật ký dời và bản `git bundle` ở `~/.local/state/tsumind/migration/`. `XD-0102` xong (`tsucwico` #238), PR đóng phiếu `tsumind-infra` #47 chờ hạn mức CI. `tsu-kenh mo-coi` tìm ra `HD-0265`, `XD-0110`, `KN-0086` nằm trên nhánh, nay đã vào `main`.
-> Đã gửi phiếu kênh #1, #2, #3 cho DELL và LM (cài `tsu-kenh`, gửi lại `LM-133`, `LM-134`, `LM-135`). **Bước tiếp**: đọc trả lời bằng `tsu-kenh xem`; `XD-0110` (hạn 07/01/2027); `HD-0265` chỉ sửa sau khi đối chiếu
-> toàn văn NĐ 392/2026 ở nguồn chính thức; dời bộ quy ước từ phiên mở ở `~`; 👤 duyệt lượt `xuat-ban`, áp lại bộ hook. Dọn build: 0 GB (không build).
->
-> **27/12/2026 - `13.167.0`**: cổng 5u so bản khai mạng với tờ khai dữ liệu (HD-0271 phần A), bắt lỗi thật ở `tsutmylink` (phiếu `LO-0081`). Đầu phiên điều phối tự nhắc khi canh DNS hỏng
-> (XD-0095), 👤 áp lại bộ hook mới có hiệu lực. Rà quét 26/12: chỉ còn Pillow chưa có bản vá. Dọn build: 0 GB (không build).
-> `tsumind` giữ deploy từ máy (chủ dự án chọn 27/12/2026, HD-0253). **Bước tiếp**: BG-0041 mục 2, các việc còn lại đều chờ ngày hoặc bên ngoài.
->
-> **26/12/2026 (22 giờ) - `13.165.0`**: chủ dự án uỷ quyền agent tự gửi duyệt cửa hàng (HD-0269), chọn Bitwarden làm kho mật khẩu chính, cho agent chạy sao lưu khoá ký. `TSUMIND-DEV` đã có bản sao
-> lưu mã hoá, chạy mỗi giờ; bản `.age` đã chép lên OneDrive của chủ dự án (mã băm khớp), khoá giải mã chủ dự án báo đã cất ở Bitwarden; có khoá mới thì phải chép lại. Xoá `WINGET_TOKEN` ở `tsucontact` (LO-0053). Dọn build: 0 GB (không build).
->
-> **BÀN GIAO 26/12/2026**: phiên điều phối kế tiếp làm theo `logs/handover/20261226_BG-0041_phien-dieu-phoi-ke-tiep.md`. La bàn do máy `dell` làm (`XD-0109`).
->
-> **26/12/2026 - `13.166.0`**: chủ dự án cho `may-agent-ghi` ghi vào `tsumind-ghi`, qua `tsu-kv ghi` (HD-0286, ADR-0007 mục 3 điểm 10). Máy `dell`, `lm` cần chạy lại `scripts/kv/cai-kv.sh`.
->
-> **26/12/2026 - đồng bộ `v13.164.0`** xuống 16 repo con. Chưa làm: `app-la-ban`, `app-lich`, `lotus-share`, `tsufiles`, `tsuguard`, `tsutmylink`, `sumy-wedding` (phiên khác đang làm),
-> `tsusync`, `tsumind-infra` và repo UBND. Trang quyền riêng tư của La bàn đã chạy. Website `tsucontact` deploy qua CI (HD-0253); website `qulythuchi` thêm nhật ký phiên bản và hỏi đáp.
-> Bẫy: đã thử nới cổng đường mạng cho lời văn trên website (PR #590) nhưng bỏ, vì xét từng dòng thì chuỗi nhiều dòng lách được. Trang web không nêu tên máy chủ bản đồ.
->
-> **26/12/2026 - `13.164.0`**: `sao-luu-khoa-ky.sh` (KN-0079). HD-0286: script triển khai của qulythuchi #169, tsuswico #152, tsutramon #204, tsudisk #168 lấy token từ kho;
-> phiếu con ở tsumind, tsumind-infra #46, tsufiles #425. Bản sao ngoài máy của TSUMIND-DEV: đã cất 26/12.
->
-> **26/12/2026 - `13.163.0`**: ADR-0058, agent chỉ dùng token lấy từ kho (HD-0286); `tsu-kv xac-minh`, `chay --tep`, cổng 5v; quy tắc sao lưu từ KN-0079, KN-0082.
-> **Bước tiếp**: phiếu con cho các repo còn đọc thẳng tệp token. **Chờ chủ dự án**: nơi sao lưu phần ngoài git của TSUMIND-DEV.
->
-> **26/12/2026 - `13.162.0`**: phiên nộp cửa hàng dùng hai tài khoản, agent tự chọn (`STORE_SUBMISSION.md` mục 2.1). La bàn: phiên nộp Google Play làm theo phiếu `BG-0037` ở `app-la-ban`.
->
-> **26/12/2026 - `13.161.2`**: app mới trên Google Play có ba khoá ký (`DISTRIBUTION_TRUST.md` mục 1.3). La bàn đổi mã gói `com.tsumind.laban`, bỏ màn chặn, bản đồ ở máy chủ riêng
-> `compass-map.tsumind.com` (#165), website đã lên. **Chờ chủ dự án**: tạo mục app mới trên Google Play; sau khi phát hành mới xin duyệt dừng máy chủ giám sát cũ. Khoá upload không có ở máy `vp`.
->
-> **26/12/2026 - `13.161.1`**: bỏ `support@`, `hello@tsumind.com` khỏi tài liệu và bộ lọc Gmail (đã gỡ ở Cloudflare, XD-0091). 👤 Nhập lại bộ lọc Gmail khi tiện.
->
-> **26/12/2026 - `13.161.0`**: ADR-0057, La bàn được tải ô bản đồ từ máy chủ riêng không lưu nhật ký (chủ dự án duyệt). Trang Quyền riêng tư và Điều khoản của Tsu Contact, Tsu Cwico đã đăng.
-> La bàn: đã gỡ giám sát thiết bị (#163) và chuyển chỉ tiếng Việt (#164), website đã lên; đang đổi mã gói sang `com.tsumind.laban`, bỏ màn chặn chế độ nhà phát triển (chủ dự án duyệt).
-> CodeQL của `app-la-ban` bỏ `c-cpp` vì repo hết mã C++. **Chưa duyệt**: dừng máy chủ giám sát và xoá dữ liệu của nó.
->
-> **25/12/2026 (23 giờ) - `13.160.1`**: Sound Db đã triển khai (#138, #139), 301 đúng 20/20, không còn chờ duyệt. Câu hỏi thường gặp (NN1) chạy thật ở Tsu Swico, Tsu Cwico, Tsu Contact;
-> Tsu Contact có trang mô hình đe dọa. **Chờ chủ dự án đọc nội dung pháp lý**: <https://github.com/tsumind-org/tsucontact/pull/93>, <https://github.com/tsumind-org/tsucwico/pull/236>.
->
-> **25/12/2026 (22 giờ) - `13.160.0`**: quy tắc gửi liên kết khi cần chủ dự án duyệt hay thao tác (`AGENT_PROTOCOL.md` mục 6.8).
->
-> **25/12/2026 (22 giờ) - `13.159.3`**: đường dẫn website chuẩn (HD-0245) đã chạy thật ở Tsu Swico, Tsu Disk, Tsu Cwico, Quly Thu Chi, La bàn, Tsu Contact, Tsu Scan; mọi 301 kiểm đúng.
-> `contact.tsumind.com` hoạt động, SSL Labs và Observatory A+. Mã gói (HD-0217) xong ở 5 repo. KN5R, NN1 đóng ở 5 repo. Winget: đã nộp `tsumind.TsuContact` (winget-pkgs #517278), đóng #486443.
-> Đã gộp: qulythuchi #168 (logo mẫu A, không nền), tsucwico #234 (thay #227, #228), tsumind #830 (phiếu WEB-0053). **Đang mở**:
-> `tsumind-infra` #37 (301 cho `contact`, `disk` tên miền cũ, chờ hạn mức CI 01/01/2027).
->
-> **25/12/2026 (19 giờ) - `13.159.0`**: làm liên tục, không chờ ngày tự đặt (HD-0281). Tsu Link v0.13.2 đã phát hành (LO-0025). Đã đồng bộ xuống 21 repo, UBND đã nhận phiếu.
-> RQ1 xong phần đo lại. **Bước tiếp**: MTA1 chờ báo cáo TLS đầu tiên (0 báo cáo trong 16 ngày).
->
-> **25/12/2026 (18 giờ 30) - `13.158.0`**: `ruleset-mau.py` bắt ruleset chỉ có check mà còn quyền vượt; `gh-ra-quet.sh --sau` chạy trong worktree. Đã xoá dữ liệu tài khoản cũ
-> của Sound Db (run 51769404296) và gỡ hai secret Worker. Chủ dự án đã chạy `ruleset-mau.py --ghi`, bốn repo khớp mẫu.
->
-> **25/12/2026 (18 giờ) - `13.157.0`**: liên kết đăng nhập không tự mở trình duyệt (HD-0270), kinh nghiệm xoay khoá (KN-0078), `ci-cho.sh` không báo XANH khi còn việc (LO-0071).
-> `13.156.0`, chủ dự án đồng ý: ruleset thẻ `v*` do agent tạo (ADR-0050 2.1.1, HD-0277 ĐÓNG, đã tạo cho 4 repo còn thiếu), trình duyệt agent giữ đăng nhập có điều kiện (HD-0271 B).
-> PR #570, làn C (cổng kiểm), rà độc lập: đạt ở lần hai. Đã triển khai La bàn (máy chủ, hai website, CORS đạt) và Sound Db (#130).
-> **Bước tiếp**: 👤 tạo tài khoản riêng cho agent.
-> Laptop LM, DELL: kéo bản mới; LM cài `mo-trinh-duyet`. Dọn build: không có bản build mới.
->
-> **25/12/2026 (12 giờ 15)**: LO-0044 ĐÓNG, `privacy@` nhận được thư (nằm ở Thư rác, chủ dự án nhập lại bộ lọc Gmail). HD-0277 (ruleset thẻ `v*` cho mọi repo) chờ 👤
-> quyết phần "agent tự tạo" vì trái ADR-0011. Dọn build: ~9 GB (`tsucwico`, `sound-db`, `qulythuchi`).
->
-> **25/12/2026 (12 giờ) - `13.155.0`** (HD-0271 phần A): bảy điều kiện được gửi lên cửa hàng, cổng 5u. **Bước tiếp**: 👤 xác nhận phần B (giữ hồ sơ trình duyệt của agent).
-> `sound-db` #130, #131 đã gộp, website chờ 👤 duyệt triển khai. `tsutramon` #202: luôn kiểm bản mới.
->
-> **25/12/2026 (11 giờ 30) - sau `13.154.0`**: năm repo dùng chung đã đồng bộ `v13.154.0` (`tsulink`, `linux-packages`, `homebrew-tap`, `scoop-bucket`, `tsumind-ui-flutter`).
-> `tsucwico` #209, #210, #221, #223: sao lưu registry hỏng thì giữ khoá, fuzz, ảnh tiếng Việt, đóng HD-0007 và DP-0005. `qulythuchi` #162: bản Google Play mở Google Play.
-> `sound-db` #130 gỡ đăng nhập khỏi website và máy chủ, đang rà; nhánh gỡ công tắc ngoại tuyến không tác dụng chờ sau đó. `tsutramon` #201: Phase CN2, hai công tắc đang cho bỏ
-> qua cập nhật bắt buộc. LO-0044: thư tới `contact@`, `privacy@` đã `delivered`, chờ chủ dự án thấy thư. Website La bàn vẫn CHƯA deploy. Kho AKB đã có ở TSUMIND-DEV.
-> Dọn build: ~1 GB (bản kiểm Windows và corpus fuzz trong thư mục tạm).
->
-> **25/12/2026 (10 giờ) - `13.154.0`**: mỗi máy một dãy số phiếu (XD-0100 xong); hồ sơ Play Console bổ sung theo HD-0269, còn phạm vi "tự gửi" chờ chủ dự án và công cụ
-> `tsb` ở máy `dell`. Đã gộp `tsudisk` #160, `tsucontact` #83, `app-la-ban` #155, `tsucwico` #208, `app-lich` #76. XK-DP giai đoạn 3 xong.
->
-> **25/12/2026 (9 giờ 30) - theo dõi sau `13.153.0`**: gói chung `tsumind_update_gate` v2.3.0 có huy hiệu bản cũ và khoá bản Android không ký bằng khoá chính thức
-> (APP_INTEGRITY 2.3, 2.6), đã vào `sound-db` #129, `qulythuchi` #161, `app-la-ban` #154. Huy hiệu ở `tsudisk` #160, `tsucontact` #83. `tsudisk` #158, #159: màn khoá không che phần
-> mềm khác. `tsuswico` #142: `--no-update-check` hết tác dụng. Bản kê đã có `sounddb`, `qulythuchi`, `tsuswico`; `compass` đã cấp bí mật, KHÔNG nâng tới khi bản đầu tiên có cổng xuất bản
-> (HD-0267). Chưa kiểm trên máy Android và Windows thật. Website La bàn: mã sẵn ở `main`, CHƯA deploy vì bộ kiểm quyền chặn, chờ chủ dự án duyệt; tới lúc đó trang gọi máy chủ vẫn lỗi.
-> Dọn build: ~1,4 GB.
->
-> **25/12/2026 (sáng) - `13.153.0`**: khoá chờ cập nhật phải dừng cả việc chạy ngoài lớp phủ (`APP_INTEGRITY.md` 2.2.1), cờ `--phat-hanh`. Cổng cập nhật đã nối ở
-> `qulythuchi` #159, `sound-db` #127, `tsucontact` #80; gói dùng chung `tsumind_update_gate` ở `tsumind-ui-flutter` v2.1.1. Bản kê chờ website chính cấp bí mật cho ba app
-> (phiếu `HD-0266` ở `tsumind`, chủ dự án quyết). 12 repo đã lên v13.152.0. Website La bàn gọi máy chủ bị chặn vì đổi tên miền: `app-la-ban` #152.
->
-> **25/12/2026 (sáng) - `13.152.0`**: luật J chặn phát hành app chưa có cổng cập nhật; sửa cổng vỡ trên máy Windows. Đã đối chiếu phiếu ở 16 repo với kết quả đo;
-> `tsuswico` có workflow deploy (token `tsuswico-ci-workers-20261225`, hạn 23/01/2027). `tsucontact`, `qulythuchi` chưa có cổng cập nhật: Phase CN1 trong PLAN của repo đó.
-> Dọn build: 0 GB (không build).
->
-> **25/12/2026 - `13.151.0`**: HD-0261: cấm "Để sau" khi có bản mới, luật I `no_skip_test` của `check-install-update.sh` (hạn 01/03/2027), ADR-0056 chờ chủ dự án chốt. Dọn build: 0 GB (không build).
->
-> **25/12/2026 - `13.150.0`**: xử lý HD-0263 (ADR-0055 một repo một máy), HD-0260, HD-0262, KN-0075, KN-0076. HD-0263 đã đóng 25/12/2026, máy DELL xong mục 7 (PR #555).
-> [OWNER] mỗi máy chạy một lần `/usr/bin/python3 -I ~/.claude/hooks/ap-mau-quyen.py --ghi` để hook mới có hiệu lực. Kế tiếp: ngoại lệ DeployKey của scoop-bucket trong `ruleset-mau.py`.
-> Dọn build: 0 GB (không build).
->
-> **25/12/2026 (0 giờ) - `13.149.0`**: loại khai `hub-web` cho website chính (ADR-0054, XD-0094); website #806 đã gộp: báo động che dữ liệu cá nhân trước khi gửi, có
-> `network-egress.json`. Phiên tsumind deploy console, id, frontend, cron. Còn `contact.tsudev.com` chờ tsucontact có DNS mới, xong mới bỏ `tsudev.com` (cổng chặn từ 01/02/2027).
-> Token CI của lotus-share, tsufiles đã xoay, hạn 23/01/2027. Quly Thu Chi `26.12.2401-beta.1`: trang tải và ba tệp tải đều chạy.
-> Dọn build: ~1 GB (cây làm việc website, cơ sở dữ liệu tạm).
->
-> **24/12/2026 (23 giờ) - `13.148.1`**: Tsu Cwico #195 đã gộp: chủ dự án chạy `scripts/sinh-khoa-updater-2026b.py` ở laptop DELL, tới khi có khoá mới thì không phát hành được bản Tsu Cwico.
-> Quly Thu Chi `26.12.2401-beta.1` đã công bố, website ở #157. Website sound, kho gói Linux chạy đạt. La bàn #148 thay #137. IP cơ quan đã có trong kho, còn thiếu IP nhà.
-> Thanh toán GitHub: ngân sách Actions của org đặt 0 đồng và chặn khi vượt (phiên tsutramon đo), nên CI repo private dừng; tsumind-infra #33 chờ chủ dự án.
->
-> **24/12/2026 (khuya) - `13.148.0`**: ADR-0053 lọc IP cho token trên máy. TSUMIND-DEV theo dõi IP từ 24/12, xem lại **31/12/2026** rồi bật cho token DNS trước, token gốc sau. Chờ chủ dự án nhập
-> bó `ip-tsumind-hop-le`; laptop DELL và LM chạy `theo-doi-ip.py cai` khi có phiên.
->
-> **24/12/2026 (khuya) - `13.147.0`**: `tsuswico` hết kẹt (#132, #134, gồm bản vá bảo mật). Website tsudisk và tsucwico deploy qua CI (token `tsudisk-ci-workers-20261224`,
-> `tsucwico-ci-workers-20261224`, hạn 23/01/2027). XD-0093 xong. Đã xoá `KHOA_QUYEN_LOI`, `KHOA_QUYEN_LOI_CU` ở hai Worker La bàn (0 dòng người mua). Quly Thu Chi thẻ `v26.12.2401-beta.1`
-> chờ duyệt Environment. **Chờ chủ dự án**: GitGuardian rồi gộp tsucwico #195, ba script khoá, thanh toán GitHub (tsumind-infra #33 đang chờ), Play Console. Dọn build: 0.
->
-> **24/12/2026 (tối) - `13.145.2`, NÂNG CÔNG CỤ VÀ GỠ ỦNG HỘ GẦN XONG** (HD-0241, HD-0251): chi tiết và việc chờ chủ dự án ở BG-0026 mục 7. **Bước tiếp**: gộp tsuscan #94, rồi đồng bộ các repo thiếu tính năng thật. Dọn build: ~21 GB.
->
-> **24/12/2026 - LAPTOP DELL DỜI XONG 44/44 REPO** (HD-0254 mục 6, Phase CT5). Việc còn lại của phiên này: `logs/handover/20261224_BG-TE1AV_ban-giao-phien-laptop-dell.md`. Dọn build: ~3,04 GB.
->
-> **24/12/2026 - `13.145.0` KIỂM VIỆC TRÙNG** (Phase UB1 xong, `viec-trung.py`). **Bước tiếp**: đồng bộ bộ quy ước xuống từng repo (BG-0026 mục 2.0a). Dọn build: 0.
->
-> **24/12/2026 - `13.144.0` BẢNG LƯU Ý ĐẦU PHIÊN** (Phase UB2): bảng tối đa 6 dòng ở đầu STATE, hook chèn bảng thay cho việc đọc cả tệp; STATE 229 KB còn khoảng 33 KB.
-> 👤 Chạy lại lệnh áp mẫu một lần để cài hook. Dọn build: 0.
->
-> **24/12/2026 - `13.143.0` GIAO DIỆN WEBSITE CHUNG** (ADR-0051, chủ dự án duyệt trực tiếp): bỏ luật cấm trùng bố cục; giao diện chung ở `tokens/web-default.json`,
-> muốn khác thì khai riêng. Website đang chạy giữ nguyên. Dọn build: 0.
->
-> **24/12/2026 - `13.142.0` QUÉT OSV** (Phase UB3): `scripts/quet-osv.py`. Quét `main` của 18 repo: `qulythuchi`, `sound-db` (domutils), `tsuswico` (domutils, ws; PR vá kẹt RI2), `tsusync`
-> (cross-spawn, ws, 2 gói NuGet, 2 crate), `lotus-share` (2 crate) có cảnh báo diện chặn. Đã vá `qulythuchi` #151, `sound-db` #119; `tsusync` đã lưu trữ, `lotus-share` chưa có bản vá
-> (hai crate không dùng nhánh lỗi mặc định hoặc chờ upstream). KN-0074 đóng ở `13.142.1`. Dọn build: 0.
->
-> **24/12/2026 - `13.140.0` NHẮC HẠN TOKEN** (HD-0257, HD-0247): chỉ phiên điều phối, từ 3 ngày trước hạn, mỗi ngày một lần; hook `nhac-han.py`; sổ hạn dựng lại 15 dòng.
-> 👤 Chạy lại lệnh áp mẫu một lần để cài hook. **Bước tiếp**: BG-0026 mục 7. Dọn build: 0.
->
-> **24/12/2026 - `13.130.0` tới `13.138.0`**: trần trễ phát hành và `nang-phien-ban.py` (HD-0252), ba địa chỉ email (XD-0089), Android 13 (KN-0072), `kiem-deploy.py` (UB4), `thu-muc-tam.py`
-> (KN-0073), gỡ luật hỏi còn sót khi gộp PR (HD-0255). **Bước tiếp**: BG-0026 mục 7 (bảng việc còn lại từng repo), rồi Phase UB2, UB3; gắn `kiem-deploy.py` vào workflow deploy khi repo đồng bộ `v13.136.0`.
-> Dọn build: ~7,5 GB (41 worktree đã gộp).
 
 ## Hàng đợi task (làm từ trên xuống)
 

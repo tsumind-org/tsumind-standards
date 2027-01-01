@@ -103,7 +103,7 @@ tạo địa chỉ riêng, trừ khi có lý do (lọc thư theo sản phẩm).
 2. Tạo luật Email Routing trên zone `tsumind.com` (khai ở `tsumind-infra` `iac/zone-tsumind/zone.json` rồi `apply-zone.sh`), đích là hộp thư đã xác minh
    có sẵn trong luật `contact@` (đọc từ API, không gõ tay, không in ra).
 3. Gửi một thư thử từ hộp thư khác tới địa chỉ mới, kiểm nhật ký (mục 8.2) thấy `delivered`.
-4. PR vào `tsumind-standards`: thêm dòng vào bảng mục 3.1 + CHANGELOG. Sau đó mới dùng địa chỉ trong dự án.
+4. PR vào `tsumind-standards`: thêm dòng vào bảng mục 3.1 + một mẩu thay đổi. Sau đó mới dùng địa chỉ trong dự án.
 5. Bỏ địa chỉ: gỡ khỏi mọi tài liệu/mã trước (`grep -rhoE "[A-Za-z0-9._%+-]+@(tsumind|tsudev)\.com"`), giữ luật thêm **ít nhất
    90 ngày** (thư cũ, bản app đã cài vẫn trỏ tới), rồi mới xoá luật và dòng trong bảng.
 

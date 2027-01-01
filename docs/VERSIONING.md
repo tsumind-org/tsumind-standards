@@ -1,4 +1,4 @@
-# QUY ƯỚC PHIÊN BẢN (v3.5.0)
+# QUY ƯỚC PHIÊN BẢN (v3.6.0)
 
 Hệ sinh thái TsuMIND dùng **ba** khuôn phiên bản cho ba thứ khác nhau. Nhầm lẫn
 giữa chúng là nguồn gốc của phần lớn tranh cãi khi phát hành.
@@ -31,16 +31,22 @@ của mọi repo con đều đổi theo. Đó là định nghĩa của phá vỡ
 
 ### 1.1. Quy trình phát hành bộ quy ước
 
-1. Sửa nội dung trên nhánh riêng.
-2. Cập nhật `VERSION`.
-3. Ghi vào `CHANGELOG.md`. Nếu là MAJOR, `MUST` có mục **Hướng dẫn nâng cấp** với
-   các bước cụ thể, không phải mô tả chung chung.
-4. Chạy `node scripts/build-tokens.mjs` nếu có đụng token.
-5. Chạy `./scripts/make-manifest.sh`.
-6. Chạy `./scripts/check-standards.sh` - phải đạt.
-7. Mở PR, được duyệt, merge vào `main`.
-8. Tạo nhãn: `git tag -a v3.7.0 -m "..."` rồi `git push --tags`.
-9. Tạo GitHub Release, dán phần CHANGELOG tương ứng.
+Từ `v13.196.0` (ADR-0067) việc sửa và việc phát hành là hai PR khác nhau. Nhờ vậy nhiều máy mở PR cùng lúc mà không ai phải sửa lại số phiên bản.
+
+**PR thường** (ai cũng mở được):
+
+1. Sửa nội dung trên nhánh riêng. `MUST NOT` sửa `VERSION`, `MANIFEST.sha256`, hay thêm bớt mục của `CHANGELOG.md` (sửa lỗi chữ ở mục cũ thì được).
+2. Ghi một mẩu: `python3 scripts/thay-doi.py moi --muc patch|minor|major "..."`, ra tệp `changes/<nhánh>.md`. MAJOR `MUST` có mục **Hướng dẫn nâng cấp**
+   với các bước cụ thể, không phải mô tả chung chung. Tài liệu cần nhắc số của bản sắp ra thì viết chữ `v` liền với `@` `BAN_KE` `@`, số thật được điền lúc phát hành.
+3. Chạy `node scripts/build-tokens.mjs` nếu có đụng token, rồi `./scripts/check-standards.sh` - phải đạt.
+4. Mở PR, được duyệt, merge vào `main`.
+
+**PR phát hành** (một người cầm thẻ gộp, gom được nhiều PR vào một bản):
+
+1. Tách nhánh từ `main` mới nhất, chạy `python3 scripts/thay-doi.py gom --ghi`: lấy mức cao nhất trong các mẩu, sửa `VERSION`, ghi `CHANGELOG.md`, xoá mẩu đã gom.
+2. Chạy `./scripts/make-manifest.sh` và `./scripts/check-standards.sh`. PR này không kèm thay đổi nào khác ngoài `logs/`; CI so cả `CHANGELOG.md` với kết quả của `gom`, nên muốn sửa chữ thì sửa ở mẩu trước khi gom.
+3. Merge, tạo nhãn trên đúng commit đó: `git tag -a v<bản> -m "..."`, `git push origin v<bản>`. `main` còn mẩu chưa gom thì `MUST NOT` gắn nhãn.
+4. Tạo GitHub Release, dán phần CHANGELOG tương ứng.
 
 ### 1.2. Nhãn git
 
@@ -171,7 +177,9 @@ Bản vá đã gộp mà chưa phát hành thì người dùng vẫn chưa đư�
 1. Khai một lần trong `app-integrity.json`: `"version_files": ["apps/x/pubspec.yaml", ...]`, gồm mọi tệp ghi số bản hiện tại. Không khai tệp ghi lịch sử (CHANGELOG, manifest bản cũ).
 2. Trong worktree sạch tách từ `main` mới nhất: `--xem` để xem trước, `--ghi` để sửa. Mã thoát 3 là không có gì để phát hành.
 3. Agent chạy cổng kiểm, mở PR `chore(release): nâng phiên bản <bản>`, duyệt và gộp như mọi PR. Script không commit, không gắn thẻ, không chạm khoá ký.
-4. Mục `## [Chưa phát hành]` của `CHANGELOG.md` tự thành mục của bản kế; nên ghi vào đó ngay trong PR thay đổi.
+4. Repo nhiều máy cùng làm: mỗi PR `SHOULD` thêm một mẩu `changes/<nhánh>.md` (`python3 -I .standards/scripts/thay-doi.py moi ...`), script tự gom vào mục của bản kế
+   rồi xoá mẩu. Repo một máy vẫn ghi thẳng vào `## [Chưa phát hành]` được. Không dùng hai cách cùng lúc: script dừng khi thấy cả hai.
+   CI sản phẩm chỉ chạy `thay-doi.py kiem --goc` ở PR thường, `MUST` bỏ qua ở PR phát hành: phép đối chiếu PR phát hành chỉ hiểu repo có tệp `VERSION`.
 5. Tệp `.toml`, `.json`, `.lock` đòi SemVer nên ngày 01-09 bỏ số 0 đầu (`27.1.501`); thẻ và nơi hiển thị vẫn đủ bốn chữ số (`27.1.0501`).
 6. Phần không cần bí mật mà `release.yml` kiểm trước khi dựng (mục CHANGELOG của số bản đang khai, số bản khớp giữa các tệp, khoá công khai) `SHOULD` được CI của PR kiểm
    bằng cùng script. Chỉ kiểm lúc phát hành thì lỗi lộ ra khi thẻ đã đẩy, mà thẻ không được xoá. `MUST NOT` đưa khoá ký hay secret của Environment vào CI của PR:

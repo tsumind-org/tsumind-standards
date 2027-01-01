@@ -1,9 +1,9 @@
 # PHIẾU TRAO ĐỔI LIÊN DỰ ÁN - Dựng máy lập trình Windows + WSL mới: cấu hình đã chạy, bẫy đã gặp, chỗ lệch quy ước
 
-- **Mã phiếu**: KN-T9G0Z
+- **Mã phiếu**: KN-0118
 - **Từ**: phiên cấu hình máy `Máy dev WSL cho Claude` (không thuộc repo nào) - **Đến**: tsumind-standards (phiên điều phối)
 - **Thời điểm**: 17:25 01/01/2027
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÓNG
 - **Ưu tiên / hạn**: vừa
 - **AKB**: không (máy này chưa cài `akb`)
 
@@ -65,12 +65,12 @@ Lệnh mở phiên `agent <repo> [việc]` của phiên này trùng mục đích
 
 ## 5. Việc / đề xuất cụ thể
 
-- [ ] `MACHINE_REBUILD.md` mục 14: thêm bước 0 "clone và đọc bộ quy ước TRƯỚC khi cấu hình máy hay đụng ổ đĩa". Đây là nguyên nhân gốc của mục 3.
-- [ ] `DISK_AND_WSL_SAFETY.md`: thêm quy trình chia lại ổ (mục 6 phiếu này), chạy khi WSL đã tắt.
-- [ ] `DISK_AND_WSL_SAFETY.md` mục 3 hoặc 8: thêm các bẫy ở mục 4.
-- [ ] `MACHINE_REBUILD.md` mục 18: thêm PostgreSQL và Redis qua systemd, chỉ loopback, cấu hình ở tệp riêng trong `conf.d`; cân nhắc `mold`, `sccache`, `ccache`.
-- [ ] Phân xử: `mise` hay bản Node di động (mục 18 điểm 4); `wsl.exe -u root` có được phép; `MAKEFLAGS=-j$(nproc)` có hợp với hàng đợi `nang` khi chạy nhiều agent.
-- [ ] Thêm máy thứ tư, nhãn `asus` (chủ dự án đặt 01/01/2027). Các chỗ cần sửa, tìm bằng `git grep`, có thể chưa đủ:
+- [x] `MACHINE_REBUILD.md` mục 14: thêm bước 0 "clone và đọc bộ quy ước TRƯỚC khi cấu hình máy hay đụng ổ đĩa". Đây là nguyên nhân gốc của mục 3.
+- [x] `DISK_AND_WSL_SAFETY.md`: thêm quy trình chia lại ổ (mục 6 phiếu này), chạy khi WSL đã tắt.
+- [x] `DISK_AND_WSL_SAFETY.md` mục 3 hoặc 8: thêm các bẫy ở mục 4.
+- [x] `MACHINE_REBUILD.md` mục 18: thêm PostgreSQL và Redis qua systemd, chỉ loopback, cấu hình ở tệp riêng trong `conf.d`; cân nhắc `mold`, `sccache`, `ccache`.
+- [x] Phân xử: `mise` hay bản Node di động (mục 18 điểm 4); `wsl.exe -u root` có được phép; `MAKEFLAGS=-j$(nproc)` có hợp với hàng đợi `nang` khi chạy nhiều agent.
+- [x] Thêm máy thứ tư, nhãn `asus` (chủ dự án đặt 01/01/2027). Các chỗ cần sửa, tìm bằng `git grep`, có thể chưa đủ:
   - `scripts/tsu-phieu.py:278` `DU_MAY`: số dư 0 đã để dành.
   - `scripts/tsu-kenh.py:40,45,77,379`: `MAY`, biểu thức `DAU`, câu báo lỗi, bộ lọc nhãn `tu:`/`den:`; rồi chạy `tsu-kenh cai`.
   - `scripts/agent-hooks/kiem-mot-may.py:19,198`, `scripts/agent-hooks/phase-context.py:439`, `scripts/kv/dat-khoa-may.sh:3,18`.
@@ -102,6 +102,7 @@ Rút từ script đã chạy, bổ sung phần còn thiếu ở mục 3. **Bản
 
 ## 9. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: cả sáu đề xuất đã vào `v13.194.0` (PR #675). `MACHINE_REBUILD.md` mục 14 bước 0, mục 18 điểm 9-12; `DISK_AND_WSL_SAFETY.md` D2 điểm 6 và mục 8; công cụ và hook nhận nhãn `asus`.
+  Phân xử: `mise` dùng được nếu `node --version` đúng `toolchains.json`; agent không tự dùng `wsl.exe -u root`; không đặt `MAKEFLAGS` toàn cục.
+- **Ngày**: 01/01/2027
+- **Ghi chú cho phiên gửi**: cài lại `tsu-kenh`, `tsu-phieu`, `ten-phien` từ `v13.194.0`. Quy trình chia ổ ghép từ phiếu này chưa chạy thử trọn vẹn.
