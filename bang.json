@@ -35,10 +35,13 @@
     "scripts/test-tsu-phoi.py",
     "scripts/thay-doi.py",
     "scripts/tsu-phoi.py",
-    "scripts/viec-trung.py"
+    "scripts/viec-trung.py",
+    "changes/README.md",
+    "changes/dell-feat-mau-thay-doi.md",
+    "logs/state/dell.md"
    ],
-   "viec": "ADR-0067 mẩu thay đổi",
-   "het": 1798847395
+   "viec": "mẩu thay đổi ADR-0067",
+   "het": 1798847908
   },
   {
    "may": "asus",
@@ -76,6 +79,17 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798804708,
+   "may": "dell",
+   "nhanh": "dell/feat/mau-thay-doi",
+   "viec": "nhan",
+   "vung": [
+    "changes/README.md",
+    "changes/dell-feat-mau-thay-doi.md",
+    "logs/state/dell.md"
+   ]
+  },
   {
    "luc": 1798804617,
    "may": "asus",
