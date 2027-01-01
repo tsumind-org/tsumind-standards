@@ -1,6 +1,6 @@
 # ADR-0069: Ngoại lệ "quảng cáo có thưởng ở bản quốc tế của trò chơi"
 
-- **Trạng thái**: ĐÃ CHẤP NHẬN - chủ dự án duyệt trực tiếp 01/01/2027 ở phiên bộ quy ước, bộ quy ước `v@BAN_KE@`
+- **Trạng thái**: ĐÃ CHẤP NHẬN - chủ dự án duyệt trực tiếp 01/01/2027 ở phiên bộ quy ước, bộ quy ước `v13.199.0`
 - **Ngày**: 01/01/2027
 - **Liên quan**: [ADR-0008](0008-du-lieu-tuyet-doi-o-thiet-bi.md) mục 2.2; [ADR-0021](0021-chi-tieng-viet-uu-tien-toc-do.md) mục 3;
   [ADR-0047](0047-khong-nhan-tien-ung-ho.md); [`PRODUCT_POLICY.md`](../PRODUCT_POLICY.md) mục 1, 3; phiếu kênh #65

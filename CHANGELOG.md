@@ -8,6 +8,28 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.199.0 - 02/01/2027
+
+- `thay-doi.py gom --ghi` không in tệp dùng chung (kể cả tệp khoá phụ thuộc) vào lệnh `tsu-phoi nhan`; có ca test giữ khớp với `tsu-phoi.py`
+- `tsu-phoi nhan` chuẩn hoá vùng dạng `docs/.`, `a//b` (trước đó nhận được mà không giữ tệp nào)
+- `AGENT_PROTOCOL.md` mục 6.8: PR cần chủ dự án duyệt thì gửi liên kết tab tệp thay đổi khi CI đã xanh, gửi rồi không đẩy thêm commit; nhiều việc thì tách việc bấm được ngay với việc còn chờ.
+- ADR-0056 được chấp nhận, phương án B: app Android, Windows, Linux dừng khi có trình gỡ lỗi đang gắn vào app hoặc Frida nằm trong tiến trình; máy đã root hoặc có Xposed chỉ cảnh báo một lần. Kiểm tại máy, không gửi kết quả đi, màn chặn luôn có Xuất dữ liệu (`APP_INTEGRITY.md` mục 2.3.1).
+- `check-install-update.sh` luật K: `update_gate.tamper_test`, thiếu thì chỉ LƯU Ý, khai sai thì TRƯỢT. Repo sản phẩm chưa phải làm gì cho tới khi mô-đun chung phát hành.
+- `AGENT_PROTOCOL.md` mục 7.9 mới (phiếu kênh #64): mỗi repo nhiều máy cùng làm có đúng một máy giao việc, ghi ở đầu `logs/STATE.md`; mẫu `docs/templates/PHIEU_GIAO_VIEC.md`; máy nhận trả lời ba mốc trên chính phiếu.
+- `AGENT_PROTOCOL.md` mục 7.7: phiên thi công ở repo nhiều máy cũng nên nghe kênh trong lúc làm.
+- `ten-phien ... --mo [số phiếu]` in sẵn lời mở phiên để dán vào máy khác.
+- `tsu-phoi xem` in dòng `Bảng điều phối: ĐÃ BẬT` hay `CHƯA BẬT`, phân biệt được repo chưa bật với repo đã bật mà chưa ai giữ vùng.
+- Mỗi máy cài lại `tsu-phoi` và `ten-phien` sau khi lên bản này: chạy `scripts/terminal/cai-may.sh --kiem`, rồi chủ dự án chạy `--de` nếu có tệp hook lệch.
+- `TESTING_QUALITY.md` mục 8.1 (KN-0122): trong 60 giây chơi, không khung nào quá 51 ms và tối đa 0,1% số khung quá 32 ms, thay cho "không khung nào quá 32 ms" vốn không đạt được ổn định trên màn 90 Hz. Ngưỡng này thay câu tương ứng ở ADR-0002 của `tsumind-game-kit`.
+- Mục 8.1 thêm sáu điểm kiểm cho trò chơi Flutter: lệnh plugin chậm, vẽ lại cả cảnh, `drawAtlas`, `colorStops`, dừng vòng vẽ khi cảnh yên, cách chạm tự động khi đo.
+- ADR-0069 mới (chủ dự án duyệt 01/01/2027): trò chơi có tên trong ADR được có bản quốc tế với quảng cáo có thưởng do người chơi tự bấm. Bản quốc tế là gói app riêng, không mở ở Việt Nam, không dùng mã quảng cáo, không cá nhân hoá. Bản Việt Nam vẫn cấm mọi SDK quảng cáo.
+- ADR-0070 mới (chủ dự án duyệt 01/01/2027): trò chơi có tên trong ADR được đăng nhập Google tuỳ chọn để sao lưu ván chơi vào Google Drive của chính người chơi. Chưa làm đăng nhập Facebook.
+- `check-network-egress.sh`: hai khối khai mới `rewarded_ads`, `game_cloud_save`; cấm thêm các gói hoà giải quảng cáo và gói Facebook; soi cả `pubspec.lock`; bắt quyền mã quảng cáo trong `AndroidManifest.xml`.
+- App dùng `google_sign_in` mà không có ngoại lệ ADR-0070 thì cổng trượt.
+- `PRODUCT_POLICY.md` v8.4.0, `AUTH_AND_ACCOUNT.md` v5.2.0 và các tài liệu liên quan ghi hai ngoại lệ trên.
+- Cổng mạng siết thêm cho mọi repo: không khai máy chủ của Google ở các danh sách chung, quét cả tệp có tên tiếng Việt và `pubspec_overrides.yaml`, bắt `googleapis`, `googleapis_auth`; `www.googleapis.com` trong `server/` chỉ được là tên phạm vi quyền gửi FCM.
+- `check-store-declarations.py`: có `game_cloud_save` thì hồ sơ phải khai có thu thập dữ liệu; có `rewarded_ads` thì phải có dòng khai "Có" cho bản quốc tế.
+
 ## 13.198.0 - 01/01/2027
 
 - Bắt buộc tmux trên máy Linux/WSL chạy agent (ADR-0068): tmux từ 3.3, `fzf`, linger và `tmux.conf` chuẩn. Phiên điều phối và phiên chạy quá 30 phút hoặc không có người ngồi máy phải mở trong tmux. Màu, font, bố cục là tuỳ chọn.

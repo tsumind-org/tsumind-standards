@@ -5,7 +5,7 @@
 > sản phẩm đã phát hành (phiếu con NB1R) và cho cổng quản trị của chủ dự án (`CONTROL_PLANE.md`). Mọi chỗ nhắc Pro, quyền lợi, huy hiệu
 > bên dưới cũng đã bỏ theo [ADR-0030](adr/0030-go-pro-chi-ung-ho-mo-ngoai-app-qua-modal.md) (10/12/2026).
 >
-> **v5.2.0** (01/01/2027, bộ quy ước v@BAN_KE@): trò chơi có tên ở mục 4 [ADR-0070](adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md) được đăng nhập Google tuỳ chọn để sao lưu ván chơi vào Drive của chính người chơi. Việc đó
+> **v5.2.0** (01/01/2027, bộ quy ước v13.199.0): trò chơi có tên ở mục 4 [ADR-0070](adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md) được đăng nhập Google tuỳ chọn để sao lưu ván chơi vào Drive của chính người chơi. Việc đó
 > không tạo tài khoản TsuMIND, không đi qua `id.tsumind.com`, nên tài liệu này không áp cho nó; làm theo ADR.
 
 > Đăng nhập, đăng ký, liên kết nhà cung cấp, trạng thái tài khoản, và cơ chế

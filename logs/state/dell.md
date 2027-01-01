@@ -2,6 +2,13 @@
 
 Chỉ máy `dell` ghi. Mục mới ở đầu. Hàng đợi chung ở `logs/STATE.md`.
 
+## 02/01/2027 - phát hành `13.199.0`
+
+- Đã gộp #685, #686, #688, #689, #690, #691, #692.
+- CI của #692 trượt một lần vì dữ liệu thử của `test-check-app-integrity.sh` chưa khai trường mới. Sửa cổng nào thì chạy thêm bộ thử của mọi cổng gọi tới nó.
+- TsuCwico `v27.1.0102` còn ở bản nháp vì cờ VirusTotal: đã nộp báo nhầm, chờ nộp Microsoft, đo lại 04/01-08/01/2027.
+- Sổ hạn token đã sửa theo kênh #72, #73.
+
 ## 01/01/2027 - khoá cập nhật của trò chơi, luật nhánh, TsuCwico
 
 - #680 đã gộp, phát hành `13.197.0`. Góp ý để bản sau: điều kiện 3 nói rõ trò chơi không chia ván vẫn khoá ngay khi mở app; định nghĩa "ván kết thúc".
