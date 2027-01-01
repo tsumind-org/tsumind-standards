@@ -15,10 +15,11 @@
 > Bảng trên: tối đa 6 dòng, mỗi dòng 300 ký tự, chỉ giữ điều còn hiệu lực (`scripts/luu-y.py --kiem`). Lịch sử trước 23/12/2026 và việc đã xong ở
 > `logs/STATE_LUU_TRU.md`; tìm mọi nơi bằng `python3 scripts/luu-y.py --tim <chữ>`.
 
-> **01/01/2027 - `13.185.4` đến `13.190.0`** (`dell`): `ap-mau-quyen` gỡ biến ghim mã phiên bản mô hình, `tsu-kenh nghe` 15 giây, cổng chạy mượt cho trò chơi (KN-0110), `trinh-duyet-nop` thêm `wdsi`.
+> **01/01/2027 - `13.185.4` đến `13.190.2`** (`dell`): `ap-mau-quyen` gỡ biến ghim mã phiên bản mô hình, `tsu-kenh nghe` 15 giây, cổng chạy mượt cho trò chơi (KN-0110), `trinh-duyet-nop` thêm `wdsi`.
 > Đã công bố tsuscan `26.12.3102`, tsudisk `26.12.3101`. Còn NHÁP vì cờ antivirus: tsucontact `26.12.3102`, tsuswico `26.12.3101`, sound-db `26.12.3102` (hạn nộp 02/01/2027).
 > **Chờ 👤**: tsucwico tạo khoá updater 2026B (ADR-0006 của repo đó) rồi mới gắn thẻ; cho `dell` vào kho khoá (kênh #41) để gửi thư báo nhầm; hồ sơ Edge cũ của phiên `dell-google`.
 > **Bước tiếp**: kênh #40 (`lm`), báo các repo chuyển nâng bản kê sang OIDC (`13.190.0`), đo lại antivirus 02-08/01/2027. Dọn build: 0 GB (không build).
+> Đã gộp bản vá phụ thuộc ở tsutramon, app-la-ban, tsucwico, app-lich, qulythuchi và 3 PR phiếu `tsumind-infra`. Hoãn TypeScript 7 ở app-la-ban (`typescript-eslint` chưa hỗ trợ). `ws` còn `8.23.1` ở `tsumind-game-kit`.
 >
 > **31/12/2026 - `13.185.3`** (`dell`): `lich-do.py` ưu tiên `~/.local/bin/gh` (timer gọi nhầm bản cũ của Ubuntu), giữ kết quả lần trước khi không quét được; đóng LO-0034, PH2 (BG-0024 còn mục 3 chờ 👤), ghi hiện trạng HD-0025, DP-0001, DP-0004, HD-0249. 👤 cài lại hook `lich-do.py`.
 >
