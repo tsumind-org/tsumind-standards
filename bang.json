@@ -30,10 +30,11 @@
     "docs/adr/0060-kho-khoa-ma-hoa-tren-onedrive.md",
     "docs/adr/0071-lop-hoc-co-tai-khoan-giao-vien.md",
     "docs/CERTIFICATION.md",
-    "docs/LEGAL_COMPLIANCE.md"
+    "docs/LEGAL_COMPLIANCE.md",
+    "docs/adr/0031-token-goc-agent-tu-quan-ly-token-va-tai-nguyen.md"
    ],
-   "viec": "chốt khoá khôi phục, dữ liệu học sinh",
-   "het": 1798874529
+   "viec": "sửa câu nhắc hạn",
+   "het": 1798874761
   },
   {
    "may": "asus",
@@ -84,6 +85,15 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798831561,
+   "may": "dell",
+   "nhanh": "dell/docs/bo-ba-cum",
+   "viec": "nhan",
+   "vung": [
+    "docs/adr/0031-token-goc-agent-tu-quan-ly-token-va-tai-nguyen.md"
+   ]
+  },
   {
    "luc": 1798831452,
    "may": "asus",
