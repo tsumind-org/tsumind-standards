@@ -166,7 +166,7 @@ trước khi merge.
 >
 > Từ `v3.1.0`, `--check` **mặc định đối chiếu với đúng nhãn ghi trong
 > `.standards-version`**. Muốn hỏi câu thứ hai thì truyền tay `--ref moi-nhat`.
-> Từ `v@BAN_KE@` không đồng bộ từ `main`: giữa hai bản phát hành, `MANIFEST.sha256` ở đó chưa sinh lại (ADR-0067) nên script từ chối. Bản script cũ
+> Từ `v13.196.0` không đồng bộ từ `main`: giữa hai bản phát hành, `MANIFEST.sha256` ở đó chưa sinh lại (ADR-0067) nên script từ chối. Bản script cũ
 > chạy không tham số sẽ báo `không khớp MANIFEST.sha256`: truyền `--ref v<bản>` một lần để nhận script mới.
 
 ### 5.1. Trên CI của repo con (bắt buộc)
@@ -288,7 +288,7 @@ phải của cổng chặn merge.
 | Hiện tượng | Nguyên nhân thường gặp | Cách xử lý |
 | --- | --- | --- |
 | `Không giải nén được bản tải về` | Sai `--ref`, hoặc mạng chặn codeload | Kiểm tra nhãn có tồn tại; xem nhãn mới nhất bằng `git ls-remote --tags` |
-| `bản tải về không khớp MANIFEST.sha256` | Đang tải `main` thay vì một nhãn (script trước `v@BAN_KE@` chạy không `--ref`), bản trung tâm quên chạy `make-manifest.sh`, hoặc gói bị can thiệp trên đường truyền | **Không dùng bản đó.** Truyền `--ref v<bản>`; vẫn lệch thì báo ngay theo `SECURITY.md` mục 3 |
+| `bản tải về không khớp MANIFEST.sha256` | Đang tải `main` thay vì một nhãn (script trước `v13.196.0` chạy không `--ref`), bản trung tâm quên chạy `make-manifest.sh`, hoặc gói bị can thiệp trên đường truyền | **Không dùng bản đó.** Truyền `--ref v<bản>`; vẫn lệch thì báo ngay theo `SECURITY.md` mục 3 |
 | `LỆCH: .standards/... khác bản trung tâm` | Có người sửa bản sao chỉ-đọc | Chạy `./scripts/sync-standards.sh`, đưa thay đổi lên `proposals/` |
 | `thiếu .standards-version` | Chép tay thay vì chạy script | Chạy `./scripts/sync-standards.sh` |
 | `LỆCH: scripts/check-standards.sh khác bản trung tâm` | Cổng kiểm ở gốc repo đã cũ hơn bản đang ghim | Chạy `./scripts/sync-standards.sh` - từ `v3.1.0` nó tự ghi đè file này |

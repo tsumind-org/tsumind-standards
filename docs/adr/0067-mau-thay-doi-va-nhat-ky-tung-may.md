@@ -1,6 +1,6 @@
 # ADR-0067: Mỗi PR một mẩu thay đổi, nhật ký trạng thái theo từng máy
 
-- **Trạng thái**: CHẤP NHẬN - chủ dự án đồng ý phương án ở phiên `dell` ngày 01/01/2027, bộ quy ước `v@BAN_KE@`
+- **Trạng thái**: CHẤP NHẬN - chủ dự án đồng ý phương án ở phiên `dell` ngày 01/01/2027, bộ quy ước `v13.196.0`
 - **Ngày**: 01/01/2027
 - **Thay**: [ADR-0066](0066-nhieu-may-cung-mot-repo.md) mục 2 điểm 4 (phần số phiên bản nằm trong từng PR) và hệ quả "tiến độ ghi ở `PLAN.md` hoặc phiếu"
 - **Liên quan**: [ADR-0011](0011-quan-tri-nhanh-va-duyet-theo-rui-ro.md), `VERSIONING.md` mục 1.1 và 2.8, `GIT_WORKFLOW.md` mục 4.5, `AGENT_PROTOCOL.md` mục 7.6
