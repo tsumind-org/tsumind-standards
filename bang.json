@@ -6,10 +6,12 @@
    "nhanh": "asus/test/dung-chung-thay-doi",
    "vung": [
     "scripts/thay-doi.py",
-    "scripts/test-thay-doi.py"
+    "scripts/test-thay-doi.py",
+    "scripts/tsu-phoi.py",
+    "scripts/test-tsu-phoi.py"
    ],
    "viec": "ca test giữ danh sách tệp dùng chung khớp tsu-phoi",
-   "het": 1798858028
+   "het": 1798858220
   }
  ],
  "the": null,
@@ -31,6 +33,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798815020,
+   "may": "asus",
+   "nhanh": "asus/test/dung-chung-thay-doi",
+   "viec": "nhan",
+   "vung": [
+    "scripts/tsu-phoi.py",
+    "scripts/test-tsu-phoi.py"
+   ]
+  },
   {
    "luc": 1798814932,
    "may": "dell",
