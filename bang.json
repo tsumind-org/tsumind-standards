@@ -25,6 +25,15 @@
    ],
    "viec": "phát hành 13.196.0",
    "het": 1798814110
+  },
+  {
+   "may": "dell",
+   "nhanh": "dell/docs/tro-choi-khoa-het-van",
+   "vung": [
+    "docs/APP_INTEGRITY.md"
+   ],
+   "viec": "trò chơi khoá khi hết ván",
+   "het": 1798850150
   }
  ],
  "the": {
@@ -50,6 +59,15 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798806950,
+   "may": "dell",
+   "nhanh": "dell/docs/tro-choi-khoa-het-van",
+   "viec": "nhan",
+   "vung": [
+    "docs/APP_INTEGRITY.md"
+   ]
+  },
   {
    "luc": 1798806910,
    "may": "dell",
