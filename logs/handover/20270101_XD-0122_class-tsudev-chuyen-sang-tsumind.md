@@ -47,5 +47,6 @@ PR #73 (kế hoạch, script xóa bản cũ), #74 (sao lưu) trên tsumind-dev/c
   - Hạ tầng: phiên điều phối mở PR ở `tsumind-infra` cho DNS `class` và 301, sau khi ADR được duyệt và dự án Pages mới đã chạy.
   - Giới hạn tần suất: chưa nhận quy tắc `/api/` cho cả zone, vì gói Free chỉ có một quy tắc mỗi zone và nó sẽ áp cả lên API của sản phẩm khác. Đề nghị giới hạn ngay trong Worker/Functions của lớp học (theo phiên đăng nhập và IP).
   - Ghi nhận không tạo lại repo tên `class-tsudev` sau khi chuyển.
+  - 02/01/2027: đã soạn ADR-0071 ở trạng thái ĐỀ XUẤT. Chưa có hiệu lực tới khi chủ dự án trả lời trực tiếp ở phiên điều phối.
 - **Ngày**: 01/01/2027
 - **Ghi chú cho phiên gửi**: phiếu giữ MỞ tới khi có ADR. Cảnh báo Tsu Guard ở `scripts/dat-versions-env.sh` dòng 22 là báo nhầm: dòng đó gán TÊN của một secret GitHub, không phải giá trị.
