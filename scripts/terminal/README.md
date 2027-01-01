@@ -11,6 +11,7 @@ A, B đạt 04/12/2026). Sửa công cụ thì sửa ở đây rồi cài lại;
 | `can-xem` | `~/.local/bin/can-xem` | Gọi từ Claude Code: đánh dấu cửa sổ tmux "cần xem" (● vàng), `can-xem xoa` gỡ |
 | `ccx` | `~/.local/bin/ccx` | Chạy Claude Code theo tài khoản (`ccx <số|tên>`, `ccx ls`, `login`, `add`...); danh sách `~/.config/cc/accounts.list` do chủ dự án tự thêm (`ccx add <email>`), repo KHÔNG chứa email. `cc` là trình biên dịch C nên lệnh tên `ccx` |
 | `cc-ls` | `~/.local/bin/cc-ls` | Bảng tài khoản + hạn mức 5 giờ/tuần cho `ccx ls`; đọc cache do `statusline.py` ghi |
+| `ten-phien` | `~/.local/bin/ten-phien` | In tên phiên chuẩn `<Vai> <Dự án> <MÁY>` theo repo và nhãn máy: `claude -n "$(ten-phien dieu-phoi)"` (ADR-0065) |
 | `cai-may.sh` | - | Cài + `--kiem` cho máy mới (hook, tmux, `da`, `nang`, `can-xem`, `ccx`, `cc-ls`); báo tệp LỆCH bản gốc trước khi đè, `--de` sao lưu rồi đè |
 | `test-cai-may.sh` | - | 20 ca của `cai-may.sh` (kèm `ccx rm`) trên thư mục tạm |
 | `test-tmux.sh` | - | 19 ca: nạp `tmux.conf`, tuỳ chọn bảo mật, đếm/gỡ "cần xem"; chạy trên máy chủ tmux riêng |
@@ -30,7 +31,7 @@ d=$(mktemp -d) && (cd "$d" && apt-get download fzf && dpkg -x fzf_*.deb x) && in
 # Sao lưu cấu hình tmux cũ nếu có, rồi cài
 [ -e ~/.config/tmux/tmux.conf ] && cp ~/.config/tmux/tmux.conf ~/.config/tmux/tmux.conf.bak-$(date +%Y%m%d)
 install -d ~/.local/bin ~/.config/tmux
-install -m 755 scripts/terminal/nang scripts/terminal/da scripts/terminal/can-xem scripts/terminal/ccx scripts/terminal/cc-ls ~/.local/bin/
+install -m 755 scripts/terminal/nang scripts/terminal/da scripts/terminal/can-xem scripts/terminal/ccx scripts/terminal/cc-ls scripts/terminal/ten-phien ~/.local/bin/
 install -m 644 scripts/terminal/tmux.conf ~/.config/tmux/tmux.conf
 tmux source-file ~/.config/tmux/tmux.conf 2>/dev/null || true   # nếu tmux đang chạy
 
