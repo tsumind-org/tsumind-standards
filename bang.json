@@ -53,9 +53,21 @@
    "so": 69,
    "may": "dell",
    "nhanh": "dell/feat/tro-choi-quoc-te-va-dang-nhap"
+  },
+  {
+   "so": 70,
+   "may": "dell",
+   "nhanh": "dell/feat/tro-choi-quoc-te-va-dang-nhap"
   }
  ],
  "ls": [
+  {
+   "luc": 1798821557,
+   "may": "dell",
+   "nhanh": "dell/feat/tro-choi-quoc-te-va-dang-nhap",
+   "viec": "adr",
+   "so": 70
+  },
   {
    "luc": 1798821133,
    "may": "dell",
