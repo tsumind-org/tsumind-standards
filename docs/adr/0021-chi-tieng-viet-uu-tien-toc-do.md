@@ -2,6 +2,7 @@
 
 - **Trạng thái**: ĐÃ CHẤP NHẬN
 - **Ngày**: 04/12/2026
+- **Sửa bởi**: [ADR-0069](0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md) (01/01/2027) - bản quốc tế của trò chơi có tên ở mục 4 ADR đó được dùng ngôn ngữ khác
 - **Người quyết định**: chủ dự án (chốt 3 lựa chọn ngày 04/12/2026, phiên điều phối)
 - **Liên quan**: `PRODUCT_POLICY.md` mục 1 (thay quy tắc "tối thiểu vi + en" từ v3.x), `AGENT_PROTOCOL.md` mục 6.5, ADR-0008
   (không telemetry), ADR-0009 (thứ tự nền tảng), ADR-0018 (tự chọn phương án), `SECURITY_BASELINE.md` mục 12.4, phiếu `HD-0018`

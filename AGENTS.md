@@ -66,7 +66,7 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
 | Cài đặt bằng lệnh (winget, Scoop, APT/RPM, Homebrew) | [`docs/PACKAGING.md`](docs/PACKAGING.md) |
 | **Cài không bị chặn**: cửa hàng, ký mã, chống báo nhầm | [`docs/DISTRIBUTION_TRUST.md`](docs/DISTRIBUTION_TRUST.md) |
 | **Apple (iOS, iPadOS, macOS)**: CI/CD từ Ubuntu, ký, TestFlight, bí mật `APPLE_*` | [`docs/APPLE_CICD.md`](docs/APPLE_CICD.md) |
-| **Chính sách sản phẩm**: **chỉ tiếng Việt** (ADR-0021), giao diện theo hệ thống, KHÔNG quảng cáo, **không bán gì, không donate/ủng hộ/đồng hành** (ADR-0047), **modal trước khi ra ngoài app**, iOS, website có hình/video, **dữ liệu chỉ ở thiết bị - không đồng bộ đám mây** | [`docs/PRODUCT_POLICY.md`](docs/PRODUCT_POLICY.md) |
+| **Chính sách sản phẩm**: **chỉ tiếng Việt** (ADR-0021), giao diện theo hệ thống, KHÔNG quảng cáo, **không bán gì, không donate/ủng hộ/đồng hành** (ADR-0047), **modal trước khi ra ngoài app**, iOS, website có hình/video, **dữ liệu chỉ ở thiết bị - không đồng bộ đám mây**; ngoại lệ đích danh cho trò chơi: quảng cáo có thưởng ở bản quốc tế (ADR-0069), sao lưu Google Drive (ADR-0070) | [`docs/PRODUCT_POLICY.md`](docs/PRODUCT_POLICY.md) |
 | **Toàn vẹn ứng dụng**: bản kê có chữ ký, **bắt buộc cập nhật bản mới nhất (modal khoá)** - cổng phải hoạt động THẬT (bản kê có mục sản phẩm, HD-0211), **cập nhật một chạm**, **tự mở lại app sau cập nhật** (mục 2.7.2, HD-0214), làm rối mã PRIVATE | [`docs/APP_INTEGRITY.md`](docs/APP_INTEGRITY.md) |
 | **Vị trí cài đặt + dữ liệu**: cài theo người dùng, `TsuMIND\<Sp>`, cấm Documents/OneDrive | [`docs/INSTALL_LOCATIONS.md`](docs/INSTALL_LOCATIONS.md) |
 | **Trạm điều hành + cổng xác thực tập trung**: `console.` sau Cloudflare Access, `id.` cho đăng nhập, website công khai CHỈ ĐỌC, website sản phẩm không có trang quản trị riêng (trừ ADR-0037) | [`docs/CONTROL_PLANE.md`](docs/CONTROL_PLANE.md) |
@@ -109,7 +109,7 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
 
 - **Sản phẩm chỉ tiếng Việt + tốc độ là tiêu chí ưu tiên** (từ `v13.37.0`, [ADR-0021](docs/adr/0021-chi-tieng-viet-uu-tien-toc-do.md),
   chủ dự án 04/12/2026): mọi sản phẩm chỉ làm **tiếng Việt** (một tệp chuỗi `vi`, không dò ngôn ngữ hệ thống, không `hreflang`); bản đã phát
-  hành có vi/en gỡ EN ở lần phát hành kế (fork giữ bản dịch upstream). Có người dùng ổn định (ADR-0021 mục 3.3) thì agent gợi ý Phase
+  hành có vi/en gỡ EN ở lần phát hành kế (fork giữ bản dịch upstream; bản quốc tế của trò chơi theo ADR-0069). Có người dùng ổn định (ADR-0021 mục 3.3) thì agent gợi ý Phase
   `⏰ Thêm ngôn ngữ`. Tiêu chí chọn phương án: bảo mật > đúng đắn > **tốc độ xây dựng** > ...; tốc độ chỉ cắt lãng phí, không bỏ cổng
   bảo mật/test/nghiệm thu. Chi tiết: `docs/PRODUCT_POLICY.md` mục 1, `docs/AGENT_PROTOCOL.md` mục 6.5.
 
@@ -358,7 +358,8 @@ git grep -lP '\x{2014}' -- . | grep -v '^migrations/'
   [ADR-0044](docs/adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md) (hiện chỉ TsuTmyLINK, tài khoản do đơn vị cấp) (khuôn
   [ADR-0035](docs/adr/0035-app-cong-vu-dung-dinh-danh-don-vi.md) hiện không ai dùng). Riêng TsuTmyLINK được tải danh bạ công khai có chữ ký, sửa từ
   trang quản trị riêng ([ADR-0037](docs/adr/0037-danh-ba-ky-so-va-may-chu-quan-tri-rieng.md)); La bàn được tải ô bản đồ từ máy chủ riêng không lưu nhật ký
-  ([ADR-0057](docs/adr/0057-o-ban-do-tu-may-chu-rieng.md)). Repo sản phẩm khai `network-egress.json`, cổng `.standards/scripts/check-network-egress.sh` phải đạt. Quy tắc
+  ([ADR-0057](docs/adr/0057-o-ban-do-tu-may-chu-rieng.md)). Trò chơi có tên ở mục 4 [ADR-0070](docs/adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md) được đăng nhập Google tuỳ chọn để sao lưu
+  ván chơi vào Drive của chính người chơi. Repo sản phẩm khai `network-egress.json`, cổng `.standards/scripts/check-network-egress.sh` phải đạt. Quy tắc
   "một cổng đăng nhập" `v9.0.0` (`check-central-login.sh`) chỉ còn dùng khi gỡ đăng nhập cũ.
 - **Thứ tự nền tảng tuyệt đối** (từ `v12.0.0`, [ADR-0009](docs/adr/0009-thu-tu-nen-tang-website-windows-android.md)): website giới thiệu
   riêng (tối giản) → Windows hoàn thiện (`.exe` + `winget`/`scoop`) → Android. Linux/macOS/iOS **dừng**, không job
@@ -367,7 +368,8 @@ git grep -lP '\x{2014}' -- . | grep -v '^migrations/'
   tảng đang phát triển - không thẻ/modal/ghi chú "Tạm dừng phát triển" của Linux/macOS/iOS; cổng `check-nen-tang-dung.py`
   ([`docs/PRODUCT_POLICY.md`](docs/PRODUCT_POLICY.md) mục 5.1 điểm 4a).
 - Mọi sản phẩm **không quảng cáo, không thông báo làm phiền**: `MUST NOT` tự hiện modal,
-  thông báo, biểu ngữ hay chấm đỏ mời mua hay xin đánh giá. Chi tiết:
+  thông báo, biểu ngữ hay chấm đỏ mời mua hay xin đánh giá. Ngoại lệ duy nhất về quảng cáo: bản quốc tế của trò chơi có tên
+  ở mục 4 [ADR-0069](docs/adr/0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md), chỉ quảng cáo có thưởng, không mở ở Việt Nam. Chi tiết:
   [`docs/PRODUCT_POLICY.md`](docs/PRODUCT_POLICY.md) mục 3.8.
 - **Không donate, ủng hộ, đồng hành; không GitHub** (từ `v13.128.0`, [ADR-0047](docs/adr/0047-khong-nhan-tien-ung-ho.md), chủ dự án 23/12/2026): website, app, cửa hàng, README `MUST NOT` có nút,
   liên kết, chữ hay cấu hình kêu gọi góp tiền; website và app cũng không có liên kết hay chữ giới thiệu GitHub. Cổng 5s `check-ung-ho.py`, 5n `check-lien-ket-github.py`.
