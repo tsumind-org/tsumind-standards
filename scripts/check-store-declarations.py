@@ -121,8 +121,11 @@ def tep_git(goc: Path) -> list[str]:
     return [x for x in r.stdout.split("\0") if x and not x.startswith((".standards/", "logs/"))]
 
 
-# Kênh ngoài kiểm phiên bản mà yêu cầu mang dữ liệu người dùng: ô bản đồ (vị trí gần đúng, ADR-0057), dữ liệu nhóm (ADR-0044), định danh (ADR-0035).
-KENH_DU_LIEU = ("map_tiles", "org_workspace", "org_identity")
+# Kênh ngoài kiểm phiên bản mà yêu cầu mang dữ liệu người dùng: ô bản đồ (vị trí gần đúng, ADR-0057), dữ liệu nhóm (ADR-0044), định danh (ADR-0035),
+# sao lưu ván chơi vào Drive của người chơi (ADR-0070).
+KENH_DU_LIEU = ("map_tiles", "org_workspace", "org_identity", "game_cloud_save")
+# Chỉ bản quốc tế có quảng cáo (ADR-0069): bản Việt Nam trong cùng hồ sơ vẫn khai "Không" đúng, nên chỉ đòi có ít nhất một câu trả lời "Có".
+KENH_BAN_RIENG = "rewarded_ads"
 # Câu hỏi chung của tờ khai: sau "dữ liệu" chỉ được là hết câu, "người dùng", "bắt buộc", "nào", "không". Câu riêng từng loại ("dữ liệu danh bạ") không tính.
 CHUNG = r"dữ liệu(?=\s*($|[^\w\s]|(người dùng|bắt buộc|nào|không)\b))"
 HOI_THU_THAP = re.compile(rf"thu thập.{{0,12}}chia sẻ.{{0,20}}{CHUNG}|collect or share.{{0,60}}data", re.I)
@@ -143,9 +146,10 @@ def lech_du_lieu(goc: Path, hs: dict[str, str]) -> list[str]:
     except (OSError, ValueError) as e:
         return [f"network-egress.json: không đọc được ({e})"]
     kenh = [k for k in KENH_DU_LIEU if m.get(k)]
-    if not kenh:
+    rieng = bool(m.get(KENH_BAN_RIENG))
+    if not kenh and not rieng:
         return []
-    loi, tra_loi = [], False
+    loi, tra_loi, tra_loi_co = [], False, False
     for ten, s in hs.items():
         for _, o, n in bang(s):
             i = max((i for i, x in enumerate(o[:2]) if HOI_THU_THAP.search(x) and not TU_KHAI_KHONG.search(x)), default=None)
@@ -156,9 +160,12 @@ def lech_du_lieu(goc: Path, hs: dict[str, str]) -> list[str]:
                 khong = bool(TRA_LOI_KHONG.search(gia))
                 co = not khong and bool(TRA_LOI_CO.search(gia))
             tra_loi |= ten == "google-play.md" and (co or khong)
-            if khong:
+            tra_loi_co |= ten == "google-play.md" and co
+            if khong and kenh:
                 loi.append(f"{ten}:{n}: khai không thu thập dữ liệu, nhưng network-egress.json có {', '.join(kenh)}")
-    if not tra_loi:
+    if rieng and not tra_loi_co:
+        loi.append(f"google-play.md: chưa khai có thu thập dữ liệu cho bản quốc tế, trong khi network-egress.json có {KENH_BAN_RIENG} (ADR-0069 mục 2)")
+    if kenh and not tra_loi:
         loi.append(f"google-play.md: không thấy câu trả lời có thu thập dữ liệu hay không, trong khi network-egress.json có {', '.join(kenh)}")
     return loi
 

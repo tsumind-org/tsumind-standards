@@ -494,8 +494,11 @@ DART_HTTP = re.compile(r"\bUri\.http\s*\(|\bscheme\s*[:=]\s*[\"'](?:http|ws)[\"'
 RE_DRIVE_CON = re.compile(r"(?i)[\w}*-]\.(?:" + "|".join(re.escape(d) for d in sorted(DRIVE_HOSTS)) + r")(?![\w-]|\.\w)")
 RE_DRIVE = re_ten(DRIVE_HOSTS)
 PHAM_VI = re.compile(r"(?i)googleapis\.com/auth/([\w.-]*)")
+PHAM_VI_FCM = re.compile(r"https://www\.googleapis\.com/auth/firebase\.messaging(?![\w./-])")
 PHAM_VI_TAT = re.compile(r"\b\w+Api\.(\w+Scope)\b")
-PHAM_VI_TEN = re.compile(r"(?i)scopes?\b[^;]*[\"'](email|profile|openid)[\"']")
+PHAM_VI_TEN = re.compile(r"(?i)scopes?(?:hint)?\b[^;]*[\"'](email|profile|openid)[\"']")
+# Cùng phạm vi đó nhưng danh sách viết trên nhiều dòng (kiểu dart format): dò trên cả tệp, chỉ trong một danh sách [...] hoặc {...}.
+PHAM_VI_TEN_KHOI = re.compile(r"(?i)scopes?(?:hint)?\b\s*[:=(]?\s*(?:const\s*)?(?:<\s*\w+\s*>\s*)?[\[{][^\]};]*[\"'](email|profile|openid)[\"']")
 DRIVE_HTTP = re.compile(r"(?i)\b(?:http|ws)://(?:[^/\s\"']*@)?(?:" + "|".join(re.escape(d) for d in sorted(DRIVE_HOSTS)) + r")(?![\w-]|\.\w)")
 DRIVE_URI = re.compile(r"(?i)\bUri(?:\.https?)?\s*\([^;]*[\"'](?:" + "|".join(re.escape(d) for d in sorted(DRIVE_HOSTS)) + r")[\"']")
 QC_CAM = re.compile(r"\b(\w*(?:BannerAd|InterstitialAd|AppOpenAd|NativeAd|AdWidget|AdView))\b")
@@ -560,6 +563,8 @@ def loi_0037(rel, s):
         return "nhắc máy chủ gửi FCM ngoài server/ của sản phẩm đã khai push_wake (ADR-0044 mục 3)"
     if push_fcm and not drive_hosts and "www.googleapis.com" in s.lower() and not rel.startswith("server/"):
         return "nhắc www.googleapis.com ngoài server/ - chỉ là tên phạm vi quyền gửi FCM của máy chủ (ADR-0044 mục 3)"
+    if push_fcm and rel.startswith("server/") and "www.googleapis.com" in PHAM_VI_FCM.sub("", s).lower():
+        return "www.googleapis.com trong server/ chỉ được là tên phạm vi quyền https://www.googleapis.com/auth/firebase.messaging (ADR-0044 mục 3)"
     if DART_HTTP.search(s) and (RE_PHAT and RE_PHAT.search(s) or RE_QT and RE_QT.search(s)):
         return "Uri.http không mã hoá tới máy chủ phát/quản trị - phải https (ADR-0037 mục 3)"
     return None
@@ -663,12 +668,15 @@ def files():
     except Exception:
         out = []
         for d, dirs, fs in os.walk(root):
-            dirs[:] = [x for x in dirs if x not in (SKIP_TOI_THIEU if ads_dir else SKIP_DIRS)]
+            dirs[:] = [x for x in dirs if x not in (SKIP_TOI_THIEU - {"test"} if ads_dir else SKIP_DIRS)]
             out += [os.path.relpath(os.path.join(d, f), root) for f in fs]
     for rel in sorted(set(out)):
         parts = rel.split("/")
         bo = SKIP_TOI_THIEU if ads_dir and rel.startswith(ads_dir) else SKIP_DIRS
-        if any(p in bo for p in (rel[len(ads_dir):].split("/") if bo is SKIP_TOI_THIEU else parts)[:-1]) or excluded(rel):
+        phan = rel[len(ads_dir):].split("/") if bo is SKIP_TOI_THIEU else parts
+        if bo is SKIP_TOI_THIEU and phan[0] == "lib":  # mọi tệp dưới lib/ đều vào được bản build, kể cả lib/test/
+            phan = phan[-1:]
+        if any(p in bo for p in phan[:-1]) or excluded(rel):
             continue
         yield rel
 
@@ -680,7 +688,7 @@ QC_GOI = (r"gma_mediation_[a-z_]+|applovin_max|unity_ads_plugin|unity_mediation|
           r"easy_audience_network|stack_appodeal_flutter|appodeal_flutter|startapp_sdk|yandex_mobileads|flutter_facebook_[a-z_]+|facebook_app_events|"
           r"flutter_login_facebook|admob_flutter|unity_ads|huawei_ads|inmobi_ads")
 KHOA_RE = re.compile(r"^  (google_mobile_ads|" + QC_GOI + r"):\s*$", re.M)
-DANG_NHAP_RE = re.compile(r"(?:^|[{,])\s*['\"]?((?:extension_)?google_sign_in[a-z_]*)['\"]?\s*:", re.M)
+DANG_NHAP_RE = re.compile(r"(?:^|[{,])\s*['\"]?((?:extension_)?google_sign_in[a-z_]*|googleapis(?:_auth)?)['\"]?\s*:", re.M)
 QUYEN_QC = ("com.google.android.gms.permission.AD_ID", "android.permission.ACCESS_ADSERVICES_AD_ID",
             "android.permission.ACCESS_ADSERVICES_ATTRIBUTION", "android.permission.ACCESS_ADSERVICES_TOPICS")
 quyen_da_go = set()  # quyền quảng cáo đã gỡ trong manifest của gói app quốc tế
@@ -741,12 +749,14 @@ for rel in files():
     if "--disable-background-networking" in text and (rel in tauri_confs or ext == ".rs"):
         hardened = True
 
+    if base in ("pubspec.yaml", "pubspec_overrides.yaml"):  # chú thích "# bo, firebase_core: cu" không phải phụ thuộc
+        text = re.sub(r"(?m)(^|[ \t])#.*$", r"\1", text)
     rule = sdk_rule(rel)
     if rule:
         for mt in rule.finditer(text):
             if goi_fcm_duoc_phep(rel, mt, text) or ads_dir and mt.group(1) == "google_mobile_ads" and rel == ads_dir + "pubspec.yaml":
                 continue
-            line = text.count("\n", 0, mt.start()) + 1
+            line = text.count("\n", 0, mt.start(1)) + 1
             viol.append(f"{rel}:{line}: SDK mạng bên thứ ba '{mt.group(1)}' (ADR-0008 2.2)")
 
     if base == "pubspec.lock":
@@ -769,7 +779,15 @@ for rel in files():
             if not mt.group(0).endswith("(") or not re.search(r"\bnonPersonalizedAds\s*:\s*true\b", doi_so(sach, mt.end())):
                 viol.append(f"{rel}:{sach.count(chr(10), 0, mt.start()) + 1}: AdRequest thiếu 'nonPersonalizedAds: true' (ADR-0069 mục 2.3)")
 
-    if ext in CODE_EXT and not TEST_NAME.search(base) and (
+    # Trong lib/ của gói app quốc tế không có tệp thử: tên *_test.dart vẫn vào được bản build (ADR-0069).
+    la_thu = bool(TEST_NAME.search(base)) and not (ads_dir and rel.startswith(ads_dir + "lib/"))
+    if ext == ".dart" and drive_hosts and not la_thu:
+        sach = bo_chu_thich(text)
+        for mt in PHAM_VI_TEN_KHOI.finditer(sach):
+            if "\n" in mt.group(0):  # trên một dòng thì loi_tro_choi đã báo
+                viol.append(f"{rel}:{sach.count(chr(10), 0, mt.start(1)) + 1}: phạm vi quyền Google ngoài drive.appdata (ADR-0070 mục 2.2)")
+
+    if ext in CODE_EXT and not la_thu and (
             not GENERATED.search(base) and "/generated/" not in "/" + rel or ads_dir and rel.startswith(ads_dir)):
         rs_pending, rs_depth = False, 0  # khối #[cfg(test)] mod x { ... } nội tuyến của Rust: đếm ngoặc, bỏ qua
         for n, ln in enumerate(text.splitlines(), 1):
@@ -823,7 +841,7 @@ for rel in files():
                 if not host_ok(h):
                     viol.append(f"{rel}:{n}: máy chủ '{h}' ngoài network-egress.json (E1-E5)")
 
-    elif ext not in (".md", ".sigstore") and not TEST_NAME.search(base) and rel != os.path.relpath(mpath, root):
+    elif ext not in (".md", ".sigstore") and not la_thu and rel != os.path.relpath(mpath, root):
         for n, ln in enumerate(text.splitlines(), 1):  # .arb, .json, .yaml, .xml, _redirects, _headers, .env... và mã sinh tự động
             loi = loi_0037(rel, ln)
             if not loi and any(KHONG_MA_HOA.match(x.group(0)) and (thuoc(x.group(1), may_phat) or thuoc(x.group(1), may_qt) or thuoc(x.group(1), may_api)

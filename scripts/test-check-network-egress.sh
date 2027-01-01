@@ -473,6 +473,9 @@ for k in FluidAdManagerBannerAd FluidAdWidget; do
 done
 d=$(qc qc-kt); echo 'val x = InterstitialAd.load(c)' > "$d/app-quoc-te/android/app/src/main/A.kt"; expect 1 "InterstitialAd trong Kotlin" "$d" "'InterstitialAd' bị cấm"
 d=$(qc qc-vendor); mkdir -p "$d/app-quoc-te/lib/vendor"; echo 'final x = BannerAd();' > "$d/app-quoc-te/lib/vendor/b.dart"; expect 1 "BannerAd trong lib/vendor" "$d" "lib/vendor/b.dart"
+d=$(qc qc-ten-thu); echo 'final x = BannerAd();' > "$d/app-quoc-te/lib/b_test.dart"; expect 1 "BannerAd trong lib/b_test.dart" "$d" "lib/b_test.dart"
+d=$(qc qc-lib-test); mkdir -p "$d/app-quoc-te/lib/test"; echo 'final x = BannerAd();' > "$d/app-quoc-te/lib/test/b.dart"; expect 1 "BannerAd trong lib/test" "$d" "lib/test/b.dart"
+d=$(qc qc-test); mkdir -p "$d/app-quoc-te/test"; echo 'final x = BannerAd();' > "$d/app-quoc-te/test/b_test.dart"; expect 0 "tệp thử ngoài lib/ không tính" "$d" "LƯU Ý: rewarded_ads"
 while IFS= read -r k; do
   d=$(qc qc-npa3); printf '%s\n' "$k" > "$d/app-quoc-te/lib/b.dart"; expect 1 "AdRequest: $k" "$d" "nonPersonalizedAds"
 done <<'HET'
@@ -513,6 +516,10 @@ done
 d=$(gd gd-con); echo "const a = 'https://x.www.googleapis.com/a';" > "$d/app/lib/b.dart"; expect 1 "miền con máy chủ Google" "$d" "miền con"
 d=$(gd gd-http); echo "const a = 'http://www.googleapis.com/a';" > "$d/app/lib/b.dart"; expect 1 "http tới máy chủ Google" "$d" "không mã hoá"
 d=$(gd gd-uri); echo "final a = Uri.http('www.googleapis.com', '/a');" > "$d/app/lib/b.dart"; expect 1 "Uri.http tới máy chủ Google" "$d" "không mã hoá"
+for k in 'final a = g.authorizeScopes(<String>[\n  kDrive,\n  '"'email'"',\n]);' 'const scopes = <String>[\n  "a",\n  "profile",\n];' 'g.authenticate(scopeHint: [\n  "openid",\n]);' 'g.authenticate(scopeHint: ["email"]);'; do
+  d=$(gd gd-pv-dong); printf "$k\n" > "$d/app/lib/b.dart"; expect 1 "phạm vi ngoài drive.appdata: ${k:0:30}" "$d" "phạm vi quyền Google"
+done
+d=$(gd gd-pv-lanh); printf 'final w = PopScope(\n  child: Text("email"),\n);\nfinal s = <String>[\n  // scopes: [\n  "profile",\n];\n' > "$d/app/lib/b.dart"; expect 0 "chữ email ngoài danh sách phạm vi" "$d" "LƯU Ý: game_cloud_save"
 for k in drive drive.file drive.appdata.readonly userinfo.email; do
   d=$(gd gd-pv); echo "const a = 'https://www.googleapis.com/auth/$k';" > "$d/app/lib/b.dart"; expect 1 "phạm vi quyền $k" "$d" "ngoài drive.appdata"
 done
@@ -596,6 +603,10 @@ echo 'fetch("https://fcm.googleapis.com/v1/projects/x/messages:send")' > "$d/ser
 echo 'fetch("https://fcm.googleapis.com/v1/x")' > "$d/src/b.ts"; expect 1 "app không được gọi thẳng máy chủ FCM" "$d" "ngoài server/"
 d=$(ow fcm-pv "$OWP"); sed -i '0,/"v":1,/s//"v":1,"neutral_hosts":["www.googleapis.com"],/' "$d/network-egress.json"
 echo "const s = 'https://www.googleapis.com/auth/firebase.messaging';" > "$d/server/src/pv.ts"; expect 0 "push_wake: tên phạm vi quyền FCM trong server/" "$d" "FCM đánh thức"
+for k in https://www.googleapis.com/drive/v3/files https://www.googleapis.com/auth/firebase.messaging.x www.googleapis.com; do
+  echo "const s = '$k';" > "$d/server/src/pv2.ts"; expect 1 "push_wake: server/ nhắc $k" "$d" "chỉ được là tên phạm vi"
+done
+rm "$d/server/src/pv2.ts"
 echo "const s = 'https://www.googleapis.com/drive/v3/files';" > "$d/src/pv.ts"; expect 1 "push_wake: app không được gọi www.googleapis.com" "$d" "ngoài server/"
 d=$(ow fcm-pvk); sed -i '0,/"v":1,/s//"v":1,"neutral_hosts":["www.googleapis.com"],/' "$d/network-egress.json"; expect 2 "không khai push_wake thì không khai www.googleapis.com ở neutral_hosts" "$d" "game_cloud_save"
 d=$(ow fcm-dart "$OWP"); echo "final u = Uri.https('fcm.googleapis.com', '/v1/x');" > "$d/src/b.dart"; expect 1 "Uri.https tới FCM trong app" "$d" "ngoài server/"
@@ -641,6 +652,11 @@ WS4() { printf '## 4. Duyệt\n\n| A | B | C | D | E | F |\n| - | - | - | - | - 
 WS4 '`khong`'; d=$(ow ws-khong "$OWP"); expect 2 "push_wake khi bảng không cho đẩy" "$d" "chưa được duyệt đẩy"
 WS4 'co'; d=$(mk ws-sai); expect 2 "bảng ADR-0044 có dòng sai khuôn ⇒ từ chối" "$d" "sai khuôn"
 GATE="$GATE_THAT"
+for k in google_sign_in googleapis googleapis_auth; do
+  d=$(mk goi-google); mkdir -p "$d/app"; printf "dependencies:\n  $k: ^7.0.0\n" > "$d/app/pubspec.yaml"; expect 1 "gói $k khi chưa khai game_cloud_save" "$d" "chưa khai game_cloud_save"
+done
+d=$(mk yaml-chu-thich); mkdir -p "$d/app"; printf 'dependencies:\n  a: ^1.0.0 # bo, firebase_core: cu\n# {google_sign_in: cu}\n' > "$d/app/pubspec.yaml"; expect 0 "tên gói chỉ nằm trong chú thích" "$d" ""
+d=$(mk yaml-chu-thich2); mkdir -p "$d/app"; printf 'dependencies:\n  # bo\n  firebase_core: ^1.0.0 # that\n' > "$d/app/pubspec.yaml"; expect 1 "gói thật cạnh chú thích" "$d" "pubspec.yaml:3"
 
 echo "Kết quả: $PASS đạt, $FAILN hỏng"
 [[ $FAILN == 0 ]]

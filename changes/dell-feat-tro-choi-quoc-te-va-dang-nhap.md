@@ -5,3 +5,5 @@ muc: minor
 - `check-network-egress.sh`: hai khối khai mới `rewarded_ads`, `game_cloud_save`; cấm thêm các gói hoà giải quảng cáo và gói Facebook; soi cả `pubspec.lock`; bắt quyền mã quảng cáo trong `AndroidManifest.xml`.
 - App dùng `google_sign_in` mà không có ngoại lệ ADR-0070 thì cổng trượt.
 - `PRODUCT_POLICY.md` v8.4.0, `AUTH_AND_ACCOUNT.md` v5.2.0 và các tài liệu liên quan ghi hai ngoại lệ trên.
+- Cổng mạng siết thêm cho mọi repo: không khai máy chủ của Google ở các danh sách chung, quét cả tệp có tên tiếng Việt và `pubspec_overrides.yaml`, bắt `googleapis`, `googleapis_auth`; `www.googleapis.com` trong `server/` chỉ được là tên phạm vi quyền gửi FCM.
+- `check-store-declarations.py`: có `game_cloud_save` thì hồ sơ phải khai có thu thập dữ liệu; có `rewarded_ads` thì phải có dòng khai "Có" cho bản quốc tế.
