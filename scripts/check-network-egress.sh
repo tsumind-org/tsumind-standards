@@ -18,6 +18,8 @@
 #   "update_hosts" (nguồn chính của trang) được rỗng. "server_egress" bị từ chối ở mọi kind khác.
 # "kind": "hub-web" (website chính, ADR-0054, phiếu XD-0094): "server_egress" như event-web, nhưng từng máy chủ và "from" phải khớp bảng mục 4
 #   ADR-0054 (so đúng tên, không tính tên miền con); "update_hosts" chỉ tsumind.com/tsudev.com; mọi danh sách mở khác rỗng; "scan_exclude" chỉ công cụ dựng; mục có api.telegram.org phải có "redaction_test": tệp kiểm thử.
+# "kind": "class-web" (website lớp học có tài khoản giáo viên, ADR-0071, phiếu XD-0122): khuôn và luật như hub-web nhưng theo bảng mục 4 ADR-0071;
+#   "scan_exclude" chỉ scripts/; trang không được gọi thẳng máy chủ đã duyệt (CSP connect-src) hay nhúng script đăng nhập của Google.
 # "org_identity" (app công vụ dùng định danh đơn vị chủ quản, ADR-0035, phiếu XD-0068; chỉ "kind": "app"): {"adr": tệp của repo nhắc
 #   ADR-0035, "issuer": máy chủ OIDC, "egress": [{"hosts": [...], "purpose": "..."}]}; product + miền đơn vị phải có ở bảng mục 4 ADR-0035.
 # "signed_feed" (dữ liệu dùng chung có chữ ký, sửa từ trang quản trị riêng, ADR-0037, phiếu XD-0075; chỉ "kind": "app"): {"adr": tệp
@@ -123,8 +125,8 @@ def kiem_adr_rieng(adr, so, nhan):
 update_hosts = host_list("update_hosts")
 browser_hosts = host_list("allow_open_in_browser")
 kind = m.get("kind", "app")  # "library": thư viện/crate/gói dùng chung - không updater, không bản kê (LO2 03/12/2026)
-if kind not in ("app", "library", "event-web", "hub-web"):
-    die('"kind" phải là "app" (mặc định), "library", "event-web" hoặc "hub-web"')
+if kind not in ("app", "library", "event-web", "hub-web", "class-web"):
+    die('"kind" phải là "app" (mặc định), "library", "event-web", "hub-web" hoặc "class-web"')
 if kind == "event-web":
     # Chỉ sản phẩm chủ dự án đã duyệt (bảng mục 4 ADR-0028, phiếu XD-0026) mới được khai đích máy chủ.
     duyet = set(re.findall(r"^\|[^|\n]*\|\s*`([^`]+)`\s*\|", bang_duyet("0028", "loại event-web"), re.M))
@@ -132,23 +134,27 @@ if kind == "event-web":
         die(f'"product" {m["product"]!r} chưa có trong bảng mục 4 ADR-0028 (chủ dự án duyệt) - không được khai "kind": "event-web"')
     kiem_adr_rieng(m.get("adr"), "0028", '"kind": "event-web"')
 hub_duyet = {}  # máy chủ -> "from" đã duyệt
-if kind == "hub-web":
-    for sp, h, tu in re.findall(r"^\|[^|\n]*\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|\s*([a-z+]+)\s*\|", bang_duyet("0054", "loại hub-web"), re.M):
+# Website duyệt từng máy chủ: kind -> (ADR có bảng duyệt, thư mục công cụ dựng được loại khỏi lượt quét)
+WEB_DUYET = {"hub-web": ("0054", ("scripts/", "packages/brand/build-", "packages/ui/.storybook/")), "class-web": ("0071", ("scripts/",))}
+web_duyet = kind in WEB_DUYET
+if web_duyet:
+    so_web, loai_web = WEB_DUYET[kind]
+    for sp, h, tu in re.findall(r"^\|[^|\n]*\|\s*`([^`]+)`\s*\|\s*`([^`]+)`\s*\|\s*([a-z+]+)\s*\|", bang_duyet(so_web, f"loại {kind}"), re.M):
         if sp == m["product"]:
             hub_duyet[h.lower()] = tu
     if not hub_duyet:
-        die(f'"product" {m["product"]!r} chưa có trong bảng mục 4 ADR-0054 (chủ dự án duyệt) - không được khai "kind": "hub-web"')
-    kiem_adr_rieng(m.get("adr"), "0054", '"kind": "hub-web"')
+        die(f'"product" {m["product"]!r} chưa có trong bảng mục 4 ADR-{so_web} (chủ dự án duyệt) - không được khai "kind": "{kind}"')
+    kiem_adr_rieng(m.get("adr"), so_web, f'"kind": "{kind}"')
     for h in update_hosts:
         if not any(h == d or h.endswith("." + d) for d in ("tsumind.com", "tsudev.com")):
-            die(f'"update_hosts" của hub-web chỉ nhận tsumind.com, tsudev.com và tên miền con: {h!r} (ADR-0054 mục 2)')
+            die(f'"update_hosts" của {kind} chỉ nhận tsumind.com, tsudev.com và tên miền con: {h!r} (ADR-{so_web})')
     for ten in ("exceptions", "allow_open_in_browser", "neutral_hosts", "local_network"):  # mọi cửa khác đều vòng qua bảng duyệt
         if m.get(ten):
-            die(f'hub-web không dùng "{ten}" - đích mới phải có dòng ở bảng mục 4 ADR-0054')
+            die(f'{kind} không dùng "{ten}" - đích mới phải có dòng ở bảng mục 4 ADR-{so_web}')
     # fnmatch: '*' khớp cả '/'. Chỉ nhận mẫu bắt đầu bằng đúng thư mục công cụ dựng, không phải mã chạy ở production.
     for g in m.get("scan_exclude") or []:
-        if not isinstance(g, str) or not g.startswith(("scripts/", "packages/brand/build-", "packages/ui/.storybook/")):
-            die(f'"scan_exclude" của hub-web chỉ nhận scripts/, packages/brand/build-*, packages/ui/.storybook/: {g!r} (ADR-0054 mục 2)')
+        if not isinstance(g, str) or not g.startswith(loai_web):
+            die(f'"scan_exclude" của {kind} chỉ nhận {", ".join(loai_web)}: {g!r} (ADR-{so_web})')
 
 def kiem_tep_test(p, nhan):
     root_real = os.path.realpath(root)
@@ -165,8 +171,8 @@ TEST_FILE = re.compile(r"(?i)(?:^|[._-])(?:test|spec)[._-](?:.*\.)?(?:[cm]?[jt]s
 server_egress = m.get("server_egress", [])
 if not isinstance(server_egress, list):
     die('"server_egress" phải là danh sách')
-if server_egress and kind not in ("event-web", "hub-web"):
-    die('"server_egress" chỉ hợp lệ với "kind": "event-web" (ADR-0028) hoặc "hub-web" (ADR-0054)')
+if server_egress and kind != "event-web" and not web_duyet:
+    die('"server_egress" chỉ hợp lệ với "kind": "event-web" (ADR-0028), "hub-web" (ADR-0054) hoặc "class-web" (ADR-0071)')
 srv_hosts = []
 for i, e in enumerate(server_egress):
     if not isinstance(e, dict):
@@ -178,10 +184,10 @@ for i, e in enumerate(server_egress):
         die(f'server_egress[{i}].from phải là "server", "browser" hoặc "server+browser"')
     if not isinstance(e.get("purpose"), str) or not e["purpose"].strip():
         die(f'server_egress[{i}].purpose phải ghi mục đích')
-    if kind == "hub-web":
+    if web_duyet:
         for h in hs:
             if hub_duyet.get(h) != e["from"]:
-                die(f'server_egress[{i}]: {h!r} với from {e["from"]!r} không khớp dòng nào ở bảng mục 4 ADR-0054 (chủ dự án duyệt từng máy chủ)')
+                die(f'server_egress[{i}]: {h!r} với from {e["from"]!r} không khớp dòng nào ở bảng mục 4 ADR-{so_web} (chủ dự án duyệt từng máy chủ)')
         if "api.telegram.org" in hs:
             kiem_tep_test(e.get("redaction_test"), f'server_egress[{i}].redaction_test')
     srv_hosts += hs
@@ -619,9 +625,11 @@ def host_ok(h):
         return True
     if is_private_ip(h):
         return local_network
-    if kind == "hub-web" and h in srv_hosts:
+    if web_duyet and h in srv_hosts:
         return True
-    return any(h == a or h.endswith("." + a) for a in (update_hosts if kind == "hub-web" else allowed))
+    if kind == "class-web" and h.endswith(".internal"):  # service binding của Workers; .internal không có trên DNS công khai
+        return True
+    return any(h == a or h.endswith("." + a) for a in (update_hosts if web_duyet else allowed))
 
 SKIP_DIRS = {".git", "node_modules", "vendor", "build", "dist", "target", ".dart_tool", ".gradle", "Pods", ".standards",
              "third_party", "docs", "logs", ".github", "test", "tests", "__tests__", "testdata", "fixtures", "bin", "obj",
@@ -727,6 +735,59 @@ WV2_DEP = {
     "pubspec.yaml": re.compile(r"^\s*webview_windows\s*:", re.M),
     ".csproj": re.compile(r'Include="Microsoft\.Web\.WebView2"'),
 }
+# class-web (ADR-0071): connect-src, script-src, default-src chỉ nhận 'self', băm, nonce; không nhận tên máy chủ nào.
+NOI_SAU = re.compile(r"(?::\d+)?[\"'`]\s*\)*\s*(?:\+|\.concat\b|,[^\]]*\]\s*\.join\(\s*(?:\"\"|''|``)\s*\))")
+GSI_RE = re.compile(r"(?i)//accounts\.google\.com\.?(?::\d+)?/+(?:\./+)*gsi\b")
+CSP_LOP = re.compile(r"(?i)\b((?:connect|script|default)(?:-src(?:-(?:elem|attr))?|src(?:elem|attr)?))(?![\w-])")
+CSP_TU_KHOA = re.compile(r"(?i)'(?:self|none|strict-dynamic|report-sample|nonce-[^'\s]*|sha(?:256|384|512)-[^'\s]*)\\?'")
+CSP_NGUON = re.compile(r"(?i)'(?:unsafe|wasm)-[\w-]+\\?'|(?<![\w-])(?:data|blob|filesystem|mediastream):(?!:)|(?:https?|wss?):[^\s\"'`;,\]]*"
+                       r"|(?<![\w/*.])\*(?![*/])[\w.:-]*|(?<![\w./$-])(?:localhost\b|\d{1,3}(?:\.\d{1,3}){3}\b|\[[0-9a-f]*:[0-9a-f:.]+\])"
+                       r"|(?<![\w./$-])[a-z0-9_-]+(?:\.[a-z0-9_-]+)*\.[a-z]{2,}\b(?!\s*\()")
+NOI_SUY = re.compile(r"\$\{(?:[^{}]|\{[^{}]*\})*\}")
+CHUOI_MA = re.compile(r'"([^"\n]*)"|`([^`]*)`|\'((?:\\.|[^\'\\\n])*)\'')
+
+def csp_lop_ngoai(chi_thi, sau):
+    """Nguồn đầu tiên không được phép trong phần giá trị đứng sau tên chỉ thị; None nếu không có.
+    Nhận chuỗi CSP (`connect-src 'self' ...`), cặp `"connect-src": ...` hay `connectSrc: ...` với giá trị là chuỗi hoặc mảng, và mảng có tên chỉ thị ở đầu.
+    Chỉ đọc chữ nằm trong chuỗi, nên tên biến như `cfg.them` không bị coi là tên máy chủ."""
+    bieu_thuc = []  # mã trong ${...}: chỉ xét các chuỗi bên trong
+
+    def tach(doan):
+        bieu_thuc.extend(NOI_SUY.findall(doan))
+        return NOI_SUY.sub("${}", doan)
+
+    def chuoi(doan):
+        return [next(g for g in x.groups() if g is not None) for x in CHUOI_MA.finditer(doan)]
+
+    m = re.match(r"[\"'`]?\s*([:,])\s*", sau)
+    if m:
+        con = sau[m.end():]
+        if con[:1] == "[" or m.group(1) == ",":
+            gia_tri = chuoi(tach(re.split(r"\](?![\"'`])", con[1:] if con[:1] == "[" else con, maxsplit=1)[0]))
+        else:
+            x = CHUOI_MA.match(con)
+            gia_tri = chuoi(tach(x.group(0))) if x else []
+    elif "-" in chi_thi and re.match(r"\s|\$\{", sau):
+        giu = NOI_SUY.sub(lambda k: "\x00" * len(k.group(0)), sau)  # dấu nháy trong ${...} không kết thúc chuỗi
+        doan = tach(sau[:re.search(r"[;\n\"`]|$", giu).start()])
+        doan = CSP_TU_KHOA.sub(" ", doan)
+        # từ khoá lạ hay gõ sai: trình duyệt bỏ qua nó nhưng vẫn cho máy chủ đứng sau, nên không được coi là hết chuỗi
+        la = re.search(r"(?<=\s)'(?!(?:unsafe|wasm)-)[\w+/=-]+'(?=\s|$)", doan)
+        if la:
+            return la.group(0)
+        gia_tri = [re.split(r"(?<![\\\w])'(?!(?:unsafe|wasm)-)", doan, maxsplit=1)[0]]
+    else:
+        return None  # biểu thức chính quy, tên biến hay lời gọi hàm, không phải giá trị CSP
+    if chi_thi.startswith("connect") and any("${" in g for g in gia_tri):
+        return "${...}"
+    for bt in bieu_thuc:
+        gia_tri += chuoi(bt)
+    for g in gia_tri:
+        x = CSP_NGUON.search(CSP_TU_KHOA.sub(" ", g.replace("${}", "")))
+        if x:
+            return x.group(0)
+    return None
+
 CSP_BARE = {"*", "https:", "http:", "wss:", "ws:"}
 CSP_SRC = re.compile(r"(?i)^(?:(?:https?|wss?)://)?(\*\.)?[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)+\.?(:\d+|:\*)?(/\S*)?$")
 
@@ -826,7 +887,7 @@ for rel in files():
                     # https://sub.${DOMAIN}: phần trước nội suy chỉ là tiền tố, KHÔNG phải máy chủ (LES-20261204-2132-0ef3).
                     # Đạt khi có máy chủ đã khai bắt đầu bằng đúng tiền tố đó; còn lại báo - không nới cổng cho máy chủ động.
                     pre = mt.group(1).lower()
-                    if kind != "hub-web" and pre.endswith(".") and any(a.startswith(pre) for a in allowed):  # hub-web: so đúng tên
+                    if not web_duyet and pre.endswith(".") and any(a.startswith(pre) for a in allowed):  # hub-web, class-web: so đúng tên
                         continue
                     viol.append(f"{rel}:{n}: máy chủ động '{mt.group(1)}{ln[mt.end():mt.end() + 12]}...' không xác minh được - "
                                 "viết hằng chuỗi đầy đủ của miền đã khai trong network-egress.json")
@@ -835,8 +896,11 @@ for rel in files():
                     continue
                 if push_fcm and rel.startswith("server/") and h.lower() in FCM_HOSTS and not KHONG_MA_HOA.match(mt.group(0)):
                     continue
-                if kind == "hub-web" and h.lower() in srv_hosts and KHONG_MA_HOA.match(mt.group(0)):
-                    viol.append(f"{rel}:{n}: '{mt.group(0)}' không mã hoá - phải https/wss (ADR-0054)")
+                if web_duyet and h.lower() in srv_hosts and KHONG_MA_HOA.match(mt.group(0)):
+                    viol.append(f"{rel}:{n}: '{mt.group(0)}' không mã hoá - phải https/wss (ADR-{so_web})")
+                    continue
+                if kind == "class-web" and h.lower() not in ("localhost", "127.0.0.1") and NOI_SAU.match(ln[mt.end():]):
+                    viol.append(f"{rel}:{n}: máy chủ động '{mt.group(0)}' + ... không xác minh được - đặt dấu / ngay sau tên máy chủ (ADR-0071 mục 3)")
                     continue
                 if not host_ok(h):
                     viol.append(f"{rel}:{n}: máy chủ '{h}' ngoài network-egress.json (E1-E5)")
@@ -850,6 +914,19 @@ for rel in files():
                 loi = "không mã hoá tới máy chủ phát/quản trị/API/bản đồ - phải https (ADR-0037, ADR-0044, ADR-0057 mục 3)"
             if loi:
                 viol.append(f"{rel}:{n}: {loi}")
+
+    if kind == "class-web" and (ext in CODE_EXT or ext in (".toml", ".json", ".jsonc", ".html", ".htm", ".astro") or base == "_headers"):
+        for n, ln in enumerate(text.splitlines(), 1):
+            if not COMMENT_LINE.match(ln) and GSI_RE.search(ln):
+                viol.append(f"{rel}:{n}: script đăng nhập của Google - chuyển hướng phía máy chủ, không nhúng script bên thứ ba (ADR-0071 mục 2.2)")
+        for mt in CSP_LOP.finditer(text):
+            dau = text.rfind("\n", 0, mt.start()) + 1
+            if COMMENT_LINE.match(text[dau:mt.end()]) or re.search(r"\s//\s", text[max(dau, mt.start() - 300):mt.start()]):
+                continue
+            nguon = csp_lop_ngoai(mt.group(1).lower(), text[mt.end():mt.end() + 2000])
+            if nguon:
+                viol.append(f"{rel}:{text.count(chr(10), 0, mt.start()) + 1}: CSP {mt.group(1)} có nguồn '{nguon}' - trang lớp học chỉ dùng 'self', băm hoặc nonce, "
+                            "không gọi thẳng máy chủ bên thứ ba (ADR-0071 mục 2.2)")
 
     if "connect-src" in text and (ext in {".html", ".htm", ".astro", ".ts", ".js", ".mjs", ".toml", ".json"} or base == "_headers"):
         for mt in re.finditer(r"connect-src([^;\"'\n]*(?:'[^']*'[^;\"'\n]*)*)", text):
@@ -875,8 +952,10 @@ for rel in files():
                     continue
                 if thuoc(h, may_qt) or rel.startswith("admin/") and thuoc(h, admin_hosts):  # máy chủ quản trị: loi_0037 đã báo theo dòng
                     continue
-                if kind == "hub-web" and h.lower() in srv_hosts and ("*." in t or KHONG_MA_HOA.match(t)):
-                    viol.append(f"{rel}:{line}: CSP connect-src '{t}' rộng hơn máy chủ đã duyệt - viết đúng tên, https/wss (ADR-0054)")
+                if kind == "class-web":  # đã xét ở khối riêng phía trên
+                    continue
+                if web_duyet and h.lower() in srv_hosts and ("*." in t or KHONG_MA_HOA.match(t)):
+                    viol.append(f"{rel}:{line}: CSP connect-src '{t}' rộng hơn máy chủ đã duyệt - viết đúng tên, https/wss (ADR-{so_web})")
                     continue
                 if h and not host_ok(h):
                     viol.append(f"{rel}:{line}: CSP connect-src '{t}' ngoài network-egress.json")
@@ -921,6 +1000,8 @@ extra = f"; thành phần HĐH đã khai: {', '.join(sorted(os_declared))}" if o
 if srv_hosts:
     extra += f"; {len(set(srv_hosts))} đích server_egress đã khai mục đích"
     print("LƯU Ý: đích lấy từ biến môi trường (DB, cache, lưu trữ) cổng không thấy trong mã - server_egress phải liệt kê cả chúng (XD-0026).")
+if kind == "class-web":
+    print("LƯU Ý: class-web - cổng tĩnh không kiểm được chỉ email đã cấp quyền mới vào được, cách ly trường, nội dung thư, hạn phiên, thời hạn xoá: cần test của repo + rà độc lập (ADR-0071 mục 2).")
 if org_hosts:
     extra += f"; định danh đơn vị ADR-0035: {', '.join(sorted(set(org_hosts)))}"
     print("LƯU Ý: org_identity - cổng tĩnh không kiểm được PKCE, nơi cất token, quyền ở máy chủ: cần test của repo + rà độc lập (ADR-0035 mục 2).")

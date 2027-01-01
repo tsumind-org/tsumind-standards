@@ -4,7 +4,8 @@
   D-NB2, D-NB5). Bộ quy ước `v12.0.0` (MAJOR)
 - **Ngày**: 02/12/2026
 - **Sửa bởi**: [ADR-0044](0044-he-thong-lam-viec-nhom-cua-to-chuc.md) (23/12/2026) - ngoại lệ đích danh cho hệ thống làm việc nhóm của tổ chức; [ADR-0057](0057-o-ban-do-tu-may-chu-rieng.md) (26/12/2026) - ngoại lệ ô bản đồ của La bàn;
-  [ADR-0069](0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md), [ADR-0070](0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md) (01/01/2027) - ngoại lệ đích danh cho trò chơi: quảng cáo có thưởng ở bản quốc tế, sao lưu ván chơi vào Google Drive của người chơi
+  [ADR-0069](0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md), [ADR-0070](0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md) (01/01/2027) - ngoại lệ đích danh cho trò chơi: quảng cáo có thưởng ở bản quốc tế, sao lưu ván chơi vào Google Drive của người chơi;
+  [ADR-0071](0071-lop-hoc-co-tai-khoan-giao-vien.md) (02/01/2027) - ngoại lệ đích danh cho website lớp học TsuClass: tài khoản giáo viên, máy chủ giữ tên và điểm học sinh
 - **Thay thế một phần**: `PRODUCT_POLICY.md` (v4.x) mục 3.4, 6, 7.1 (N2, N4, N6, N7), 7.4, 7.6, 7.7; `APP_INTEGRITY.md` I1, I3, I4 (vế chứng thực),
   I5, mục 3, 4; `AUTH_AND_ACCOUNT.md` và `CROSS_DEVICE_LOGIN.md` (thành LỊCH SỬ với người dùng sản phẩm)
 - **Liên quan**: `LOCAL_SYNC.md` (E4), `DISTRIBUTION_TRUST.md` 2.5 (gói ký), `LEGAL_COMPLIANCE.md`, `SECURITY_BASELINE.md` 12.4, ADR-0009
@@ -34,7 +35,7 @@ Mọi đường khác `MUST NOT`. Thêm đường mới vào danh sách đóng �
 
 ### 2.2. `MUST NOT` trong sản phẩm
 
-- Tài khoản/đăng nhập (TsuMIND, Google, GitHub, Apple...) để dùng sản phẩm (trừ tài khoản do tổ chức cấp ở sản phẩm có tên tại mục 4 [ADR-0044](0044-he-thong-lam-viec-nhom-cua-to-chuc.md), và đăng nhập Google tuỳ chọn để sao lưu ở trò chơi có tên tại mục 4 ADR-0070); mã cài đặt gửi đi; "sản phẩm đã dùng".
+- Tài khoản/đăng nhập (TsuMIND, Google, GitHub, Apple...) để dùng sản phẩm (trừ tài khoản do tổ chức cấp ở sản phẩm có tên tại mục 4 [ADR-0044](0044-he-thong-lam-viec-nhom-cua-to-chuc.md), và đăng nhập Google tuỳ chọn để sao lưu ở trò chơi có tên tại mục 4 ADR-0070, và tài khoản giáo viên ở website lớp học có tên tại mục 4 ADR-0071); mã cài đặt gửi đi; "sản phẩm đã dùng".
 - Telemetry, phân tích sử dụng, báo lỗi/crash qua mạng (kể cả khi người dùng bật). Thay bằng **"Xuất báo lỗi ra tệp"**: app ghi tệp chẩn
   đoán cục bộ (không nội dung người dùng), người dùng tự xem rồi tự gửi qua email/GitHub nếu muốn.
 - Cấu hình từ xa, cờ tính năng từ xa, thử nghiệm A/B, quảng cáo (trừ quảng cáo có thưởng ở bản quốc tế của trò chơi có tên tại mục 4 ADR-0069), SDK bên thứ ba có mạng (Firebase, Sentry, Crashlytics, Amplitude,
@@ -119,6 +120,7 @@ Mỗi repo sản phẩm có `network-egress.json` ở gốc (mẫu `templates/ne
    `templates/network-egress.event-web.json`.
    `hub-web` (bổ sung `v13.149.0`, phiếu XD-0094): website chính theo [ADR-0054](0054-duong-mang-website-chinh-hub-web.md). Khuôn như `event-web`, nhưng cổng duyệt từng
    máy chủ theo bảng mục 4 ADR-0054; báo động qua Telegram phải có `redaction_test`.
+   `class-web` (bổ sung `v@BAN_KE@`, phiếu XD-0122): website lớp học có tài khoản giáo viên theo [ADR-0071](0071-lop-hoc-co-tai-khoan-giao-vien.md). Khuôn như `hub-web`, duyệt từng máy chủ theo bảng mục 4 ADR-0071.
    `org_identity` (bổ sung `v13.96.0`, phiếu XD-0068): app công vụ đăng nhập bằng định danh của đơn vị chủ quản và đồng bộ với máy chủ của
    đơn vị đó, theo ADR-0035. Giữ `kind` `app`; `product` và miền đơn vị phải có trong bảng mục 4 ADR-0035 (từ `v13.101.0` không còn sản phẩm nào). Đây là
    ngoại lệ thứ nhất cho phép đăng nhập trong sản phẩm (mục 2.2); ngoại lệ thứ hai là `org_workspace`.

@@ -291,6 +291,104 @@ done
 d=$(hw hw-sdk "[$HR]"); echo '{"dependencies":{"@sentry/nextjs":"8.0.0"}}' > "$d/package.json"; expect 1 "hub-web vẫn cấm SDK telemetry" "$d"
 d=$(hw hw-csp "[$HR]"); echo "const c = \"connect-src 'self' https:\";" > "$d/src/csp.ts"; expect 1 "hub-web vẫn cấm nguồn CSP trần" "$d"
 
+# kind "class-web" (ADR-0071, phiếu XD-0122): cùng khuôn hub-web, bảng duyệt riêng
+cw() { # cw <tên> [server_egress JSON] [product] [trường thêm] [nội dung adr]
+  local d; d=$(mk "$1"); echo "${5:-Tài khoản giáo viên theo ADR-0071.}" > "$d/docs/ARCHITECTURE.md"
+  printf '{"v":1,"product":"%s","kind":"class-web","adr":"docs/ARCHITECTURE.md","update_hosts":["tsumind.com"],"allow_open_in_browser":[],"server_egress":%s%s}\n' \
+    "${3:-tsuclass}" "${2:-$CW}" "${4:-}" > "$d/network-egress.json"
+  printf '%s\n' 'const u = new URL("https://accounts.google.com/o/oauth2/v2/auth");' 'await fetch("https://oauth2.googleapis.com/token")' 'await fetch("https://api.resend.com/emails")' > "$d/src/auth.ts"; echo "$d"
+}
+CW='[{"hosts":["accounts.google.com"],"from":"browser","purpose":"trang đăng nhập Google"},{"hosts":["oauth2.googleapis.com","api.resend.com"],"from":"server","purpose":"đổi mã, gửi mã"}]'
+d=$(cw cw-dat); expect 0 "class-web: ba máy chủ đã duyệt" "$d"; expect 0 "class-web: in lưu ý" "$d" "class-web - cổng tĩnh"
+echo 'fetch("https://api.la.io/x")' > "$d/src/b.ts"; expect 1 "class-web: máy chủ chưa khai vẫn trượt" "$d" "api.la.io"
+d=$(cw cw-sp "$CW" gia); expect 2 "class-web: product chưa duyệt" "$d" "ADR-0071"
+d=$(cw cw-hub "$CW" tsumind); expect 2 "class-web: product của bảng ADR-0054 không dùng được" "$d" "ADR-0071"
+d=$(cw cw-nguoc); sed -i 's/class-web/hub-web/' "$d/network-egress.json"; expect 2 "hub-web: product của bảng ADR-0071 không dùng được" "$d" "ADR-0054"
+d=$(cw cw-tg '[{"hosts":["api.telegram.org"],"from":"server","purpose":"x"}]'); expect 2 "class-web: máy chủ chỉ có ở bảng ADR-0054" "$d" "ADR-0071"
+d=$(cw cw-from '[{"hosts":["api.resend.com"],"from":"browser","purpose":"x"}]'); expect 2 "class-web: from khác bảng duyệt" "$d"
+d=$(cw cw-con '[{"hosts":["x.api.resend.com"],"from":"server","purpose":"x"}]'); expect 2 "class-web: tên miền con không có dòng riêng" "$d"
+d=$(cw cw-adr "$CW" tsuclass "" "Theo ADR-0054."); expect 2 "class-web: adr không nhắc ADR-0071" "$d" "ADR-0071"
+d=$(cw cw-loai "$CW" tsuclass ',"scan_exclude":["packages/ui/.storybook/*"]'); expect 2 "class-web: scan_exclude chỉ nhận scripts/" "$d" "scan_exclude"
+d=$(cw cw-loai-ok "$CW" tsuclass ',"scan_exclude":["scripts/*"]'); expect 0 "class-web: loại được scripts/" "$d"
+d=$(cw cw-nt "$CW" tsuclass ',"neutral_hosts":["api.la.io"]'); expect 2 "class-web: neutral_hosts không mở được đích" "$d" "không dùng"
+d=$(cw cw-gsi); echo 's.src = "https://accounts.google.com/gsi/client";' > "$d/src/b.ts"; expect 1 "class-web: cấm nhúng script Google" "$d" "script đăng nhập"
+d=$(cw cw-csp); echo "const c = \"connect-src 'self' https://api.resend.com\";" > "$d/src/csp.ts"; expect 1 "class-web: trang không gọi thẳng máy chủ đã duyệt" "$d" "không gọi thẳng"
+d=$(cw cw-noi); echo 'env.STORE.fetch("https://kho.internal/x")' > "$d/src/b.ts"; expect 0 "class-web: service binding .internal" "$d"
+printf '%s\n' 'env.STORE.fetch(`https://kho.internal${path}`)' > "$d/src/b.ts"; expect 1 "class-web: nối chuỗi liền sau .internal vẫn trượt" "$d" "máy chủ động"
+for m in 'fetch("https://kho.internal" + duong)' 'fetch("https://api.resend.com" + ".evil.com/x")' "fetch('https://kho.internal'.concat(d))" \
+  'fetch(("https://kho.internal") + d)' 'fetch("https://kho.internal:443" + d)' 'fetch(["https://kho.internal", d].join(""))'; do
+  printf '%s\n' "$m" > "$d/src/b.ts"; expect 1 "class-web: nối sau dấu nháy vẫn trượt ($m)" "$d" "máy chủ động"
+done
+echo 'fetch("https://kho.internal/" + duong)' > "$d/src/b.ts"; expect 0 "class-web: nối sau dấu / thì đạt" "$d"
+echo 'const a = "http://localhost" + duong, b = ["https://kho.internal/", d].join("");' > "$d/src/b.ts"; expect 0 "class-web: máy cục bộ và join sau dấu / thì đạt" "$d"
+echo 's.src = "//accounts.google.com/gsi/client";' > "$d/src/b.ts"; expect 1 "class-web: script Google dạng //" "$d" "script đăng nhập"
+echo 's.src = "https://accounts.google.com:443/./gsi/client";' > "$d/src/b.ts"; expect 1 "class-web: script Google có cổng" "$d" "script đăng nhập"
+echo 'const ok = 1;' > "$d/src/b.ts"
+while IFS= read -r m; do
+  printf '%s\n' "$m" > "$d/src/csp.tsx"; expect 1 "class-web CSP trượt: $m" "$d" "chỉ dùng 'self'"
+done <<'CSP_XAU'
+const c = "connect-src 'self' https://api.resend.com.";
+const c = { "connect-src": ["'self'", "https://api.resend.com"] };
+const c = ["connect-src", "'self'", "https://api.resend.com"].join(" ");
+const c = "connect-src 'self' https://id.tsumind.com";
+const c = "connect-src 'self' https://x.internal";
+const c = "connect-src 'self' api.resend.com";
+const c = "default-src *; connect-src 'self'";
+const c = "default-src 'self'; script-src 'self' https://cdn.la.io";
+const c = `connect-src 'self' ${them}`;
+const c = { "connect-src": "https://api.resend.com" };
+const c = "connect-src 'self' wss:";
+const c = { connectSrc: ["'self'", "https://api.resend.com"] };
+const c = { scriptSrc: ["'self'", "https://cdn.la.io"] };
+const c = { scriptSrcElem: ["'self'", 'cdn.la.io'] };
+const c = { defaultSrc: "'self' https://cdn.la.io" };
+const c = "connect-src 'self' 203.0.113.9";
+const c = "connect-src 'self' my_host.evil.com";
+const c = "connect-src 'self' localhost:3000";
+const c = "connect-src 'self' [2001:db8::1]";
+const c = "script-src 'self' 'unsafe-inline'";
+const c = "script-src 'self' 'unsafe-eval'";
+const c = "script-src 'self' data:";
+const c = { scriptSrc: ["'self'", "blob:"] };
+const c = { scriptSrc: ["'self'", "'unsafe-inline'"] };
+const c = "default-src 'self' 'unsafe-inline'";
+const c = `script-src 'self' ${dev ? "'unsafe-eval'" : ""}`;
+const c = `script-src 'self' ${dev ? "x" : ""} https://cdn.la.io`;
+const c = 'script-src \'self\' \'unsafe-inline\'';
+const c = 'connect-src \'self\' api.resend.com';
+CSP_XAU
+while IFS= read -r m; do
+  printf '%s\n' "$m" > "$d/src/csp.tsx"; expect 0 "class-web CSP đạt: $m" "$d"
+done <<'CSP_TOT'
+const c = "default-src 'self'; connect-src 'self'; img-src 'self' data:";
+const c = { "connect-src": ["'self'"], "img-src": ["data:"] }; a.b(c * 2);
+const c = ["connect-src 'self'", `script-src ${["'self'"].concat(bam).join(" ")}`, "frame-ancestors 'none'"];
+const c = `script-src 'self' 'nonce-${n}' 'strict-dynamic'`;
+if (/script-src[^;]*unsafe-inline/.test(policy)) loi.push("script-src có unsafe-inline");
+const c = { connectSrc: ["'self'"], scriptSrc: ["'self'", "'nonce-abc'"], imgSrc: ["data:"] };
+const c = { scriptSrc: cfg.them }; const scriptSrc = policy.value;
+const c = { "script-src": [nguon.self, "'self'"] };
+const c = 'connect-src \'self\''; const d = foo.bar;
+const c = 1; // connect-src xem README.md
+const c = "script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:";
+const c = policy.split("connect-src")[1].trim().value;
+CSP_TOT
+rm "$d/src/csp.tsx"; mkdir -p "$d/public"
+printf "/*\n  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.la.io\n" > "$d/public/_headers"; expect 1 "class-web: script-src lạ trong _headers" "$d" "chỉ dùng 'self'"
+for m in 203.0.113.9 my_host.evil.com localhost:3000; do
+  printf "/*\n  Content-Security-Policy: default-src 'self'; connect-src 'self' $m\n" > "$d/public/_headers"; expect 1 "class-web: connect-src $m trong _headers" "$d" "chỉ dùng 'self'"
+done
+for m in "script-src 'self' 'inline-speculation-rules' https://cdn.la.io" "script-src 'trusted-types-eval' https://cdn.la.io" "script-src 'sha1-abc' https://cdn.la.io" "connect-src 'sefl' https://api.resend.com"; do
+  printf "/*\n  Content-Security-Policy: $m\n" > "$d/public/_headers"; expect 1 "class-web: từ khoá CSP lạ che máy chủ: $m" "$d" "chỉ dùng 'self'"
+done
+printf "/*\n  Content-Security-Policy: default-src 'self'; script-src 'self'; connect-src 'self'\n" > "$d/public/_headers"; expect 0 "class-web: _headers đúng" "$d"
+d=$(mk app-noi); echo 'fetch("https://kho.internal/x")' > "$d/src/b.ts"; expect 1 "app thường: .internal vẫn trượt" "$d" "kho.internal"
+d=$(cw cw-http); echo 'fetch("http://api.resend.com/a")' > "$d/src/b.ts"; expect 1 "class-web: http tới máy chủ duyệt vẫn trượt" "$d" "không mã hoá"
+d=$(cw cw-sdk); echo '{"dependencies":{"@sentry/nextjs":"8.0.0"}}' > "$d/package.json"; expect 1 "class-web vẫn cấm SDK telemetry" "$d"
+for k in org_identity org_workspace game_cloud_save; do
+  d=$(cw "cw-$k" "$CW" tsuclass ",\"$k\":{}"); expect 2 "class-web: không nhận $k" "$d" "chỉ hợp lệ"
+done
+
 # "org_identity" - app công vụ dùng định danh đơn vị (ADR-0035, phiếu XD-0068)
 oi() { # oi <tên> [org_identity JSON] [product] [kind] [nội dung adr]
   local d; d=$(mk "$1"); echo "${5:-Ngoại lệ theo ADR-0035 của bộ quy ước.}" > "$d/docs/adr/0015-ubnd.md"
