@@ -1,24 +1,7 @@
 {
  "v": 1,
- "vung": [
-  {
-   "may": "asus",
-   "nhanh": "asus/feat/tmux-bat-buoc",
-   "vung": [
-    "scripts/terminal/**",
-    "docs/DISK_AND_WSL_SAFETY.md",
-    "docs/MACHINE_REBUILD.md",
-    "docs/adr/0068-tmux-bat-buoc.md"
-   ],
-   "viec": "bắt buộc tmux, kiểm máy",
-   "het": 1798847817
-  }
- ],
- "the": {
-  "may": "asus",
-  "nhanh": "asus/feat/tmux-bat-buoc",
-  "het": 1798818342
- },
+ "vung": [],
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -37,6 +20,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798812974,
+   "may": "asus",
+   "nhanh": "asus/feat/tmux-bat-buoc",
+   "viec": "tra",
+   "cua": [
+    "asus",
+    "asus/feat/tmux-bat-buoc"
+   ]
+  },
   {
    "luc": 1798812942,
    "may": "asus",
