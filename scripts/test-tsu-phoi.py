@@ -83,6 +83,8 @@ class Thuan(unittest.TestCase):
         self.assertEqual(len(m.xet(b, A, GIO, ["docs/x.md"])[0]), 1)  # máy khác đang dùng bảng thì phải nhận vùng
         m.ap_nhan(b, A, GIO, ["docs/**"])
         self.assertEqual(m.xet(b, A, GIO, ["docs/x.md", "logs/handover/p.md"]), ([], []))
+        self.assertEqual(m.xet(b, A, GIO, ["changes/a.md", f"logs/state/{A[0]}.md"]), ([], []))
+        self.assertIn("máy khác", m.xet(b, A, GIO, ["logs/state/may-la.md"])[0][0])
         self.assertIn("máy dell", m.xet(b, A, GIO, ["scripts/a.py"])[0][0])
         self.assertIn("chưa nhận", m.xet(b, A, GIO, ["tokens/a"])[0][0])
         self.assertIn("thẻ gộp", m.xet(b, A, GIO, ["VERSION"])[0][0])

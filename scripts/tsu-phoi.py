@@ -41,7 +41,8 @@ MAY = ("dell", "lm", "vp", "asus")
 MAY_THEO_TEN = {"tsumind-dev": "vp", "tsumind-dell": "dell"}
 # Tệp PR nào cũng đụng: chỉ sửa khi cầm thẻ gộp, nên số phiên bản luôn tăng theo đúng thứ tự gộp.
 THEO_THE = ("VERSION", "CHANGELOG.md", "MANIFEST.sha256", "logs/STATE.md")
-TU_DO = ("logs/handover/**",)  # phiếu: ai cũng được thêm (ADR-0055 mục 2.1 điểm 2)
+TU_DO = ("logs/handover/**", "changes/**")  # phiếu và mẩu thay đổi: mỗi nhánh một tệp riêng (ADR-0067)
+NHAT_KY = "logs/state/"  # mỗi máy chỉ ghi `logs/state/<nhãn máy>.md` của mình
 NONG = ("logs/LOCKS.md", "docs/00-INDEX.md", "**/pnpm-lock.yaml", "**/package-lock.json", "**/Cargo.lock", "**/pubspec.lock", "**/uv.lock")
 GIO_CHUAN = "https://github.com/"  # lấy giờ ở tiêu đề Date
 DU_PHONG = 300  # đồng hồ hai máy có thể lệch: máy khác chỉ coi là hết hạn sau thêm 5 phút
@@ -203,7 +204,10 @@ def xet(b, ai, gio, tep, adr_moi=()):
     co_the = con_han(b["the"], gio, ai) and la_chu(b["the"], ai)
     loi, y, ngoai = [], [], []
     for t in tep:
-        if khop(t, TU_DO):
+        if khop(t, TU_DO) or t == f"{NHAT_KY}{ai[0]}.md":
+            continue
+        if t.startswith(NHAT_KY):
+            loi.append(f"`{t}` là nhật ký của máy khác: chỉ ghi `{NHAT_KY}{ai[0]}.md`")
             continue
         if t in THEO_THE:
             if not co_the:
