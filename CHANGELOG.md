@@ -8,6 +8,17 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.198.0 - 01/01/2027
+
+- Bắt buộc tmux trên máy Linux/WSL chạy agent (ADR-0068): tmux từ 3.3, `fzf`, linger và `tmux.conf` chuẩn. Phiên điều phối và phiên chạy quá 30 phút hoặc không có người ngồi máy phải mở trong tmux. Màu, font, bố cục là tuỳ chọn.
+- `cai-may.sh --kiem` báo THIẾU khi chưa đủ các điều kiện trên, kèm lệnh cần chạy. `ten-phien dieu-phoi` nhắc khi đang ở ngoài tmux.
+- `DISK_AND_WSL_SAFETY.md` mục 5.2, `MACHINE_REBUILD.md` mục 14.
+- **Mỗi máy cần làm**: chạy `cai-may.sh --kiem`, làm theo các dòng THIẾU.
+- `tsu-phoi`: vùng quá dài không còn làm hỏng bảng của mọi máy; cấp số ADR đúng khi chạy từ thư mục con và khi tên tệp có dấu; `giu --cho` báo thiếu vùng ngay, chịu được mất mạng ngắn; vùng nhiều dấu sao bị từ chối.
+- `tsu-phoi nhan`: vùng là thư mục tự thành `thư-mục/**`; từ chối vùng ngăn bằng dấu cách, nhắc khi vùng chưa khớp tệp nào. `cai` nhắc khi hook trỏ vào worktree phụ.
+- `tsu-phoi kiem`: repo chưa bật bảng thì cho qua. Repo đã bật bảng thì bước CI dùng `kiem --bat-buoc`: mất bảng là lỗi (ADR-0066).
+- `thay-doi.py gom --ghi` in sẵn lệnh nhận vùng cho các tệp vừa điền số bản.
+
 ## 13.197.0 - 01/01/2027
 
 - **Trò chơi được khoá cập nhật khi hết ván, tối đa 10 phút** (`docs/APP_INTEGRITY.md` v2.22.0 mục 2.2.3, kênh #55 từ tsumind-game-kit, chủ dự án đồng ý 01/01/2027): chỉ trò chơi, chỉ khi bản mới xuất hiện giữa ván; mở app vẫn khoá ngay. Trong lúc lùi không mở ván mới; ghi kết quả xuống máy trước khi khoá; mỗi điều kiện có ca test.
