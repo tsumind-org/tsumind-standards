@@ -5,7 +5,7 @@
 > các tài liệu khác; đây là quy trình.
 >
 > **v2.64.0** (31/12/2026, bộ quy ước v13.186.0, ADR-0059): mục 7.7 - nghe mỗi 15 giây, `--cho` báo máy nhận có phiên đang nghe, vòng trao đổi gần thời gian thực.
-> **v2.68.0** (01/01/2027, bộ quy ước v@BAN_KE@, phiếu kênh #64): mục 7.9 mới - mỗi repo một máy giao việc, mẫu phiếu giao việc, ba mốc trả lời; mục 7.7 - phiên thi công cũng nghe kênh.
+> **v2.68.0** (01/01/2027, bộ quy ước v@BAN_KE@, phiếu kênh #64): mục 7.9 mới - mỗi repo một máy giao việc, mẫu phiếu giao việc, ba mốc trả lời; mục 7.7 - phiên thi công cũng nghe kênh; mục 6.8 - liên kết duyệt PR (phiếu kênh #70).
 > **v2.67.0** (01/01/2027, bộ quy ước v13.196.0, [ADR-0067](adr/0067-mau-thay-doi-va-nhat-ky-tung-may.md)): mục 1, 7.6 - mẩu thay đổi, nhật ký từng máy, điều kiện mở nhiều máy.
 > **v2.66.0** (01/01/2027, bộ quy ước v13.195.0, [ADR-0066](adr/0066-nhieu-may-cung-mot-repo.md)): mục 7.6, 7.8 - nhiều máy cùng làm một repo bằng `tsu-phoi`.
 > **v2.65.0** (01/01/2027, bộ quy ước v13.194.0, ADR-0065): mục 7.8 - tên và vai của phiên.
@@ -776,7 +776,9 @@ Mục tiêu: mọi task/Phase hoàn thành không để sót lỗi, dù nhỏ nh
    tên trang ("vào Settings của repo"), và `MUST NOT` đợi chủ dự án hỏi mới gửi.
 2. **Đủ bốn thứ** cho mỗi việc: liên kết, tài khoản cần đăng nhập, nút cần bấm theo đúng chữ trên trang, và việc agent làm tiếp sau đó.
 3. **Kiểm trước khi gửi**: lấy địa chỉ từ công cụ hoặc API, không đoán; việc còn đang chờ (lượt chạy `waiting`, PR còn mở). Mỗi lần nhắc lại thì kiểm lại và gửi lại liên kết.
-4. **Nhiều việc** thì đánh số, mỗi việc một liên kết, việc chặn nhiều nhất đứng đầu. Hướng dẫn xoay khoá vẫn mỗi tin nhắn một bước.
+   PR cần chủ dự án duyệt: gửi tab tệp thay đổi (`.../pull/<số>/files`) khi CI đã xanh, không xung đột. Gửi rồi thì không đẩy thêm commit, vì repo có thể huỷ lượt duyệt khi có commit mới;
+   buộc phải đẩy thì gửi lại liên kết và nói rõ cần duyệt lại.
+4. **Nhiều việc** thì đánh số, mỗi việc một liên kết, việc chặn nhiều nhất đứng đầu, tách việc bấm được ngay với việc còn chờ. Hướng dẫn xoay khoá vẫn mỗi tin nhắn một bước.
 5. **Không có trang để mở** (lệnh trong terminal, thao tác trên máy khác) thì gửi lệnh đầy đủ để chép, dạng `! <lệnh>` khi chạy được trong phiên. Trang không có địa chỉ riêng
    thì gửi trang gần nhất kèm các bước bấm.
 6. **An toàn**: chỉ dùng địa chỉ `https` chính thức của nền tảng, không rút gọn. `MUST NOT` gửi liên kết chứa token, mã đăng nhập, chữ ký tạm hay IP. `MUST NOT` tự mở trang duyệt
