@@ -21,10 +21,11 @@
     "docs/adr/0021-chi-tieng-viet-uu-tien-toc-do.md",
     "docs/DISTRIBUTION_TRUST.md",
     "docs/adr/0056*",
-    "templates/legal/PRIVACY_POLICY.md"
+    "templates/legal/PRIVACY_POLICY.md",
+    "docs/LOCAL_SYNC.md"
    ],
-   "viec": "quảng cáo có thưởng bản quốc tế, sao lưu Drive",
-   "het": 1798859993
+   "viec": "ngoại lệ sao lưu ván chơi ADR-0070",
+   "het": 1798862383
   }
  ],
  "the": null,
@@ -51,6 +52,15 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798819183,
+   "may": "dell",
+   "nhanh": "dell/feat/tro-choi-quoc-te-va-dang-nhap",
+   "viec": "nhan",
+   "vung": [
+    "docs/LOCAL_SYNC.md"
+   ]
+  },
   {
    "luc": 1798818890,
    "may": "dell",
