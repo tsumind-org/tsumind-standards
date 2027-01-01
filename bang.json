@@ -26,6 +26,25 @@
    ],
    "viec": "ADR-0073 khoá khôi phục",
    "het": 1798886763
+  },
+  {
+   "may": "asus",
+   "nhanh": "asus/docs/dang-nhap-tro-choi",
+   "vung": [
+    "AGENTS.md",
+    "docs/PRODUCT_POLICY.md",
+    "docs/LEGAL_COMPLIANCE.md",
+    "docs/AUTH_AND_ACCOUNT.md",
+    "docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md",
+    "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
+    "docs/adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md",
+    "docs/PLAN.md",
+    "docs/INSTALL_LOCATIONS.md",
+    "docs/APP_INTEGRITY.md",
+    "templates/legal/PRIVACY_POLICY.md"
+   ],
+   "viec": "ADR-0072: thêm quy tắc sau v13.200.0",
+   "het": 1798886795
   }
  ],
  "the": null,
@@ -72,6 +91,25 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798843595,
+   "may": "asus",
+   "nhanh": "asus/docs/dang-nhap-tro-choi",
+   "viec": "nhan",
+   "vung": [
+    "AGENTS.md",
+    "docs/PRODUCT_POLICY.md",
+    "docs/LEGAL_COMPLIANCE.md",
+    "docs/AUTH_AND_ACCOUNT.md",
+    "docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md",
+    "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
+    "docs/adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md",
+    "docs/PLAN.md",
+    "docs/INSTALL_LOCATIONS.md",
+    "docs/APP_INTEGRITY.md",
+    "templates/legal/PRIVACY_POLICY.md"
+   ]
+  },
   {
    "luc": 1798843563,
    "may": "dell",
@@ -1024,24 +1062,6 @@
    "viec": "nhan",
    "vung": [
     "docs/certification/openssf-best-practices.json"
-   ]
-  },
-  {
-   "luc": 1798805042,
-   "may": "dell",
-   "nhanh": "dell/feat/mau-thay-doi",
-   "viec": "nhan",
-   "vung": [
-    "scripts/sync-standards.sh",
-    "scripts/test-sync-ma-thoat.sh",
-    "scripts/make-manifest.sh",
-    "docs/SYNC.md",
-    "CONTRIBUTING.md",
-    "README.md",
-    "docs/EMAIL.md",
-    "docs/BRAND_GUIDELINES.md",
-    "docs/certification/openssf-best-practices.md",
-    "docs/ONBOARDING.md"
    ]
   }
  ]
