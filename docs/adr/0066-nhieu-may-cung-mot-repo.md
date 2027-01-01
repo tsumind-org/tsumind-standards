@@ -25,6 +25,7 @@ ADR-0065 mục 4 nêu điều kiện để mở: bảng nhận vùng tệp mà m
 8. **Cổng**: hook `pre-push` do `tsu-phoi cai` cài (nhắc sớm), bước `tsu-phoi kiem --nhanh` ở CI của PR, và `duyet-pr.py --gop` đòi nhánh PR đang cầm thẻ còn hạn ngay trước khi gộp. Nhánh không có tiền tố máy bị xét như chưa nhận vùng khi bảng đang có người dùng, và không cầm thẻ được nên không gộp được: mở lại bằng nhánh có tiền tố (kể cả `claude/...`, nhánh tên cũ).
    Nhánh Dependabot không nhận vùng được nên bỏ qua CI và chỉ cần thẻ đang trống. `giu` xét lại vùng của nhánh trước khi cấp thẻ. Không đọc được bảng thì không đẩy, không gộp.
 9. **Bảng mất hay bị ép ghi**: ruleset của GitHub không phủ `refs/tsumind/*`. Mỗi máy nhớ bản mới nhất từng thấy; bảng trên GitHub mất hoặc không nối tiếp bản đó thì mọi lệnh dừng, in cách khôi phục.
+   CI luôn clone mới nên không nhớ được: repo đã bật bảng thì bước CI dùng `kiem --bat-buoc`, mất bảng là lỗi. Repo chưa bật thì `kiem` cho qua và theo ADR-0055.
 10. **Chuyển việc sang máy khác** (thay ADR-0055 mục 2.1 điểm 5): máy cũ đẩy nhánh, commit cuối có dòng `Giao-may: <máy mới>`, rồi `tsu-phoi tra`;
     máy mới mở nhánh tiền tố của mình từ nhánh đó, nhận vùng, làm tiếp. ADR chưa gộp thì xin số mới, vì số cũ đã cấp cho nhánh cũ.
 

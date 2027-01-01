@@ -43,6 +43,17 @@ class Thuan(unittest.TestCase):
         for g in ("**", "*", "**/*", "", "/etc/x", "../a", "a/../b", "-x", "a`b", "VERSION", "logs/LOCKS.md", "logs/handover/x.md", "a\nb"):
             with self.assertRaises(m.Loi, msg=g):
                 m.chuan_vung(g)
+        self.assertEqual(m.chuan_vung("docs,a.py", lambda g: g == "docs"), ["docs/**", "a.py"])
+        self.assertEqual(len(m.chuan_vung("a" * 157 + "/")[0]), 160)
+        for g in ("a" * 158 + "/", "a" * 159 + "/", "**/" * 5 + "a"):
+            with self.assertRaises(m.Loi, msg=g):
+                m.chuan_vung(g)
+        self.tu_choi("app/?id?/**", m.chuan_vung, "app/[id]/**")
+
+    def test_du_phong_khop_cong_gop(self):
+        self.assertEqual(m.DU_PHONG, 300)
+        with open(os.path.join(O, "agent-hooks", "duyet-pr.py"), encoding="utf-8") as f:
+            self.assertIn('the["het"] + 300 <= gio', f.read())
 
     def test_nhan_va_het_han(self):
         b = m.rong()
@@ -217,6 +228,55 @@ class NhieuMay(unittest.TestCase):
             with self.assertRaises(m.Loi) as e:
                 m.giao_dich(A, "x", lambda b, g: m.ap_giu(b, A, g))
             self.assertIn("tương lai", str(e.exception))
+
+    def test_vung_la_thu_muc(self):
+        self.nhanh(self.asus, "asus/feat/a")
+        self.sua(self.asus, "app/a.md", "a\n")
+        self.assertIn("app/**", self.dat(os.path.join(self.asus, "app"), "nhan", "--vung", "app"))
+        self.dat(self.asus, "kiem")
+
+    def test_so_adr_trong_thu_muc_con(self):
+        self.sua(self.dell, "docs/adr/0070-tên-có-dấu.md", "x\n")
+        self.git(self.dell, "push", "-q", "origin", "main")
+        self.nhanh(self.asus, "asus/feat/a")
+        self.assertIn("ADR-0071", self.dat(os.path.join(self.asus, "docs"), "so-adr"))
+
+    def test_khong_ghi_bang_sai_khuon(self):
+        self.addCleanup(os.chdir, O)
+        os.chdir(self.asus)
+        b = m.rong()
+        m.ap_nhan(b, A, GIO, ["a" * 161])
+        with unittest.mock.patch.dict(os.environ, self.env, clear=True), self.assertRaises(m.Loi) as e:
+            m.day(b, "", A, "x")
+        self.assertEqual(e.exception.ma, 2)
+        self.assertEqual(self.git(self.asus, "ls-remote", "origin", m.REF), "")
+
+    def test_repo_chua_bat_bang(self):
+        self.nhanh(self.asus, "asus/feat/a")
+        self.sua(self.asus, "VERSION", "1.0.1\n")
+        self.dat(self.asus, "kiem")  # theo ADR-0055, không đòi thẻ
+        self.assertEqual(self.chay(self.asus, "kiem", "--nhanh", "asus/feat/a", "--bat-buoc")[0], 2)
+
+    def test_cho_the_thieu_vung_va_mat_mang(self):
+        self.nhanh(self.dell, "dell/feat/b")
+        self.dat(self.dell, "nhan", "--vung", "scripts/**")
+        self.dat(self.dell, "giu")
+        self.nhanh(self.asus, "asus/feat/a")
+        self.sua(self.asus, "docs/a.md", "a\n")
+        self.assertEqual(self.chay(self.asus, "giu", "--cho", "5")[0], 1)  # thẻ bận mà thiếu vùng: từ chối ngay, không chờ
+        self.addCleanup(os.chdir, O)
+        os.chdir(self.asus)
+        P = unittest.mock.patch
+        for lan, ma in ((2, 0), (3, 2)):
+            with P.dict(os.environ, self.env, clear=True), P.object(m.time, "sleep"), P.object(
+                    m, "giao_dich", side_effect=[m.Loi("mạng", 2)] * lan + [{"het": GIO}]):
+                self.assertEqual(m.main(["giu", "--cho", "5"]), ma)
+
+    def test_hook_la_lien_ket_gay(self):
+        os.symlink("/khong/co", os.path.join(self.asus, ".git", "hooks", "pre-push"))
+        ma, ra = self.chay(self.asus, "cai")
+        self.assertEqual(ma, 1, ra)
+        self.assertIn("liên kết gãy", ra)
 
     def test_gio_chuan_hong(self):
         """Proxy trả lời rác: vẫn chạy tiếp, không văng lỗi."""

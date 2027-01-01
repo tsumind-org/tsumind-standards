@@ -7,7 +7,8 @@
   tsu-phoi nha                                  trả thẻ gộp, giữ vùng
   tsu-phoi tra [--nhanh NHÁNH]                  xong việc: trả vùng và thẻ của nhánh (nhánh khác thì phải cùng máy)
   tsu-phoi so-adr                               cấp số ADR kế tiếp, không trùng máy khác
-  tsu-phoi kiem [--nhanh NHÁNH]                 so thay đổi của nhánh với bảng (--nhanh: dùng ở CI, nơi không đứng trên nhánh)
+  tsu-phoi kiem [--nhanh NHÁNH] [--bat-buoc]    so thay đổi của nhánh với bảng (--nhanh: dùng ở CI, nơi không đứng trên nhánh;
+                                                --bat-buoc: repo đã bật bảng, mất bảng là lỗi)
   tsu-phoi thu-hoi --may MÁY --nhanh NHÁNH --ly-do "..."    thu hồi của máy khác trước hạn: CHỈ khi chủ dự án bảo trong phiên này
   tsu-phoi cai                                  cài cổng pre-push cho bản clone này, mỗi bản clone một lần
 
@@ -46,6 +47,7 @@ NONG = ("logs/LOCKS.md", "docs/00-INDEX.md", "**/pnpm-lock.yaml", "**/package-lo
 GIO_CHUAN = "https://github.com/"  # lấy giờ ở tiêu đề Date
 DU_PHONG = 300  # đồng hồ hai máy có thể lệch: máy khác chỉ coi là hết hạn sau thêm 5 phút
 SO_LAN = 10
+DAI_VUNG = 160
 LICH_SU = 100
 KY_TU = re.compile(r"[*?]")
 
@@ -88,7 +90,7 @@ def giao(a, b):
     return pa.startswith(pb) or pb.startswith(pa)
 
 
-def chuan_vung(s):
+def chuan_vung(s, la_thu_muc=lambda g: False):
     ra = []
     for g in s.split(","):
         g = g.strip()
@@ -96,8 +98,12 @@ def chuan_vung(s):
         if not g:
             continue
         if not re.fullmatch(r"[\w./*?@+ -]{1,160}", g) or g.startswith(("/", "-")) or ".." in g.split("/"):
-            raise Loi(f"vùng không hợp lệ: {sach(g)}")
-        g += "**" if g.endswith("/") else ""
+            raise Loi(f"vùng không hợp lệ: {sach(g)}" + (". Thay dấu ngoặc vuông bằng `?`, ví dụ `app/?id?/**`" if "[" in g else ""))
+        g += "**" if g.endswith("/") else "/**" if la_thu_muc(g) else ""
+        if len(g) > DAI_VUNG:  # xét sau khi nối: dài hơn mức `sach` cho phép thì mọi máy đọc bảng đều báo hỏng
+            raise Loi(f"vùng dài quá {DAI_VUNG} ký tự: {sach(g, 60)}...")
+        if len(re.findall(r"\*+", g)) > 4:  # nhiều dấu sao lồng nhau làm phép khớp chạy rất lâu
+            raise Loi(f"vùng có quá bốn cụm dấu sao: {sach(g)}")
         if not re.search(r"\w", g):
             raise Loi("không ai được nhận cả repo: chia nhỏ theo thư mục")
         if not KY_TU.search(g) and khop(g, THEO_THE + NONG + TU_DO):
@@ -246,7 +252,7 @@ def git(*ts, vao=None, duoc=(0,), moi=None):
     return r.stdout
 
 
-def sach(s, dai=160):
+def sach(s, dai=DAI_VUNG):
     """Chữ do máy khác đặt, đi vào ngữ cảnh của agent: bỏ ký tự điều khiển, dấu nháy ngược, xuống dòng."""
     return re.sub(r"[^\w ./*?@+:,()-]", "?", str(s))[:dai]
 
@@ -305,6 +311,8 @@ def doc(*them):
 def day(b, cu, ai, loi_nhan):
     """True: đã ghi. False: máy khác ghi trước. Đẩy KHÔNG ép nên GitHub chỉ nhận khi bản mới nối tiếp đúng bản vừa đọc.
     Mỗi lượt mang một số ngẫu nhiên: hai lượt cùng nhánh, cùng giây, cùng nội dung mà trùng SHA thì lượt sau tưởng mình đã ghi."""
+    if not hop_le(b):  # ghi bảng sai khuôn thì khoá mọi máy
+        raise Loi("bảng sắp ghi sai khuôn, không đẩy: lỗi của `tsu-phoi`, báo phiên điều phối", 2)
     blob = git("hash-object", "-w", "--stdin", vao=json.dumps(b, ensure_ascii=False, indent=1) + "\n").strip()
     cay = git("mktree", vao=f"100644 blob {blob}\t{TEP}\n").strip()
     ten = {f"GIT_{v}_{k}": g for v in ("AUTHOR", "COMMITTER") for k, g in (("NAME", f"tsu-phoi {ai[0]}"), ("EMAIL", "tsu-phoi@localhost.invalid"))}
@@ -377,7 +385,7 @@ def so_adr(ten):
 def adr_lon_nhat():
     so = 0
     for r in git("for-each-ref", "--format=%(refname)", "refs/remotes/origin/").split():
-        so = max([so] + [so_adr(t) for t in git("ls-tree", "--name-only", r, "docs/adr/", duoc=(0, 128)).split("\n")])
+        so = max([so] + [so_adr(t) for t in git("ls-tree", "--full-tree", "--name-only", "-z", r, "docs/adr/", duoc=(0, 128)).split("\0")])
     return so
 
 
@@ -396,7 +404,8 @@ def l_xem(a):
 
 
 def l_nhan(a):
-    ai, vung = danh_tinh(), chuan_vung(a.vung)
+    goc = git("rev-parse", "--show-toplevel").strip()
+    ai, vung = danh_tinh(), chuan_vung(a.vung, lambda g: os.path.isdir(os.path.join(goc, g)))
     if not 0 < a.gio <= 48:
         raise Loi("--gio từ 1 đến 48")
     x = giao_dich(ai, "nhan vung", lambda b, g: ap_nhan(b, ai, g, vung, sach(a.viec), a.gio))
@@ -413,21 +422,23 @@ def l_giu(a):
 
     def ham(b, g):
         """Vùng có thể đã sang nhánh khác sau lượt CI xanh: xét lại trước khi cấp thẻ."""
-        t = ap_giu(b, ai, g, a.phut)
-        loi = kiem_nhanh(b, ai, "HEAD", chinh)[0]
+        thu = {**copy.deepcopy(b), "the": None}  # xét vùng trước cả khi thẻ đang bận: thiếu vùng thì chờ thẻ cũng vô ích
+        ap_giu(thu, ai, g, a.phut)
+        loi = kiem_nhanh(thu, ai, "HEAD", chinh)[0]
         if loi:
             e = Loi("chưa cấp thẻ: " + "; ".join(sach(x.replace("`", ""), 400) for x in loi))
             e.cho_duoc = False
             raise e
-        return t
+        return ap_giu(b, ai, g, a.phut)
 
-    het = time.time() + a.cho * 60
+    het, hong = time.time() + a.cho * 60, 0
     while True:
         try:
             t = giao_dich(ai, "giu the gop", ham)
             break
         except Loi as e:
-            if e.ma != 1 or not a.cho or not e.cho_duoc:
+            hong = hong + 1 if e.ma == 2 else 0  # mất mạng thoáng qua thì chờ tiếp, hỏng ba lượt liền thì dừng
+            if not a.cho or not e.cho_duoc or hong > 2:
                 raise
             if time.time() > het:
                 raise Loi(f"hết giờ chờ: {e}", 3)
@@ -480,7 +491,7 @@ def kiem_nhanh(b, ai, sha, chinh):
     if not git("merge-base", goc, sha, duoc=(0, 1)).strip():
         return [], [f"`{sach(ai[1])}` không chung gốc với `{chinh}`: không so được"]
     def ten(*ts):
-        return [t for t in git("diff", "--name-only", "--no-renames", "-z", *ts, f"{goc}...{sha}").split("\0") if t]
+        return [t for t in git("diff", "--name-only", "--no-relative", "--no-renames", "-z", *ts, f"{goc}...{sha}").split("\0") if t]
     return xet(b, ai, time.time(), ten(), sorted({so_adr(t) for t in ten("--diff-filter=A")} - {0}))
 
 
@@ -493,7 +504,12 @@ def l_kiem(a):
     else:
         may = may_nay()
     chinh = nhanh_chinh()
-    b, _ = doc(f"+refs/heads/{chinh}:refs/remotes/origin/{chinh}")
+    b, sha = doc(f"+refs/heads/{chinh}:refs/remotes/origin/{chinh}")
+    if not sha:
+        if a.bat_buoc:
+            raise Loi("repo này đã bật bảng điều phối nhưng bảng không còn trên GitHub: có người xoá. Hỏi chủ dự án", 2)
+        print("tsu-phoi: repo chưa bật bảng điều phối, theo ADR-0055", file=sys.stderr)
+        return 0
     loi, y = [], []
     gio = time.time()
     if may not in MAY and not con_han(b["the"], gio) and not any(con_han(x, gio) for x in b["vung"]):
@@ -519,7 +535,8 @@ def l_kiem(a):
     for d in y:
         print(f"  LƯU Ý: {sach(d.replace('`', ''), 400)}", file=sys.stderr)
     if loi:
-        raise Loi("thay đổi đụng phần máy khác đang giữ hoặc chưa nhận (ADR-0066)")
+        raise Loi("thay đổi đụng phần máy khác đang giữ hoặc chưa nhận (ADR-0066). PR từng xanh mà nay bị chặn là vì vùng đã hết hạn: "
+                  "chạy lại `tsu-phoi nhan` rồi chạy lại CI; máy khác đã nhận vùng đó thì chờ họ trả hoặc gửi phiếu")
     print("tsu-phoi: đạt", file=sys.stderr)
     return 0
 
@@ -544,6 +561,8 @@ def l_cai(a):
     kho = os.path.abspath(git("rev-parse", "--git-common-dir").strip())
     if not os.path.lexists(tep) and tep.startswith(goc + os.sep) and not tep.startswith(kho + os.sep):
         raise Loi(f"thư mục hook nằm trong cây mã ({os.path.relpath(tep, goc)}): tự thêm hook gọi `tsu-phoi kiem --pre-push`, không ghi đường dẫn của máy vào repo")
+    if os.path.islink(tep) and not os.path.exists(tep):
+        raise Loi(f"{tep} là liên kết gãy: xem nó trỏ đi đâu, sửa hoặc gỡ rồi chạy lại")
     if os.path.lexists(tep):
         with open(tep, encoding="utf-8", errors="replace") as f:
             cu = f.read()
@@ -587,6 +606,7 @@ def main(ts=None):
     them("so-adr", l_so_adr)
     p = them("kiem", l_kiem)
     p.add_argument("--pre-push", action="store_true")
+    p.add_argument("--bat-buoc", action="store_true")
     p.add_argument("--nhanh")
     them("cai", l_cai)
     a = ap.parse_args(ts)
