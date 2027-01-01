@@ -25,9 +25,21 @@
    "so": 66,
    "may": "asus",
    "nhanh": "asus/feat/nhieu-may-cung-repo"
+  },
+  {
+   "so": 67,
+   "may": "dell",
+   "nhanh": "dell/feat/mau-thay-doi"
   }
  ],
  "ls": [
+  {
+   "luc": 1798803956,
+   "may": "dell",
+   "nhanh": "dell/feat/mau-thay-doi",
+   "viec": "adr",
+   "so": 67
+  },
   {
    "luc": 1798802628,
    "may": "asus",
