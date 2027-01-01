@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """tsu-kv - cổng DUY NHẤT để agent dùng kho bí mật Bitwarden Secrets Manager (ADR-0007). KHÔNG BAO GIỜ in giá trị bí mật.
 
-  tsu-kv [--tai-khoan may-agent-doc|may-agent-ghi|may-dieu-phoi|may-ubnd] <lệnh>
+  tsu-kv [--tai-khoan may-agent-doc|may-agent-ghi|may-ubnd|may-khoi-phuc] <lệnh>
     kiem                         đăng nhập thử: in tên + id project đọc được
     liet-ke [--bo <bo>]          tên bí mật, bó, biến, project, ghi chú, độ dài - không giá trị
     xac-minh [<bo>...]           gọi API chỉ đọc của nền tảng xem token còn sống, so hạn thật với ghi chú và sổ hạn; mã 3 khi có bó
@@ -14,10 +14,12 @@
     ghi <bo> <BIEN> [--tu-tep <tệp>] --ghi-chu "<quyền>; han=YYYY-MM-DD|khong" [--ghi-de]
                                  tạo hoặc cập nhật MỘT bí mật ở project tsumind-ghi (chỉ may-agent-ghi, ADR-0007 mục 3 điểm 10). Giá trị
                                  từ stdin hoặc từ biến cùng tên trong tệp; ghi xong đọc lại đối chiếu. Không có lệnh xoá
+    khoi-phuc-khoa --fd N --viec <việc> --ly-do "..."   CHỈ tsu-kho gọi (ADR-0073): đưa khoá khôi phục qua ống N, ghi nhật ký trước khi lấy.
+                                 Tài khoản may-khoi-phuc chỉ dùng được lệnh này, `kiem` và `dat-khoa`
     dat-khoa <tai-khoan>         (CHỦ DỰ ÁN, terminal riêng) nhập access token ẩn ⇒ ~/.config/tsumind/bws-<tai-khoan>.env 600
     tao-tep-nhap --ra <tệp.json> <bo>=<project> [...] [--ghi-de]
                                  tạo tệp JSON cho Secrets Manager › Settings › Import data từ tệp `.env` máy (600, không mạng,
-                                 không in giá trị); project: tsumind-doc | tsumind-ghi | tsumind-dieu-phoi | ubnd-ha-tang
+                                 không in giá trị); project: tsumind-doc | tsumind-ghi | ubnd-ha-tang
     xoa-tep-nhap <tệp.json>      ghi đè bằng số 0 + xoá tệp nhập - chạy NGAY khi chủ dự án báo đã nhập xong
 
 Bó = tệp ADR-0003 không đuôi (`cloudflare-tsumind-chi-doc`); bí mật trong kho tên `<BO>__<BIEN>` (BO viết hoa, `-` thành `_`).
@@ -46,7 +48,9 @@ CFG_DIR = os.path.join(HOME, ".config", "tsumind")
 BWS_CFG = os.path.join(CFG_DIR, "bws", "config")
 LOG = os.path.join(HOME, ".local", "state", "tsumind", "kv-nhat-ky.tsv")
 TRANG_THAI = os.path.join(HOME, ".local", "state", "tsumind", "kv-trang-thai.json")  # hook đầu phiên đọc tệp này, không gọi mạng (LM-134)
-TAI_KHOAN = ("may-agent-doc", "may-agent-ghi", "may-dieu-phoi", "may-ubnd")
+TAI_KHOAN = ("may-agent-doc", "may-agent-ghi", "may-ubnd", "may-khoi-phuc")
+# ADR-0073: ngăn riêng chỉ chứa khoá khôi phục của kho tsu-kho. Tài khoản này không dùng được với lệnh nào đưa giá trị ra ngoài ống.
+TK_KHOI_PHUC, PJ_KHOI_PHUC, BM_KHOI_PHUC = "may-khoi-phuc", "tsumind-khoi-phuc", "KHOI_PHUC__AGE_SECRET_KEY"
 SERVER = "https://vault.bitwarden.com"  # ADR-0007 mục 3.1: vùng US
 BIEN_RE = re.compile(r"^[A-Z_][A-Z0-9_]*$")
 BO_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
@@ -68,7 +72,7 @@ KHOA_RIENG = re.compile(r"PRIVATE KEY|AGE-SECRET-KEY-|LS0tLS1CRUdJTi|dW50cnVzdGV
 BIEN_CAM = re.compile(r"(HOME|IFS|ENV|BASH_ENV|SHELL|SHELLOPTS|BASHOPTS|PS4|PROMPT_COMMAND|EDITOR|VISUAL|PAGER|LESSOPEN|LESSCLOSE|PERL5LIB|PERL5OPT|RUBYOPT|RUBYLIB|BROWSER|ZDOTDIR|SSH_ASKPASS|RUSTC|[A-Z]*FLAGS"
                       r"|(LD|DYLD|GIT|SSL|CURL|XDG|NPM_CONFIG|TSU_KV)_[A-Z0-9_]*|PYTHON[A-Z0-9_]*|NODE_(EXTRA_CA_CERTS|TLS_REJECT_UNAUTHORIZED)|[A-Z]+_CA_BUNDLE|OPENSSL_(CONF|MODULES)|CARGO_HOME|GH_(CONFIG_DIR|EDITOR|PAGER)|(GH|DOCKER)_HOST"
                       r"|([A-Z0-9_]*_)?(OPTIONS|WRAPPER|PROXY|BASE_URL|ENDPOINT_URL)|[A-Z0-9_]*PATH)")  # KHÔNG chặn GITHUB_*, NPM_TOKEN, LDAP_*
-PROJECT = ("tsumind-doc", "tsumind-ghi", "tsumind-dieu-phoi") + tuple(PJ_KHACH)  # ADR-0007 mục 3 điểm 2 + 9
+PROJECT = ("tsumind-doc", "tsumind-ghi") + tuple(PJ_KHACH)  # ADR-0007 mục 3 điểm 2 + 9
 
 
 class Loi(Exception):
@@ -83,15 +87,18 @@ def bao(msg):
     print(f"[tsu-kv] {msg}", file=sys.stderr)
 
 
-def ghi_nhat_ky(tk, lenh, bo, ket_qua):
+def ghi_nhat_ky(tk, lenh, bo, ket_qua, bat_buoc=False):
     try:
         os.makedirs(os.path.dirname(LOG), mode=0o700, exist_ok=True)
         fd = os.open(LOG, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
         dong = "\t".join([time.strftime("%Y-%m-%dT%H:%M:%S%z"), tk, lenh, ",".join(bo), os.getcwd(), ket_qua])
         os.write(fd, (dong.replace("\n", " ") + "\n").encode())
+        if bat_buoc:
+            os.fsync(fd)
         os.close(fd)
     except OSError:
-        pass
+        if bat_buoc:
+            raise Loi(f"không ghi được nhật ký {LOG} - không lấy khoá khôi phục (ADR-0073)") from None
 
 
 def ghi_trang_thai(muc, gia_tri):
@@ -292,6 +299,8 @@ def lenh_kiem(tk, _a):
         if not ds:
             raise Loi(f"`{tk}` đăng nhập được nhưng không đọc được project nào: machine account mất quyền")
         dong = [f"  - {p.get('name')} ({p.get('id')})" for p in ds]
+        if (tk == TK_KHOI_PHUC) != (PJ_KHOI_PHUC in [p.get("name") for p in ds]) or (tk == TK_KHOI_PHUC and len(ds) != 1):
+            raise Loi(f"sai quyền: chỉ `{TK_KHOI_PHUC}` được đọc project `{PJ_KHOI_PHUC}`, và chỉ đọc project đó (ADR-0073) - báo chủ dự án sửa quyền trong kho")
     except Exception as e:  # mọi lỗi, kể cả bws hỏng hay JSON sai khuôn: không để lại kết luận `dat` cũ
         if tk in TAI_KHOAN and tk not in TK_KHACH:
             ghi_trang_thai(tk, {"kq": "chua-noi" if isinstance(e, ChuaNoi) else "loi"})
@@ -534,7 +543,7 @@ CAN_SUA = 3  # mã thoát riêng: kiểm xong, có bó cần sửa. Mã 1 là h�
 
 def lenh_xac_minh(tk, a):
     chon = {chuan_bo(b)[0] for b in a}
-    luot_tuan = not chon and tk == "may-dieu-phoi"  # chỉ lượt kiểm mọi bó bằng tài khoản thấy đủ kho mới tính là lượt tuần
+    luot_tuan = not chon and tk == TK_GHI  # chỉ lượt kiểm mọi bó bằng tài khoản thấy đủ kho mới tính là lượt tuần
     try:
         loi = xac_minh(tk, chon)
     except Exception:  # lượt tuần hỏng vì bất cứ lý do gì thì phải nhắc ngay, không chờ quá hạn
@@ -775,6 +784,33 @@ def lenh_dat_khoa(_tk, a):
     return lenh_kiem(tk, [])
 
 
+def lenh_khoi_phuc_khoa(tk, a):
+    """Đưa khoá khôi phục vào ống do tsu-kho mở (ADR-0073). Không in, không ghi tệp, không đưa vào môi trường."""
+    if tk != TK_KHOI_PHUC:
+        raise Loi(f"lệnh này chỉ chạy bằng --tai-khoan {TK_KHOI_PHUC}")
+    if len(a) != 6 or a[0::2] != ["--fd", "--viec", "--ly-do"] or not re.fullmatch(r"[0-9]{1,4}", a[1]) or not a[3].strip() or not a[5].strip():
+        raise Loi("thiếu --fd, --viec hoặc --ly-do; dùng qua `tsu-kho dien-tap` hoặc `tsu-kho khoi-phuc`")
+    fd = int(a[1])
+    try:
+        ong = fd > 2 and stat.S_ISFIFO(os.fstat(fd).st_mode)
+    except OSError:
+        ong = False
+    if not ong:
+        raise Loi("đích phải là ống do tsu-kho mở, không phải tệp hay màn hình")
+    viec = " ".join(f"{a[3]}: {a[5]}".split())[:200]
+    ghi_nhat_ky(tk, "khoi-phuc-khoa", ["khoi-phuc"], f"xin - {viec}", bat_buoc=True)
+    pj = goi_bws(tk, "project", "list")
+    ds = goi_bws(tk, "secret", "list")
+    if [p.get("name") for p in pj] != [PJ_KHOI_PHUC] or [s.get("key") for s in ds] != [BM_KHOI_PHUC]:
+        raise Loi(f"ngăn khôi phục phải chỉ có project `{PJ_KHOI_PHUC}` và đúng một mục `{BM_KHOI_PHUC}` (ADR-0073) - báo chủ dự án kiểm kho")
+    khoa = (ds[0].get("value") or "").strip()
+    if not re.fullmatch(r"AGE-SECRET-KEY-1[0-9A-Z]{58}", khoa):
+        raise Loi(f"`{BM_KHOI_PHUC}` không đúng dạng khoá riêng của age - báo chủ dự án dán lại trong kho")
+    os.write(fd, khoa.encode() + b"\n")
+    ghi_nhat_ky(tk, "khoi-phuc-khoa", ["khoi-phuc"], f"đã đưa - {viec}")
+    return 0
+
+
 def kiem_duong_ra(path):
     if tren_o_windows(path) or tren_o_windows(os.path.dirname(path)):
         raise Loi(f"{path} trên ổ Windows - NTFS bỏ qua chmod (12.2). Từ chối.")
@@ -872,7 +908,7 @@ def lenh_xoa_tep_nhap(_tk, a):
 
 
 LENH = {"kiem": lenh_kiem, "liet-ke": lenh_liet_ke, "xac-minh": lenh_xac_minh, "chay": lenh_chay, "nap": lenh_nap, "so-sanh": lenh_so_sanh, "ghi": lenh_ghi,
-        "dat-khoa": lenh_dat_khoa, "tao-tep-nhap": lenh_tao_tep_nhap, "xoa-tep-nhap": lenh_xoa_tep_nhap}
+        "dat-khoa": lenh_dat_khoa, "khoi-phuc-khoa": lenh_khoi_phuc_khoa, "tao-tep-nhap": lenh_tao_tep_nhap, "xoa-tep-nhap": lenh_xoa_tep_nhap}
 
 
 def bo_trong_lenh(argv):
@@ -904,6 +940,8 @@ def main(argv):
         print(__doc__.strip())
         return 0 if argv[:1] in (["-h"], ["--help"]) else 2
     try:
+        if tk == TK_KHOI_PHUC and argv[0] not in ("kiem", "dat-khoa", "khoi-phuc-khoa"):
+            raise Loi(f"`{tk}` chỉ dùng qua `tsu-kho dien-tap` hoặc `tsu-kho khoi-phuc` (ADR-0073)")
         return LENH[argv[0]](tk, argv[1:])
     except Loi as e:
         bao(str(e))

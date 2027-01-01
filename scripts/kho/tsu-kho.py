@@ -13,10 +13,15 @@
   tsu-kho van-tay <mục> [--phien N]                     in phần CÔNG KHAI suy từ khoá riêng đã cất (minisign/Tauri, chứng chỉ trong keystore PKCS12)
   tsu-kho doi-chieu <mục> --cong-khai <tệp> [--phien N] khoá đã cất có đúng là khoá mà tệp công khai nói tới không: 0 khớp, 1 LỆCH, 2 không kiểm được
   tsu-kho liet-ke [<owner>[/<repo>]]                    tên mục, phiên bản, máy ghi, ngày; mã 1 khi có mục MẤT hoặc chữ ký sai
+  tsu-kho dien-tap [<owner>[/<repo>]] --ly-do "..."     thử mở mọi mục bằng khoá khôi phục, không ghi gì vào kho; mã 1 khi có mục không mở được
+  tsu-kho khoi-phuc <mục>|--tat-ca --ly-do "..."        mở bằng khoá khôi phục rồi cất bản mới cho máy này (máy cũ hỏng hoặc mất)
+  tsu-kho cat-khoi-phuc --ly-do "..."                   cất bản mã hoá của khoá khôi phục vào kho, chỉ máy này mở được; dùng khi không vào được Bitwarden
+  tsu-kho doi-chu <age1...> --ly-do "..."               đổi khoá khôi phục của máy này sang khoá đang ở ngăn riêng trong Bitwarden
   tsu-kho kiem                                          mã 0 khi mọi BẢN còn chữ ký đúng, không mục nào mất, không có tệp lạ trong kho
 
 <mục> = <owner>/<repo>/<loại>/<tên>, loại: ky-phat-hanh | ky-cap-nhat | token | cau-hinh | du-lieu
 Tệp trong kho: <owner>/<repo>/<loại>/<repo>__<loại>__<tên>__v0001__<máy>__<UTC>.tar.age, kèm .sig
+Khoá khôi phục (ADR-0073) ở ngăn riêng trong Bitwarden, chỉ bốn lệnh dien-tap, khoi-phuc, cat-khoi-phuc, doi-chu lấy ra; mỗi lần ghi nhật ký trước khi lấy.
 """
 import argparse
 import base64
@@ -45,8 +50,11 @@ TIN = CH / "tin-cay.json"      # {"goc":, "may":, "chu": [age1...], "may_tin": {
 THAY = CH / "da-thay.json"     # phiên bản cao nhất từng thấy của mỗi mục: chống kho bị lùi về bản cũ
 SHM = Path("/dev/shm")
 LOAI = ("ky-phat-hanh", "ky-cap-nhat", "token", "cau-hinh", "du-lieu")
+LOAI_KP = "khoi-phuc"              # chỉ dành cho bản mã hoá của khoá khôi phục; lệnh thường không nhận
+MUC_KP = f"tsumind-org/tsumind-infra/{LOAI_KP}/khoa-khoi-phuc"
+NHAT_KY_KP = Path.home() / ".local" / "state" / "tsumind" / "khoi-phuc-nhat-ky.tsv"
 TEN = r"[A-Za-z0-9](?:[A-Za-z0-9.-]{0,62}[A-Za-z0-9])?"
-MAU = re.compile(rf"^(?P<repo>{TEN})__(?P<loai>{'|'.join(LOAI)})__(?P<ten>{TEN})__v(?P<v>\d{{4}})__(?P<may>{TEN})__(?P<luc>\d{{8}}T\d{{6}}Z)\.tar\.age$")
+MAU = re.compile(rf"^(?P<repo>{TEN})__(?P<loai>{'|'.join((*LOAI, LOAI_KP))})__(?P<ten>{TEN})__v(?P<v>\d{{4}})__(?P<may>{TEN})__(?P<luc>\d{{8}}T\d{{6}}Z)\.tar\.age$")
 BIEN = re.compile(r"^[A-Z][A-Z0-9_]{1,63}$")
 # Biến làm lệnh chạy mã khác hoặc gọi sang đích khác cạnh token: cùng danh sách với tsu-kv, thêm biến của riêng công cụ này.
 BIEN_CAM = re.compile(r"(HOME|IFS|ENV|SHELL|SHELLOPTS|PS4|PROMPT_COMMAND|EDITOR|VISUAL|PAGER|LESSOPEN|LESSCLOSE|BROWSER|ZDOTDIR|SSH_ASKPASS|RUSTC|[A-Z]*FLAGS"
@@ -163,7 +171,7 @@ def doc_tin():
 
 def tach(muc):
     p = muc.split("/")
-    if len(p) != 4 or p[2] not in LOAI or not all(re.fullmatch(TEN, x) and "__" not in x for x in p):
+    if len(p) != 4 or (p[2] not in LOAI and muc != MUC_KP) or not all(re.fullmatch(TEN, x) and "__" not in x for x in p):
         raise Loi(f"Mục sai khuôn: {muc} (cần <owner>/<repo>/<{'|'.join(LOAI)}>/<tên>)")
     return p
 
@@ -291,7 +299,7 @@ def ban_ke_tiep(tin, muc, ban_moi, thay_may=False):
     return v
 
 
-def cat_vao(muc, tep, ban_moi, thay_may=False):
+def cat_vao(muc, tep, ban_moi, thay_may=False, nhan_rieng=None):
     ow, repo, loai, ten = tach(muc)
     if not tep:
         raise Loi("Không có tệp nào để cất.")
@@ -309,7 +317,7 @@ def cat_vao(muc, tep, ban_moi, thay_may=False):
         f = that(tin["goc"], ow, repo, loai, f"{repo}__{loai}__{ten}__v{v:04d}__{tin['may']}__{luc}.tar.age")
         sig = f.with_name(f.name + ".sig")
         ro = dong_goi(tep)
-        nn = [x for k in nguoi_nhan(tin) for x in ("-r", k)]
+        nn = [x for k in (nhan_rieng or nguoi_nhan(tin)) for x in ("-r", k)]
         du = chay_lenh(["age", *nn], ro)
         with tempfile.TemporaryDirectory(dir=CH) as t:
             (Path(t) / "nd").write_bytes(noi_dung_ky(ten_ky(f, tin), du))
@@ -998,6 +1006,199 @@ def go_may(ten):
         print(f"Bản mới nhất do {ten} ghi nên không dùng được nữa, phải cất bản mới bằng --ban-moi: {', '.join(sorted(con))}")
 
 
+def ghi_nhat_ky_kp(viec, nguon, ly_do, ket_qua):
+    """Ghi được mới trả về: lượt lấy khoá khôi phục không có nhật ký thì không được chạy."""
+    NHAT_KY_KP.parent.mkdir(parents=True, exist_ok=True)
+    cot = [datetime.datetime.now().astimezone().isoformat(timespec="seconds"), doc_tin()["may"], viec, nguon, ly_do, ket_qua]
+    h = os.open(NHAT_KY_KP, os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(h, "a", encoding="utf-8") as f:
+        f.write("\t".join(" ".join(x.split())[:200] for x in cot) + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+
+
+def voi_khoa(khoa, lenh, vao=None):
+    """Chạy lệnh có tham số '@KHOA' là một ống chứa khoá: khoá không nằm trên dòng lệnh, trong môi trường hay trên ổ."""
+    doc, ghi = os.pipe()
+    try:
+        os.write(ghi, khoa)  # dưới 100 byte nên không bao giờ đầy ống
+        os.close(ghi)
+        ghi = None
+        r = subprocess.run([f"/dev/fd/{doc}" if x == "@KHOA" else x for x in lenh], input=vao or b"",
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, pass_fds=(doc,))
+    finally:
+        os.close(doc)
+        if ghi is not None:
+            os.close(ghi)
+    if r.returncode:
+        raise KhongMo("không mã hoá cho khoá khôi phục này") if b"no identity matched" in r.stderr else Loi(f"{lenh[0]} trượt (mã {r.returncode})")
+    return r.stdout
+
+
+def khoa_tu_bitwarden(viec, ly_do):
+    kv = Path.home() / ".local" / "bin" / "tsu-kv"
+    if not kv.is_file():
+        raise Loi("chưa cài tsu-kv")
+    doc, ghi = os.pipe()
+    try:
+        r = subprocess.run([str(kv), "--tai-khoan", "may-khoi-phuc", "khoi-phuc-khoa", "--fd", str(ghi), "--viec", viec, "--ly-do", ly_do],
+                           stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, pass_fds=(ghi,), timeout=180)
+        os.close(ghi)
+        ghi = None
+        khoa = os.read(doc, 200)
+    except subprocess.TimeoutExpired:
+        raise Loi("Bitwarden không trả lời sau 3 phút")
+    finally:
+        os.close(doc)
+        if ghi is not None:
+            os.close(ghi)
+    if r.returncode or not khoa:
+        raise Loi(" ".join(r.stderr.decode("utf-8", "replace").split())[-300:] or f"tsu-kv trượt (mã {r.returncode})")
+    return khoa
+
+
+def khoa_tu_kho(tin):
+    """Bản mã hoá trong kho OneDrive: chỉ máy đã chạy cat-khoi-phuc mở được."""
+    with tarfile.open(fileobj=io.BytesIO(mo(tin, chon(tin, MUC_KP)[1]))) as g:
+        return g.extractfile("khoa").read()
+
+
+def cong_khai_age(khoa):
+    return voi_khoa(khoa, ["age-keygen", "-y", "@KHOA"]).decode("ascii", "replace").strip()
+
+
+@contextlib.contextmanager
+def khoa_khoi_phuc(viec, ly_do, nguon="tu-dong", chu=None):
+    """Cho (khoá, nguồn đã dùng). Ghi nhật ký TRƯỚC khi lấy và sau khi xong; khoá không khớp khoá chủ của máy thì không dùng."""
+    if not ly_do.strip():
+        raise Loi("--ly-do không được trống: mỗi lần lấy khoá khôi phục phải ghi lý do.")
+    tin = doc_tin()
+    ghi_nhat_ky_kp(viec, nguon, ly_do, "BẮT ĐẦU")
+    ket_qua = "TRƯỢT"
+    try:
+        if nguon == "onedrive":
+            khoa, dung = khoa_tu_kho(tin), "onedrive"
+        else:
+            try:
+                khoa, dung = khoa_tu_bitwarden(viec, ly_do), "bitwarden"
+            except (Loi, OSError) as e:
+                if nguon == "bitwarden":
+                    raise Loi(f"Không lấy được khoá khôi phục từ Bitwarden: {e}")
+                print(f"LƯU Ý  không lấy được từ Bitwarden ({e}). Chuyển sang bản mã hoá trong kho.", file=sys.stderr)
+                try:
+                    khoa, dung = khoa_tu_kho(tin), "onedrive"
+                except (Loi, OSError) as e2:
+                    raise Loi(f"Không lấy được khoá khôi phục từ cả hai nơi. Kho: {e2}. Còn bản giấy chủ dự án giữ.")
+        cong = cong_khai_age(khoa)
+        if cong != (chu or tin["chu"][0]):
+            raise Loi(f"LỆCH: khoá ở {dung} có phần công khai {cong}, cần {chu or tin['chu'][0]}. Không dùng. Chủ dự án xác nhận đổi khoá thì chạy doi-chu.")
+        yield khoa, dung
+        ket_qua = f"XONG ({dung})"
+    finally:
+        try:
+            ghi_nhat_ky_kp(viec, nguon, ly_do, ket_qua)
+        except (Loi, OSError) as e:
+            print(f"LƯU Ý  không ghi được dòng kết quả vào nhật ký: {e}", file=sys.stderr)
+
+
+def trong_pham_vi(k, loc):
+    """Mục của khách (xanuicam) chỉ đụng tới khi gọi đích danh."""
+    if k == MUC_KP:
+        return False
+    return (k + "/").startswith(loc.rstrip("/") + "/") if loc else not k.startswith("xanuicam/")
+
+
+def dien_tap(loc, ly_do, nguon):
+    tin = doc_tin()
+    with khoa_khoi_phuc("dien-tap", ly_do, nguon) as (khoa, dung), khoa_may():
+        muc, _ = moi_muc(tin)
+        chon_muc = [k for k in sorted(muc) if trong_pham_vi(k, loc)]
+        dat, hong = 0, []
+        for k in chon_muc:
+            try:
+                f = chon(tin, k)[1]
+                du = kiem_ky(tin, f)
+                ro = voi_khoa(khoa, ["age", "-d", "-i", "@KHOA"], du)
+                with contextlib.suppress(KhongMo):
+                    if giai_ma(tin, f, du) != ro:
+                        raise Loi("bản mở bằng khoá khôi phục khác bản mở bằng khoá máy")
+                dat += 1
+            except KhongMo as e:
+                hong.append(f"{k}: {e}. Chạy cat-lai ở máy mở được mục này.")
+            except (Loi, OSError) as e:
+                hong.append(f"{k}: {e}")
+        if nguon == "tu-dong":
+            if dung != "bitwarden":
+                hong.append("ngăn khôi phục trong Bitwarden: không lấy được khoá")
+            elif MUC_KP not in muc:
+                print("LƯU Ý  chưa có bản mã hoá trong kho: chạy cat-khoi-phuc ở máy giữ vai trò khôi phục.")
+            else:
+                try:
+                    if khoa_tu_kho(tin).strip() != khoa.strip():
+                        hong.append("bản mã hoá trong kho khác khoá ở Bitwarden: chạy lại cat-khoi-phuc")
+                except KhongMo:
+                    print("LƯU Ý  bản mã hoá trong kho chỉ máy đã cất nó mở được; máy này chưa kiểm bản đó.")
+                except (Loi, OSError) as e:
+                    hong.append(f"bản mã hoá trong kho: {e}")
+        for x in hong:
+            print(f"TRƯỢT  {x}")
+        bo = len([k for k in muc if k != MUC_KP]) - len(chon_muc)
+        print(f"Diễn tập bằng khoá ở {dung}: {dat}/{len(chon_muc)} mục mở được" + (f", bỏ qua {bo} mục ngoài phạm vi." if bo else "."))
+        if not chon_muc:
+            print("Không có mục nào trong phạm vi, nên chưa chứng minh được gì.")
+    return 1 if hong or not chon_muc else 0
+
+
+def khoi_phuc(mot, tat_ca, ly_do, nguon, thay_may):
+    if bool(mot) == tat_ca:
+        raise Loi("Nêu một mục, hoặc --tat-ca.")
+    tin = doc_tin()
+    if mot:
+        chon(tin, mot)
+    with khoa_khoi_phuc("khoi-phuc", ly_do, nguon) as (khoa, _), khoa_may():
+        muc, _ = moi_muc(tin)
+        xong, san, hong = 0, 0, []
+        for k in [mot] if mot else [k for k in sorted(muc) if trong_pham_vi(k, "")]:
+            try:
+                f = chon(tin, k)[1]
+                du = kiem_ky(tin, f)
+                if tat_ca:
+                    with contextlib.suppress(KhongMo):
+                        giai_ma(tin, f, du)
+                        san += 1
+                        continue
+                with tarfile.open(fileobj=io.BytesIO(voi_khoa(khoa, ["age", "-d", "-i", "@KHOA"], du))) as g:
+                    cat_vao(k, {i.name: g.extractfile(i).read() for i in g if i.isfile()}, True, thay_may)
+                xong += 1
+            except (Loi, OSError, tarfile.TarError) as e:
+                hong.append(f"{k}: {e}")
+        for x in hong:
+            print(f"TRƯỢT  {x}")
+        print(f"Khôi phục: {xong} mục cất lại cho máy này, {san} mục máy này vốn mở được, {len(hong)} mục trượt.")
+        bo = 0 if mot else len([k for k in muc if k.startswith("xanuicam/")])
+        if bo:
+            print(f"Bỏ qua {bo} mục xanuicam/: cần thì gọi đích danh từng mục.")
+    return 1 if hong else 0
+
+
+def cat_khoi_phuc(ly_do):
+    with khoa_khoi_phuc("cat-khoi-phuc", ly_do, "bitwarden") as (khoa, _):
+        tin = doc_tin()
+        # Chỉ máy này: máy khác mở được bản này là mở được mọi mục trong kho. Không mã hoá cho chính khoá khôi phục vì vô ích.
+        cat_vao(MUC_KP, {"khoa": khoa}, True, thay_may=True, nhan_rieng=[tin["may_tin"][tin["may"]]])
+
+
+def doi_chu(moi, ly_do):
+    if not re.fullmatch(r"age1[a-z0-9]{58}", moi):
+        raise Loi("Cần khoá CÔNG KHAI age1... mà chủ dự án xác nhận.")
+    with khoa_khoi_phuc("doi-chu", ly_do, "bitwarden", chu=moi), khoa_may():
+        tin = doc_tin()
+        cu, tin["chu"] = tin["chu"], [moi]
+        ghi_json(TIN, tin)
+    print(f"Khoá khôi phục của máy này: {moi} (trước đó: {', '.join(cu)}).")
+    print("Mục đã cất vẫn mã hoá cho khoá cũ: chạy cat-lai từng mục, rồi dien-tap. Giữ khoá cũ tới khi dien-tap đạt.")
+
+
 def main(a):
     os.umask(0o077)
     lenh = []
@@ -1017,14 +1218,26 @@ def main(a):
     x = s.add_parser("doi-chieu"); x.add_argument("muc"); x.add_argument("--cong-khai", required=True); x.add_argument("--phien", type=int)
     x = s.add_parser("liet-ke"); x.add_argument("loc", nargs="?", default="")
     s.add_parser("kiem")
+    for ten in ("dien-tap", "khoi-phuc", "cat-khoi-phuc", "doi-chu"):
+        x = s.add_parser(ten); x.add_argument("--ly-do", required=True)
+        if ten in ("dien-tap", "khoi-phuc"):
+            x.add_argument("--nguon", choices=("tu-dong", "bitwarden", "onedrive"), default="tu-dong")
+            x.add_argument("loc" if ten == "dien-tap" else "muc", nargs="?", default="")
+        if ten == "khoi-phuc":
+            x.add_argument("--tat-ca", action="store_true"); x.add_argument("--thay-may", action="store_true")
+        if ten == "doi-chu":
+            x.add_argument("moi")
     n = p.parse_args(a)
     try:
+        if getattr(n, "muc", "") == MUC_KP:
+            raise Loi("Khoá khôi phục chỉ dùng qua dien-tap, khoi-phuc, cat-khoi-phuc, doi-chu (ADR-0073).")
         if lenh and n.l not in ("tao", "chay"):
             raise Loi("Lệnh này không nhận phần sau --")
         return {"cai-dat": lambda: cai_dat(n.goc, n.chu), "them-may": lambda: them_may(n.ten, n.khoa, n.chi_ky), "go-may": lambda: go_may(n.ten), "cat-lai": lambda: cat_lai(n.muc, n.thay_may),
                 "tao": lambda: tao(n.muc, lenh, n.ban_moi, n.thay_may), "cat": lambda: cat(n.muc, n.tep, n.bien, n.ban_moi, n.thay_may),
                 "chay": lambda: chay(n.muc, lenh, n.phien), "van-tay": lambda: van_tay(n.muc, n.phien), "doi-chieu": lambda: doi_chieu(n.muc, n.cong_khai, n.phien),
-                "liet-ke": lambda: liet_ke(n.loc), "kiem": kiem}[n.l]() or 0
+                "liet-ke": lambda: liet_ke(n.loc), "kiem": kiem, "dien-tap": lambda: dien_tap(n.loc, n.ly_do, n.nguon),
+                "khoi-phuc": lambda: khoi_phuc(n.muc, n.tat_ca, n.ly_do, n.nguon, n.thay_may), "cat-khoi-phuc": lambda: cat_khoi_phuc(n.ly_do), "doi-chu": lambda: doi_chu(n.moi, n.ly_do)}[n.l]() or 0
     except (Loi, OSError, ValueError, tarfile.TarError) as e:
         print(f"tsu-kho: {e}", file=sys.stderr)
         return 2
