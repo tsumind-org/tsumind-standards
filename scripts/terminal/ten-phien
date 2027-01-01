@@ -4,6 +4,7 @@
 Dùng:  ten-phien <dieu-phoi|thi-cong|ra-soat> [mã việc]     (đứng trong repo)
 Mở phiên mới:   t=$(ten-phien dieu-phoi) && claude -n "$t"
 Phiên đang mở:  gõ /rename rồi dán tên vừa in
+Ngoài tmux thì vai `dieu-phoi` in thêm một dòng nhắc ở stderr (ADR-0068), không chặn.
 Tên chỉ để người đọc và để nhắn tin; không phải khoá độc quyền hay bằng chứng về quyền.
 """
 import os
@@ -55,6 +56,8 @@ def main(argv):
         return dung(f"{os.getcwd()} không phải repo có remote origin dạng owner/repo")
     repo = f"{m[1]}/{m[2]}"
     print(" ".join(x for x in (VAI[argv[0]], DU_AN.get(repo.lower(), m[2]), MAY[may], viec) if x))
+    if argv[0] == "dieu-phoi" and not os.environ.get("TMUX"):
+        print("ten-phien: phiên điều phối phải mở trong tmux (ADR-0068): gõ `da`, chọn dự án rồi mở `claude`", file=sys.stderr)
     return 0
 
 

@@ -11,9 +11,9 @@ A, B đạt 04/12/2026). Sửa công cụ thì sửa ở đây rồi cài lại;
 | `can-xem` | `~/.local/bin/can-xem` | Gọi từ Claude Code: đánh dấu cửa sổ tmux "cần xem" (● vàng), `can-xem xoa` gỡ |
 | `ccx` | `~/.local/bin/ccx` | Chạy Claude Code theo tài khoản (`ccx <số|tên>`, `ccx ls`, `login`, `add`...); danh sách `~/.config/cc/accounts.list` do chủ dự án tự thêm (`ccx add <email>`), repo KHÔNG chứa email. `cc` là trình biên dịch C nên lệnh tên `ccx` |
 | `cc-ls` | `~/.local/bin/cc-ls` | Bảng tài khoản + hạn mức 5 giờ/tuần cho `ccx ls`; đọc cache do `statusline.py` ghi |
-| `ten-phien` | `~/.local/bin/ten-phien` | In tên phiên chuẩn `<Vai> <Dự án> <MÁY>` theo repo và nhãn máy: `t=$(ten-phien dieu-phoi) && claude -n "$t"` (ADR-0065) |
+| `ten-phien` | `~/.local/bin/ten-phien` | In tên phiên chuẩn `<Vai> <Dự án> <MÁY>` theo repo và nhãn máy, nhắc khi phiên điều phối ở ngoài tmux (ADR-0068): `t=$(ten-phien dieu-phoi) && claude -n "$t"` (ADR-0065) |
 | `cai-may.sh` | - | Cài + `--kiem` cho máy mới (hook, tmux, `da`, `nang`, `can-xem`, `ccx`, `cc-ls`, `ten-phien`, `tsu-phieu`, `tsu-kenh`, `tsu-phoi`); báo tệp LỆCH bản gốc trước khi đè, `--de` sao lưu rồi đè |
-| `test-cai-may.sh` | - | 20 ca của `cai-may.sh` (kèm `ccx rm`) trên thư mục tạm |
+| `test-cai-may.sh` | - | Kiểm `cai-may.sh` (kèm `ccx rm`) trên thư mục tạm |
 | `test-tmux.sh` | - | 19 ca: nạp `tmux.conf`, tuỳ chọn bảo mật, đếm/gỡ "cần xem"; chạy trên máy chủ tmux riêng |
 | `test-nang.sh` | - | 8 ca của `KN-0012` mục 8; cần systemd `--user`, thiếu thì BỎ QUA |
 
@@ -23,7 +23,7 @@ Máy mới hoặc cập nhật: `bash scripts/terminal/cai-may.sh --kiem` (chỉ
 
 ```bash
 cd ~/projects/tsumind-org/tsumind-standards   # hoặc .standards/ của repo con
-command -v tmux flock systemd-run                  # tmux >= 3.3 (Ubuntu có sẵn); thiếu tmux ⇒ việc 👤: sudo apt install tmux
+command -v tmux flock systemd-run                  # tmux >= 3.3, bắt buộc (ADR-0068); thiếu tmux ⇒ việc 👤: sudo apt install tmux
 
 # fzf từ gói Ubuntu, giải nén vào ~/.local/bin (không cần sudo)
 d=$(mktemp -d) && (cd "$d" && apt-get download fzf && dpkg -x fzf_*.deb x) && install -m 755 "$d"/x/usr/bin/fzf ~/.local/bin/fzf && rm -rf "$d"
@@ -64,6 +64,14 @@ và `~/.bashrc` dòng dưới, rồi mở lại tmux. `cai-may.sh --kiem` in LƯ
 
 ```bash
 case "${LANG:-}" in *[Uu][Tt][Ff]-8*|*[Uu][Tt][Ff]8*) ;; *) export LANG=vi_VN.UTF-8 ;; esac
+```
+
+**Dấu nhắc gọn (tuỳ chọn, cần `starship`)**: `~/.config/starship.toml`
+
+```toml
+add_newline = false
+command_timeout = 300
+format = "$directory$git_branch$git_status$nodejs$rust$golang$python$cmd_duration$line_break$character"
 ```
 
 ## 2. Dùng

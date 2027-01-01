@@ -7,6 +7,10 @@ export TSU_HOOKS_DIR="$t/hooks" TSU_BIN_DIR="$t/bin" TSU_TMUX_DIR="$t/tmux"
 export TSU_SETTINGS="$t.settings.json"; trap 'rm -rf "$t" "$t.settings.json"' EXIT   # cấu hình giả, để ngoài $t cho ca "không ghi gì"
 echo '{"autoCompactWindow": 200000}' > "$TSU_SETTINGS"
 export TSU_CAI_BO_KIEM_GIT=1  # test chạy được khi cây làm việc đang sửa dở; kiểm git có ca riêng bên dưới
+# lệnh giả cho điều kiện tmux, để kết quả không phụ thuộc máy chạy test
+mkdir -p "$t.gia"; trap 'rm -rf "$t" "$t.settings.json" "$t.gia"' EXIT
+gia() { printf '#!/bin/sh\necho "%s"\n' "$2" > "$t.gia/$1"; chmod 755 "$t.gia/$1"; }
+gia tmux "tmux 3.4"; gia fzf 0; gia loginctl yes; export PATH="$t.gia:$PATH"
 dat=0; truot=0
 ok() { if [ "$2" = "$3" ]; then echo "ĐẠT  $1"; dat=$((dat+1)); else echo "TRƯỢT $1: muốn [$3], được [$2]"; truot=$((truot+1)); fi; }
 
@@ -30,6 +34,15 @@ nen "300K" '{"autoCompactWindow": 300000}' 1
 nen "tệp hỏng" '{hỏng' 1
 nen "một mô hình để auto" '{"autoCompactWindow": 200000, "modelSettings": {"m": {"autoCompactWindow": "auto"}}}' 1
 nen "đúng cả hai chỗ" '{"autoCompactWindow": 200000, "modelSettings": {"m": {"autoCompactWindow": 200000}, "n": {"effortLevel": "low"}}}' 0
+moi() { # tên ca, mã thoát muốn
+  bash cai-may.sh --kiem >/dev/null 2>&1; ok "$1" $? "$2"
+}
+for v in "tmux 3.2a" "tmux 2.9" "lạ"; do gia tmux "$v"; moi "$v: THIẾU" 1; done
+for v in "tmux 3.3a" "tmux 3.10" "tmux next-3.7"; do gia tmux "$v"; moi "$v: đủ" 0; done
+gia loginctl no; moi "chưa bật linger: THIẾU" 1; gia loginctl yes
+# máy không có fzf: PATH chỉ còn lệnh hệ thống, trừ fzf
+mkdir "$t.gia/he"; ln -s /usr/bin/* "$t.gia/he/" 2>/dev/null; rm -f "$t.gia/he/fzf" "$t.gia/he/tmux" "$t.gia/he/loginctl" "$t.gia/fzf"
+cu="$PATH"; export PATH="$t.gia:$t.gia/he"; moi "thiếu fzf: THIẾU" 1; gia fzf 0; moi "có lại fzf: đủ" 0; export PATH="$cu"
 if [ -e "$t/hooks/test-statusline.py" ]; then c=có; else c=không; fi; ok "không cài tệp test-*" "$c" không
 
 echo "# sửa tay" >> "$t/hooks/statusline.py"
