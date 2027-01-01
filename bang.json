@@ -17,10 +17,14 @@
    "may": "dell",
    "nhanh": "dell/chore/phat-hanh-13-196-0",
    "vung": [
-    "docs/00-INDEX.md docs/AGENT_PROTOCOL.md docs/SYNC.md docs/VERSIONING.md docs/adr/0067-mau-thay-doi-va-nhat-ky-tung-may.md"
+    "docs/00-INDEX.md docs/AGENT_PROTOCOL.md docs/SYNC.md docs/VERSIONING.md docs/adr/0067-mau-thay-doi-va-nhat-ky-tung-may.md",
+    "docs/AGENT_PROTOCOL.md",
+    "docs/SYNC.md",
+    "docs/VERSIONING.md",
+    "docs/adr/0067-mau-thay-doi-va-nhat-ky-tung-may.md"
    ],
    "viec": "phát hành 13.196.0",
-   "het": 1798814097
+   "het": 1798814110
   }
  ],
  "the": {
@@ -46,6 +50,18 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798806910,
+   "may": "dell",
+   "nhanh": "dell/chore/phat-hanh-13-196-0",
+   "viec": "nhan",
+   "vung": [
+    "docs/AGENT_PROTOCOL.md",
+    "docs/SYNC.md",
+    "docs/VERSIONING.md",
+    "docs/adr/0067-mau-thay-doi-va-nhat-ky-tung-may.md"
+   ]
+  },
   {
    "luc": 1798806897,
    "may": "dell",
