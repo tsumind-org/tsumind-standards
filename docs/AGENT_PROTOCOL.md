@@ -915,7 +915,7 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
 2. Máy khác chỉ đọc, hoặc gửi phiếu bằng nhánh riêng chỉ thêm tệp trong `logs/handover/`. `MUST NOT` sửa mã, tài liệu chuẩn, `STATE.md`, số phiên bản hay ADR.
 3. Bắt đầu việc: commit dòng khoá trong `logs/LOCKS.md`, đẩy nhánh `<máy>/...` và mở PR nháp ngay để máy khác thấy.
 4. Thấy máy khác đang làm thì hỏi chủ dự án, không tự đoán phiên kia đã nghỉ.
-5. Chuyển máy: máy cũ ghi `STATE.md`, commit có dòng cuối `Giao-may: <dell|lm|vp>`, đẩy, đóng phiên; máy mới kiểm rồi mới mở. Việc chưa đẩy là chưa chuyển.
+5. Chuyển máy: máy cũ ghi `STATE.md`, commit có dòng cuối `Giao-may: <dell|lm|vp|asus>`, đẩy, đóng phiên; máy mới kiểm rồi mới mở. Việc chưa đẩy là chưa chuyển.
 
 ### 7.7. Trao đổi giữa các máy bằng `tsu-kenh` (MUST - chủ dự án 27/12/2026, ADR-0059)
 

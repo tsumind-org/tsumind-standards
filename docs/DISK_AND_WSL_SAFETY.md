@@ -1,4 +1,4 @@
-# AN TOÀN Ổ ĐĨA, VHDX VÀ WSL - mọi sản phẩm và agent TsuMIND (v1.13.0)
+# AN TOÀN Ổ ĐĨA, VHDX VÀ WSL - mọi sản phẩm và agent TsuMIND (v1.14.0)
 
 > Bài học từ sự cố 27-28/11/2026 (phiếu `logs/handover/20261128-WR1_*`): `ext4.vhdx` của WSL bị hỏng sau một script thu nhỏ
 > VHDX chạy dở trên ổ `C:` còn 7% trống; 346 tệp giữ nguyên kích thước nhưng toàn byte 0, kể cả object git cũ hàng tháng.
@@ -38,6 +38,14 @@ Trước mỗi thao tác `MUST` kiểm và ghi kết quả vào nhật ký:
 4. Trước thu nhỏ: `wsl --export <distro> <tệp>.tar` (hoặc bản sao lưu tương đương đã kiểm chứng).
 5. Liệt kê VHDX đang dùng: `%LOCALAPPDATA%\wsl\*\ext4.vhdx`, `%LOCALAPPDATA%\Packages\*\LocalState\ext4.vhdx` và đường dẫn trong
    `HKCU\Software\Microsoft\Windows\CurrentVersion\Lxss\*\BasePath`.
+
+6. **Chia lại ổ có chứa VHDX** (KN-T9G0Z). Quy trình ghép từ một lần làm thật và D1, D2; bản ghép **chưa chạy thử trọn vẹn**:
+   1. Chỉ đọc: bố cục phân vùng, nội dung từng ổ kể cả thùng rác, BitLocker, pagefile, app và dịch vụ trỏ tới ổ sắp xoá.
+   2. Đủ D1. Cắm sạc; không có DISM hay Windows Update đang chạy.
+   3. 👤 xác nhận cầm khoá khôi phục BitLocker, rồi tắt WSL theo điểm 2. Từ đây script chạy trên Windows, agent trong WSL không theo được.
+   4. Ngay trước khi xoá, script kiểm lại số thứ tự phân vùng và ổ thật sự trống. Khác lúc lập kế hoạch thì dừng, không sửa gì.
+   5. Xoá, nới, tạo lại; ghi nhật ký trước và sau. Không đụng phân vùng Recovery.
+   6. Kiểm kích thước, sức khoẻ ổ, `manage-bde -status`; mở WSL, xem nhật ký kernel có lỗi ext4 không. Ổ tạo lại có khoá BitLocker mới: chờ `Protection On` rồi mới cất dữ liệu, và cất khoá mới.
 
 ### D3. Không phụ thuộc module PowerShell dễ hỏng
 
@@ -269,12 +277,23 @@ Chỉ làm khi chủ dự án yêu cầu ở chính phiên đó. Lệnh và bẫ
 3. **Gỡ đúng tên, đúng đường dẫn đã duyệt**, sau khi kiểm tiến trình và dịch vụ đang chạy. `MUST NOT` gỡ theo mẫu tên, dọn registry hàng loạt, đụng `%TEMP%`, driver, VHDX hay phần mềm sao lưu.
 4. **Truy vấn lại** đúng các mục ở bước 1; xong khi kết quả rỗng.
 
+Bẫy khi gỡ và cài (KN-T9G0Z):
+
+| Triệu chứng | Cách xử lý |
+| --- | --- |
+| DISM `/StartComponentCleanup` như treo, `dism.log` đứng yên | `TiWorker` đang làm: xem `CBS.log` còn tăng không, đừng ngắt (có lần mất 19 phút) |
+| Trình gỡ trả về ngay nhưng app còn, hoặc trả mã khác 0 dù đã gỡ | Đừng tin mã thoát: chờ khoá `Uninstall` trong registry biến mất (có hạn giờ), rồi kiểm thư mục cài |
+| Gỡ xong ổ không trống thêm | Bộ cập nhật có thể để lại gói cài trong `ProgramData`: kiểm thư mục mồ côi ở bước 1 |
+| `winget` cài phông báo `No applicable installer found` | Do `--scope user`: tải bản phát hành, đối chiếu SHA-256, đăng ký phông ở HKCU; tên đăng ký có thể khác tên quen, đọc bằng `InstalledFontCollection` |
+| `grep` không in dòng nào từ log PowerShell | Tệp bị coi là nhị phân: `grep -a` |
+
 Script chạy bằng `powershell.exe -File` có chữ tiếng Việt `MUST` lưu UTF-8 có BOM (script tải về rồi chạy thẳng kiểu `irm | iex` thì không thêm BOM). `WScript.Shell` không lưu được shortcut vào thư mục có tên tiếng Việt: đặt tên không dấu.
 
 ## Lịch sử
 
 | Phiên bản | Ngày | Thay đổi |
 | --- | --- | --- |
+| 1.14.0 | 01/01/2027 | D2 điểm 6 chia lại ổ; mục 8 bảng bẫy khi gỡ và cài (KN-T9G0Z) |
 | 1.13.0 | 25/12/2026 | Mục 8 rà và gỡ phần mềm Windows (KN-0075) |
 | 1.11.0 | 23/12/2026 | Mục 7 điểm 5, 7: một lượt mỗi ngày khung 21 giờ, bỏ tầng nóng, chỉ phiên điều phối nhắc (ADR-0040 mục 2.6) |
 | 1.9.1 | 23/12/2026 | Mục 6.6: `don-ban-build.sh` không chạm repo lồng nhau, giữ thư mục có bí mật (LO-0064) |

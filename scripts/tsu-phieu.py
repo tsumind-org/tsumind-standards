@@ -275,7 +275,7 @@ def so_hoac_dung(root: Path, loai: str) -> int:
     return so
 
 
-DU_MAY = {"vp": 1, "dell": 2, "lm": 3}  # số dư khi chia 4; dư 0 để dành cho máy thứ tư. MUST NOT đổi số của máy đã có
+DU_MAY = {"vp": 1, "dell": 2, "lm": 3, "asus": 0}  # số dư khi chia 4, đã dùng hết: thêm máy thứ năm phải đổi cách chia. MUST NOT đổi số của máy đã có
 MAY_THEO_TEN = {"tsumind-dev": "vp", "tsumind-dell": "dell"}  # giữ khớp agent-hooks/kiem-mot-may.py
 
 
@@ -292,7 +292,7 @@ def so_ke(best: int) -> int:
     may = nhan_may()
     n = best + 1
     if may not in DU_MAY:
-        print("LƯU Ý: máy chưa khai nhãn nên số có thể trùng máy khác - chạy `git config --global tsumind.may dell|lm|vp`.", file=sys.stderr)
+        print("LƯU Ý: máy chưa khai nhãn nên số có thể trùng máy khác - chạy `git config --global tsumind.may dell|lm|vp|asus`.", file=sys.stderr)
         return n
     return n + (DU_MAY[may] - n) % 4
 

@@ -8,6 +8,15 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.194.0 - 01/01/2027
+
+Máy lập trình thứ tư, nhãn `asus` (KN-T9G0Z).
+
+- `tsu-phieu`, `tsu-kenh`, `kiem-mot-may.py`, `phase-context.py`, `dat-khoa-may.sh` nhận nhãn `asus`. `tsu-phieu` cấp cho máy này dãy số chia hết cho 4, không trùng ba máy cũ. Bốn dãy đã dùng hết: máy thứ năm phải đổi cách chia.
+- `MACHINE_REBUILD.md` v1.10.0: đọc bộ quy ước trước khi cấu hình máy; PostgreSQL, Redis chỉ nghe loopback; điều kiện dùng `mise`; không đặt `MAKEFLAGS` toàn cục; agent không tự dùng `wsl.exe -u root`.
+- `DISK_AND_WSL_SAFETY.md` v1.14.0: quy trình chia lại ổ chứa VHDX, bảng bẫy khi gỡ và cài phần mềm Windows.
+- **Mỗi máy cần làm**: cài lại `tsu-kenh` (`install -m 755 scripts/tsu-kenh.py ~/.local/bin/tsu-kenh`) và hook, nếu không sẽ không nhận phiếu từ `asus`.
+
 ## 13.193.0 - 01/01/2027
 
 - `cau-hinh-phat-hanh.py --kiem` báo TRƯỢT khi ruleset thẻ mất người được vượt (quản trị không tạo được thẻ `v*`, gặp ở Tmy LINK sau khi đổi chủ). `--ghi` không tự thêm lại, chủ dự án đặt tay.

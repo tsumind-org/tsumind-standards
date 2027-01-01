@@ -19,7 +19,7 @@ bộ canh chỉ hiện thông báo, không gọi agent dậy. LM-102 bị LM-103
 4. (Thay bởi [ADR-0055](0055-mot-repo-mot-may-co-phien-ghi.md), 25/12/2026) Mỗi **repo** một lúc chỉ một máy có phiên ghi; bắt đầu thì đẩy nhánh và mở PR nháp ngay. Máy khác chỉ đọc hoặc gửi phiếu.
 5. `git fetch --prune` trước khi làm, kiểm bằng `kiem-mot-may.py` (ADR-0055 mục 2.2). Nhánh **chưa đẩy** thì rebase lên `origin/main`; nhánh **đã đẩy** thì merge `origin/main` vào, vì đẩy ép bị cấm.
 6. Đẩy việc dở theo nhịp 30 phút và khi đóng phiên (`AGENT_PROTOCOL.md` mục 7.4 điểm 6), sau khi `gitleaks` đạt.
-7. Mỗi máy một token `gh` và một khoá SSH ký commit riêng của tài khoản `agent`; không chép giữa các máy. Commit thêm trailer `Machine: dell|lm|vp`.
+7. Mỗi máy một token `gh` và một khoá SSH ký commit riêng của tài khoản `agent`; không chép giữa các máy. Commit thêm trailer `Machine: dell|lm|vp|asus`.
    Trước khi gỡ một khoá ký "lạ", tìm commit gần đây ký bằng khoá đó trên mọi nhánh: khoá không có ở máy mình chưa chắc là khoá bỏ (LM-111).
 
    | Máy | Nhãn | Tên khoá ký trên GitHub |
