@@ -34,6 +34,20 @@
    ],
    "viec": "chốt khoá khôi phục, dữ liệu học sinh",
    "het": 1798874529
+  },
+  {
+   "may": "asus",
+   "nhanh": "asus/docs/dang-nhap-tro-choi",
+   "vung": [
+    "docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md",
+    "docs/adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md",
+    "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
+    "docs/AUTH_AND_ACCOUNT.md",
+    "docs/INSTALL_LOCATIONS.md",
+    "docs/PLAN.md"
+   ],
+   "viec": "ADR-0072 trò chơi: đăng nhập Google và chế độ khách",
+   "het": 1798874652
   }
  ],
  "the": null,
@@ -70,6 +84,20 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798831452,
+   "may": "asus",
+   "nhanh": "asus/docs/dang-nhap-tro-choi",
+   "viec": "nhan",
+   "vung": [
+    "docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md",
+    "docs/adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md",
+    "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
+    "docs/AUTH_AND_ACCOUNT.md",
+    "docs/INSTALL_LOCATIONS.md",
+    "docs/PLAN.md"
+   ]
+  },
   {
    "luc": 1798831329,
    "may": "dell",
