@@ -32,11 +32,7 @@
    "het": 1798864082
   }
  ],
- "the": {
-  "may": "dell",
-  "nhanh": "dell/feat/tro-choi-quoc-te-va-dang-nhap",
-  "het": 1798826978
- },
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -65,6 +61,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798822185,
+   "may": "dell",
+   "nhanh": "dell/feat/tro-choi-quoc-te-va-dang-nhap",
+   "viec": "nha"
+  },
   {
    "luc": 1798821578,
    "may": "dell",
