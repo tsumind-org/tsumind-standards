@@ -282,6 +282,48 @@ class NhieuMay(unittest.TestCase):
         self.assertIn("app/**", self.dat(os.path.join(self.asus, "app"), "nhan", "--vung", "app"))
         self.dat(self.asus, "kiem")
 
+    def test_vung_co_dau_cham(self):
+        for vao in ("docs/.", "./docs/", "docs//", "././docs/./"):
+            self.assertEqual(m.chuan_vung(vao), ["docs/**"], vao)
+        self.assertEqual(m.chuan_vung(".github/./x.yml"), [".github/x.yml"])
+        self.assertEqual(m.chuan_vung("a./b"), ["a./b"])  # dấu chấm cuối tên không phải đoạn `.`
+        for vao in (".", "./", "./.", "docs/./..", "/./docs"):
+            with self.assertRaises(m.Loi, msg=vao):
+                m.chuan_vung(vao)
+
+    def test_diff_relative_trong_thu_muc_con(self):
+        """`diff.relative` của người dùng không được làm cổng bỏ sót tệp ngoài thư mục đang đứng."""
+        self.nhanh(self.dell, "dell/feat/b")
+        self.dat(self.dell, "nhan", "--vung", "scripts/**")
+        self.nhanh(self.asus, "asus/feat/a")
+        self.sua(self.asus, "docs/a.md", "a\n")
+        self.sua(self.asus, "scripts/b.py", "b\n")
+        self.git(self.asus, "config", "diff.relative", "true")
+        ma, ra = self.chay(os.path.join(self.asus, "docs"), "kiem")
+        self.assertEqual(ma, 1, ra)
+        self.assertIn("scripts/b.py", ra)
+
+    def test_vung_khop_tep_chua_add(self):
+        self.nhanh(self.asus, "asus/feat/a")
+        os.makedirs(os.path.join(self.asus, "moi"))
+        with open(os.path.join(self.asus, "moi", "a.md"), "w", encoding="utf-8") as f:
+            f.write("a\n")
+        ra = self.dat(self.asus, "nhan", "--vung", "moi")
+        self.assertIn("moi/**", ra)
+        self.assertNotIn("LƯU Ý", ra)
+
+    def test_cai_tu_cay_chinh_khong_nhac_worktree(self):
+        d = os.path.join(self.asus, "scripts")  # thư mục con: git trả hai đường dẫn khác dạng nếu thiếu --path-format
+        os.makedirs(d)
+        gia = os.path.join(d, "tsu-phoi")
+        with open(gia, "w", encoding="utf-8") as f:
+            f.write("#!/bin/sh\n")
+        os.chmod(gia, 0o700)
+        cu = self.env
+        self.env = {**cu, "PATH": d + os.pathsep + cu.get("PATH", os.environ["PATH"])}
+        self.addCleanup(setattr, self, "env", cu)
+        self.assertNotIn("worktree phụ", self.dat(self.asus, "cai"))
+
     def test_so_adr_trong_thu_muc_con(self):
         self.sua(self.dell, "docs/adr/0070-tên-có-dấu.md", "x\n")
         self.git(self.dell, "push", "-q", "origin", "main")
