@@ -45,10 +45,12 @@
     "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
     "docs/AUTH_AND_ACCOUNT.md",
     "docs/INSTALL_LOCATIONS.md",
-    "docs/PLAN.md"
+    "docs/PLAN.md",
+    "docs/APP_INTEGRITY.md",
+    "templates/legal/PRIVACY_POLICY.md"
    ],
-   "viec": "ADR-0072 trò chơi: đăng nhập Google và chế độ khách",
-   "het": 1798874652
+   "viec": "ADR-0072: sửa theo rà độc lập",
+   "het": 1798875564
   }
  ],
  "the": null,
@@ -90,6 +92,22 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798832364,
+   "may": "asus",
+   "nhanh": "asus/docs/dang-nhap-tro-choi",
+   "viec": "nhan",
+   "vung": [
+    "docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md",
+    "docs/adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md",
+    "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
+    "docs/AUTH_AND_ACCOUNT.md",
+    "docs/INSTALL_LOCATIONS.md",
+    "docs/PLAN.md",
+    "docs/APP_INTEGRITY.md",
+    "templates/legal/PRIVACY_POLICY.md"
+   ]
+  },
   {
    "luc": 1798831588,
    "may": "asus",
