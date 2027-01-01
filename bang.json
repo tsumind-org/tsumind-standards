@@ -58,10 +58,11 @@
     "scripts/terminal/giao-dien.py",
     "scripts/terminal/test-giao-dien.py",
     "docs/DISK_AND_WSL_SAFETY.md",
-    "docs/MACHINE_REBUILD.md"
+    "docs/MACHINE_REBUILD.md",
+    "scripts/sync-scripts.list"
    ],
-   "viec": "Giao diện terminal bắt buộc",
-   "het": 1798871716
+   "viec": "Bỏ ba cụm",
+   "het": 1798872930
   }
  ],
  "the": null,
@@ -98,6 +99,15 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798829730,
+   "may": "dell",
+   "nhanh": "dell/docs/bo-ba-cum",
+   "viec": "nhan",
+   "vung": [
+    "scripts/sync-scripts.list"
+   ]
+  },
   {
    "luc": 1798829264,
    "may": "asus",
