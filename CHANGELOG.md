@@ -8,6 +8,11 @@ Mới nhất trên cùng.
 
 ---
 
+## 13.190.1 - 01/01/2027
+
+- `duyet-pr.py`: thông báo nhánh cũ và commit lạ chỉ cách dùng `@dependabot recreate` cho PR Dependabot, không còn gợi ý `update-branch`.
+- `ap-mau-quyen.py`: báo và gỡ thêm hai biến ghim mã phiên bản mô hình `ANTHROPIC_SMALL_FAST_MODEL`, `CLAUDE_CODE_SUBAGENT_MODEL`; tên ngắn như `sonnet` giữ nguyên.
+
 ## 13.190.0 - 01/01/2027
 
 - `nang-ban-ke.py`: nâng bản kê bằng token OIDC ngắn hạn của GitHub khi job có `id-token: write` và không truyền `TSU_VERSIONS_TOKEN`; repo đang dùng bí mật riêng không phải đổi gì.

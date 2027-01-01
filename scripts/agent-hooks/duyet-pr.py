@@ -332,6 +332,10 @@ LOAI_CAP_NHAT = re.compile(r"update-type:\s*version-update:semver-(\w+)")
 PHIEN_BAN_PHU_THUOC = re.compile(r"dependency-version:\s*v?(\S+)")
 
 
+# PR của bot mà update-branch thì có commit của tài khoản máy ⇒ kiem_dependabot trả 4 (AGENT_PROTOCOL.md mục cập nhật nhánh PR).
+CACH_CAP_NHAT = "gh pr update-branch rồi chạy lại (PR Dependabot: bình luận `@dependabot recreate`, không update-branch)"
+
+
 def la_major(tieu_de: str, thong_diep: list[str]) -> bool:
     """MAJOR khi TIÊU ĐỀ hoặc METADATA commit của bot báo MAJOR (rà độc lập 05/12: tiêu đề sửa được nên không đủ một mình).
     Tiêu đề: mọi cặp `from a.b to c.d`, không có cặp nào ⇒ MAJOR. Metadata (`updated-dependencies:` do Dependabot ghi trong commit):
@@ -362,7 +366,8 @@ def kiem_dependabot(repo: str, pr: int) -> list[dict]:
         ver = ((c.get("commit") or {}).get("verification") or {})
         if ta not in BOT_DEPENDABOT or cm != "web-flow" or ver.get("verified") is not True or ver.get("reason") != "valid":
             raise TruotRaoChan(f"PR Dependabot có commit {str(c.get('sha'))[:12]} không phải commit đã ký của bot ('{ta}'/'{cm}', "
-                               f"ký: {ver.get('reason')}) - KHÔNG Approve, BÁO NGAY chủ dự án", 4)
+                               f"ký: {ver.get('reason')}) - KHÔNG Approve. Do máy này chạy update-branch ⇒ bình luận `@dependabot recreate` rồi "
+                               "chờ CI; không rõ nguồn commit ⇒ BÁO NGAY chủ dự án", 4)
     return cs
 
 
@@ -564,14 +569,13 @@ def gop(repo: str, pr: int, sha: str) -> str:
                 them = (f"; lý do: {loi_chu_ky(sai_ky)}" if sai_ky else
                         "; không xác định được nguyên nhân (đọc luật/commit lỗi) - xem trang PR" if sai_ky is None else
                         "; không do chữ ký (ruleset) - xem check bắt buộc/lượt duyệt/bảo vệ nhánh")
-            raise TruotRaoChan(f"đã Approve nhưng PR ở trạng thái `{tt}` (cần clean) - không gộp; `behind` ⇒ gh pr update-branch rồi chạy lại"
+            raise TruotRaoChan(f"đã Approve nhưng PR ở trạng thái `{tt}` (cần clean) - không gộp; `behind` ⇒ {CACH_CAP_NHAT}"
                                + them)
         ngu(5)
     ma, out = chay(["gh", "api", "-X", "PUT", f"repos/{repo}/pulls/{pr}/merge", "-f", f"sha={sha}", "-f", f"merge_method={cach}"],
                    token_user=TAI_KHOAN_AGENT)
     if ma != 0:
-        raise TruotRaoChan("đã Approve nhưng GitHub từ chối gộp" + loi_github(out) + " - nhánh cũ so với main ⇒ "
-                           "gh pr update-branch rồi chạy lại; KHÔNG --admin")
+        raise TruotRaoChan("đã Approve nhưng GitHub từ chối gộp" + loi_github(out) + f" - nhánh cũ so với main ⇒ {CACH_CAP_NHAT}; KHÔNG --admin")
     try:
         sha_gop = (json.loads(out or "{}") or {}).get("sha") or ""
     except ValueError:

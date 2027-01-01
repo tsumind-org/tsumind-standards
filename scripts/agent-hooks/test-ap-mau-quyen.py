@@ -333,12 +333,13 @@ with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as nd:
     r = chay(p, "--ghi", nguon=URL)
     ca("--ghi lần hai không đổi khoá giao diện", "autoCompactWindow" not in r.stdout and "+ model" not in r.stdout and json.load(open(p)) == sau)
     ghim = dict(sau, env=dict(sau["env"], ANTHROPIC_DEFAULT_OPUS_MODEL="claude-opus-5-5", ANTHROPIC_DEFAULT_SONNET_MODEL="claude-sonnet-5-5",
-                              ANTHROPIC_DEFAULT_HAIKU_MODEL="ten-trien-khai-rieng", CLAUDE_CODE_SUBAGENT_MODEL="sonnet"))
+                              ANTHROPIC_DEFAULT_HAIKU_MODEL="ten-trien-khai-rieng", CLAUDE_CODE_SUBAGENT_MODEL="sonnet", ANTHROPIC_SMALL_FAST_MODEL="claude-haiku-4-5"))
     json.dump(ghim, open(p, "w"))
     r = chay(p, "--kiem")
     ca("--kiem báo biến ghim mã phiên bản mô hình, không báo giá trị khác, không ghi",
        r.returncode == 1 and '- env.ANTHROPIC_DEFAULT_OPUS_MODEL (đang ghim: "claude-opus-5-5")' in r.stdout
-       and "- env.ANTHROPIC_DEFAULT_SONNET_MODEL" in r.stdout and "HAIKU" not in r.stdout and json.load(open(p)) == ghim)
+       and "- env.ANTHROPIC_DEFAULT_SONNET_MODEL" in r.stdout and "- env.ANTHROPIC_SMALL_FAST_MODEL" in r.stdout
+       and "SUBAGENT" not in r.stdout and "HAIKU" not in r.stdout and json.load(open(p)) == ghim)
     r = chay(p, "--ghi", nguon=URL)
     ca("--ghi gỡ đúng biến ghim, giữ biến env khác", r.returncode == 0 and json.load(open(p))["env"] == dict(
         sau["env"], ANTHROPIC_DEFAULT_HAIKU_MODEL="ten-trien-khai-rieng", CLAUDE_CODE_SUBAGENT_MODEL="sonnet"))
