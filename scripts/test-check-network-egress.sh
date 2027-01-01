@@ -481,9 +481,7 @@ final a = AdRequest(/* nonPersonalizedAds: true */);
 final a = AdRequest.new();
 final a = AdRequest.new;
 HET
-for k in 'tools:node="remove" tools:selector="com.x"'; do
-  d=$(qc qc-sel); sed -i "s/AD_ID\" tools:node=\"remove\"/AD_ID\" $k/" "$d/$MF"; expect 1 "gỡ quyền kèm tools:selector" "$d" "quyền com.google"
-done
+d=$(qc qc-sel); sed -i 's/AD_ID" tools:node="remove"/AD_ID" tools:node="remove" tools:selector="com.x"/' "$d/$MF"; expect 1 "gỡ quyền kèm tools:selector" "$d" "quyền com.google"
 d=$(qc qc-sdk23); sed -i 's/<uses-permission /<uses-permission-sdk-23 /' "$d/$MF"; expect 1 "gỡ nhầm bằng uses-permission-sdk-23" "$d" "thiếu <uses-permission"
 for k in com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1 com.vungle:vungle-ads:7 com.inmobi.monetization:inmobi-ads:10; do
   d=$(qc qc-gr); echo "dependencies { implementation(\"$k\") }" > "$d/app-quoc-te/android/build.gradle.kts"; expect 1 "SDK gốc $k" "$d" "build.gradle.kts"
