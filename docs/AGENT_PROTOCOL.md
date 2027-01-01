@@ -1,11 +1,11 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.64.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.65.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
 >
 > **v2.64.0** (31/12/2026, bộ quy ước v13.186.0, ADR-0059): mục 7.7 - nghe mỗi 15 giây, `--cho` báo máy nhận có phiên đang nghe, vòng trao đổi gần thời gian thực.
-> **v2.64.0** (01/01/2027, bộ quy ước v13.194.0, ADR-0065): mục 7.8 - tên và vai của phiên.
+> **v2.65.0** (01/01/2027, bộ quy ước v13.194.0, ADR-0065): mục 7.8 - tên và vai của phiên.
 >
 > **v2.63.0** (30/12/2026, bộ quy ước v13.184.0, ADR-0040 mục 2.7): mục 7.4 điểm 9 - kéo mọi repo hằng ngày bằng `keo-moi-repo.sh`.
 > **v2.62.0** (29/12/2026, bộ quy ước v13.181.0, HD-0314): mục 4.1 - chọn mô hình hai chiều, uỷ quyền tự gọi subagent, mọi máy mặc định `opusplan`.
@@ -942,19 +942,20 @@ Phiên trên cùng máy dùng `SendMessage` (mục 7.1). Phiên ở máy khác d
    `--cho` nhận 0 đến 300 giây. `CHƯA NHẬN` chưa chắc là không có phiên: phiên vừa được gọi dậy đã thoát `nghe` nên chưa gắn biên nhận.
    Không gửi lại phiếu. Vài phút sau phiếu vẫn không có nhãn `nhan:` hay `doc:` của máy kia thì mới báo chủ dự án mở phiên ở máy đó.
 
-### 7.8. Tên và vai của phiên (MUST - chủ dự án 01/01/2027, ADR-0065)
+### 7.8. Tên và vai của phiên (MUST - ADR-0065, phiếu kênh #51)
 
 Tên phiên theo khuôn `<Vai> <Dự án> <MÁY>`, sinh bằng `ten-phien` khi đứng trong repo:
 
 | Việc | Lệnh |
 | --- | --- |
-| Mở phiên mới | `claude -n "$(ten-phien dieu-phoi)"`, ra `Điều phối TsuMIND DELL` |
-| Phiên đang mở | `ten-phien thi-cong TK1E`, rồi chủ dự án gõ `/rename <tên vừa in>` |
+| Mở phiên mới | `t=$(ten-phien dieu-phoi) && claude -n "$t"`, ra `Điều phối TsuMIND DELL` |
+| Phiên đang mở | `ten-phien thi-cong`, rồi chủ dự án gõ `/rename <tên vừa in>` |
 
-1. Vai: `dieu-phoi` nhận việc, gộp, phát hành, cấp số, ghi STATE; `thi-cong` làm một việc trên nhánh riêng; `ra-soat` chỉ đọc và gửi phiếu.
-2. Mỗi repo một lúc chỉ một phiên `Điều phối` trên mọi máy, ở máy đang giữ quyền ghi (mục 7.6). Máy khác mở repo đó thì là `Rà soát`, trừ khi đã chuyển máy.
+1. Vai trong một repo: `dieu-phoi` nhận việc, gộp, phát hành, cấp số, ghi STATE; `thi-cong` làm một việc trên nhánh riêng; `ra-soat` chỉ đọc và gửi phiếu.
+   Repo không có phiên `Điều phối` đang mở thì phiên `Thi công` tự ghi STATE, tự gộp như trước. Có thì báo cho phiên đó.
+2. Mỗi repo một lúc chỉ một phiên `Điều phối` trên mọi máy, ở máy đang giữ quyền ghi (mục 7.6). `Thi công` cũng chỉ ở máy đó. Máy khác mở repo đó thì là `Rà soát`, trừ khi đã chuyển máy.
 3. Agent không tự đổi được tên phiên: tên sai vai thì in tên đúng và đề nghị chủ dự án gõ `/rename` một lần, rồi làm tiếp.
-4. Tên không cấp quyền và không phải khoá. Phiếu vẫn ghi repo và nhãn máy.
+4. Tên không cấp quyền và không phải khoá. Quyền hạ tầng, DNS, token gốc mà tài liệu khác dành cho "phiên điều phối" chỉ thuộc phiên điều phối của `tsumind-standards`, không thuộc vai `Điều phối` ở repo khác. Phiếu vẫn ghi repo và nhãn máy.
 
 ### 7.3. Phiên agent trên cloud (TẠM DỪNG từ 18/12/2026 - ADR-0034 mục 3.8)
 

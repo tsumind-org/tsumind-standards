@@ -11,7 +11,7 @@ A, B đạt 04/12/2026). Sửa công cụ thì sửa ở đây rồi cài lại;
 | `can-xem` | `~/.local/bin/can-xem` | Gọi từ Claude Code: đánh dấu cửa sổ tmux "cần xem" (● vàng), `can-xem xoa` gỡ |
 | `ccx` | `~/.local/bin/ccx` | Chạy Claude Code theo tài khoản (`ccx <số|tên>`, `ccx ls`, `login`, `add`...); danh sách `~/.config/cc/accounts.list` do chủ dự án tự thêm (`ccx add <email>`), repo KHÔNG chứa email. `cc` là trình biên dịch C nên lệnh tên `ccx` |
 | `cc-ls` | `~/.local/bin/cc-ls` | Bảng tài khoản + hạn mức 5 giờ/tuần cho `ccx ls`; đọc cache do `statusline.py` ghi |
-| `ten-phien` | `~/.local/bin/ten-phien` | In tên phiên chuẩn `<Vai> <Dự án> <MÁY>` theo repo và nhãn máy: `claude -n "$(ten-phien dieu-phoi)"` (ADR-0065) |
+| `ten-phien` | `~/.local/bin/ten-phien` | In tên phiên chuẩn `<Vai> <Dự án> <MÁY>` theo repo và nhãn máy: `t=$(ten-phien dieu-phoi) && claude -n "$t"` (ADR-0065) |
 | `cai-may.sh` | - | Cài + `--kiem` cho máy mới (hook, tmux, `da`, `nang`, `can-xem`, `ccx`, `cc-ls`); báo tệp LỆCH bản gốc trước khi đè, `--de` sao lưu rồi đè |
 | `test-cai-may.sh` | - | 20 ca của `cai-may.sh` (kèm `ccx rm`) trên thư mục tạm |
 | `test-tmux.sh` | - | 19 ca: nạp `tmux.conf`, tuỳ chọn bảo mật, đếm/gỡ "cần xem"; chạy trên máy chủ tmux riêng |

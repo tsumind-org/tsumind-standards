@@ -7,7 +7,7 @@
 
 | Mục | Nội dung |
 | --- | --- |
-| **Phiên bản** | 1.13.0 (25/12/2026, bộ quy ước v13.150.0, KN-0075: mục 8 gỡ phần mềm Windows). 1.12.0 (24/12/2026, bộ quy ước v13.137.0, KN-0073 từ ubnd: mục 6.4 thêm dọn scratchpad và dịch vụ thử, mục 6.5 đo thay vì đoán, công cụ `thu-muc-tam.py`). 1.9.1 (23/12/2026, bộ quy ước v13.118.0, LO-0064: mục 6.6 rào chắn mới của `don-ban-build.sh`). 1.9.0 (22/12/2026, bộ quy ước v13.115.0, ADR-0042: mục 7 điểm 9-11 sức khoẻ ổ, ngân sách ghi, ảnh hệ thống) |
+| **Phiên bản** | 1.14.0 (01/01/2027, bộ quy ước v13.194.0, KN-T9G0Z: D2 điểm 6, mục 8). 1.13.0 (25/12/2026, bộ quy ước v13.150.0, KN-0075: mục 8 gỡ phần mềm Windows). 1.12.0 (24/12/2026, bộ quy ước v13.137.0, KN-0073 từ ubnd: mục 6.4 thêm dọn scratchpad và dịch vụ thử, mục 6.5 đo thay vì đoán, công cụ `thu-muc-tam.py`). 1.9.1 (23/12/2026, bộ quy ước v13.118.0, LO-0064: mục 6.6 rào chắn mới của `don-ban-build.sh`). 1.9.0 (22/12/2026, bộ quy ước v13.115.0, ADR-0042: mục 7 điểm 9-11 sức khoẻ ổ, ngân sách ghi, ảnh hệ thống) |
 | **Áp dụng** | Mã mới và bản phát hành kế tiếp của sản phẩm có thao tác ghi lên ổ đĩa/phân vùng/VHDX; mọi phiên agent; mục 5, 6 cho mọi lập trình viên, agent và máy WSL |
 | **Liên quan** | `SECURITY_BASELINE.md` mục 12.2 (bí mật lúc lưu trữ), `AGENT_PROTOCOL.md` mục 6, `TESTING_QUALITY.md` |
 
@@ -41,7 +41,7 @@ Trước mỗi thao tác `MUST` kiểm và ghi kết quả vào nhật ký:
 
 6. **Chia lại ổ có chứa VHDX** (KN-T9G0Z). Quy trình ghép từ một lần làm thật và D1, D2; bản ghép **chưa chạy thử trọn vẹn**:
    1. Chỉ đọc: bố cục phân vùng, nội dung từng ổ kể cả thùng rác, BitLocker, pagefile, app và dịch vụ trỏ tới ổ sắp xoá. Pagefile nằm trên ổ sắp xoá thì chuyển đi và khởi động lại trước.
-   2. Đủ D1. Cắm sạc; không có DISM hay Windows Update đang chạy.
+   2. Đủ D1, và **bắt buộc** có bản xuất distro cùng bản sao dữ liệu Windows cần giữ trên **đĩa vật lý khác hoặc máy khác**, đã đối chiếu SHA-256. Điểm khôi phục hệ thống không thay được, vì nó không cứu phân vùng đã xoá. Cắm sạc; không có DISM hay Windows Update đang chạy.
    3. 👤 xác nhận cầm khoá khôi phục BitLocker, tắt WSL theo điểm 2, rồi tự chạy script trên Windows. Agent trong WSL không theo được từ bước này.
    4. Ngay trước khi xoá, script kiểm lại: WSL vẫn tắt và không tiến trình nào giữ `ext4.vhdx`; số đĩa, GUID, kích thước, số thứ tự phân vùng đúng như kế hoạch; ổ sắp xoá thật sự trống. Một điều sai thì dừng, không sửa gì.
    5. Xoá, nới, tạo lại; ghi nhật ký trước và sau. Không đụng phân vùng Recovery.

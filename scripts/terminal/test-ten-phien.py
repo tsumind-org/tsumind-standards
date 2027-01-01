@@ -32,7 +32,7 @@ class T(unittest.TestCase):
         self.git("config", "remote.origin.url", url)
 
     def chay(self, *a):
-        r = subprocess.run([sys.executable, "-I", LENH, *a], cwd=self.d, env=self.moi, capture_output=True, text=True)
+        r = subprocess.run([sys.executable, LENH, *a], cwd=self.d, env=self.moi, capture_output=True, encoding="utf-8")
         return r.returncode, r.stdout.strip()
 
     def test_ten(self):
@@ -51,8 +51,15 @@ class T(unittest.TestCase):
             self.assertEqual(self.chay(*a), (2, ""), a)
         self.git("config", "tsumind.may", "may-la")
         self.assertEqual(self.chay("dieu-phoi"), (2, ""))
-        self.dat("dell", "/tmp")
-        self.assertEqual(self.chay("dieu-phoi"), (2, ""))
+        for url in ("/tmp", "../x/y", "/home/u/a/b", "https://github.com/a/..", "https://github.com/a/-rf",
+                    "https://github.com/a/.git", "https://github.com/a/$(id)"):
+            self.dat("dell", url)
+            self.assertEqual(self.chay("dieu-phoi"), (2, ""), url)
+
+    def test_locale_ascii(self):
+        self.dat("dell", "https://github.com/TSUMIND-ORG/Tsumind-Standards.git")
+        self.moi.update(LC_ALL="C", PYTHONUTF8="0", PYTHONCOERCECLOCALE="0")
+        self.assertEqual(self.chay("dieu-phoi"), (0, "Điều phối TsuMIND DELL"))
 
     def test_nhan_khop_cac_cong_cu(self):
         def doc(tep, ten):

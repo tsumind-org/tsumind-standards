@@ -17,8 +17,9 @@
 
 > **01/01/2027 - `13.191.0` đến `13.193.0`** (`dell`): bảng nơi lưu khoá và token, ô nhập tiếng Việt; `tsu-kho van-tay`, `doi-chieu` (khoá trong kho so với khoá công khai đã phát hành); `cau-hinh-phat-hanh.py --kiem` báo repo mất người được tạo thẻ,
 > việc phải làm khi repo chuyển chủ (`PROJECTS_LAYOUT.md` mục 7.3 điểm 4). Microsoft đã nhận hồ sơ báo nhầm của tsucontact (xem kết quả 04/01-08/01/2027). Khoá updater 2026B của tsucwico đã tạo và cất kho, thẻ `v27.1.0101` đã đẩy.
-> Tmy LINK chuyển về `tsumind-org/tmylink` (phiếu kênh #50): thư mục trên `dell` đã dời, `tsumind` #889 và #892 chờ CI.
-> **Chờ 👤**: duyệt Environment `ky-updater` cho hai lượt tsucwico (ký tuyên bố khoá 53122275885, Release 53122285206), CHƯA Publish; thêm lại Repository admin vào `release-tags-admin-only` của Tmy LINK; khoá khôi phục chung và quyền mở chéo giữa ba máy; cho phép cài `tsu-kho` ở phiên `lm`.
+> Tmy LINK chuyển về `tsumind-org/tmylink` (phiếu kênh #50): thư mục trên `dell` đã dời, `tsumind` #889 và `scoop-bucket` #98 đã gộp, `tsumind` #892 chờ CI.
+> **`13.194.0`** (PR #675): máy thứ tư nhãn `asus`, ADR-0065 tên và vai của phiên, lệnh `ten-phien`. Gộp xong: gắn thẻ, mỗi máy cài lại `tsu-kenh`, `tsu-phieu`, `ten-phien` và hook; `dell` chạy `tsu-kenh cai`; điền kết quả phiếu KN-T9G0Z.
+> **Chờ 👤**: duyệt Environment `ky-updater` cho hai lượt tsucwico (ký tuyên bố khoá 53122275885, Release 53122285206), CHƯA Publish; kho khoá giữa các máy (phiếu kênh #45, #48); có cho nhiều máy cùng ghi một repo không (ADR-0065 mục 4).
 > **Bước tiếp**: sau khi ký xong, đưa chữ ký tuyên bố vào tsucwico và phiếu `WEB`, website triển khai TRƯỚC Publish, thử nâng cấp trên Windows Sandbox; ADR-0006 bước 4 hạn 31/03/2027. Dọn build: 0 GB (không build).
 >
 > **01/01/2027 - `13.185.4` đến `13.190.3`** (`dell`): `ap-mau-quyen` gỡ biến ghim mã phiên bản mô hình, `tsu-kenh nghe` 15 giây, cổng chạy mượt cho trò chơi (KN-0110), `trinh-duyet-nop` thêm `wdsi`, `EMAIL.md` v1.4.1 (thư an ninh gửi từ `@tsumind.com`).
