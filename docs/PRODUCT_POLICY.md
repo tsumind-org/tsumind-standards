@@ -1,7 +1,8 @@
-# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v8.5.0)
+# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v8.6.0)
 
 > Áp dụng cho MỌI phần mềm / tool / app / trò chơi / website sản phẩm của hệ sinh thái TsuMIND, ở mọi giai đoạn xây
 > dựng và phát triển. Quyết định của chủ dự án ngày **19/11/2026**. Tài liệu này nói **sản phẩm phải như thế nào**;
+> **v8.6.0** (02/01/2027, bộ quy ước v@BAN_KE@, chủ dự án giao chọn): mục 3.7 - sản phẩm không dùng ba cụm "mã nguồn mở", "không quảng cáo", "miễn phí", cổng `check-ba-cum.py`.
 > **v8.5.0** (02/01/2027, bộ quy ước v@BAN_KE@, chủ dự án duyệt, [ADR-0071](adr/0071-lop-hoc-co-tai-khoan-giao-vien.md)): mục 7 - website lớp học TsuClass có tài khoản giáo viên, máy chủ giữ dữ liệu lớp.
 > **v8.4.0** (01/01/2027, bộ quy ước v13.199.0, chủ dự án duyệt, [ADR-0069](adr/0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md), [ADR-0070](adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md)): mục 1, 3, 7 - trò chơi có tên trong ADR được có bản quốc tế với quảng cáo có thưởng và được sao lưu ván chơi vào Google Drive của người chơi.
 > **v8.3.0** (28/12/2026, bộ quy ước v13.177.0, chủ dự án chốt 27/12/2026, phiếu `HD-0289`): mục 2, 5.1 - Lotus Share làm iOS song song.
@@ -447,6 +448,7 @@ phải nêu đúng thứ Google thu ở bản quốc tế và việc sao lưu v�
 - [ ] Không thông báo làm phiền (mục 3.8): 0 lời mời đăng nhập/mua/đánh giá tự hiện; không xin quyền thông báo lúc mở đầu.
 - [ ] Không bán gì (mục 3, ADR-0030): 0 mã Pro, Play Billing/IAP, mã sản phẩm cửa hàng, `.tsulic`, chủ đề/huy hiệu Pro,
   nhắc gia hạn, chuỗi "Pro"; tờ khai cửa hàng "không có mua hàng trong ứng dụng".
+- [ ] Không dùng ba cụm "mã nguồn mở", "không quảng cáo", "miễn phí" (mục 3.7): `check-ba-cum.py` ĐẠT.
 - [ ] Không donate, ủng hộ, đồng hành (mục 3.7, ADR-0047): `check-ung-ho.py` ĐẠT, không `FUNDING.yml`, không kênh nhận tiền; không logo BCT trên tên miền chưa được
   duyệt; không chữ "phi lợi nhuận/non-profit".
 - [ ] Mọi lối ra ngoài app qua modal xác nhận + danh sách trắng ghim trong mã, đủ bảng ca test (mục 3.9).

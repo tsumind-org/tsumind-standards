@@ -3,6 +3,7 @@
 
   tsu-kho cai-dat --goc <thư mục kho> --chu <age1...>   một lần mỗi máy: tạo khoá máy, khai người nhận khôi phục (khoá công khai của chủ dự án)
   tsu-kho them-may <tên> "<ssh-ed25519 ...>"            tin một máy khác (chỉ dùng khoá công khai lấy tại chỗ trên máy đó)
+  tsu-kho them-may <tên> "<khoá>" --chi-ky              chỉ tin chữ ký của máy đó: dùng được mục nó ghi, nhưng nó KHÔNG mở được mục máy này cất về sau
   tsu-kho go-may <tên>                                  thôi tin một máy. Máy hỏng còn trong tay: cat-lai trước rồi gỡ. Máy bị mất, bị trộm: gỡ NGAY, KHÔNG cat-lai
   tsu-kho tao <mục> [--ban-moi] -- <lệnh>               chạy lệnh tạo khoá, cất mọi tệp lệnh ghi vào thư mục $KHO_RA
   tsu-kho cat <mục> [--ban-moi] <tệp>...                cất tệp có sẵn (không xoá tệp gốc)
@@ -40,7 +41,7 @@ from pathlib import Path
 
 CH = Path.home() / ".config" / "tsumind-kho"
 KHOA = CH / "may.key"
-TIN = CH / "tin-cay.json"      # {"goc":, "may":, "chu": [age1...], "may_tin": {tên: khoá công khai}} - chỉ ở máy, không đọc từ OneDrive
+TIN = CH / "tin-cay.json"      # {"goc":, "may":, "chu": [age1...], "may_tin": {tên: khoá công khai}, "chi_ky": [tên máy chỉ tin chữ ký]} - chỉ ở máy, không đọc từ OneDrive
 THAY = CH / "da-thay.json"     # phiên bản cao nhất từng thấy của mỗi mục: chống kho bị lùi về bản cũ
 SHM = Path("/dev/shm")
 LOAI = ("ky-phat-hanh", "ky-cap-nhat", "token", "cau-hinh", "du-lieu")
@@ -212,6 +213,12 @@ def noi_dung_ky(duong, du):
     return f"{duong}\n{hashlib.sha256(du).hexdigest()}\n".encode()
 
 
+def nguoi_nhan(tin):
+    """Khoá được mở mục cất mới: khoá khôi phục và mọi máy đã tin, trừ máy chỉ tin chữ ký."""
+    bo = {tin["may_tin"][t] for t in tin.get("chi_ky", []) if t in tin["may_tin"]}
+    return tin["chu"] + sorted(k for k in tin["may_tin"].values() if k not in bo)
+
+
 def kiem_ky(tin, f):
     """Kiểm chữ ký của máy đã tin. Trả nội dung mã hoá đã kiểm, để kiểm và giải mã dùng cùng một lần đọc."""
     duong = that(tin["goc"], *f.relative_to(tin["goc"]).parts)
@@ -296,7 +303,7 @@ def cat_vao(muc, tep, ban_moi):
         f = that(tin["goc"], ow, repo, loai, f"{repo}__{loai}__{ten}__v{v:04d}__{tin['may']}__{luc}.tar.age")
         sig = f.with_name(f.name + ".sig")
         ro = dong_goi(tep)
-        nn = [x for k in tin["chu"] + sorted(tin["may_tin"].values()) for x in ("-r", k)]
+        nn = [x for k in nguoi_nhan(tin) for x in ("-r", k)]
         du = chay_lenh(["age", *nn], ro)
         with tempfile.TemporaryDirectory(dir=CH) as t:
             (Path(t) / "nd").write_bytes(noi_dung_ky(ten_ky(f, tin), du))
@@ -898,6 +905,8 @@ def kiem():
     for x in loi:
         print(f"LỖI  {x}")
     print(f"tsu-kho: {len(muc)} mục, {sum(map(len, muc.values()))} bản, {len(loi)} lỗi, {len(khong_mo)} bản máy này không dùng được.")
+    if tin.get("chi_ky"):
+        print(f"Máy chỉ tin chữ ký, không mở được mục máy này cất: {', '.join(tin['chi_ky'])}")
     print("Chỉ kiểm thư mục trên máy này; biểu tượng OneDrive cho biết đã tải lên chưa.")
     return 1 if loi else 0
 
@@ -936,7 +945,7 @@ def khoa_cong_khai():
     return " ".join(KHOA.with_name("may.key.pub").read_text().split()[:2])
 
 
-def them_may(ten, khoa):
+def them_may(ten, khoa, chi_ky=False):
     khoa = " ".join(khoa.split()[:2])
     if not re.fullmatch(TEN, ten) or not re.fullmatch(r"ssh-ed25519 [A-Za-z0-9+/=]{68}", khoa):
         raise Loi("Tên máy hoặc khoá công khai sai khuôn (cần ssh-ed25519).")
@@ -944,8 +953,21 @@ def them_may(ten, khoa):
         tin = doc_tin()
         if tin["may_tin"].get(ten, khoa) != khoa:
             raise Loi(f"Máy {ten} đã có khoá khác. Chủ dự án xác nhận rồi chạy go-may trước.")
+        if any(t != ten and k == khoa for t, k in tin["may_tin"].items()):
+            raise Loi("Khoá này đã thuộc một máy khác trong danh sách tin.")
+        if chi_ky and ten == tin["may"]:
+            raise Loi("Không đặt --chi-ky cho chính máy này: nó sẽ không mở được mục của mình.")
+        cu, da_chi_ky = ten in tin["may_tin"], ten in tin.get("chi_ky", [])
+        if da_chi_ky and not chi_ky:
+            raise Loi(f"Máy {ten} đang chỉ được tin chữ ký. Muốn cho máy đó mở mục thì chủ dự án xác nhận, chạy go-may rồi them-may lại.")
         tin["may_tin"][ten] = khoa
+        if chi_ky and not da_chi_ky:
+            tin["chi_ky"] = sorted([*tin.get("chi_ky", []), ten])
         ghi_json(TIN, tin)
+    if chi_ky:
+        print(f"Đã tin chữ ký của máy {ten}. Mục máy này cất từ giờ thì máy {ten} không mở được."
+              + (" Mục cất trước đó thì máy đó vẫn mở được." if cu and not da_chi_ky else ""))
+        return
     print(f"Đã tin máy {ten}. Mục cất trước đó thì máy {ten} chưa mở được: chạy cat-lai cho mục máy đó cần.")
 
 
@@ -961,6 +983,8 @@ def go_may(ten):
                     with contextlib.suppress(Loi, OSError):
                         tin.setdefault("da_go", {})[ten_ky(f, tin)] = hashlib.sha256(kiem_ky(tin, f)).hexdigest()
         del tin["may_tin"][ten]
+        if ten in tin.get("chi_ky", []):
+            tin["chi_ky"].remove(ten)
         ghi_json(TIN, tin)
         con = [k for k, ds in moi_muc(tin)[0].items() if MAU.match(max(ds)[1].name)["may"] == ten]
     print(f"Đã thôi tin máy {ten}. Máy đó vẫn mở được các bản đã cất trước đây: xoay token, và chạy cat-lai cho các mục còn dùng.")
@@ -977,7 +1001,7 @@ def main(a):
     p = argparse.ArgumentParser(prog="tsu-kho", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(dest="l", required=True)
     x = s.add_parser("cai-dat"); x.add_argument("--goc", required=True); x.add_argument("--chu", required=True)
-    x = s.add_parser("them-may"); x.add_argument("ten"); x.add_argument("khoa")
+    x = s.add_parser("them-may"); x.add_argument("ten"); x.add_argument("khoa"); x.add_argument("--chi-ky", action="store_true")
     x = s.add_parser("go-may"); x.add_argument("ten")
     x = s.add_parser("tao"); x.add_argument("muc"); x.add_argument("--ban-moi", action="store_true")
     x = s.add_parser("cat"); x.add_argument("muc"); x.add_argument("tep", nargs="*"); x.add_argument("--bien"); x.add_argument("--ban-moi", action="store_true")
@@ -991,7 +1015,7 @@ def main(a):
     try:
         if lenh and n.l not in ("tao", "chay"):
             raise Loi("Lệnh này không nhận phần sau --")
-        return {"cai-dat": lambda: cai_dat(n.goc, n.chu), "them-may": lambda: them_may(n.ten, n.khoa), "go-may": lambda: go_may(n.ten), "cat-lai": lambda: cat_lai(n.muc),
+        return {"cai-dat": lambda: cai_dat(n.goc, n.chu), "them-may": lambda: them_may(n.ten, n.khoa, n.chi_ky), "go-may": lambda: go_may(n.ten), "cat-lai": lambda: cat_lai(n.muc),
                 "tao": lambda: tao(n.muc, lenh, n.ban_moi), "cat": lambda: cat(n.muc, n.tep, n.bien, n.ban_moi),
                 "chay": lambda: chay(n.muc, lenh, n.phien), "van-tay": lambda: van_tay(n.muc, n.phien), "doi-chieu": lambda: doi_chieu(n.muc, n.cong_khai, n.phien),
                 "liet-ke": lambda: liet_ke(n.loc), "kiem": kiem}[n.l]() or 0

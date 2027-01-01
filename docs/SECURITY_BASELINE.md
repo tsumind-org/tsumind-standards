@@ -788,6 +788,7 @@ khoản, telemetry, báo lỗi qua mạng, chứng thực gửi máy chủ, SDK 
 mạng ngoài danh sách ⇒ dừng, báo chủ dự án (thay đổi làm yếu bảo mật - mục 12.4). Ngoại lệ đích danh cho tài khoản và đẩy đánh thức FCM: app có tên ở mục 4
 [ADR-0044](adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md), theo đúng điều kiện W1-W8; telemetry và SDK khác vẫn cấm với app đó.
 Ngoại lệ đích danh cho ô bản đồ: app có tên ở mục 4 [ADR-0057](adr/0057-o-ban-do-tu-may-chu-rieng.md); máy chủ bản đồ không lưu nhật ký yêu cầu.
+Ngoại lệ đích danh cho tài khoản giáo viên và dữ liệu lớp học ở máy chủ: website có tên ở mục 4 [ADR-0071](adr/0071-lop-hoc-co-tai-khoan-giao-vien.md), đạt đủ ba điều kiện ở mục 2.6 rồi mới nhập dữ liệu thật.
 
 ### 12.9. Quyền của agent: chỉ chủ dự án cấp, agent không tự sửa (MUST - chủ dự án 03/12/2026, ADR-0014, v3.9.0)
 
@@ -954,6 +955,7 @@ Sự cố 05/12/2026: deploy key của bot excavator (scoop-bucket) và bot cậ
 4. Trước khi tạo khoá ký `MUST` chạy `tsu-kho liet-ke <owner>/<repo>` (mã khác 0 hay có dòng `MẤT` thì dừng) và xem repo đã phát hành bằng khoá nào chưa. Đã phát hành thì `MUST NOT` thay khoá (mục 12.3 điểm 4).
 5. `MUST NOT` để bản rõ của khoá, mật khẩu, token trên OneDrive, kể cả cạnh tệp đã mã hoá. Gặp thì cất bản mã hoá vào kho, báo chủ dự án và mở phiếu `XK` (khoá coi như có nguy cơ lộ).
 6. Khoá máy (`~/.config/tsumind-kho/may.key`) và khoá khôi phục của chủ dự án `MUST NOT` lên OneDrive, không chép sang máy khác. Thêm máy bằng `them-may` với khoá công khai lấy tại chỗ.
+   `them-may` cho máy kia mở mọi mục máy này cất về sau; chủ dự án chưa chốt máy nào mở được mục của máy nào thì `MUST` dùng `them-may ... --chi-ky` (v@BAN_KE@: chỉ tin chữ ký, không cho mở nội dung).
 7. `tsu-kho kiem` báo lỗi thì dừng dùng mục đó và báo chủ dự án; `MUST NOT` tự chọn bản cũ hơn để đi tiếp. Máy chưa từng thấy bản mới nhất thì không biết nó bị mất: trước khi ký phát hành, đối chiếu số bản với máy đã ghi. Phiên điều phối chạy `kiem` mỗi tuần.
 8. Token đã có trong Bitwarden thì lấy bằng `tsu-kv` (mục 12.7); kho này là bản dự phòng khi Bitwarden không truy cập được. Xoay token thì cập nhật cả hai nơi rồi mới thu hồi token cũ.
 9. Có khoá trong kho không thay cho bước duyệt: Environment ký vẫn chỉ chủ dự án duyệt bằng tay (ADR-0022).

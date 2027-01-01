@@ -327,6 +327,23 @@ try:
     shutil.rmtree(T / "lm")
     khoa_moi = goi("cai-dat", "--goc", str(GOC), "--chu", pub, may="lm")[1].strip().splitlines()[-1].split(": ")[1]
     chk("dựng lại máy cùng tên, khoá mới: tin lại được, --kiem đạt", goi("them-may", "lm", khoa_moi)[0] == 0 and goi("kiem")[0] == 0)
+    # Máy chỉ tin chữ ký
+    goi("go-may", "lm")
+    chk("--chi-ky: thêm được, không áp cho chính mình", goi("them-may", "lm", khoa_moi, "--chi-ky")[0] == 0 and goi("them-may", "vp", khoa_vp, "--chi-ky")[0] == 2)
+    chk("một khoá không mang hai tên máy", goi("them-may", "lm2", khoa_moi)[0] == 2)
+    chk("--chi-ky: them-may thường không lặng lẽ nới quyền", goi("them-may", "lm", khoa_moi)[0] == 2)
+    goi("them-may", "vp", khoa_vp, may="lm")
+    RIENG, CUALM = f"{A}/token/rieng-vp", f"{A}/token/lm-ghi"
+    goi("cat", RIENG, "--bien", "R_TOKEN", vao="r")
+    goi("cat", CUALM, "--bien", "G_TOKEN", vao="g", may="lm")
+    chk("--chi-ky: máy này mở được mục máy kia ghi", goi("chay", CUALM, "--", "sh", "-c", '[ "$G_TOKEN" = g ]')[0] == 0)
+    chk("--chi-ky: máy kia không mở được mục máy này cất", goi("chay", RIENG, "--", "true")[0] == 0 and goi("chay", RIENG, "--", "true", may="lm")[0] == 2)
+    chk("--chi-ky: cat-lai cũng không mở cho máy kia", goi("cat-lai", RIENG)[0] == 0 and goi("chay", RIENG, "--", "true", may="lm")[0] == 2)
+    ma, ra = goi("kiem")
+    chk("--chi-ky: --kiem đạt và nêu tên máy", ma == 0 and "Máy chỉ tin chữ ký" in ra and "lm" in ra)
+    chk("--chi-ky: gỡ rồi tin lại thì mở được mục cất sau", goi("go-may", "lm")[0] == 0 and goi("them-may", "lm", khoa_moi)[0] == 0
+        and goi("cat-lai", RIENG)[0] == 0 and goi("chay", RIENG, "--", "true", may="lm")[0] == 0)
+    chk("chuyển sang --chi-ky: nhắc mục cũ máy kia vẫn mở được", "vẫn mở được" in goi("them-may", "lm", khoa_moi, "--chi-ky")[1])
     kn = T / "vp/.config/tsumind-kho/may.key"
     cu = kn.read_bytes(); kn.unlink(); subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(T / "khac")]); shutil.copy(T / "khac", kn)
     chk("khoá máy bị thay: --kiem báo LỖI, không phải LƯU Ý", goi("kiem")[0] == 1); kn.write_bytes(cu)
