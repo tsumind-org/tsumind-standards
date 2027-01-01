@@ -349,7 +349,7 @@ KHOA_MAU = ("permissions", "attribution", "autoMode", "env", "autoCompactWindow"
 MO_HINH = "opusplan"  # HD-0314: Plan Mode dùng Opus, thực thi dùng Sonnet (AGENT_PROTOCOL.md 4.1)
 # Biến ghim mã phiên bản: thắng `model` và tên ngắn, nên máy không lên bản mới (31/12/2026: máy `dell` chọn Opus vẫn chạy 5.5).
 GHIM_MO_HINH = ("ANTHROPIC_MODEL", "ANTHROPIC_DEFAULT_OPUS_MODEL", "ANTHROPIC_DEFAULT_SONNET_MODEL", "ANTHROPIC_DEFAULT_HAIKU_MODEL",
-                "ANTHROPIC_DEFAULT_FABLE_MODEL")
+                "ANTHROPIC_DEFAULT_FABLE_MODEL", "ANTHROPIC_SMALL_FAST_MODEL", "CLAUDE_CODE_SUBAGENT_MODEL")
 STATUS_LINE = {"type": "command", "command": "python3 ~/.claude/hooks/statusline.py"}
 
 
