@@ -30,15 +30,6 @@
    ],
    "viec": "sửa góp ý rà trò chơi",
    "het": 1798864082
-  },
-  {
-   "may": "dell",
-   "nhanh": "dell/docs/lien-ket-duyet",
-   "vung": [
-    "docs/AGENT_PROTOCOL.md"
-   ],
-   "viec": "mục 6.8 liên kết duyệt",
-   "het": 1798862893
   }
  ],
  "the": null,
@@ -65,6 +56,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798821133,
+   "may": "dell",
+   "nhanh": "dell/docs/lien-ket-duyet",
+   "viec": "tra",
+   "cua": [
+    "dell",
+    "dell/docs/lien-ket-duyet"
+   ]
+  },
   {
    "luc": 1798821125,
    "may": "dell",
