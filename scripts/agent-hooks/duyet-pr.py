@@ -552,7 +552,8 @@ def duyet(repo: str, pr: int, da_ra: str, thu: bool, ra_doc_lap: str = "", gop: 
 
 
 def kiem_the_gop(repo: str, nhanh: str) -> None:
-    """Thẻ gộp của `tsu-phoi` (ADR-0066) còn hạn và thuộc nhánh khác thì không gộp. Repo chưa từng có bảng, thẻ trống hay hết hạn thì cho qua.
+    """Thẻ gộp của `tsu-phoi` (ADR-0066) phải còn hạn và thuộc đúng nhánh của PR. Repo chưa từng có bảng thì cho qua;
+    nhánh Dependabot không cầm thẻ được nên chỉ cần thẻ đang trống.
     Bảng từng có mà nay mất thì không gộp: nếu không, xoá ref là tắt được cổng.
     Máy khác chỉ coi thẻ hết hạn sau thêm 5 phút, khớp DU_PHONG ở tsu-phoi.py."""
     ma, out = chay(["gh", "api", f"repos/{repo}/contents/bang.json?ref=refs/tsumind/dieu-phoi"], token_user=TAI_KHOAN_AGENT)
@@ -575,11 +576,17 @@ def kiem_the_gop(repo: str, nhanh: str) -> None:
             with open(so, "a", encoding="utf-8") as f:
                 f.write(repo.lower() + "\n")
         the = json.loads(base64.b64decode(j["content"]))["the"]
-        if the is None or the["het"] + 300 <= time.time() or the["nhanh"] == nhanh:
+        gio = time.time()
+        if the is not None and the["nhanh"] == nhanh and the["het"] > gio:
             return
-        giu = re.sub(r"[^\w ./+-]", "?", f"máy {the['may']} nhánh {the['nhanh']}")[:160]
+        trong = the is None or the["nhanh"] == nhanh or the["het"] + 300 <= gio
+        if trong and nhanh.startswith("dependabot/"):
+            return
+        giu = "" if trong else re.sub(r"[^\w ./+-]", "?", f"máy {the['may']} nhánh {the['nhanh']}")[:160]
     except (ValueError, KeyError, TypeError, AttributeError, OSError):
         raise TruotRaoChan("đã Approve nhưng không đọc được thẻ gộp ở `refs/tsumind/dieu-phoi` (hoặc bảng đã bị xoá) - không gộp, chạy `tsu-phoi xem`", 2) from None
+    if not giu:
+        raise TruotRaoChan("đã Approve nhưng nhánh PR chưa cầm thẻ gộp (hoặc đã hết hạn) - chạy `tsu-phoi giu`, merge nhánh chính, chờ CI rồi chạy lại với --gop (ADR-0066)")
     raise TruotRaoChan(f"đã Approve nhưng thẻ gộp đang ở {giu} - chờ họ `tsu-phoi tra` rồi chạy lại với --gop (ADR-0066)")
 
 

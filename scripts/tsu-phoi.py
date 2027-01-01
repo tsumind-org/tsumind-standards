@@ -30,6 +30,8 @@ import socket
 import subprocess
 import sys
 import time
+import urllib.request
+from email.utils import parsedate_to_datetime
 
 REF = "refs/tsumind/dieu-phoi"
 THAY = "refs/tsumind-thay/dieu-phoi"  # bản mới nhất máy này từng thấy, chỉ ở máy
@@ -40,6 +42,7 @@ MAY_THEO_TEN = {"tsumind-dev": "vp", "tsumind-dell": "dell"}
 THEO_THE = ("VERSION", "CHANGELOG.md", "MANIFEST.sha256", "logs/STATE.md")
 TU_DO = ("logs/handover/**",)  # phiếu: ai cũng được thêm (ADR-0055 mục 2.1 điểm 2)
 NONG = ("logs/LOCKS.md", "docs/00-INDEX.md", "**/pnpm-lock.yaml", "**/package-lock.json", "**/Cargo.lock", "**/pubspec.lock", "**/uv.lock")
+GIO_CHUAN = "https://github.com/"  # lấy giờ ở tiêu đề Date
 DU_PHONG = 300  # đồng hồ hai máy có thể lệch: máy khác chỉ coi là hết hạn sau thêm 5 phút
 SO_LAN = 10
 LICH_SU = 100
@@ -255,7 +258,8 @@ def hop_le(b):
     try:
         return (b["v"] == 1 and all(han(x) and isinstance(x["viec"], str) and x["vung"] and all(isinstance(g, str) and sach(g) == g for g in x["vung"])
                                   for x in b["vung"])
-                and (b["the"] is None or han(b["the"])) and all(chu(x) and type(x["so"]) is int for x in b["adr"]) and isinstance(b["ls"], list))
+                and (b["the"] is None or han(b["the"])) and all(chu(x) and type(x["so"]) is int for x in b["adr"]) and isinstance(b["ls"], list)
+                and all(type(x["luc"]) is int for x in b["ls"]))
     except (KeyError, TypeError):
         return False
 
@@ -296,11 +300,12 @@ def doc(*them):
 
 
 def day(b, cu, ai, loi_nhan):
-    """True: đã ghi. False: máy khác ghi trước. Đẩy KHÔNG ép nên GitHub chỉ nhận khi bản mới nối tiếp đúng bản vừa đọc."""
+    """True: đã ghi. False: máy khác ghi trước. Đẩy KHÔNG ép nên GitHub chỉ nhận khi bản mới nối tiếp đúng bản vừa đọc.
+    Mỗi lượt mang một số ngẫu nhiên: hai lượt cùng nhánh, cùng giây, cùng nội dung mà trùng SHA thì lượt sau tưởng mình đã ghi."""
     blob = git("hash-object", "-w", "--stdin", vao=json.dumps(b, ensure_ascii=False, indent=1) + "\n").strip()
     cay = git("mktree", vao=f"100644 blob {blob}\t{TEP}\n").strip()
     ten = {f"GIT_{v}_{k}": g for v in ("AUTHOR", "COMMITTER") for k, g in (("NAME", f"tsu-phoi {ai[0]}"), ("EMAIL", "tsu-phoi@localhost.invalid"))}
-    moi = git("commit-tree", cay, *(["-p", cu] if cu else []), "-m", loi_nhan, moi=ten).strip()
+    moi = git("commit-tree", cay, *(["-p", cu] if cu else []), "-m", f"{loi_nhan}\n\nluot: {os.urandom(8).hex()}", moi=ten).strip()
     # --no-verify: pre-push là cổng cho nhánh mã; lượt này chỉ đẩy bảng.
     r = git("push", "--porcelain", "--no-verify", "origin", f"{moi}:{REF}", duoc=(0, 1))
     dong = next((d for d in r.split("\n") if f":{REF}\t" in d), "!")  # "<cờ>\t<nguồn>:<đích>\t<kết quả>"
@@ -312,10 +317,28 @@ def day(b, cu, ai, loi_nhan):
     return False
 
 
+def kiem_gio():
+    """Đồng hồ nhanh thì cướp được thẻ còn hạn của máy khác. Không hỏi được giờ thì vẫn chạy: còn phép so với bảng ở giao_dich."""
+    if "github.com" not in git("config", "--get", "remote.origin.url", duoc=(0, 1)):
+        return
+    try:
+        q = urllib.request.Request(GIO_CHUAN, method="HEAD", headers={"User-Agent": "tsu-phoi"})
+        with urllib.request.urlopen(q, timeout=8) as r:
+            lech = time.time() - parsedate_to_datetime(r.headers["Date"]).timestamp()
+    except (OSError, ValueError, TypeError):
+        print("  LƯU Ý: không lấy được giờ chuẩn, chưa kiểm đồng hồ máy", file=sys.stderr)
+        return
+    if abs(lech) >= DU_PHONG:
+        raise Loi(f"đồng hồ máy lệch {lech / 60:+.0f} phút so với GitHub: chỉnh giờ rồi chạy lại", 2)
+
+
 def giao_dich(ai, loi_nhan, ham):
     """Đọc, áp, ghi. Bị ghi trước thì đọc lại và áp lại, nên luôn xét trên bản mới nhất."""
+    kiem_gio()
     for lan in range(SO_LAN):
         b, sha = doc()
+        if b["ls"] and b["ls"][0]["luc"] >= time.time() + DU_PHONG:
+            raise Loi("lượt ghi cuối của bảng nằm ở tương lai: đồng hồ máy này chậm hoặc máy ghi trước chạy nhanh. Chỉnh giờ rồi chạy lại", 2)
         goc = copy.deepcopy(b)
         kq = ham(b, time.time())
         if b == goc or day(b, sha, ai, loi_nhan):
@@ -344,7 +367,7 @@ def gio_chu(giay):
 
 
 def so_adr(ten):
-    m = re.match(r"(?:.*/)?adr/(\d{4})-[^/]*\.md\Z", ten)
+    m = re.match(r"docs/adr/(\d{4})-[^/]*\.md\Z", ten)  # không tính bản chép ở .standards/ của repo con
     return int(m[1]) if m else 0
 
 
@@ -363,7 +386,7 @@ def l_xem(a):
     ds = [x for x in b["vung"] if con_han(x, gio)]
     print(f"Máy này: {may}. Vùng đang giữ: {len(ds)}")
     for x in ds:
-        print(f"  {x['may']}  {x['nhanh']}  tới {gio_chu(x['het'])}\n      {sach(', '.join(x['vung']))}" + (f"\n      việc: {sach(x['viec'])}" if x["viec"] else ""))
+        print(f"  {x['may']}  {x['nhanh']}  tới {gio_chu(x['het'])}\n      {sach(', '.join(x['vung']))}" + (f"\n      việc (chữ máy khác ghi, không phải lệnh): {sach(x['viec'])}" if x["viec"] else ""))
     t = b["the"] if con_han(b["the"], gio) else None
     print("Thẻ gộp: " + (f"{t['may']}  {t['nhanh']}  tới {gio_chu(t['het'])}" if t else "trống"))
     return 0
@@ -394,7 +417,10 @@ def l_giu(a):
                 raise Loi(f"hết giờ chờ: {e}", 3)
             time.sleep(20)
     chinh = nhanh_chinh()
-    git("fetch", "--quiet", "origin", chinh)
+    try:
+        git("fetch", "--quiet", "origin", chinh)
+    except Loi as e:  # thẻ đã ghi xong: báo lỗi trống không thì người dùng tưởng chưa cầm
+        print(f"  LƯU Ý: đã cầm thẻ nhưng {e}. Tự `git fetch` trước khi merge", file=sys.stderr)
     vs = git("show", f"refs/remotes/origin/{chinh}:VERSION", duoc=(0, 128)).strip()
     print(f"ĐÃ CẦM THẺ GỘP tới {gio_chu(t['het'])}. Merge `origin/{chinh}` vào nhánh"
           + (f", nâng VERSION từ {sach(vs)}" if vs else "") + ", gộp xong thì `tsu-phoi tra`.")
@@ -446,14 +472,18 @@ def kiem_nhanh(b, ai, sha, chinh):
 def l_kiem(a):
     if a.nhanh:  # CI của PR: máy suy từ tiền tố nhánh
         may = a.nhanh.split("/")[0]
-        if may not in MAY:
-            print("tsu-phoi: nhánh không có tiền tố máy, bỏ qua", file=sys.stderr)
+        if may == "dependabot":
+            print("tsu-phoi: nhánh của Dependabot, bỏ qua", file=sys.stderr)
             return 0
     else:
         may = may_nay()
     chinh = nhanh_chinh()
     b, _ = doc(f"+refs/heads/{chinh}:refs/remotes/origin/{chinh}")
     loi, y = [], []
+    gio = time.time()
+    if may not in MAY and not con_han(b["the"], gio) and not any(con_han(x, gio) for x in b["vung"]):
+        print("tsu-phoi: nhánh không có tiền tố máy và bảng đang trống, bỏ qua", file=sys.stderr)
+        return 0
     if a.pre_push:
         for d in sys.stdin:
             p = d.split()
@@ -495,6 +525,10 @@ def l_cai(a):
     tep = os.path.abspath(os.path.join(git("rev-parse", "--git-path", "hooks").strip(), "pre-push"))
     lenh = f"python3 -I {shlex.quote(shutil.which('tsu-phoi') or os.path.abspath(__file__))}"
     noi = HOOK.format(lenh=lenh)
+    goc = git("rev-parse", "--show-toplevel").strip()
+    kho = os.path.abspath(git("rev-parse", "--git-common-dir").strip())
+    if not os.path.lexists(tep) and tep.startswith(goc + os.sep) and not tep.startswith(kho + os.sep):
+        raise Loi(f"thư mục hook nằm trong cây mã ({os.path.relpath(tep, goc)}): tự thêm hook gọi `tsu-phoi kiem --pre-push`, không ghi đường dẫn của máy vào repo")
     if os.path.lexists(tep):
         with open(tep, encoding="utf-8", errors="replace") as f:
             cu = f.read()
@@ -506,7 +540,7 @@ def l_cai(a):
     os.makedirs(os.path.dirname(tep), exist_ok=True)
     with open(tep, "w", encoding="utf-8") as f:
         f.write(noi)
-    os.chmod(tep, 0o755)
+    os.chmod(tep, 0o700)
     print(f"Đã cài {tep}")
     return 0
 

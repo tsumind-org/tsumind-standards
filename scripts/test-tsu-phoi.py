@@ -8,6 +8,8 @@ import sys
 import tempfile
 import time
 import unittest
+import unittest.mock
+from email.utils import formatdate
 from concurrent.futures import ThreadPoolExecutor
 
 O = os.path.dirname(os.path.abspath(__file__))
@@ -93,6 +95,9 @@ class Thuan(unittest.TestCase):
         self.assertIn("máy dell", m.xet(b, A, GIO, [], [67])[0][0])
         self.assertIn("chưa cấp", m.xet(b, A, GIO, [], [68])[0][0])
 
+    def test_so_adr(self):
+        self.assertEqual([m.so_adr(t) for t in ("docs/adr/0066-a.md", ".standards/docs/adr/0066-a.md", "docs/adr/x.md")], [66, 0, 0])
+
     def test_khuon_bang(self):
         b = m.rong()
         m.ap_nhan(b, A, GIO, ["docs/**"], "việc")
@@ -165,6 +170,7 @@ class NhieuMay(unittest.TestCase):
 
     def test_hai_may_cung_luc(self):
         """Bốn máy, tám lượt ghi đồng thời: không mất lượt nào, số ADR không trùng, thẻ gộp chỉ một máy cầm."""
+        self.env.update(GIT_AUTHOR_DATE="@1800000000 +0000", GIT_COMMITTER_DATE="@1800000000 +0000")  # ép mọi commit cùng giây
         ds = [self.dell, self.asus, self.clone("lm"), self.clone("vp")]
         for d, may in zip(ds, ("dell", "asus", "lm", "vp")):
             self.nhanh(d, f"{may}/feat/x")
@@ -178,6 +184,44 @@ class NhieuMay(unittest.TestCase):
             self.assertEqual(sorted(x[0] for x in kq), [0, 1, 1, 1], kq)
         for d in ds:  # không để lại ref tạm
             self.assertEqual(self.git(d, "for-each-ref", "refs/tsumind-tam"), "")
+
+    def test_hai_luot_giong_het(self):
+        """Hai lượt ghi cùng nhánh, cùng giây, cùng nội dung: đúng một lượt được nhận."""
+        cu = os.getcwd()
+        self.addCleanup(os.chdir, cu)
+        os.chdir(self.asus)
+        env = {**self.env, "GIT_AUTHOR_DATE": "@1800000000 +0000", "GIT_COMMITTER_DATE": "@1800000000 +0000"}
+        with unittest.mock.patch.dict(os.environ, env, clear=True):
+            b = m.rong()
+            m.ap_adr(b, A, GIO, 65)
+            self.assertEqual([m.day(b, "", A, "x") for _ in range(2)], [True, False])
+
+    def test_dong_ho(self):
+        self.nhanh(self.asus, "asus/feat/a")
+        self.dat(self.asus, "nhan", "--vung", "docs/**")
+        os.chdir(self.asus)
+        self.addCleanup(os.chdir, O)
+        class Tra:
+            headers = {"Date": formatdate(time.time() - 2400)}
+            __enter__ = lambda s: s
+            __exit__ = lambda *a: None
+        P = unittest.mock.patch
+        with P.dict(os.environ, self.env, clear=True), P.object(m.urllib.request, "urlopen", return_value=Tra()):
+            m.kiem_gio()  # origin không phải GitHub thì không hỏi giờ
+            self.git(self.asus, "config", "remote.origin.url", "https://github.com/a/b")
+            with self.assertRaises(m.Loi) as e:
+                m.kiem_gio()
+            self.assertEqual(e.exception.ma, 2)
+        self.git(self.asus, "config", "remote.origin.url", os.path.join(self.t, "kho.git"))
+        with P.dict(os.environ, self.env, clear=True), P.object(m.time, "time", return_value=time.time() - 2400):
+            with self.assertRaises(m.Loi) as e:
+                m.giao_dich(A, "x", lambda b, g: m.ap_giu(b, A, g))
+            self.assertIn("tương lai", str(e.exception))
+
+    def test_hook_trong_cay_ma(self):
+        self.git(self.asus, "config", "core.hooksPath", ".githooks")
+        self.assertEqual(self.chay(self.asus, "cai")[0], 1)
+        self.assertFalse(os.path.exists(os.path.join(self.asus, ".githooks")))
 
     def test_cong_day(self):
         for d in (self.dell, self.asus):
@@ -279,6 +323,10 @@ class NhieuMay(unittest.TestCase):
         ma, ra = self.chay(self.asus, "kiem", "--nhanh", "asus/feat/a")
         self.assertEqual((ma, "máy dell" in ra), (1, True), ra)
         self.dat(self.asus, "kiem", "--nhanh", "dependabot/x")
+        self.assertEqual(self.chay(self.asus, "kiem", "--nhanh", "feat/x")[0], 1)  # thiếu tiền tố máy không lách được cổng
+        for d, n in ((self.dell, "dell/feat/b"), (self.asus, "asus/feat/a")):
+            self.dat(d, "tra", "--nhanh", n)
+        self.dat(self.asus, "kiem", "--nhanh", "feat/x")
 
     def test_cho_the(self):
         self.nhanh(self.asus, "asus/feat/a")

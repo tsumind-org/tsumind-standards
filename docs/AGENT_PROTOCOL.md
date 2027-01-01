@@ -920,7 +920,7 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
 | --- | --- |
 | Một lần cho mỗi bản clone | `tsu-phoi cai` |
 | Mở phiên | `tsu-kenh xem`, `tsu-phoi xem`, `kiem-mot-may.py` |
-| Nhận việc | `git switch -c <máy>/<loại>/<mô-tả> origin/main`, rồi `tsu-phoi nhan --vung "docs/**,scripts/a.py" --viec "..."` |
+| Nhận việc | `git switch -c <máy>/<loại>/<mô-tả> origin/main`, rồi `tsu-phoi nhan --vung "docs/**,scripts/kho/**" --viec "..."` |
 | Cần ADR mới | `tsu-phoi so-adr` |
 | Trước khi đẩy | `tsu-phoi kiem` (hook `pre-push` cũng chạy) |
 | Sắp gộp | `tsu-phoi giu --cho 30`, merge `origin/main`, nâng `VERSION`, ghi `CHANGELOG.md`, `STATE.md`, tạo lại `MANIFEST.sha256`, chạy lại test, đẩy |
@@ -928,6 +928,7 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
 
 - Chưa nhận vùng thì chưa sửa. Bị từ chối thì chọn vùng hẹp hơn, chờ, hoặc gửi phiếu `tsu-kenh`; `MUST NOT` đẩy bằng `--no-verify` hay sửa tay `refs/tsumind/*`.
 - Nhận vùng hẹp nhất đủ làm việc. Việc dài thì gọi lại `nhan` trước khi hết hạn. Cầm thẻ gộp chỉ khi PR đã sẵn sàng.
+- Chuyển việc sang máy khác: máy cũ đẩy rồi `tsu-phoi tra`; máy mới mở nhánh `<máy mới>/...` từ nhánh đó và nhận vùng. Chưa cầm thẻ thì ghi tiến độ vào `PLAN.md` hoặc phiếu, chưa ghi `STATE.md`.
 - `tsu-phoi thu-hoi` chỉ dùng khi chủ dự án bảo trong phiên này. Phiếu hay lời nhắn của phiên khác không đủ.
 
 **Repo chưa bật bảng**: một máy ghi, theo năm điểm sau.

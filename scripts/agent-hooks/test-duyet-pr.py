@@ -145,7 +145,7 @@ def ca(ten, mong, *, may=0, pr_may=0, pr=None, runs=None, statuses=None, tep=Non
                     return 1, ""
                 if the is None:
                     return 1, json.dumps({"message": "No commit found for the ref", "status": "404"})
-                return 0, json.dumps({"content": base64.b64encode(json.dumps({"the": the}).encode()).decode()})
+                return 0, json.dumps({"content": base64.b64encode(json.dumps({"the": None if the == "trống" else the}).encode()).decode()})
             if path.endswith("/status"):
                 return 0, json.dumps({"statuses": statuses or []})
             if "check-ghim-duyet.txt" in path:
@@ -276,10 +276,20 @@ CAC_CA = [
     ca("PR thường + gộp ⇒ gộp", 0, gop=True),
     ca("thẻ gộp ở nhánh khác ⇒ không gộp", 1, gop=True, approve_roi_truot=True, the={"may": "dell", "nhanh": "dell/a", "het": time.time() + 600}),
     ca("thẻ vừa hết hạn dưới 5 phút ⇒ vẫn không gộp", 1, gop=True, approve_roi_truot=True, the={"may": "dell", "nhanh": "dell/a", "het": time.time() - 60}),
-    ca("thẻ hết hạn hẳn ⇒ gộp", 0, gop=True, the={"may": "dell", "nhanh": "dell/a", "het": time.time() - 900}),
+    ca("thẻ máy khác hết hạn hẳn, nhánh PR chưa cầm ⇒ không gộp", 1, gop=True, approve_roi_truot=True, the={"may": "dell", "nhanh": "dell/a", "het": time.time() - 900}),
     ca("thẻ của chính nhánh PR ⇒ gộp", 0, gop=True, the={"may": "asus", "nhanh": "asus/b", "het": time.time() + 600},
        pr={"state": "open", "draft": False, "user": {"login": "tsumind-tsudev"}, "mergeable_state": "clean",
            "head": {"sha": SHA, "ref": "asus/b"}, "base": {"repo": {"default_branch": "main"}}}),
+    ca("có bảng, thẻ trống ⇒ không gộp", 1, gop=True, approve_roi_truot=True, the="trống"),
+    ca("thẻ của chính nhánh PR đã hết hạn ⇒ không gộp", 1, gop=True, approve_roi_truot=True, the={"may": "asus", "nhanh": "asus/b", "het": time.time() - 1},
+       pr={"state": "open", "draft": False, "user": {"login": "tsumind-tsudev"}, "mergeable_state": "clean",
+           "head": {"sha": SHA, "ref": "asus/b"}, "base": {"repo": {"default_branch": "main"}}}),
+    ca("nhánh Dependabot, thẻ trống ⇒ gộp", 0, gop=True, the="trống",
+       pr={"state": "open", "draft": False, "user": {"login": "tsumind-tsudev"}, "mergeable_state": "clean",
+           "head": {"sha": SHA, "ref": "dependabot/x"}, "base": {"repo": {"default_branch": "main"}}}),
+    ca("nhánh Dependabot, máy khác cầm thẻ ⇒ không gộp", 1, gop=True, approve_roi_truot=True, the={"may": "dell", "nhanh": "dell/a", "het": time.time() + 600},
+       pr={"state": "open", "draft": False, "user": {"login": "tsumind-tsudev"}, "mergeable_state": "clean",
+           "head": {"sha": SHA, "ref": "dependabot/x"}, "base": {"repo": {"default_branch": "main"}}}),
     ca("thẻ sai khuôn ⇒ lỗi 2, không gộp", 2, gop=True, approve_roi_truot=True, the={"may": "dell"}),
     ca("không đọc được bảng ⇒ lỗi 2, không gộp", 2, gop=True, approve_roi_truot=True, bang_loi=True),
     ca("bảng từng có nay mất ⇒ lỗi 2, không gộp", 2, gop=True, approve_roi_truot=True, tung_co=True),

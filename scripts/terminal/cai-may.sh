@@ -70,7 +70,7 @@ echo "--- ${du} đủ, ${#thieu[@]} thiếu, ${#lech[@]} lệch"
 [ "$mode" = kiem ] && { [ $((${#thieu[@]} + ${#lech[@]})) -eq 0 ] && [ -z "$nen" ]; exit $?; }
 
 # Cài vào nơi hook tự chạy: chỉ từ bản gốc ĐÃ commit (cây làm việc sạch, mọi tệp nguồn do git theo dõi).
-if [ -z "${TSU_CAI_BO_KIEM_GIT:-}" ] && [ -n "$(git -C "$repo" status --porcelain -- scripts/agent-hooks scripts/terminal scripts/kiem-tai-khoan-may.sh 2>/dev/null)" ]; then
+if [ -z "${TSU_CAI_BO_KIEM_GIT:-}" ] && [ -n "$(git -C "$repo" status --porcelain -- scripts/agent-hooks scripts/terminal scripts/kiem-tai-khoan-may.sh scripts/tsu-phieu.py scripts/tsu-kenh.py scripts/tsu-phoi.py 2>/dev/null)" ]; then
   echo "LỖI: bản gốc trong repo đang sửa dở hoặc có tệp chưa theo dõi (git status). Commit/dọn rồi chạy lại." >&2; exit 1
 fi
 for m in "${muc[@]}"; do

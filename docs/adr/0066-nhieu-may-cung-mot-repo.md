@@ -2,7 +2,7 @@
 
 - **Trạng thái**: CHẤP NHẬN - chủ dự án yêu cầu trực tiếp ngày 01/01/2027, bộ quy ước `v13.195.0`
 - **Ngày**: 01/01/2027
-- **Thay**: [ADR-0055](0055-mot-repo-mot-may-co-phien-ghi.md) mục 2.1 điểm 1, 2, 6 và [ADR-0065](0065-ten-va-vai-cua-phien.md) mục 2 điểm 3, **chỉ ở repo đã bật bảng**. Repo chưa bật vẫn theo hai ADR đó
+- **Thay**: [ADR-0055](0055-mot-repo-mot-may-co-phien-ghi.md) mục 2.1 điểm 1, 2, 5, 6 và [ADR-0065](0065-ten-va-vai-cua-phien.md) mục 2 điểm 3, **chỉ ở repo đã bật bảng**. Repo chưa bật vẫn theo hai ADR đó
 - **Liên quan**: [ADR-0059](0059-kenh-phieu-chung-cho-moi-may.md), `AGENT_PROTOCOL.md` mục 7.6, 7.8
 
 ## 1. Bối cảnh
@@ -18,12 +18,14 @@ ADR-0065 mục 4 nêu điều kiện để mở: bảng nhận vùng tệp mà m
 3. **Vùng tệp**: nhận trước khi sửa, mặc định giữ 12 giờ. Vùng giao với vùng của nhánh khác thì bị từ chối, kể cả hai nhánh cùng máy.
 4. **Thẻ gộp**: mỗi repo một thẻ, mặc định 90 phút. Chỉ nhánh cầm thẻ được sửa `VERSION`, `CHANGELOG.md`, `MANIFEST.sha256`, `logs/STATE.md`, rồi gộp, gắn thẻ, phát hành.
    Vì vậy số phiên bản luôn tăng theo thứ tự gộp.
-5. **Số ADR** cấp qua bảng.
+5. **Số ADR** cấp qua bảng, chỉ tính `docs/adr/` của chính repo.
 6. **Nhiều phiên `Điều phối` cùng lúc**: được, mỗi máy một phiên trong một repo. Không có khoá vai: thứ cần độc quyền là vùng tệp và thẻ gộp, không phải vai.
-7. **Phiên chết**: vùng và thẻ tự hết hạn. Máy khác chỉ coi là hết hạn sau thêm 5 phút, phòng đồng hồ lệch. Thu hồi sớm chỉ khi chủ dự án bảo trong phiên đó, phải có lý do, bảng ghi lại.
+7. **Phiên chết**: vùng và thẻ tự hết hạn. Máy khác chỉ coi là hết hạn sau thêm 5 phút; đồng hồ lệch GitHub từ 5 phút trở lên thì không ghi được bảng. Thu hồi sớm chỉ khi chủ dự án bảo trong phiên đó, phải có lý do, bảng ghi lại.
    Cùng máy thì trả thay được bằng `tsu-phoi tra --nhanh`.
-8. **Cổng**: hook `pre-push` do `tsu-phoi cai` cài (nhắc sớm), bước `tsu-phoi kiem --nhanh` ở CI của PR, và `duyet-pr.py --gop` hỏi thẻ ngay trước khi gộp. Không đọc được bảng thì không đẩy, không gộp.
+8. **Cổng**: hook `pre-push` do `tsu-phoi cai` cài (nhắc sớm), bước `tsu-phoi kiem --nhanh` ở CI của PR, và `duyet-pr.py --gop` đòi nhánh PR đang cầm thẻ còn hạn ngay trước khi gộp. Nhánh không có tiền tố máy bị xét như chưa nhận vùng khi bảng đang có người dùng.
+   Nhánh Dependabot không nhận vùng được nên bỏ qua CI và chỉ cần thẻ đang trống. Không đọc được bảng thì không đẩy, không gộp.
 9. **Bảng mất hay bị ép ghi**: ruleset của GitHub không phủ `refs/tsumind/*`. Mỗi máy nhớ bản mới nhất từng thấy; bảng trên GitHub mất hoặc không nối tiếp bản đó thì mọi lệnh dừng, in cách khôi phục.
+10. **Chuyển việc sang máy khác** (thay ADR-0055 mục 2.1 điểm 5): máy cũ đẩy nhánh rồi `tsu-phoi tra`; máy mới mở nhánh tiền tố của mình từ nhánh đó, nhận vùng, làm tiếp. Không dùng `Giao-may:`.
 
 ## 3. Hệ quả
 
@@ -33,6 +35,8 @@ ADR-0065 mục 4 nêu điều kiện để mở: bảng nhận vùng tệp mà m
 - (-) Gộp bằng nút trên web, hay từ máy chưa cài lại `duyet-pr.py`, không hỏi thẻ. Khi đó chỉ còn bước CI.
 - (-) Thẻ phải giữ cả lúc chờ CI, vì số phiên bản nằm trong PR. Chỉ cầm khi PR đã rà xong.
 - (-) Hai vùng không giao nhau vẫn có thể hỏng nhau về nghĩa (đổi hàm ở tệp này, gọi ở tệp kia). Cầm thẻ xong phải merge nhánh chính và chạy lại test trước khi gộp.
+- (-) PR xếp chồng bị tính cả tệp của nhánh dưới: gộp nhánh dưới trước, rồi merge nhánh chính vào nhánh trên.
+- (-) Giữa hai mốc đã chốt, tiến độ ghi ở `docs/PLAN.md` hoặc phiếu; `logs/STATE.md` chỉ ghi khi cầm thẻ.
 - (-) Nội dung bảng ai đọc được repo cũng thấy: không ghi bí mật, dữ liệu cá nhân, lỗi bảo mật chưa vá.
 
 ## 4. Phương án đã loại
