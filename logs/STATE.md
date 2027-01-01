@@ -15,6 +15,9 @@
 > Bảng trên: tối đa 6 dòng, mỗi dòng 300 ký tự, chỉ giữ điều còn hiệu lực (`scripts/luu-y.py --kiem`). Lịch sử trước 23/12/2026 và việc đã xong ở
 > `logs/STATE_LUU_TRU.md`; tìm mọi nơi bằng `python3 scripts/luu-y.py --tim <chữ>`.
 
+> **01/01/2027 - `13.197.0`** (`dell`): trò chơi được lùi khoá cập nhật tới hết ván, tối đa 10 phút, chủ dự án đồng ý (`APP_INTEGRITY.md` mục 2.2.3, #680).
+> **Bước tiếp**: `lm` sửa game-kit cho đủ bốn điều kiện (kênh #55); rà PR của `asus` (kênh #52). Dọn build: 0 GB (không build).
+>
 > **01/01/2027 - `13.196.0`** (`dell`): mỗi PR một mẩu ở `changes/`, số bản chỉ sinh ở PR phát hành, nhật ký theo máy ở `logs/state/` (ADR-0067, #678).
 >
 > **01/01/2027 - `13.195.0`** (`asus`): `tsu-phoi` và ADR-0066, nhiều máy cùng làm một repo. Báo trước ba máy bằng phiếu kênh #52.
