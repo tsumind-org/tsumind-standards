@@ -24,7 +24,8 @@ import sys
 MUC = ("patch", "minor", "major")
 CHO = "v" + "@BAN_KE@"
 SO_SACH = ("VERSION", "CHANGELOG.md", "MANIFEST.sha256")
-DUNG_CHUNG = ("docs/00-INDEX.md", "logs/")  # tsu-phoi không cho nhận riêng: in vào lệnh là cả lệnh bị từ chối
+DUNG_CHUNG = ("docs/00-INDEX.md", "logs/", "changes/")  # tsu-phoi không cho nhận riêng: in vào lệnh là cả lệnh bị từ chối
+TEP_KHOA = ("pnpm-lock.yaml", "package-lock.json", "Cargo.lock", "pubspec.lock", "uv.lock")  # cùng lý do, ở mọi thư mục
 # Chỉ đổi những nơi này thì không cần mẩu: không đi xuống repo con, người dùng không thấy.
 MIEN = ("logs/", "changes/", ".github/", "proposals/", "exceptions/")
 HUONG_DAN = "### Hướng dẫn nâng cấp"
@@ -163,7 +164,7 @@ def gom(goc, ghi, nay):
             p.write_bytes(b)
         xoa_mau(mau)
         khac = sorted(p.relative_to(goc).as_posix() for p in sua if p.relative_to(goc).as_posix() not in SO_SACH)
-        khac = [t for t in khac if not t.startswith(DUNG_CHUNG)]
+        khac = [t for t in khac if not t.startswith(DUNG_CHUNG) and t.rsplit("/", 1)[-1] not in TEP_KHOA]
         if khac:
             print("Repo có bảng điều phối thì nhận vùng cho tệp vừa điền số: tsu-phoi nhan --vung \"%s\"" % ",".join(khac))
         print("Đã ghi. Chạy `bash scripts/make-manifest.sh`, cổng kiểm, rồi mở PR `chore(release): phát hành v%s`." % ban)

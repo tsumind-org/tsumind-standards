@@ -95,9 +95,12 @@ def chuan_vung(s, la_thu_muc=lambda g: False):
     ra = []
     for g in s.split(","):
         g = g.strip()
-        g = g[2:] if g.startswith("./") else g
         if not g:
             continue
+        # `docs/.`, `a//b` không khớp tệp nào của git: nhận được mà không giữ gì
+        g = re.sub(r"(?<![^/])\.(?:/+|$)", "", re.sub(r"/{2,}", "/", g))
+        if not g:
+            raise Loi("không ai được nhận cả repo: chia nhỏ theo thư mục")
         if not re.fullmatch(r"[\w./*?@+ -]{1,160}", g) or g.startswith(("/", "-")) or ".." in g.split("/"):
             raise Loi(f"vùng không hợp lệ: {sach(g)}" + (". Thay dấu ngoặc vuông bằng `?`, ví dụ `app/?id?/**`" if "[" in g else ""))
         g += "**" if g.endswith("/") else "/**" if la_thu_muc(g) else ""
