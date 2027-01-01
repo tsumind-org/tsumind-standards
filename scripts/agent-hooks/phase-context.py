@@ -436,7 +436,7 @@ def ket_qua_phieu(p, con_lai):
         dong = None
     if dong is None or p.returncode:
         return ["- [Kênh phiếu] CHƯA KIỂM được phiếu từ máy khác: chạy `tsu-kenh xem`"]
-    if re.fullmatch(r"\[Kênh phiếu\] \d+ phiếu chưa đọc cho máy (dell|lm|vp): #\d+(, #\d+)*\. Đọc: `tsu-kenh doc <số>`\.", dong):
+    if re.fullmatch(r"\[Kênh phiếu\] \d+ phiếu chưa đọc cho máy (dell|lm|vp|asus): #\d+(, #\d+)*\. Đọc: `tsu-kenh doc <số>`\.", dong):
         return ["- " + dong]
     return []
 

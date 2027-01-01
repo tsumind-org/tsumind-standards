@@ -238,6 +238,13 @@ class TestKenh(unittest.TestCase):
         self.assertNotIn("xin chào", ra)
         self.assertIn("ẨN", ra)
 
+    def test_may_thu_tu(self):
+        self.assertEqual(self.gui("asus", "dell", "từ máy mới")[0], 0)
+        self.assertIn("từ máy mới", self.chay("dell", "doc", "1")[1])
+        self.assertEqual(self.chay("dell", "tra-loi", "1", vao="đã nhận")[0], 0)
+        self.assertIn("1 phiếu chưa đọc", self.chay("asus", "xem")[1])
+        self.assertIn("đã nhận", self.chay("asus", "doc", "1")[1])
+
     def test_dau_vao_sai(self):
         for a in (("vp", "vp"), ("vp", "pc"), ("vp", "")):
             self.assertEqual(self.gui(*a)[0], 1)

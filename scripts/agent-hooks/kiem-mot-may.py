@@ -3,7 +3,7 @@
 
   kiem-mot-may.py [--repo DIR] [--mot-dong] [--khong-fetch] [--han GIÂY]
 Chỉ đọc: `git fetch --prune` cập nhật ref theo dõi (và thẻ, FETCH_HEAD), không chạm tệp, nhánh cục bộ hay commit nào. `--mot-dong` dùng cho hook SessionStart.
-Nhãn máy (dell, lm, vp): `git config --global tsumind.may <nhãn>`; TSUMIND-DEV tự nhận là vp.
+Nhãn máy (dell, lm, vp, asus): `git config --global tsumind.may <nhãn>`; TSUMIND-DEV tự nhận là vp.
 Không thấy được phiên ở máy khác chưa đẩy gì: vì vậy ADR-0055 bắt đẩy nhánh và mở PR nháp ngay sau khi khoá tệp.
 Mã thoát: 0 được sửa, 1 DỪNG (in lý do), 2 không kiểm được (không phải repo git, chưa fetch được).
 """
@@ -16,7 +16,7 @@ import subprocess
 import sys
 import time
 
-MAY = ("dell", "lm", "vp")
+MAY = ("dell", "lm", "vp", "asus")
 MAY_THEO_TEN = {"tsumind-dev": "vp", "tsumind-dell": "dell"}
 GAN_DAY = 24 * 3600
 CHI_PHIEU = "logs/handover/"
@@ -195,7 +195,7 @@ def kiem(root, fetch=True, han=30, bay_gio=None):
                      + (f"merge `origin/{chinh}` vào (đã đẩy)" if da_day else f"rebase lên `origin/{chinh}` (chưa đẩy)"))
     minh = nhan_may(root)
     if not minh:
-        dung.append("chưa khai nhãn máy: `git config --global tsumind.may dell|lm|vp`")
+        dung.append("chưa khai nhãn máy: `git config --global tsumind.may dell|lm|vp|asus`")
     for ten, may, gio, giao in nhanh_may_khac(root, chinh, minh, bay_gio, dang):
         if giao:
             y.append(f"nhánh `{sach(ten)}` máy `{may}` đã giao cho máy này")
