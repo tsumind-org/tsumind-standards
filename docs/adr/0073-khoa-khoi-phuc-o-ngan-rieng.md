@@ -51,7 +51,7 @@ Gói Bitwarden Free cho 3 project, 3 machine account, và mỗi người chỉ s
 5. 👤 Dán khoá khôi phục vào mục `KHOI_PHUC__AGE_SECRET_KEY`; tạo access token `may-khoi-phuc` cho `dell`, đặt bằng `tsu-kv dat-khoa may-khoi-phuc` ở terminal riêng.
 6. Agent ở `dell`: `doi-chu` nếu khoá nhận đang khai khác khoá trong ngăn, `cat-lai` các mục của máy, `dien-tap <owner>/<repo>` cho các mục đó, rồi `cat-khoi-phuc`. Khoá nhận vừa đổi thì mục do ba máy kia ghi chưa mở được cho tới hết bước 7.
 7. Ba máy còn lại: `doi-chu --khong-doi-chieu` nếu khoá nhận đang khai khác, rồi `cat-lai` các mục của máy đó.
-8. Agent ở `dell`: `dien-tap` cả kho hai lần, `--nguon bitwarden` và `--nguon onedrive`. Cả hai đạt mới coi là chuyển xong.
+8. Agent ở `dell`: `dien-tap` cả kho hai lần, `--nguon bitwarden` và `--nguon onedrive`. Cả hai đạt mới coi là chuyển xong. Lượt cả kho bỏ qua mục của khách hàng (`xanuicam/*`): phiên của repo đó diễn tập đích danh.
 9. Bốn máy: xoá tệp access token cũ của `may-dieu-phoi` và dòng tương ứng trong sổ hạn.
 
 ADR này chỉ nói về kho khoá (`tsu-kho`). Bản sao lưu cả thư mục của từng máy (`scripts/sao-luu/sao-luu-khoa-ky.sh`, mục 12.12) vẫn do chủ dự án mở và diễn tập như cũ.

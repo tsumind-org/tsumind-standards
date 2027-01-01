@@ -15,7 +15,7 @@
   tsu-kho doi-chieu <mục> --cong-khai <tệp> [--phien N] khoá đã cất có đúng là khoá mà tệp công khai nói tới không: 0 khớp, 1 LỆCH, 2 không kiểm được
   tsu-kho liet-ke [<owner>[/<repo>]]                    tên mục, phiên bản, máy ghi, ngày; mã 1 khi có mục MẤT hoặc chữ ký sai
   tsu-kho dien-tap [<owner>[/<repo>]] --ly-do "..."     thử mở mọi mục bằng khoá khôi phục, không ghi gì vào kho; mã 1 khi có mục không mở được
-  tsu-kho khoi-phuc <mục>|--tat-ca --ly-do "..."        mở bằng khoá khôi phục rồi cất bản mới cho máy này (máy cũ hỏng hoặc mất). --thieu-may: bỏ qua máy không còn dùng
+  tsu-kho khoi-phuc <mục>|--tat-ca --ly-do "..."        mở bằng khoá khôi phục rồi cất bản mới cho máy này (máy cũ hỏng hoặc mất). --thieu-may: không dừng vì thiếu máy, mục có bản của máy đó vẫn trượt
   tsu-kho cat-khoi-phuc --ly-do "..."                   cất bản mã hoá của khoá khôi phục vào kho, chỉ máy này mở được; dùng khi không vào được Bitwarden
   tsu-kho doi-chu <age1...> --ly-do "..."               đổi khoá khôi phục của máy này sang khoá đang ở ngăn riêng trong Bitwarden
                                                         máy không có quyền vào ngăn: thêm --khong-doi-chieu, chỉ với chuỗi age1... chủ dự án xác nhận
@@ -1135,10 +1135,21 @@ def khoa_tu_bitwarden(viec, ly_do):
 
 def khoa_tu_kho(tin):
     """Bản mã hoá trong kho OneDrive: chỉ máy đã chạy cat-khoi-phuc mở được."""
-    # Mỗi máy cất bản riêng cho nó, nên tìm bản của chính máy này trước: bản mới hơn của máy khác, hay tệp lạ ai đó đặt vào, không chặn được.
+    # Mỗi máy cất bản riêng cho nó, nên tìm bản của chính máy này trước: bản mới hơn của máy khác không chặn được.
+    # Duyệt từ mới về cũ: tệp giả mang đúng tên máy này không qua được chữ ký thì dùng bản trước nó.
     # Khoá đã đổi thì bước so khoá chủ sẽ chặn.
     cua_minh = [f for _, f in cac_ban(tin, MUC_KP) if MAU.match(f.name)["may"] == tin["may"]]
-    ro = mo(tin, cua_minh[-1] if cua_minh else chon(tin, MUC_KP)[1])
+    ro = loi = None
+    for f in reversed(cua_minh):
+        try:
+            ro = mo(tin, f)
+            break
+        except Loi as e:
+            loi = loi or e
+    if ro is None:
+        if loi:
+            raise loi
+        ro = mo(tin, chon(tin, MUC_KP)[1])
     with tarfile.open(fileobj=io.BytesIO(ro)) as g:
         try:
             return dung_khuon(g.extractfile("khoa").read())
@@ -1250,7 +1261,7 @@ def khoi_phuc(mot, tat_ca, ly_do, nguon, thay_may, thieu_may):
             if ten not in biet and not {**tin.get("da_go", {}), **tin.get("da_kiem", {})}.get(ten_ky(f, tin)):
                 la.add(ten)
     if la and not thieu_may:
-        raise Loi(f"Kho có bản do máy chưa được tin ghi: {', '.join(sorted(la))}. Chạy them-may cho từng máy trước (máy không được mở mục của máy khác thì kèm --chi-ky). "
+        raise Loi(f"Kho có bản do máy chưa được tin ghi: {', '.join(sorted(la))}. Chạy them-may cho từng máy trước, trừ máy bị mất, bị trộm hoặc nghi lộ (máy không được mở mục của máy khác thì kèm --chi-ky). "
                   "Thêm --thieu-may để bỏ qua: mục có bất kỳ bản nào của máy chưa tin sẽ trượt.")
     print(f"Máy mở được mục sau khi cất lại: {', '.join(sorted(t for t in tin['may_tin'] if t not in tin.get('may_chi_ky', {})))}")
     thay, la_lan_dau = doc_thay(), 0

@@ -220,8 +220,12 @@ try:
     mau = sorted(GOC.rglob("*__khoa-khoi-phuc__*__vp__*.age"))[-1]
     la = mau.with_name(mau.name.split("__v0")[0] + "__v9000__la__20270102T000000Z.tar.age")
     la.write_bytes(b"khong phai ban that")
+    ten_minh = "vp"
+    gia = mau.with_name(mau.name.split("__v0")[0] + f"__v9001__{ten_minh}__20270102T000000Z.tar.age")
+    gia.write_bytes(b"khong phai ban that")
     ma, ra = goi("dien-tap", "--nguon", "onedrive", *LD)
     la.unlink()
+    gia.unlink()
     chk("tệp lạ mang số bản cao nhất không chặn được đường dự phòng", "không mở được" not in ra and "2/2" in ra, ra)
 
     print("Dựng lại máy với đúng tên cũ")
