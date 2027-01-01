@@ -82,6 +82,25 @@ class GiaoDien(unittest.TestCase):
         self.assertEqual(ma, 1)
         self.assertIn("Ubuntu: colorScheme", ra)
 
+    def test_nguon_canonical_va_list_rong(self):
+        self.du_phan_mem()
+        self.bashrc.write_text('eval "$(starship init bash)"\n')
+        self.dat_wt(DUNG, [{"name": "Ubuntu", "source": "CanonicalGroupLimited.Ubuntu_x", "colorScheme": "Campbell"}])
+        self.assertIn("Ubuntu: colorScheme", self.chay("--kiem")[1])
+        self.wt.write_text(json.dumps({"profiles": {"defaults": DUNG, "list": None}}))
+        self.assertEqual(self.chay("--kiem"), (0, ""))
+
+    def test_nua_cap_ky_tu_va_lien_ket(self):
+        self.du_phan_mem()
+        that = self.t / "that.json"
+        that.write_text('{"ten": "\\ud83d", "profiles": {"defaults": {}, "list": []}}')
+        self.wt.unlink()
+        self.wt.symlink_to(that)
+        self.assertEqual(self.chay("--ghi")[0], 0)
+        self.assertTrue(self.wt.is_symlink())
+        d = json.loads(that.read_text())
+        self.assertEqual((d["ten"], d["profiles"]["defaults"]["colorScheme"]), ("\ud83d", "One Half Dark"))
+
     def test_dong_nap(self):
         self.du_phan_mem()
         self.dat_wt(DUNG)

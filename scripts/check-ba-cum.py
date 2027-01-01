@@ -35,25 +35,29 @@ _spec.loader.exec_module(chung)
 TEP_MIEN = ".standards-ba-cum-bo-qua"
 chung.TEP_MIEN = TEP_MIEN
 MAU = re.compile(
-    r"(?i:\bnguồn\s+mở\b(?!\s+(?:rộng|khoá|khóa|tệp|file)))|(?i:\bopen[\s-]?source\b(?!\.org))"
-    r"|(?i:\bkhông\s+(?:(?:có|chứa|hiện|gắn|chèn|kèm)\s+)?(?:bất\s+kỳ\s+)?quảng\s+cáo\b)|(?i:\b(?:no|without)\s+ads\b|\bad[\s-]free\b)"
-    r"|(?i:\bmiễn\s+phí\b)|(?i:\bfree\s+of\s+charge\b|\b(?:for|completely|100%)\s+free\b)"
+    r"(?i:\bnguồn\s+mở\b(?!\s+(?:rộng|khoá|khóa|tệp|file|máy)))|(?i:\bopen[\s-]?source\b(?!\.org))"
+    r"|(?i:\bkhông\s+(?:(?:hề|bao\s+giờ)\s+)?(?:(?:có|chứa|hiện|hiển\s+thị|gắn|chèn|kèm)\s+)?(?:bất\s+kỳ\s+)?quảng\s+cáo\b(?!\s+độc\s+hại))|(?i:\b(?:no|without)\s+ads\b|\bad[\s-]free\b)"
+    r"|(?i:\bmiễn\s+phí\b)|(?i:\bfree\s+of\s+charge\b|\b(?:completely|100%)\s+free\b|\bfor\s+free\b(?!\s+(?!(?:and|at|forever|from|in|on|to|with)\b)[a-z]))"
     r"|\bisAccessibleForFree\b|(?i:[\"']?\bprice[\"']?\s*:\s*[\"']0(?:\.0+)?[\"'])"
+    r"|(?i:[\"']price[\"']\s*:\s*0(?:\.0+)?\s*[,}].*priceCurrency|priceCurrency.*[\"']price[\"']\s*:\s*0(?:\.0+)?\s*(?:[,}]|$))"
 )
 MAY = re.compile(r"BACUM-MAY\s*:\s*(\S.*)?")
 BO_THEM = re.compile(
     r"(^|/)(check-ba-cum\.py|\.standards-ba-cum-bo-qua|\.standards-ung-ho-bo-qua)$"
-    # văn bản giấy phép và ghi công: giữ nguyên văn
-    r"|(^|/)(giay-phep|licen[sc]es?|third[_-]party)/|(^|/)[^/]*(licen[sc]e|notice|copying|ghi-cong|giay-phep)[^/]*$|(^|/)OFL[^/]*$"
+    r"|(^|/)third[_-]party[^/]*(/|$)|(^|/)oss_licenses\.dart$"
     # hồ sơ gửi hãng, tài liệu cho người làm dự án, tờ khai quyền riêng tư của Apple: không phải lời giới thiệu sản phẩm
     r"|(^|/)signpath/|^docs/store/antivirus\.md$|(^|/)(SECURITY|CONTRIBUTING|QUYET_DINH)\.md$|^\.github/(?!profile/)|(^|/)\.gitleaks\.toml$|\.xcprivacy$", re.I)
-CAU_GIAY_PHEP = re.compile(r"(?i)permission is hereby granted,? free of charge|[a-z]:\\+[^\"']*100% free")
+# Văn bản giấy phép và ghi công: giữ nguyên văn. Trang giao diện trùng tên (src/pages/license.astro) thì vẫn kiểm.
+BO_GIAY_PHEP = re.compile(r"(^|/)(giay-phep|licen[sc]es?)/|(^|/)[^/]*(licen[sc]e|notice|copying|ghi-cong|giay-phep)[^/]*$|(^|/)OFL[^/]*$", re.I)
+GIAO_DIEN = re.compile(r"\.(astro|[cm]?[jt]sx?|mdx|vue|svelte|html?|dart|kt|cs|rs|xaml|xml|arb)$", re.I)
+CAU_GIAY_PHEP = re.compile(r"(?i)permission is hereby granted,? free of charge|[a-z]:\\+[^\"']{0,300}100% free")
+DIEU_KHIEN = re.compile(r"[\x00-\x1f\x7f]")  # tên tệp có xuống dòng không được làm vỡ báo cáo
 CHU_THICH_THANG = {".ps1", ".sh", ".toml", ".yml", ".yaml", ".py"}
 OWNER_HE = {"tsumind-org", "tsugamelabs", "tsutmylink", "tsumind-dev"}
 
 
 def vi_pham(dong: str) -> bool:
-    return bool(MAU.search(CAU_GIAY_PHEP.sub("", unicodedata.normalize("NFC", dong))))
+    return bool(MAU.search(CAU_GIAY_PHEP.sub("", unicodedata.normalize("NFC", re.sub(r"&nbsp;|&#160;", " ", dong)))))
 
 
 def owner(goc: Path) -> str:
@@ -91,7 +95,8 @@ def main() -> int:
         p = goc / os.fsdecode(tho)
         ten = tho.decode("utf-8", errors="replace")
         cua_hang = ten.startswith(chung.VAN_QUET)
-        if ((ten.startswith(chung.BO_GOC) and not cua_hang) or chung.BO_MOI_CAP.search(ten) or chung.BO_TEN.search(ten) or BO_THEM.search(ten)
+        if ((ten.startswith(chung.BO_GOC) and not cua_hang) or chung.BO_MOI_CAP.search(ten) or BO_THEM.search(ten)
+                or ((chung.BO_TEN.search(ten) or BO_GIAY_PHEP.search(ten)) and not (BO_GIAY_PHEP.search(ten) and GIAO_DIEN.search(ten)))
                 or p.is_symlink() or not p.is_file() or chung.la_ban_sao_quy_uoc(goc, ten)):
             continue
         raw = p.read_bytes()
@@ -108,7 +113,7 @@ def main() -> int:
                 so_mien[ten] = so_mien.get(ten, 0) + 1
                 continue
             vp += 1
-            print(f"VI PHẠM {ten}:{i}: {d.strip()[:120]}")
+            print(f"VI PHẠM {DIEU_KHIEN.sub('?', ten)}:{i}: {d.strip()[:120]}")
     if so_mien:
         ds = ", ".join(f"{t} ({n})" for t, n in sorted(so_mien.items(), key=lambda x: -x[1])[:8])
         print(f"LƯU Ý {sum(so_mien.values())} dòng được miễn ở {len(so_mien)} tệp: {ds}")

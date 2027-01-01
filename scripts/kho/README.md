@@ -14,7 +14,9 @@ tsu-kho cai-dat --goc "/mnt/c/Users/<user>/OneDrive/TsuMIND-kho-khoa" --chu <age
 Máy thứ hai trở đi: lệnh trên in khoá công khai của máy. Ở **mỗi** máy kia chạy `tsu-kho them-may <tên> "<khoá công khai>"`, và ngược lại. Lấy khoá công khai từ chính phiên trên máy đó;
 `MUST NOT` lấy từ tệp để sẵn trên OneDrive.
 
-`them-may` cho máy kia **mở được mọi mục** máy này cất từ lúc đó. Chỉ cần dùng mục máy kia ghi, không muốn cho nó mở mục của mình thì thêm `--chi-ky`. Ai mở được mục của ai do chủ dự án quyết; chưa chốt thì dùng `--chi-ky`.
+`them-may` cho máy kia **mở được mọi mục** máy này cất từ lúc đó. Chỉ cần dùng mục máy kia ghi, không muốn cho nó mở mục của mình thì thêm `--chi-ky`. Chủ dự án chốt 02/01/2027: `dell` mở được mục của cả bốn máy; `lm`, `vp`, `asus` chỉ mở mục của mình và mục của dự án máy đó đang làm. Chưa có lệnh cho mở riêng từng mục, nên ở `dell` và giữa ba máy kia với nhau dùng `--chi-ky`.
+`--chi-ky` chỉ có hiệu lực ở máy chạy lệnh: **mọi máy mở được mục đều phải đặt** cho máy đó, không thì `cat-lai` ở máy còn lại sẽ mở mục cho nó. Bản `tsu-kho` trước `v@BAN_KE@` không có lựa chọn này: chạy lại `bash scripts/kho/cai-kho.sh` trước.
+
 Đổi từ `--chi-ky` sang mở được: `go-may` rồi `them-may` lại; mục có bản mới nhất do máy đó ghi thì `cat-lai` TRƯỚC khi gỡ. Mục cất trước khi tin nhau thì máy mới chưa mở được: ở máy mở được chạy `tsu-kho cat-lai <mục>`.
 
 ## 2. Dùng hằng ngày

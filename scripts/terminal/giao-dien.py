@@ -9,6 +9,7 @@ Máy Linux không phải WSL: chỉ kiểm starship và dòng nạp; màu, phôn
 """
 import json
 import os
+import re
 import shutil
 import sys
 import time
@@ -60,8 +61,8 @@ def doc_wt(tep):
 def lech_wt(d):
     """Khoá còn sai, xét cả hồ sơ Linux riêng vì nó thắng defaults."""
     goc = d["profiles"].get("defaults", {})
-    hs = [goc] + [p for p in d["profiles"].get("list", []) if isinstance(p, dict) and not p.get("hidden")
-                  and "wsl" in (str(p.get("source", "")) + str(p.get("commandline", ""))).lower()]
+    hs = [goc] + [p for p in (d["profiles"].get("list") or []) if isinstance(p, dict) and not p.get("hidden")
+                  and re.search("wsl|canonical", f"{p.get('source', '')} {p.get('commandline', '')}".lower())]
     sai = []
     for i, p in enumerate(hs):
         phong = p.get("font") if isinstance(p.get("font"), dict) else {}
@@ -76,10 +77,15 @@ def ghi_wt(tep, d):
     goc = d["profiles"].setdefault("defaults", {})
     goc["colorScheme"] = MUON["colorScheme"]
     goc["font"] = {**(goc["font"] if isinstance(goc.get("font"), dict) else {}), **MUON["font"]}
+    tep = tep.resolve()  # là liên kết thì ghi vào tệp thật, không thay mất liên kết
+    try:
+        nd = (json.dumps(d, ensure_ascii=False, indent=4) + "\n").encode("utf-8")
+    except UnicodeEncodeError:  # có nửa cặp ký tự thay thế
+        nd = (json.dumps(d, indent=4) + "\n").encode("ascii")
     sao = tep.with_name(f"{tep.name}.bak-{time.strftime('%Y%m%d-%H%M%S')}")
     shutil.copyfile(tep, sao)
     tam = tep.with_name(tep.name + ".tsu-tam")
-    tam.write_text(json.dumps(d, ensure_ascii=False, indent=4) + "\n", encoding="utf-8")
+    tam.write_bytes(nd)
     os.replace(tam, tep)
     print(f"ĐÃ GHI {tep} (sao lưu {sao.name})")
 
@@ -111,7 +117,11 @@ def main(doi):
                 thieu.append(f"Windows Terminal: {loi}")
                 continue
             if ghi and lech_wt({"profiles": {"defaults": d["profiles"].get("defaults", {})}}):
-                ghi_wt(tep, d)
+                try:
+                    ghi_wt(tep, d)
+                except OSError as e:
+                    thieu.append(f"Windows Terminal: không ghi được {tep} ({e.strerror})")
+                    continue
             sai = lech_wt(d)
             if sai:
                 thieu.append("Windows Terminal chưa đúng " + ", ".join(sai) + ("" if ghi else ": chạy giao-dien.py --ghi"))

@@ -2,6 +2,7 @@
 """test-tsu-kho.py - kiểm tsu-kho với HOME giả, kho giả, khoá giả. Không mạng, không chạm OneDrive hay khoá thật."""
 import base64
 import hashlib
+import json
 import os
 import shutil
 import signal
@@ -330,6 +331,8 @@ try:
     # Máy chỉ tin chữ ký
     goi("go-may", "lm")
     chk("--chi-ky: thêm được, không áp cho chính mình", goi("them-may", "lm", khoa_moi, "--chi-ky")[0] == 0 and goi("them-may", "vp", khoa_vp, "--chi-ky")[0] == 2)
+    tin = json.loads((T / "vp/.config/tsumind-kho/tin-cay.json").read_text())
+    chk("--chi-ky: không nằm trong may_tin, để bản cũ không mã hoá cho máy đó", "lm" not in tin["may_tin"] and "lm" in tin["may_chi_ky"])
     chk("một khoá không mang hai tên máy", goi("them-may", "lm2", khoa_moi)[0] == 2)
     chk("--chi-ky: them-may thường không lặng lẽ nới quyền", goi("them-may", "lm", khoa_moi)[0] == 2)
     goi("them-may", "vp", khoa_vp, may="lm")

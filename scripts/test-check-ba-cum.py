@@ -5,6 +5,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 import unicodedata
 import unittest
 from pathlib import Path
@@ -20,12 +21,13 @@ class Mau(unittest.TestCase):
     def test_bat(self):
         for d in ("Mã nguồn mở AGPL-3.0", "phần mềm nguồn mở", "Open source, AGPL-3.0", "a free, open-source app", "opensource app", "Không quảng cáo",
                   "không có quảng cáo", "không chứa bất kỳ quảng cáo", "No ads, no tracking", "ad-free", "MIỄN PHÍ", "Sao lưu ra tệp (miễn phí)", "free of charge",
-                  "100% free", "isAccessibleForFree: true", "offers: { price: '0' }", '"price": "0.00"', unicodedata.normalize("NFD", "miễn phí")):
+                  "100% free", "get it for free", "for free on Windows", "Miễn&nbsp;phí", "không hề có quảng cáo", "không bao giờ hiện quảng cáo", "không hiển thị quảng cáo",
+                  '"offers": {"price": 0, "priceCurrency": "VND"}', "isAccessibleForFree: true", "offers: { price: '0' }", '"price": "0.00"', unicodedata.normalize("NFD", "miễn phí")):
             self.assertTrue(c.vi_pham(d), d)
 
     def test_khong_bat(self):
         for d in ("Giấy phép AGPL-3.0", "Không thu tiền", "https://opensource.org/licenses/MIT", "nguồn mở rộng", "nguồn mở tệp", "quảng cáo có thưởng", "chi phí",
-                  "Permission is hereby granted, free of charge, to any person", r'"C:\\100% Free\\App"', 'price: "10"', "no address", "load-free", "mã nguồn công khai"):
+                  "Permission is hereby granted, free of charge, to any person", r'"C:\\100% Free\\App"', 'price: "10"', "no address", "load-free", "Waiting for free slot", "bật nguồn mở máy", "trang không có quảng cáo độc hại", '"price": 0,', "mã nguồn công khai"):
             self.assertFalse(c.vi_pham(d), d)
 
     def test_giay_phep_khong_che_loi_khac(self):
@@ -60,6 +62,19 @@ class ChayThat(unittest.TestCase):
                     "docs/store/antivirus.md", "docs/adr/1.md", "logs/a.md", ".github/ISSUE_TEMPLATE/a.yml", ".github/dependabot.yml", "ios/PrivacyInfo.xcprivacy", "test/a.dart",
                     "src/a.test.ts", "CHANGELOG.md", ".standards/a.md")
         self.assertEqual(self.chay({ten: "Miễn phí" for ten in ds}), (0, ""))
+
+    def test_trang_giao_dien_trung_ten_giay_phep(self):
+        ds = ("src/components/NoticeBanner.astro", "src/pages/license.astro", "src/pages/giay-phep/index.astro")
+        ma, ra = self.chay({ten: "Miễn phí" for ten in ds})
+        self.assertEqual((ma, ra.count("VI PHẠM")), (1, 3))
+
+    def test_ten_tep_xuong_dong(self):
+        self.assertIn("VI PHẠM a?b.md:1:", self.chay({"a\nb.md": "Miễn phí"})[1])
+
+    def test_khong_cham_bac_hai(self):
+        dau = time.monotonic()
+        c.vi_pham("a:\\" * 20000)
+        self.assertLess(time.monotonic() - dau, 5)
 
     def test_chu_thich_va_bang(self):
         self.assertEqual(self.chay({"a.ts": "// miễn phí", "b.ps1": "  # miễn phí", "docs/store/p.md": "| Giá | Miễn phí |"})[0], 0)

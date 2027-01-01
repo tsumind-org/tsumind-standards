@@ -41,7 +41,7 @@ from pathlib import Path
 
 CH = Path.home() / ".config" / "tsumind-kho"
 KHOA = CH / "may.key"
-TIN = CH / "tin-cay.json"      # {"goc":, "may":, "chu": [age1...], "may_tin": {tên: khoá công khai}, "chi_ky": [tên máy chỉ tin chữ ký]} - chỉ ở máy, không đọc từ OneDrive
+TIN = CH / "tin-cay.json"      # {"goc":, "may":, "chu": [age1...], "may_tin": {tên: khoá công khai}, "may_chi_ky": {tên: khoá, chỉ tin chữ ký}} - chỉ ở máy, không đọc từ OneDrive
 THAY = CH / "da-thay.json"     # phiên bản cao nhất từng thấy của mỗi mục: chống kho bị lùi về bản cũ
 SHM = Path("/dev/shm")
 LOAI = ("ky-phat-hanh", "ky-cap-nhat", "token", "cau-hinh", "du-lieu")
@@ -215,8 +215,7 @@ def noi_dung_ky(duong, du):
 
 def nguoi_nhan(tin):
     """Khoá được mở mục cất mới: khoá khôi phục và mọi máy đã tin, trừ máy chỉ tin chữ ký."""
-    bo = {tin["may_tin"][t] for t in tin.get("chi_ky", []) if t in tin["may_tin"]}
-    return tin["chu"] + sorted(k for k in tin["may_tin"].values() if k not in bo)
+    return tin["chu"] + sorted(tin["may_tin"].values())
 
 
 def kiem_ky(tin, f):
@@ -227,7 +226,8 @@ def kiem_ky(tin, f):
     du = duong.read_bytes()
     if tin.get("da_go", {}).get(ten_ky(f, tin)) == hashlib.sha256(du).hexdigest():
         raise MayDaGo(f"{f.name}: do máy '{may}' ghi trước khi bị gỡ. Không dùng; cất bản mới bằng --ban-moi.")
-    khoa = tin["may_tin"].get(may)
+    # Để riêng, không nằm trong may_tin: bản tsu-kho cũ sẽ báo chưa được tin chứ không mã hoá cho máy đó.
+    khoa = {**tin.get("may_chi_ky", {}), **tin["may_tin"]}.get(may)
     if not khoa:
         raise Loi(f"{f.name}: máy '{may}' chưa được tin. Máy mới thì them-may; bản về muộn của máy đã gỡ thì xem scripts/kho/README.md mục 3.")
     if not sig.is_file():
@@ -248,7 +248,8 @@ def giai_ma(tin, f, du):
     except Loi as e:
         # Tệp do chính máy này ghi thì luôn phải mở được: không mở được là khoá máy đã đổi, phải báo lỗi.
         if "no identity matched" in str(e) and MAU.match(f.name)["may"] != tin["may"]:
-            raise KhongMo(f"{f.name}: không mã hoá cho máy này (cất trước khi máy được tin). Chạy cat-lai ở máy mở được.")
+            raise KhongMo(f"{f.name}: không mã hoá cho máy này. Hoặc mục cất trước khi máy được tin (chạy cat-lai ở máy mở được), "
+                         "hoặc máy này chỉ được tin chữ ký (hỏi chủ dự án, đừng cat-lai).")
         raise Loi(f"{f.name}: {e}")
 
 
@@ -286,7 +287,6 @@ def ban_ke_tiep(tin, muc, ban_moi):
 
 
 def cat_vao(muc, tep, ban_moi):
-    tin = doc_tin()
     ow, repo, loai, ten = tach(muc)
     if not tep:
         raise Loi("Không có tệp nào để cất.")
@@ -296,6 +296,7 @@ def cat_vao(muc, tep, ban_moi):
         bao_bo(doc_env(tep[".env"])[1], "được cất nguyên vẹn trong tệp, nhưng 'chay' sẽ không nạp vào môi trường")
     bao_bo([k for k, du in tep.items() if k.startswith(".bien/") and not bien_dung(k[6:], du)], "được cất, nhưng 'chay' sẽ không nạp vào môi trường")
     with khoa_may():
+        tin = doc_tin()  # đọc trong khoá: danh sách tin có thể vừa đổi khi đang chờ
         v = ban_ke_tiep(tin, muc, ban_moi)
         luc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
         for i in range(1, 4):
@@ -905,8 +906,8 @@ def kiem():
     for x in loi:
         print(f"LỖI  {x}")
     print(f"tsu-kho: {len(muc)} mục, {sum(map(len, muc.values()))} bản, {len(loi)} lỗi, {len(khong_mo)} bản máy này không dùng được.")
-    if tin.get("chi_ky"):
-        print(f"Máy chỉ tin chữ ký, không mở được mục máy này cất: {', '.join(tin['chi_ky'])}")
+    if tin.get("may_chi_ky"):
+        print(f"Máy chỉ tin chữ ký, không mở được mục máy này cất: {', '.join(sorted(tin['may_chi_ky']))}")
     print("Chỉ kiểm thư mục trên máy này; biểu tượng OneDrive cho biết đã tải lên chưa.")
     return 1 if loi else 0
 
@@ -951,22 +952,23 @@ def them_may(ten, khoa, chi_ky=False):
         raise Loi("Tên máy hoặc khoá công khai sai khuôn (cần ssh-ed25519).")
     with khoa_may():
         tin = doc_tin()
-        if tin["may_tin"].get(ten, khoa) != khoa:
+        mo_duoc, chi = tin["may_tin"], tin.setdefault("may_chi_ky", {})
+        if {**chi, **mo_duoc}.get(ten, khoa) != khoa:
             raise Loi(f"Máy {ten} đã có khoá khác. Chủ dự án xác nhận rồi chạy go-may trước.")
-        if any(t != ten and k == khoa for t, k in tin["may_tin"].items()):
+        if any(t != ten and k == khoa for t, k in [*mo_duoc.items(), *chi.items()]):
             raise Loi("Khoá này đã thuộc một máy khác trong danh sách tin.")
         if chi_ky and ten == tin["may"]:
             raise Loi("Không đặt --chi-ky cho chính máy này: nó sẽ không mở được mục của mình.")
-        cu, da_chi_ky = ten in tin["may_tin"], ten in tin.get("chi_ky", [])
-        if da_chi_ky and not chi_ky:
+        cu = ten in mo_duoc
+        if ten in chi and not chi_ky:
             raise Loi(f"Máy {ten} đang chỉ được tin chữ ký. Muốn cho máy đó mở mục thì chủ dự án xác nhận, chạy go-may rồi them-may lại.")
-        tin["may_tin"][ten] = khoa
-        if chi_ky and not da_chi_ky:
-            tin["chi_ky"] = sorted([*tin.get("chi_ky", []), ten])
+        if chi_ky:
+            mo_duoc.pop(ten, None)
+        (chi if chi_ky else mo_duoc)[ten] = khoa
         ghi_json(TIN, tin)
     if chi_ky:
-        print(f"Đã tin chữ ký của máy {ten}. Mục máy này cất từ giờ thì máy {ten} không mở được."
-              + (" Mục cất trước đó thì máy đó vẫn mở được." if cu and not da_chi_ky else ""))
+        print(f"Đã tin chữ ký của máy {ten}. Mục máy này cất từ giờ thì máy {ten} không mở được. Máy khác mở được mục này cũng phải đặt --chi-ky cho {ten}."
+              + (" Mục cất trước đó thì máy đó vẫn mở được." if cu else ""))
         return
     print(f"Đã tin máy {ten}. Mục cất trước đó thì máy {ten} chưa mở được: chạy cat-lai cho mục máy đó cần.")
 
@@ -974,7 +976,7 @@ def them_may(ten, khoa, chi_ky=False):
 def go_may(ten):
     with khoa_may():
         tin = doc_tin()
-        if ten == tin["may"] or ten not in tin["may_tin"]:
+        if ten == tin["may"] or ten not in {**tin.get("may_chi_ky", {}), **tin["may_tin"]}:
             raise Loi(f"Không gỡ được '{ten}': là chính máy này, hoặc không có trong danh sách tin.")
         # Nhớ mã băm các bản đang có chữ ký đúng, để số bản đi tiếp được. Bản do khoá bị trộm ký về sau thì không có trong danh sách.
         for ds in moi_muc(tin)[0].values():
@@ -982,9 +984,8 @@ def go_may(ten):
                 if MAU.match(f.name)["may"] == ten:
                     with contextlib.suppress(Loi, OSError):
                         tin.setdefault("da_go", {})[ten_ky(f, tin)] = hashlib.sha256(kiem_ky(tin, f)).hexdigest()
-        del tin["may_tin"][ten]
-        if ten in tin.get("chi_ky", []):
-            tin["chi_ky"].remove(ten)
+        for ds in (tin["may_tin"], tin.get("may_chi_ky", {})):
+            ds.pop(ten, None)
         ghi_json(TIN, tin)
         con = [k for k, ds in moi_muc(tin)[0].items() if MAU.match(max(ds)[1].name)["may"] == ten]
     print(f"Đã thôi tin máy {ten}. Máy đó vẫn mở được các bản đã cất trước đây: xoay token, và chạy cat-lai cho các mục còn dùng.")
