@@ -23,7 +23,11 @@
    "het": 1798850150
   }
  ],
- "the": null,
+ "the": {
+  "may": "dell",
+  "nhanh": "dell/docs/tro-choi-khoa-het-van",
+  "het": 1798814971
+ },
  "adr": [
   {
    "so": 66,
@@ -42,6 +46,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798809571,
+   "may": "dell",
+   "nhanh": "dell/docs/tro-choi-khoa-het-van",
+   "viec": "giu"
+  },
   {
    "luc": 1798807405,
    "may": "dell",
