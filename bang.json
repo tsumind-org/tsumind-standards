@@ -26,6 +26,15 @@
    ],
    "viec": "ngoại lệ sao lưu ván chơi ADR-0070",
    "het": 1798862383
+  },
+  {
+   "may": "dell",
+   "nhanh": "dell/docs/lien-ket-duyet",
+   "vung": [
+    "docs/AGENT_PROTOCOL.md"
+   ],
+   "viec": "mục 6.8 liên kết duyệt",
+   "het": 1798862893
   }
  ],
  "the": null,
@@ -52,6 +61,15 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798819693,
+   "may": "dell",
+   "nhanh": "dell/docs/lien-ket-duyet",
+   "viec": "nhan",
+   "vung": [
+    "docs/AGENT_PROTOCOL.md"
+   ]
+  },
   {
    "luc": 1798819183,
    "may": "dell",
