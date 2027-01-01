@@ -8,6 +8,7 @@
 `--ghi` có khuôn cứng, không nhận nội dung từ người gọi:
   1. Ruleset thẻ `release-tags` (chặn sửa, xoá, đẩy ép `v*`, không ai vượt) và `release-tags-admin-only` (chỉ quản trị tạo thẻ).
      Chưa có thì tạo; đã có cùng tên thì chỉ THÊM luật/khuôn thẻ còn thiếu, bật lại, bỏ người vượt thừa. Không xoá, không bớt.
+     Thiếu người vượt thì báo TRƯỢT mà không tự thêm: đó là nới quyền, chủ dự án đặt tay.
   2. Environment ký: chưa có thì tạo (người duyệt, chỉ thẻ `v*`, quản trị không vượt được). Đã có thì KHÔNG sửa, chỉ báo chỗ lệch;
      ngoại lệ: lần tạo trước dở dang (đúng khuôn nhưng danh sách thẻ rỗng) thì thêm nốt thẻ `v*`.
 Không đụng ruleset nhánh, không đọc giá trị secret, không chạm khoá ký. Bản cũ của ruleset được chép vào
@@ -117,6 +118,16 @@ def siet(ten: str, cu: dict) -> tuple[dict, list[str]]:
     return moi, doi
 
 
+def thieu_nguoi_vuot(ten: str, cu: dict) -> list[str]:
+    """Khuôn có người vượt mà ruleset không có: quản trị không tạo được thẻ. Chỉ báo, `--ghi` không thêm vì đó là nới quyền."""
+    khoa = lambda a: (a.get("actor_type"), a.get("actor_id"))
+    co = {khoa(a) for a in cu.get("bypass_actors") or []}
+    if all(khoa(a) in co for a in KHUON[ten]["vuot"]):
+        return []
+    return ["thiếu người vượt Repository admin theo khuôn nên quản trị không tạo được thẻ v* (hay gặp sau khi repo đổi chủ); "
+            "chủ dự án thêm tay: Settings > Rules > Rulesets, mục Bypass list"]
+
+
 def lay_ruleset(repo: str) -> dict:
     """{tên: ruleset đầy đủ} của các ruleset THẺ đặt ở cấp repo. Trùng tên thì dừng."""
     ra = {}
@@ -206,7 +217,7 @@ def kiem(repo: str, mt: str, chi_the: bool = False) -> bool:
     print(repo)
     co = lay_ruleset(repo)
     for ten in KHUON:
-        dong(f"ruleset {ten}", siet(ten, co[ten])[1] if ten in co else ["chưa có"])
+        dong(f"ruleset {ten}", siet(ten, co[ten])[1] + thieu_nguoi_vuot(ten, co[ten]) if ten in co else ["chưa có"])
     if chi_the:
         return dat
     dong(f"Environment {mt}", lech_moi_truong(repo, mt))
