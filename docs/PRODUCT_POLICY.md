@@ -1,7 +1,8 @@
-# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v8.6.0)
+# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v8.7.0)
 
 > Áp dụng cho MỌI phần mềm / tool / app / trò chơi / website sản phẩm của hệ sinh thái TsuMIND, ở mọi giai đoạn xây
 > dựng và phát triển. Quyết định của chủ dự án ngày **19/11/2026**. Tài liệu này nói **sản phẩm phải như thế nào**;
+> **v8.7.0** (02/01/2027, bộ quy ước v@BAN_KE@, chủ dự án yêu cầu, [ADR-0072](adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md)): mục 3.8, 6 - trò chơi có đăng nhập Google và chế độ khách.
 > **v8.6.0** (02/01/2027, bộ quy ước v13.200.0, chủ dự án giao chọn): mục 3.7 - sản phẩm không dùng ba cụm "mã nguồn mở", "không quảng cáo", "miễn phí", cổng `check-ba-cum.py`.
 > **v8.5.0** (02/01/2027, bộ quy ước v13.200.0, chủ dự án duyệt, [ADR-0071](adr/0071-lop-hoc-co-tai-khoan-giao-vien.md)): mục 7 - website lớp học TsuClass có tài khoản giáo viên, máy chủ giữ dữ liệu lớp.
 > **v8.4.0** (01/01/2027, bộ quy ước v13.199.0, chủ dự án duyệt, [ADR-0069](adr/0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md), [ADR-0070](adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md)): mục 1, 3, 7 - trò chơi có tên trong ADR được có bản quốc tế với quảng cáo có thưởng và được sao lưu ván chơi vào Google Drive của người chơi.
@@ -229,6 +230,7 @@ họ, sản phẩm không tự chen vào để xin gì.
    tài khoản ([`AUTH_AND_ACCOUNT.md`](AUTH_AND_ACCOUNT.md) 14.4), mời mua bất cứ thứ gì, xin đánh giá app
    (kể cả In-App Review API của Play/App Store), giới thiệu tính năng mới bằng hộp thoại tự bật, mời theo dõi mạng xã
    hội/bản tin, khảo sát.
+   Ngoại lệ: màn hình chọn lối vào của trò chơi ở lần mở đầu ([ADR-0072](adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md) mục 2.1), chỉ hiện đến khi người chơi đã chọn.
 2. Lối vào cho các việc trên chỉ ở **chỗ cố định, thụ động** (Cài đặt, trang Giới thiệu, menu) hoặc **phản hồi cú bấm**
    của người dùng. "Có gì mới" chỉ ở ghi chú phát hành và mục Giới thiệu.
 3. Thông báo hệ điều hành chỉ cho việc **người dùng đã tự bật** và gắn với dữ liệu của chính họ (vd. nhắc lịch họ tự đặt,
@@ -392,7 +394,9 @@ sản phẩm `MUST` có từ phiên bản đầu, không để "làm sau":
   mã đọc dữ liệu không tin cậy, cảnh báo = lỗi, crypto-agility): [`LANGUAGE_SELECTION.md`](LANGUAGE_SELECTION.md) mục 5.2.
 - Dữ liệu nhạy cảm mã hoá khi lưu (Keystore/Keychain/DPAPI); đồng bộ chỉ trực tiếp giữa thiết bị (`LOCAL_SYNC.md`);
   chỉ TLS; ghim khoá ký cập nhật; chống can thiệp và bắt buộc cập nhật theo [`APP_INTEGRITY.md`](APP_INTEGRITY.md).
-- **Không tài khoản/đăng nhập trong sản phẩm** (ADR-0008; ngoại lệ: app có tên ở mục 4 ADR-0044, trò chơi có tên ở mục 4 ADR-0070 được đăng nhập Google tuỳ chọn để sao lưu, website lớp học có tên ở mục 4 ADR-0071); không mua bán, không kiểm quyền lợi (ADR-0030); lối ra ngoài app qua danh sách
+- **Trò chơi** ([ADR-0072](adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md)): `MUST` có "Đăng nhập bằng Google" và "Chơi với tư cách khách"; khách chỉ lưu điểm trên máy,
+  không xếp hạng, không đồng bộ, gỡ trò chơi là mất.
+- **Không tài khoản/đăng nhập trong sản phẩm** (ADR-0008; ngoại lệ: app có tên ở mục 4 ADR-0044, trò chơi theo ADR-0072, website lớp học có tên ở mục 4 ADR-0071); không mua bán, không kiểm quyền lợi (ADR-0030); lối ra ngoài app qua danh sách
   trắng URL ghim trong mã (mục 3.9).
 - Chuỗi cung ứng: phụ thuộc ghim phiên bản + lockfile, Dependabot, cổng audit trong CI, gitleaks, CodeQL, SBOM,
   Sigstore, chứng thực nguồn gốc dựng.
@@ -445,7 +449,7 @@ phải nêu đúng thứ Google thu ở bản quốc tế và việc sao lưu v�
 - [ ] Chỉ tiếng Việt (ADR-0021; trừ bản quốc tế theo ADR-0069): lần chạy đầu tiếng Việt kể cả hệ thống `en`, giao diện = Hệ thống; có test (mục 1.4).
 - [ ] Chuỗi giao diện trong một tệp chuỗi `vi`, không chuỗi viết cứng; không tệp ngôn ngữ thứ hai (trừ bản dịch kế thừa của fork).
 - [ ] Không SDK quảng cáo, không quyền `AD_ID`; tờ khai cửa hàng "không quảng cáo" (bản quốc tế theo ADR-0069: đủ mục 2, 3 của ADR đó, đã soi APK/AAB của cả hai bản).
-- [ ] Không thông báo làm phiền (mục 3.8): 0 lời mời đăng nhập/mua/đánh giá tự hiện; không xin quyền thông báo lúc mở đầu.
+- [ ] Không thông báo làm phiền (mục 3.8): 0 lời mời đăng nhập/mua/đánh giá tự hiện (trừ màn hình chọn lối vào của trò chơi, ADR-0072); không xin quyền thông báo lúc mở đầu.
 - [ ] Không bán gì (mục 3, ADR-0030): 0 mã Pro, Play Billing/IAP, mã sản phẩm cửa hàng, `.tsulic`, chủ đề/huy hiệu Pro,
   nhắc gia hạn, chuỗi "Pro"; tờ khai cửa hàng "không có mua hàng trong ứng dụng".
 - [ ] Không dùng ba cụm "mã nguồn mở", "không quảng cáo", "miễn phí" (mục 3.7): `check-ba-cum.py` ĐẠT.

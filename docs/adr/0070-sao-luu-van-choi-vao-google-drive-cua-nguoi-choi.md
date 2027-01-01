@@ -2,6 +2,7 @@
 
 - **Trạng thái**: ĐÃ CHẤP NHẬN - chủ dự án duyệt trực tiếp 01/01/2027 ở phiên bộ quy ước, bộ quy ước `v13.199.0`
 - **Ngày**: 01/01/2027
+- **Sửa bởi**: [ADR-0072](0072-tro-choi-dang-nhap-google-va-che-do-khach.md) (02/01/2027): mọi trò chơi được duyệt đăng nhập; nút đăng nhập có ở màn hình đầu; xếp hạng theo ADR-0072 mục 2.4
 - **Liên quan**: [ADR-0008](0008-du-lieu-tuyet-doi-o-thiet-bi.md) mục 2.2; [`PRODUCT_POLICY.md`](../PRODUCT_POLICY.md) mục 7;
   [`AUTH_AND_ACCOUNT.md`](../AUTH_AND_ACCOUNT.md) mục 3; phiếu kênh #60
 
@@ -17,6 +18,8 @@ không có máy chủ nào nhận dữ liệu người chơi; ai không đăng n
 - Nút "Đăng nhập Google để sao lưu" chỉ nằm trong Cài đặt. `MUST NOT` tự mở hộp đăng nhập, tự nhắc, hay đặt nút ở màn hình chính, cuối ván.
 - Không đăng nhập thì chơi đủ mọi thứ. Đăng nhập không kèm phần thưởng.
 - Trước khi mở trang của Google phải có hộp thoại ngắn nói rõ sao lưu gì, lưu ở đâu, xoá thế nào.
+
+(Vị trí nút đã sửa bởi ADR-0072 mục 2.1: có ở màn hình đầu.)
 
 ### 2.2. Dữ liệu và quyền
 
@@ -42,6 +45,8 @@ Website của trò chơi chỉ hướng dẫn cách làm trong app và trong tra
 - **Chưa làm đăng nhập Facebook.** Facebook chỉ cho biết người dùng là ai, không có nơi lưu ván chơi, nên phải có máy chủ riêng giữ dữ liệu; SDK của Meta lại tự gửi dữ liệu. SDK Facebook vẫn bị cấm.
 - Không bảng xếp hạng, không danh sách bạn, không Google Play Games.
 
+(Bảng xếp hạng đã sửa bởi ADR-0072 mục 2.4.)
+
 ### 2.6. Trẻ em và khai báo
 
 - Không hỏi tuổi chỉ để bật nút. Tài khoản Google của trẻ do phụ huynh quản lý thì Google quyết định cho hay không; app coi từ chối là bình thường.
@@ -60,7 +65,7 @@ Website của trò chơi chỉ hướng dẫn cách làm trong app và trong tra
 
 ## 4. Sản phẩm được duyệt
 
-Mỗi dòng `MUST` do chủ dự án duyệt. Agent không tự thêm. Trò chơi chưa có dòng ở đây thì không hiện nút đăng nhập.
+Mỗi dòng `MUST` do chủ dự án duyệt. Agent không tự thêm. (Đã sửa bởi ADR-0072 mục 2.3: mọi trò chơi được duyệt sẵn, agent thêm dòng.) Trò chơi chưa có dòng ở đây thì không hiện nút đăng nhập.
 
 | Trò chơi | `product` | Duyệt |
 | --- | --- | --- |

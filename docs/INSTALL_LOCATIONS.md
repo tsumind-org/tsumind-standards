@@ -1,4 +1,4 @@
-# VỊ TRÍ CÀI ĐẶT VÀ DỮ LIỆU CHUẨN (v1.4.2)
+# VỊ TRÍ CÀI ĐẶT VÀ DỮ LIỆU CHUẨN (v1.5.0)
 
 > **Bắt buộc cho mọi phần mềm, app, trò chơi, công cụ chạy trên máy người dùng của hệ TsuMIND** (chủ dự án 02/12/2026, quyết định
 > D-NB3 phiếu `20261202-NB1`, Phase CN2, bộ quy ước v13.22.0). Mục tiêu: mọi sản phẩm cài ở **cùng một kiểu chỗ** trên ổ hệ thống, theo
@@ -49,7 +49,8 @@
 2. **Dữ liệu người dùng ở đúng thư mục dữ liệu của hệ điều hành** theo bảng mục 2 (`MUST`), trên ổ hệ thống, chỉ người dùng hiện tại đọc
    được.
 3. **Tách ba loại**: chương trình (thay được khi cập nhật), dữ liệu người dùng (giữ qua mọi bản), bộ đệm/nhật ký (xoá được bất cứ lúc
-   nào). Cập nhật/gỡ chương trình `MUST NOT` xoá dữ liệu người dùng (gỡ cài đặt MAY hỏi "xoá cả dữ liệu?", mặc định KHÔNG xoá).
+   nào). Cập nhật/gỡ chương trình `MUST NOT` xoá dữ liệu người dùng (gỡ cài đặt MAY hỏi "xoá cả dữ liệu?", mặc định KHÔNG xoá). Ngoại lệ: trò
+   chơi xoá dữ liệu chế độ khách khi gỡ cài đặt, không xoá khi cập nhật ([ADR-0072](adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md) mục 2.2).
 4. **Tên thư mục hiển thị** `TsuMIND`, sản phẩm `<Sp>` = tên chuẩn viết liền theo `NAMING_CONVENTION.md` (vd. `TsuCwico`, `TsuTramon`);
    dạng chữ thường `tsumind`/`<sp>` ở nơi hệ điều hành quen chữ thường (Linux, định danh reverse-DNS `com.tsumind.<sp>`).
 5. **Thống nhất `TsuMIND`** (`MUST`, chỉ đạo chủ dự án 09/12/2026): chương trình, dữ liệu, bộ đệm, lối tắt đều nằm dưới một thư mục/nhóm
@@ -248,4 +249,4 @@ Bản đã phát hành đang lưu chỗ khác bảng mục 2 ⇒ bản kế ti�
   22/12/2026, **từ 23/12/2026 TRƯỢT** (cả khi workflow phát hành chưa gọi cổng).
 - `docs/ARCHITECTURE.md` của repo ghi bảng ba thư mục thật (chương trình, dữ liệu, bộ đệm) + công cụ đóng gói.
 - Test (`MUST` khi app tự tính đường dẫn): đường dẫn dữ liệu dựng từ API hệ điều hành ra đúng `TsuMIND\<Sp>`; không nằm dưới thư mục
-  chương trình; bước chép mục 6 (nếu có). Kiểm tay mỗi bản phát hành lớn trên Windows thật: cài không UAC, gỡ không xoá dữ liệu.
+  chương trình; bước chép mục 6 (nếu có). Kiểm tay mỗi bản phát hành lớn trên Windows thật: cài không UAC, gỡ không xoá dữ liệu (trò chơi: xoá dữ liệu khách, ADR-0072).
