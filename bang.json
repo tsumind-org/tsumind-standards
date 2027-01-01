@@ -48,11 +48,7 @@
    "het": 1798872930
   }
  ],
- "the": {
-  "may": "dell",
-  "nhanh": "dell/docs/adr-tsuclass",
-  "het": 1798835375
- },
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -86,6 +82,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798830581,
+   "may": "dell",
+   "nhanh": "dell/docs/adr-tsuclass",
+   "viec": "nha"
+  },
   {
    "luc": 1798829975,
    "may": "dell",
