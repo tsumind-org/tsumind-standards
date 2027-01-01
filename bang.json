@@ -1,37 +1,6 @@
 {
  "v": 1,
- "vung": [
-  {
-   "may": "dell",
-   "nhanh": "dell/feat/tro-choi-quoc-te-va-dang-nhap",
-   "vung": [
-    "docs/PRODUCT_POLICY.md",
-    "docs/AUTH_AND_ACCOUNT.md",
-    "docs/APP_INTEGRITY.md",
-    "docs/STORE_SUBMISSION.md",
-    "docs/LEGAL_COMPLIANCE.md",
-    "AGENTS.md",
-    "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
-    "docs/adr/0056-chan-dung-khi-bi-can-thiep.md",
-    "scripts/check-network-egress.sh",
-    "scripts/test-check-network-egress.sh",
-    "scripts/check-install-update.sh",
-    "docs/adr/0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md",
-    "docs/adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md",
-    "docs/adr/0021-chi-tieng-viet-uu-tien-toc-do.md",
-    "docs/DISTRIBUTION_TRUST.md",
-    "docs/adr/0056*",
-    "templates/legal/PRIVACY_POLICY.md",
-    "docs/LOCAL_SYNC.md",
-    "docs/adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md",
-    "scripts/check-store-declarations.py",
-    "scripts/test-check-store-declarations.py",
-    "templates/AGENTS.downstream.md"
-   ],
-   "viec": "sửa góp ý rà trò chơi",
-   "het": 1798864082
-  }
- ],
+ "vung": [],
  "the": null,
  "adr": [
   {
@@ -61,6 +30,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798822190,
+   "may": "dell",
+   "nhanh": "dell/feat/tro-choi-quoc-te-va-dang-nhap",
+   "viec": "tra",
+   "cua": [
+    "dell",
+    "dell/feat/tro-choi-quoc-te-va-dang-nhap"
+   ]
+  },
   {
    "luc": 1798822185,
    "may": "dell",
