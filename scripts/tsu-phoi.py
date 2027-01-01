@@ -480,13 +480,21 @@ def l_so_adr(a):
 
 
 def duoc_giao(may, goc, sha):
-    """{nhãn máy giao: [commit]} của các commit `Giao-may: <may>` trên nhánh."""
-    ra = {}
+    """{nhãn máy giao: [commit]} của các commit `Giao-may:` trên nhánh, gồm cả giao dây chuyền (A giao B, B giao `may`)."""
+    luot = []
     for d in git("log", "--format=%H%x1f%(trailers:key=Giao-may,valueonly,separator=%x2C)%x1f%(trailers:key=Machine,valueonly,separator=%x2C)",
                  f"{goc}..{sha}").splitlines():
         c, toi, tu = d.split("\x1f")
-        if toi.strip() == may:
-            ra.setdefault(tu.strip(), []).append(c)
+        luot.append((c, toi.strip(), tu.strip()))
+    toi_duoc, ra = {may}, {}
+    while True:
+        them = {tu for _, toi, tu in luot if toi in toi_duoc and tu} - toi_duoc
+        if not them:
+            break
+        toi_duoc |= them
+    for c, toi, tu in luot:
+        if toi in toi_duoc and tu != may:
+            ra.setdefault(tu, []).append(c)
     return ra
 
 

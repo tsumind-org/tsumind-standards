@@ -183,14 +183,23 @@ def kiem_phat_hanh(goc, chung, doi, mau):
     loi = []
     if thuc != dung:
         loi.append("VERSION là %s, tính từ các mẩu phải là %s" % (thuc, dung))
-    cl = (goc / "CHANGELOG.md").read_text("utf-8")
-    m = re.search(r"^## %s - .*?(?=^## |\Z)" % re.escape(dung), cl, re.M | re.S)
-    co = set(m.group(0).split("\n")) if m else set()
-    thieu = [d for d in than_gop(cho).replace(CHO, "v" + dung).split("\n") if d not in co and d.strip()]
-    if thieu:
-        loi.append("CHANGELOG.md thiếu %d dòng của các mẩu ở mục %s, đầu tiên: %s" % (len(thieu), dung, thieu[0][:80]))
+    # Dựng lại đúng CHANGELOG mà `gom` phải ra, chỉ lấy ngày từ bản trong PR.
+    cl = git("show", "HEAD:CHANGELOG.md")
+    m = re.search(r"^## %s - (\d{2}/\d{2}/\d{4})$" % re.escape(dung), cl, re.M)
+    if not m:
+        loi.append("CHANGELOG.md thiếu mục `## %s - DD/MM/YYYY`" % dung)
+    else:
+        nay = dt.datetime.strptime(m.group(1), "%d/%m/%Y").date()
+        phai = chen_nhat_ky(git("show", chung + ":CHANGELOG.md"), dung, nay, than_gop(cho).replace(CHO, "v" + dung))
+        if cl != phai:
+            a, b = cl.split("\n"), phai.split("\n")
+            k = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+            loi.append("CHANGELOG.md khác kết quả của `gom --ghi` từ dòng %d" % (k + 1))
+    for d in git("diff", "--raw", "--no-renames", "-z", chung, "HEAD").split("\0"):
+        if d.startswith(":") and d.split()[4] in ("M", "T") and d[1:7] != d[8:14]:
+            loi.append("PR phát hành không đổi quyền hay kiểu tệp (%s -> %s)" % (d[1:7], d[8:14]))
     for t, kieu in sorted(doi.items()):
-        if t in SO_SACH or t.startswith(MIEN):
+        if t in SO_SACH or t.startswith("logs/") or (kieu == "D" and t.startswith("changes/") and t != "changes/README.md"):
             continue
         cu = git("show", "%s:%s" % (chung, t)) if kieu == "M" else None
         if cu is None or git("show", "HEAD:" + t) != cu.replace(CHO, "v" + dung):

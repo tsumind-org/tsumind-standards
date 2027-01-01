@@ -436,8 +436,8 @@ Quy trình đổi giao diện:
    rồi chạy `node scripts/gen-product-palette.mjs <id>`, không sửa tay `colors`).
 2. Chạy `node scripts/build-tokens.mjs` để sinh lại `tokens/tokens.css` và `tokens/products.css`.
 3. Chạy `node scripts/check-contrast.mjs` và `node scripts/check-products.mjs` - phải đạt toàn bộ.
-4. Chạy `./scripts/make-manifest.sh` rồi `./scripts/check-standards.sh`.
-5. Tăng phiên bản theo [`VERSIONING.md`](VERSIONING.md) mục 1 - **đổi giá trị một token
+4. Chạy `./scripts/check-standards.sh`.
+5. Ghi mẩu thay đổi với mức theo [`VERSIONING.md`](VERSIONING.md) mục 1, 1.1 - **đổi giá trị một token
    màu ở lớp nền luôn là thay đổi phá vỡ (MAJOR)**, kể cả khi chỉ để sửa lỗi. Thêm sản phẩm mới là MINOR; đổi
    màu của MỘT sản phẩm là MINOR kèm phiếu sang đúng repo đó.
 6. Repo con chạy `./scripts/sync-standards.sh` và tự cập nhật ở lần build kế tiếp.

@@ -142,9 +142,22 @@ class ThayDoi(unittest.TestCase):
         self.viet("logs/STATE.md", "s\n")
         self.luu("phat hanh")
         self.chay("kiem", "--goc", "main")
-        self.viet("docs/b.md", self.doc("docs/b.md") + "thêm\n")
-        self.luu("kem")
-        self.assertIn("không kèm thay đổi khác: docs/b.md", self.chay("kiem", "--goc", "main", ma=1))
+        cl = self.doc("CHANGELOG.md")
+        for tep, chu, mong in [
+                ("docs/b.md", self.doc("docs/b.md") + "thêm\n", "khác: docs/b.md"),
+                (".github/workflows/a.yml", "x\n", "khác: .github/workflows/a.yml"),
+                ("proposals/a.md", "x\n", "khác: proposals/a.md"),
+                ("CHANGELOG.md", cl[:cl.index("## 1.2.3")], "khác kết quả"),
+                ("CHANGELOG.md", cl.replace("- cũ", "- cũ\n- bịa"), "khác kết quả"),
+                ("CHANGELOG.md", cl.replace("\n## 1.2.3", "- bịa\n\n## 1.2.3"), "khác kết quả")]:
+            with self.subTest(tep=tep, mong=mong):
+                self.viet(tep, chu)
+                self.luu("kem")
+                self.assertIn(mong, self.chay("kiem", "--goc", "main", ma=1))
+                self.git("reset", "-q", "--hard", "HEAD~1")
+        (self.g / "docs/a.md").chmod(0o755)
+        self.luu("quyen")
+        self.assertIn("không đổi quyền", self.chay("kiem", "--goc", "main", ma=1))
 
     def test_pr_thuong_sua_manifest_hoac_them_muc(self):
         self.nhanh("x", "patch", "docs/b.md")

@@ -23,7 +23,7 @@
 - [ ] `node scripts/check-contrast.mjs` đạt (nếu đụng màu)
 - [ ] `gitleaks detect --redact` sạch
 - [ ] Có mẩu thay đổi trong `changes/` (`python3 scripts/thay-doi.py moi --muc ...`), không tự sửa `VERSION`, `CHANGELOG.md`, `MANIFEST.sha256`
-- [ ] PR phát hành: `thay-doi.py gom --ghi`, `make-manifest.sh`, không kèm thay đổi nào khác
+- [ ] PR phát hành: `thay-doi.py gom --ghi`, `make-manifest.sh`, không kèm thay đổi nào khác ngoài `logs/`
 
 ## Rủi ro và đường lùi
 

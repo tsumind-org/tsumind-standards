@@ -581,6 +581,7 @@ def main(argv: list[str] | None = None) -> int:
                 continue
             if "bypass_actors" not in rs:  # GitHub ẩn trường này khi token thiếu quyền: không được coi là "khớp mẫu"
                 print(f"{repo} #{tom['id']} `{rs.get('name')}`: LỖI ĐỌC - không đọc được danh sách người vượt (cần token admin)")
+                co_phu = True  # như trên: có thể chính nó đang phủ nhánh
                 loi += 1
                 continue
             moi, doi = bien_doi(rs, doi_check, bo_check, repo in MOT_NGUOI, giu_khoa_bot, repo in KHOA_BOT)

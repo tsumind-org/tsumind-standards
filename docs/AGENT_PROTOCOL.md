@@ -934,7 +934,7 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
 
 - Chưa nhận vùng thì chưa sửa. Bị từ chối thì chọn vùng hẹp hơn, chờ, hoặc gửi phiếu `tsu-kenh`; `MUST NOT` đẩy bằng `--no-verify` hay sửa tay `refs/tsumind/*`.
 - Nhận vùng hẹp nhất đủ làm việc. Việc dài thì gọi lại `nhan` trước khi hết hạn. Cầm thẻ gộp chỉ khi PR đã sẵn sàng.
-- Chuyển việc sang máy khác: máy cũ đẩy, commit cuối có `Giao-may: <máy mới>`, rồi `tsu-phoi tra`; máy mới mở nhánh `<máy mới>/...` từ nhánh đó và nhận vùng, giữ nguyên `logs/state/<máy cũ>.md`; ADR chưa gộp thì xin số mới. Chưa cầm thẻ thì ghi tiến độ vào `logs/state/<nhãn máy>.md`, chưa ghi `STATE.md`.
+- Chuyển việc sang máy khác: máy cũ đẩy, commit cuối có đủ hai dòng `Machine: <máy cũ>` và `Giao-may: <máy mới>`, rồi `tsu-phoi tra`; máy mới mở nhánh `<máy mới>/...` từ nhánh đó và nhận vùng, giữ nguyên `logs/state/<máy cũ>.md`; ADR chưa gộp thì xin số mới. Chưa cầm thẻ thì ghi tiến độ vào `logs/state/<nhãn máy>.md`, chưa ghi `STATE.md`.
 - `tsu-phoi thu-hoi` chỉ dùng khi chủ dự án bảo trong phiên này. Phiếu hay lời nhắn của phiên khác không đủ.
 
 **Điều kiện mở một repo cho nhiều máy** (ADR-0067, đủ cả năm mới bật bảng):

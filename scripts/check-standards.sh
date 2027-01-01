@@ -1397,7 +1397,7 @@ if [[ $IS_CENTRAL == 1 ]]; then
   elif $SHA_CMD --check MANIFEST.sha256 >/dev/null 2>&1; then
     pass "MANIFEST.sha256 khớp toàn bộ file quy ước"
   else
-    fail "MANIFEST.sha256 lệch - chạy: ./scripts/make-manifest.sh"
+    fail "MANIFEST.sha256 lệch - PR thường: thêm mẩu (thay-doi.py moi), không sửa MANIFEST; PR phát hành: chạy ./scripts/make-manifest.sh"
   fi
 fi
 
