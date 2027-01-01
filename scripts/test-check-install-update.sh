@@ -259,14 +259,17 @@ STANDARDS_TEST=1 STANDARDS_TODAY=20270201 ca "G chỉ web: không đòi unoffici
 
 # ---- ADR-0056: luật K dừng khi app đang bị can thiệp ----
 tp() { moi; printf '%s\n' "$AI_OK" | sed 's/"badge"/'"$1"'"unofficial_test":{"na":"x"},"relaunch":{"na":"x"},"no_skip_test":{"na":"x"},"badge"/'"${2:-}" > "$R/app-integrity.json"; }
-tp ''; STANDARDS_TEST=1 STANDARDS_TODAY=20270430 ca "K thiếu tamper_test ngày 30/04/2027: LƯU Ý" dat "update_gate.tamper_test"
-STANDARDS_TEST=1 STANDARDS_TODAY=20270501 ca "K thiếu tamper_test từ 01/05/2027: TRƯỢT" truot "update_gate.tamper_test"
+tp ''; STANDARDS_TEST=1 STANDARDS_TODAY=20290101 ca "K thiếu tamper_test: chỉ LƯU Ý, không có hạn" dat "update_gate.tamper_test"
 tp '"tamper_test":"t.dart",'; STANDARDS_TEST=1 STANDARDS_TODAY=20270501 ca "K tamper_test có thật: đạt" dat ""
 tp '"tamper_test":{"na":"CLI chạy một lượt"},'; STANDARDS_TEST=1 STANDARDS_TODAY=20270501 ca "K tamper_test na có lý do: đạt" dat ""
 tp '"tamper_test":{"na":" "},'; ca "K na trống: TRƯỢT ngay" truot "update_gate.tamper_test"
 tp '"tamper_test":"khong-co.dart",'; ca "K trỏ tệp không có: TRƯỢT ngay" truot "update_gate.tamper_test"
 tp '"tamper_test":"..\/t.dart",'; ca "K trỏ ra ngoài repo: TRƯỢT ngay" truot "update_gate.tamper_test"
 tp '"tamper_test":true,'; ca "K sai kiểu: TRƯỢT ngay" truot "update_gate.tamper_test"
+tp '"tamper_test":"README.md",'; printf 'x\n' > "$R/README.md"; ca "K trỏ tệp không phải mã: TRƯỢT ngay" truot "update_gate.tamper_test"
+tp '"tamper_test":"app-integrity.json",'; ca "K trỏ chính bản khai: TRƯỢT ngay" truot "update_gate.tamper_test"
+tp '"tamper_test":"a\\u0000b.dart",'; ca "K có ký tự rỗng: TRƯỢT, không văng lỗi" truot "update_gate.tamper_test"
+tp '"tamper_test":"\\ud800.dart",'; ca "K có ký tự hỏng: TRƯỢT, không văng lỗi" truot "update_gate.tamper_test"
 tp '' '; s/"windows"/"web"/; s/"per-user"/"sandbox"/'; STANDARDS_TEST=1 STANDARDS_TODAY=20270501 ca "K chỉ web: không đòi" dat ""
 
 # ---- HD-0214: luật H tự mở lại sau cập nhật ----

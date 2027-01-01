@@ -14,7 +14,8 @@ gỡ lỗi. Hai bên mâu thuẫn nên cần quyết định mới.
 | Dấu hiệu | Phát hiện được không | Rủi ro khoá nhầm |
 | --- | --- | --- |
 | Gói bị sửa, chữ ký khác khoá ghim | Có, ngay trên máy (Android; Windows sau khi ký Authenticode) | Rất thấp |
-| Trình gỡ lỗi đang gắn vào app; Frida, Xposed nằm trong tiến trình | Có, người sửa app vẫn vượt được | Thấp ở bản phát hành |
+| Trình gỡ lỗi đang gắn vào app; Frida nằm trong tiến trình | Có, người sửa app vẫn vượt được | Thấp ở bản phát hành |
+| Xposed | Có | Vừa: Xposed đời cũ nạp vào mọi app, kể cả khi chỉ dùng cho app khác |
 | Máy đã root | Một phần, công cụ ẩn root vượt được | Vừa: máy dùng ROM khác |
 | Máy ảo, giả lập | Một phần | Cao: Windows chạy app Android, máy thử, CI |
 | **Chế độ nhà phát triển, gỡ lỗi USB** | **Không.** Tài liệu Android ghi `DEVELOPMENT_SETTINGS_ENABLED` và `ADB_ENABLED` "will always return 0 for all third-party apps" | - |
@@ -29,7 +30,7 @@ gỡ lỗi. Hai bên mâu thuẫn nên cần quyết định mới.
 | Phương án | Chặn dùng khi | Người bị ảnh hưởng |
 | --- | --- | --- |
 | A. Giữ như hiện nay | Chữ ký gói sai | Chỉ người dùng bản sửa |
-| **B. Chặn khi app đang bị can thiệp** (đã chọn) | A, thêm: trình gỡ lỗi đang gắn vào app, Frida hoặc Xposed trong tiến trình. Máy root: hiện cảnh báo một lần, vẫn dùng được | Gần như chỉ người đang can thiệp |
+| **B. Chặn khi app đang bị can thiệp** (đã chọn) | A, thêm: trình gỡ lỗi đang gắn vào app, Frida trong tiến trình. Máy root hoặc có Xposed: hiện cảnh báo một lần, vẫn dùng được (Xposed hạ từ chặn xuống cảnh báo khi rà 01/01/2027, để không khoá nhầm) | Gần như chỉ người đang can thiệp |
 | C. Chặn rộng | B, thêm: máy root, máy ảo | Cả người dùng bình thường có máy root hoặc chạy app trên máy tính |
 
 Lý do chọn B: chặn đúng hành vi can thiệp, ít khoá nhầm. C khiến người dùng hợp lệ mất app mà người biết sửa app vẫn vượt được.
@@ -44,6 +45,6 @@ Lý do chọn B: chặn đúng hành vi can thiệp, ít khoá nhầm. C khiến
 
 ## 5. Thi hành
 
-1. `APP_INTEGRITY.md` mục 2.3.1 và trường `update_gate.tamper_test` (luật K của `check-install-update.sh`): LƯU Ý tới hết 30/04/2027, TRƯỢT từ 01/05/2027.
+1. `APP_INTEGRITY.md` mục 2.3.1 và trường `update_gate.tamper_test` (luật K của `check-install-update.sh`): thiếu thì LƯU Ý, khai sai thì TRƯỢT.
 2. Viết mô-đun dùng chung: `tsumind_ui` cho Flutter, một crate Rust cho Tauri.
-3. Hai mô-đun phát hành rồi mới gửi phiếu con. Tới 01/04/2027 chưa phát hành được thì phiên điều phối lùi hạn ở điểm 1, không để repo con bị chặn vì việc của bộ quy ước.
+3. Hai mô-đun phát hành rồi mới gửi phiếu con và đặt hạn chặn cho luật K ở bản kế. Không đặt hạn trước: hạn nằm trong bản bộ quy ước repo con đang ghim, đặt rồi thì không lùi được từ xa.
