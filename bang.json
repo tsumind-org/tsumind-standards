@@ -51,6 +51,20 @@
    ],
    "viec": "ADR-0072: sửa theo rà độc lập",
    "het": 1798875564
+  },
+  {
+   "may": "dell",
+   "nhanh": "dell/fix/ten-sound-db",
+   "vung": [
+    "docs/AGENT_PROTOCOL.md",
+    "docs/DESIGN_SYSTEM.md",
+    "docs/NAMING_CONVENTION.md",
+    "docs/TSUMIND_MIGRATION.md",
+    "tokens/products.css",
+    "tokens/products/sounddb.json"
+   ],
+   "viec": "đổi cách viết Sound dB",
+   "het": 1798877211
   }
  ],
  "the": null,
@@ -92,6 +106,20 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798834011,
+   "may": "dell",
+   "nhanh": "dell/fix/ten-sound-db",
+   "viec": "nhan",
+   "vung": [
+    "docs/AGENT_PROTOCOL.md",
+    "docs/DESIGN_SYSTEM.md",
+    "docs/NAMING_CONVENTION.md",
+    "docs/TSUMIND_MIGRATION.md",
+    "tokens/products.css",
+    "tokens/products/sounddb.json"
+   ]
+  },
   {
    "luc": 1798832820,
    "may": "dell",
@@ -1049,19 +1077,6 @@
    "may": "asus",
    "nhanh": "asus/feat/nhieu-may-cung-repo",
    "viec": "giu"
-  },
-  {
-   "luc": 1798801996,
-   "may": "asus",
-   "nhanh": "asus/feat/nhieu-may-cung-repo",
-   "viec": "nhan",
-   "vung": [
-    "scripts/**",
-    "docs/**",
-    "templates/**",
-    ".github/**",
-    "AGENTS.md"
-   ]
   }
  ]
 }
