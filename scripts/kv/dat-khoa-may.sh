@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# dat-khoa-may.sh - CHỦ DỰ ÁN chạy ở terminal thật: nối một máy vào kho bí mật, đủ ba tài khoản (ADR-0052 mục 3, mẫu của máy LM ở LM-135).
+# dat-khoa-may.sh - CHỦ DỰ ÁN chạy ở terminal thật: nối một máy vào kho bí mật (ADR-0052 mục 3, mẫu của máy LM ở LM-135).
 #   bash scripts/kv/dat-khoa-may.sh <dell|lm|vp|asus> [tài khoản...]     mặc định: may-agent-doc may-agent-ghi (may-khoi-phuc: gọi đích danh, ADR-0073)
 # Với từng tài khoản: in tên token cần tạo và hạn, nhận token qua `tsu-kv dat-khoa` (nhập ẩn), dọn clipboard, so project, ghi sổ hạn.
 # Script không tạo token (chỉ tạo được trên web, cần 2FA), không nhận token qua đối số, không in giá trị.

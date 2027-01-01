@@ -767,7 +767,7 @@ check bắt buộc hay nhờ phiên khác duyệt/gộp hộ - kích lại bằn
 2. **Token chỉ lấy từ kho** (từ v3.44.0, [ADR-0058](adr/0058-agent-chi-dung-token-tu-kho.md), HD-0286): dùng `tsu-kv chay <bo> -- <lệnh>`; công cụ bắt buộc đọc tệp thì
    `tsu-kv chay <bo> --tep <BIEN> -- <lệnh>` (tệp trên tmpfs, tự xoá). `MUST NOT` đọc thẳng `~/.config/tsumind/*.env`, trừ danh sách đóng ở ADR-0058 mục 3. Kho không truy cập
    được thì báo và chỉ được lấy bản dự phòng qua `tsu-kho` (mục 12.15), không có thì dừng; không lùi về tệp cũ. Script cũ chuyển dần: cổng 5v LƯU Ý tới hết 28/02/2027, sau đó chặn. Chỉ xoá tệp cũ khi `so-sanh` khớp và `xac-minh` báo sống.
-3. Machine account `MUST` chỉ có quyền **đọc** (ngoại lệ duy nhất: `may-agent-ghi` ghi được `tsumind-ghi`, ADR-0007 mục 3 điểm 10), theo 3 nhóm (`may-agent-doc`, `may-agent-ghi`, `may-dieu-phoi`); access token hạn
+3. Machine account `MUST` chỉ có quyền **đọc** (ngoại lệ duy nhất: `may-agent-ghi` ghi được `tsumind-ghi`, ADR-0007 mục 3 điểm 10), theo 3 nhóm (`may-agent-doc`, `may-agent-ghi`, `may-khoi-phuc` - chỉ đọc ngăn khoá khôi phục, ADR-0073); access token hạn
    <= 90 ngày, tệp `~/.config/tsumind/bws-<tai-khoan>.env` 600 trên ổ Linux, có dòng sổ hạn. Chủ dự án nhập bằng `tsu-kv dat-khoa`
    (terminal riêng, nhập ẩn); agent `MUST NOT` nhập/tạo/sửa access token, `MUST NOT` ghi bí mật trong kho bằng đường nào khác `tsu-kv ghi`, `MUST NOT` giữ mật khẩu chính Bitwarden.
 4. Token mới tạo/xoay: agent ghi bằng `tsu-kv ghi` (project `tsumind-ghi`) hoặc chủ dự án dán thẳng vào kho (giao diện web); clipboard (`tsu-nhan-bi-mat`) chỉ là đường dự phòng. Thứ tự `MUST`: cập nhật kho, `tsu-kv xac-minh <bo>` báo `sống` (nền tảng chưa có API kiểm: chạy một lệnh chỉ đọc bằng token mới),
@@ -954,7 +954,9 @@ Sự cố 05/12/2026: deploy key của bot excavator (scoop-bucket) và bot cậ
 3. Dùng khoá bằng `tsu-kho chay <mục> -- <lệnh>`. `MUST NOT` giải mã bằng lệnh khác, in giá trị, hay chép tệp ra khỏi `$KHO_VAO`. Chỉ dùng mục của repo đang làm.
 4. Trước khi tạo khoá ký `MUST` chạy `tsu-kho liet-ke <owner>/<repo>` (mã khác 0 hay có dòng `MẤT` thì dừng) và xem repo đã phát hành bằng khoá nào chưa. Đã phát hành thì `MUST NOT` thay khoá (mục 12.3 điểm 4).
 5. `MUST NOT` để bản rõ của khoá, mật khẩu, token trên OneDrive, kể cả cạnh tệp đã mã hoá. Gặp thì cất bản mã hoá vào kho, báo chủ dự án và mở phiếu `XK` (khoá coi như có nguy cơ lộ).
-6. Khoá máy (`~/.config/tsumind-kho/may.key`) và khoá khôi phục của chủ dự án `MUST NOT` lên OneDrive, không chép sang máy khác. Thêm máy bằng `them-may` với khoá công khai lấy tại chỗ.
+6. Khoá máy (`~/.config/tsumind-kho/may.key`) và **bản rõ** của khoá khôi phục `MUST NOT` lên OneDrive, không chép sang máy khác.
+   Khoá khôi phục ([ADR-0073](adr/0073-khoa-khoi-phuc-o-ngan-rieng.md), v@BAN_KE@) để ở ngăn riêng trên Bitwarden, bản đã mã hoá trong kho này và bản giấy của chủ dự án. Agent chỉ dùng qua `tsu-kho dien-tap`, `khoi-phuc`, `cat-khoi-phuc`, `doi-chu`, kèm lý do thật;
+   công cụ ghi nhật ký trước mỗi lần lấy. `MUST NOT` dùng cho việc hằng ngày, `MUST NOT` lấy khoá ra bằng cách khác. Diễn tập mỗi tháng và sau mỗi lần đổi khoá. Thêm máy bằng `them-may` với khoá công khai lấy tại chỗ.
    `them-may` cho máy kia mở mọi mục máy này cất về sau. Chủ dự án chốt 02/01/2027: `dell` mở được mục của cả bốn máy; `lm`, `vp`, `asus` chỉ mở mục của mình và mục của dự án máy đó đang làm.
    Chưa có lệnh cho mở riêng từng mục thì `MUST` dùng `them-may ... --chi-ky` (v13.200.0: chỉ tin chữ ký, không cho mở nội dung), trừ khi máy được thêm là `dell`. Mọi máy mở được mục đều phải đặt như nhau. Mục do máy `--chi-ky` ghi thì `MUST` sửa và cất lại ở chính máy đó (`--thay-may` chỉ dùng khi máy đó hỏng hoặc thôi dùng mục). Mục của khách (`xanuicam`) không theo lựa chọn này.
 7. `tsu-kho kiem` báo lỗi thì dừng dùng mục đó và báo chủ dự án; `MUST NOT` tự chọn bản cũ hơn để đi tiếp. Máy chưa từng thấy bản mới nhất thì không biết nó bị mất: trước khi ký phát hành, đối chiếu số bản với máy đã ghi. Phiên điều phối chạy `kiem` mỗi tuần.
@@ -969,14 +971,14 @@ Sự cố 05/12/2026: deploy key của bot excavator (scoop-bucket) và bot cậ
 | Khoá ký cập nhật | `tsu-kho` | `<owner>/<repo>/ky-cap-nhat/<tên>` | `tsu-kho chay <mục> -- <lệnh>` | như trên |
 | Cấu hình, dữ liệu có bí mật | `tsu-kho` | `<owner>/<repo>/cau-hinh/<tên>` hoặc `du-lieu/<tên>` | `tsu-kho chay <mục> -- <lệnh>` | như trên |
 | Bí mật CI production | GitHub Environment của từng repo (repo riêng tư gói Free: xem điểm 14) | theo workflow | chỉ workflow đọc | khoá ký: nạp lại đúng khoá cũ từ `tsu-kho`, `MUST NOT` sinh khoá mới; token: tạo token mới, thu hồi token cũ |
-| Mật khẩu, 2FA, khoá khôi phục của chủ dự án | Bitwarden Password Manager và bản giấy | chủ dự án đặt | chỉ chủ dự án | bản giấy |
+| Mật khẩu, 2FA, mã khôi phục tài khoản của chủ dự án | Bitwarden Password Manager và bản giấy | chủ dự án đặt | chỉ chủ dự án | bản giấy |
 
 Token chưa có trong Bitwarden thì `tsu-kho` là nơi gốc (ADR-0060 mục 2 điểm 7). Danh sách ngoại lệ ở ADR-0058 mục 3 giữ nguyên. Bí mật của dự án khách ở kho riêng của khách, `MUST NOT` đưa vào kho TsuMIND.
 Khoá ký giấy phép (`tsu-lic`) `MUST NOT` vào kho nào trong bảng này; chủ dự án giữ.
 
 11. Repo `SHOULD` có bảng "Bí mật dùng ở repo này" trong `AGENTS.md` (mẫu `templates/AGENTS.downstream.md` mục B.1). Repo công khai `MUST NOT` ghi tên bó hay tên mục, chỉ trỏ tới repo riêng tư giữ bảng.
 12. Khoá, token còn nằm rải rác ở nơi cũ (thư mục trên OneDrive, tệp trong nhà, tệp văn phòng) thì cất vào nơi gốc rồi mới bỏ bản cũ. Chỉ bỏ bản cũ khi chủ dự án đồng ý cho từng nơi và:
-    - Mục ở `tsu-kho`: 👤 chủ dự án đã tự mở được bản mới bằng **chính khoá khôi phục đang giữ**, trong terminal riêng. Agent `MUST NOT` xin, đọc hay dùng khoá này (mục 12.12). Thử bằng khoá tạm chỉ chứng minh tệp mã hoá lành,
+    - Mục ở `tsu-kho`: `tsu-kho dien-tap <owner>/<repo> --ly-do "..."` mở được bản mới bằng khoá khôi phục thật (ADR-0073), hoặc 👤 chủ dự án tự mở bằng bản giấy, trong terminal riêng. Thử bằng khoá tạm chỉ chứng minh tệp mã hoá lành,
       không chứng minh chủ dự án còn khoá riêng.
     - Token ở Bitwarden: `tsu-kv so-sanh` khớp và `tsu-kv xac-minh` báo sống (mục 12.7 điểm 2).
     - Bản cũ là bản rõ trên OneDrive: vẫn theo điểm 5 (báo, mở phiếu `XK`); cất rồi xoá là chưa đủ.

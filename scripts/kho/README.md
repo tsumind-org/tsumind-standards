@@ -69,10 +69,26 @@ Lệnh thấy khoá minisign, keystore PKCS12, JKS và PEM, kể cả khi ghi ba
 - **Máy bị mất, bị trộm hoặc không rõ ở đâu**: `tsu-kho go-may <tên>` **trước**. Bản máy đó ghi thì không dùng nữa, kể cả bản có vẻ đúng: lấy lại từ nguồn khác rồi `cat --ban-moi`, và xoay mọi token máy đó mở được.
   `MUST NOT` chạy `cat-lai` ở ca này, vì nó đổi bản do kẻ gian ghi thành bản có chữ ký của máy bạn.
 - Sau khi gỡ mà bản cũ của máy đó mới đồng bộ về thì mục bị kẹt ("chưa được tin"). Chỉ khi chắc bản đó do máy thật ghi trước khi mất: `them-may` lại với **khoá công khai cũ**, rồi `go-may` lần nữa.
-- 👤 Khôi phục khi không còn máy nào: ở máy mới, chủ dự án mở bằng khoá khôi phục, trong terminal riêng, không bung ra ổ Windows:
+- **Khoá khôi phục** ([ADR-0073](../../docs/adr/0073-khoa-khoi-phuc-o-ngan-rieng.md)): lấy từ ngăn riêng trên Bitwarden, không được thì từ bản mã hoá trong kho. Agent tự chạy được; mỗi lần ghi vào `~/.local/state/tsumind/khoi-phuc-nhat-ky.tsv` trước khi lấy.
+
+  ```bash
+  tsu-kho dien-tap --ly-do "diễn tập tháng 01/2027"      # mở thử mọi mục trong bộ nhớ, không in nội dung, không đổi gì
+  tsu-kho khoi-phuc <mục> --ly-do "..."                  # cất lại mục để máy này mở được bằng khoá của nó; --tat-ca cho cả kho
+  tsu-kho cat-khoi-phuc --ly-do "..."                    # đưa bản mã hoá của khoá khôi phục vào kho, chỉ máy này mở được
+  tsu-kho doi-chu <age1...> --ly-do "..."                # đổi khoá nhận, chỉ khi khớp khoá trong ngăn; sau đó `cat-lai` từng mục
+  ```
+
+  Thêm `--nguon bitwarden` hoặc `--nguon onedrive` để thử riêng một nơi. Mục của khách (`xanuicam`) chỉ mở khi gọi đích danh.
+- **Máy mới khi không còn máy nào**, đúng thứ tự:
+  1. 👤 Chủ dự án tạo access token `may-khoi-phuc` cho máy đó rồi chạy `tsu-kv dat-khoa may-khoi-phuc`. Agent cài `tsu-kho` (mục 1).
+  2. `tsu-kho them-may <tên> "<khoá công khai>"` cho từng máy đã ghi vào kho. Khoá lấy ở `inventory/khoa-may.tsv` của `tsumind-infra` hoặc bản giấy, `MUST NOT` lấy từ OneDrive. Thiếu máy nào thì `khoi-phuc` dừng và nêu tên; máy không còn dùng thì thêm `--thieu-may`.
+  3. Máy mới dùng đúng tên của máy hỏng: `tsu-kho them-may <tên> "<khoá công khai CŨ>" --khoa-cu` để nhận các bản máy cũ đã ghi. Máy khác đang chạy: `go-may <tên>`, `them-may` với khoá mới, rồi cũng `--khoa-cu`. `MUST NOT` dùng khi máy bị mất, bị trộm hoặc nghi lộ.
+  4. `tsu-kho khoi-phuc --tat-ca --ly-do "..."`. Máy mới không biết kho từng có bản nào mới hơn: mục có dấu `(*)` thì so số bản với `liet-ke` ở máy còn chạy, hoặc thùng rác OneDrive, trước khi dùng.
+  5. Ở máy khác đang chạy: `them-may` khoá của máy mới, nếu không thì không dùng được bản vừa cất lại.
+- 👤 Bitwarden và kho cùng không dùng được: chủ dự án mở bằng bản giấy, trong terminal riêng, không bung ra ổ Windows:
 
   ```bash
   mkdir -m 700 ~/khoi-phuc && age -d -i <tệp khoá khôi phục> <tệp .tar.age> | tar -xf - -C ~/khoi-phuc
   ```
 
-- Chỉ cần `age` và khoá khôi phục, không cần `tsu-kho`.
+  Cách này chỉ cần `age` và khoá khôi phục, không cần `tsu-kho`.

@@ -1380,6 +1380,15 @@ if [[ $IS_CENTRAL == 1 ]]; then
       pass "tsu-kho.py: mã hoá, chữ ký, chống lùi bản, không in giá trị, dọn bộ nhớ tạm - mọi ca đạt (ADR-0060)"
     fi
   fi
+  if [[ -f scripts/kho/test-khoi-phuc.py ]]; then
+    if ! kp_ra=$(python3 scripts/kho/test-khoi-phuc.py 2>&1); then
+      fail "khoá khôi phục trượt kiểm thử - chạy: python3 scripts/kho/test-khoi-phuc.py"
+    elif [[ "$kp_ra" == *"BỎ QUA"* ]]; then
+      warn "khoá khôi phục: máy chưa có age hoặc ssh-keygen nên bỏ qua kiểm thử"
+    else
+      pass "khoá khôi phục: ngăn riêng, diễn tập, khôi phục, nhật ký trước khi lấy - mọi ca đạt (ADR-0073)"
+    fi
+  fi
   if [[ -f scripts/sao-luu/test-keo-khoa-ky.sh ]]; then
     if ! kkk_ra=$(bash scripts/sao-luu/test-keo-khoa-ky.sh 2>&1); then
       fail "keo-khoa-ky.sh trượt kiểm thử - chạy: bash scripts/sao-luu/test-keo-khoa-ky.sh"

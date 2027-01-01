@@ -34,19 +34,24 @@ Gói Bitwarden Free cho 3 project, 3 machine account, và mỗi người chỉ s
    Nhật ký nằm trên máy, chương trình cùng người dùng sửa được, nên đây là sổ theo dõi chứ không phải bằng chứng chống giả.
 5. **Bản OneDrive** chỉ mã hoá cho khoá của máy cất nó, `MUST NOT` mã hoá cho chính khoá khôi phục (thành vòng kín, không mở được). `MUST NOT` có bản rõ trên OneDrive hay ổ Windows.
 6. **Máy nào**: access token `may-khoi-phuc` bình thường chỉ đặt ở `dell`. Khi `dell` hỏng, chủ dự án tạo access token mới cho máy thay thế; `MUST NOT` chép access token giữa hai máy.
+   Máy khác (`lm`, `vp`, `asus`) không vào được ngăn, nên khi đổi khoá nhận thì chạy `tsu-kho doi-chu <age1...> --khong-doi-chieu --ly-do "..."`. Chuỗi `age1...` là khoá công khai, `MUST` lấy từ chủ dự án hoặc khớp kết quả diễn tập đã đạt ở `dell`.
 7. **Đưa khoá lên lần đầu**: chủ dự án tự dán trên trang Bitwarden. Khoá `MUST NOT` đi qua chat, phiếu hay tin nhắn. Sau đó `dell` diễn tập; công cụ so khoá công khai với khoá nhận đang khai trên máy, lệch thì dừng.
 8. **Diễn tập** mỗi tháng và sau mỗi lần đổi khoá: `tsu-kho dien-tap --ly-do "diễn tập tháng <MM/YYYY>"`. Lệnh mở thử từng mục trong bộ nhớ, không in nội dung. Mã khác 0 thì báo chủ dự án.
 9. **Mục của khách** (`xanuicam`) không nằm trong lượt chạy cả kho; chỉ mở khi gọi đích danh, ở phiên của repo đó.
-10. **Danh sách IP hợp lệ** (bó `ip-tsumind-hop-le`, ADR-0053) và nhóm token hạ tầng nhạy chuyển sang project `tsumind-ghi`, đọc bằng `may-agent-ghi`. Quy tắc "chỉ phiên điều phối dùng nhóm hạ tầng nhạy" giữ nguyên.
+10. **Máy dựng lại sau khi hỏng ổ** có khoá máy mới. Dùng đúng tên cũ thì các bản nó từng ghi có chữ ký của khoá cũ: chạy `them-may <tên> "<khoá công khai cũ>" --khoa-cu` để nhận từng bản theo mã băm, khoá cũ không được tin cho bản mới nào.
+    `MUST NOT` dùng cách này khi máy bị mất, bị trộm hoặc nghi lộ. Khoá công khai của bốn máy ghi ở `inventory/khoa-may.tsv` của repo riêng tư `tsumind-infra` và in kèm bản giấy, vì không được lấy từ OneDrive.
+11. **Danh sách IP hợp lệ** (bó `ip-tsumind-hop-le`, ADR-0053) và nhóm token hạ tầng nhạy chuyển sang project `tsumind-ghi`, đọc bằng `may-agent-ghi`. Quy tắc "chỉ phiên điều phối dùng nhóm hạ tầng nhạy" giữ nguyên.
 
 ## 3. Thứ tự chuyển (`MUST` đúng thứ tự)
 
-1. Phát hành bộ quy ước có công cụ mới; bốn máy chạy `scripts/kv/cai-kv.sh` và `scripts/kho/cai-kho.sh`.
-2. 👤 Trên web: dời mọi mục đang ở `tsumind-dieu-phoi` sang `tsumind-ghi`. Agent kiểm bằng `tsu-kv --tai-khoan may-agent-ghi kiem`.
+1. 👤 Trên web: dời mọi mục đang ở `tsumind-dieu-phoi` sang `tsumind-ghi`. Agent so `tsu-kv liet-ke` trước và sau khi dời, rồi chạy `tsu-kv --tai-khoan may-agent-ghi xac-minh`. Làm trước khi cài công cụ mới, vì bản mới không còn đọc `tsumind-dieu-phoi`.
+2. Phát hành bộ quy ước có công cụ mới; bốn máy chạy `scripts/kv/cai-kv.sh` và `scripts/kho/cai-kho.sh` (`vp` trước, vì bản `tsu-kho` cũ báo mục khoá khôi phục là tệp lạ).
 3. 👤 Thu hồi **mọi** access token của `may-dieu-phoi`, đổi tên tài khoản thành `may-khoi-phuc`, bỏ quyền ở `tsumind-doc` và `tsumind-ghi`.
 4. 👤 Đổi tên project (đã trống) thành `tsumind-khoi-phuc`; kiểm `may-agent-doc`, `may-agent-ghi` không có quyền ở đó.
 5. 👤 Dán khoá khôi phục vào mục `KHOI_PHUC__AGE_SECRET_KEY`; tạo access token `may-khoi-phuc` cho `dell`, đặt bằng `tsu-kv dat-khoa may-khoi-phuc` ở terminal riêng.
 6. Agent ở `dell`: `doi-chu` nếu khoá nhận đang khai khác khoá trong ngăn, `cat-lai` các mục của máy, `dien-tap`, rồi `cat-khoi-phuc` và `dien-tap --nguon onedrive`.
+7. Ba máy còn lại: `doi-chu --khong-doi-chieu` nếu khoá nhận đang khai khác, rồi `cat-lai` các mục của máy đó.
+8. Bốn máy: xoá tệp access token cũ của `may-dieu-phoi` và dòng tương ứng trong sổ hạn.
 
 ADR này chỉ nói về kho khoá (`tsu-kho`). Bản sao lưu cả thư mục của từng máy (`scripts/sao-luu/sao-luu-khoa-ky.sh`, mục 12.12) vẫn do chủ dự án mở và diễn tập như cũ.
 
