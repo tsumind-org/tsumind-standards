@@ -20,8 +20,21 @@
   "nhanh": "asus/feat/nhieu-may-cung-repo",
   "het": 1798812799
  },
- "adr": [],
+ "adr": [
+  {
+   "so": 66,
+   "may": "asus",
+   "nhanh": "asus/feat/nhieu-may-cung-repo"
+  }
+ ],
  "ls": [
+  {
+   "luc": 1798802003,
+   "may": "asus",
+   "nhanh": "asus/feat/nhieu-may-cung-repo",
+   "viec": "adr",
+   "so": 66
+  },
   {
    "luc": 1798801999,
    "may": "asus",
