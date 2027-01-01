@@ -39,10 +39,11 @@
     "docs/EMAIL.md",
     "docs/BRAND_GUIDELINES.md",
     "docs/certification/openssf-best-practices.md",
-    "docs/ONBOARDING.md"
+    "docs/ONBOARDING.md",
+    "docs/certification/openssf-best-practices.json"
    ],
    "viec": "mẩu thay đổi ADR-0067",
-   "het": 1798848242
+   "het": 1798848406
   },
   {
    "may": "asus",
@@ -76,6 +77,15 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798805206,
+   "may": "dell",
+   "nhanh": "dell/feat/mau-thay-doi",
+   "viec": "nhan",
+   "vung": [
+    "docs/certification/openssf-best-practices.json"
+   ]
+  },
   {
    "luc": 1798805042,
    "may": "dell",
