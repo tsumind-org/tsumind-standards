@@ -61,10 +61,14 @@ class ThayDoi(unittest.TestCase):
         self.git("switch", "-q", "main")
         for i, may in enumerate(["dell", "vp", "lm", "asus"]):
             self.git("merge", "-q", "--no-edit", "%s/feat/viec-%d" % (may, i))
+        self.viet("docs/00-INDEX.md", "mục lục %s\n" % CHO)
+        self.luu("muc luc")
         self.git("switch", "-q", "-c", "ban-ke")
         self.assertIn("1.2.3 -> 1.3.0", self.chay("gom", "--xem"))
         self.assertEqual(self.doc("VERSION"), "1.2.3\n")
-        self.chay("gom", "--ghi")
+        ra = self.chay("gom", "--ghi")
+        self.assertIn('--vung "docs/m0.md,docs/m1.md,docs/m2.md,docs/m3.md"', ra)  # mục lục là tệp dùng chung, không nhận riêng
+        self.assertEqual(self.doc("docs/00-INDEX.md"), "mục lục v1.3.0\n")
         self.assertEqual(self.doc("VERSION"), "1.3.0\n")
         cl = self.doc("CHANGELOG.md")
         self.assertLess(cl.index("## 1.3.0 - "), cl.index("## 1.2.3 - "))

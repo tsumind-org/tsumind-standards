@@ -103,8 +103,8 @@ def chuan_vung(s, la_thu_muc=lambda g: False):
         g += "**" if g.endswith("/") else "/**" if la_thu_muc(g) else ""
         if len(g) > DAI_VUNG:  # xét sau khi nối: dài hơn mức `sach` cho phép thì mọi máy đọc bảng đều báo hỏng
             raise Loi(f"vùng dài quá {DAI_VUNG} ký tự: {sach(g, 60)}...")
-        if len(re.findall(r"\*+", g)) > 4:  # nhiều dấu sao lồng nhau làm phép khớp chạy rất lâu
-            raise Loi(f"vùng có quá bốn cụm dấu sao: {sach(g)}")
+        if len(re.findall(r"\*+", g)) > 3:  # nhiều dấu sao lồng nhau làm phép khớp chạy rất lâu
+            raise Loi(f"vùng có quá ba cụm dấu sao: {sach(g)}")
         if not re.search(r"\w", g):
             raise Loi("không ai được nhận cả repo: chia nhỏ theo thư mục")
         if not KY_TU.search(g) and khop(g, THEO_THE + NONG + TU_DO):
@@ -409,14 +409,14 @@ def l_xem(a):
 
 def l_nhan(a):
     goc = git("rev-parse", "--show-toplevel").strip()
-    ai, vung = danh_tinh(), chuan_vung(a.vung, lambda g: os.path.isdir(os.path.join(goc, g)))
+    ai, vung = danh_tinh(), chuan_vung(a.vung, lambda g: os.path.isdir(os.path.join(goc, g)) and not os.path.islink(os.path.join(goc, g)))
     if not 0 < a.gio <= 48:
         raise Loi("--gio từ 1 đến 48")
     tep = [t for t in git("-C", goc, "ls-files", "-co", "--exclude-standard", "-z").split("\0") if t]
     trong = [g for g in vung if not any(khop(t, [g]) for t in tep)]
     for g in trong:
         if " " in g:  # gần như chắc là quên dấu phẩy: nhận rồi thì tưởng đã giữ mà không giữ tệp nào
-            raise Loi(f"`{g}` có dấu cách và không khớp tệp nào: nhiều vùng thì ngăn bằng dấu phẩy")
+            raise Loi(f"`{g}` có dấu cách và không khớp tệp nào: nhiều vùng thì ngăn bằng dấu phẩy, tên mới có dấu cách thì thay dấu cách bằng `?`")
     x = giao_dich(ai, "nhan vung", lambda b, g: ap_nhan(b, ai, g, vung, sach(a.viec), a.gio))
     print(f"ĐÃ NHẬN cho {ai[1]}, tới {gio_chu(x['het'])}: {', '.join(x['vung'])}")
     if trong:
@@ -429,7 +429,6 @@ def l_giu(a):
     if not 0 < a.phut <= 180 or not 0 <= a.cho <= 240:
         raise Loi("--phut từ 1 đến 180, --cho từ 0 đến 240")
     chinh = nhanh_chinh()
-    git("fetch", "--quiet", "origin", chinh)
 
     def ham(b, g):
         """Vùng có thể đã sang nhánh khác sau lượt CI xanh: xét lại trước khi cấp thẻ."""
@@ -445,6 +444,7 @@ def l_giu(a):
     het, hong = time.time() + a.cho * 60, 0
     while True:
         try:
+            git("fetch", "--quiet", "origin", chinh)
             t = giao_dich(ai, "giu the gop", ham)
             break
         except Loi as e:

@@ -45,7 +45,7 @@ class Thuan(unittest.TestCase):
                 m.chuan_vung(g)
         self.assertEqual(m.chuan_vung("docs,a.py", lambda g: g == "docs"), ["docs/**", "a.py"])
         self.assertEqual(len(m.chuan_vung("a" * 157 + "/")[0]), 160)
-        for g in ("a" * 158 + "/", "a" * 159 + "/", "**/" * 5 + "a"):
+        for g in ("a" * 158 + "/", "a" * 159 + "/", "**/" * 4 + "a", "*a*a*a*a!"):
             with self.assertRaises(m.Loi, msg=g):
                 m.chuan_vung(g)
         self.tu_choi("app/?id?/**", m.chuan_vung, "app/[id]/**")
@@ -318,6 +318,18 @@ class NhieuMay(unittest.TestCase):
             with P.dict(os.environ, self.env, clear=True), P.object(m.time, "sleep"), P.object(
                     m, "giao_dich", side_effect=[m.Loi("mạng", 2)] * lan + [{"het": GIO}]):
                 self.assertEqual(m.main(["giu", "--cho", "5"]), ma)
+        that, lan = m.git, []
+
+        def git_hong(*ts, **k):  # mất mạng ngay ở lượt tải nhánh chính đầu tiên cũng phải được chờ
+            if ts[0] == "fetch" and not lan:
+                lan.append(1)
+                raise m.Loi("mạng", 2)
+            return that(*ts, **k)
+
+        with P.dict(os.environ, self.env, clear=True), P.object(m.time, "sleep"), P.object(m, "git", git_hong), P.object(
+                m, "giao_dich", return_value={"het": GIO}):
+            self.assertEqual(m.main(["giu", "--cho", "5"]), 0)
+            self.assertEqual(lan, [1])
 
     def test_vung_khong_khop_tep_nao(self):
         self.nhanh(self.asus, "asus/feat/a")
@@ -327,6 +339,8 @@ class NhieuMay(unittest.TestCase):
         self.assertIn("LƯU Ý: chưa có tệp nào khớp moi/**", self.dat(self.asus, "nhan", "--vung", "moi/"))
         self.sua(self.asus, "docs/có dấu cách.md", "a\n")
         self.assertNotIn("LƯU Ý", self.dat(self.asus, "nhan", "--vung", "docs/**,docs/c? d?u cách.md"))
+        os.symlink("docs", os.path.join(self.asus, "lien"))  # git theo dõi chính liên kết, không theo dõi `lien/**`
+        self.assertNotIn("lien/**", self.dat(self.asus, "nhan", "--vung", "lien"))
 
     def test_cai_tu_worktree_phu(self):
         w = os.path.join(os.path.dirname(self.asus), "wt-phu")
