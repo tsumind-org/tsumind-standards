@@ -965,7 +965,7 @@ Sự cố 05/12/2026: deploy key của bot excavator (scoop-bucket) và bot cậ
 | Khoá ký phát hành | `tsu-kho` | `<owner>/<repo>/ky-phat-hanh/<tên>` | `tsu-kho chay <mục> -- <lệnh>` | bản sao lưu khoá ký (mục 12.12), chủ dự án khôi phục |
 | Khoá ký cập nhật | `tsu-kho` | `<owner>/<repo>/ky-cap-nhat/<tên>` | `tsu-kho chay <mục> -- <lệnh>` | như trên |
 | Cấu hình, dữ liệu có bí mật | `tsu-kho` | `<owner>/<repo>/cau-hinh/<tên>` hoặc `du-lieu/<tên>` | `tsu-kho chay <mục> -- <lệnh>` | như trên |
-| Bí mật CI production | GitHub Environment của từng repo | theo workflow | chỉ workflow đọc | khoá ký: nạp lại đúng khoá cũ từ `tsu-kho`, `MUST NOT` sinh khoá mới; token: tạo token mới, thu hồi token cũ |
+| Bí mật CI production | GitHub Environment của từng repo (repo riêng tư gói Free: xem điểm 14) | theo workflow | chỉ workflow đọc | khoá ký: nạp lại đúng khoá cũ từ `tsu-kho`, `MUST NOT` sinh khoá mới; token: tạo token mới, thu hồi token cũ |
 | Mật khẩu, 2FA, khoá khôi phục của chủ dự án | Bitwarden Password Manager và bản giấy | chủ dự án đặt | chỉ chủ dự án | bản giấy |
 
 Token chưa có trong Bitwarden thì `tsu-kho` là nơi gốc (ADR-0060 mục 2 điểm 7). Danh sách ngoại lệ ở ADR-0058 mục 3 giữ nguyên. Bí mật của dự án khách ở kho riêng của khách, `MUST NOT` đưa vào kho TsuMIND.

@@ -585,6 +585,9 @@ def chay(muc, lenh, phien):
     return ma if ma >= 0 else 128 - ma
 
 
+MINISIGN = re.compile(r"(?<![0-9A-Za-z+/])(?:dW50cnVzdGVkIGNvbW1lbnQ6[0-9A-Za-z+/]{60,1000}|RW[0-9A-Za-z+/]{54,1000})={0,2}(?![0-9A-Za-z+/=])")  # bản Tauri bọc thêm base64, hoặc dòng thô
+
+
 # --- Suy phần công khai từ khoá riêng: chỉ phần công khai được in, khoá riêng và mật khẩu chỉ ở bộ nhớ của tiến trình này ---
 
 def b64(chuoi):
@@ -646,7 +649,7 @@ def scrypt_sodium(mk, muoi, ops, mem):
     while n < 63 and (1 << n) <= tran // 2:
         n += 1
     p = 1 if it_ops else min(0x3FFFFFFF, (ops // 4) >> n) // 8
-    if n > 20 or not 1 <= p <= 16:
+    if n > 20 or p != 1:  # minisign và Tauri đều ra p = 1; p lớn chỉ kéo dài thời gian mở
         raise Loi("Khoá minisign có tham số scrypt bất thường, không mở.")
     return hashlib.scrypt(mk.encode(), salt=muoi, n=1 << n, r=8, p=p, maxmem=(1 << n) * 1024 + (1 << 26), dklen=104)
 
@@ -712,6 +715,8 @@ def cong_khai_cua(muc, phien):
         tep = {i.name: t.extractfile(i).read() for i in t if i.isfile()}
     nho(muc, v)
     chuoi = {n: chuoi_trong(d) for n, d in tep.items()}
+    for n, d in tep.items():
+        chuoi[n] += [("", x) for x in MINISIGN.findall(d.decode("latin-1"))]
     # Tên có vẻ là mật khẩu thì thử trước: mỗi lần thử tốn vài giây với khoá minisign.
     ung = [(not re.search(r"pass|pw|mat|mk", f"{n} {k}", re.I), x) for n, ds in chuoi.items() for k, x in ds if len(x) <= 256 and "\n" not in x]
     mat_khau = list(dict.fromkeys(x for _, x in sorted(ung, key=lambda u: u[0])))[:24] + [""]
@@ -723,13 +728,18 @@ def cong_khai_cua(muc, phien):
                 ra[("minisign", k)] = n
             else:
                 thieu.append(f"{n}: khoá minisign, không mật khẩu nào trong mục mở được")
+        # Khoá riêng nằm ngoài các dạng đọc được thì phải nói ra: im lặng là báo KHỚP khi mục còn một khoá khác.
+        if re.search(rb"-----BEGIN [A-Z ]*PRIVATE KEY-----", du):
+            thieu.append(f"{n}: khoá riêng dạng PEM, chưa hỗ trợ")
         if du[:4] in (b"\xfe\xed\xfe\xed", b"\xce\xce\xce\xce"):
             thieu.append(f"{n}: keystore kiểu JKS cũ, chưa hỗ trợ (đổi sang PKCS12 bằng keytool -importkeystore)")
-        elif du[:1] == b"\x30" and n.lower().endswith((".jks", ".keystore", ".p12", ".pfx")):
+        elif du[:1] == b"\x30" and du[1:2] >= b"\x80" and not openssl("x509", "-inform", "DER", "-noout", "-pubkey", vao=du):  # DER: nhận theo nội dung, vì bản sao hay mang đuôi .bak
             ks = mo_pkcs12(du, mat_khau)
             ra.update({("chung-chi", x): n for x in ks or ()})
             if not ks:
                 thieu.append(f"{n}: keystore không mở được bằng mật khẩu trong mục, hoặc không có khoá riêng kèm chứng chỉ")
+        elif re.search(r"\.(jks|keystore|p12|pfx|bks)\b", n, re.I):
+            thieu.append(f"{n}: tên là keystore nhưng không nhận ra định dạng")
     return ra, thieu
 
 
@@ -750,11 +760,19 @@ def van_tay(muc, phien):
 
 def doc_cong_khai(tep):
     """Đúng một khoá công khai trong tệp: khoá minisign, tauri.conf.json, chứng chỉ PEM, hoặc kết quả apksigner/keytool in ra."""
-    du = Path(tep).read_bytes()[:1 << 20]
-    ra = {("minisign", base64.b64encode(r).decode()) for r in minisign_trong(chuoi_trong(du), 42, rb"Ed")}
-    for c in khoi_pem(du, rb"CERTIFICATE"):
-        ra.add(("chung-chi", hashlib.sha256(b64(b"".join(c.split()[2:-2]))).hexdigest()))
+    du = Path(tep).read_bytes()
+    if len(du) > 1 << 20:
+        raise Loi(f"{tep}: lớn hơn 1 MB, không phải tệp khoá công khai. Không đối chiếu.")
     chu = du.decode("utf-8", "replace")
+    ra = {("minisign", base64.b64encode(r).decode()) for r in minisign_trong(chuoi_trong(du) + [("", x) for x in MINISIGN.findall(chu)], 42, rb"Ed")}
+    pem = khoi_pem(du, rb"CERTIFICATE")
+    if du.count(b"-----BEGIN CERTIFICATE-----") != len(pem):
+        raise Loi(f"{tep}: chứng chỉ bị cắt. Không đối chiếu.")
+    for c in pem:
+        der = openssl("x509", "-outform", "DER", vao=c + b"\n")
+        if not der:
+            raise Loi(f"{tep}: chứng chỉ hỏng. Không đối chiếu.")
+        ra.add(("chung-chi", hashlib.sha256(der).hexdigest()))
     dong = [d for d in chu.splitlines() if "certificate SHA-256 digest" in d] or chu.splitlines()
     for d in dong:
         for x in re.findall(r"(?<![0-9A-Za-z:+/=])(?:[0-9A-Fa-f]{2}:){31}[0-9A-Fa-f]{2}(?![0-9A-Za-z:+/=])|(?<![0-9A-Za-z:+/=])[0-9A-Fa-f]{64}(?![0-9A-Za-z:+/=])", d):
@@ -771,9 +789,9 @@ def doi_chieu(muc, tep, phien):
     if thieu or len(cung) != 1:
         raise Loi(f"KHÔNG KIỂM ĐƯỢC, đừng ký. {'; '.join(thieu) or f'Mục có {len(cung)} khoá cùng loại, cần đúng một.'}")
     if cung[0] != can:
-        print(f"LỆCH, KHÔNG ĐƯỢC KÝ.\n  tệp công khai:  {nhan(*can)}\n  khoá trong kho: {nhan(*cung[0])}")
+        print(f"LỆCH, KHÔNG ĐƯỢC KÝ.\n  tệp công khai:  {nhan(*can)}\n  khoá trong kho: {nhan(*cung[0])}\t({co[cung[0]]})")
         return 1
-    print(f"KHỚP: {nhan(*can)}")
+    print(f"KHỚP: {co[can]}\t{nhan(*can)}")
     return 0
 
 
@@ -953,6 +971,11 @@ def main(a):
                 "liet-ke": lambda: liet_ke(n.loc), "kiem": kiem}[n.l]() or 0
     except (Loi, OSError, ValueError, tarfile.TarError) as e:
         print(f"tsu-kho: {e}", file=sys.stderr)
+        return 2
+    except Exception as e:  # mã 1 của doi-chieu nghĩa là LỆCH; lỗi lạ không được mang mã đó, và không in nội dung
+        if n.l not in ("van-tay", "doi-chieu"):
+            raise
+        print(f"tsu-kho: KHÔNG KIỂM ĐƯỢC ({type(e).__name__})", file=sys.stderr)
         return 2
 
 

@@ -46,7 +46,8 @@ tsu-kho doi-chieu tsumind-org/tsulich/ky-cap-nhat/tauri-updater --cong-khai app/
 ```
 
 `--cong-khai` nhận tệp `.pub` của minisign, `tauri.conf.json`, chứng chỉ PEM, hoặc kết quả `keytool -printcert -jarfile` và `apksigner verify --print-certs` đã ghi ra tệp.
-Keystore kiểu JKS cũ chưa đọc được (mã 2): kiểm bằng `keytool`.
+APK chỉ ký từ khuôn v2 trở lên thì dùng `apksigner`. Keystore kiểu JKS cũ, khoá riêng dạng PEM và keystore ghi base64 trong `.env` chưa đọc được (mã 2): kiểm bằng `keytool`.
+Mục còn khoá khác mà lệnh không đọc được, hoặc có hai khoá cùng loại, cũng ra mã 2. Dòng `KHỚP` ghi tên tệp khoá: phải ký bằng đúng tệp đó.
 
 - Lệnh sau `--` phải là công cụ thật (ký, dựng, triển khai). Lệnh chỉ để xem nội dung bị từ chối.
 - Mục đã có thì `tao` và `cat` từ chối, để không ai vô tình thay khoá. Thay thật thì thêm `--ban-moi`; khoá của sản phẩm đã phát hành thì chủ dự án quyết.

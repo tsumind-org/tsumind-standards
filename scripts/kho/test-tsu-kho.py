@@ -13,8 +13,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 DAY = Path(__file__).resolve().parent
-if not (shutil.which("age") and shutil.which("age-keygen") and shutil.which("ssh-keygen")):
-    print("BỎ QUA: máy chưa có age hoặc ssh-keygen")
+if not all(map(shutil.which, ("age", "age-keygen", "ssh-keygen", "openssl"))):
+    print("BỎ QUA: máy chưa có age, ssh-keygen hoặc openssl")
     sys.exit(0)
 T = Path(tempfile.mkdtemp())
 GOC = T / "od" / "kho"
@@ -140,12 +140,13 @@ try:
         d.mkdir(parents=True)
         for k, v in tep.items():
             (d / k.replace("__", ".")).write_bytes(v if isinstance(v, bytes) else v.encode())
-        return goi("cat", f"{A}/ky-cap-nhat/{ten}", *map(str, sorted(d.iterdir())))[0] == 0
+        assert goi("cat", f"{A}/ky-cap-nhat/{ten}", *map(str, sorted(d.iterdir())))[0] == 0, ten
 
     ck = T / "cong-khai"
-    def dc(ten, noi_dung):
+    def dc(ten, noi_dung, ly_do=""):
         ck.write_bytes(noi_dung if isinstance(noi_dung, bytes) else noi_dung.encode())
-        return goi("doi-chieu", f"{A}/ky-cap-nhat/{ten}", "--cong-khai", str(ck))[0]
+        ma, loi = goi("doi-chieu", f"{A}/ky-cap-nhat/{ten}", "--cong-khai", str(ck))
+        return ma if ly_do in loi else f"thiếu lý do {ly_do}: {ma}"
 
     sk1, pub1, tho1, id1 = minisign_gia(BM)
     sk2, pub2, tho2, _ = minisign_gia(BM)
@@ -154,16 +155,19 @@ try:
     chk("van-tay: khoá Tauri có mật khẩu, in đúng phần công khai", ma == 0 and tho1 in ra and id1 in ra and sk1 not in ra)
     chk("doi-chieu: khớp, nhận cả bốn cách ghi khoá công khai", [dc("env", x) for x in (pub1, tho1, f"untrusted comment: x\n{tho1}\n", f'{{"plugins":{{"updater":{{"pubkey":"{pub1}"}}}}}}')] == [0] * 4)
     chk("doi-chieu: khoá khác là mã 1", dc("env", pub2) == 1)
-    chk("doi-chieu: tệp không có hoặc có hai khoá công khai là mã 2", dc("env", "khong co gi") == 2 and dc("env", f"{tho1}\n{tho2}\n") == 2)
+    chk("doi-chieu: tệp không có hoặc có hai khoá công khai là mã 2", dc("env", "khong co gi") == 2 and dc("env", f"{tho1}\n{tho2}\n", "thấy 2") == 2
+        and dc("env", f"{tho1}\npubkey: <{tho2}>\n", "thấy 2") == 2 and dc("env", f"{tho1}\nk='{tho2}'\n", "thấy 2") == 2 and dc("env", tho1 + "\n" * (1 << 20) + tho2, "1 MB") == 2)
     cat_tep("json", goi__json=f'{{"key":"{sk1}","password":"{BM}","public_key":"{pub2}"}}')
     chk("không tin khoá công khai để cạnh: suy từ khoá riêng", dc("json", pub1) == 0 and dc("json", pub2) == 1)
     cat_tep("sai-mk", k__key=sk1, mat_khau="khac")
-    chk("sai mật khẩu: mã 2, không phải khớp hay lệch", dc("sai-mk", pub1) == 2 and goi("van-tay", f"{A}/ky-cap-nhat/sai-mk")[0] == 2)
+    chk("sai mật khẩu: mã 2, không phải khớp hay lệch", dc("sai-mk", pub1, "không mật khẩu nào") == 2 and goi("van-tay", f"{A}/ky-cap-nhat/sai-mk")[0] == 2)
     cat_tep("hai", a__key=sk1, b__key=sk2, mat_khau=BM)
-    chk("mục có hai khoá cùng loại: mã 2, không đoán", dc("hai", pub1) == 2)
+    chk("mục có hai khoá cùng loại: mã 2, không đoán", dc("hai", pub1, "2 khoá cùng loại") == 2)
+    cat_tep("giua-dong", a__key=sk1, b__yml=f"khoa: <{sk2}>", mat_khau=BM)
+    chk("khoá thứ hai nằm giữa dòng vẫn được thấy: mã 2", dc("giua-dong", pub1, "2 khoá cùng loại") == 2)
     cat_tep("ghep", k__key=minisign_gia(BM, sai_nua=True)[0], mat_khau=BM)
     chk("nửa công khai ghép sai trong khoá riêng: mã 2", goi("van-tay", f"{A}/ky-cap-nhat/ghep")[0] == 2)
-    chk("mục không có khoá: mã 2", dc("x-khong-co", pub1) == 2 and goi("van-tay", TK)[0] == 2)
+    chk("mục không có khoá: mã 2", goi("doi-chieu", TK, "--cong-khai", str(ck))[0] == 2 and goi("van-tay", TK)[0] == 2 and dc("x-khong-co", pub1) == 2)
 
     def ks(ten, *them):
         k, c = T / f"{ten}.k", T / f"{ten}.c"
@@ -173,7 +177,7 @@ try:
         return p12, pem, hashlib.sha256(base64.b64decode("".join(pem.split("\n")[1:-2]))).hexdigest()
 
     p1, pem1, h1 = ks("mot")
-    _, pem2, h2 = ks("hai")
+    p2, pem2, h2 = ks("hai")
     cat_tep("ks", upload__jks=p1, key__properties=f"storePassword={BM}\nkeyAlias=upload\n")
     hai_cham = ":".join(h1[i:i + 2] for i in range(0, 64, 2)).upper()
     chk("keystore Android: nhận PEM, vân tay, kết quả keytool và apksigner", [dc("ks", x) for x in (pem1, h1, f"\t SHA256: {hai_cham}\n", f"Signer #1 certificate SHA-256 digest: {h1}\nSigner #1 public key SHA-256 digest: {h2}\n")] == [0] * 4)
@@ -182,6 +186,11 @@ try:
     kem = subprocess.run(["openssl", "pkcs12", "-export", "-inkey", str(T / "mot.k"), "-in", str(T / "mot.c"), "-certfile", str(T / "hai.c"), "-passout", f"pass:{BM}"], stdout=subprocess.PIPE, check=True).stdout
     cat_tep("ks-kem", upload__jks=kem, mat_khau=BM)
     chk("chứng chỉ không có khoá riêng đi kèm thì không tính", dc("ks-kem", h1) == 0 and dc("ks-kem", h2) == 1)
+    for ten, them, ly_do in (("bak", {"upload__jks__bak": p2}, "2 khoá cùng loại"), ("khong-duoi", {"upload": p2}, "2 khoá cùng loại"), ("rac", {"b__jks": b"rac"}, "không nhận ra"),
+                             ("pem", {"b__pem": (T / "hai.k").read_bytes()}, "dạng PEM")):
+        cat_tep(f"ks-{ten}", a__jks=p1, mat_khau=BM, **them)
+        chk(f"keystore kèm khoá khác ({ten}): mã 2, không báo khớp", dc(f"ks-{ten}", pem1, ly_do) == 2)
+    chk("chứng chỉ công khai bị cắt hoặc hỏng: mã 2, không phải lệch", dc("ks", pem1[:300], "bị cắt") == 2 and dc("ks", pem1.replace(pem1[100:160], "A" * 60), "hỏng") == 2)
     cat_tep("ks-cu", upload__jks=b"\xfe\xed\xfe\xed" + bytes(40), mat_khau=BM)
     chk("keystore JKS cũ: mã 2, nói rõ", dc("ks-cu", h1) == 2 and "JKS" in goi("van-tay", f"{A}/ky-cap-nhat/ks-cu")[1])
 
