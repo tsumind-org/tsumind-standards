@@ -26,32 +26,9 @@
    ],
    "viec": "ADR-0073 khoá khôi phục",
    "het": 1798886763
-  },
-  {
-   "may": "asus",
-   "nhanh": "asus/docs/dang-nhap-tro-choi",
-   "vung": [
-    "AGENTS.md",
-    "docs/PRODUCT_POLICY.md",
-    "docs/LEGAL_COMPLIANCE.md",
-    "docs/AUTH_AND_ACCOUNT.md",
-    "docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md",
-    "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
-    "docs/adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md",
-    "docs/PLAN.md",
-    "docs/INSTALL_LOCATIONS.md",
-    "docs/APP_INTEGRITY.md",
-    "templates/legal/PRIVACY_POLICY.md"
-   ],
-   "viec": "ADR-0072: thêm quy tắc sau v13.200.0",
-   "het": 1798886795
   }
  ],
- "the": {
-  "may": "asus",
-  "nhanh": "asus/docs/dang-nhap-tro-choi",
-  "het": 1798850648
- },
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -95,6 +72,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798845567,
+   "may": "asus",
+   "nhanh": "asus/docs/dang-nhap-tro-choi",
+   "viec": "tra",
+   "cua": [
+    "asus",
+    "asus/docs/dang-nhap-tro-choi"
+   ]
+  },
   {
    "luc": 1798845248,
    "may": "asus",
@@ -1051,16 +1038,6 @@
    "may": "dell",
    "nhanh": "dell/chore/phat-hanh-13-196-0",
    "viec": "giu"
-  },
-  {
-   "luc": 1798806860,
-   "may": "dell",
-   "nhanh": "dell/feat/mau-thay-doi",
-   "viec": "tra",
-   "cua": [
-    "dell",
-    "dell/feat/mau-thay-doi"
-   ]
   }
  ]
 }
