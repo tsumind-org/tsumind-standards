@@ -98,7 +98,7 @@
 - [ADR-0065](adr/0065-ten-va-vai-cua-phien.md) - **tên và vai của phiên** khi nhiều máy cùng hoạt động: `<Vai> <Dự án> <MÁY>`, lệnh `ten-phien`, mỗi repo một phiên điều phối, `v13.194.0`
 - [ADR-0066](adr/0066-nhieu-may-cung-mot-repo.md) - **nhiều máy cùng làm một repo**: nhận vùng tệp, thẻ gộp, cấp số ADR bằng `tsu-phoi`, `v13.195.0`
 - [ADR-0067](adr/0067-mau-thay-doi-va-nhat-ky-tung-may.md) - **mỗi PR một mẩu thay đổi**, số phiên bản chỉ sinh lúc phát hành, nhật ký trạng thái theo từng máy, điều kiện mở repo cho nhiều máy, `v13.196.0`
-- [ADR-0068](adr/0068-tmux-bat-buoc.md) - **bắt buộc tmux trên máy chạy agent**, phiên điều phối và phiên chạy dài mở trong tmux, giao diện là tuỳ chọn, `v@BAN_KE@`
+- [ADR-0068](adr/0068-tmux-bat-buoc.md) - **bắt buộc tmux trên máy chạy agent**, phiên điều phối và phiên chạy dài mở trong tmux, giao diện là tuỳ chọn, `v13.198.0`
 - [ADR-0061](adr/0061-claude-md-di-cung-repo-bo-tang-owner.md) - **`CLAUDE.md` đi cùng repo**, nhập `AGENTS.md`; bỏ tầng owner; cổng 5w, `v13.175.0`
 - [ADR-0058](adr/0058-agent-chi-dung-token-tu-kho.md) - **agent chỉ dùng token lấy từ kho Bitwarden**, ngoại lệ là danh sách đóng, cổng 5v, `v13.163.0`
 - Các ADR khác: [`adr/`](adr/) (0001-0007, 0013-0017).
