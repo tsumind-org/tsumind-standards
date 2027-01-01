@@ -37,6 +37,7 @@ Chốt chặn theo kênh (không nâng khi kênh chưa có bản để tải - n
 Kết quả: 2xx = đã nâng; bản kê công khai đã >= V = bỏ qua (2.1.2 điểm 3); 409 version_not_newer = bản kê đang CAO hơn (không lỗi);
 409 download_unverified = thử lại; 3xx = lỗi, KHÔNG theo chuyển hướng (2.1.2 điểm 1). KHÔNG BAO GIỜ in token: mọi dòng qua `che`.
 """
+import http.client as httpclient
 import json
 import os
 import re
@@ -209,14 +210,17 @@ def http(method, url, headers=None, body=None, timeout=30):
     req = urllib.request.Request(url, data=body, method=method, headers={"user-agent": UA, **(headers or {})})
     try:
         with _OPENER.open(req, timeout=timeout) as r:
-            return r.status, r.read(1_000_000).decode("utf-8", "replace")
+            b = r.read(1_000_000)
+            if r.length and len(b) < 1_000_000:  # read(n) không tự báo khi kết nối đứt trước đủ Content-Length
+                raise Loi(f"{method} {url} trả lời đứt giữa chừng (thiếu {r.length} byte)")
+            return r.status, b.decode("utf-8", "replace")
     except urllib.error.HTTPError as e:
         try:
             t = e.read(1_000_000).decode("utf-8", "replace")
         except Exception:
             t = ""
         return e.code, t
-    except (urllib.error.URLError, OSError) as e:
+    except (urllib.error.URLError, OSError, httpclient.HTTPException) as e:
         raise Loi(f"{method} {url} lỗi mạng: {e}")
 
 

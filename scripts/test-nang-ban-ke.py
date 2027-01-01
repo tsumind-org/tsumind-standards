@@ -8,6 +8,8 @@ import importlib.util
 import io
 import json
 import os
+import socket
+import threading
 import unittest
 import urllib.request
 
@@ -72,6 +74,7 @@ def _cam_mang(*a, **k):
     raise AssertionError("test không được gọi mạng thật")
 
 
+_HTTP_THAT = nbk.http  # chỉ dùng với máy chủ giả ở 127.0.0.1
 nbk.http = _cam_mang
 for _f in (nbk.latest_release, nbk.latest_prerelease, nbk.current_latest, nbk.resolve_channel_url, nbk.raise_latest, nbk.run_channel,
            nbk.ban_ke_cong_khai, nbk.kiem_da_noi, nbk.kiem_sau):
@@ -257,6 +260,22 @@ class T(unittest.TestCase):
         # Bộ mở urllib thật: handler trả None ⇒ 3xx thành HTTPError, không có lượt gọi thứ hai.
         h = nbk._KhongChuyenHuong()
         self.assertIsNone(h.redirect_request(urllib.request.Request("https://tsumind.com/x"), None, 302, "Found", {}, "https://evil.example/"))
+
+    def test_tra_loi_dut_giua_chung(self):
+        """Thân ngắn hơn Content-Length hoặc dòng trạng thái hỏng là lỗi tạm (Loi), không văng traceback."""
+        for tra in (b"HTTP/1.1 200 OK\r\nContent-Length: 50\r\n\r\n{", b"rac\r\n\r\n",
+                    b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n32\r\n{"):
+            with self.subTest(tra=tra), socket.create_server(("127.0.0.1", 0)) as s:
+                def phuc_vu():
+                    c, _ = s.accept()
+                    with c:
+                        c.recv(65536)
+                        c.sendall(tra)
+                t = threading.Thread(target=phuc_vu, daemon=True)
+                t.start()
+                with self.assertRaises(nbk.Loi):
+                    _HTTP_THAT("GET", f"http://127.0.0.1:{s.getsockname()[1]}/", timeout=5)
+                t.join(5)
 
     def test_run_github(self):
         g = Gia({MANIFEST: ban_ke("26.12.0101")})

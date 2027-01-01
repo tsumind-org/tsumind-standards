@@ -105,7 +105,11 @@ tạo địa chỉ riêng, trừ khi có lý do (lọc thư theo sản phẩm).
 5. Bỏ địa chỉ: gỡ khỏi mọi tài liệu/mã trước (`grep -rhoE "[A-Za-z0-9._%+-]+@(tsumind|tsudev)\.com"`), giữ luật thêm **ít nhất
    90 ngày** (thư cũ, bản app đã cài vẫn trỏ tới), rồi mới xoá luật và dòng trong bảng.
 
-## 5. DNS thư điện tử của `tsudev.com` (giá trị chuẩn - chỉ phiên điều phối được sửa)
+## 5. DNS thư điện tử của `tsumind.com` và `tsudev.com` (giá trị chuẩn - chỉ phiên điều phối được sửa)
+
+`tsumind.com` (đo 01/01/2027) có đủ các bản ghi trong bảng, thay tên miền tương ứng; khác ở ba chỗ: DKIM Resend là khoá riêng (`p=MIGf…CvgRZ…`),
+chính sách MTA-STS ở `https://mta-sts.tsumind.com/.well-known/mta-sts.txt` do Worker `tsumind-mta-sts` phục vụ, báo cáo TLS gửi `tls-rpt@tsumind.com`.
+Cấu hình nguồn: `iac/zone-tsumind/zone.json` ở `tsumind-infra`. Bảng dưới ghi theo `tsudev.com`:
 
 | Bản ghi                          | Giá trị                                                                  | Vai trò                               |
 | -------------------------------- | ------------------------------------------------------------------------ | ------------------------------------- |
