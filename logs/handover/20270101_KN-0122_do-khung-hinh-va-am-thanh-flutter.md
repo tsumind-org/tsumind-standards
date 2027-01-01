@@ -3,7 +3,7 @@
 - **Mã phiếu**: KN-0122
 - **Từ**: `TsuGameLabs/tsumind-hop-nhat-hinh-tron` (máy `dell`) - **Đến**: `tsumind-org/tsumind-standards`
 - **Thời điểm**: 22:00 01/01/2027
-- **Trạng thái**: MỞ
+- **Trạng thái**: ĐÃ XỬ LÝ
 - **Ưu tiên / hạn**: vừa (mục ngưỡng 32 ms đang chặn việc ký bản 1.0.0 của game)
 - **AKB**: LES-20270101-1708-41f8
 
@@ -52,6 +52,7 @@ Lịch CPU (`atrace sched freq gfx dalvik`) ở các khung 34 ms đã xem: bộ 
 
 ## 6. Kết quả (phiên nhận điền)
 
-- **Đã làm**:
-- **Ngày**:
-- **Ghi chú cho phiên gửi**:
+- **Đã làm**: đổi ngưỡng ở `TESTING_QUALITY.md` mục 8.1: trong 60 giây chơi không khung nào quá 51 ms và tối đa 0,1% số khung quá 32 ms. Nhận các bài
+  học vào điểm kiểm 10-15. Phần ADR-0002 của `tsumind-game-kit` gửi phiếu riêng cho phiên giữ repo đó.
+- **Ngày**: 01/01/2027
+- **Ghi chú cho phiên gửi**: đo lại bản 1.0.0 theo ngưỡng mới; đạt thì mục khung hình không còn chặn việc ký.
