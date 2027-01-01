@@ -158,7 +158,7 @@ Thao tác lặp mỗi bản phát hành mà không có bước tự động thì
    `production` (cô lập với khoá ký updater mục 2.7.1 và token deploy: lộ một bí mật không kéo theo cái khác). Chính sách thẻ `v*` chỉ cô lập
    được khi repo có **ruleset thẻ đang bật** chặn tạo/sửa/xoá `v*` trừ tài khoản máy (không có ⇒ người ghi repo đẩy thẻ trỏ commit nhánh phụ
    có workflow bị sửa là đọc được token); `dat-versions-env.sh --kiem` TRƯỢT khi thiếu ruleset, thừa chính sách hay thừa secret.
-   1a. **OIDC thay bí mật dài hạn** (từ v2.21.0): repo mới `MUST` dùng cách này, repo đang dùng `TSU_VERSIONS_TOKEN` `SHOULD` chuyển ở lần sửa
+   1a. **OIDC thay bí mật dài hạn** (từ v2.21.0): repo mới `SHOULD` dùng cách này, repo đang dùng `TSU_VERSIONS_TOKEN` `SHOULD` chuyển ở lần sửa
    workflow kế tiếp. Job khai `environment: versions` + `permissions: id-token: write` và KHÔNG truyền `TSU_VERSIONS_TOKEN`; `nang-ban-ke.py` tự xin
    token ngắn hạn của GitHub rồi gọi `/api/versions/raise-oidc/`. Máy chủ chỉ nhận đúng ID repo đã khai, Environment `versions`, nhánh `main`
    hoặc thẻ `v*`, nên chính sách triển khai và ruleset thẻ ở trên vẫn bắt buộc. `id-token: write` chỉ khai ở job này, `MUST NOT` khai cho cả

@@ -149,7 +149,7 @@ class T(unittest.TestCase):
 
         def nhan():
             dem[0] += 1
-            return (503, {}) if dem[0] == 1 else (200, {})
+            return (503, {"error": "oidc_keys_unavailable"}) if dem[0] == 1 else (200, {})
         g = Gia({"https://oidc.gia.example/": cap, EP_OIDC: nhan})
         self.assertEqual(nbk.raise_latest(CFG, "github", "26.12.0101", URL, nbk.OIDC, g, sleep=lambda x: None), ("raised", None))
         xin = [c for c in g.calls if c[0] == "GET"]
@@ -166,9 +166,22 @@ class T(unittest.TestCase):
         for tra_loi in ((403, "than-tra-loi-bi-mat"), (200, {"value": ""}), (200, [1]), (200, {"value": "a b\nc"})):
             g = Gia({"https://oidc.gia.example/": tra_loi})
             with self.assertRaisesRegex(nbk.Loi, "không cấp token OIDC") as c:
-                nbk.raise_latest(CFG, "github", "26.12.0101", URL, nbk.OIDC, g, retries=0)
+                nbk.raise_latest(CFG, "github", "26.12.0101", URL, nbk.OIDC, g, sleep=lambda x: self.fail("lỗi cố định không được chờ thử lại"))
             self.assertNotIn("bi-mat", str(c.exception))
             self.assertFalse([x for x in g.calls if x[0] == "POST"])
+        # 409 dội lại token ở `current` cũng phải che
+        tra = nbk.raise_latest(CFG, "github", "26.12.0101", URL, nbk.OIDC,
+                               Gia({"https://oidc.gia.example/": cap, EP_OIDC: lambda: (409, {"error": "version_not_newer", "current": f"oidc-gia-not-real-{so[0]}"})}))
+        self.assertEqual(tra[0], "higher")
+        self.assertNotIn("oidc-gia-not-real", tra[1])
+        # GitHub lỗi tạm ⇒ thử lại
+        lan = [0]
+
+        def cap_cham():
+            lan[0] += 1
+            return (503, "") if lan[0] == 1 else (200, {"value": "oidc-gia-not-real-9"})
+        self.assertEqual(nbk.raise_latest(CFG, "github", "26.12.0101", URL, nbk.OIDC,
+                                          Gia({"https://oidc.gia.example/": cap_cham, EP_OIDC: (200, {})}), sleep=lambda x: None), ("raised", None))
         self._oidc("http://khong-https.example/?v=1")
         self.assertFalse(nbk.oidc_san_sang())
 

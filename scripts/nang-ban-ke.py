@@ -70,6 +70,10 @@ class Loi(Exception):
     pass
 
 
+class LoiCoDinh(Loi):
+    """Thử lại cũng không khác (thiếu quyền, cấu hình sai)."""
+
+
 def load_config(raw, env_repo):
     """Kiểm khuôn cấu hình; trả dict chỉ gồm trường đã kiểm. Ném Loi khi sai."""
     if not isinstance(raw, dict):
@@ -181,13 +185,13 @@ def oidc_san_sang():
 def xin_oidc(http_fn):
     """Token OIDC của GitHub Actions. Lỗi chỉ nêu mã HTTP: thân trả lời có thể mang token."""
     if not oidc_san_sang():
-        raise Loi("không xin được token OIDC: job thiếu `permissions: id-token: write`")
+        raise LoiCoDinh("không xin được token OIDC: job thiếu `permissions: id-token: write`")
     url = f"{os.environ['ACTIONS_ID_TOKEN_REQUEST_URL']}&audience={urllib.parse.quote(ENDPOINT_OIDC, safe='')}"
     st, t = http_fn("GET", url, {"authorization": f"Bearer {os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']}"})
     b = _json(t) if st == 200 else None
     tk = b.get("value") if isinstance(b, dict) else None
     if not isinstance(tk, str) or not re.fullmatch(r"[\x21-\x7e]+", tk):
-        raise Loi(f"GitHub không cấp token OIDC (HTTP {st})")
+        raise (Loi if st == 429 or st >= 500 else LoiCoDinh)(f"GitHub không cấp token OIDC (HTTP {st})")
     return tk
 
 
@@ -420,7 +424,7 @@ MA_TAM = (429, 502, 503, 504)
 
 
 def loi_tam(st, b):
-    return st in MA_TAM and b.get("error") in (None, "", "upstream_unavailable")
+    return st in MA_TAM and b.get("error") in (None, "", "upstream_unavailable", "oidc_keys_unavailable")
 
 
 def raise_latest(cfg, channel, version, url, token, http_fn=http, retries=3, retry_delay=120.0, log=lambda m: None, sleep=time.sleep):
@@ -451,7 +455,7 @@ def raise_latest(cfg, channel, version, url, token, http_fn=http, retries=3, ret
                 dau = {"x-versions-token": token}
             st, t = http_fn("POST", ep, {**dau, "content-type": "application/json"}, body)
         except Loi as e:  # lỗi mạng/quá giờ: gửi lại an toàn, máy chủ ghi đè cùng giá trị
-            if attempt >= retries:
+            if attempt >= retries or isinstance(e, LoiCoDinh):
                 raise Loi(che(str(e)))
             attempt += 1
             log(che(f"{e} - thử lại sau {int(retry_delay)} giây ({attempt}/{retries})"))
@@ -465,7 +469,7 @@ def raise_latest(cfg, channel, version, url, token, http_fn=http, retries=3, ret
         if not isinstance(b, dict):  # `null`, mảng, chuỗi vẫn là JSON hợp lệ
             b = {}
         if st == 409 and b.get("error") == "version_not_newer":
-            hien = str(b.get("current", "?"))
+            hien = che(str(b.get("current", "?")))
             if attempt and hien == version:  # lượt trước đã ghi xong nhưng mất câu trả lời
                 return "raised", None
             return "higher", hien
