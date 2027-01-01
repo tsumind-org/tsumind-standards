@@ -26,6 +26,25 @@
    ],
    "viec": "ADR-0073 khoá khôi phục",
    "het": 1798886763
+  },
+  {
+   "may": "dell",
+   "nhanh": "dell/fix/adr-0072",
+   "vung": [
+    "docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md",
+    "docs/adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md",
+    "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
+    "docs/PLAN.md",
+    "docs/PRODUCT_POLICY.md",
+    "docs/APP_INTEGRITY.md",
+    "docs/INSTALL_LOCATIONS.md",
+    "docs/STORE_SUBMISSION.md",
+    "docs/LOCAL_SYNC.md",
+    "scripts/check-network-egress.sh",
+    "scripts/test-network-egress.sh"
+   ],
+   "viec": "sửa ADR-0072 theo lượt rà, vá cổng mạng trò chơi",
+   "het": 1798890782
   }
  ],
  "the": null,
@@ -72,6 +91,25 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798847582,
+   "may": "dell",
+   "nhanh": "dell/fix/adr-0072",
+   "viec": "nhan",
+   "vung": [
+    "docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md",
+    "docs/adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md",
+    "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
+    "docs/PLAN.md",
+    "docs/PRODUCT_POLICY.md",
+    "docs/APP_INTEGRITY.md",
+    "docs/INSTALL_LOCATIONS.md",
+    "docs/STORE_SUBMISSION.md",
+    "docs/LOCAL_SYNC.md",
+    "scripts/check-network-egress.sh",
+    "scripts/test-network-egress.sh"
+   ]
+  },
   {
    "luc": 1798845567,
    "may": "asus",
@@ -1032,12 +1070,6 @@
    "vung": [
     "docs/00-INDEX.md docs/AGENT_PROTOCOL.md docs/SYNC.md docs/VERSIONING.md docs/adr/0067-mau-thay-doi-va-nhat-ky-tung-may.md"
    ]
-  },
-  {
-   "luc": 1798806866,
-   "may": "dell",
-   "nhanh": "dell/chore/phat-hanh-13-196-0",
-   "viec": "giu"
   }
  ]
 }
