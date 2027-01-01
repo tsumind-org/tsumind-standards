@@ -12,27 +12,9 @@
    ],
    "viec": "bắt buộc tmux, kiểm máy",
    "het": 1798847817
-  },
-  {
-   "may": "asus",
-   "nhanh": "asus/fix/va-tsu-phoi",
-   "vung": [
-    "scripts/tsu-phoi.py",
-    "scripts/test-tsu-phoi.py",
-    "scripts/thay-doi.py",
-    ".github/workflows/standards.yml",
-    "docs/adr/0066-nhieu-may-cung-mot-repo.md",
-    "scripts/test-thay-doi.py"
-   ],
-   "viec": "vá tsu-phoi",
-   "het": 1798855043
   }
  ],
- "the": {
-  "may": "asus",
-  "nhanh": "asus/fix/va-tsu-phoi",
-  "het": 1798817823
- },
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -51,6 +33,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798812455,
+   "may": "asus",
+   "nhanh": "asus/fix/va-tsu-phoi",
+   "viec": "tra",
+   "cua": [
+    "asus",
+    "asus/fix/va-tsu-phoi"
+   ]
+  },
   {
    "luc": 1798812423,
    "may": "asus",
