@@ -941,7 +941,7 @@ BC_GATE="$STD_DIR/scripts/check-ba-cum.py"
 if [[ $IS_CENTRAL == 1 ]]; then
   pass "bộ quy ước trung tâm (không quét chính nơi định nghĩa quy tắc)"
 elif [[ ! -f "$BC_GATE" ]]; then
-  warn "thiếu $BC_GATE - nâng bộ quy ước lên >= v@BAN_KE@ (./scripts/sync-standards.sh)"
+  warn "thiếu $BC_GATE - nâng bộ quy ước lên >= v13.200.0 (./scripts/sync-standards.sh)"
 else
   bc_out="$(python3 -I -X utf8 "$BC_GATE" --root "$ROOT" --han 20270215 2>&1)"; bc_rc=$?
   bc_mien="$(printf '%s\n' "$bc_out" | sed -n 's/^LƯU Ý //p' | head -1)"

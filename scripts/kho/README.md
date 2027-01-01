@@ -15,7 +15,7 @@ Máy thứ hai trở đi: lệnh trên in khoá công khai của máy. Ở **m�
 `MUST NOT` lấy từ tệp để sẵn trên OneDrive.
 
 `them-may` cho máy kia **mở được mọi mục** máy này cất từ lúc đó. Chỉ cần dùng mục máy kia ghi, không muốn cho nó mở mục của mình thì thêm `--chi-ky`. Chủ dự án chốt 02/01/2027: `dell` mở được mục của cả bốn máy; `lm`, `vp`, `asus` chỉ mở mục của mình và mục của dự án máy đó đang làm. Chưa có lệnh cho mở riêng từng mục, nên ở `dell` và giữa ba máy kia với nhau dùng `--chi-ky`.
-`--chi-ky` chỉ có hiệu lực ở máy chạy lệnh: **mọi máy mở được mục đều phải đặt** cho máy đó, không thì `cat-lai` ở máy còn lại sẽ mở mục cho nó. Bản `tsu-kho` trước `v@BAN_KE@` không có lựa chọn này: chạy lại `bash scripts/kho/cai-kho.sh` trước.
+`--chi-ky` chỉ có hiệu lực ở máy chạy lệnh: **mọi máy mở được mục đều phải đặt** cho máy đó, không thì `cat-lai` ở máy còn lại sẽ mở mục cho nó. Bản `tsu-kho` trước `v13.200.0` không có lựa chọn này: chạy lại `bash scripts/kho/cai-kho.sh` trước.
 
 Mục do máy `--chi-ky` ghi thì sửa và `cat-lai` **ở chính máy đó**. Cất từ máy khác làm máy đó mất quyền mở mục của mình, nên lệnh từ chối; chỉ thêm `--thay-may` khi máy đó hỏng hoặc thôi dùng mục.
 
