@@ -51,8 +51,9 @@ Website của trò chơi chỉ hướng dẫn cách làm trong app và trong tra
 ## 3. Cổng kiểm
 
 - `network-egress.json` khai `"game_cloud_save": {"adr", "hosts", "purpose"}`; `hosts` chỉ lấy trong ba máy chủ ở mục 2.3. `check-network-egress.sh` từ chối khi sản phẩm không có ở bảng mục 4,
-  máy chủ khác hoặc miền con, khai các máy chủ này ở danh sách khác, lối không mã hoá, phạm vi quyền khác `drive.appdata`, gói `google_sign_in` mà chưa khai, gói Facebook.
-- Mô-đun dùng chung `MUST` là gói riêng, tách khỏi gói lõi của `tsumind-game-kit`. Trò chưa được duyệt không bị kéo theo thư viện đăng nhập qua phụ thuộc.
+  máy chủ khác hoặc miền con, khai các máy chủ này ở danh sách khác, lối không mã hoá, phạm vi quyền khác `drive.appdata` (kể cả `email`, `profile`, `openid`), gói `google_sign_in` mà chưa khai, gói Facebook, và mọi máy chủ khác của Google hay Facebook ở các danh sách còn lại.
+- `tsumind-game-kit` chỉ chứa phần không chạm mạng: giao diện kho sao lưu, khuôn dữ liệu, kiểm và ghép bản sao lưu. Lớp gọi Google (`google_sign_in`, Drive) nằm ở gói riêng
+  trong repo của trò chơi đã duyệt, vì `game_cloud_save` chỉ nhận `kind` là `app`. Nhờ vậy trò chưa được duyệt không bị kéo theo thư viện đăng nhập qua phụ thuộc.
 - Phép thử của repo: chưa bấm đăng nhập thì không có lượt gọi mạng nào tới Google; từ chối quyền, mất mạng, bản sao lưu hỏng đều không làm mất dữ liệu trên máy; đăng xuất rồi thì dừng đồng bộ.
 - Rà độc lập mã đăng nhập và ghép dữ liệu trước lần phát hành đầu.
 

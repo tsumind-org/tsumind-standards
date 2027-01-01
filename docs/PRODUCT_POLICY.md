@@ -397,7 +397,8 @@ sản phẩm `MUST` có từ phiên bản đầu, không để "làm sau":
 ## 7. Dữ liệu chỉ ở thiết bị - đồng bộ trực tiếp giữa thiết bị (v2.0.0)
 
 Quyết định của chủ dự án ngày **25/11/2026** (thay quyết định 19/11/2026 "đồng bộ/sao lưu đám mây là Pro", phiếu
-`20261125-SYN1`): dữ liệu người dùng **không bao giờ** lên internet, máy chủ TsuMIND hay tài khoản nền tảng thứ ba. Đồng
+`20261125-SYN1`): dữ liệu người dùng **không bao giờ** lên internet, máy chủ TsuMIND hay tài khoản nền tảng thứ ba (ngoại lệ duy nhất: trò chơi có tên ở
+mục 4 [ADR-0070](adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md), người chơi tự bật sao lưu ván chơi vào Drive của chính mình). Đồng
 bộ giữa các thiết bị qua cùng Wi-Fi/Bluetooth/mã QR theo [`LOCAL_SYNC.md`](LOCAL_SYNC.md), **miễn phí cho mọi người**.
 Quyền lợi Pro Q3 "đồng bộ + sao lưu đám mây" và dịch vụ TsuDEV Sync bị **bỏ**. Mọi sản phẩm chưa có người dùng thật trên
 đường đồng bộ đám mây (TsuDEV Sync chưa deploy) ⇒ không cần ân hạn chuyển tiếp: gỡ ở bản phát hành kế tiếp, xoá dữ liệu
@@ -428,7 +429,8 @@ từ v5.0.0). Nội dung v6.0.0 xem lịch sử git; định danh trên chỉ đ
 Bỏ theo ADR-0008 (chủ dự án 02/12/2026, D-NB1): sản phẩm **không có** tài khoản/đăng nhập (trừ app có tên ở mục 4 ADR-0044, tài khoản do tổ chức cấp; trò chơi có tên ở mục 4 ADR-0070 được đăng nhập Google tuỳ chọn để sao lưu vào Drive của chính người chơi, không tạo tài khoản TsuMIND). Sản phẩm đã phát hành có đăng nhập ⇒ bản kế
 tiếp gỡ; dữ liệu tài khoản trên máy chủ xoá theo Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 (thông báo trước, cho xuất nếu người dùng yêu
 cầu, ghi nhật ký xoá - ADR-0008 mục 3). Trang `/privacy` của sản phẩm nêu: không thu thập, không gửi dữ liệu người dùng; mạng chỉ dùng để
-kiểm phiên bản/tải bản cập nhật; không mua bán trong app (ADR-0030). Bảng dữ liệu tài khoản v2.0.0 xem lịch sử git.
+kiểm phiên bản/tải bản cập nhật; không mua bán trong app (ADR-0030). Trò chơi có tên ở mục 4 ADR-0069 hoặc ADR-0070 `MUST NOT` dùng nguyên câu này: trang
+phải nêu đúng thứ Google thu ở bản quốc tế và việc sao lưu vào Drive của người chơi. Bảng dữ liệu tài khoản v2.0.0 xem lịch sử git.
 
 ## 8. Checklist nghiệm thu
 
@@ -445,8 +447,8 @@ kiểm phiên bản/tải bản cập nhật; không mua bán trong app (ADR-003
 - [ ] Website sản phẩm có hero có hình, ảnh từng tính năng, video giới thiệu, ảnh theo nền tảng (mục 5).
 - [ ] Website sản phẩm riêng `<ten>.tsumind.com` làm đầu tiên (ADR-0009), tối giản, đủ khối bắt buộc, bố cục đã khai, đúng logo và tên của chính sản phẩm (mục 5.1).
 - [ ] Ngắt mạng (chế độ máy bay) vẫn đủ mọi tính năng trừ kiểm cập nhật; **0 byte dữ liệu người dùng rời máy** (đo bằng proxy: chỉ
-  E1-E5 của ADR-0008); `network-egress.json` + `check-network-egress.sh` đạt.
-- [ ] Không còn mã đồng bộ/sao lưu đám mây, không thư viện `tsusync`, không thông báo "nhiều thiết bị" (mục 7.3).
+  E1-E5 của ADR-0008); `network-egress.json` + `check-network-egress.sh` đạt. Trò chơi có tên ở mục 4 ADR-0069/0070: đo lúc chưa bấm xem quảng cáo và chưa đăng nhập.
+- [ ] Không còn mã đồng bộ/sao lưu đám mây (trừ trò chơi có tên ở mục 4 ADR-0070), không thư viện `tsusync`, không thông báo "nhiều thiết bị" (mục 7.3).
 - [ ] Đồng bộ giữa thiết bị qua TsuLink đạt `LOCAL_SYNC.md` mục 10 (nếu sản phẩm có dữ liệu người dùng); xuất/nhập
   `.tsubak` có test.
 - [ ] Cổng phiên bản + modal khoá + cập nhật một chạm đạt `APP_INTEGRITY.md` mục 8.

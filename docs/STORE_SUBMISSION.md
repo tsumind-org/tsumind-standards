@@ -139,7 +139,7 @@ Agent tự mở **hai hồ sơ Edge tách riêng**, 👤 đăng nhập vào từ
 - [ ] Quyền xin tối thiểu, mỗi quyền nhạy cảm có lý do + video minh hoạ nếu nền tảng yêu cầu.
 - [ ] App chạy được không cần tài khoản, hoặc có tài khoản thử cho người duyệt (ghi ở trường "Quyền truy cập app").
 - [ ] Phiên bản, tên tệp, chữ ký đúng `VERSIONING.md` và `DISTRIBUTION_TRUST.md`.
-- [ ] Ngôn ngữ hồ sơ: chỉ tiếng Việt, mặc định `vi-VN` (ADR-0021); trường bắt buộc tiếng Anh của cửa hàng điền tối thiểu.
+- [ ] Ngôn ngữ hồ sơ: chỉ tiếng Việt, mặc định `vi-VN` (ADR-0021); trường bắt buộc tiếng Anh của cửa hàng điền tối thiểu. Bản quốc tế theo ADR-0069 dùng ngôn ngữ của nước đã mở bán.
 - [ ] Không có câu chữ/lựa chọn "do AI thực hiện"; người khai là chủ dự án; câu hỏi về tính năng AI của app trả lời
       đúng mã (mục 0.1).
 
@@ -232,7 +232,7 @@ quyền truy cập cho người duyệt) sai với bản mới - gom một đợ
    sách, ảnh, mô tả, quyền...), thời lượng dự kiến. Cần 👤 đăng nhập thì chờ 👤 xác nhận sẵn sàng rồi mới mở trình duyệt; hồ sơ agent còn đăng nhập và đủ quyền thì làm luôn.
 2. **Chuẩn bị**: cập nhật `docs/store/google-play.md` (khuôn bảng mục 2) từ nguồn sự thật trong repo - `docs/store/IDENTITY.md`,
    `network-egress.json`, manifest gộp của bản release (vd. `processReleaseMainManifest`: không quyền `INTERNET` ⇒ An toàn dữ liệu
-   "không thu thập, không chia sẻ"). Đọc trang trợ giúp chính thức của Google cho mỗi mục khai trong chính phiên đó, ghi ngày đọc
+   "không thu thập, không chia sẻ"; trò chơi ở mục 4 ADR-0069/0070 khai theo mục 2.3 hoặc 2.6 của ADR đó). Đọc trang trợ giúp chính thức của Google cho mỗi mục khai trong chính phiên đó, ghi ngày đọc
    vào cột "Ngày đối chiếu chính sách". Khai báo `MUST` khớp hành vi thật của đúng bản gửi, không theo trí nhớ hay hồ sơ cũ.
    **Câu hỏi chung: tải bản kê phiên bản từ `tsumind.com` có để lại dữ liệu người dùng không?** (đọc mã `main` của `tsumind` ngày 24/12/2026,
    DP-0010). App chỉ gửi yêu cầu `GET` tới bản kê, không kèm định danh; app có gửi header

@@ -431,6 +431,17 @@ if "rewarded_ads" in m:
     if (not isinstance(thu_muc, str) or not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9._-]*(?:/[A-Za-z0-9_-][A-Za-z0-9._-]*)*", thu_muc)
             or not os.path.isfile(os.path.join(root, thu_muc, "pubspec.yaml"))):
         die('"rewarded_ads.dir" phải là thư mục con của repo có pubspec.yaml riêng (gói app quốc tế, ADR-0069 mục 2.2)')
+    if not os.path.isfile(os.path.join(root, thu_muc, "pubspec.lock")):
+        die('"rewarded_ads.dir" thiếu pubspec.lock - không có thì không thấy được gói bị kéo theo (ADR-0069 mục 2.2)')
+    ma_goi = []
+    for g in ("build.gradle.kts", "build.gradle"):
+        try:
+            with open(os.path.join(root, thu_muc, "android/app", g), encoding="utf-8", errors="replace") as f:
+                ma_goi += re.findall(r"^\s*applicationId\s*=?\s*[\"']([^\"']*)[\"']", f.read(), re.M)
+        except OSError:
+            pass
+    if not ma_goi or not all(x.endswith(".global") for x in ma_goi):
+        die('"rewarded_ads.dir" phải là app có applicationId kết thúc bằng ".global" - bản Việt Nam không được có quảng cáo (ADR-0069 mục 2.2)')
     ads_dir = thu_muc + "/"
 if "game_cloud_save" in m:
     drive_hosts = norm_hosts(khai_tro_choi("game_cloud_save", "0070", {"adr", "hosts", "purpose"}).get("hosts"))
@@ -442,19 +453,23 @@ if "game_cloud_save" in m:
 for ten, ds in (("update_hosts", update_hosts), ("exceptions", exc_hosts), ("server_egress", srv_hosts), ("org_identity", org_hosts),
                 ("signed_feed.admin_egress", admin_hosts), ("neutral_hosts", host_list("neutral_hosts")), ("allow_open_in_browser", browser_hosts)):
     for h in ds:
-        if thuoc(h, ADS_HOSTS):
-            die(f'"{ten}" có {h!r}: máy chủ quảng cáo không khai ở đâu, SDK trong bản quốc tế tự gọi (ADR-0069 mục 3)')
-        if "game_cloud_save" in m and (h in DRIVE_HOSTS or any(d.endswith("." + h) for d in DRIVE_HOSTS)):
-            die(f'"{ten}" có {h!r}: máy chủ đăng nhập và Drive của Google chỉ khai ở "game_cloud_save" (ADR-0070 mục 3)')
-for ten, ds in (("update_hosts", update_hosts), ("exceptions", exc_hosts), ("server_egress", srv_hosts), ("org_identity", org_hosts),
-                ("signed_feed.admin_egress", admin_hosts), ("neutral_hosts", host_list("neutral_hosts")), ("allow_open_in_browser", browser_hosts)):
-    for h in ds:
         if thuoc(h, may_ban_do):
             die(f'"{ten}" có {h!r}: máy chủ bản đồ chỉ khai ở "map_tiles" (ADR-0057 mục 3)')
         if thuoc(h, may_api):
             die(f'"{ten}" có {h!r}: máy chủ API của tổ chức chỉ khai ở "org_workspace" (ADR-0044 mục 3)')
         if h == "fcm.googleapis.com" or "fcm.googleapis.com".endswith("." + h):  # cả miền cha: host_ok so theo hậu tố
             die(f'"{ten}" có {h!r}: máy chủ FCM chỉ mở qua "org_workspace.push_wake", chỉ cho mã trong server/ (ADR-0044 mục 2.2)')
+for ten, ds in (("update_hosts", update_hosts), ("exceptions", exc_hosts), ("server_egress", srv_hosts), ("org_identity", org_hosts),
+                ("signed_feed.admin_egress", admin_hosts), ("neutral_hosts", host_list("neutral_hosts")), ("allow_open_in_browser", browser_hosts)):
+    for h in ds:
+        if thuoc(h, ADS_HOSTS):
+            die(f'"{ten}" có {h!r}: máy chủ quảng cáo không khai ở đâu, SDK trong bản quốc tế tự gọi (ADR-0069 mục 3)')
+        if ten == "neutral_hosts" and h == "www.googleapis.com" and push_fcm and "game_cloud_save" not in m:
+            continue  # tên phạm vi quyền gửi FCM (https://www.googleapis.com/auth/firebase.messaging), chỉ trong server/: xem loi_0037
+        if ("game_cloud_save" in m or kind == "app" and ten != "org_identity") and (h in DRIVE_HOSTS or any(d.endswith("." + h) for d in DRIVE_HOSTS)):
+            die(f'"{ten}" có {h!r}: máy chủ đăng nhập và Drive của Google chỉ khai ở "game_cloud_save" (ADR-0070 mục 3)')
+        if "game_cloud_save" in m and ten != "allow_open_in_browser" and thuoc(h, {"google.com", "googleapis.com", "facebook.com", "facebook.net"}):
+            die(f'"{ten}" có {h!r}: trò chơi có sao lưu Drive không gọi thêm dịch vụ nào của Google hay Facebook (ADR-0070 mục 2.3, 2.5)')
 for ten, ds in (("update_hosts", update_hosts), ("exceptions", exc_hosts), ("server_egress", srv_hosts), ("org_identity", org_hosts),
                 ("neutral_hosts", host_list("neutral_hosts")), ("allow_open_in_browser", browser_hosts)):
     for h in ds:
@@ -479,26 +494,45 @@ DART_HTTP = re.compile(r"\bUri\.http\s*\(|\bscheme\s*[:=]\s*[\"'](?:http|ws)[\"'
 RE_DRIVE_CON = re.compile(r"(?i)[\w}*-]\.(?:" + "|".join(re.escape(d) for d in sorted(DRIVE_HOSTS)) + r")(?![\w-]|\.\w)")
 RE_DRIVE = re_ten(DRIVE_HOSTS)
 PHAM_VI = re.compile(r"(?i)googleapis\.com/auth/([\w.-]*)")
-PHAM_VI_TAT = re.compile(r"\bDriveApi\.(drive\w*Scope)\b")
-QC_CAM = re.compile(r"\b((?:AdManager)?(?:BannerAd|InterstitialAd|RewardedInterstitialAd|AppOpenAd|NativeAd)|AdWidget)\b")
+PHAM_VI_TAT = re.compile(r"\b\w+Api\.(\w+Scope)\b")
+PHAM_VI_TEN = re.compile(r"(?i)scopes?\b[^;]*[\"'](email|profile|openid)[\"']")
+DRIVE_HTTP = re.compile(r"(?i)\b(?:http|ws)://(?:[^/\s\"']*@)?(?:" + "|".join(re.escape(d) for d in sorted(DRIVE_HOSTS)) + r")(?![\w-]|\.\w)")
+DRIVE_URI = re.compile(r"(?i)\bUri(?:\.https?)?\s*\([^;]*[\"'](?:" + "|".join(re.escape(d) for d in sorted(DRIVE_HOSTS)) + r")[\"']")
+QC_CAM = re.compile(r"\b(\w*(?:BannerAd|InterstitialAd|AppOpenAd|NativeAd|AdWidget|AdView))\b")
+CHU_THICH = re.compile(r"/\*.*?\*/|(?<!:)//[^\n]*", re.S)
+
+def bo_chu_thich(t):
+    """Bỏ chú thích kiểu C, giữ số dòng."""
+    return CHU_THICH.sub(lambda x: "\n" * x.group(0).count("\n"), t)
+
+def doi_so(t, i):
+    """Phần trong ngoặc của lời gọi, i là vị trí ngay sau dấu mở ngoặc."""
+    sau = 1
+    for j in range(i, len(t)):
+        sau += {"(": 1, ")": -1}.get(t[j], 0)
+        if sau == 0:
+            return t[i:j]
+    return t[i:]
 
 def loi_tro_choi(rel, s):
     """Vi phạm ADR-0069, ADR-0070 mục 3 trong một dòng mã, hoặc None."""
     if rel.endswith(".dart"):
         if "package:google_mobile_ads/" in s and not (ads_dir and rel.startswith(ads_dir)):
             return "dùng google_mobile_ads ngoài gói app quốc tế đã khai ở rewarded_ads.dir (ADR-0069 mục 3)"
-        if ads_dir and rel.startswith(ads_dir) and QC_CAM.search(s):
-            return f"kiểu quảng cáo '{QC_CAM.search(s).group(1)}' bị cấm - chỉ quảng cáo có thưởng người chơi tự bấm (ADR-0069 mục 2.1)"
+        if kind == "app" and not drive_hosts and not org_hosts and DRIVE_URI.search(s):
+            return "gọi máy chủ đăng nhập hoặc Drive của Google mà chưa khai game_cloud_save (ADR-0070 mục 3)"
+    if ads_dir and rel.startswith(ads_dir) and QC_CAM.search(s):
+        return f"kiểu quảng cáo '{QC_CAM.search(s).group(1)}' bị cấm - chỉ quảng cáo có thưởng người chơi tự bấm (ADR-0069 mục 2.1)"
     if drive_hosts:
         if RE_DRIVE_CON.search(s):
             return "nhắc miền con của máy chủ Google - chỉ đúng máy chủ đã duyệt (ADR-0070 mục 2.3)"
         if any(x.group(0).lower() not in drive_hosts for x in RE_DRIVE.finditer(s)):
             return "nhắc máy chủ Google mà chưa khai ở game_cloud_save.hosts (ADR-0070 mục 3)"
-        if RE_DRIVE.search(s) and (DART_HTTP.search(s) or re.search(r"(?i)\bhttp://", s)):
+        if DRIVE_HTTP.search(s) or RE_DRIVE.search(s) and DART_HTTP.search(s):
             return "lối không mã hoá tới máy chủ Google - phải https (ADR-0070 mục 3)"
         if any(x.group(1).lower().rstrip(".") != "drive.appdata" for x in PHAM_VI.finditer(s)):
             return "phạm vi quyền Google ngoài drive.appdata (ADR-0070 mục 2.2)"
-        if any(x.group(1) != "driveAppdataScope" for x in PHAM_VI_TAT.finditer(s)):
+        if any(x.group(1) != "driveAppdataScope" for x in PHAM_VI_TAT.finditer(s)) or PHAM_VI_TEN.search(s):
             return "phạm vi quyền Google ngoài drive.appdata (ADR-0070 mục 2.2)"
     return None
 
@@ -524,6 +558,8 @@ def loi_0037(rel, s):
         return "lối không mã hoá (Uri.http, scheme http) tới máy chủ API của tổ chức - phải https (ADR-0044 mục 3)"
     if RE_FCM.search(s) and ("fcm.googleapis.com" in s.lower() or api_hosts) and not (push_fcm and rel.startswith("server/")):
         return "nhắc máy chủ gửi FCM ngoài server/ của sản phẩm đã khai push_wake (ADR-0044 mục 3)"
+    if push_fcm and not drive_hosts and "www.googleapis.com" in s.lower() and not rel.startswith("server/"):
+        return "nhắc www.googleapis.com ngoài server/ - chỉ là tên phạm vi quyền gửi FCM của máy chủ (ADR-0044 mục 3)"
     if DART_HTTP.search(s) and (RE_PHAT and RE_PHAT.search(s) or RE_QT and RE_QT.search(s)):
         return "Uri.http không mã hoá tới máy chủ phát/quản trị - phải https (ADR-0037 mục 3)"
     return None
@@ -585,6 +621,7 @@ def host_ok(h):
 SKIP_DIRS = {".git", "node_modules", "vendor", "build", "dist", "target", ".dart_tool", ".gradle", "Pods", ".standards",
              "third_party", "docs", "logs", ".github", "test", "tests", "__tests__", "testdata", "fixtures", "bin", "obj",
              ".next", ".astro", ".svelte-kit", "coverage", ".venv", "venv"}
+SKIP_TOI_THIEU = {".git", "build", ".dart_tool", ".gradle", "test"}  # trong gói app quốc tế (ADR-0069): quét cả vendor, third_party...
 CODE_EXT = {".dart", ".kt", ".kts", ".java", ".swift", ".m", ".rs", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".vue",
             ".svelte", ".astro", ".cs", ".xaml", ".py", ".go", ".c", ".cc", ".cpp", ".h", ".hpp", ".html", ".htm"}
 GENERATED = re.compile(r"(\.g\.dart|\.freezed\.dart|\.pb\.\w+|frb_generated[^/]*|\.generated\.\w+|\.min\.js)$")
@@ -614,20 +651,24 @@ def goi_fcm_duoc_phep(rel, mt, text):
 def excluded(rel):
     if ads_dir and rel.startswith(ads_dir):  # gói có SDK quảng cáo không được loại khỏi vùng quét
         return False
+    if ads_dir and rel.endswith((".dart", ".kt", ".java", ".gradle", ".gradle.kts", ".yaml", ".lock", "libs.versions.toml", "AndroidManifest.xml")):
+        return False  # repo có bản quảng cáo: không che được mã và phụ thuộc của bản Việt Nam
     return any(fnmatch.fnmatch(rel, g) for g in scan_exclude)
 
 def files():
     try:
-        out = subprocess.run(["git", "-C", root, "ls-files", "-co", "--exclude-standard"], capture_output=True,
-                             text=True, check=True).stdout.splitlines()
+        out = subprocess.run(["git", "-C", root, "ls-files", "-coz", "--exclude-standard"], capture_output=True,
+                             check=True).stdout.decode("utf-8", "surrogateescape").split("\0")  # -z: tên có dấu không bị bọc nháy
+        out = [x for x in out if x]
     except Exception:
         out = []
         for d, dirs, fs in os.walk(root):
-            dirs[:] = [x for x in dirs if x not in SKIP_DIRS]
+            dirs[:] = [x for x in dirs if x not in (SKIP_TOI_THIEU if ads_dir else SKIP_DIRS)]
             out += [os.path.relpath(os.path.join(d, f), root) for f in fs]
     for rel in sorted(set(out)):
         parts = rel.split("/")
-        if any(p in SKIP_DIRS for p in parts[:-1]) or excluded(rel):
+        bo = SKIP_TOI_THIEU if ads_dir and rel.startswith(ads_dir) else SKIP_DIRS
+        if any(p in bo for p in (rel[len(ads_dir):].split("/") if bo is SKIP_TOI_THIEU else parts)[:-1]) or excluded(rel):
             continue
         yield rel
 
@@ -637,9 +678,9 @@ INTERP_RE = re.compile(r"\$\{|\{\{?|\$\(|#\{|\$[A-Za-z_]|%[sd]|\{[A-Za-z_]")  # 
 # Gói Dart quảng cáo và đăng nhập Meta: luôn cấm (ADR-0069 mục 2.1, ADR-0070 mục 2.5). Dò cả pubspec.lock để bắt phụ thuộc kéo theo.
 QC_GOI = (r"gma_mediation_[a-z_]+|applovin_max|unity_ads_plugin|unity_mediation|unity_levelplay_mediation|ironsource_mediation|facebook_audience_network|"
           r"easy_audience_network|stack_appodeal_flutter|appodeal_flutter|startapp_sdk|yandex_mobileads|flutter_facebook_[a-z_]+|facebook_app_events|"
-          r"flutter_login_facebook")
+          r"flutter_login_facebook|admob_flutter|unity_ads|huawei_ads|inmobi_ads")
 KHOA_RE = re.compile(r"^  (google_mobile_ads|" + QC_GOI + r"):\s*$", re.M)
-DANG_NHAP_RE = re.compile(r"^\s*['\"]?((?:extension_)?google_sign_in[a-z_]*)['\"]?\s*:", re.M)
+DANG_NHAP_RE = re.compile(r"(?:^|[{,])\s*['\"]?((?:extension_)?google_sign_in[a-z_]*)['\"]?\s*:", re.M)
 QUYEN_QC = ("com.google.android.gms.permission.AD_ID", "android.permission.ACCESS_ADSERVICES_AD_ID",
             "android.permission.ACCESS_ADSERVICES_ATTRIBUTION", "android.permission.ACCESS_ADSERVICES_TOPICS")
 quyen_da_go = set()  # quyền quảng cáo đã gỡ trong manifest của gói app quốc tế
@@ -647,18 +688,20 @@ quyen_da_go = set()  # quyền quảng cáo đã gỡ trong manifest của gói 
 SDK_RE = {
     "package.json": re.compile(r'"(firebase|firebase-admin|@firebase/[^"]+|@sentry/[^"]+|@amplitude/[^"]+|amplitude-js|mixpanel[^"]*|@supabase/[^"]+|'
                                r'posthog[^"]*|@segment/[^"]+|react-ga[^"]*|@vercel/analytics|onesignal[^"]*|appcenter[^"]*|'
-                               r'@datadog/[^"]+|logrocket|@bugsnag/[^"]+|bugsnag[^"]*|newrelic|@google-analytics/[^"]+)"\s*:'),
-    "pubspec.yaml": re.compile(r"^\s*['\"]?(firebase_[a-z_]+|sentry[a-z_]*|supabase[a-z_]*|amplitude[a-z_]*|mixpanel[a-z_]*|onesignal[a-z_]*|"
+                               r'@datadog/[^"]+|logrocket|@bugsnag/[^"]+|bugsnag[^"]*|newrelic|react-native-google-mobile-ads|@capacitor-community/admob|@google-analytics/[^"]+)"\s*:'),
+    "pubspec.yaml": re.compile(r"(?:^|[{,])\s*['\"]?(firebase_[a-z_]+|sentry[a-z_]*|supabase[a-z_]*|amplitude[a-z_]*|mixpanel[a-z_]*|onesignal[a-z_]*|"
                                r"posthog[a-z_]*|appcenter[a-z_]*|google_mobile_ads|datadog[a-z_]*|bugsnag[a-z_]*|" + QC_GOI + r")['\"]?\s*:", re.M),
     "Cargo.toml": re.compile(r"^\s*(sentry[a-z_-]*|posthog[a-z_-]*|opentelemetry-otlp|datadog[a-z_-]*)\s*=", re.M),
     ".csproj": re.compile(r'Include="(Sentry[^"]*|Microsoft\.AppCenter[^"]*|Microsoft\.ApplicationInsights[^"]*|(?:Xamarin\.)?Firebase[^"]*|'
                           r'Mixpanel[^"]*|Segment[^"]*|Bugsnag[^"]*)"'),
     ".gradle": re.compile(r"(com\.google\.firebase|io\.sentry|com\.amplitude|com\.mixpanel|com\.onesignal|com\.microsoft\.appcenter|"
-                          r"play-services-ads|play-services-measurement|com\.google\.ads\.mediation|com\.facebook\.android|com\.applovin|com\.unity3d\.ads|com\.ironsource|com\.google\.gms:google-services|com\.bugsnag|com\.datadoghq|com\.google\.gms\.google-services)"),
+                          r"play-services-ads|ads-mobile-sdk|com\.vungle|com\.inmobi|play-services-measurement|com\.google\.ads\.mediation|com\.facebook\.android|com\.applovin|com\.unity3d\.ads|com\.ironsource|com\.google\.gms:google-services|com\.bugsnag|com\.datadoghq|com\.google\.gms\.google-services)"),
 }
 
 def sdk_rule(rel):
     base = os.path.basename(rel)
+    if base == "pubspec_overrides.yaml":
+        return SDK_RE["pubspec.yaml"]
     if base in ("package.json", "pubspec.yaml", "Cargo.toml"):
         return SDK_RE[base]
     if base.endswith(".csproj"):
@@ -710,15 +753,24 @@ for rel in files():
         for mt in KHOA_RE.finditer(text):
             if not (ads_dir and mt.group(1) == "google_mobile_ads" and rel == ads_dir + "pubspec.lock"):
                 viol.append(f"{rel}:{text.count(chr(10), 0, mt.start()) + 1}: gói '{mt.group(1)}' bị kéo vào bản build (ADR-0069, ADR-0070 mục 3)")
-    if base in ("pubspec.yaml", "pubspec.lock") and kind == "app" and not drive_hosts:
+    if ads_dir and base in ("pubspec.yaml", "pubspec_overrides.yaml") and not rel.startswith(ads_dir):
+        goc = os.path.dirname(rel)
+        for mt in re.finditer(r"\bpath\s*:\s*['\"]?([^\s'\"},#]+)", text):
+            if (os.path.normpath(os.path.join(goc, mt.group(1))) + "/").startswith(ads_dir):
+                viol.append(f"{rel}:{text.count(chr(10), 0, mt.start()) + 1}: phụ thuộc vào gói app quốc tế (ADR-0069 mục 2.2)")
+        if os.path.isdir(os.path.join(root, goc, "android")) and not os.path.isfile(os.path.join(root, goc, "pubspec.lock")):
+            viol.append(f"{rel}: app thiếu pubspec.lock - không thấy được gói bị kéo theo (ADR-0069 mục 2.2)")
+    if base in ("pubspec.yaml", "pubspec_overrides.yaml", "pubspec.lock") and kind == "app" and not drive_hosts:
         for mt in DANG_NHAP_RE.finditer(text):
             viol.append(f"{rel}:{text.count(chr(10), 0, mt.start()) + 1}: gói '{mt.group(1)}' mà chưa khai game_cloud_save (ADR-0070 mục 3)")
     if ext == ".dart" and ads_dir and rel.startswith(ads_dir):
-        for mt in re.finditer(r"\b(?:AdManager)?AdRequest\s*\(", text):
-            if not re.match(r"[^;]{0,400}?\bnonPersonalizedAds\s*:\s*true\b", text[mt.end():], re.S):
-                viol.append(f"{rel}:{text.count(chr(10), 0, mt.start()) + 1}: AdRequest thiếu 'nonPersonalizedAds: true' (ADR-0069 mục 2.3)")
+        sach = bo_chu_thich(text)
+        for mt in re.finditer(r"\b(?:AdManager)?AdRequest\s*(?:\.\s*new\b\s*\(?|\()", sach):
+            if not mt.group(0).endswith("(") or not re.search(r"\bnonPersonalizedAds\s*:\s*true\b", doi_so(sach, mt.end())):
+                viol.append(f"{rel}:{sach.count(chr(10), 0, mt.start()) + 1}: AdRequest thiếu 'nonPersonalizedAds: true' (ADR-0069 mục 2.3)")
 
-    if ext in CODE_EXT and not TEST_NAME.search(base) and not GENERATED.search(base) and "/generated/" not in "/" + rel:
+    if ext in CODE_EXT and not TEST_NAME.search(base) and (
+            not GENERATED.search(base) and "/generated/" not in "/" + rel or ads_dir and rel.startswith(ads_dir)):
         rs_pending, rs_depth = False, 0  # khối #[cfg(test)] mod x { ... } nội tuyến của Rust: đếm ngoặc, bỏ qua
         for n, ln in enumerate(text.splitlines(), 1):
             if ext == ".rs":
@@ -821,7 +873,8 @@ for rel in files():
         for the in re.findall(r"<uses-permission[^>]*>", re.sub(r"<!--.*?-->", "", text, flags=re.S)):
             for q in QUYEN_QC:
                 if re.search(r"android:name\s*=\s*[\"']" + re.escape(q) + r"[\"']", the):
-                    if not re.search(r"tools:node\s*=\s*[\"']remove[\"']", the):
+                    if (not re.match(r"<uses-permission\s", the) or "tools:selector" in the
+                            or not re.search(r"tools:node\s*=\s*[\"']remove[\"']", the)):
                         viol.append(f"{rel}: quyền {q} - sản phẩm không dùng mã quảng cáo (ADR-0069 mục 2.3)")
                     elif ads_dir and rel == ads_dir + "android/app/src/main/AndroidManifest.xml":
                         quyen_da_go.add(q)
@@ -861,7 +914,7 @@ if tile_hosts:
     print("LƯU Ý: map_tiles - cổng tĩnh không kiểm được máy chủ bản đồ có ghi nhật ký hay không, app có gửi thêm gì hay không: cần test của repo + rà độc lập (ADR-0057 mục 2).")
 if ads_dir:
     extra += f"; quảng cáo có thưởng ADR-0069 chỉ ở {ads_dir}"
-    print("LƯU Ý: rewarded_ads - cổng tĩnh không thay được việc soi APK/AAB đã dựng của cả hai bản và manifest đã gộp, không kiểm được khu vực mở bán, tờ khai cửa hàng (ADR-0069 mục 3).")
+    print("LƯU Ý: rewarded_ads - cổng tĩnh không thay được việc soi APK/AAB đã dựng của cả hai bản và manifest đã gộp, không kiểm được mức nội dung G, lúc SDK khởi động, khu vực mở bán, tờ khai cửa hàng (ADR-0069 mục 3).")
 if drive_hosts:
     extra += f"; sao lưu Google Drive ADR-0070: {', '.join(sorted(set(drive_hosts)))}"
     print("LƯU Ý: game_cloud_save - cổng tĩnh không kiểm được app chỉ gọi mạng sau khi người chơi bấm, chơi đủ khi không đăng nhập, xoá và thu hồi quyền: cần test của repo + rà độc lập (ADR-0070 mục 3).")

@@ -37,7 +37,8 @@ SDK Google Mobile Ads trên Android tự thu và chia sẻ địa chỉ IP (suy 
 - Chỉ quảng cáo không cá nhân hoá: mọi `AdRequest` đặt `nonPersonalizedAds: true`; mức nội dung quảng cáo tối đa `G`.
 - Gỡ bốn quyền `com.google.android.gms.permission.AD_ID`, `android.permission.ACCESS_ADSERVICES_AD_ID`, `android.permission.ACCESS_ADSERVICES_ATTRIBUTION` và
   `android.permission.ACCESS_ADSERVICES_TOPICS` bằng `tools:node="remove"`.
-- SDK chỉ khởi động khi người chơi bấm xem quảng cáo lần đầu trong phiên, không khởi động lúc mở app.
+- App chỉ gọi khởi tạo SDK khi người chơi bấm xem quảng cáo lần đầu trong phiên. Gói Android của SDK có `MobileAdsInitProvider` tự chạy lúc mở app, nên `MUST` đo trên
+  bản release: mở app, chơi hết một ván, không bấm xem thì không có lượt gọi nào tới máy chủ quảng cáo. Còn lượt gọi thì gỡ provider đó khỏi manifest đã gộp rồi đo lại.
 - Đối tượng khai trên Google Play là từ 13 tuổi trở lên, và phải đúng với nội dung thật. Hình ảnh, nhân vật hay lời mô tả nhắm tới trẻ em thì `MUST NOT` phát hành
   bản có quảng cáo; báo chủ dự án để chọn lại.
 - Google Play khai "Có chứa quảng cáo" = Có; mục An toàn dữ liệu khai đủ những gì SDK thu theo trang công bố của Google cho đúng phiên bản SDK đang dùng.
@@ -49,15 +50,18 @@ SDK Google Mobile Ads trên Android tự thu và chia sẻ địa chỉ IP (suy 
 - Đợt đầu chỉ **New Zealand**. Thêm nước thì hỏi chủ dự án, kèm kết quả rà luật của nước đó.
 - Chưa mở ở EEA, Anh và Thuỵ Sĩ: nơi đó cần công cụ xin đồng ý được Google chứng nhận, tức là thêm một luồng dữ liệu và một màn hình nữa.
 - Chủ dự án tự tạo tài khoản AdMob và khai thông tin nhận tiền, thuế. Agent không nhập các thông tin này.
+- AdMob có thể đòi xác minh app bằng tệp `app-ads.txt` ở gốc tên miền khai là website nhà phát triển trên Google Play. Tệp đặt ở đúng tên miền đó, chỉ chứa dòng AdMob cấp;
+  đây là thông tin công khai. Website ghi trên hồ sơ bản quốc tế là tên miền của trò chơi, không dùng `tsumind.com`, để tệp không nằm trên website chính.
 
 ## 3. Cổng kiểm
 
 - `network-egress.json` khai `"rewarded_ads": {"adr", "dir", "purpose"}`; `dir` là thư mục gói app quốc tế. `check-network-egress.sh` từ chối khi sản phẩm không có ở
   bảng mục 4, gói `google_mobile_ads` nằm ngoài `dir` (kể cả bị kéo vào `pubspec.lock`), có SDK quảng cáo khác, có kiểu quảng cáo bị cấm, `AdRequest` không tắt cá nhân hoá,
-  thiếu dòng gỡ quyền, hoặc tên miền quảng cáo bị khai ở danh sách khác. `scan_exclude` không có tác dụng trong `dir`.
+  thiếu dòng gỡ quyền, hoặc tên miền quảng cáo bị khai ở danh sách khác. `dir` phải có `applicationId` đuôi `.global` và `pubspec.lock`. Repo đã khai `rewarded_ads` thì
+  `scan_exclude` không che được mã, tệp phụ thuộc và manifest ở bất kỳ thư mục nào, bản Việt Nam cũng phải có `pubspec.lock` và không được phụ thuộc vào gói trong `dir`.
 - Cổng tĩnh không thấy thứ được gộp lúc dựng. Trước mỗi lần phát hành `MUST` soi APK/AAB đã dựng của **cả hai bản**: bản Việt Nam không có lớp `com.google.android.gms.ads`,
   không có mã ứng dụng AdMob; cả hai bản không có bốn quyền ở mục 2.3 trong manifest đã gộp. Ghi kết quả vào STATE của repo.
-- Phép thử của repo: chơi hết một ván ở chế độ máy bay; không bấm thì không có lượt gọi mạng nào tới máy chủ quảng cáo (đo qua proxy).
+- Phép thử của repo: chơi hết một ván ở chế độ máy bay; không bấm thì không có lượt gọi mạng nào tới máy chủ quảng cáo (đo qua proxy, trên bản release).
 
 ## 4. Sản phẩm được duyệt
 
