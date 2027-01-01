@@ -1204,3 +1204,11 @@ Ngày 02/01/2027 đã vô hiệu hoá (bật lại được), chưa xoá. Phiế
 - [ ] Đọc lại danh sách token, ghi kết quả vào `logs/STATE.md`
 
 Nghiệm thu: 15 token không còn trên dashboard (hoặc có lý do giữ lại), dịch vụ UBND vẫn chạy.
+
+## Phase TC1 - Xếp hạng trò chơi dùng chung (ADR-0072, chủ dự án yêu cầu 02/01/2027)
+
+- [ ] Xác minh Nghị định 147/2024 bằng văn bản gốc; trình chủ dự án kết luận trước khi mở xếp hạng tại Việt Nam.
+- [ ] Thiết kế máy chủ xếp hạng (gói miễn phí, dữ liệu tối thiểu, chống điểm giả, xoá dữ liệu), `THREAT_MODEL` trước mã.
+- [ ] Sửa `check-network-egress.sh` và test: máy chủ xếp hạng, quyền `openid`, mọi trò chơi.
+- [ ] `tsumind-game-kit`: hai lối vào, kho điểm khách, phép thử ở ADR-0072 mục 3.
+

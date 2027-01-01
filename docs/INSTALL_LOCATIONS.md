@@ -49,7 +49,8 @@
 2. **Dữ liệu người dùng ở đúng thư mục dữ liệu của hệ điều hành** theo bảng mục 2 (`MUST`), trên ổ hệ thống, chỉ người dùng hiện tại đọc
    được.
 3. **Tách ba loại**: chương trình (thay được khi cập nhật), dữ liệu người dùng (giữ qua mọi bản), bộ đệm/nhật ký (xoá được bất cứ lúc
-   nào). Cập nhật/gỡ chương trình `MUST NOT` xoá dữ liệu người dùng (gỡ cài đặt MAY hỏi "xoá cả dữ liệu?", mặc định KHÔNG xoá).
+   nào). Cập nhật/gỡ chương trình `MUST NOT` xoá dữ liệu người dùng (gỡ cài đặt MAY hỏi "xoá cả dữ liệu?", mặc định KHÔNG xoá). Ngoại lệ: trò
+   chơi xoá dữ liệu chế độ khách khi gỡ cài đặt, không xoá khi cập nhật ([ADR-0072](adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md) mục 2.2).
 4. **Tên thư mục hiển thị** `TsuMIND`, sản phẩm `<Sp>` = tên chuẩn viết liền theo `NAMING_CONVENTION.md` (vd. `TsuCwico`, `TsuTramon`);
    dạng chữ thường `tsumind`/`<sp>` ở nơi hệ điều hành quen chữ thường (Linux, định danh reverse-DNS `com.tsumind.<sp>`).
 5. **Thống nhất `TsuMIND`** (`MUST`, chỉ đạo chủ dự án 09/12/2026): chương trình, dữ liệu, bộ đệm, lối tắt đều nằm dưới một thư mục/nhóm

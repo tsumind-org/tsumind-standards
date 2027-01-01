@@ -1,0 +1,66 @@
+# ADR-0072: Mọi trò chơi có đăng nhập Google và chế độ khách
+
+- **Trạng thái**: ĐÃ CHẤP NHẬN - chủ dự án yêu cầu trực tiếp 02/01/2027 ở phiên bộ quy ước
+- **Ngày**: 02/01/2027
+- **Liên quan**: [ADR-0008](0008-du-lieu-tuyet-doi-o-thiet-bi.md), [ADR-0070](0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md),
+  [`INSTALL_LOCATIONS.md`](../INSTALL_LOCATIONS.md) mục 1, [`LEGAL_COMPLIANCE.md`](../LEGAL_COMPLIANCE.md)
+
+## 1. Bối cảnh
+
+Người chơi có tài khoản Google cần được xếp hạng và giữ tiến độ khi đổi máy. Người không có tài khoản vẫn phải chơi đủ và lưu được điểm.
+
+## 2. Quyết định
+
+Áp cho **mọi** sản phẩm là trò chơi, trên mọi nền tảng đang phát triển. Lập trình viên và agent `MUST` hoàn thiện cả hai lối vào.
+
+### 2.1. Màn hình chọn lối vào
+
+- Lần mở đầu tiên hiện hai nút ngang hàng: **"Đăng nhập bằng Google"** và **"Chơi với tư cách khách"**.
+- Dưới nút khách có một dòng: "Điểm chỉ lưu trên máy này, không xếp hạng, không đồng bộ. Gỡ trò chơi là mất."
+- Đã chọn khách thì `MUST NOT` hỏi hay nhắc đăng nhập lại. Nút đăng nhập còn ở Cài đặt và màn hình bảng xếp hạng.
+- Trước khi mở trang của Google có hộp thoại ngắn: gửi gì, lưu ở đâu, xoá thế nào. Không mạng thì lối khách vẫn chạy.
+- Không nhà cung cấp nào khác. Facebook vẫn bị cấm.
+
+### 2.2. Chế độ khách
+
+- Chơi đủ mọi nội dung. Điểm, kỷ lục, tiến độ và bảng điểm trên máy chỉ lưu ở thiết bị.
+- `MUST NOT` gọi mạng tới Google hay máy chủ xếp hạng, không cấp định danh, không xếp hạng trên hệ thống, không đồng bộ.
+- Gỡ hoặc cài lại trò chơi thì dữ liệu khách mất. Android: `allowBackup="false"`. Windows: trình gỡ cài đặt xoá thư mục dữ liệu khách
+  (ngoại lệ của `INSTALL_LOCATIONS.md` mục 1 điểm 3). Website: mất khi xoá dữ liệu trình duyệt.
+- **Cập nhật** phiên bản `MUST NOT` làm mất dữ liệu khách.
+- Khách đăng nhập sau: giữ dữ liệu trên máy, được sao lưu, nhưng điểm đã đạt ở chế độ khách không đưa lên bảng xếp hạng.
+
+### 2.3. Đăng nhập Google: sao lưu
+
+Theo ADR-0070 (thư mục `drive.appdata`, không máy chủ của hệ). Chủ dự án duyệt sẵn cho mọi trò chơi: khi làm, agent thêm dòng vào bảng
+mục 4 ADR-0070 trong PR của bộ quy ước, không cần hỏi lại. Mục này thay ADR-0070 ở điểm "nút đăng nhập chỉ nằm trong Cài đặt".
+
+### 2.4. Đăng nhập Google: xếp hạng trên hệ thống
+
+Xếp hạng cần máy chủ nhận dữ liệu người chơi, là đường mạng mới. Điều kiện:
+
+1. Dữ liệu tối thiểu: mã người chơi suy một chiều từ `sub` của Google, biệt danh do người chơi tự đặt, điểm, thời điểm. Không email, tên thật, ảnh.
+2. Quyền Google thêm duy nhất là `openid`. Máy chủ kiểm mã định danh của Google và không tin điểm do máy gửi lên mà không kiểm.
+3. Người chơi xoá được dữ liệu xếp hạng ngay trong trò chơi và trên website (yêu cầu của cửa hàng).
+4. Trang quyền riêng tư, mục An toàn dữ liệu và hồ sơ cửa hàng khai đúng việc này.
+5. Máy chủ dùng gói miễn phí, vùng gần Việt Nam. Thiết kế một lần, dùng chung (Phase TC1 ở `PLAN.md`), kèm sửa `check-network-egress.sh`.
+   Chưa xong Phase này thì trò chơi `MUST NOT` gửi điểm đi đâu; bảng điểm chỉ ở máy.
+
+### 2.5. Pháp lý trước khi mở xếp hạng tại Việt Nam
+
+Nghị định 147/2024/NĐ-CP đặt điều kiện cho trò chơi điện tử trên mạng: giấy phép hoặc giấy xác nhận của doanh nghiệp, xác thực người chơi bằng
+số điện thoại Việt Nam, quy định riêng cho người dưới 16 tuổi. Trò chơi có đăng nhập và xếp hạng trên máy chủ có thể thuộc diện này
+(**cần xác minh** bằng văn bản gốc). Dữ liệu người chơi còn theo Luật 91/2025. Phase TC1 `MUST` trình chủ dự án kết luận trước khi mở xếp hạng
+cho người chơi ở Việt Nam. Agent không tự nộp hồ sơ (ADR-0062).
+
+## 3. Áp dụng
+
+- Trò chơi mới: có hai lối vào từ bản đầu. Trò chơi đã có: thêm ở Phase kế tiếp, trước lần phát hành kế.
+- Test bắt buộc: chế độ khách không có lượt mạng nào tới Google và máy chủ xếp hạng; cập nhật giữ điểm; gỡ cài đặt xoá dữ liệu khách; từ chối
+  quyền hay mất mạng không mất dữ liệu.
+
+## 4. Hệ quả
+
+- (+) Ai cũng chơi được; người có tài khoản giữ được tiến độ và sẽ có xếp hạng.
+- (-) Xếp hạng là dữ liệu người dùng đầu tiên mà hệ phải giữ cho trò chơi: thêm nghĩa vụ bảo vệ, xoá dữ liệu và pháp lý.
+- (-) Đảo một phần ADR-0070 (không bảng xếp hạng, nút chỉ trong Cài đặt) và thêm ngoại lệ cho ADR-0008.

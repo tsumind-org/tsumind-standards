@@ -2,6 +2,7 @@
 
 - **Trạng thái**: ĐÃ CHẤP NHẬN - chủ dự án duyệt trực tiếp 01/01/2027 ở phiên bộ quy ước, bộ quy ước `v13.199.0`
 - **Ngày**: 01/01/2027
+- **Sửa bởi**: [ADR-0072](0072-tro-choi-dang-nhap-google-va-che-do-khach.md) (02/01/2027): mọi trò chơi được duyệt đăng nhập; nút đăng nhập có ở màn hình đầu; xếp hạng theo ADR-0072 mục 2.4
 - **Liên quan**: [ADR-0008](0008-du-lieu-tuyet-doi-o-thiet-bi.md) mục 2.2; [`PRODUCT_POLICY.md`](../PRODUCT_POLICY.md) mục 7;
   [`AUTH_AND_ACCOUNT.md`](../AUTH_AND_ACCOUNT.md) mục 3; phiếu kênh #60
 

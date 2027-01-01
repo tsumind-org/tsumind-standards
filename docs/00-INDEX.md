@@ -102,6 +102,7 @@
 - [ADR-0069](adr/0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md) - **ngoại lệ "quảng cáo có thưởng"**: chỉ bản quốc tế của trò chơi có tên, gói app riêng, không mở ở Việt Nam; khối `rewarded_ads`, `v13.199.0`
 - [ADR-0070](adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md) - **ngoại lệ "sao lưu ván chơi vào Google Drive của người chơi"**: đăng nhập Google tuỳ chọn, chưa có Facebook; khối `game_cloud_save`, `v13.199.0`
 - [ADR-0071](adr/0071-lop-hoc-co-tai-khoan-giao-vien.md) - ngoại lệ cho website lớp học TsuClass có tài khoản giáo viên và máy chủ giữ tên, điểm học sinh
+- [ADR-0072](adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md) - mọi trò chơi có đăng nhập Google và chế độ khách (chỉ lưu trên máy); xếp hạng trên hệ thống chờ Phase TC1
 - [ADR-0061](adr/0061-claude-md-di-cung-repo-bo-tang-owner.md) - **`CLAUDE.md` đi cùng repo**, nhập `AGENTS.md`; bỏ tầng owner; cổng 5w, `v13.175.0`
 - [ADR-0058](adr/0058-agent-chi-dung-token-tu-kho.md) - **agent chỉ dùng token lấy từ kho Bitwarden**, ngoại lệ là danh sách đóng, cổng 5v, `v13.163.0`
 - Các ADR khác: [`adr/`](adr/) (0001-0007, 0013-0017).
