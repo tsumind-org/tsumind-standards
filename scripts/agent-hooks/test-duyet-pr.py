@@ -9,6 +9,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 spec = importlib.util.spec_from_file_location("duyet_pr", os.path.join(HERE, "duyet-pr.py"))
@@ -83,7 +84,7 @@ def diff_cua(tep: dict) -> str:
 
 def ca(ten, mong, *, may=0, pr_may=0, pr=None, runs=None, statuses=None, tep=None, ghim=None, da_ra="", reviews_rc=0, reviews_out="{}", merge_out=None, ra_doc_lap="", gop=False, merge_rc=0, so_sanh="identical",
        cfg_bq=None, sau_chay_lai="success", rerun_rc=0, tep_api=None, cfg_loi=False, sha_doi=False, cong_trung=False, commits=None,
-       kiem=None, than_co=None, approve_roi_truot=False, diff_rc=0, rules=None):
+       kiem=None, than_co=None, approve_roi_truot=False, diff_rc=0, rules=None, the=None, bang_loi=False):
     pr = pr or {"state": "open", "draft": False, "user": {"login": "tsumind-tsudev"}, "mergeable_state": "clean",
                 "head": {"sha": SHA}, "base": {"repo": {"default_branch": "main"}}}
     runs = [{"name": "build", "status": "completed", "conclusion": "success"}] if runs is None else runs
@@ -136,6 +137,12 @@ def ca(ten, mong, *, may=0, pr_may=0, pr=None, runs=None, statuses=None, tep=Non
                 if cfg_bq is None:
                     return 1, json.dumps({"message": "Not Found", "status": "404"})
                 return 0, json.dumps({"content": base64.b64encode(json.dumps(cfg_bq).encode()).decode()})
+            if "ref=refs/tsumind/dieu-phoi" in path:
+                if bang_loi:
+                    return 1, ""
+                if the is None:
+                    return 1, json.dumps({"message": "No commit found for the ref", "status": "404"})
+                return 0, json.dumps({"content": base64.b64encode(json.dumps({"the": the}).encode()).decode()})
             if path.endswith("/status"):
                 return 0, json.dumps({"statuses": statuses or []})
             if "check-ghim-duyet.txt" in path:
@@ -181,6 +188,8 @@ def ca(ten, mong, *, may=0, pr_may=0, pr=None, runs=None, statuses=None, tep=Non
     if rc != 0 and (sau_chay_lai != "success" or rerun_rc):
         assert not gop_goi_truoc(goi), "cổng bản quyền chưa xanh lại mà vẫn gộp"
     gop_goi = [g for g in goi if g[0][:4] == ["gh", "api", "-X", "PUT"]]
+    if (the or bang_loi) and rc != 0:
+        assert approve and not gop_goi, "thẻ gộp không cho phép mà vẫn gộp"
     if da_chay_lai:
         assert approve, "chạy lại cổng mà chưa Approve"
     if gop_goi and any(r["name"] == m.CHECK_BAN_QUYEN and r.get("conclusion") == "failure" for r in runs):
@@ -262,6 +271,14 @@ CAC_CA = [
     ca("làn C chỉ có --da-ra ⇒ trượt", 1, tep={"keys/release.pfx": (["x"], [])}, da_ra=RA),
     ca("làn C rà độc lập quá ngắn ⇒ trượt", 1, tep={"keys/release.pfx": (["x"], [])}, da_ra=RA, ra_doc_lap="ok"),
     ca("PR thường + gộp ⇒ gộp", 0, gop=True),
+    ca("thẻ gộp ở nhánh khác ⇒ không gộp", 1, gop=True, approve_roi_truot=True, the={"may": "dell", "nhanh": "dell/a", "het": time.time() + 600}),
+    ca("thẻ vừa hết hạn dưới 5 phút ⇒ vẫn không gộp", 1, gop=True, approve_roi_truot=True, the={"may": "dell", "nhanh": "dell/a", "het": time.time() - 60}),
+    ca("thẻ hết hạn hẳn ⇒ gộp", 0, gop=True, the={"may": "dell", "nhanh": "dell/a", "het": time.time() - 900}),
+    ca("thẻ của chính nhánh PR ⇒ gộp", 0, gop=True, the={"may": "asus", "nhanh": "asus/b", "het": time.time() + 600},
+       pr={"state": "open", "draft": False, "user": {"login": "tsumind-tsudev"}, "mergeable_state": "clean",
+           "head": {"sha": SHA, "ref": "asus/b"}, "base": {"repo": {"default_branch": "main"}}}),
+    ca("thẻ sai khuôn ⇒ lỗi 2, không gộp", 2, gop=True, approve_roi_truot=True, the={"may": "dell"}),
+    ca("không đọc được bảng ⇒ lỗi 2, không gộp", 2, gop=True, approve_roi_truot=True, bang_loi=True),
     ca("GitHub từ chối gộp ⇒ trượt 1", 1, gop=True, merge_rc=1),
     ca("PR ngoài máy + gộp ⇒ 4, không Approve, không gộp", 4, pr_may=1, gop=True),
     ca("PR xếp chồng (base khác main) + gộp ⇒ trượt, không Approve", 1, gop=True,

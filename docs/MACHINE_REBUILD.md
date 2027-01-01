@@ -28,6 +28,7 @@ giữ ở nơi riêng tư: `~/.ssh/config`, kho bí mật, sổ kiểm kê máy.
 | 9 | Khôi phục phần ngoài git, giữ bố cục cũ (mục 6) | agent | hook, công cụ, đường dẫn cũ chạy được |
 | 10 | Cài lại hook + mẫu quyền từ bộ quy ước (`cai-may.sh`, `ap-mau-quyen.py --ghi`) | 👤 | `cai-may.sh --kiem` không THIẾU/LỆCH |
 | 10a | Khai nhãn máy: `git config --global tsumind.may dell\|lm\|vp\|asus` (ADR-0055) | agent | `kiem-mot-may.py` in đúng nhãn |
+| 10a1 | Cài `gitleaks` đúng bản CI ghim (`tsu-kenh` cần để gửi phiếu), chạy `tsu-phoi cai` trong từng bản clone làm chung nhiều máy (ADR-0066) | agent | `tsu-kenh xem`, `tsu-phoi xem` chạy được |
 | 10b | Trình duyệt theo tài khoản (mục 20) | agent + 👤 đăng nhập | script in `KET QUA: du` |
 | 10c | Rà app chạy trực tiếp và tường lửa mồ côi (mục 21) | agent + 👤 duyệt | truy vấn lại rỗng |
 | 11 | Lượt sao lưu đầu + bật lịch (mục 7) | agent | `trang-thai-sao-luu --ngan` mã 0, LM biên nhận snapshot |
@@ -368,7 +369,7 @@ Máy mới: khai nhãn (bước 1) và clone đủ repo, gồm `agent-kb`, **tr�
 
 Tên máy dạng `TSUMIND-<TÊN>`, cả tên không quá 15 ký tự. Nhãn máy (`dell`, `lm`, `vp`, `asus`) không đổi, nên phiếu, nhánh và ADR-0055 không bị ảnh hưởng.
 
-1. Khai nhãn trước: `git config --global tsumind.may <nhãn>`. Thêm tên mới vào `MAY_THEO_TEN` ở `kiem-mot-may.py`, `tsu-kenh.py`, `tsu-phieu.py`, `ten-phien`.
+1. Khai nhãn trước: `git config --global tsumind.may <nhãn>`. Thêm tên mới vào `MAY_THEO_TEN` ở `kiem-mot-may.py`, `tsu-kenh.py`, `tsu-phieu.py`, `tsu-phoi.py`, `ten-phien`.
 2. Thêm khoá tên mới vào mục `may` của `danh-sach.json` (mục 20), cùng danh sách với tên cũ. Khoá cũ giữ tới khi máy đã khởi động lại.
 3. Không cần gỡ tay khoá restic còn sót: mỗi lượt sao lưu phải chạy `restic unlock` trước (kiểm script của máy có bước này), và khoá quá 30 phút không làm mới được coi là đã chết dù khác tên máy. Không dùng `--remove-all` (ADR-0040).
    Máy có tệp dấu `khong-ap-dung` thì sửa tên máy trong tệp đó, nếu không dấu mất hiệu lực.

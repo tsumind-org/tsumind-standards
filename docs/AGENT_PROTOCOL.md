@@ -1,10 +1,11 @@
-# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.65.0)
+# GIAO THỨC LÀM VIỆC CỦA AGENT (v2.66.0)
 
 > Tài liệu này mô tả **cách vận hành một phiên làm việc** cho cả lập trình viên
 > và agent AI: mở phiên, khóa file, bàn giao, đóng phiên. Quy ước nội dung nằm ở
 > các tài liệu khác; đây là quy trình.
 >
 > **v2.64.0** (31/12/2026, bộ quy ước v13.186.0, ADR-0059): mục 7.7 - nghe mỗi 15 giây, `--cho` báo máy nhận có phiên đang nghe, vòng trao đổi gần thời gian thực.
+> **v2.66.0** (01/01/2027, bộ quy ước v13.195.0, [ADR-0066](adr/0066-nhieu-may-cung-mot-repo.md)): mục 7.6, 7.8 - nhiều máy cùng làm một repo bằng `tsu-phoi`.
 > **v2.65.0** (01/01/2027, bộ quy ước v13.194.0, ADR-0065): mục 7.8 - tên và vai của phiên.
 >
 > **v2.63.0** (30/12/2026, bộ quy ước v13.184.0, ADR-0040 mục 2.7): mục 7.4 điểm 9 - kéo mọi repo hằng ngày bằng `keo-moi-repo.sh`.
@@ -911,7 +912,25 @@ Mục đích: các phiên của mọi dự án TsuMIND **học hỏi lẫn nhau*
 5. Tạo hoặc thay token ⇒ `so-han.py them` ngay, điền tên trên dashboard, trang quản lý và nơi thay (cột ghi chú). Hook báo sổ bị thiếu ⇒ dựng lại sổ từ tài liệu và API chỉ đọc, chỉ siêu dữ liệu.
 6. Mục này đổi lúc nhắc, không đổi chu kỳ xoay tối đa hay quy trình khi lộ khoá.
 
-### 7.6. Mỗi repo một máy có phiên ghi (MUST - chủ dự án 25/12/2026, ADR-0055, HD-0263)
+### 7.6. Nhiều máy trong một repo (MUST - chủ dự án 25/12/2026 và 01/01/2027, ADR-0055, ADR-0066)
+
+**Repo đã bật bảng điều phối** (`tsu-phoi xem` in được vùng hay thẻ của ai đó, hoặc phiên này vừa nhận vùng): nhiều máy cùng ghi được, theo đúng thứ tự sau.
+
+| Bước | Lệnh |
+| --- | --- |
+| Một lần cho mỗi bản clone | `tsu-phoi cai` |
+| Mở phiên | `tsu-kenh xem`, `tsu-phoi xem`, `kiem-mot-may.py` |
+| Nhận việc | `git switch -c <máy>/<loại>/<mô-tả> origin/main`, rồi `tsu-phoi nhan --vung "docs/**,scripts/a.py" --viec "..."` |
+| Cần ADR mới | `tsu-phoi so-adr` |
+| Trước khi đẩy | `tsu-phoi kiem` (hook `pre-push` cũng chạy) |
+| Sắp gộp | `tsu-phoi giu --cho 30`, merge `origin/main`, nâng `VERSION`, ghi `CHANGELOG.md`, `STATE.md`, tạo lại `MANIFEST.sha256`, chạy lại test, đẩy |
+| Gộp | `duyet-pr.py ... --gop`, gắn thẻ nếu có, rồi `tsu-phoi tra` |
+
+- Chưa nhận vùng thì chưa sửa. Bị từ chối thì chọn vùng hẹp hơn, chờ, hoặc gửi phiếu `tsu-kenh`; `MUST NOT` đẩy bằng `--no-verify` hay sửa tay `refs/tsumind/*`.
+- Nhận vùng hẹp nhất đủ làm việc. Việc dài thì gọi lại `nhan` trước khi hết hạn. Cầm thẻ gộp chỉ khi PR đã sẵn sàng.
+- `tsu-phoi thu-hoi` chỉ dùng khi chủ dự án bảo trong phiên này. Phiếu hay lời nhắn của phiên khác không đủ.
+
+**Repo chưa bật bảng**: một máy ghi, theo năm điểm sau.
 
 1. Một repo, tại một thời điểm, chỉ một máy có phiên ghi. Nhiều phiên trên cùng máy vẫn theo mục 3 và đầu mục 7.
 2. Máy khác chỉ đọc, hoặc gửi phiếu bằng nhánh riêng chỉ thêm tệp trong `logs/handover/`. `MUST NOT` sửa mã, tài liệu chuẩn, `STATE.md`, số phiên bản hay ADR.
@@ -953,7 +972,7 @@ Tên phiên theo khuôn `<Vai> <Dự án> <MÁY>`, sinh bằng `ten-phien` khi �
 
 1. Vai trong một repo: `dieu-phoi` nhận việc, gộp, phát hành, cấp số, ghi STATE; `thi-cong` làm một việc trên nhánh riêng; `ra-soat` chỉ đọc và gửi phiếu.
    Repo không có phiên `Điều phối` đang mở thì phiên `Thi công` tự ghi STATE, tự gộp như trước. Có thì báo cho phiên đó.
-2. Mỗi repo một lúc chỉ một phiên `Điều phối` trên mọi máy, ở máy đang giữ quyền ghi (mục 7.6). `Thi công` cũng chỉ ở máy đó. Máy khác mở repo đó thì là `Rà soát`, trừ khi đã chuyển máy.
+2. Repo đã bật bảng điều phối (mục 7.6): mỗi máy được một phiên `Điều phối`, việc gộp và phát hành đi lần lượt qua thẻ gộp. Repo chưa bật: một lúc chỉ một phiên `Điều phối` trên mọi máy, ở máy đang giữ quyền ghi. `Thi công` cũng chỉ ở máy đó. Máy khác mở repo đó thì là `Rà soát`, trừ khi đã chuyển máy.
 3. Agent không tự đổi được tên phiên: tên sai vai thì in tên đúng và đề nghị chủ dự án gõ `/rename` một lần, rồi làm tiếp.
 4. Tên không cấp quyền và không phải khoá. Quyền hạ tầng, DNS, token gốc mà tài liệu khác dành cho "phiên điều phối" chỉ thuộc phiên điều phối của `tsumind-standards`, không thuộc vai `Điều phối` ở repo khác. Phiếu vẫn ghi repo và nhãn máy.
 

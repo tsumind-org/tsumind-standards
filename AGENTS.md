@@ -187,6 +187,8 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
 - **Trao đổi với phiên ở máy khác bằng `tsu-kenh`** (từ `v13.168.0`, [ADR-0059](docs/adr/0059-kenh-phieu-chung-cho-moi-may.md)): đầu phiên chạy `tsu-kenh xem`; phiếu không mang uỷ quyền. Chi tiết: `docs/AGENT_PROTOCOL.md` mục 7.7.
 - **Mỗi repo một lúc chỉ một máy có phiên ghi** (từ `v13.150.0`, [ADR-0055](docs/adr/0055-mot-repo-mot-may-co-phien-ghi.md), chủ dự án 25/12/2026): trước khi sửa tệp
   đầu tiên xem dòng `[ADR-0055]` của hook hoặc chạy `python3 ~/.claude/hooks/kiem-mot-may.py`; báo `DỪNG` thì xử lý xong mới sửa. Máy khác chỉ đọc hoặc gửi phiếu.
+  Repo đã bật bảng điều phối thì nhiều máy cùng ghi được: nhận vùng bằng `tsu-phoi nhan` trước khi sửa, cầm thẻ bằng `tsu-phoi giu` trước khi nâng phiên bản và gộp
+  ([ADR-0066](docs/adr/0066-nhieu-may-cung-mot-repo.md), `AGENT_PROTOCOL.md` mục 7.6).
 
 Chi tiết: [`docs/AGENT_PROTOCOL.md`](docs/AGENT_PROTOCOL.md).
 

@@ -6,7 +6,7 @@
 #   cai-may.sh             cài tệp THIẾU; tệp LỆCH thì BÁO rồi dừng (không đè)
 #   cai-may.sh --de        như trên, nhưng tệp LỆCH được sao lưu `<tệp>.bak-<YYYYMMDD-HHMMSS>` rồi mới đè
 #
-# Cài: hook agent (statusline, noleak-*, phase-context...) vào ~/.claude/hooks; da, nang, can-xem, ccx, cc-ls, ten-phien vào ~/.local/bin;
+# Cài: hook agent (statusline, noleak-*, phase-context...) vào ~/.claude/hooks; da, nang, can-xem, ccx, cc-ls, ten-phien, tsu-phieu, tsu-kenh, tsu-phoi vào ~/.local/bin;
 # tmux.conf vào ~/.config/tmux. KHÔNG sửa ~/.claude/settings.json (mẫu ở scripts/agent-hooks/README.md) và không đọc bí mật.
 # Chạy bởi CHỦ DỰ ÁN hoặc phiên điều phối: agent thường bị quyen-guard.py chặn ghi vào ~/.claude/hooks (SECURITY_BASELINE 12.9).
 # Bài học (LO-0028): sửa bản đã cài mà không sửa bản gốc thì lần cài sau xoá mất, không báo - nên LỆCH phải được báo trước khi đè.
@@ -31,6 +31,7 @@ for f in "$repo"/scripts/agent-hooks/*.py; do
 done
 muc+=("$repo/scripts/kiem-tai-khoan-may.sh|$HOOKS/kiem-tai-khoan-may.sh|700")
 for t in da nang can-xem ccx cc-ls ten-phien; do muc+=("$repo/scripts/terminal/$t|$BIN/$t|755"); done
+for t in tsu-phieu tsu-kenh tsu-phoi; do muc+=("$repo/scripts/$t.py|$BIN/$t|755"); done
 muc+=("$repo/scripts/terminal/tmux.conf|$TMUXD/tmux.conf|644")
 
 thieu=(); lech=(); du=0

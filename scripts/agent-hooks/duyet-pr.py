@@ -550,6 +550,25 @@ def duyet(repo: str, pr: int, da_ra: str, thu: bool, ra_doc_lap: str = "", gop: 
     return sha, noi_dung, ban_quyen
 
 
+def kiem_the_gop(repo: str, nhanh: str) -> None:
+    """Thẻ gộp của `tsu-phoi` (ADR-0066) còn hạn và thuộc nhánh khác thì không gộp. Repo chưa có bảng, thẻ trống hay hết hạn thì cho qua.
+    Máy khác chỉ coi thẻ hết hạn sau thêm 5 phút, khớp DU_PHONG ở tsu-phoi.py."""
+    ma, out = chay(["gh", "api", f"repos/{repo}/contents/bang.json?ref=refs/tsumind/dieu-phoi"], token_user=TAI_KHOAN_AGENT)
+    try:
+        j = json.loads(out or "")
+        if ma != 0:
+            if str(j.get("status")) == "404":
+                return
+            raise ValueError
+        the = json.loads(base64.b64decode(j["content"]))["the"]
+        if the is None or the["het"] + 300 <= time.time() or the["nhanh"] == nhanh:
+            return
+        giu = re.sub(r"[^\w ./+-]", "?", f"máy {the['may']} nhánh {the['nhanh']}")[:160]
+    except (ValueError, KeyError, TypeError, AttributeError):
+        raise TruotRaoChan("đã Approve nhưng không đọc được thẻ gộp ở `refs/tsumind/dieu-phoi` - không gộp, chạy lại sau", 2) from None
+    raise TruotRaoChan(f"đã Approve nhưng thẻ gộp đang ở {giu} - chờ họ `tsu-phoi tra` rồi chạy lại với --gop (ADR-0066)")
+
+
 def gop(repo: str, pr: int, sha: str) -> str:
     """Gộp PR đã Approve bằng tài khoản agent, ghim head SHA. Trả cách gộp. GitHub từ chối ⇒ TruotRaoChan(1)."""
     r = gh_json(f"repos/{repo}")
@@ -558,7 +577,8 @@ def gop(repo: str, pr: int, sha: str) -> str:
     # Chỉ gộp khi GitHub báo `clean`: tài khoản agent là admin org, nếu repo còn bypass/`enforce_admins=false` thì PUT merge qua được
     # cả ở `blocked`/`behind` = vượt ruleset ngầm (rà độc lập 05/12/2026). Trạng thái tính chậm sau Approve ⇒ thử lại vài lần.
     for lan in range(6):
-        tt = gh_json(f"repos/{repo}/pulls/{pr}").get("mergeable_state")
+        p = gh_json(f"repos/{repo}/pulls/{pr}")
+        tt = p.get("mergeable_state")
         if tt in GOP_DUOC:
             break
         if lan == 5 or tt not in ("unknown", "blocked", None):
@@ -572,6 +592,7 @@ def gop(repo: str, pr: int, sha: str) -> str:
             raise TruotRaoChan(f"đã Approve nhưng PR ở trạng thái `{tt}` (cần clean) - không gộp; `behind` ⇒ {CACH_CAP_NHAT}"
                                + them)
         ngu(5)
+    kiem_the_gop(repo, (p.get("head") or {}).get("ref") or "")
     ma, out = chay(["gh", "api", "-X", "PUT", f"repos/{repo}/pulls/{pr}/merge", "-f", f"sha={sha}", "-f", f"merge_method={cach}"],
                    token_user=TAI_KHOAN_AGENT)
     if ma != 0:

@@ -2,6 +2,7 @@
 
 - **Trạng thái**: CHẤP NHẬN - yêu cầu chuyển qua phiếu kênh #51 ngày 01/01/2027; bộ quy ước chọn khuôn theo quyền tự quyết (ADR-0018), `v13.194.0`
 - **Ngày**: 01/01/2027
+- **Bổ sung**: repo đã bật bảng điều phối được mở mỗi máy một phiên `Điều phối` ([ADR-0066](0066-nhieu-may-cung-mot-repo.md)), thay cho mục 2 điểm 3
 - **Liên quan**: [ADR-0055](0055-mot-repo-mot-may-co-phien-ghi.md) (giữ nguyên), [ADR-0059](0059-kenh-phieu-chung-cho-moi-may.md), `AGENT_PROTOCOL.md` mục 7.8
 
 ## 1. Bối cảnh
@@ -23,7 +24,7 @@ Hệ có bốn máy lập trình. Tên phiên do Claude Code tự đặt không 
 - (-) Chủ dự án phải đặt tên lúc mở phiên hoặc gõ `/rename`; agent không tự đổi được.
 - (-) Tên không ngăn được hai phiên cùng nhận vai điều phối. Việc ngăn vẫn do ADR-0055 và `kiem-mot-may.py`.
 
-## 4. Chưa quyết
+## 4. Chưa quyết (đã quyết ở ADR-0066 ngày 01/01/2027)
 
 Cho nhiều máy cùng ghi một repo là thay đổi ADR-0055 do chủ dự án chốt, nên ADR này không mở. Khi chủ dự án đồng ý thì cần thêm: bảng nhận vùng tệp mà mọi máy cùng đọc,
 cổng chặn lúc đẩy, dấu giữ vai điều phối có hạn và cách thu hồi khi phiên chết. Chưa thử ca hai máy cùng đòi vai điều phối và ca phiên giữ vai bị chết.
