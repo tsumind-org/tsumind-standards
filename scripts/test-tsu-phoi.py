@@ -218,6 +218,28 @@ class NhieuMay(unittest.TestCase):
                 m.giao_dich(A, "x", lambda b, g: m.ap_giu(b, A, g))
             self.assertIn("tương lai", str(e.exception))
 
+    def test_gio_chuan_hong(self):
+        """Proxy trả lời rác: vẫn chạy tiếp, không văng lỗi."""
+        self.addCleanup(os.chdir, O)
+        os.chdir(self.asus)
+        self.git(self.asus, "config", "remote.origin.url", "https://github.com/a/b")
+        P = unittest.mock.patch
+        for e in (m.http.client.BadStatusLine("x"), m.http.client.InvalidURL("x"), OSError()):
+            with P.dict(os.environ, self.env, clear=True), P.object(m.urllib.request, "urlopen", side_effect=e):
+                m.kiem_gio()
+
+    def test_giu_khi_vung_da_sang_tay(self):
+        self.nhanh(self.asus, "asus/feat/a")
+        self.dat(self.asus, "nhan", "--vung", "docs/**")
+        self.sua(self.asus, "docs/a.md", "a\n")
+        self.dat(self.asus, "tra")
+        self.nhanh(self.dell, "dell/feat/b")
+        self.dat(self.dell, "nhan", "--vung", "docs/**")
+        ma, ra = self.chay(self.asus, "giu", "--cho", "5")
+        self.assertEqual(ma, 1, ra)
+        self.assertIn("docs/a.md thuộc vùng của máy dell", ra)
+        self.dat(self.dell, "giu")  # lượt bị từ chối không để lại thẻ
+
     def test_hook_trong_cay_ma(self):
         self.git(self.asus, "config", "core.hooksPath", ".githooks")
         self.assertEqual(self.chay(self.asus, "cai")[0], 1)

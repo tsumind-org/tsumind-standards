@@ -20,6 +20,7 @@ Mã thoát: 0 đạt, 1 bị từ chối, 2 không kiểm được (mạng, quy�
 import argparse
 import copy
 import datetime as dt
+import http.client
 import json
 import os
 import random
@@ -50,6 +51,8 @@ KY_TU = re.compile(r"[*?]")
 
 
 class Loi(Exception):
+    cho_duoc = True  # False: chờ thêm cũng không hết lỗi
+
     def __init__(self, s, ma=1):
         super().__init__(s)
         self.ma = ma
@@ -325,7 +328,7 @@ def kiem_gio():
         q = urllib.request.Request(GIO_CHUAN, method="HEAD", headers={"User-Agent": "tsu-phoi"})
         with urllib.request.urlopen(q, timeout=8) as r:
             lech = time.time() - parsedate_to_datetime(r.headers["Date"]).timestamp()
-    except (OSError, ValueError, TypeError):
+    except (OSError, ValueError, TypeError, http.client.HTTPException):
         print("  LƯU Ý: không lấy được giờ chuẩn, chưa kiểm đồng hồ máy", file=sys.stderr)
         return
     if abs(lech) >= DU_PHONG:
@@ -405,18 +408,30 @@ def l_giu(a):
     ai = danh_tinh()
     if not 0 < a.phut <= 180 or not 0 <= a.cho <= 240:
         raise Loi("--phut từ 1 đến 180, --cho từ 0 đến 240")
+    chinh = nhanh_chinh()
+    git("fetch", "--quiet", "origin", chinh)
+
+    def ham(b, g):
+        """Vùng có thể đã sang nhánh khác sau lượt CI xanh: xét lại trước khi cấp thẻ."""
+        t = ap_giu(b, ai, g, a.phut)
+        loi = kiem_nhanh(b, ai, "HEAD", chinh)[0]
+        if loi:
+            e = Loi("chưa cấp thẻ: " + "; ".join(sach(x.replace("`", ""), 400) for x in loi))
+            e.cho_duoc = False
+            raise e
+        return t
+
     het = time.time() + a.cho * 60
     while True:
         try:
-            t = giao_dich(ai, "giu the gop", lambda b, g: ap_giu(b, ai, g, a.phut))
+            t = giao_dich(ai, "giu the gop", ham)
             break
         except Loi as e:
-            if e.ma != 1 or not a.cho:
+            if e.ma != 1 or not a.cho or not e.cho_duoc:
                 raise
             if time.time() > het:
                 raise Loi(f"hết giờ chờ: {e}", 3)
             time.sleep(20)
-    chinh = nhanh_chinh()
     try:
         git("fetch", "--quiet", "origin", chinh)
     except Loi as e:  # thẻ đã ghi xong: báo lỗi trống không thì người dùng tưởng chưa cầm

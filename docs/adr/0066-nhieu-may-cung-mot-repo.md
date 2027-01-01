@@ -20,12 +20,13 @@ ADR-0065 mục 4 nêu điều kiện để mở: bảng nhận vùng tệp mà m
    Vì vậy số phiên bản luôn tăng theo thứ tự gộp.
 5. **Số ADR** cấp qua bảng, chỉ tính `docs/adr/` của chính repo.
 6. **Nhiều phiên `Điều phối` cùng lúc**: được, mỗi máy một phiên trong một repo. Không có khoá vai: thứ cần độc quyền là vùng tệp và thẻ gộp, không phải vai.
-7. **Phiên chết**: vùng và thẻ tự hết hạn. Máy khác chỉ coi là hết hạn sau thêm 5 phút; đồng hồ lệch GitHub từ 5 phút trở lên thì không ghi được bảng. Thu hồi sớm chỉ khi chủ dự án bảo trong phiên đó, phải có lý do, bảng ghi lại.
+7. **Phiên chết**: vùng và thẻ tự hết hạn. Máy khác chỉ coi là hết hạn sau thêm 5 phút; đồng hồ lệch GitHub từ 5 phút trở lên thì không ghi được bảng (không hỏi được giờ GitHub thì chỉ nhắc). Thu hồi sớm chỉ khi chủ dự án bảo trong phiên đó, phải có lý do, bảng ghi lại.
    Cùng máy thì trả thay được bằng `tsu-phoi tra --nhanh`.
-8. **Cổng**: hook `pre-push` do `tsu-phoi cai` cài (nhắc sớm), bước `tsu-phoi kiem --nhanh` ở CI của PR, và `duyet-pr.py --gop` đòi nhánh PR đang cầm thẻ còn hạn ngay trước khi gộp. Nhánh không có tiền tố máy bị xét như chưa nhận vùng khi bảng đang có người dùng.
-   Nhánh Dependabot không nhận vùng được nên bỏ qua CI và chỉ cần thẻ đang trống. Không đọc được bảng thì không đẩy, không gộp.
+8. **Cổng**: hook `pre-push` do `tsu-phoi cai` cài (nhắc sớm), bước `tsu-phoi kiem --nhanh` ở CI của PR, và `duyet-pr.py --gop` đòi nhánh PR đang cầm thẻ còn hạn ngay trước khi gộp. Nhánh không có tiền tố máy bị xét như chưa nhận vùng khi bảng đang có người dùng, và không cầm thẻ được nên không gộp được: mở lại bằng nhánh có tiền tố (kể cả `claude/...`, nhánh tên cũ).
+   Nhánh Dependabot không nhận vùng được nên bỏ qua CI và chỉ cần thẻ đang trống. `giu` xét lại vùng của nhánh trước khi cấp thẻ. Không đọc được bảng thì không đẩy, không gộp.
 9. **Bảng mất hay bị ép ghi**: ruleset của GitHub không phủ `refs/tsumind/*`. Mỗi máy nhớ bản mới nhất từng thấy; bảng trên GitHub mất hoặc không nối tiếp bản đó thì mọi lệnh dừng, in cách khôi phục.
-10. **Chuyển việc sang máy khác** (thay ADR-0055 mục 2.1 điểm 5): máy cũ đẩy nhánh rồi `tsu-phoi tra`; máy mới mở nhánh tiền tố của mình từ nhánh đó, nhận vùng, làm tiếp. Không dùng `Giao-may:`.
+10. **Chuyển việc sang máy khác** (thay ADR-0055 mục 2.1 điểm 5): máy cũ đẩy nhánh, commit cuối có dòng `Giao-may: <máy mới>`, rồi `tsu-phoi tra`;
+    máy mới mở nhánh tiền tố của mình từ nhánh đó, nhận vùng, làm tiếp. ADR chưa gộp thì xin số mới, vì số cũ đã cấp cho nhánh cũ.
 
 ## 3. Hệ quả
 

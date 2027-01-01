@@ -551,9 +551,9 @@ def duyet(repo: str, pr: int, da_ra: str, thu: bool, ra_doc_lap: str = "", gop: 
     return sha, noi_dung, ban_quyen
 
 
-def kiem_the_gop(repo: str, nhanh: str) -> None:
+def kiem_the_gop(repo: str, nhanh: str, cua_bot: bool) -> None:
     """Thẻ gộp của `tsu-phoi` (ADR-0066) phải còn hạn và thuộc đúng nhánh của PR. Repo chưa từng có bảng thì cho qua;
-    nhánh Dependabot không cầm thẻ được nên chỉ cần thẻ đang trống.
+    PR do Dependabot mở không cầm thẻ được nên chỉ cần thẻ đang trống.
     Bảng từng có mà nay mất thì không gộp: nếu không, xoá ref là tắt được cổng.
     Máy khác chỉ coi thẻ hết hạn sau thêm 5 phút, khớp DU_PHONG ở tsu-phoi.py."""
     ma, out = chay(["gh", "api", f"repos/{repo}/contents/bang.json?ref=refs/tsumind/dieu-phoi"], token_user=TAI_KHOAN_AGENT)
@@ -580,7 +580,7 @@ def kiem_the_gop(repo: str, nhanh: str) -> None:
         if the is not None and the["nhanh"] == nhanh and the["het"] > gio:
             return
         trong = the is None or the["nhanh"] == nhanh or the["het"] + 300 <= gio
-        if trong and nhanh.startswith("dependabot/"):
+        if trong and cua_bot:
             return
         giu = "" if trong else re.sub(r"[^\w ./+-]", "?", f"máy {the['may']} nhánh {the['nhanh']}")[:160]
     except (ValueError, KeyError, TypeError, AttributeError, OSError):
@@ -613,7 +613,7 @@ def gop(repo: str, pr: int, sha: str) -> str:
             raise TruotRaoChan(f"đã Approve nhưng PR ở trạng thái `{tt}` (cần clean) - không gộp; `behind` ⇒ {CACH_CAP_NHAT}"
                                + them)
         ngu(5)
-    kiem_the_gop(repo, (p.get("head") or {}).get("ref") or "")
+    kiem_the_gop(repo, (p.get("head") or {}).get("ref") or "", (p.get("user") or {}).get("login") in BOT_DEPENDABOT)
     ma, out = chay(["gh", "api", "-X", "PUT", f"repos/{repo}/pulls/{pr}/merge", "-f", f"sha={sha}", "-f", f"merge_method={cach}"],
                    token_user=TAI_KHOAN_AGENT)
     if ma != 0:
