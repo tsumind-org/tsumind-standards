@@ -49,9 +49,21 @@
    "so": 68,
    "may": "asus",
    "nhanh": "asus/feat/tmux-bat-buoc"
+  },
+  {
+   "so": 69,
+   "may": "dell",
+   "nhanh": "dell/feat/tro-choi-quoc-te-va-dang-nhap"
   }
  ],
  "ls": [
+  {
+   "luc": 1798815219,
+   "may": "dell",
+   "nhanh": "dell/feat/tro-choi-quoc-te-va-dang-nhap",
+   "viec": "adr",
+   "so": 69
+  },
   {
    "luc": 1798815214,
    "may": "dell",
