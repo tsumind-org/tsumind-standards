@@ -14,7 +14,7 @@ Mặt khác, không repo trò chơi nào có luật trên `main`, và năm repo 
 
 ## 2. Quyết định
 
-1. **Mẩu thay đổi**: PR thường thêm một tệp `changes/<nhánh>.md` gồm mức `patch`, `minor` hoặc `major` và các dòng mô tả. PR thường `MUST NOT` sửa `VERSION`, `CHANGELOG.md`, `MANIFEST.sha256` ở bộ quy ước.
+1. **Mẩu thay đổi**: PR thường thêm một tệp `changes/<nhánh>.md` gồm mức `patch`, `minor` hoặc `major` và các dòng mô tả. PR thường `MUST NOT` sửa `VERSION`, `CHANGELOG.md`, `MANIFEST.sha256` ở bộ quy ước, trừ sửa lỗi chữ ở mục cũ của `CHANGELOG.md`.
 2. **Số phiên bản chỉ sinh ở PR phát hành**: `thay-doi.py gom --ghi` lấy mức cao nhất trong các mẩu, ghi CHANGELOG, xoá mẩu. Nhiều PR gộp vào một bản được. CI tính lại số và dựng lại `CHANGELOG.md` từ các mẩu ở nhánh gốc để so, nên PR phát hành không mang kèm thay đổi khác ngoài `logs/`. Sản phẩm đánh số theo ngày thì `nang-phien-ban.py` tự gom.
 3. **MANIFEST giữa hai bản** không được đối chiếu, nên không ai đồng bộ từ `main`: `sync-standards.sh` không kèm `--ref` lấy thẻ phát hành cao nhất, và thẻ chỉ gắn khi `changes/` đã hết mẩu. Script cũ ở repo con dừng với lỗi không khớp MANIFEST, không ghi gì; truyền `--ref v<bản>` một lần.
 4. **Nhật ký theo máy**: mỗi máy chỉ ghi `logs/state/<nhãn máy>.md`. `logs/STATE.md` giữ bảng lưu ý và hàng đợi, chỉ nhánh cầm thẻ sửa. Nhận việc bằng `Giao-may:` thì nhật ký máy cũ đi theo nhánh, giữ y nguyên bản lúc giao, kể cả khi giao qua nhiều máy. Dòng `Machine:`, `Giao-may:` không được xác thực: hàng rào này chống nhầm, không chống cố ý. Hook đầu phiên trỏ tới cả hai.

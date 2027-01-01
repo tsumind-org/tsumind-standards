@@ -639,6 +639,7 @@ def main(argv: list[str] | None = None) -> int:
                     loi += 1
         elif them_check and not da_them:
             print(f"{repo}: LỆCH - ruleset phủ `{chinh}` không active hoặc không có luật pull_request nên chưa thêm được check (sửa tay)")
+            loi += bool(a.ghi)  # được bảo ghi mà không ghi được thì không báo mã 0
             lech += 1
             tay += 1
         elif not bao_ve:

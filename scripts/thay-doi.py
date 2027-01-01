@@ -56,7 +56,10 @@ def chia_muc(than):
 
 def doc_mau(ten, s, nhap=False):
     """(mức, thân). Ném Loi khi sai khuôn. `nhap`: mẩu vừa tạo, chưa điền hướng dẫn nâng cấp."""
-    dong = s.replace("\r\n", "\n").strip("\n").split("\n")
+    s = s.replace("\r\n", "\n")
+    if "\r" in s:  # `gom` và CI sẽ ngắt dòng khác nhau, PR phát hành nào cũng trượt
+        raise Loi("%s: có ký tự CR đơn lẻ, lưu lại với xuống dòng LF" % ten)
+    dong = s.strip("\n").split("\n")
     m = re.fullmatch(r"muc:\s*(\w+)", dong[0].strip())
     if not m or m.group(1) not in MUC:
         raise Loi("%s: dòng đầu phải là `muc: patch`, `muc: minor` hoặc `muc: major`" % ten)
@@ -89,7 +92,7 @@ def doc_het(goc):
         if p.is_symlink() or not p.is_file() or p.suffix != ".md":
             raise Loi("changes/%s: chỉ nhận tệp .md thường, không thư mục con" % p.name)
         try:
-            ra.append((p, *doc_mau("changes/" + p.name, p.read_text("utf-8"))))
+            ra.append((p, *doc_mau("changes/" + p.name, p.read_bytes().decode("utf-8"))))
         except UnicodeDecodeError:
             raise Loi("changes/%s: không phải UTF-8" % p.name)
     return ra
@@ -186,10 +189,13 @@ def kiem_phat_hanh(goc, chung, doi, mau):
     # Dựng lại đúng CHANGELOG mà `gom` phải ra, chỉ lấy ngày từ bản trong PR.
     cl = git("show", "HEAD:CHANGELOG.md")
     m = re.search(r"^## %s - (\d{2}/\d{2}/\d{4})$" % re.escape(dung), cl, re.M)
-    if not m:
-        loi.append("CHANGELOG.md thiếu mục `## %s - DD/MM/YYYY`" % dung)
+    try:
+        nay = m and dt.datetime.strptime(m.group(1), "%d/%m/%Y").date()
+    except ValueError:
+        nay = None
+    if not nay:
+        loi.append("CHANGELOG.md thiếu mục `## %s - DD/MM/YYYY` có ngày hợp lệ" % dung)
     else:
-        nay = dt.datetime.strptime(m.group(1), "%d/%m/%Y").date()
         phai = chen_nhat_ky(git("show", chung + ":CHANGELOG.md"), dung, nay, than_gop(cho).replace(CHO, "v" + dung))
         if cl != phai:
             a, b = cl.split("\n"), phai.split("\n")

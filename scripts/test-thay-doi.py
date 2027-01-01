@@ -2,6 +2,7 @@
 """Kiểm thử thay-doi.py trên kho git tạm: gộp song song không xung đột, gom đúng số, cổng PR không bỏ lọt."""
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
@@ -149,6 +150,7 @@ class ThayDoi(unittest.TestCase):
                 ("proposals/a.md", "x\n", "khác: proposals/a.md"),
                 ("CHANGELOG.md", cl[:cl.index("## 1.2.3")], "khác kết quả"),
                 ("CHANGELOG.md", cl.replace("- cũ", "- cũ\n- bịa"), "khác kết quả"),
+                ("CHANGELOG.md", re.sub(r"\d{2}/\d{2}/\d{4}", "31/02/2027", cl, count=1), "ngày hợp lệ"),
                 ("CHANGELOG.md", cl.replace("\n## 1.2.3", "- bịa\n\n## 1.2.3"), "khác kết quả")]:
             with self.subTest(tep=tep, mong=mong):
                 self.viet(tep, chu)
@@ -219,7 +221,7 @@ class ThayDoi(unittest.TestCase):
         for ten, s in [("a.md", "- thiếu mức\n"), ("a.md", "muc: to\n\n- x\n"), ("a.md", "muc: patch\n\nkhông gạch\n"),
                        ("a.md", "muc: patch\n\n## 9.9.9\n- x\n"), ("a.md", "muc: patch\n\n# 9\n- x\n"), ("a.md", "muc: patch\n\n- x\n```\n"),
                        ("a.md", "muc: patch\n\n- x\n```\n## 9\n```\n"), ("a.md", "muc: major\n\n- x ### Hướng dẫn nâng cấp\n"), ("a.md", "muc: major\n\n- x\n"), ("a.txt", "muc: patch\n\n- x\n"),
-                       ("a/b.md", "muc: patch\n\n- x\n"), ("a.md", "muc: patch\n\n- x\n<<<<<<< HEAD\n")]:
+                       ("a/b.md", "muc: patch\n\n- x\n"), ("a.md", "muc: patch\n\n- a\rb\n"), ("a.md", "muc: patch\n\n- x\n<<<<<<< HEAD\n")]:
             with self.subTest(s=s, ten=ten):
                 self.viet("changes/" + ten, s)
                 self.chay("kiem", ma=1)
