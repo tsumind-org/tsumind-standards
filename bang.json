@@ -2,20 +2,6 @@
  "v": 1,
  "vung": [
   {
-   "may": "dell",
-   "nhanh": "dell/feat/giao-viec-giua-cac-may",
-   "vung": [
-    "docs/AGENT_PROTOCOL.md",
-    "docs/templates/PHIEU_GIAO_VIEC.md",
-    "scripts/terminal/ten-phien",
-    "scripts/terminal/test-ten-phien.py",
-    "scripts/tsu-phoi.py",
-    "scripts/test-tsu-phoi.py"
-   ],
-   "viec": "giao việc giữa các máy (phiếu kênh 64)",
-   "het": 1798857237
-  },
-  {
    "may": "asus",
    "nhanh": "asus/test/dung-chung-thay-doi",
    "vung": [
@@ -26,11 +12,7 @@
    "het": 1798858028
   }
  ],
- "the": {
-  "may": "dell",
-  "nhanh": "dell/feat/giao-viec-giua-cac-may",
-  "het": 1798819645
- },
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -49,6 +31,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798814932,
+   "may": "dell",
+   "nhanh": "dell/feat/giao-viec-giua-cac-may",
+   "viec": "tra",
+   "cua": [
+    "dell",
+    "dell/feat/giao-viec-giua-cac-may"
+   ]
+  },
   {
    "luc": 1798814828,
    "may": "asus",
