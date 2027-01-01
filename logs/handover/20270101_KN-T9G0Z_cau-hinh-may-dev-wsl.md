@@ -7,7 +7,7 @@
 - **Ưu tiên / hạn**: vừa
 - **AKB**: không (máy này chưa cài `akb`)
 
-Phiếu con cho UBND: `KN-T9G0Z.ubnd`. Mã tạm vì nhãn `asus` của máy chưa có trong `DU_MAY` (mục 5, điểm cuối).
+Phiếu con cho UBND: `KN-T9G0Z.ubnd`. Mã tạm vì nhãn `asus` của máy chưa có trong `DU_MAY` (mục 5, việc cuối).
 Repo này công khai nên phiếu không ghi tên máy, tên tài khoản hay phần mềm riêng của nơi làm việc.
 
 ## 1. Bối cảnh
@@ -22,7 +22,7 @@ Redis và chia lại ổ. Phần lớn việc làm trước khi bộ quy ước 
 | --- | --- | --- |
 | Nền | Ubuntu 26.04, WSL 3.0.5, systemd | `systemctl --failed` rỗng |
 | `/etc/wsl.conf` | `appendWindowsPath=false`, automount `metadata,umask=22,fmask=11`; `env.sh` thêm lại 3 thư mục Windows cần dùng | Chưa: cần khởi động lại WSL |
-| `.wslconfig` | `memory=10GB`, `swap=8GB`, `autoMemoryReclaim=dropCache` | Chưa: cần khởi động lại WSL |
+| `.wslconfig` | `memory=9GB`, `processors=7`, `swap=8GB`, hai mốc idle `-1`, `autoMemoryReclaim=dropCache` | Chưa: cần khởi động lại WSL |
 | sysctl | `max_user_watches=1048576`, `max_user_instances=1024`, `swappiness=10`, `overcommit_memory=1` (cho Redis) | `sysctl` đọc lại đúng `max_user_watches`; các giá trị khác không đọc lại |
 | Runtime | `mise`: Node, pnpm, Bun, Python 3.14, uv, Go, Rust. Node cài bản LTS 26; sau đó cấu hình chung đã đổi sang 22, không phải do phiên này | `command -v` trong shell không tương tác ra đúng shim |
 | Rust | `sccache` + `clang` + `mold` trong `~/.cargo/config.toml` | Build thử; `readelf -p .comment` có `mold` |
@@ -34,15 +34,16 @@ Redis và chia lại ổ. Phần lớn việc làm trước khi bộ quy ước 
 | Windows | Gỡ app theo tên chủ dự án duyệt, bật `LongPathsEnabled`, không ngủ khi cắm sạc | Truy vấn lại |
 
 Lệnh mở phiên `agent <repo> [việc]` của phiên này trùng mục đích với `da` trong `scripts/terminal`. Phiên
-`Cấu hình terminal/tmux theo tsumind-standards` đã nhận phần terminal, `.wslconfig` và linger (mục 3 điểm 3), đã cài `da`, `nang`; script áp dụng
-phần còn lại đang chờ chủ dự án chạy.
+`Cấu hình terminal/tmux theo tsumind-standards` đã nhận phần terminal, `.wslconfig` và linger (mục 3 điểm 3), đã cài `da`, `nang`; chủ dự án
+đã chạy script áp dụng phần còn lại.
 
 ## 3. Chỗ lệch quy ước
 
 1. **Nới phân vùng chứa `ext4.vhdx` khi distro đang chạy**, trái `DISK_AND_WSL_SAFETY.md` D2 điểm 1. Cũng không đủ D1: không kiểm dirty bit, không có
    bản sao lưu hay điểm khôi phục. Chưa thấy hỏng, nhưng đó không phải bằng chứng cách làm an toàn. `MUST NOT` lấy làm mẫu.
 2. **Xoá tệp trong `%TEMP%`** (gói cài WSL, thư mục WinGet, `wct*.tmp`), trái mục 8 điểm 3.
-3. **`.wslconfig` chưa đúng mục 5.3**: theo công thức là `memory=9GB`, `processors=7`, hai mốc idle `-1`. Hiện `memory=10GB`, thiếu ba dòng kia; linger chưa bật.
+3. **`.wslconfig` lúc đầu sai mục 5.3** (`memory=10GB`, thiếu `processors` và hai mốc idle, chưa bật linger). Đã sửa đúng chuẩn 01/01/2027:
+   `memory=9GB`, `processors=7`, hai mốc `-1`, linger bật. Còn chờ `wsl --shutdown` để có hiệu lực.
 4. **DNS**: `/etc/resolv.conf` vẫn do WSL sinh, chưa theo `MACHINE_REBUILD.md` mục 18 điểm 1.
 5. **Git toàn cục** thiếu `pull.ff only` và ký commit (mục 18 điểm 6, mục 19).
 6. **Quyền root qua `wsl.exe -u root`** vì agent không nhập được mật khẩu sudo. Chủ dự án đồng ý ở chính phiên đó, chỉ cho cài gói và cấu hình hệ thống.
@@ -69,8 +70,13 @@ phần còn lại đang chờ chủ dự án chạy.
 - [ ] `DISK_AND_WSL_SAFETY.md` mục 3 hoặc 8: thêm các bẫy ở mục 4.
 - [ ] `MACHINE_REBUILD.md` mục 18: thêm PostgreSQL và Redis qua systemd, chỉ loopback, cấu hình ở tệp riêng trong `conf.d`; cân nhắc `mold`, `sccache`, `ccache`.
 - [ ] Phân xử: `mise` hay bản Node di động (mục 18 điểm 4); `wsl.exe -u root` có được phép; `MAKEFLAGS=-j$(nproc)` có hợp với hàng đợi `nang` khi chạy nhiều agent.
-- [ ] Thêm máy thứ tư, nhãn `asus` (chủ dự án đặt 01/01/2027): `DU_MAY` trong `tsu-phieu.py` với số dư 0 đã để dành, `MAY` trong `tsu-kenh.py` và
-  `agent-hooks/kiem-mot-may.py`, kèm nhãn trên kênh (`tsu-kenh cai`). Chưa có thì máy này không gửi được `tsu-kenh` và chỉ cấp được mã tạm.
+- [ ] Thêm máy thứ tư, nhãn `asus` (chủ dự án đặt 01/01/2027). Các chỗ cần sửa, tìm bằng `git grep`, có thể chưa đủ:
+  - `scripts/tsu-phieu.py:278` `DU_MAY`: số dư 0 đã để dành.
+  - `scripts/tsu-kenh.py:40,45,77,379`: `MAY`, biểu thức `DAU`, câu báo lỗi, bộ lọc nhãn `tu:`/`den:`; rồi chạy `tsu-kenh cai`.
+  - `scripts/agent-hooks/kiem-mot-may.py:19,198`, `scripts/agent-hooks/phase-context.py:439`, `scripts/kv/dat-khoa-may.sh:3,18`.
+  - Tài liệu: `MACHINE_REBUILD.md:30,165`, `AGENT_PROTOCOL.md:918`, ADR-0055.
+  - Tới khi xong: máy này không gửi được `tsu-kenh`, và `MUST NOT` chạy `tsu-phieu chinh-thuc` ở đây vì số cấp ra có thể trùng máy khác. Đổi mã ở máy có nhãn hợp lệ.
+  - `dieuphoi.may` là khoá riêng của repo UBND, không đổi theo.
 
 ## 6. Quy trình chia ổ đề xuất
 
