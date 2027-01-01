@@ -5,7 +5,7 @@
 
 <!-- LUU-Y:DAU -->
 - Máy ghi: `dell` (28/12/2026). Hàng đợi: `BG-0050`, rồi `BG-0049` mục 3, uỷ quyền ở mục 0 và BG-0026 mục 0. Phase XK-DP (`XD-0096` ở `tsumind-infra`): mỗi tin nhắn một bước. Phiếu riêng tư BG-0027 ở `tsumind-infra`, không chép ra ngoài.
-- Từ `v13.150.0` (ADR-0055) mỗi repo một lúc chỉ một máy có phiên ghi: chạy `kiem-mot-may.py` trước khi sửa. Phiên khác cùng máy vẫn phát hành repo này: `git fetch` rồi mới chọn số bản, số ADR.
+- Từ `v13.195.0` (ADR-0066) nhiều máy cùng ghi repo này: `tsu-phoi nhan` trước khi sửa, `tsu-phoi giu` trước khi chọn số bản và gộp, `tsu-phoi so-adr` lấy số ADR. Repo chưa bật bảng vẫn một máy ghi (ADR-0055), chạy `kiem-mot-may.py`.
 - Environment ký chỉ `nguyentrangtinhsu` duyệt, bằng tay (`v13.141.0`). Agent không duyệt thay.
 - Kho Bitwarden: đã nối `vp`; `lm` báo đã nối 26/12/2026 (khoá máy hết hạn 26/03/2027); `dell` đọc được kho 28/12/2026. Token chỉ lấy từ kho (ADR-0058): `tsu-kv xac-minh` xem bó nào sống; tối 26/12 không còn bó lệch.
 - Website được dùng chung giao diện `tokens/web-default.json` (ADR-0051). Trước khi bỏ trường nào trong `tokens/products/<id>.json`, repo đó phải biết gộp giá trị mặc định.
@@ -15,12 +15,15 @@
 > Bảng trên: tối đa 6 dòng, mỗi dòng 300 ký tự, chỉ giữ điều còn hiệu lực (`scripts/luu-y.py --kiem`). Lịch sử trước 23/12/2026 và việc đã xong ở
 > `logs/STATE_LUU_TRU.md`; tìm mọi nơi bằng `python3 scripts/luu-y.py --tim <chữ>`.
 
+> **01/01/2027 - `13.195.0`** (`asus`): `tsu-phoi` và ADR-0066, nhiều máy cùng làm một repo. Báo trước ba máy bằng phiếu kênh #52.
+> **Bước tiếp**: mỗi máy cài lại công cụ và hook (`cai-may.sh`), chạy `tsu-phoi cai`; xem phiếu #52 có ai báo vướng không. Dọn build: 0 GB (không build).
+>
 > **01/01/2027 - `13.191.0` đến `13.193.0`** (`dell`): bảng nơi lưu khoá và token, ô nhập tiếng Việt; `tsu-kho van-tay`, `doi-chieu` (khoá trong kho so với khoá công khai đã phát hành); `cau-hinh-phat-hanh.py --kiem` báo repo mất người được tạo thẻ,
 > việc phải làm khi repo chuyển chủ (`PROJECTS_LAYOUT.md` mục 7.3 điểm 4). Microsoft đã nhận hồ sơ báo nhầm của tsucontact (xem kết quả 04/01-08/01/2027). Khoá updater 2026B của tsucwico đã tạo và cất kho, thẻ `v27.1.0101` đã đẩy.
 > Tmy LINK chuyển về `tsumind-org/tmylink` (phiếu kênh #50): thư mục trên `dell` đã dời; `tsumind` #889, #892 và `scoop-bucket` #98 đã gộp, chờ lượt triển khai website kế tiếp.
 > **`13.194.0`** (PR #675, đã gắn thẻ): máy thứ tư nhãn `asus`, ADR-0065 tên và vai của phiên, lệnh `ten-phien`. Phiếu dựng máy của `asus` đã gộp (#673) và đóng. Mỗi máy còn phải cài lại `tsu-kenh`, `tsu-phieu`, `ten-phien` và hook.
-> Phiếu kênh #52: `asus` viết cơ chế nhiều máy cùng ghi một repo (nhường số ADR-0066, `13.195.0`); `dell` không viết trùng, chỉ rà. Chưa gộp khi chủ dự án chưa xác nhận ở phiên `dell`.
-> **Chờ 👤**: duyệt Environment `ky-updater` cho hai lượt tsucwico (ký tuyên bố khoá 53122275885, Release 53122285206), CHƯA Publish; kho khoá giữa các máy (phiếu kênh #45, #48); có cho nhiều máy cùng ghi một repo không (ADR-0065 mục 4).
+> ADR-0066 đã gộp (#677). `dell` làm bước kế: mỗi PR một mẩu thay đổi, nhật ký từng máy (ADR-0067, nhánh `dell/feat/mau-thay-doi`).
+> **Chờ 👤**: duyệt Environment `ky-updater` cho hai lượt tsucwico (ký tuyên bố khoá 53122275885, Release 53122285206), CHƯA Publish; kho khoá giữa các máy (phiếu kênh #45, #48).
 > **Bước tiếp**: sau khi ký xong, đưa chữ ký tuyên bố vào tsucwico và phiếu `WEB`, website triển khai TRƯỚC Publish, thử nâng cấp trên Windows Sandbox; ADR-0006 bước 4 hạn 31/03/2027. Dọn build: 0 GB (không build).
 >
 > **01/01/2027 - `13.185.4` đến `13.190.3`** (`dell`): `ap-mau-quyen` gỡ biến ghim mã phiên bản mô hình, `tsu-kenh nghe` 15 giây, cổng chạy mượt cho trò chơi (KN-0110), `trinh-duyet-nop` thêm `wdsi`, `EMAIL.md` v1.4.1 (thư an ninh gửi từ `@tsumind.com`).
