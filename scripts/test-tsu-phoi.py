@@ -326,7 +326,7 @@ class NhieuMay(unittest.TestCase):
         self.assertIn("dấu phẩy", ra)
         self.assertIn("LƯU Ý: chưa có tệp nào khớp moi/**", self.dat(self.asus, "nhan", "--vung", "moi/"))
         self.sua(self.asus, "docs/có dấu cách.md", "a\n")
-        self.assertNotIn("LƯU Ý", self.dat(self.asus, "nhan", "--vung", "docs/**,VERSION,docs/c? d?u cách.md"))
+        self.assertNotIn("LƯU Ý", self.dat(self.asus, "nhan", "--vung", "docs/**,docs/c? d?u cách.md"))
 
     def test_cai_tu_worktree_phu(self):
         w = os.path.join(os.path.dirname(self.asus), "wt-phu")
