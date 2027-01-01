@@ -1,7 +1,11 @@
 {
  "v": 1,
  "vung": [],
- "the": null,
+ "the": {
+  "may": "dell",
+  "nhanh": "dell/phieu/xd-0122",
+  "het": 1798827595
+ },
  "adr": [
   {
    "so": 66,
@@ -30,6 +34,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798822195,
+   "may": "dell",
+   "nhanh": "dell/phieu/xd-0122",
+   "viec": "giu"
+  },
   {
    "luc": 1798822190,
    "may": "dell",
