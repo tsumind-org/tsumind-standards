@@ -38,6 +38,13 @@ Lời chủ dự án ngày 02/01/2027 (nguyên văn phần quyết định):
 - Dữ liệu tách riêng cho khách và cho từng tài khoản. Đăng nhập tài khoản khác `MUST NOT` tự ghép dữ liệu của tài khoản trước; ghép dữ liệu
   khách chỉ sau khi người chơi xác nhận. Đăng xuất không biến dữ liệu tài khoản thành dữ liệu khách.
 - **Cập nhật** phiên bản `MUST NOT` làm mất dữ liệu khách.
+- Nhận ra tài khoản mà không lấy định danh: app sinh một mã ngẫu nhiên, cất trong `appDataFolder` của người chơi và dùng mã đó đặt tên kho
+  trên máy. `MUST NOT` lưu email, tên hay `sub` vào việc này.
+- Dữ liệu đã có trên máy khi nâng lên bản có hai lối vào, mà chưa đăng nhập, là dữ liệu khách. Ghi chú phát hành `MUST` nói rõ từ bản này
+  gỡ trò chơi là mất.
+- Gỡ trò chơi xoá mã truy cập trong kho khoá; kho của tài khoản theo quy tắc chung của `INSTALL_LOCATIONS.md`.
+- "Không đồng bộ" nghĩa là không gửi lên Drive hay máy chủ. Xuất, nhập tệp và TsuLink vẫn được.
+- Bản Scoop và di động ghi thêm dưới nút khách: xoá bằng nút trong Cài đặt.
 - Khách đăng nhập sau: giữ dữ liệu trên máy, được sao lưu khi đã xác nhận ghép, nhưng điểm đạt ở chế độ khách không đưa lên bảng xếp hạng.
   Điểm khách mang dấu nguồn gốc, giữ qua sao lưu và khôi phục; chỉ ván bắt đầu sau khi đăng nhập mới được gửi, máy chủ vẫn tự kiểm.
 
@@ -46,6 +53,12 @@ Lời chủ dự án ngày 02/01/2027 (nguyên văn phần quyết định):
 Theo ADR-0070 (thư mục `drive.appdata`, không máy chủ của hệ). Chủ dự án duyệt sẵn cho mọi trò chơi: khi làm, agent thêm dòng vào bảng
 mục 4 ADR-0070 trong PR của bộ quy ước, không cần hỏi lại. Thứ tự bắt buộc: PR thêm dòng, phát hành bộ quy ước, repo trò chơi đồng bộ,
 rồi mới dựng được (cổng đọc bảng ở `.standards/`). `check-central-login.sh` khai ngoại lệ theo ADR-0070 mục 3. Mục này thay ADR-0070 ở điểm "nút đăng nhập chỉ nằm trong Cài đặt".
+
+Trò chơi chạy trên trình duyệt: mã truy cập chỉ giữ trong bộ nhớ (không `localStorage`, không cookie), CSP chỉ mở máy chủ Google cần cho
+việc này, không One Tap hay tự bật đăng nhập; tải lại trang thì người chơi bấm đăng nhập lại.
+
+Mỗi trò chơi, và bản quốc tế `.global` của nó, dùng **dự án Google Cloud riêng** để hai bản không đọc được dữ liệu sao lưu của nhau
+(ADR-0069 mục 2.2). Trang quyền riêng tư của bản quốc tế nêu cả đăng nhập và sao lưu Drive.
 
 ### 2.4. Đăng nhập Google: xếp hạng trên hệ thống
 
@@ -65,7 +78,7 @@ Xếp hạng cần máy chủ nhận dữ liệu người chơi, là đường m
 Nghị định 147/2024/NĐ-CP đặt điều kiện cho trò chơi điện tử trên mạng: giấy phép hoặc giấy xác nhận của doanh nghiệp, xác thực người chơi bằng
 số điện thoại Việt Nam, quy định riêng cho người dưới 16 tuổi. Trò chơi có đăng nhập và xếp hạng trên máy chủ có thể thuộc diện này
 (**cần xác minh** bằng văn bản gốc). Dữ liệu người chơi còn theo Luật 91/2025. Phase TC1 `MUST` trình chủ dự án kết luận trước khi mở xếp hạng
-cho người chơi ở Việt Nam. Agent không tự nộp hồ sơ (ADR-0062).
+cho người chơi ở Việt Nam. Phase này xác minh cả trò chơi không xếp hạng. Agent không tự nộp hồ sơ (ADR-0062).
 
 ### 2.6. Trẻ em
 
@@ -88,6 +101,7 @@ Không hỏi tuổi chỉ để bật đăng nhập sao lưu (ADR-0070 mục 2.6
 
 Bản quốc tế theo ADR-0069 cũng là trò chơi, cũng có hai lối vào.
 
+- Làm theo Phase TC0, không chờ xếp hạng (Phase TC1).
 - Trò chơi mới: có hai lối vào từ bản đầu. Trò chơi đã có: thêm ở Phase kế tiếp, trước lần phát hành kế (trừ bản vá bảo mật hoặc lỗi nghiêm trọng).
 - Test bắt buộc: chế độ khách không có lượt mạng nào tới Google và máy chủ xếp hạng; cập nhật giữ điểm; gỡ cài đặt xoá dữ liệu khách; từ chối
   quyền hay mất mạng không mất dữ liệu; đổi tài khoản không trộn dữ liệu.

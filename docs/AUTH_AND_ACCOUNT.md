@@ -711,6 +711,8 @@ tự tìm tới** (Cài đặt › Tài khoản, `https://tsumind.com/privacy#da
 
 #### 14.4.1. Cấm (`MUST NOT`)
 
+Ngoại lệ: màn hình chọn lối vào của trò chơi ở lần mở đầu ([ADR-0072](adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md) mục 2.1).
+
 Sản phẩm `MUST NOT` tự hiển thị, vào bất kỳ thời điểm nào (lần mở đầu, khi có mạng trở lại, sau tác vụ lõi, theo hẹn
 giờ, khi hết phiên ngoại tuyến 7 ngày), bất kỳ bề mặt nào mời/nhắc đăng nhập hay liên kết tài khoản nhà cung cấp:
 

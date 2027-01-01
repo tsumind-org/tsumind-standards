@@ -363,7 +363,8 @@ git grep -lP '\x{2014}' -- . | grep -v '^migrations/'
   "một cổng đăng nhập" `v9.0.0` (`check-central-login.sh`) chỉ còn dùng khi gỡ đăng nhập cũ.
 - **Trò chơi: đăng nhập Google và chế độ khách** ([ADR-0072](docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md), chủ dự án
   02/01/2027): mọi trò chơi `MUST` có "Đăng nhập bằng Google" và "Chơi với tư cách khách". Khách chỉ lưu điểm trên máy, không xếp hạng,
-  không đồng bộ, gỡ trò chơi là mất. Xếp hạng trên hệ thống chỉ mở sau Phase TC1.
+  không đồng bộ, gỡ trò chơi là mất. Xếp hạng trên hệ thống chỉ mở sau Phase TC1. Trước khi làm:
+  thêm dòng của trò chơi vào bảng mục 4 ADR-0070 và phát hành bộ quy ước, thiếu dòng thì cổng trượt.
 - **Thứ tự nền tảng tuyệt đối** (từ `v12.0.0`, [ADR-0009](docs/adr/0009-thu-tu-nen-tang-website-windows-android.md)): website giới thiệu
   riêng (tối giản) → Windows hoàn thiện (`.exe` + `winget`/`scoop`) → Android. Linux/macOS/iOS **dừng**, không job
   CI `macos-*`; tới lúc cần ⇒ hỏi chủ dự án ngày rồi ghi Phase `⏰` vào PLAN. Riêng Lotus Share làm Linux và iOS song song.

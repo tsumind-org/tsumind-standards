@@ -3,7 +3,7 @@
 - **Trạng thái**: ĐÃ CHẤP NHẬN - 02/12/2026, chủ dự án quyết (phiếu `20261202-NB1` mục 2: D-NB1 "Tuyệt đối - chỉ kiểm phiên bản",
   D-NB2, D-NB5). Bộ quy ước `v12.0.0` (MAJOR)
 - **Ngày**: 02/12/2026
-- **Sửa bởi**: [ADR-0044](0044-he-thong-lam-viec-nhom-cua-to-chuc.md) (23/12/2026) - ngoại lệ đích danh cho hệ thống làm việc nhóm của tổ chức; [ADR-0057](0057-o-ban-do-tu-may-chu-rieng.md) (26/12/2026) - ngoại lệ ô bản đồ của La bàn;
+- **Sửa bởi**: [ADR-0072](0072-tro-choi-dang-nhap-google-va-che-do-khach.md) (02/01/2027) - đăng nhập Google và xếp hạng của trò chơi; [ADR-0044](0044-he-thong-lam-viec-nhom-cua-to-chuc.md) (23/12/2026) - ngoại lệ đích danh cho hệ thống làm việc nhóm của tổ chức; [ADR-0057](0057-o-ban-do-tu-may-chu-rieng.md) (26/12/2026) - ngoại lệ ô bản đồ của La bàn;
   [ADR-0069](0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md), [ADR-0070](0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md) (01/01/2027) - ngoại lệ đích danh cho trò chơi: quảng cáo có thưởng ở bản quốc tế, sao lưu ván chơi vào Google Drive của người chơi;
   [ADR-0071](0071-lop-hoc-co-tai-khoan-giao-vien.md) (02/01/2027) - ngoại lệ đích danh cho website lớp học TsuClass: tài khoản giáo viên, máy chủ giữ tên và điểm học sinh
 - **Thay thế một phần**: `PRODUCT_POLICY.md` (v4.x) mục 3.4, 6, 7.1 (N2, N4, N6, N7), 7.4, 7.6, 7.7; `APP_INTEGRITY.md` I1, I3, I4 (vế chứng thực),
