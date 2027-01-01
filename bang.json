@@ -25,6 +25,15 @@
    ],
    "viec": "quảng cáo có thưởng bản quốc tế, sao lưu Drive",
    "het": 1798859993
+  },
+  {
+   "may": "dell",
+   "nhanh": "dell/feat/nhip-khung-hinh",
+   "vung": [
+    "docs/TESTING_QUALITY.md"
+   ],
+   "viec": "ngưỡng khung hình 90 Hz, KN-0122",
+   "het": 1798860055
   }
  ],
  "the": null,
@@ -51,6 +60,15 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798816855,
+   "may": "dell",
+   "nhanh": "dell/feat/nhip-khung-hinh",
+   "viec": "nhan",
+   "vung": [
+    "docs/TESTING_QUALITY.md"
+   ]
+  },
   {
    "luc": 1798816793,
    "may": "dell",
