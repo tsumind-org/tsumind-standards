@@ -67,9 +67,21 @@
    "so": 67,
    "may": "dell",
    "nhanh": "dell/feat/mau-thay-doi"
+  },
+  {
+   "so": 68,
+   "may": "asus",
+   "nhanh": "asus/feat/tmux-bat-buoc"
   }
  ],
  "ls": [
+  {
+   "luc": 1798804525,
+   "may": "asus",
+   "nhanh": "asus/feat/tmux-bat-buoc",
+   "viec": "adr",
+   "so": 68
+  },
   {
    "luc": 1798804521,
    "may": "asus",
