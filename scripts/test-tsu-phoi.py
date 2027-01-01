@@ -221,6 +221,17 @@ class NhieuMay(unittest.TestCase):
         self.sua(self.asus, "logs/state/dell.md", "việc của dell\n")
         self.assertEqual(self.chay(self.asus, "giu")[0], 1)
 
+    def test_hook_khong_tro_vao_worktree(self):
+        """Worktree bị xoá sau khi gộp: hook phải trỏ vào bản ở cây chính."""
+        self.sua(self.dell, "scripts/tsu-phoi.py", "x\n")
+        w = os.path.join(os.path.dirname(self.dell), "wt")
+        self.git(self.dell, "worktree", "add", "-q", "--detach", w)
+        chinh = os.path.join(os.path.realpath(self.dell), "scripts/tsu-phoi.py")
+        self.assertEqual(m.duong_cong_cu(os.path.join(os.path.realpath(w), "scripts/tsu-phoi.py")), chinh)
+        self.assertEqual(m.duong_cong_cu(chinh), chinh)
+        with tempfile.TemporaryDirectory() as d:  # bản cài ngoài git giữ nguyên
+            self.assertEqual(m.duong_cong_cu(os.path.join(d, "tsu-phoi")), os.path.join(d, "tsu-phoi"))
+
     def test_hai_luot_giong_het(self):
         """Hai lượt ghi cùng nhánh, cùng giây, cùng nội dung: đúng một lượt được nhận."""
         cu = os.getcwd()

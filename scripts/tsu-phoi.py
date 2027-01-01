@@ -564,6 +564,18 @@ exec {lenh} kiem --pre-push
 """  # gọi `python3` theo PATH: đường dẫn bản mise đổi mỗi lần nâng Python
 
 
+def duong_cong_cu(tep):
+    """Chạy từ worktree thì trả bản ở cây chính: worktree bị xoá sau khi gộp, hook trỏ vào đó sẽ chặn mọi lần đẩy."""
+    d = os.path.dirname(tep)
+    goc = git("-C", d, "rev-parse", "--show-toplevel", duoc=(0, 128)).strip()
+    if goc:
+        chung = git("-C", d, "rev-parse", "--path-format=absolute", "--git-common-dir").strip()
+        chinh = os.path.join(os.path.dirname(chung), os.path.relpath(tep, goc))
+        if os.path.isfile(chinh):
+            return chinh
+    return tep
+
+
 def l_cai(a):
     may_nay()
     # Nhờ dòng này mọi `git fetch` thường đều lấy bảng về, kiem-mot-may.py đọc được mà không tốn thêm lượt mạng.
@@ -572,7 +584,7 @@ def l_cai(a):
         git("config", "--add", "remote.origin.fetch", spec)
     git("fetch", "--quiet", "origin")
     tep = os.path.abspath(os.path.join(git("rev-parse", "--git-path", "hooks").strip(), "pre-push"))
-    lenh = f"python3 -I {shlex.quote(shutil.which('tsu-phoi') or os.path.abspath(__file__))}"
+    lenh = f"python3 -I {shlex.quote(shutil.which('tsu-phoi') or duong_cong_cu(os.path.realpath(__file__)))}"
     noi = HOOK.format(lenh=lenh)
     goc = git("rev-parse", "--show-toplevel").strip()
     kho = os.path.abspath(git("rev-parse", "--git-common-dir").strip())
