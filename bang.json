@@ -12,22 +12,9 @@
    ],
    "viec": "bắt buộc tmux, kiểm máy",
    "het": 1798847817
-  },
-  {
-   "may": "dell",
-   "nhanh": "dell/docs/tro-choi-khoa-het-van",
-   "vung": [
-    "docs/APP_INTEGRITY.md"
-   ],
-   "viec": "trò chơi khoá khi hết ván",
-   "het": 1798850150
   }
  ],
- "the": {
-  "may": "dell",
-  "nhanh": "dell/docs/tro-choi-khoa-het-van",
-  "het": 1798814971
- },
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -46,6 +33,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798809620,
+   "may": "dell",
+   "nhanh": "dell/docs/tro-choi-khoa-het-van",
+   "viec": "tra",
+   "cua": [
+    "dell",
+    "dell/docs/tro-choi-khoa-het-van"
+   ]
+  },
   {
    "luc": 1798809571,
    "may": "dell",
