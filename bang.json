@@ -21,11 +21,7 @@
    "het": 1798948306
   }
  ],
- "the": {
-  "may": "dell",
-  "nhanh": "dell/docs/dong-bo-lan-dau",
-  "het": 1798908144
- },
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -84,6 +80,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798905211,
+   "may": "dell",
+   "nhanh": "dell/docs/dong-bo-lan-dau",
+   "viec": "nha"
+  },
   {
    "luc": 1798905106,
    "may": "dell",
@@ -1025,20 +1027,6 @@
    "may": "dell",
    "nhanh": "dell/docs/bo-ba-cum",
    "viec": "giu"
-  },
-  {
-   "luc": 1798834011,
-   "may": "dell",
-   "nhanh": "dell/fix/ten-sound-db",
-   "viec": "nhan",
-   "vung": [
-    "docs/AGENT_PROTOCOL.md",
-    "docs/DESIGN_SYSTEM.md",
-    "docs/NAMING_CONVENTION.md",
-    "docs/TSUMIND_MIGRATION.md",
-    "tokens/products.css",
-    "tokens/products/sounddb.json"
-   ]
   }
  ]
 }
