@@ -1,0 +1,21 @@
+{
+  "bundle": {
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "startMenuFolder": "TsuMIND",
+        "languages": [
+          "Vietnamese"
+        ],
+        "displayLanguageSelector": false,
+        "customLanguageFiles": {
+          "Vietnamese": "installer/Vietnamese.nsh"
+        },
+        "installerIcon": "icons/icon.ico",
+        "headerImage": "installer/nsis-header.bmp",
+        "sidebarImage": "installer/nsis-sidebar.bmp",
+        "installerHooks": "installer/hooks.nsh"
+      }
+    }
+  }
+}

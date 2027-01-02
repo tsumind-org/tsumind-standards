@@ -162,13 +162,17 @@ máy cũ vẫn ra tiếng Anh; không bọc tệp dịch trong `#if FileExists`.
 
 1. **Tối đa 3 lần bấm** từ lúc mở bộ cài tới khi thấy cửa sổ phần mềm. Thư mục cài, nhóm Start, lối tắt nằm sau liên kết "Tuỳ chọn", không
    thành màn riêng. Inno: `DisableWelcomePage=yes`, `DisableDirPage=yes`, `DisableProgramGroupPage=yes`, `DisableReadyPage=yes` khi có nút "Cài đặt"
-   ở màn khác.
+   ở màn khác. Khi đó Inno vẫn ghi "Tiếp theo" trên nút của màn cuối trước khi cài, nên `MUST` có `CurPageChanged` đổi chữ nút như khuôn.
+   Bộ cài không có màn lối tắt thì giữ màn xác nhận của Inno, vì đó là nơi duy nhất có nút "Cài đặt".
+   Tauri: hook bỏ màn thư mục và `SetAutoClose true`, còn màn chào, nhóm Start, màn cuối.
 2. **Cài xong phải thấy phần mềm.** Ô "Mở <sản phẩm>" mặc định chọn và mở ra cửa sổ dùng được. Phần mềm chạy ở khay thì bộ cài gọi kèm đối số
    mở cửa sổ. Lần mở đầu, cửa sổ nằm trong vùng làm việc của màn hình; không rơi ra ngoài, không đè giữa màn hình.
 3. **Kiểu phẳng** như `DESIGN_SYSTEM.md` mục 5.1: nền một màu, phông `Segoe UI`, logo 52px của sản phẩm, câu "Cài <sản phẩm> lên máy này", dòng dung
    lượng cùng "Cài cho riêng bạn, không cần quyền quản trị", câu đồng ý điều khoản có liên kết, "Tuỳ chọn" bên trái, "Huỷ" và "Cài đặt" bên phải.
    `MUST NOT` để ảnh mặc định của Inno hay NSIS. Khung của công cụ không vẽ được một phần thì giữ phần còn lại đúng chuẩn.
 4. Inno khai `WizardImageFile`, `WizardSmallImageFile`, `UninstallDisplayName`, `UninstallDisplayIcon`. Lối tắt trỏ thẳng tệp `.exe`.
+   Khuôn dùng ngay: [`templates/bo-cai/`](../templates/bo-cai/README.md). Cổng `check-bo-cai.py` (mục 5y của `check-standards.sh`): LƯU Ý tới hết
+   28/02/2027, TRƯỢT từ 01/03/2027. Miễn theo khoá bằng dòng `; BOCAI-MAY: <khoá> - <lý do>` trong chính tệp đó, ví dụ giấy phép gốc buộc hiện nguyên văn.
 5. Tauri (NSIS): hook `installerHooks` được nạp trước khi mẫu định nghĩa `MAINBINARYNAME`. Hàm dùng biến này `MUST` đặt trong thân macro
    `NSIS_HOOK_PREFINISHPAGE`, kèm `!ifndef MAINBINARYNAME` thì `!error`. Đặt ngoài thì biên dịch vẫn xanh nhưng nút mở ở màn cuối chạy một tệp không tồn tại.
 6. **Nghiệm thu**: cài thử trên Windows thật, đếm số lần bấm, chụp từng màn và cửa sổ hiện ra sau màn cuối. CI cài im lặng (`/S`, `/VERYSILENT`)

@@ -226,6 +226,7 @@ jobs:
           python3 -I scripts/test-check-chu-github-la.py
           python3 -I scripts/test-check-ung-ho.py
           python3 -I scripts/test-check-ba-cum.py
+          python3 -I scripts/test-check-bo-cai.py
       - name: Tên GitHub Environment (NAMING_CONVENTION 20.1, ADR-0063, HD-0278)
         run: python3 -I scripts/test-check-ten-moi-truong.py
       - name: Máy chạy CI dự phòng (ADR-0064)
