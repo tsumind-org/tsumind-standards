@@ -1,7 +1,11 @@
 {
  "v": 1,
  "vung": [],
- "the": null,
+ "the": {
+  "may": "dell",
+  "nhanh": "dell/chore/phat-hanh-14-2",
+  "het": 1798884786
+ },
  "adr": [
   {
    "so": 66,
@@ -50,6 +54,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798879386,
+   "may": "dell",
+   "nhanh": "dell/chore/phat-hanh-14-2",
+   "viec": "giu"
+  },
   {
    "luc": 1798879368,
    "may": "dell",
@@ -1014,12 +1024,6 @@
     "dell",
     "dell/feat/tro-choi-quoc-te-va-dang-nhap"
    ]
-  },
-  {
-   "luc": 1798822185,
-   "may": "dell",
-   "nhanh": "dell/feat/tro-choi-quoc-te-va-dang-nhap",
-   "viec": "nha"
   }
  ]
 }
