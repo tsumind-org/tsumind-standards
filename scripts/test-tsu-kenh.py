@@ -203,6 +203,20 @@ class TestKenh(unittest.TestCase):
         self.chay("vp", "doc", "3")
         self.assertEqual(self.gui("vp", "lm")[0], 0)
 
+    def test_phieu_repo_khac_khong_chan(self):
+        self.gui()  # 1: tsumind-org/x
+        self.gui()  # 2: đổi thành phiếu của repo khác, chưa đọc
+        self.g.issues[2]["title"] = "[Khac/y] z"
+        self.chay("vp", "doc", "1")
+        self.assertEqual(self.chay("vp", "tra-loi", "1")[0], 0)
+        self.assertEqual(self.gui("vp", "lm")[0], 0)
+        self.assertEqual(self.chay("vp", "tra-loi", "2")[0], 1)  # chính phiếu đó vẫn phải đọc trước
+        self.g.issues[2]["title"] = "[TsuMIND-org/X] z"  # khác hoa thường vẫn là cùng repo
+        self.assertEqual(self.gui("vp", "lm")[0], 1)
+        for td in ("không có tiền tố", "[khong-phai-repo] z", "[tsumind-org/x]z"):  # không rõ repo thì vẫn chặn
+            self.g.issues[2]["title"] = td
+            self.assertEqual(self.gui("vp", "lm")[0], 1, td)
+
     def test_tra_loi_xoa_bien_nhan_may_kia(self):
         self.gui()
         self.chay("vp", "doc", "1")

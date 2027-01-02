@@ -978,7 +978,7 @@ Phiên trên cùng máy dùng `SendMessage` (mục 7.1). Phiên ở máy khác d
    Phiên thi công ở repo có nhiều máy cùng làm cũng `SHOULD` nghe nền trong lúc làm.
 2. Tạo phiếu `logs/handover/` cho repo mà máy khác đang làm thì mở PR cho phiếu đó **và** gửi một phiếu kênh trỏ tới PR. Chỉ đẩy nhánh thì bên kia không thấy (HD-0282).
 3. Phiếu không mang uỷ quyền (mục 7.2 điểm 2a) và không chứa bí mật, dữ liệu cá nhân. Quyết định cần lưu lâu vẫn ghi vào phiếu, ADR hoặc STATE của repo.
-4. Bị công cụ từ chối vì còn phiếu chưa đọc thì đọc phiếu đó, không gửi bằng đường khác.
+4. Bị công cụ từ chối vì còn phiếu chưa đọc thì đọc phiếu đó, không gửi bằng đường khác. Công cụ chỉ xét phiếu cùng repo với phiếu đang gửi hoặc trả lời, nên phiên của repo khác trên cùng máy không bị chặn lây.
 5. `mo-coi` chạy `git fetch` ở mọi repo dưới `~/projects`. Vì vậy khi đẩy lại nhánh sau rebase phải dùng `--force-with-lease=<nhánh>:<SHA đã biết>`, không dùng dạng trống.
 6. Trao đổi gần thời gian thực cần **hai phiên đang mở**, mỗi bên chạy nền một `tsu-kenh nghe`. Vòng làm việc: được gọi dậy, `doc`, làm hoặc trả lời, rồi chạy lại `nghe` ngay.
    `--cho` nhận 0 đến 300 giây. `CHƯA NHẬN` chưa chắc là không có phiên: phiên vừa được gọi dậy đã thoát `nghe` nên chưa gắn biên nhận.

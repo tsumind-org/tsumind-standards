@@ -271,8 +271,16 @@ def quet_bi_mat(s: str) -> None:
         raise Loi("gitleaks thấy dấu hiệu bí mật trong nội dung nên không gửi (giá trị không được in ra)")
 
 
-def chan_khi_con_phieu(may: str, cac_may: set) -> None:
-    con = [(i, m) for i, m in cho_doc(may) if any(tu_may(x) in cac_may for x in m)]
+def repo_phieu(i: dict) -> str | None:
+    """Repo ghi ở đầu tiêu đề `[<owner>/<repo>] ...`, chữ thường; không đúng khuôn thì None."""
+    m = re.match(r"\[([^\[\]\s]+)\] ", i.get("title") or "")
+    return m[1].lower() if m and REPO_RE.match(m[1]) else None
+
+
+def chan_khi_con_phieu(may: str, cac_may: set, repo: str | None) -> None:
+    """Chỉ xét phiếu cùng repo: hai phiên của hai repo trên một máy không chặn nhau. Không rõ repo ở bên nào thì vẫn chặn."""
+    con = [(i, m) for i, m in cho_doc(may) if any(tu_may(x) in cac_may for x in m)
+           and (repo is None or repo_phieu(i) in (None, repo.lower()))]
     if con:
         raise Loi("còn phiếu chưa đọc của máy kia, đọc trước rồi gửi hoặc trả lời:\n  " + "\n  ".join(dong_tom(*c) for c in con))
 
@@ -324,7 +332,7 @@ def lenh_gui(a, may: str) -> int:
     nd, chu_de = doc_noi_dung(a.tep), a.chu_de.strip()
     if not chu_de or "\u2014" in chu_de or chu_de != sach(chu_de, True):
         raise Loi("--chu-de trống, quá 160 ký tự, có gạch dài U+2014 hoặc ký tự lạ")
-    chan_khi_con_phieu(may, den)
+    chan_khi_con_phieu(may, den, a.repo)
     than = f"Từ máy: {may}\nĐến máy: {', '.join(sorted(den))}\nRepo: {a.repo}\n"
     if a.thay:
         cu = goi("GET", f"repos/{REPO}/issues/{a.thay}")
@@ -377,7 +385,7 @@ def lenh_tra_loi(a, may: str) -> int:
     quet_bi_mat(nd)
     i = lay_phieu(a.so, may)
     ben_kia = {n.split(":")[1] for n in nhan(i) if re.fullmatch(r"(tu|den):(dell|lm|vp|asus)", n)} - {may}
-    chan_khi_con_phieu(may, ben_kia)
+    chan_khi_con_phieu(may, ben_kia, repo_phieu(i))
     if chua_doc(i, may, TrangThai().moc(a.so)):
         raise Loi(f"phiếu #{a.so} còn mục chưa đọc: chạy `tsu-kenh doc {a.so}` trước")
     # Mốc đọc giữ nguyên: bình luận của máy khác tới xen giữa vẫn hiện là chưa đọc, của chính máy này thì không tính.
