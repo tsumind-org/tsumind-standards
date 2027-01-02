@@ -2,6 +2,8 @@
 """Kiểm thử giao-dien.py trên thư mục tạm, không đụng ~/.bashrc hay Windows Terminal thật."""
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -9,7 +11,7 @@ import unittest
 from pathlib import Path
 
 LENH = Path(__file__).resolve().parent / "giao-dien.py"
-DUNG = {"colorScheme": "One Half Dark", "font": {"face": "JetBrainsMono NF", "size": 11}}
+CU = {"colorScheme": "One Half Dark", "font": {"face": "JetBrainsMono NF", "size": 11}}
 
 
 class GiaoDien(unittest.TestCase):
@@ -17,22 +19,27 @@ class GiaoDien(unittest.TestCase):
         t = tempfile.TemporaryDirectory()
         self.addCleanup(t.cleanup)
         self.t = Path(t.name)
-        for d in ("nha", "bin", "c/Windows/Fonts"):
-            (self.t / d).mkdir(parents=True)
+        for d in ("nha", "bin"):
+            (self.t / d).mkdir()
         self.wt = self.t / "c/Users/u/AppData/Local/Packages/Microsoft.WindowsTerminal_x/LocalState/settings.json"
         self.wt.parent.mkdir(parents=True)
         self.bashrc = self.t / "nha/.bashrc"
         self.bashrc.write_text("# cũ\n")
-        self.dat_wt({})
+        self.dat(self.wt, {})
 
-    def dat_wt(self, goc, ds=()):
-        self.wt.write_text(json.dumps({"actions": [{"keys": "ctrl+c"}], "profiles": {"defaults": goc, "list": list(ds)}}))
+    def dat(self, tep, goc):
+        tep.write_text(json.dumps({"actions": [{"keys": "ctrl+c"}], "profiles": {"defaults": goc, "list": []}}))
 
-    def du_phan_mem(self):
+    def sao(self, goc, gio="20270102-010000"):
+        self.dat(self.wt.with_name("settings.json.bak-" + gio), goc)
+
+    def goc(self):
+        return json.loads(self.wt.read_text())["profiles"]["defaults"]
+
+    def co_starship(self):
         p = self.t / "bin/starship"
         p.write_text("#!/bin/sh\n")
         p.chmod(0o755)
-        (self.t / "c/Windows/Fonts/JetBrainsMonoNerdFont-Regular.ttf").write_text("x")
 
     def chay(self, *a):
         r = subprocess.run([sys.executable, "-I", str(LENH), *a], capture_output=True, text=True,
@@ -42,68 +49,80 @@ class GiaoDien(unittest.TestCase):
     def test_kiem_chi_doc(self):
         cu = self.wt.read_bytes(), self.bashrc.read_bytes()
         ma, ra = self.chay("--kiem")
-        self.assertEqual((ma, ra.count("THIẾU")), (1, 4), ra)
+        self.assertEqual((ma, ra.count("THIẾU")), (1, 2), ra)
         self.assertEqual(cu, (self.wt.read_bytes(), self.bashrc.read_bytes()))
 
-    def test_ghi_roi_kiem(self):
-        self.du_phan_mem()
-        self.dat_wt({"font": {"weight": "bold"}, "opacity": 90})
+    def test_ghi_khong_dung_cua_so(self):
+        self.co_starship()
+        self.dat(self.wt, {"colorScheme": "Campbell", "font": {"size": 14}, "opacity": 90})
         cu = self.wt.read_bytes()
         self.assertEqual(self.chay("--ghi")[0], 0)
         self.assertEqual(self.chay("--kiem"), (0, ""))
-        d = json.loads(self.wt.read_text())
-        self.assertEqual(d["profiles"]["defaults"], {"font": {"weight": "bold", **DUNG["font"]}, "opacity": 90, "colorScheme": "One Half Dark"})
-        self.assertEqual(d["actions"], [{"keys": "ctrl+c"}])
-        sao = list(self.wt.parent.glob("*.bak-*"))
-        self.assertEqual([p.read_bytes() for p in sao], [cu])
         nd = self.bashrc.read_text()
         self.assertEqual(self.chay("--ghi"), (0, ""))  # lần hai không ghi gì thêm
         self.assertEqual(self.bashrc.read_text(), nd)
-        self.assertEqual(len(list(self.wt.parent.iterdir())), 2)
         self.assertEqual(subprocess.run(["bash", "-n", str(self.bashrc)]).returncode, 0)
+        self.assertEqual(self.wt.read_bytes(), cu)
+        self.assertEqual(len(list(self.wt.parent.iterdir())), 1)
+
+    def test_hoan_ve_trong(self):
+        self.sao({})
+        self.dat(self.wt, {**CU, "opacity": 90})  # opacity đặt sau bản sao lưu: phải giữ
+        self.assertEqual(self.chay("--hoan-mau")[0], 0)
+        self.assertEqual(self.goc(), {"opacity": 90})
+        self.assertEqual(json.loads(self.wt.read_text())["actions"], [{"keys": "ctrl+c"}])
+        nd = self.wt.read_bytes()
+        self.assertEqual(self.chay("--hoan-mau")[0], 0)
+        self.assertEqual(self.wt.read_bytes(), nd)
+
+    def test_hoan_ve_gia_tri_cu_nhat(self):
+        self.sao({"colorScheme": "Campbell", "font": {"weight": "bold", "size": 9}})
+        self.sao(CU, "20270102-020000")
+        self.dat(self.wt, {"colorScheme": CU["colorScheme"], "font": {"weight": "bold", **CU["font"]}})
+        self.chay("--hoan-mau")
+        self.assertEqual(self.goc(), {"colorScheme": "Campbell", "font": {"weight": "bold", "size": 9}})
+
+    def test_nguoi_dung_da_doi_thi_giu(self):
+        self.sao({})
+        self.dat(self.wt, {"colorScheme": "Tango Dark", "font": {"face": "Consolas", "size": 11}})
+        self.chay("--hoan-mau")
+        self.assertEqual(self.goc(), {"colorScheme": "Tango Dark", "font": {"face": "Consolas"}})
+
+    def test_von_da_chon_mau_do_thi_giu(self):
+        self.sao({"colorScheme": "One Half Dark"})
+        self.dat(self.wt, CU)
+        self.chay("--hoan-mau")
+        self.assertEqual(self.goc(), {"colorScheme": "One Half Dark"})
+
+    def test_khong_co_sao_luu_thi_giu(self):
+        self.dat(self.wt, CU)
+        self.dat(self.wt.with_name("settings.json.bak-20261222"), {})  # không phải do lệnh này tạo
+        nd = self.wt.read_bytes()
+        self.assertEqual(self.chay("--hoan-mau")[0], 0)
+        self.assertEqual(self.wt.read_bytes(), nd)
 
     def test_json_co_chu_thich_thi_khong_dung(self):
-        self.du_phan_mem()
+        self.sao({})
         self.wt.write_text('{ // chú thích\n "profiles": {}}')
         cu = self.wt.read_bytes()
-        ma, ra = self.chay("--ghi")
+        ma, ra = self.chay("--hoan-mau")
         self.assertEqual(ma, 1)
         self.assertIn("sửa tay", ra)
         self.assertEqual(self.wt.read_bytes(), cu)
 
-    def test_ho_so_wsl_de_defaults(self):
-        self.du_phan_mem()
-        self.bashrc.write_text('eval "$(starship init bash)"\n')
-        an = {"name": "Cũ", "source": "Windows.Terminal.Wsl", "hidden": True, "colorScheme": "Campbell"}
-        self.dat_wt(DUNG, [an, {"name": "cmd", "commandline": "cmd.exe", "colorScheme": "Campbell"}])
-        self.assertEqual(self.chay("--kiem"), (0, ""))
-        self.dat_wt(DUNG, [{"name": "Ubuntu", "source": "Windows.Terminal.Wsl", "colorScheme": "Campbell"}])
-        ma, ra = self.chay("--kiem")
-        self.assertEqual(ma, 1)
-        self.assertIn("Ubuntu: colorScheme", ra)
-
-    def test_nguon_canonical_va_list_rong(self):
-        self.du_phan_mem()
-        self.bashrc.write_text('eval "$(starship init bash)"\n')
-        self.dat_wt(DUNG, [{"name": "Ubuntu", "source": "CanonicalGroupLimited.Ubuntu_x", "colorScheme": "Campbell"}])
-        self.assertIn("Ubuntu: colorScheme", self.chay("--kiem")[1])
-        self.wt.write_text(json.dumps({"profiles": {"defaults": DUNG, "list": None}}))
-        self.assertEqual(self.chay("--kiem"), (0, ""))
-
     def test_nua_cap_ky_tu_va_lien_ket(self):
-        self.du_phan_mem()
         that = self.t / "that.json"
-        that.write_text('{"ten": "\\ud83d", "profiles": {"defaults": {}, "list": []}}')
+        that.write_text(json.dumps({"ten": "\ud83d", "profiles": {"defaults": CU, "list": []}}))
+        self.dat(self.t / "settings.json.bak-20270102-010000", {})
         self.wt.unlink()
         self.wt.symlink_to(that)
-        self.assertEqual(self.chay("--ghi")[0], 0)
+        self.assertEqual(self.chay("--hoan-mau")[0], 0)
         self.assertTrue(self.wt.is_symlink())
         d = json.loads(that.read_text())
-        self.assertEqual((d["ten"], d["profiles"]["defaults"]["colorScheme"]), ("\ud83d", "One Half Dark"))
+        self.assertEqual((d["ten"], d["profiles"]["defaults"]), ("\ud83d", {}))
 
     def test_dong_nap(self):
-        self.du_phan_mem()
-        self.dat_wt(DUNG)
+        self.co_starship()
         self.bashrc.write_text('# eval "$(starship init bash)"\n')
         self.assertEqual(self.chay("--kiem")[0], 1)
         p = self.t / "nha/.config/dev/interactive.sh"
@@ -114,6 +133,21 @@ class GiaoDien(unittest.TestCase):
     def test_doi_so_la(self):
         self.assertEqual(self.chay()[0], 2)
         self.assertEqual(self.chay("--xoa")[0], 2)
+
+    def test_mau_khong_dung_ky_tu_rieng_cua_nerd_font(self):
+        nd = (LENH.parent / "starship.toml").read_text(encoding="utf-8")
+        self.assertFalse([c for c in nd if "\ue000" <= c <= "\uf8ff" or ord(c) >= 0xF0000])
+
+    @unittest.skipUnless(shutil.which("starship"), "máy không có starship")
+    def test_dau_nhac_kieu_kali(self):
+        d = self.t / "thu"
+        d.mkdir()
+        moi = {**os.environ, "PWD": str(d), "STARSHIP_CONFIG": str(LENH.parent / "starship.toml"), "STARSHIP_CACHE": str(self.t), "TERM": "xterm"}
+        r = subprocess.run(["starship", "prompt"], cwd=d, env=moi, capture_output=True, text=True)
+        dong = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", r.stdout).strip("\n").split("\n")
+        self.assertEqual(r.stderr, "")
+        self.assertRegex(dong[0], r"^┌──\([^()]+㉿[^()]+\)-\[.*thu\]$")
+        self.assertEqual(dong[1].rstrip(), "└─$")
 
 
 if __name__ == "__main__":

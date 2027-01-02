@@ -14,15 +14,16 @@ Với nhiều máy cùng làm một repo, phiên chết giữa chừng còn gi�
 1. Máy Linux/WSL chạy agent **phải** có tmux từ 3.3, `fzf`, linger và `tmux.conf` chuẩn. `cai-may.sh --kiem` báo THIẾU và thoát 1 khi chưa đủ.
 2. Phiên `Điều phối`, và phiên trong terminal dự kiến chạy quá 30 phút hoặc chạy khi không có người ngồi máy, **phải** mở trong tmux.
 3. Tiếng Việt **phải** hiện đúng: locale có đuôi UTF-8, font có đủ dấu.
-4. **Giao diện giống nhau ở mọi máy** (sửa 02/01/2027, chủ dự án chọn): Windows Terminal dùng bảng màu `One Half Dark`, phông `JetBrainsMono NF` cỡ 11;
-   dấu nhắc `starship` với tệp `scripts/terminal/starship.toml`. `cai-may.sh --kiem` báo THIẾU khi chưa đúng, `giao-dien.py --ghi` đặt giúp.
-   Bố cục cửa sổ và phím tắt riêng vẫn tuỳ chọn. Máy Linux không phải WSL: bắt buộc `starship`, màu và phông đặt theo mẫu khi terminal cho phép.
+4. **Dấu nhắc giống nhau ở mọi máy** (sửa lần hai 02/01/2027, chủ dự án chốt): dạng hai dòng kiểu Kali Linux, bằng `starship` với tệp `scripts/terminal/starship.toml`.
+   Chỉ đổi ký tự của dấu nhắc; `MUST NOT` đặt màu, phông, cỡ chữ hay thiết lập khác của cửa sổ terminal. `cai-may.sh --kiem` báo THIẾU khi chưa có `starship` hoặc dòng nạp.
+   Máy đã bị bản trước đổi màu thì chạy `giao-dien.py --hoan-mau`.
 5. Không áp cho phiên trên web, ứng dụng Claude, IDE và phiên hỏi đáp ngắn.
 
 ## 3. Lý do
 
 Chủ dự án làm việc trên nhiều máy, nên nhìn cùng một giao diện thì đỡ nhầm máy, nhầm nhánh: dấu nhắc luôn hiện thư mục, nhánh và tệp chưa commit ở cùng một chỗ.
-Bản đầu (31/12/2026) để màu và phông tuỳ chọn vì chúng không làm công việc an toàn hơn; chủ dự án chọn lại ngày 02/01/2027.
+Bản đầu (31/12/2026) để màu và phông tuỳ chọn vì chúng không làm công việc an toàn hơn; bản sáng 02/01/2027 bắt buộc cả màu và phông.
+Bản đó đổi nền mọi cửa sổ Windows Terminal, kể cả PowerShell và cmd, nên chủ dự án chốt lại trong ngày: chỉ ký tự giống Kali, cửa sổ giữ nguyên (phiếu LO-0134).
 Phần giữ an toàn cho phiên (sống khi đóng cửa sổ, thanh báo cần xem, chặn ghi clipboard, chữ có dấu) vẫn nằm trong `tmux.conf` chuẩn và ba điểm đầu.
 
 ## 4. Hệ quả

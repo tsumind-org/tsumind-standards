@@ -145,7 +145,7 @@ Mỗi nguyên tắc D1-D4 sản phẩm đã cài `MUST` có test tích hợp tro
 | Mức | Nội dung |
 | --- | --- |
 | `MUST` | Máy Linux/WSL chạy agent có tmux từ 3.3, `fzf`, linger và `tmux.conf` chuẩn. Kiểm: `cai-may.sh --kiem` |
-| `MUST` | Cùng giao diện terminal: bảng màu, phông JetBrainsMono Nerd Font, dấu nhắc `starship` theo tệp chuẩn. Kiểm: `giao-dien.py --kiem` |
+| `MUST` | Cùng dấu nhắc kiểu Kali Linux bằng `starship` theo tệp chuẩn; không đổi màu, phông hay thiết lập khác của cửa sổ. Kiểm: `giao-dien.py --kiem` |
 | `MUST` | Phiên `Điều phối`, và phiên trong terminal dự kiến chạy quá 30 phút hoặc chạy khi không có người ngồi máy, mở trong tmux (`da`) |
 | `MUST` | Chữ tiếng Việt hiện đúng: locale có đuôi UTF-8, font có đủ dấu tiếng Việt |
 | `SHOULD` | Các điểm 1-4, 6 dưới đây |
