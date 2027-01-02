@@ -27,7 +27,7 @@
  "the": {
   "may": "asus",
   "nhanh": "asus/docs/nd147-tro-choi",
-  "het": 1798899697
+  "het": 1798902489
  },
  "adr": [
   {
@@ -77,6 +77,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798897089,
+   "may": "asus",
+   "nhanh": "asus/docs/nd147-tro-choi",
+   "viec": "giu"
+  },
   {
    "luc": 1798896900,
    "may": "asus",
@@ -1055,15 +1061,6 @@
    "viec": "nhan",
    "vung": [
     "scripts/agent-hooks/test-ap-mau-quyen.py"
-   ]
-  },
-  {
-   "luc": 1798826813,
-   "may": "asus",
-   "nhanh": "asus/docs/nhac-han-moi-phien",
-   "viec": "nhan",
-   "vung": [
-    "scripts/agent-hooks/README.md"
    ]
   }
  ]
