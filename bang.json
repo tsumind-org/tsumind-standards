@@ -41,10 +41,11 @@
     "docs/STORE_SUBMISSION.md",
     "docs/LOCAL_SYNC.md",
     "scripts/check-network-egress.sh",
-    "scripts/test-network-egress.sh"
+    "scripts/test-network-egress.sh",
+    "scripts/test-check-network-egress.sh"
    ],
-   "viec": "sửa ADR-0072 theo lượt rà, vá cổng mạng trò chơi",
-   "het": 1798890782
+   "viec": "ADR-0072: vá cổng mạng trò chơi",
+   "het": 1798891851
   }
  ],
  "the": null,
@@ -91,6 +92,15 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798848651,
+   "may": "dell",
+   "nhanh": "dell/fix/adr-0072",
+   "viec": "nhan",
+   "vung": [
+    "scripts/test-check-network-egress.sh"
+   ]
+  },
   {
    "luc": 1798847582,
    "may": "dell",
@@ -1060,15 +1070,6 @@
     "docs/SYNC.md",
     "docs/VERSIONING.md",
     "docs/adr/0067-mau-thay-doi-va-nhat-ky-tung-may.md"
-   ]
-  },
-  {
-   "luc": 1798806897,
-   "may": "dell",
-   "nhanh": "dell/chore/phat-hanh-13-196-0",
-   "viec": "nhan",
-   "vung": [
-    "docs/00-INDEX.md docs/AGENT_PROTOCOL.md docs/SYNC.md docs/VERSIONING.md docs/adr/0067-mau-thay-doi-va-nhat-ky-tung-may.md"
    ]
   }
  ]
