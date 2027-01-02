@@ -624,7 +624,7 @@ done
 # ADR-0072: trò đã duyệt sao lưu vẫn không được lấy định danh, nạp script Google, lưu mã ra nơi thường, gọi miền con của hệ
 g72() { local d; d=$(gd "$1"); printf '%s\n' "$3" > "$d/app/lib/$2"; echo "$d"; }
 d=$(g72 g72-rank b.dart "final u = Uri.parse('https://rank.tsumind.com/score');"); expect 1 "miền con tsumind.com chưa khai" "$d" "rank.tsumind.com"
-d=$(g72 g72-rank2 b.dart "final u = Uri.https('rank.tsumind.com', '/score');"); expect 1 "Uri.https tới miền con chưa khai" "$d" "ADR-0072 mục 2.4"
+d=$(g72 g72-rank2 b.dart "final u = Uri.https('rank.tsumind.com', '/score');"); expect 1 "Uri.https tới miền con chưa khai" "$d" "chưa khai game_leaderboard"
 d=$(g72 g72-rank3 b.dart "final u = 'https://' + ten + '.tsumind.com/score';"); expect 1 "ghép tên miền con" "$d" "ADR-0072 mục 2.4"
 d=$(g72 g72-goc b.dart "final u = Uri.parse('https://tsumind.com/versions/hop-nhat-hinh-tron.json');"); expect 0 "miền đã khai vẫn đạt" "$d" "LƯU Ý: game_cloud_save"
 d=$(g72 g72-pv b.dart "const s = 'openid https://www.googleapis.com/auth/drive.appdata';"); expect 1 "openid ghép chung chuỗi phạm vi" "$d" "định danh Google"
@@ -666,6 +666,7 @@ g72x 1 g72-t2 b.dart "final u = Uri.https('rank.gia-la.workers.dev', '/score');"
 g72x 0 g72-t3 b.dart "const t = 'Trang web:\\ntsumind.com https%3A%2F%2Ftsumind.com';" "ký tự mã hoá trước miền đã khai" "LƯU Ý: game_cloud_save"
 g72x 1 g72-t4 b.dart "const t = 'a\\nrank.tsumind.com';" "ký tự mã hoá trước miền chưa khai" "'rank.tsumind.com'"
 d=$(gd g72-t5); mkdir -p "$d/app/assets"; echo '{"u":"https://rank.tsumind.com/score"}' > "$d/app/assets/c.json"; expect 1 "miền con trong assets" "$d" "rank.tsumind.com"
+d=$(gd g72-t6); echo 'x "https://rank.tsumind.com/v1"' > "$d/app/.env.md"; expect 1 "miền con trong .env.md" "$d" "chưa khai game_leaderboard"
 # Một dòng .js nén rất dài không được làm cổng treo.
 d=$(gd g72-dai); python3 -c 'print("const a=\"" + "A" * 200000 + "\";" + "localStorage.a=1;acc_tok=2;" * 6000 + "\n" + "// " * 60000 + "\"x\"")' > "$d/app/lib/b.js"
 t0=$SECONDS; expect 0 "dòng rất dài vẫn đạt" "$d" "LƯU Ý: game_cloud_save"
@@ -798,7 +799,90 @@ rm "$STDG/docs/adr/0057-x.md"
 WS4() { printf '## 4. Duyệt\n\n| A | B | C | D | E | F |\n| - | - | - | - | - | - |\n| `x/gia` | `tsutmylink` | `api-tmylink.tsumind.com` | `api-thu-tmylink.tsumind.com` | %s | nay |\n\n## 5. X\n' "$1" > "$STDG/docs/adr/0044-x.md"; }
 WS4 '`khong`'; d=$(ow ws-khong "$OWP"); expect 2 "push_wake khi bảng không cho đẩy" "$d" "chưa được duyệt đẩy"
 WS4 'co'; d=$(mk ws-sai); expect 2 "bảng ADR-0044 có dòng sai khuôn ⇒ từ chối" "$d" "sai khuôn"
+# "game_leaderboard" (ADR-0075): bảng thật chưa có trò chơi nào nên dùng bảng giả ở bộ quy ước giả.
+rm -f "$STDG"/docs/adr/*; cp "$HERE"/../docs/adr/00{35,37,44,57,70}-*.md "$STDG/docs/adr/"
+printf '## 4. Duyệt\n\n| A | B | C |\n| - | - | - |\n| Trò | `hop-nhat-hinh-tron` | nay |\n\n## 5. X\n' > "$STDG/docs/adr/0075-x.md"
+XH='{"adr":"docs/adr/0009-tro.md","hosts":["rank.tsumind.com"],"audience":"13+","purpose":"xếp hạng"}'
+xh() { # xh <tên> [game_leaderboard JSON] [dòng mã Dart]
+  local d; d=$(tro "$1" "\"game_cloud_save\":$GD,\"game_leaderboard\":${2:-$XH}" hop-nhat-hinh-tron app "Áp dụng ADR-0070 và ADR-0075.")
+  printf '%s\n' "${3:-final a = 1;}" > "$d/app/lib/b.dart"; echo "$d"
+}
+d=$(xh xh-dat "$XH" "final u = Uri.https('rank.tsumind.com', '/v1/scores');"); expect 0 "game_leaderboard: đủ điều kiện" "$d" "LƯU Ý: game_leaderboard"
+d=$(xh xh-tuoi "${XH/13+/all}"); expect 2 "game_leaderboard: trò chơi có trẻ em" "$d" "13+"
+d=$(xh xh-thieu-tuoi "${XH/\"audience\":\"13+\",/}"); expect 2 "game_leaderboard: thiếu nhóm tuổi" "$d" "13+"
+d=$(xh xh-may "${XH/rank.tsumind.com/diem.tsumind.com}"); expect 2 "game_leaderboard: máy chủ khác" "$d" "phải đúng là"
+d=$(xh xh-la "${XH/\{/\{\"x\":1,}"); expect 2 "game_leaderboard: trường lạ" "$d" "trường lạ"
+d=$(xh xh-rong "${XH/\"rank.tsumind.com\"/}"); expect 2 "game_leaderboard: hosts rỗng" "$d" "phải đúng là"
+d=$(tro xh-le "\"game_leaderboard\":$XH" hop-nhat-hinh-tron app "ADR-0075"); expect 2 "game_leaderboard: thiếu game_cloud_save" "$d" "khai kèm"
+d=$(tro xh-adr "\"game_cloud_save\":$GD,\"game_leaderboard\":$XH" hop-nhat-hinh-tron app "Chỉ ADR-0070."); expect 2 "game_leaderboard: adr không nhắc ADR-0075" "$d" "phải nhắc ADR-0075"
+d=$(xh xh-noi); sed -i 's/"update_hosts":\[/&"rank.tsumind.com",/' "$d/network-egress.json"; expect 2 "khai máy chủ xếp hạng ở update_hosts" "$d" "chỉ khai ở"
+d=$(xh xh-noi2); sed -i 's/"allow_open_in_browser":\[/&"rank.tsumind.com",/; s/,\]/]/' "$d/network-egress.json"; expect 2 "khai máy chủ xếp hạng ở allow_open_in_browser" "$d" "chỉ khai ở"
+d=$(xh xh-noi3); sed -i 's/"update_hosts":\[/&"a.rank.tsumind.com",/' "$d/network-egress.json"; expect 2 "khai miền con của máy chủ xếp hạng" "$d" "chỉ khai ở"
+d=$(xh xh-thua "${XH/\"rank.tsumind.com\"/\"rank.tsumind.com\",\"vidu.com\"}"); expect 2 "game_leaderboard: thừa máy chủ" "$d" "phải đúng là"
+xhm() { d=$(xh "$2" "$XH" "$3"); expect "$1" "$4" "$d" "$5"; }
+xhm 0 xh-id "final t = tk.authentication.idToken;" "ID token khi đã khai" "LƯU Ý: game_leaderboard"
+xhm 0 xh-pv "g.authenticate(scopeHint: ['openid']);" "openid khi đã khai" "LƯU Ý: game_leaderboard"
+xhm 1 xh-pv2 "g.authenticate(scopeHint: ['openid', 'email']);" "email vẫn cấm" "ngoài drive.appdata"
+xhm 1 xh-pv3 "const s = 'openid email';" "openid email trong một chuỗi" "ngoài drive.appdata"
+xhm 1 xh-pv4 "const s = 'profile https://www.googleapis.com/auth/drive.appdata openid';" "profile trong chuỗi phạm vi" "ngoài drive.appdata"
+xhm 1 xh-pv5 "const scopes = <String>[
+  'openid',
+  'profile',
+];" "profile trong danh sách nhiều dòng" "phạm vi quyền Google"
+xhm 1 xh-luu "prefs.setString('t', a.idToken);" "lưu ID token ra nơi thường" "mã truy cập Google"
+xhm 1 xh-luu2 "prefs.setString(
+  't',
+  a.idToken,
+);" "lưu ID token viết nhiều dòng" "mã truy cập Google"
+xhm 1 xh-con "const u = 'https://x.rank.tsumind.com/a';" "miền con máy chủ xếp hạng" "miền con của máy chủ xếp hạng"
+xhm 1 xh-dong "const u = 'http://rank.\$d/v1';" "http tới tên ghép động" "không mã hoá"
+xhm 1 xh-uri2 "final u = Uri.http(
+  'rank.tsumind.com',
+  '/a',
+);" "Uri.http viết nhiều dòng" "không mã hoá"
+xhm 1 xh-uri3 "final u = Uri(
+  scheme: 'http',
+  host: 'rank.tsumind.com',
+);" "scheme http viết nhiều dòng" "không mã hoá"
+xhm 0 xh-uri4 "final u = Uri(
+  scheme: 'https',
+  host: 'rank.tsumind.com',
+  port: 443,
+);" "scheme https viết nhiều dòng" "LƯU Ý: game_leaderboard"
+xhm 1 xh-cong "HttpClient().post('rank.tsumind.com', 80, '/v1');" "HttpClient.post đi http" "không mã hoá"
+xhm 1 xh-cong2 "HttpClient().post(
+  'rank.tsumind.com',
+  443,
+);" "HttpClient.post nhiều dòng" "không mã hoá"
+xhm 1 xh-pv6 "const s = 'email openid';" "email đứng trước openid" "ngoài drive.appdata"
+xhm 1 xh-pv7 "const quyen = ['openid', 'email'];" "email trong biến không tên scope" "openid kèm email"
+xhm 1 xh-pv10 "const quyen = ['email', 'openid'];" "email đứng trước openid trong danh sách" "openid kèm email"
+xhm 1 xh-luu6 "prefs.setString('t', myIDToken);" "lưu myIDToken" "mã truy cập Google"
+xhm 1 xh-pv8 "final q = <String>[
+  'openid',
+  'email',
+];" "danh sách nhiều dòng không tên scope" "openid kèm email"
+xhm 1 xh-pv9 "final q = 'openid' + ' email';" "ghép chuỗi openid và email" "openid kèm email"
+xhm 0 xh-chu "const t = 'Chỉ dùng openid, không lấy email';" "câu giao diện nhắc openid và email" "LƯU Ý: game_leaderboard"
+xhm 1 xh-luu3 "prefs.setString('t', rawIdToken);" "lưu rawIdToken" "mã truy cập Google"
+xhm 1 xh-luu4 "prefs.setString('t', googleidtoken);" "lưu googleidtoken" "mã truy cập Google"
+xhm 0 xh-luu5 "prefs.setString('t', gridToken + androidToken + ValidToken);" "tên chỉ giống ID token" "LƯU Ý: game_leaderboard"
+for f in assets/c.json lib/c.g.dart; do
+  d=$(xh xh-tep); mkdir -p "$d/app/assets"; echo "{'u':'http://rank.tsumind.com/v1'}" > "$d/app/$f"; expect 1 "http tới máy chủ xếp hạng trong $f" "$d" "không mã hoá"
+done
+# Chuỗi lặp dài không được làm biểu thức phạm vi chạy theo bình phương.
+d=$(xh xh-dai); python3 -c 'print("const a=\"" + "email x " * 40000 + "\";" + "const b=\"" + "openid x " * 40000 + "\";\n" + "var email = 1, " * 20000 + "\n" + "\"openid\", " * 20000)' > "$d/app/lib/b.js"
+t0=$SECONDS; expect 0 "chuỗi lặp dài vẫn đạt" "$d" "LƯU Ý: game_leaderboard"
+if [ $((SECONDS - t0)) -gt 20 ]; then echo "  HỎNG  chuỗi lặp dài mất $((SECONDS - t0)) giây"; exit 1; fi
+xhm 1 xh-http "const u = 'http://rank.tsumind.com/a';" "http tới máy chủ xếp hạng" "không mã hoá"
+xhm 1 xh-uri "final u = Uri.http('rank.tsumind.com', '/a');" "Uri.http tới máy chủ xếp hạng" "không mã hoá"
+xhm 1 xh-khac "const u = 'https://diem.tsumind.com/a';" "miền con khác của hệ" "ADR-0072 mục 2.4"
 GATE="$GATE_THAT"
+d=$(xh xh-that); expect 2 "game_leaderboard: bảng thật chưa có trò chơi" "$d" "mục 4 ADR-0075"
+d=$(mk xh-cha); echo "const u = 'https://rank.tsumind.com/v1';" > "$d/src/a.ts"; expect 1 "chưa khai mà nhắc máy chủ xếp hạng, đã khai miền cha" "$d" "chưa khai game_leaderboard"
+for f in assets/c.json src/c.g.dart res/strings.xml build.gradle lib/vi.arb src/generated/c.ts _headers; do
+  d=$(mk xh-cau); mkdir -p "$d/$(dirname "$f")"; echo "x 'https://rank.tsumind.com/v1' y" > "$d/$f"; expect 1 "chưa khai mà nhắc máy chủ xếp hạng trong $f" "$d" "chưa khai game_leaderboard"
+done
 for k in google_sign_in googleapis googleapis_auth; do
   d=$(mk goi-google); mkdir -p "$d/app"; printf "dependencies:\n  $k: ^7.0.0\n" > "$d/app/pubspec.yaml"; expect 1 "gói $k khi chưa khai game_cloud_save" "$d" "chưa khai game_cloud_save"
 done

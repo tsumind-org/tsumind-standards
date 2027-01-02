@@ -102,9 +102,10 @@
 - [ADR-0069](adr/0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md) - **ngoại lệ "quảng cáo có thưởng"**: chỉ bản quốc tế của trò chơi có tên, gói app riêng, không mở ở Việt Nam; khối `rewarded_ads`, `v13.199.0`
 - [ADR-0070](adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md) - **ngoại lệ "sao lưu ván chơi vào Google Drive của người chơi"**: đăng nhập Google tuỳ chọn, chưa có Facebook; khối `game_cloud_save`, `v13.199.0`
 - [ADR-0071](adr/0071-lop-hoc-co-tai-khoan-giao-vien.md) - ngoại lệ cho website lớp học TsuClass có tài khoản giáo viên và máy chủ giữ tên, điểm học sinh
-- [ADR-0072](adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md) - mọi trò chơi có đăng nhập Google và chế độ khách (chỉ lưu trên máy); xếp hạng trên hệ thống chờ Phase TC1
+- [ADR-0072](adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md) - mọi trò chơi có đăng nhập Google và chế độ khách (chỉ lưu trên máy); xếp hạng trên hệ thống theo ADR-0075
 - [ADR-0073](adr/0073-khoa-khoi-phuc-o-ngan-rieng.md) - **khoá khôi phục ở ngăn riêng trên Bitwarden**, agent tự lấy khi khôi phục hoặc diễn tập, có nhật ký; OneDrive giữ bản mã hoá
 - [ADR-0074](adr/0074-giao-dien-phang-cho-phan-mem.md) - **phần mềm và bộ cài Windows dùng kiểu phẳng hoàn toàn**; chuẩn màn đầu tiên và chuẩn bộ cài tối đa 3 lần bấm
+- [ADR-0075](adr/0075-may-chu-xep-hang-tro-choi.md) - **máy chủ xếp hạng trò chơi dùng chung** `rank.tsumind.com`: chỉ trò chơi từ 13 tuổi, người chơi từ 16 tuổi; khối `game_leaderboard` trong `network-egress.json`
   ([`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) mục 5.1, [`PACKAGING.md`](PACKAGING.md) mục 3.3; 02/01/2027, `v14.2.0`)
 - [ADR-0061](adr/0061-claude-md-di-cung-repo-bo-tang-owner.md) - **`CLAUDE.md` đi cùng repo**, nhập `AGENTS.md`; bỏ tầng owner; cổng 5w, `v13.175.0`
 - [ADR-0058](adr/0058-agent-chi-dung-token-tu-kho.md) - **agent chỉ dùng token lấy từ kho Bitwarden**, ngoại lệ là danh sách đóng, cổng 5v, `v13.163.0`
@@ -215,7 +216,7 @@
 | [`MACHINE_REBUILD.md`](MACHINE_REBUILD.md) | Sổ tay dựng lại máy chính sau mất ổ: cứu hộ PXE, chẩn đoán ổ, 13 bước, kênh LM, khôi phục restic, đối chiếu GitHub, cứu nhánh `cuu/*`, gỡ đường vào cứu hộ, bẫy, kho gương và LM không ngủ (ADR-0042 2.8, KN-0069) | Bắt buộc khi dựng lại máy |
 | [`DISK_AND_WSL_SAFETY.md`](DISK_AND_WSL_SAFETY.md) | An toàn ổ đĩa/VHDX/WSL: tiền kiểm, chờ có điều kiện, nhật ký TRƯỚC/SAU; agent không tắt WSL của chính mình; mục 5 terminal và tải máy (hàng đợi `nang`, tmux tối giản + `da` + báo "cần xem", `.wslconfig`) | Bất khả xâm phạm |
 | [`LOCAL_SYNC.md`](LOCAL_SYNC.md) | TsuLink: đồng bộ trực tiếp giữa thiết bị qua Wi-Fi nội bộ/Bluetooth/QR, không internet; nhóm khoá lai `X25519MLKEM768`, thay khoá thiết bị (v13.39.0; chứng thư thay khoá riêng v13.40.0); sao lưu `.tsubak` | Bất khả xâm phạm |
-| [`GAME_LEADERBOARD.md`](GAME_LEADERBOARD.md) | Thiết kế máy chủ xếp hạng trò chơi dùng chung: dữ liệu, thời hạn lưu, chống điểm giả, xoay khoá, điều kiện mở (bản nháp, chờ chủ dự án duyệt) | Bản nháp |
+| [`GAME_LEADERBOARD.md`](GAME_LEADERBOARD.md) | Thiết kế máy chủ xếp hạng trò chơi dùng chung: dữ liệu, thời hạn lưu, chống điểm giả, xoay khoá, điều kiện mở (ADR-0075) | Đã duyệt |
 | [`STORE_SUBMISSION.md`](STORE_SUBMISSION.md) | Nộp duyệt cửa hàng/nền tảng: phiên agent điền biểu mẫu trên trình duyệt | Bất khả xâm phạm |
 | [`CERTIFICATION.md`](CERTIFICATION.md) | Huy hiệu/chứng nhận/nhãn hiệu/bản quyền: danh mục theo loại sản phẩm, Kế hoạch huy hiệu, hồ sơ trong repo, sổ hồ sơ OpenSSF (ADR-0012) | Bất khả xâm phạm |
 | [`APPLE_CICD.md`](APPLE_CICD.md) | Apple iOS/iPadOS/macOS: CI/CD từ Ubuntu, ký, TestFlight, bí mật `APPLE_*`, script `scripts/apple/` | Bất khả xâm phạm |
