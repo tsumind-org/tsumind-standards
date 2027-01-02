@@ -50,11 +50,7 @@
    "het": 1798893168
   }
  ],
- "the": {
-  "may": "dell",
-  "nhanh": "dell/feat/khoa-khoi-phuc",
-  "het": 1798855052
- },
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -98,6 +94,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798850344,
+   "may": "dell",
+   "nhanh": "dell/feat/khoa-khoi-phuc",
+   "viec": "nha"
+  },
   {
    "luc": 1798849968,
    "may": "dell",
@@ -1062,16 +1064,6 @@
    "may": "dell",
    "nhanh": "dell/docs/tro-choi-khoa-het-van",
    "viec": "giu"
-  },
-  {
-   "luc": 1798807405,
-   "may": "dell",
-   "nhanh": "dell/chore/phat-hanh-13-196-0",
-   "viec": "tra",
-   "cua": [
-    "dell",
-    "dell/chore/phat-hanh-13-196-0"
-   ]
   }
  ]
 }
