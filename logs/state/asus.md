@@ -7,7 +7,8 @@ Chỉ máy `asus` ghi. Mục mới ở đầu. Hàng đợi chung ở `logs/STAT
 - Phase TC0: đọc văn bản gốc NĐ 147/2024, NĐ 116/2026 và chính sách của Google, kết luận ở `docs/LEGAL_COMPLIANCE.md` mục 4.4, ADR-0072 mục 2.5, 2.6. Chủ dự án chốt: phát triển mọi trò chơi liên tục; phiên `tsumind` chuẩn hoá nội dung giới thiệu.
   Chưa đọc được bản gốc NĐ 174/2026 (mức phạt).
 - #695, #696, #703 đã gộp. Máy `asus` đã cài bộ công cụ theo phiếu.
-- Đã trả lời phiếu #89, #98, #100.
+- #716 đã gộp. Phase TC1: bản nháp thiết kế ở `docs/GAME_LEADERBOARD.md`, chờ chủ dự án duyệt mục 8 rồi mới viết mã.
+- Đã trả lời phiếu #89, #98, #100; gửi #104, #105.
 - Bước tiếp: XT1 từ 16/01/2027; ADR-0073 theo lượt của `dell`. Dọn build: 0 GB (không build).
 
 ## 01/01/2027 - làm nốt việc để sau của lượt vá tsu-phoi (#686)

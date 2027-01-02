@@ -8,16 +8,17 @@
 Một máy chủ nhận điểm của người chơi đã đăng nhập Google và trả bảng xếp hạng theo từng trò chơi. Không có: trò chuyện, kết bạn, ảnh đại diện, vật phẩm, thông báo, quảng cáo, thống kê hành vi.
 Chế độ khách không gọi máy chủ này.
 
-## 2. Điều kiện trước khi mở cho người dùng thật
+## 2. Điều kiện mở
 
-Viết mã và thử nội bộ bằng dữ liệu giả thì không cần chờ các điều kiện này. Mở công khai tại Việt Nam thì cần đủ:
+**Kỹ thuật, `MUST` đủ trước khi mở cho người dùng thật:** trang quyền riêng tư, mục An toàn dữ liệu, nút và trang xoá dữ liệu khớp mục 5; cách ly theo nhóm tuổi ở mục 3; phép thử ở mục 7 đạt.
 
-| # | Điều kiện | Căn cứ |
-| --- | --- | --- |
-| 1 | Giấy tờ phát hành của doanh nghiệp | NĐ 147/2024 Điều 37; `LEGAL_COMPLIANCE.md` mục 4.4 |
-| 2 | Ít nhất một hệ thống máy chủ đặt tại Việt Nam. Cloudflare D1 chỉ cho gợi ý vùng, không có lựa chọn Việt Nam, nên bản chạy thử ở mục 4 **không** đáp ứng | NĐ 147/2024 Điều 54 khoản 1 |
-| 3 | Đăng ký và xác thực người chơi theo nghị định, gồm người dưới 16 và dưới 18 tuổi. Đăng nhập Google không thay được | NĐ 147/2024 Điều 54, 56 |
-| 4 | Trang quyền riêng tư, mục An toàn dữ liệu, trang xoá dữ liệu khớp mục 5 | ADR-0072 mục 2.4 |
+**Pháp lý, không chặn Phase:** chủ dự án tự quyết thời điểm mở và tự xử lý nghĩa vụ (ADR-0062). Agent không nộp hồ sơ, không ghi là đã được cấp phép. Các điểm đã xác minh:
+
+| Nghĩa vụ | Căn cứ |
+| --- | --- |
+| Giấy tờ phát hành của doanh nghiệp | NĐ 147/2024 Điều 37; `LEGAL_COMPLIANCE.md` mục 4.4 |
+| Ít nhất một hệ thống máy chủ đặt tại Việt Nam. Cloudflare D1 chỉ cho gợi ý vùng, không có lựa chọn Việt Nam, nên kiến trúc ở mục 4 chưa đáp ứng | NĐ 147/2024 Điều 54 khoản 1 |
+| Đăng ký và xác thực người chơi, gồm người dưới 16 và dưới 18 tuổi. Đăng nhập Google không thay được | NĐ 147/2024 Điều 54, 56 |
 
 ## 3. Ai được xếp hạng
 
@@ -103,8 +104,7 @@ chế độ khách không gọi máy chủ; máy chủ ngừng thì trò chơi v
 
 | # | Câu hỏi | Đề xuất |
 | --- | --- | --- |
-| 1 | Viết mã và thử nội bộ trước, chưa mở công khai? | Có |
-| 2 | Chỉ trò chơi khai từ 13 tuổi và người chơi từ đủ 16 tuổi? | Có |
-| 3 | Biệt danh chỉ chọn từ danh sách? | Có ở bản đầu |
-| 4 | Giữ dữ liệu 12 tháng kể từ lần đăng nhập cuối? | Có |
-| 5 | Máy chủ tại Việt Nam cho bản công khai (tốn tiền thuê) | Để tới khi đủ điều kiện ở mục 2 |
+| 1 | Chỉ trò chơi khai từ 13 tuổi và người chơi từ đủ 16 tuổi? | Có |
+| 2 | Biệt danh chỉ chọn từ danh sách? | Có ở bản đầu |
+| 3 | Giữ dữ liệu 12 tháng kể từ lần đăng nhập cuối? | Có |
+| 4 | Thuê máy chủ tại Việt Nam (tốn tiền)? | Chưa thuê ở bản đầu; kiến trúc giữ sẵn đường chuyển |
