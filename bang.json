@@ -1,11 +1,7 @@
 {
  "v": 1,
  "vung": [],
- "the": {
-  "may": "dell",
-  "nhanh": "dell/fix/kenh-chan-cung-repo",
-  "het": 1798880683
- },
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -54,6 +50,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798875529,
+   "may": "dell",
+   "nhanh": "dell/fix/kenh-chan-cung-repo",
+   "viec": "tra",
+   "cua": [
+    "dell",
+    "dell/fix/kenh-chan-cung-repo"
+   ]
+  },
   {
    "luc": 1798875283,
    "may": "dell",
@@ -1006,12 +1012,6 @@
     "dell",
     "dell/docs/lien-ket-duyet"
    ]
-  },
-  {
-   "luc": 1798821125,
-   "may": "dell",
-   "nhanh": "dell/docs/lien-ket-duyet",
-   "viec": "nha"
   }
  ]
 }
