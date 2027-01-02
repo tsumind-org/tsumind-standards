@@ -11,7 +11,11 @@
    "het": 1798948306
   }
  ],
- "the": null,
+ "the": {
+  "may": "dell",
+  "nhanh": "dell/chore/phat-hanh-14-4",
+  "het": 1798910744
+ },
  "adr": [
   {
    "so": 66,
@@ -70,6 +74,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798905344,
+   "may": "dell",
+   "nhanh": "dell/chore/phat-hanh-14-4",
+   "viec": "giu"
+  },
   {
    "luc": 1798905215,
    "may": "dell",
@@ -1010,16 +1020,6 @@
    "viec": "nhan",
    "vung": [
     "docs/MACHINE_REBUILD.md"
-   ]
-  },
-  {
-   "luc": 1798834814,
-   "may": "dell",
-   "nhanh": "dell/docs/bo-ba-cum",
-   "viec": "tra",
-   "cua": [
-    "dell",
-    "dell/docs/bo-ba-cum"
    ]
   }
  ]
