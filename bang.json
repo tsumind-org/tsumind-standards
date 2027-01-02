@@ -1,7 +1,11 @@
 {
  "v": 1,
  "vung": [],
- "the": null,
+ "the": {
+  "may": "dell",
+  "nhanh": "dell/chore/phat-hanh-14-1-0",
+  "het": 1798873315
+ },
  "adr": [
   {
    "so": 66,
@@ -45,6 +49,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798867915,
+   "may": "dell",
+   "nhanh": "dell/chore/phat-hanh-14-1-0",
+   "viec": "giu"
+  },
   {
    "luc": 1798867062,
    "may": "dell",
@@ -1000,16 +1010,6 @@
     "scripts/check-network-egress.sh",
     "scripts/test-check-network-egress.sh",
     "scripts/check-install-update.sh"
-   ]
-  },
-  {
-   "luc": 1798815020,
-   "may": "asus",
-   "nhanh": "asus/test/dung-chung-thay-doi",
-   "viec": "nhan",
-   "vung": [
-    "scripts/tsu-phoi.py",
-    "scripts/test-tsu-phoi.py"
    ]
   }
  ]
