@@ -14,7 +14,11 @@
    "het": 1798913479
   }
  ],
- "the": null,
+ "the": {
+  "may": "dell",
+  "nhanh": "dell/fix/terminal-chi-ky-tu",
+  "het": 1798876427
+ },
  "adr": [
   {
    "so": 66,
@@ -58,6 +62,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798871027,
+   "may": "dell",
+   "nhanh": "dell/fix/terminal-chi-ky-tu",
+   "viec": "giu"
+  },
   {
    "luc": 1798870279,
    "may": "dell",
@@ -997,16 +1007,6 @@
    "viec": "nhan",
    "vung": [
     "templates/legal/PRIVACY_POLICY.md"
-   ]
-  },
-  {
-   "luc": 1798816066,
-   "may": "asus",
-   "nhanh": "asus/test/dung-chung-thay-doi",
-   "viec": "tra",
-   "cua": [
-    "asus",
-    "asus/test/dung-chung-thay-doi"
    ]
   }
  ]
