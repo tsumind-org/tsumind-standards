@@ -25,10 +25,14 @@
     "docs/GAME_LEADERBOARD.md",
     "docs/PLAN.md",
     "docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md",
-    "scripts/check-network-egress.sh"
+    "scripts/check-network-egress.sh",
+    "scripts/test-check-network-egress.sh",
+    "docs/adr/0075-may-chu-xep-hang-tro-choi.md",
+    "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
+    "templates/network-egress.README.md"
    ],
    "viec": "TC1: cong kiem ket noi mang cho may chu xep hang",
-   "het": 1798928702
+   "het": 1798929143
   }
  ],
  "the": null,
@@ -85,6 +89,22 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798900343,
+   "may": "asus",
+   "nhanh": "asus/feat/cong-xep-hang",
+   "viec": "nhan",
+   "vung": [
+    "docs/GAME_LEADERBOARD.md",
+    "docs/PLAN.md",
+    "docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md",
+    "scripts/check-network-egress.sh",
+    "scripts/test-check-network-egress.sh",
+    "docs/adr/0075-may-chu-xep-hang-tro-choi.md",
+    "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
+    "templates/network-egress.README.md"
+   ]
+  },
   {
    "luc": 1798899928,
    "may": "asus",
@@ -1042,12 +1062,6 @@
     "asus",
     "asus/docs/nhac-han-moi-phien"
    ]
-  },
-  {
-   "luc": 1798829900,
-   "may": "asus",
-   "nhanh": "asus/docs/nhac-han-moi-phien",
-   "viec": "giu"
   }
  ]
 }
