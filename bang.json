@@ -12,7 +12,11 @@
    "het": 1798894860
   }
  ],
- "the": null,
+ "the": {
+  "may": "asus",
+  "nhanh": "asus/docs/trinh-duyet-that",
+  "het": 1798858768
+ },
  "adr": [
   {
    "so": 66,
@@ -56,6 +60,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798853368,
+   "may": "asus",
+   "nhanh": "asus/docs/trinh-duyet-that",
+   "viec": "giu"
+  },
   {
    "luc": 1798853216,
    "may": "dell",
@@ -1016,16 +1026,6 @@
    "viec": "nhan",
    "vung": [
     "docs/DISK_AND_WSL_SAFETY.md"
-   ]
-  },
-  {
-   "luc": 1798812974,
-   "may": "asus",
-   "nhanh": "asus/feat/tmux-bat-buoc",
-   "viec": "tra",
-   "cua": [
-    "asus",
-    "asus/feat/tmux-bat-buoc"
    ]
   }
  ]
