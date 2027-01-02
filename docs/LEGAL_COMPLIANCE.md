@@ -1,4 +1,4 @@
-# LEGAL_COMPLIANCE.md - Tuân thủ pháp lý hệ sinh thái TsuMIND (v1.2.0)
+# LEGAL_COMPLIANCE.md - Tuân thủ pháp lý hệ sinh thái TsuMIND (v1.3.0)
 
 > **Phạm vi:** nghĩa vụ pháp lý Việt Nam của website, ứng dụng và dịch vụ trong hệ sinh thái TsuMIND, và bộ mẫu tài liệu ở
 > [`../templates/legal/`](../templates/legal/README.md).
@@ -10,7 +10,7 @@
 > **Không chủ động gửi hồ sơ** (`MUST`, từ v1.2.0, [ADR-0062](adr/0062-khong-chu-dong-gui-ho-so-va-quyen-so-huu.md), chủ dự án 25/12/2026): tài liệu này để tra cứu. Agent `MUST NOT` tự gửi, xếp thành việc chờ 👤 hay
 > điều kiện chặn Phase việc nộp hồ sơ, báo cáo, tờ trình, câu hỏi cho cơ quan nhà nước. Ngoại lệ: nhãn Tín nhiệm mạng, Chống lừa đảo, Bộ Công Thương. Mục 6 điểm 3 (sự cố) và điểm 4 (cơ quan yêu cầu) vẫn áp dụng.
 >
-> **Ngày tra:** 28/11/2026; V2, V3, V9 tra lại 27/12/2026 trên Công báo. Mọi trích dẫn dưới đây có số hiệu, ngày hiệu lực, điều khoản. Nơi nào ghi **cần xác minh** là chưa
+> **Ngày tra:** 28/11/2026; V2, V3, V9 tra lại 27/12/2026 trên Công báo; V7, V10 tra 02/01/2027. Mọi trích dẫn dưới đây có số hiệu, ngày hiệu lực, điều khoản. Nơi nào ghi **cần xác minh** là chưa
 > đọc được văn bản gốc hoặc nguồn mâu thuẫn: `MUST NOT` coi là chắc chắn. Tra lại ở bước [mục 8](#8-lịch-rà-soát-pháp-lý).
 
 ## 1. Nguồn và mức tin cậy
@@ -31,9 +31,10 @@
 | V4 | **Luật Thương mại điện tử 122/2025/QH15** | 10/12/2025 / **01/07/2026** | B | <https://hethongphapluat.com/luat-thuong-mai-dien-tu-2025/dieu-21/khoan-1> |
 | V5 | **Nghị định 248/2026/NĐ-CP** (hướng dẫn V4) | 30/06/2026 / **01/07/2026**; **NĐ 52/2013 và NĐ 85/2021 hết hiệu lực** (Điều 52 khoản 3) | B | <https://hethongphapluat.com/nghi-dinh-248-2026-nd-cp-huong-dan-luat-thuong-mai-dien-tu.html> ; <https://moit.gov.vn/en/news/ministry-of-industry-and-trade-disseminates-the-law-on-e-commerce-and-government-decree-no.-248-2026-nd-cp.html> |
 | V6 | **Luật An ninh mạng 116/2025/QH15** | 10/12/2025 / **01/07/2026**; thay Luật An ninh mạng 2018 và Luật An toàn thông tin mạng 2015 (Điều 44) | A (số hiệu, ngày) / B (điều khoản) | <https://vanban.chinhphu.vn/?pageid=27160&docid=216499> ; <https://hethongphapluat.com/luat-an-ninh-mang-2025/dieu-44> |
-| V7 | Nghị định 147/2024/NĐ-CP (quản lý Internet, thông tin trên mạng) | **Cần xác minh** tình trạng sau 01/07/2026: một bài tháng 06/2026 còn dẫn là văn bản hướng dẫn, chưa thấy văn bản thay thế | C | <https://caselaw.vn/bai-viet/toan-canh-khung-phap-ly-ve-linh-vuc-cong-nghe-thong-tin-tai-viet-nam-giai-doan-2024-2026-va-luu-y-danh-cho-doanh-nghiep-co-von-dau-tu-nuoc-ngoai-phan-1-3> |
+| V7 | **Nghị định 147/2024/NĐ-CP** (quản lý Internet, thông tin trên mạng; Mục 3 Chương III về trò chơi điện tử) | 09/11/2024 / **25/12/2024** (Điều 83). **Còn hiệu lực**, đã sửa bởi V10. Có dự thảo sửa tiếp (07/2026), tới 02/01/2027 chưa thấy bản ban hành | A (Điều 3, 37, 48, 52, 54, 56) / B (Điều 83) | <https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-147-2024-nd-cp-43155.htm> ; dự thảo <https://static3.luatvietnam.vn/uploaded/others/2026/07/25/1-du-thao-nghi-dinh_2507075232.pdf> |
 | V8 | Luật Bảo vệ quyền lợi người tiêu dùng 2023; Luật Sở hữu trí tuệ; luật kế toán, thuế | **Cần xác minh** (chưa tra ở TM3; tra khi lập chính sách hoàn tiền và nộp nhãn hiệu) | - | - |
 | V9 | **Nghị định 392/2026/NĐ-CP** (sửa các nghị định về thủ tục hành chính, điều kiện kinh doanh lĩnh vực an ninh, trật tự); Chương VII, Điều 42 đến 47 sửa V2 ở Điều 17, 18, 19, 20, 25, 26 | 20/10/2026 / **15/11/2026** (Điều 48); hồ sơ đã được tiếp nhận trước ngày này làm theo V2 chưa sửa (Điều 49 khoản 3) | A (Điều 42 đến 50) | <https://congbao.chinhphu.vn/van-ban/nghi-dinh-so-392-2026-nd-cp-470847.htm> |
+| V10 | **Nghị định 116/2026/NĐ-CP** (sửa các nghị định về thủ tục của Bộ Văn hoá, Thể thao và Du lịch); Chương VI sửa V7 | 02/04/2026 / **08/04/2026** | B (Điều 21 đến 26) | <https://phapluat.gov.vn/legal-documents/187830> |
 
 Ghi chú tên văn bản đã hết hiệu lực: **không** dùng NĐ 13/2023 (V2), NĐ 52/2013 và NĐ 85/2021 (V5), Luật ATTT mạng 2015 và Luật An
 ninh mạng 2018 (V6) làm căn cứ trong tài liệu mới.
@@ -92,6 +93,34 @@ Mỗi dòng: nghĩa vụ, điều khoản, hành động của TsuMIND, mẫu li
 | Lưu thông tin cá nhân người dùng, dữ liệu do người dùng tạo (tên tài khoản, thời gian dùng, thanh toán, IP...) theo thời hạn luật sau khi kết thúc dịch vụ; lưu dữ liệu tại Việt Nam theo quy định Chính phủ | V6 Điều 25 khoản 2 điểm d, khoản 3 | Thời hạn cụ thể **cần xác minh** (chờ nghị định hướng dẫn; dự thảo lấy ý kiến từ 13/02/2026, chưa xác nhận đã ban hành) | `PRIVACY_POLICY.md` mục 6 |
 | Hành vi bị cấm trên không gian mạng | V6 Điều 7 (tiêu đề), Điều 13, 14, 15 | Điều khoản sử dụng dẫn Điều 7; nội dung chi tiết **cần xác minh** | `TERMS_OF_USE.md` mục 7 |
 
+### 4.4. Trò chơi điện tử trên mạng (V7, V10)
+
+Đọc ngày 02/01/2027. Áp cho trò chơi phát hành cho người dùng ở Việt Nam.
+
+| Việc | Căn cứ | Nội dung |
+| --- | --- | --- |
+| Phân loại | V7 Điều 37 khoản 1 | G1: nhiều người chơi với nhau qua máy chủ của doanh nghiệp. G2: người chơi chỉ tương tác với máy chủ. G3: nhiều người chơi với nhau, không qua máy chủ. G4: **tải về qua mạng, không tương tác** với người khác hay máy chủ |
+| Giấy tờ của G2, G3, G4 | V7 Điều 37 khoản 3 | **Doanh nghiệp** được phát hành khi có **cả** Giấy chứng nhận cung cấp dịch vụ **và** Giấy xác nhận thông báo phát hành của từng trò chơi |
+| Nơi cấp, thời hạn | V7 Điều 48, 50, 52; V10 Điều 23 | Sở Văn hoá và Thể thao (hoặc Sở Văn hoá, Thể thao và Du lịch). Giấy chứng nhận: 15 ngày từ khi nhận hồ sơ hợp lệ, tối đa 10 năm. Giấy xác nhận: 10 ngày, tối đa 5 năm. Nghị định 138/2025 về phân cấp có đổi nơi cấp không: **cần xác minh** |
+| Người chơi | V7 Điều 48, 54, 56 | Họ tên, ngày sinh, số điện thoại Việt Nam đã xác thực mới được chơi; dưới 16 tuổi do cha mẹ hoặc người giám hộ đăng ký; dưới 18 tuổi tối đa 60 phút mỗi trò chơi và 180 phút mỗi ngày cho mọi trò chơi của cùng doanh nghiệp |
+| Vận hành | V7 Điều 54 | Máy chủ đặt tại Việt Nam; số giấy tờ ghi trên website và cửa hàng; **chưa có giấy thì không được quảng cáo trò chơi** (khoản 8) |
+| Xử phạt | NĐ 174/2026, số điều **cần xác minh** | Mức C, theo [báo Luật sư Việt Nam](https://lsvn.vn/mot-so-quy-dinh-dang-chu-y-lien-quan-den-hoat-dong-cung-cap-va-su-dung-dich-vu-tro-choi-dien-tu-truc-tuyen-a175748.html): 20 đến 40 triệu đồng với G2, G3, G4 không xác thực tài khoản. Mức phạt khi không có giấy: chưa tra được |
+
+Kết luận cho hệ:
+
+1. Theo chữ của Điều 37, không có đăng nhập **không** đưa trò chơi ra khỏi V7: trò chơi tải về chơi ngoại tuyến đúng mô tả G4. Đăng nhập Google chỉ để sao lưu không làm nghĩa vụ nhẹ đi.
+   Xếp hạng trên máy chủ của hệ nhiều khả năng chuyển trò chơi sang G2.
+2. Cá nhân không thuộc đối tượng được cấp hai giấy trên; điều kiện cấp là doanh nghiệp thành lập theo luật Việt Nam, có đăng ký ngành nghề này.
+3. Trò chơi thuộc diện áp dụng thì phần đăng ký người chơi phải thiết kế theo Điều 48, 54, 56, không dùng nguyên khuôn chế độ khách ở
+   [ADR-0072](adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md).
+4. **Cần xác minh** với luật sư: V7 Điều 3 khoản 34 định nghĩa dịch vụ là cho người chơi "khả năng truy nhập vào mạng để chơi", nên có chỗ để hiểu khác với trò chơi
+   ngoại tuyến hoàn toàn. `MUST NOT` tự coi đây là miễn trừ.
+5. Dự thảo 07/2026 (chưa có hiệu lực, `MUST NOT` dựa vào): bỏ Giấy chứng nhận với G2, G3, G4, nhưng vẫn chỉ doanh nghiệp và vẫn cần Giấy xác nhận. Điều kiện cấp giấy về
+   thông tin và giờ chơi chỉ còn đặt cho G2, song Điều 54 sửa đổi vẫn yêu cầu lưu và xác thực thông tin người chơi nói chung; tài khoản chơi thử tối đa 05 ngày. Trò chơi chỉ
+   cung cấp cho nước ngoài không phải xin phép nếu không quảng cáo, hỗ trợ thanh toán hay hướng tới người dùng tại Việt Nam.
+
+Chủ dự án chốt phương án đáp ứng mục này; agent không tự quyết và không tự nộp hồ sơ (ADR-0062).
+
 ## 5. Áp dụng cho TsuMIND (chủ sở hữu là cá nhân)
 
 Cột "Việc [OWNER]" dưới đây là thông tin để chủ dự án tự cân nhắc, agent không nhắc và không chờ (ADR-0062).
@@ -135,8 +164,8 @@ Cột "Việc [OWNER]" dưới đây là thông tin để chủ dự án tự c�
 
 ## 8. Lịch rà soát pháp lý
 
-- Mỗi 6 tháng và khi có văn bản mới: tra lại V1-V9; ghi ngày tra vào mục 2.
-- Mục "cần xác minh" `MUST` được đóng trước khi công bố chính thức bộ chính sách: V7 (NĐ 147), nghị định
+- Mỗi 6 tháng và khi có văn bản mới: tra lại V1-V10; ghi ngày tra vào mục 2.
+- Mục "cần xác minh" `MUST` được đóng trước khi công bố chính thức bộ chính sách: mức phạt của NĐ 174/2026 với trò chơi, nơi cấp giấy, V7 Điều 3 khoản 34 (mục 4.4), nghị định
   hướng dẫn Luật ANM 2025 (thời hạn lưu trữ), nội dung từng khoản V5 Điều 4-16, V6 Điều 7.
 - Khi tra được bản chính thức (`vbpl.vn`, `congbao.chinhphu.vn`): nâng mức nguồn từ B/C lên A, ghi URL bản chính thức.
 

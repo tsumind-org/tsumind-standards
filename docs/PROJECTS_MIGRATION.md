@@ -25,6 +25,7 @@
 | Laptop LM | Đã đúng bố cục (45 repo, 23/12/2026) |
 | Máy chính DELL | 24/12/2026: đã dời đủ 44/44 repo, 0 lỗi. 31/12/2026: đã gỡ hết 50 symlink (chủ dự án cho làm sớm), bản kê để dựng lại ở `~/.local/state/tsumind/migration/` |
 | `TSUMIND-DEV` | 27/12/2026: đã dời 34 repo không có phiên, 0 lỗi. 31/12/2026: dời thêm 5 repo, 0 lỗi; còn 1 repo đang có phiên, dời ở mốc dừng của phiên đó. Tệp rời của lần dựng máy đã về `~/.local/state/tsumind/`. Symlink giữ tới khoảng 27/01/2027 |
+| `asus` | Máy dựng mới 01/01/2027, clone thẳng vào đúng bố cục: 2/2 repo đúng chỗ, không symlink (kiểm 02/01/2027). Không có gì phải dời |
 
 ## 2. Các bước trên một máy
 
