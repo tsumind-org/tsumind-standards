@@ -35,7 +35,11 @@
    "het": 1798929143
   }
  ],
- "the": null,
+ "the": {
+  "may": "lm",
+  "nhanh": "lm/docs/mot-ten-tsumind",
+  "het": 1798904627
+ },
  "adr": [
   {
    "so": 66,
@@ -89,6 +93,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798902827,
+   "may": "lm",
+   "nhanh": "lm/docs/mot-ten-tsumind",
+   "viec": "giu"
+  },
   {
    "luc": 1798902729,
    "may": "dell",
@@ -1058,16 +1068,6 @@
     "AGENTS.md",
     "docs/SECURITY_BASELINE.md",
     "scripts/kho/**"
-   ]
-  },
-  {
-   "luc": 1798830585,
-   "may": "dell",
-   "nhanh": "dell/docs/adr-tsuclass",
-   "viec": "tra",
-   "cua": [
-    "dell",
-    "dell/docs/adr-tsuclass"
    ]
   }
  ]
