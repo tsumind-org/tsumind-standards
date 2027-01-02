@@ -2,6 +2,13 @@
 
 Chỉ máy `dell` ghi. Mục mới ở đầu. Hàng đợi chung ở `logs/STATE.md`.
 
+## 02/01/2027 - xong đợt kiểu phẳng (ADR-0074)
+
+- Đã gộp: tsumind-ui-flutter `v3.0.0`, app-la-ban #187, qulythuchi #181, sound-db #157, tsuguard #141 và #142, tsufiles #485, tsuscan #116, lotus-share #291. Không làm trùng tmylink (HD-0342) và nuicam3d (HD-0346): hai repo đó đã có phiếu.
+- Chưa phát hành app nào. Lần phát hành kế của từng app: ghi CHANGELOG "giao diện phẳng", nhìn app và bộ cài trên Windows thật; tsuguard thử thêm việc mở khay hai lần. Ảnh bộ cài tsufiles chụp ở CI Windows đã xem, đạt.
+- Trên Linux của `dell`, tsufiles có 9 ca test bộ máy chuyển đổi trượt sẵn ở `main`; nhiều ca test bộ cài cần Windows. Lấy kết quả ở CI.
+- Bài học: test quét mã nguồn không tìm gốc repo bằng `CallerFilePath`, vì bản dựng CI ánh xạ đường dẫn thành `/_/`; đi ngược từ thư mục chạy tới tệp `.slnx`.
+
 ## 02/01/2027 - phát hành `14.2.0`
 
 - Gom #708, #710, #711, #712. Chủ dự án chốt kiểu phẳng hoàn toàn cho mọi phần mềm và bộ cài Windows; website không đổi.
