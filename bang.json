@@ -17,6 +17,18 @@
    ],
    "viec": "Mot ten TsuMIND, bo thong tin ca nhan, noi dung tro choi trung tinh (phieu 105)",
    "het": 1798942756
+  },
+  {
+   "may": "asus",
+   "nhanh": "asus/feat/cong-xep-hang",
+   "vung": [
+    "docs/GAME_LEADERBOARD.md",
+    "docs/PLAN.md",
+    "docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md",
+    "scripts/check-network-egress.sh"
+   ],
+   "viec": "TC1: cong kiem ket noi mang cho may chu xep hang",
+   "het": 1798928702
   }
  ],
  "the": null,
@@ -68,6 +80,18 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798899902,
+   "may": "asus",
+   "nhanh": "asus/feat/cong-xep-hang",
+   "viec": "nhan",
+   "vung": [
+    "docs/GAME_LEADERBOARD.md",
+    "docs/PLAN.md",
+    "docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md",
+    "scripts/check-network-egress.sh"
+   ]
+  },
   {
    "luc": 1798899670,
    "may": "asus",
@@ -1020,23 +1044,6 @@
    "viec": "nhan",
    "vung": [
     "scripts/sync-scripts.list"
-   ]
-  },
-  {
-   "luc": 1798829264,
-   "may": "asus",
-   "nhanh": "asus/docs/nhac-han-moi-phien",
-   "viec": "nhan",
-   "vung": [
-    "docs/AGENT_PROTOCOL.md",
-    "docs/API_ACCESS.md",
-    "docs/PLAN.md",
-    "docs/SECURITY_BASELINE.md",
-    "scripts/agent-hooks/README.md",
-    "scripts/agent-hooks/nhac-han.py",
-    "scripts/agent-hooks/so-han.py",
-    "scripts/agent-hooks/test-ap-mau-quyen.py",
-    "scripts/agent-hooks/test-nhac-han.py"
    ]
   }
  ]
