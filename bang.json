@@ -1,6 +1,20 @@
 {
  "v": 1,
- "vung": [],
+ "vung": [
+  {
+   "may": "dell",
+   "nhanh": "dell/chore/phat-hanh-14-2",
+   "vung": [
+    "AGENTS.md",
+    "docs/DESIGN_SYSTEM.md",
+    "docs/PACKAGING.md",
+    "scripts/check-standards.sh",
+    "logs/state/dell.md"
+   ],
+   "viec": "phát hành 14.2.0",
+   "het": 1798922602
+  }
+ ],
  "the": {
   "may": "dell",
   "nhanh": "dell/chore/phat-hanh-14-2",
@@ -54,6 +68,19 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798879402,
+   "may": "dell",
+   "nhanh": "dell/chore/phat-hanh-14-2",
+   "viec": "nhan",
+   "vung": [
+    "AGENTS.md",
+    "docs/DESIGN_SYSTEM.md",
+    "docs/PACKAGING.md",
+    "scripts/check-standards.sh",
+    "logs/state/dell.md"
+   ]
+  },
   {
    "luc": 1798879386,
    "may": "dell",
@@ -1014,16 +1041,6 @@
    "may": "dell",
    "nhanh": "dell/phieu/xd-0122",
    "viec": "giu"
-  },
-  {
-   "luc": 1798822190,
-   "may": "dell",
-   "nhanh": "dell/feat/tro-choi-quoc-te-va-dang-nhap",
-   "viec": "tra",
-   "cua": [
-    "dell",
-    "dell/feat/tro-choi-quoc-te-va-dang-nhap"
-   ]
   }
  ]
 }
