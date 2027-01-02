@@ -35,7 +35,7 @@
  "the": {
   "may": "dell",
   "nhanh": "dell/docs/bo-nhan-va-dau-nhac",
-  "het": 1798899389
+  "het": 1798900130
  },
  "adr": [
   {
@@ -85,6 +85,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798894730,
+   "may": "dell",
+   "nhanh": "dell/docs/bo-nhan-va-dau-nhac",
+   "viec": "giu"
+  },
   {
    "luc": 1798894455,
    "may": "asus",
@@ -1066,16 +1072,6 @@
     "docs/TESTING_QUALITY.md",
     "docs/adr/0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md",
     "docs/adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md"
-   ]
-  },
-  {
-   "luc": 1798824011,
-   "may": "dell",
-   "nhanh": "dell/feat/chan-can-thiep",
-   "viec": "tra",
-   "cua": [
-    "dell",
-    "dell/feat/chan-can-thiep"
    ]
   }
  ]
