@@ -1,34 +1,7 @@
 {
  "v": 1,
- "vung": [
-  {
-   "may": "dell",
-   "nhanh": "dell/fix/adr-0072",
-   "vung": [
-    "docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md",
-    "docs/adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md",
-    "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
-    "docs/PLAN.md",
-    "docs/PRODUCT_POLICY.md",
-    "docs/APP_INTEGRITY.md",
-    "docs/INSTALL_LOCATIONS.md",
-    "docs/STORE_SUBMISSION.md",
-    "docs/LOCAL_SYNC.md",
-    "scripts/check-network-egress.sh",
-    "scripts/test-network-egress.sh",
-    "scripts/test-check-network-egress.sh",
-    "AGENTS.md",
-    "docs/AUTH_AND_ACCOUNT.md"
-   ],
-   "viec": "ADR-0072 ngoại lệ bản web",
-   "het": 1798893168
-  }
- ],
- "the": {
-  "may": "dell",
-  "nhanh": "dell/fix/adr-0072",
-  "het": 1798856096
- },
+ "vung": [],
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -72,6 +45,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798851348,
+   "may": "dell",
+   "nhanh": "dell/fix/adr-0072",
+   "viec": "tra",
+   "cua": [
+    "dell",
+    "dell/fix/adr-0072"
+   ]
+  },
   {
    "luc": 1798850696,
    "may": "dell",
@@ -1032,16 +1015,6 @@
    "may": "dell",
    "nhanh": "dell/chore/phat-hanh-v13-197-0",
    "viec": "giu"
-  },
-  {
-   "luc": 1798809625,
-   "may": "dell",
-   "nhanh": "dell/chore/phat-hanh-v13-197-0",
-   "viec": "nhan",
-   "vung": [
-    "docs/APP_INTEGRITY.md",
-    "logs/state/dell.md"
-   ]
   }
  ]
 }
