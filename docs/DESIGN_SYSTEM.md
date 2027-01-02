@@ -2,7 +2,7 @@
 
 > Áp dụng cho MỌI website, tool, phần mềm desktop (Electron/C#/Python/C++), app trong hệ sinh thái.
 > Nguồn giá trị duy nhất: `tokens/design-tokens.json` (lớp nền chung) và `tokens/products/<id>.json` (lớp bản sắc).
-> **v5.6.0** (02/01/2027, bộ quy ước v@BAN_KE@, [ADR-0074](adr/0074-giao-dien-phang-cho-phan-mem.md), chủ dự án): phần mềm và bộ cài Windows dùng kiểu
+> **v5.6.0** (02/01/2027, bộ quy ước v14.2.0, [ADR-0074](adr/0074-giao-dien-phang-cho-phan-mem.md), chủ dự án): phần mềm và bộ cài Windows dùng kiểu
 > **phẳng hoàn toàn**, kèm chuẩn màn đầu tiên (mục 5.1). Website không đổi.
 > **v5.5.0** (01/01/2027, bộ quy ước v13.191.0, phiếu KN-0114): ô nhận tiếng Việt trên Android không khai kiểu mật khẩu (mục 5.2).
 > **v5.4.0** (24/12/2026, bộ quy ước v13.143.0, [ADR-0051](adr/0051-giao-dien-website-dung-chung.md), chủ dự án): website các sản phẩm **được dùng chung một

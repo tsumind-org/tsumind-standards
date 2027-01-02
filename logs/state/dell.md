@@ -2,6 +2,13 @@
 
 Chỉ máy `dell` ghi. Mục mới ở đầu. Hàng đợi chung ở `logs/STATE.md`.
 
+## 02/01/2027 - phát hành `14.2.0`
+
+- Gom #708, #710, #711, #712. Chủ dự án chốt kiểu phẳng hoàn toàn cho mọi phần mềm và bộ cài Windows; website không đổi.
+- Bộ cài ít màn đã gộp ở tsucontact #111, sound-db #156, tsutramon #220, tsuswico #169, lotus-share #290, tsuguard #140, tsucwico #263. Chưa nhìn bộ cài nào trên Windows thật: làm khi phát hành từng app.
+- Việc kế: khay Tsu Guard chỉ chạy một bản (tsuguard #141); app Flutter nâng ghim `tsumind-ui-flutter` `v3.0.0`.
+- Bài học: cổng đọc nhiều tệp cấu hình phải kiểm từng tổ hợp riêng; gộp hết một lượt thì tệp này che lỗi của tệp kia.
+
 ## 02/01/2027 - phát hành `14.1.0`
 
 - Gom #703 (`asus`), #704, #705, #706. Đã gộp bộ cài chỉ tiếng Việt ở tsucontact #110, tsuswico #166, sound-db #155, tsucwico #259, tsuguard #137, lotus-share #287; tsutramon đạt sẵn.

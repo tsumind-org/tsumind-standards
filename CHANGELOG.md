@@ -8,6 +8,19 @@ Mới nhất trên cùng.
 
 ---
 
+## 14.2.0 - 02/01/2027
+
+- **Khuôn bộ cài Windows và cổng kiểm 5y (HD-0339, ADR-0074)**: `templates/bo-cai/` có khuôn Inno Setup, cấu hình và hook NSIS cho Tauri. Cổng
+  `check-bo-cai.py` bắt ảnh mặc định của bộ cài, màn thừa làm quá 3 lần bấm, màn cuối không mở phần mềm và hook dùng sai biến của Tauri. Cổng chỉ nhắc tới
+  hết 28/02/2027, chặn gộp từ 01/03/2027.
+- Phần mềm và bộ cài Windows dùng kiểu **phẳng hoàn toàn** (ADR-0074, chủ dự án 02/01/2027): nền và nút một màu, không bóng, không kính mờ, không gradient; `templates/app-ui/app-ui.css` và `app.radius` đổi theo, tên lớp giữ nguyên. Website không đổi.
+- Chuẩn màn đầu tiên: cột trái 4-6 mục, một câu trạng thái, một nút chính (`DESIGN_SYSTEM.md` mục 5.1).
+- Chuẩn bộ cài Windows: tối đa 3 lần bấm, màn cuối mở ra cửa sổ dùng được, không ảnh mặc định của công cụ (`PACKAGING.md` mục 3.3, HD-0339).
+- `scripts/terminal/README.md`: cách cài `starship` trên Ubuntu 24.04.
+- `tsu-kenh gui` và `tra-loi` chỉ bị chặn bởi phiếu chưa đọc cùng repo. Trước đây phiếu của một repo chặn mọi phiên khác trên cùng máy. Tiêu đề không ghi rõ repo thì vẫn chặn. Máy đã cài chạy lại `tsu-kenh cai`.
+- ADR-0068 mục 2 điểm 4: giao diện terminal chung chỉ còn dấu nhắc hai dòng kiểu Kali Linux, không đổi màu, phông, cỡ chữ của cửa sổ (chủ dự án chốt, LO-0134).
+- `giao-dien.py --hoan-mau`: trả Windows Terminal về như trước khi bản `v13.200.0` đến `v14.1.0` đổi; giữ nguyên thiết lập người dùng tự đổi.
+
 ## 14.1.0 - 02/01/2027
 
 - Kiểm lỗi giao diện web trên trình duyệt mặc định của máy với card đồ hoạ thật (TESTING_QUALITY.md mục 6.3), không kết luận từ headless.

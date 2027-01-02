@@ -1036,7 +1036,7 @@ BI_GATE="$STD_DIR/scripts/check-bo-cai.py"
 if [[ $IS_CENTRAL == 1 ]]; then
   pass "bộ quy ước trung tâm (không có bộ cài, chỉ có khuôn)"
 elif [[ ! -f "$BI_GATE" ]]; then
-  warn "thiếu $BI_GATE - nâng bộ quy ước lên >= v@BAN_KE@ (./scripts/sync-standards.sh)"
+  warn "thiếu $BI_GATE - nâng bộ quy ước lên >= v14.2.0 (./scripts/sync-standards.sh)"
 else
   bi_out="$(python3 -I -X utf8 "$BI_GATE" --root "$ROOT" --han 20270301 2>&1)"; bi_rc=$?
   bi_mien="$(printf '%s\n' "$bi_out" | sed -n 's/^LƯU Ý //p' | head -1)"
