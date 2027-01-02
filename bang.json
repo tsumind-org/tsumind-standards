@@ -10,6 +10,15 @@
    ],
    "viec": "Quy ước kiểm web trên trình duyệt thật, GPU thật",
    "het": 1798894860
+  },
+  {
+   "may": "dell",
+   "nhanh": "dell/feat/kho-khoa-may",
+   "vung": [
+    "scripts/kho/**"
+   ],
+   "viec": "tsu-kho: lệnh khoa-may",
+   "het": 1798895415
   }
  ],
  "the": null,
@@ -56,6 +65,15 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798852215,
+   "may": "dell",
+   "nhanh": "dell/feat/kho-khoa-may",
+   "viec": "nhan",
+   "vung": [
+    "scripts/kho/**"
+   ]
+  },
   {
    "luc": 1798852113,
    "may": "dell",
@@ -1018,12 +1036,6 @@
     "asus",
     "asus/fix/va-tsu-phoi"
    ]
-  },
-  {
-   "luc": 1798812423,
-   "may": "asus",
-   "nhanh": "asus/fix/va-tsu-phoi",
-   "viec": "giu"
   }
  ]
 }
