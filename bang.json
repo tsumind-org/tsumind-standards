@@ -2,22 +2,6 @@
  "v": 1,
  "vung": [
   {
-   "may": "asus",
-   "nhanh": "asus/feat/cong-xep-hang",
-   "vung": [
-    "docs/GAME_LEADERBOARD.md",
-    "docs/PLAN.md",
-    "docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md",
-    "scripts/check-network-egress.sh",
-    "scripts/test-check-network-egress.sh",
-    "docs/adr/0075-may-chu-xep-hang-tro-choi.md",
-    "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
-    "templates/network-egress.README.md"
-   ],
-   "viec": "TC1: cong kiem ket noi mang cho may chu xep hang",
-   "het": 1798929143
-  },
-  {
    "may": "dell",
    "nhanh": "dell/docs/dong-bo-lan-dau",
    "vung": [
@@ -28,11 +12,7 @@
    "het": 1798947133
   }
  ],
- "the": {
-  "may": "asus",
-  "nhanh": "asus/feat/cong-xep-hang",
-  "het": 1798907467
- },
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -86,6 +66,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798904541,
+   "may": "asus",
+   "nhanh": "asus/feat/cong-xep-hang",
+   "viec": "tra",
+   "cua": [
+    "asus",
+    "asus/feat/cong-xep-hang"
+   ]
+  },
   {
    "luc": 1798903933,
    "may": "dell",
@@ -1041,15 +1031,6 @@
    "nhanh": "asus/docs/dang-nhap-tro-choi",
    "viec": "adr",
    "so": 72
-  },
-  {
-   "luc": 1798831561,
-   "may": "dell",
-   "nhanh": "dell/docs/bo-ba-cum",
-   "viec": "nhan",
-   "vung": [
-    "docs/adr/0031-token-goc-agent-tu-quan-ly-token-va-tai-nguyen.md"
-   ]
   }
  ]
 }
