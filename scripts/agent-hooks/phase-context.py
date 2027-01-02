@@ -158,7 +158,7 @@ def kho_bi_mat(root, nha=None, bay_gio=None):
             loi = "luot gan nhat KHONG vao duoc kho" if kq == "loi" else "chua co luot nao" if kq != "dat" else f"qua {KHO_HAN_NGAY} ngay chua co luot moi" if ngay >= KHO_HAN_NGAY else \
                 f"{can} bo can sua" if can > 0 else ""
             if loi:
-                out.append(f"- [ADR-0058] Kiem token hang tuan: {loi} - chay `tsu-kv --tai-khoan may-dieu-phoi xac-minh` roi sua trong ngay")
+                out.append(f"- [ADR-0058] Kiem token hang tuan: {loi} - chay `tsu-kv --tai-khoan may-agent-ghi xac-minh` roi sua trong ngay")
         return out
     except Exception:
         return []

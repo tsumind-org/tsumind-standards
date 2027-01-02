@@ -23,7 +23,7 @@ Description=TsuMIND - kiểm token trong kho còn sống (ADR-0058)
 Type=oneshot
 TimeoutStartSec=300
 SuccessExitStatus=3
-ExecStart=%h/.local/bin/tsu-kv --tai-khoan may-dieu-phoi xac-minh
+ExecStart=%h/.local/bin/tsu-kv --tai-khoan may-agent-ghi xac-minh
 EOF
   cat >"$UNIT/$TEN.timer" <<'EOF'
 [Unit]

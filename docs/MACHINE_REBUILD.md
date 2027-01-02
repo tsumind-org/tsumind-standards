@@ -349,7 +349,8 @@ Máy đang chạy công cụ kéo bản cũ: cài và kiểm bản mới trướ
 `~/.config/tsumind`. Máy bị mất do trộm hoặc nghi lộ: coi mọi khoá trong đó là đã lộ, xoay theo `SECURITY_BASELINE.md` mục 12.
 
 Khoá, token, cấu hình trong kho OneDrive (ADR-0060): cài `tsu-kho` theo `scripts/kho/README.md` mục 1, rồi ở máy còn sống chạy `them-may` (kèm `--chi-ky` hay không theo `SECURITY_BASELINE.md` mục 12.15 điểm 6) rồi `cat-lai` cho các mục cần dùng. Máy thêm bằng `--chi-ky` thì `cat-lai` ở máy khác không mở được mục cho nó: phải cất lại giá trị ngay tại máy đó. Không còn máy nào
-thì 👤 mở bằng khoá khôi phục (README mục 3). Máy bị mất thì gỡ ở mọi máy còn lại theo README mục 3.
+thì mở bằng khoá khôi phục, làm đúng thứ tự ở README mục 3 ([ADR-0073](adr/0073-khoa-khoi-phuc-o-ngan-rieng.md)): `them-may` cho từng máy đã ghi vào kho (khoá công khai ở `inventory/khoa-may.tsv` của `tsumind-infra` hoặc bản giấy; máy khác `dell` phải kèm `--chi-ky`), thêm `--khoa-cu` nếu máy dựng lại dùng đúng tên cũ,
+rồi `tsu-kho khoi-phuc --tat-ca --ly-do "..."`. Máy bị mất thì gỡ ở mọi máy còn lại theo README mục 3.
 
 ### 22.4. Thu hồi quyền kéo
 

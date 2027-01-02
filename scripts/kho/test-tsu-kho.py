@@ -350,7 +350,7 @@ try:
     chk("--chi-ky: cat-lai cũng không mở cho máy kia", goi("cat-lai", RIENG)[0] == 0 and goi("chay", RIENG, "--", "true", may="lm")[0] == 2)
     ma, ra = goi("kiem")
     chk("--chi-ky: --kiem đạt và nêu tên máy", ma == 0 and "Máy chỉ tin chữ ký" in ra and "lm" in ra)
-    chk("--chi-ky: gỡ rồi tin lại thì mở được mục cất sau", goi("go-may", "lm")[0] == 0 and goi("them-may", "lm", khoa_moi)[0] == 0
+    chk("--chi-ky: gỡ rồi tin lại thì mở được mục cất sau", (x := goi("go-may", "lm"))[0] == 0 and "phải kèm --chi-ky" in x[1] and goi("them-may", "lm", khoa_moi)[0] == 0
         and goi("cat-lai", RIENG)[0] == 0 and goi("chay", RIENG, "--", "true", may="lm")[0] == 0)
     chk("chuyển sang --chi-ky: nhắc mục cũ máy kia vẫn mở được", "vẫn mở được" in goi("them-may", "lm", khoa_moi, "--chi-ky")[1])
     kn = T / "vp/.config/tsumind-kho/may.key"
