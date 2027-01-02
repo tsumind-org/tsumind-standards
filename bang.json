@@ -24,7 +24,11 @@
    "het": 1798893168
   }
  ],
- "the": null,
+ "the": {
+  "may": "dell",
+  "nhanh": "dell/fix/adr-0072",
+  "het": 1798856096
+ },
  "adr": [
   {
    "so": 66,
@@ -68,6 +72,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798850696,
+   "may": "dell",
+   "nhanh": "dell/fix/adr-0072",
+   "viec": "giu"
+  },
   {
    "luc": 1798850350,
    "may": "dell",
@@ -1031,16 +1041,6 @@
    "vung": [
     "docs/APP_INTEGRITY.md",
     "logs/state/dell.md"
-   ]
-  },
-  {
-   "luc": 1798809620,
-   "may": "dell",
-   "nhanh": "dell/docs/tro-choi-khoa-het-van",
-   "viec": "tra",
-   "cua": [
-    "dell",
-    "dell/docs/tro-choi-khoa-het-van"
    ]
   }
  ]
