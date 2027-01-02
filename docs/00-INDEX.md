@@ -59,7 +59,7 @@
 - [ADR-0034](adr/0034-chay-agent-tren-cloud-va-sao-luu-may-agent.md) - **agent trên cloud có ranh giới - phần cloud TẠM DỪNG từ 18/12/2026, sao lưu vẫn hiệu lực** (chỉ sửa mã + mở PR, GitHub App theo
   repo, không bí mật) và **sao lưu máy agent 3-2-1** (`AGENT_PROTOCOL.md` 7.3, `SECURITY_BASELINE.md` 12.11-12.12; 10/12/2026, `v13.80.0`).
 - [ADR-0033](adr/0033-mau-duoc-trung-chuan-app-chung.md) - **màu được trùng giữa các sản phẩm**; một chuẩn
-  giao diện cho mọi app (kính nhẹ, nút gradient dịu): [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) mục 5.1, mẫu `templates/app-ui/` (10/12/2026, `v13.77.0`)
+  giao diện cho mọi app (kiểu kính nhẹ, nút gradient đã bị ADR-0074 thay): [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) mục 5.1, mẫu `templates/app-ui/` (10/12/2026, `v13.77.0`)
 - [ADR-0032](adr/0032-tac-gia-commit-la-chu-du-an.md) - **tác giả commit là chủ dự án**: máy ghi tác giả noreply `nguyentrangtinhsu`
   (đóng góp dồn về chủ dự án), `tsumind-tsudev` vẫn đẩy/mở PR/gộp; danh mục bắt buộc trước khi xoá một tài khoản GitHub (XD-0048); mục 2.4 khoá ký commit riêng đăng ký trên tài khoản của
   email tác giả (XD-0049, `v13.82.0`).
@@ -104,6 +104,8 @@
 - [ADR-0071](adr/0071-lop-hoc-co-tai-khoan-giao-vien.md) - ngoại lệ cho website lớp học TsuClass có tài khoản giáo viên và máy chủ giữ tên, điểm học sinh
 - [ADR-0072](adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md) - mọi trò chơi có đăng nhập Google và chế độ khách (chỉ lưu trên máy); xếp hạng trên hệ thống chờ Phase TC1
 - [ADR-0073](adr/0073-khoa-khoi-phuc-o-ngan-rieng.md) - **khoá khôi phục ở ngăn riêng trên Bitwarden**, agent tự lấy khi khôi phục hoặc diễn tập, có nhật ký; OneDrive giữ bản mã hoá
+- [ADR-0074](adr/0074-giao-dien-phang-cho-phan-mem.md) - **phần mềm và bộ cài Windows dùng kiểu phẳng hoàn toàn**; chuẩn màn đầu tiên và chuẩn bộ cài tối đa 3 lần bấm
+  ([`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) mục 5.1, [`PACKAGING.md`](PACKAGING.md) mục 3.3; 02/01/2027, `v@BAN_KE@`)
 - [ADR-0061](adr/0061-claude-md-di-cung-repo-bo-tang-owner.md) - **`CLAUDE.md` đi cùng repo**, nhập `AGENTS.md`; bỏ tầng owner; cổng 5w, `v13.175.0`
 - [ADR-0058](adr/0058-agent-chi-dung-token-tu-kho.md) - **agent chỉ dùng token lấy từ kho Bitwarden**, ngoại lệ là danh sách đóng, cổng 5v, `v13.163.0`
 - Các ADR khác: [`adr/`](adr/) (0001-0007, 0013-0017).

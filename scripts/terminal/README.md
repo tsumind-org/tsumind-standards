@@ -84,6 +84,15 @@ Chỉ đổi ký tự của dấu nhắc. `MUST NOT` đặt màu, phông, cỡ c
    d="$(mktemp -d)" && cd "$d" && apt-get download starship && dpkg -x starship_*.deb . && install -m 755 usr/bin/starship ~/.local/bin/starship
    ```
 
+   Ubuntu 24.04 trở về trước không có gói này. Lấy bản chính thức đã ghim mã băm (x86_64); `sha256sum` báo lỗi thì dừng, không cài:
+
+   ```bash
+   d="$(mktemp -d)" && cd "$d" && t=starship-x86_64-unknown-linux-musl.tar.gz \
+     && curl -fsSLO "https://github.com/starship/starship/releases/download/v1.22.1/$t" \
+     && echo "62c91b5ecc7f8c8c6ea7ffea42a98bd2e6a2d29daf61562fac04daece18a6461  $t" | sha256sum -c - \
+     && tar xzf "$t" && mkdir -p ~/.local/bin && install -m 755 starship ~/.local/bin/starship
+   ```
+
 2. `python3 -I scripts/terminal/giao-dien.py --ghi` đặt dòng nạp vào `~/.bashrc`. Mở cửa sổ mới để thấy thay đổi.
 3. Máy từng chạy `--ghi` của bản `v13.200.0` đến `v14.1.0` đã bị đổi màu, phông, cỡ chữ của Windows Terminal. Chạy một lần
    `python3 -I scripts/terminal/giao-dien.py --hoan-mau` để trả về như trước; thiết lập bạn tự đổi sau đó được giữ nguyên.

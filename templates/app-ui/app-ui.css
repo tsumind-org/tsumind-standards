@@ -1,7 +1,8 @@
-/* Chuẩn giao diện app TsuMIND (DESIGN_SYSTEM.md mục 5.1, ADR-0033).
-   Nạp SAU tokens.css và products.css. Chỉ dùng biến token: đổi sản phẩm là đổi data-product, không sửa tệp này. */
+/* Chuẩn giao diện app TsuMIND: phẳng hoàn toàn (DESIGN_SYSTEM.md mục 5.1, ADR-0074).
+   Nạp SAU tokens.css và products.css. Chỉ dùng biến token: đổi sản phẩm là đổi data-product, không sửa tệp này.
+   Không bóng, không kính mờ, không gradient. */
 
-/* Nút: phụ nền đặc có viền, chính là gradient cùng tông + viền sáng trong + bóng mềm */
+/* Nút: phụ nền đặc có viền, chính một màu */
 .tsu-button {
   min-height: 36px;
   padding: 8px 16px;
@@ -11,61 +12,39 @@
   color: var(--text-primary);
   font: inherit;
   font-weight: var(--fw-semibold);
-  box-shadow: inset 0 1px 0 var(--glass-border), var(--shadow-sm);
   cursor: pointer;
-  transition: box-shadow var(--motion-fast) var(--motion-easing), transform var(--motion-fast) var(--motion-easing);
+  transition: background-color var(--motion-fast) var(--motion-easing), border-color var(--motion-fast) var(--motion-easing);
 }
 .tsu-button:where(:not(:disabled)):hover { background: var(--bg-hover); }
-.tsu-button--primary,
-.tsu-button--primary:hover {
-  border-color: var(--primary-to);
-  background: var(--button-gradient);
+.tsu-button:where(:not(:disabled)):active { background: var(--bg-subtle); }
+.tsu-button--primary {
+  border-color: var(--primary);
+  background: var(--primary);
   color: var(--on-primary);
-  box-shadow: inset 0 1px 0 var(--button-edge), var(--shadow-sm), 0 6px 14px var(--primary-shadow);
 }
-/* Hover nâng bóng, KHÔNG đổi màu gradient: tương phản chữ giữ đúng mức đã đo */
-.tsu-button--primary:where(:not(:disabled)):hover { box-shadow: inset 0 1px 0 var(--button-edge), var(--shadow-md), 0 8px 20px var(--primary-shadow); }
-.tsu-button:active { transform: translateY(1px); box-shadow: none; }
-.tsu-button:disabled,
-.tsu-button:disabled:hover { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+.tsu-button--primary:where(:not(:disabled)):hover { border-color: var(--primary-hover); background: var(--primary-hover); }
+.tsu-button--primary:where(:not(:disabled)):active { border-color: var(--primary-active); background: var(--primary-active); }
+.tsu-button:disabled { opacity: 0.5; cursor: not-allowed; }
 body[data-platform="mobile"] .tsu-button { min-height: 48px; }
 
-/* Thẻ: nền đặc, bóng mảnh - KHÔNG kính (nhiều thẻ mờ làm chậm máy yếu) */
+/* Thẻ: nền đặc, viền mảnh */
 .tsu-card {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
-  box-shadow: var(--shadow-sm);
 }
 
-/* Kính mờ: CHỈ thanh đầu, menu thả, hộp thoại. Mặc định nền đặc, có hỗ trợ mới bật kính */
+/* Thanh đầu, menu thả, hộp thoại. Tên lớp giữ từ bản cũ; nay là nền đặc có viền */
 .tsu-glass {
   border: 1px solid var(--border);
   background: var(--bg-surface);
   color: var(--text-primary);
 }
-.tsu-glass--menu { border-radius: var(--radius-md); box-shadow: var(--shadow-md); }
-.tsu-glass--dialog { border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .tsu-glass {
-    border-color: var(--glass-border);
-    background: var(--glass);
-    -webkit-backdrop-filter: var(--glass-filter);
-    backdrop-filter: var(--glass-filter);
-  }
-}
+.tsu-glass--menu { border-color: var(--border-control); border-radius: var(--radius-md); }
+.tsu-glass--dialog { border-color: var(--border-control); border-radius: var(--radius-lg); }
 
-/* Giảm trong suốt hoặc tương phản cao: nền đặc (forced-colors tự nó chỉ ép màu, vẫn giữ alpha) */
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
-  .tsu-glass {
-    border-color: var(--border);
-    background: var(--bg-surface);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
 @media (forced-colors: active) {
   .tsu-button,
   .tsu-card,
-  .tsu-glass { border-color: ButtonText; box-shadow: none; }
+  .tsu-glass { border-color: ButtonText; }
 }

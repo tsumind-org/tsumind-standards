@@ -1,7 +1,9 @@
-# QUY ƯỚC GIAO DIỆN TOÀN PROJECT (DESIGN SYSTEM) - v5.5.0
+# QUY ƯỚC GIAO DIỆN TOÀN PROJECT (DESIGN SYSTEM) - v5.6.0
 
 > Áp dụng cho MỌI website, tool, phần mềm desktop (Electron/C#/Python/C++), app trong hệ sinh thái.
 > Nguồn giá trị duy nhất: `tokens/design-tokens.json` (lớp nền chung) và `tokens/products/<id>.json` (lớp bản sắc).
+> **v5.6.0** (02/01/2027, bộ quy ước v@BAN_KE@, [ADR-0074](adr/0074-giao-dien-phang-cho-phan-mem.md), chủ dự án): phần mềm và bộ cài Windows dùng kiểu
+> **phẳng hoàn toàn**, kèm chuẩn màn đầu tiên (mục 5.1). Website không đổi.
 > **v5.5.0** (01/01/2027, bộ quy ước v13.191.0, phiếu KN-0114): ô nhận tiếng Việt trên Android không khai kiểu mật khẩu (mục 5.2).
 > **v5.4.0** (24/12/2026, bộ quy ước v13.143.0, [ADR-0051](adr/0051-giao-dien-website-dung-chung.md), chủ dự án): website các sản phẩm **được dùng chung một
 > giao diện** `tokens/web-default.json`; sản phẩm muốn khác thì khai riêng (mục 1.2). Bỏ luật cấm trùng bố cục.
@@ -9,7 +11,7 @@
 > dùng chung `tokens/color-presets.json` (mục 1.2.0, có "xanh dương tươi" gradient bóng kính); tương phản biểu tượng/menu với nền thật
 > và thứ tự bộ chọn **Sáng / Tối / Hệ thống** thành cổng `check-giao-dien-app.py` (mục 1.1); TsuScan đổi sang `xanh-tuoi`.
 > **v5.1.0** (10/12/2026, bộ quy ước v13.77.0, [ADR-0033](adr/0033-mau-duoc-trung-chuan-app-chung.md), chủ dự án): màu **được trùng** giữa
-> các sản phẩm (mục 1.2); một chuẩn giao diện cho mọi app - kính nhẹ, nút gradient dịu (mục 5.1).
+> các sản phẩm (mục 1.2); một chuẩn giao diện cho mọi app (kiểu "kính nhẹ, nút gradient" nay bị thay ở v5.6.0).
 > **v5.0.0** (10/12/2026, bộ quy ước v13.73.0, ADR-0030): bỏ chủ đề Pro (mục 1.3).
 > `tokens/tokens.css`, `tokens/products.css` là bản **sinh tự động** từ JSON - KHÔNG sửa tay, sinh lại bằng
 > `node scripts/build-tokens.mjs`.
@@ -66,8 +68,8 @@ tương tác** (viền nút phụ, viền ô nhập): chính nó nói cho ngư�
   | `text-secondary`, `text-muted`, `text-link`, `accent` | cả 4 nền | ≥ 4.5:1 | WCAG 2.1 AA cho chữ thường |
   | `border-control`, `focus-ring`, `icon-info`, `icon-nav` | `bg-base`, `bg-surface`, `bg-subtle` | ≥ 3:1 | WCAG 1.4.11 cho ranh giới thành phần, biểu tượng |
   | `on-primary` | `primary`, `primary-hover`, `primary-active` | ≥ 4.5:1 | WCAG 2.1 AA |
-  | `on-primary` | mọi điểm của gradient `primary-from` → `primary-to` | ≥ 4.5:1 | WCAG 2.1 AA (mục 5.1) |
-  | `text-primary`, `text-secondary` | kính `app.*.glass`, nền sau trắng tinh hoặc đen tuyền | ≥ 4.5:1 | WCAG 2.1 AA (mục 5.1) |
+  | `on-primary` | mọi điểm của gradient `primary-from` → `primary-to` | ≥ 4.5:1 | WCAG 2.1 AA (website; app không dùng, mục 5.1) |
+  | `text-primary`, `text-secondary` | kính `app.*.glass`, nền sau trắng tinh hoặc đen tuyền | ≥ 4.5:1 | WCAG 2.1 AA (bản cũ; app không dùng, mục 5.1) |
   | `on-status` | nền trạng thái | ≥ 4.5:1 | WCAG 2.1 AA |
 
 - **Biểu tượng trên nền trạng thái (từ v4.1.0).** Ngưỡng 3:1 của `icon-nav`/`icon-info` `MUST` đo trên **nền thật
@@ -108,7 +110,7 @@ tương tác** (viền nút phụ, viền ô nhập): chính nó nói cho ngư�
 - Mọi lập trình viên/agent **được chọn bất kỳ màu chủ đạo nào** hợp sản phẩm (theo logo, người dùng, hoặc chủ dự án chọn) cho phần mềm,
   tool, app, website. **Không cần và `MUST NOT` mất công tránh trùng** sản phẩm khác: một màu (vd. xanh dương tươi trẻ trung, năng động,
   hiện đại) dùng cho nhiều sản phẩm cùng lúc là đúng quy ước. Sản phẩm phân biệt nhau bằng logo, tên và nội dung, không bằng màu hay bố cục.
-- Gradient nút chính, bóng mềm, kính mờ (mục 5.1) tự có cho **mọi** màu: `gen-product-palette.mjs` sinh `primary-from`/`primary-to`/
+- Màu nền, màu di chuột, màu nhấn của nút chính, và gradient cho website, tự có cho **mọi** màu: `gen-product-palette.mjs` sinh `primary-from`/`primary-to`/
   `primary-shadow`/`glow` từ `hue` + `chroma` và cổng `check-products.mjs` đo tương phản - không ai phải tự pha.
 - **Bảng màu dùng chung** `tokens/color-presets.json`: các màu đã kiểm sẵn (dùng ngay, không cần thử độ sáng). Dùng: trong
   `tokens/products/<id>.json` đặt `seed.preset` = id bảng và `hue`/`chroma` đúng bảng, rồi `node scripts/gen-product-palette.mjs <id>`.
@@ -337,18 +339,18 @@ người dùng chép nhiều nhất. Hai giá trị:
 | Trạng thái | Quy ước |
 |---|---|
 | Default | Màu token gốc, viền 1px `border` |
-| Hover | Nền chuyển `primary-hover` (nút chính phẳng; nút gradient giữ màu, nâng bóng - mục 5.1) hoặc `bg-hover` (nút phụ/hàng table); con trỏ `pointer`; chuyển màu `120ms` |
+| Hover | Nền chuyển `primary-hover` (nút chính; nút gradient của website giữ màu, nâng bóng) hoặc `bg-hover` (nút phụ/hàng table); con trỏ `pointer`; chuyển màu `120ms` |
 | Focus | Vòng focus `2px solid focus-ring`, offset `2px` - luôn nhìn thấy được bằng bàn phím |
 | Disabled | Opacity `0.5`, con trỏ `not-allowed`, không nhận hover/focus, không đổ bóng |
 
 **Controls:**
-- **Button**: cao 36px (compact 32px), padding `8px 16px`, `radius-control`, chữ 600. Ba biến thể: Primary (gradient mục 5.1 ở app, website `SHOULD`; nền phẳng `primary` khi nền tảng không vẽ được gradient; chữ `on-primary`), Secondary (nền `bg-surface`, viền `border-control`, chữ `text-primary`), Ghost (không viền, hover `bg-hover`). Nút Danger dùng nền `danger`.
-- **Input/Dropdown**: cao 36px, nền `bg-surface`, viền `border`, radius-md; focus viền `primary` + focus-ring; lỗi viền `danger` + dòng báo lỗi 13px màu `danger` bên dưới. Dropdown menu: nền `bg-surface`, shadow-md, radius-md, item cao 32px kèm **icon 16px nét mảnh (stroke 1.5px, bộ Lucide/Fluent)** đặt trước chữ, cách chữ 8px.
+- **Button**: cao 36px (compact 32px), padding `8px 16px`, `radius-control`, chữ 600. Ba biến thể: Primary (app: nền phẳng `primary`, mục 5.1; website `SHOULD` dùng gradient `primary-from` → `primary-to`; chữ `on-primary`), Secondary (nền `bg-surface`, viền `border-control`, chữ `text-primary`), Ghost (không viền, hover `bg-hover`). Nút Danger dùng nền `danger`.
+- **Input/Dropdown**: cao 36px, nền `bg-surface`, viền `border`, radius-md; focus viền `primary` + focus-ring; lỗi viền `danger` + dòng báo lỗi 13px màu `danger` bên dưới. Dropdown menu: nền `bg-surface`, shadow-md (app: viền 1px, không bóng), radius-md, item cao 32px kèm **icon 16px nét mảnh (stroke 1.5px, bộ Lucide/Fluent)** đặt trước chữ, cách chữ 8px.
 - **Checkbox** 16px radius-sm; **Toggle** 36×20px, bật = nền `primary`, tắt = nền `border-strong`.
 
 **Feedback:**
-- **Toast**: góc phải-trên, nền `bg-surface`, viền trái 3px màu trạng thái, shadow-md, tự đóng 4s (lỗi: 6s hoặc đóng tay).
-- **Modal**: overlay token `overlay`, hộp `bg-surface` (app: kính, mục 5.1) radius-lg shadow-lg; header 20px/600, nút hành động căn phải chân modal (Primary ngoài cùng bên phải), đóng bằng ESC + nút ×.
+- **Toast**: góc phải-trên, nền `bg-surface`, viền trái 3px màu trạng thái, shadow-md (app: viền 1px, không bóng), tự đóng 4s (lỗi: 6s hoặc đóng tay).
+- **Modal**: overlay token `overlay`, hộp `bg-surface` radius-lg, shadow-lg (app: viền 1px, không bóng); header 20px/600, nút hành động căn phải chân modal (Primary ngoài cùng bên phải), đóng bằng ESC + nút ×.
 - **Progress bar**: cao 6px, nền `bg-subtle`, phần chạy `primary`, radius-sm.
 - **Badge status**: chữ 12px/500, padding `2px 8px`, radius-sm, nền màu trạng thái nhạt 12% + chữ màu trạng thái đậm.
 
@@ -371,28 +373,37 @@ người dùng chép nhiều nhất. Hai giá trị:
   mặc định `10`), dòng tóm tắt ở giữa, phân trang bên phải. Quy ước đầy đủ và bắt buộc:
   [`DATA_TABLE.md`](DATA_TABLE.md). Áp cho cả bảng nằm trong Modal.
 
-### 5.1. Chuẩn giao diện chung của mọi app (v5.1.0, ADR-0033, chủ dự án chốt 10/12/2026)
+### 5.1. Chuẩn giao diện chung của mọi app: phẳng hoàn toàn (v5.6.0, ADR-0074, chủ dự án chốt 02/01/2027)
 
-Áp cho mọi phần mềm, tool, app máy tính và di động. Hai app TsuMIND đặt cạnh nhau chỉ khác **màu chính, logo, nội dung**. Mục tiêu: gọn, nhẹ,
-sạch, hiện đại, tối giản, có bóng và kính vừa đủ. Giá trị ở khối `app` của `design-tokens.json`; mẫu dùng ngay:
+Áp cho mọi phần mềm, tool, app máy tính và di động, và cho bộ cài Windows ([`PACKAGING.md`](PACKAGING.md) mục 3.3). Hai app TsuMIND đặt cạnh
+nhau chỉ khác **màu chính, logo, nội dung**. Mục tiêu: người không rành công nghệ mở ra là biết bấm vào đâu. Mẫu dùng ngay:
 [`templates/app-ui/`](../templates/app-ui/README.md).
 
 | Phần | Quy định (`MUST`) |
 | --- | --- |
-| Khung | Thanh đầu có logo + tên sản phẩm; máy tính: điều hướng bên trái, di động: thanh dưới; mỗi màn một việc, một nút chính |
-| Bo góc, phông | `app.radius` (nút và ô nhập 10px, thẻ và hộp thoại 14px), phông Be Vietnam Pro (token chung) cho cả tiêu đề (phông mã theo `fontMono`, mục 4.1); không dùng `shape`, `fontDisplay` của website |
-| Nút chính | Gradient dọc `primary-from` → `primary-to` cùng tông, viền sáng trong 1px `button-edge`, bóng mềm `primary-shadow` |
-| Nút phụ | Nền `bg-surface`, viền `border-control`, bóng `shadow-sm`; nút nguy hiểm theo màu `danger`, không gradient |
-| Trạng thái nút | Hover nâng bóng, giữ nguyên màu gradient; nhấn hạ 1px và bỏ bóng; focus có `focus-ring`; vô hiệu mờ 0.5, không bóng |
-| Kính mờ | CHỈ thanh đầu, menu thả, hộp thoại. Chữ trên kính dùng `text-primary` hoặc `text-secondary`, không `text-muted`. Hộp thoại có ô nhập, dòng lỗi hoặc chữ màu trạng thái: phần thân đặt trên nền đặc `bg-surface` |
-| Thẻ, bảng, danh sách | Nền đặc `bg-surface`, viền 1px, bóng `shadow-sm`. Không kính, không gradient |
+| Bề mặt | Nền một màu. Không bóng, không kính mờ, không chuyển màu, không viền sáng. Phân tách bằng viền 1px `border` và khoảng trống |
+| Bo góc, phông | `app.radius` (nút và ô nhập 6px, thẻ và hộp thoại 8px), phông Be Vietnam Pro (token chung) cho cả tiêu đề (phông mã theo `fontMono`, mục 4.1); không dùng `shape`, `fontDisplay` của website |
+| Nút chính | Nền `primary`, viền cùng màu nền, chữ `on-primary` |
+| Nút phụ | Nền `bg-surface`, viền `border-control`; nút nguy hiểm nền `danger` |
+| Trạng thái nút | Di chuột: nền `primary-hover` hoặc `bg-hover`; nhấn: `primary-active` hoặc `bg-subtle`; không xê dịch nút; focus có `focus-ring`; vô hiệu mờ 0.5 |
+| Menu thả, hộp thoại | Nền đặc `bg-surface`, viền 1px `border-control` để tách khỏi nội dung phía sau; hộp thoại thêm lớp phủ `overlay` |
+| Thẻ, bảng, danh sách | Nền `bg-surface`, viền 1px `border`; không đặt thẻ trong thẻ |
 | Màu `highlight` | Chỉ trang trí (vạch, cột biểu đồ có nhãn, hoạ tiết); không làm chữ, trạng thái hay viền vùng tương tác |
 
-- **Nhẹ**: không lồng kính trong kính, không làm mờ vùng đang cuộn dài, không animation làm mờ. Máy không hỗ trợ làm mờ, người dùng tắt độ
-  trong suốt (`prefers-reduced-transparency`, cài đặt Windows) hoặc bật tương phản cao ⇒ `MUST` dùng nền đặc.
-- `MUST NOT` tự đặt mã gradient, bóng hay độ mờ ở repo con. Flutter dùng widget của gói `tsumind_ui`.
-- Website `SHOULD` dùng cùng kiểu nút chính và giao diện website chung (mục 1.2, `PRODUCT_POLICY.md` mục 5.1).
-- App đã phát hành chuyển ở lần phát hành kế có sửa giao diện. Repo fork chỉ áp cho màn hình của mình.
+**Màn đầu tiên (`MUST`)**, thứ người dùng thấy khi mở phần mềm:
+
+1. Máy tính: cột trái 4-6 mục, mỗi mục có biểu tượng và chữ. Di động: thanh dưới 3-5 mục. Mục ít dùng gom vào "Cài đặt" hoặc "Công cụ khác".
+   App chỉ có một việc thì bỏ cột trái.
+2. Một câu trạng thái nói thẳng tình hình, vd. "Máy của bạn đang an toàn" hay "Có 3 việc nên làm".
+3. Một nút chính. Không đặt hai nút làm cùng một việc, không lặp logo và tên sản phẩm trong nội dung khi thanh đầu đã có.
+4. Số liệu, tuỳ chọn nâng cao, nhật ký nằm sau một lần bấm. Danh sách chỉ có một trang thì ẩn phần phân trang, vẫn giữ bộ chọn số bản ghi.
+5. Việc xoá hay khó hoàn tác `MUST NOT` được đánh dấu sẵn; hỏi ở bước xác nhận.
+
+- Các trường `primary-from`, `primary-to`, `primary-shadow`, `glow` và nhóm `glass`, `button-edge`, `shadow-*` của khối `app` còn trong token để
+  website và bản cũ không gãy. App `MUST NOT` dùng chúng. Repo con `MUST NOT` tự đặt mã chuyển màu, bóng hay độ mờ.
+- Flutter dùng widget của gói `tsumind_ui`, không tự vẽ lại.
+- Website không đổi theo mục này: giữ giao diện website chung (mục 1.2, `PRODUCT_POLICY.md` mục 5.1).
+- App đã phát hành chuyển ở lần phát hành kế có sửa giao diện; màn mới làm phẳng ngay. Repo fork chỉ áp cho màn hình của mình.
 
 ### 5.2. Ô nhập phải gõ được tiếng Việt trên Android (`MUST`, v5.5.0, phiếu KN-0114)
 
