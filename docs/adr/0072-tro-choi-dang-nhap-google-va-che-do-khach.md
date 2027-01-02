@@ -85,12 +85,13 @@ Xếp hạng cần máy chủ nhận dữ liệu người chơi, là đường m
 
 ### 2.5. Pháp lý trước khi mở xếp hạng tại Việt Nam
 
-Theo nguồn thứ cấp, **chưa đối chiếu văn bản gốc**: Nghị định 147/2024/NĐ-CP đặt điều kiện cho trò chơi điện tử trên mạng: giấy phép, giấy chứng nhận
-cung cấp dịch vụ hoặc giấy xác nhận phát hành, xác thực người chơi bằng
-số điện thoại Việt Nam, quy định riêng cho trẻ em. Trò chơi có đăng nhập và xếp hạng trên máy chủ có thể thuộc diện này. Trò chơi tải về, không
-tương tác với máy chủ cũng là một loại (G4) trong cách phân loại. Nếu đúng vậy, nghĩa vụ có thể áp cho cả trò chơi không có đăng nhập. Mọi ý trên **cần xác minh** bằng văn bản gốc. Dữ liệu người chơi còn theo Luật 91/2025. Phase TC1 `MUST` trình chủ dự án kết luận trước khi mở xếp hạng
-cho người chơi ở Việt Nam. Trò chơi chỉ có đăng nhập để sao lưu thì xác minh ở Phase TC0, trình chủ dự án trước lần phát hành đầu có nút
-đăng nhập tại Việt Nam. Agent không tự nộp hồ sơ (ADR-0062).
+Đã đối chiếu văn bản gốc ngày 02/01/2027, chi tiết ở [`LEGAL_COMPLIANCE.md`](../LEGAL_COMPLIANCE.md) mục 4.4. Nghị định 147/2024/NĐ-CP còn hiệu lực. Theo chữ của Điều 37, trò chơi tải về, không
+tương tác với máy chủ là loại G4: cũng chỉ doanh nghiệp được phát hành, khi có Giấy chứng nhận cung cấp dịch vụ và Giấy xác nhận thông báo phát hành. Nghĩa vụ này
+**không phụ thuộc** việc trò chơi có đăng nhập hay không (một điểm về định nghĩa dịch vụ còn cần luật sư xác nhận). Xếp hạng trên máy chủ nhiều khả năng thành loại G2. Yêu cầu xác thực người chơi bằng số điện thoại không khớp với
+chế độ khách ở mục 2.2.
+
+Dữ liệu người chơi còn theo Luật 91/2025. Chủ dự án `MUST` nhận kết luận này và chọn hướng trước lần phát hành đầu có nút đăng nhập tại Việt Nam (Phase TC0) và trước khi mở
+xếp hạng (Phase TC1). Agent không tự nộp hồ sơ (ADR-0062).
 
 ### 2.6. Trẻ em
 
@@ -98,6 +99,13 @@ Không hỏi tuổi chỉ để bật đăng nhập sao lưu (ADR-0070 mục 2.6
 người chơi dưới 13 tuổi thì theo chính sách Gia đình của Google Play: đọc lại chính sách đó và ghi ngày đọc trước khi bật đăng nhập; chưa chắc
 thì bản đó chỉ có chế độ khách. Bản quốc tế có quảng cáo chỉ dành cho người từ 13 tuổi (ADR-0069 mục 2.3). Xếp hạng giữ dữ liệu trên máy chủ nên trẻ em cần người đại diện đồng ý
 (`LEGAL_COMPLIANCE.md`; mốc tuổi của NĐ 147/2024 khác mốc của luật dữ liệu cá nhân, **cần xác minh**). Phase TC1 chốt cách xin đồng ý trước khi mở.
+
+Đã đọc ngày 02/01/2027 ([chính sách dữ liệu của Google API](https://developers.google.com/terms/api-services-user-data-policy), [chính sách Gia đình của Google Play](https://support.google.com/googleplay/android-developer/answer/9893335)):
+
+- Trò chơi **chủ yếu dành cho trẻ em**: Google không cho dùng đăng nhập Google hay API nào đọc dữ liệu tài khoản Google. Bản đó `MUST` chỉ có chế độ khách.
+- Trò chơi cho **cả trẻ em và người lớn**: đăng nhập chỉ được là tuỳ chọn, chơi được toàn bộ mà không cần đăng nhập. Trên Google Play, nút đăng nhập `MUST` nằm sau bước hỏi tuổi trung lập
+  (không gợi ý đáp án) và không hiện cho trẻ em. Bước này thay câu "không hỏi tuổi" ở trên cho riêng loại này; tuổi chỉ dùng trên máy, không gửi đi.
+- Trò chơi chỉ khai từ 13 tuổi trở lên: theo mục 2.1. Nhóm tuổi phải đúng với nội dung và hình ảnh, khai cao hơn để né chính sách là vi phạm.
 
 ### 2.7. Sửa điểm nào của ADR cũ
 
