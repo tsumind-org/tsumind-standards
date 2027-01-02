@@ -48,7 +48,11 @@
    "het": 1798945085
   }
  ],
- "the": null,
+ "the": {
+  "may": "dell",
+  "nhanh": "dell/feat/loc-ip-doi",
+  "het": 1798908026
+ },
  "adr": [
   {
    "so": 66,
@@ -102,6 +106,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798902626,
+   "may": "dell",
+   "nhanh": "dell/feat/loc-ip-doi",
+   "viec": "giu"
+  },
   {
    "luc": 1798901885,
    "may": "dell",
@@ -1072,12 +1082,6 @@
    "may": "dell",
    "nhanh": "dell/docs/adr-tsuclass",
    "viec": "nha"
-  },
-  {
-   "luc": 1798829975,
-   "may": "dell",
-   "nhanh": "dell/docs/adr-tsuclass",
-   "viec": "giu"
   }
  ]
 }
