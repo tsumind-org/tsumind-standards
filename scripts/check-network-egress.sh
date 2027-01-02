@@ -497,6 +497,7 @@ RE_FCM = re_ten(FCM_HOSTS)
 RE_PHAT_CON = re.compile(r"(?i)[\w-]\.(?:" + "|".join(re.escape(d) for d in sorted(may_phat)) + r")(?![\w-]|\.\w)") if may_phat else None
 DART_HTTP = re.compile(r"\bUri\.http\s*\(|\bscheme\s*[:=]\s*[\"'](?:http|ws)[\"']")
 
+ten_he_khai = {h.lower() for h in update_hosts + browser_hosts + exc_hosts}
 RE_DRIVE_CON = re.compile(r"(?i)[\w}*-]\.(?:" + "|".join(re.escape(d) for d in sorted(DRIVE_HOSTS)) + r")(?![\w-]|\.\w)")
 RE_DRIVE = re_ten(DRIVE_HOSTS)
 PHAM_VI = re.compile(r"(?i)googleapis\.com/auth/([\w.-]*)")
@@ -507,6 +508,23 @@ PHAM_VI_TEN = re.compile(r"(?i)scopes?(?:hint)?\b[^;]*[\"'](email|profile|openid
 PHAM_VI_TEN_KHOI = re.compile(r"(?i)scopes?(?:hint)?\b\s*[:=(]?\s*(?:const\s*)?(?:<\s*\w+\s*>\s*)?[\[{][^\]};]*[\"'](email|profile|openid)[\"']")
 DRIVE_HTTP = re.compile(r"(?i)\b(?:http|ws)://(?:[^/\s\"']*@)?(?:" + "|".join(re.escape(d) for d in sorted(DRIVE_HOSTS)) + r")(?![\w-]|\.\w)")
 DRIVE_URI = re.compile(r"(?i)\bUri(?:\.https?)?\s*\([^;]*[\"'](?:" + "|".join(re.escape(d) for d in sorted(DRIVE_HOSTS)) + r")[\"']")
+# ADR-0072 mục 2.3: trò chơi chỉ sao lưu, không lấy định danh, không nạp script của Google, không gọi miền con chưa khai của hệ.
+DINH_DANH = re.compile(r"(?<![A-Za-z])(?i:openid)(?![A-Za-z])|(?<![A-Za-z])(?:id|ID)_?[Tt](?:oken|OKEN)|Id_?Token")
+# email, profile ghép chung chuỗi với phạm vi của Google: 'https://.../auth/drive.appdata email profile'.
+PHAM_VI_GHEP = re.compile(r"(?i)googleapis\.com/auth/[\w.-]+[ +]+(?:email|profile)\b|\b(?:email|profile)[ +]+https://www\.googleapis\.com/auth/")
+GSI_WEB = re.compile(r"(?i)accounts\.google\.com/gsi|apis\.google\.com/js|\bgoogle\.accounts\.(?:id|oauth2)\b|\bg_id_(?:onload|signin)\b")
+# Khoảng cách có chặn để một dòng .js nén rất dài không làm cổng treo.
+NOI_LUU = (r"(?:\b(?:local|session)Storage\b|\bdocument\.cookie\b|(?<!encrypted)SharedPreferences\b[^;]{0,120}?\.\s{0,80}(?:set|put)[A-Z]|prefs\w{0,40}\s{0,80}\.\s{0,80}set[A-Z]\w{0,40}"
+           r"|\bputString\b|\bwriteAs(?:String|Bytes)(?:Sync)?\b)")
+MA_GOOGLE = r"(?:(?:access|refresh)_?token|serverAuthCode|\.\s{0,80}(?:email|photoUrl)\b)"
+LUU_MA = re.compile(f"(?i){NOI_LUU}[^;]{{0,200}}?{MA_GOOGLE}|{MA_GOOGLE}[^;]{{0,200}}?{NOI_LUU}")
+# Cùng một câu lệnh viết trên nhiều dòng (kiểu dart format).
+LUU_MA_KHOI = re.compile(f"(?i){NOI_LUU}[^;{{}}]{{0,300}}?{MA_GOOGLE}")
+XOA_MA = re.compile(r"\.\s*(?:remove(?:Item)?|delete)\s*\([^()\n]{0,200}\)")
+TEN_HE = re.compile(r"(?i)(?<![\w.${}*-])([\w.${}*-]*)\.tsumind\.com(?![\w-]|\.\w)")
+URI_TEN = re.compile(r"(?i)\bUri\.https?\s*\(\s*[\"']([\w.-]+\.[a-z]{2,})(?::\d+)?[\"']")
+CUOI_DONG = re.compile(r"(?:^|[\s;])//\s")
+MA_HOA_CHUOI = re.compile(r"\\[nrt]|%[0-9A-Fa-f]{2}")
 QC_CAM = re.compile(r"\b(\w*(?:BannerAd|InterstitialAd|AppOpenAd|NativeAd|AdWidget|AdView))\b")
 CHU_THICH = re.compile(r"/\*.*?\*/|(?<!:)//[^\n]*", re.S)
 
@@ -522,6 +540,21 @@ def doi_so(t, i):
         if sau == 0:
             return t[i:j]
     return t[i:]
+
+LOI_LUU_MA = "ghi mã truy cập Google hoặc email của người chơi ra nơi lưu thường (ADR-0070 mục 2.2, ADR-0072 mục 2.3)"
+
+def gon_dong(s):
+    """Bỏ chú thích cuối dòng và ký tự mã hoá (\\n, %20) để không báo nhầm, không bị che."""
+    # Chỉ tìm sau dấu nháy cuối cùng: '//' nằm trong chuỗi thì không phải chú thích, và dòng dài không bị dò lại nhiều lần.
+    m = CUOI_DONG.search(s, max(s.rfind(q) for q in "\"'`") + 1)
+    return MA_HOA_CHUOI.sub(" ", s[:m.start()] if m else s)
+
+def loi_ten_he(s):
+    """Tên miền con của hệ chưa khai đúng tên trong một dòng của trò chơi, hoặc None."""
+    for x in TEN_HE.finditer(s):
+        if x.group(0).lower() not in ten_he_khai:
+            return f"nhắc tên miền con chưa khai '{x.group(0)}' - khai đúng tên ở update_hosts hoặc allow_open_in_browser; chưa được gửi điểm đi đâu (ADR-0072 mục 2.4)"
+    return None
 
 def loi_tro_choi(rel, s):
     """Vi phạm ADR-0069, ADR-0070 mục 3 trong một dòng mã, hoặc None."""
@@ -543,6 +576,20 @@ def loi_tro_choi(rel, s):
             return "phạm vi quyền Google ngoài drive.appdata (ADR-0070 mục 2.2)"
         if any(x.group(1) != "driveAppdataScope" for x in PHAM_VI_TAT.finditer(s)) or PHAM_VI_TEN.search(s):
             return "phạm vi quyền Google ngoài drive.appdata (ADR-0070 mục 2.2)"
+        s = gon_dong(s)
+        if PHAM_VI_GHEP.search(s):
+            return "phạm vi quyền Google ngoài drive.appdata (ADR-0070 mục 2.2)"
+        if DINH_DANH.search(s):
+            return "lấy định danh Google (openid, ID token) - trò chơi chỉ được sao lưu, xếp hạng chờ Phase TC1 (ADR-0072 mục 2.4)"
+        if GSI_WEB.search(s):
+            return "nạp script đăng nhập của Google hoặc One Tap (ADR-0072 mục 2.3)"
+        if LUU_MA.search(XOA_MA.sub(" ", s)):
+            return LOI_LUU_MA
+        for x in URI_TEN.finditer(s):
+            h = x.group(1).lower()
+            if not any(h == a or h.endswith("." + a) for a in allowed):
+                return f"gọi máy chủ chưa khai '{h}' (ADR-0008 mục 2.1)"
+        return loi_ten_he(s)
     return None
 
 def loi_0037(rel, s):
@@ -847,6 +894,19 @@ for rel in files():
         for mt in PHAM_VI_TEN_KHOI.finditer(sach):
             if "\n" in mt.group(0):  # trên một dòng thì loi_tro_choi đã báo
                 viol.append(f"{rel}:{sach.count(chr(10), 0, mt.start(1)) + 1}: phạm vi quyền Google ngoài drive.appdata (ADR-0070 mục 2.2)")
+
+    if drive_hosts and not la_thu:
+        if ext in CODE_EXT:
+            sach = XOA_MA.sub(" ", bo_chu_thich(text))
+            for mt in LUU_MA_KHOI.finditer(sach):
+                if "\n" in mt.group(0):
+                    viol.append(f"{rel}:{sach.count(chr(10), 0, mt.start()) + 1}: {LOI_LUU_MA}")
+        # Tệp cấu hình đóng gói cùng app và mã sinh: vòng dò từng dòng bên dưới không đọc tới.
+        if "/assets/" in "/" + rel and ext in {".json", ".yaml", ".yml", ".toml"} or base.startswith(".env") or ext in CODE_EXT and GENERATED.search(base):
+            for n, ln in enumerate(text.splitlines(), 1):
+                loi = None if COMMENT_LINE.match(ln) else loi_ten_he(gon_dong(ln))
+                if loi:
+                    viol.append(f"{rel}:{n}: {loi}")
 
     if ext in CODE_EXT and not la_thu and (
             not GENERATED.search(base) and "/generated/" not in "/" + rel or ads_dir and rel.startswith(ads_dir)):

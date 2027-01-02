@@ -15,11 +15,10 @@ không có máy chủ nào nhận dữ liệu người chơi; ai không đăng n
 
 ### 2.1. Tuỳ chọn thật sự
 
-- Nút "Đăng nhập Google để sao lưu" chỉ nằm trong Cài đặt. `MUST NOT` tự mở hộp đăng nhập, tự nhắc, hay đặt nút ở màn hình chính, cuối ván.
+- Nút đăng nhập nằm ở màn hình chọn lối vào lần đầu (ADR-0072 mục 2.1) và trong Cài đặt. `MUST NOT` tự mở hộp đăng nhập, tự nhắc, hay đặt nút ở cuối ván.
 - Không đăng nhập thì chơi đủ mọi thứ. Đăng nhập không kèm phần thưởng.
 - Trước khi mở trang của Google phải có hộp thoại ngắn nói rõ sao lưu gì, lưu ở đâu, xoá thế nào.
 
-(Vị trí nút đã sửa bởi ADR-0072 mục 2.1: có ở màn hình đầu.)
 
 ### 2.2. Dữ liệu và quyền
 
@@ -43,9 +42,8 @@ Website của trò chơi chỉ hướng dẫn cách làm trong app và trong tra
 ### 2.5. Không làm
 
 - **Chưa làm đăng nhập Facebook.** Facebook chỉ cho biết người dùng là ai, không có nơi lưu ván chơi, nên phải có máy chủ riêng giữ dữ liệu; SDK của Meta lại tự gửi dữ liệu. SDK Facebook vẫn bị cấm.
-- Không bảng xếp hạng, không danh sách bạn, không Google Play Games.
+- Không danh sách bạn, không Google Play Games. Xếp hạng trên hệ thống chỉ theo ADR-0072 mục 2.4, chưa mở.
 
-(Bảng xếp hạng đã sửa bởi ADR-0072 mục 2.4.)
 
 ### 2.6. Trẻ em và khai báo
 
@@ -56,7 +54,7 @@ Website của trò chơi chỉ hướng dẫn cách làm trong app và trong tra
 ## 3. Cổng kiểm
 
 - `network-egress.json` khai `"game_cloud_save": {"adr", "hosts", "purpose"}`; `hosts` chỉ lấy trong ba máy chủ ở mục 2.3. `check-network-egress.sh` từ chối khi sản phẩm không có ở bảng mục 4,
-  máy chủ khác hoặc miền con, khai các máy chủ này ở danh sách khác, lối không mã hoá, phạm vi quyền khác `drive.appdata` (kể cả `email`, `profile`, `openid`), gói `google_sign_in` mà chưa khai, gói Facebook, và mọi máy chủ khác của Google hay Facebook ở các danh sách còn lại.
+  máy chủ khác hoặc miền con, khai các máy chủ này ở danh sách khác, lối không mã hoá, phạm vi quyền khác `drive.appdata` (kể cả `email`, `profile`, `openid`), yêu cầu hay đọc ID token, thư viện đăng nhập web của Google, mã truy cập hoặc email ghi vào `localStorage`, cookie, `SharedPreferences` hay tệp thường (chỉ các cách viết thường gặp, không thấy giá trị qua biến trung gian), miền con của `tsumind.com` chưa khai, gói `google_sign_in` mà chưa khai, gói Facebook, và mọi máy chủ khác của Google hay Facebook ở các danh sách còn lại.
 - `tsumind-game-kit` chỉ chứa phần không chạm mạng: giao diện kho sao lưu, khuôn dữ liệu, kiểm và ghép bản sao lưu. Lớp gọi Google (`google_sign_in`, Drive) nằm ở gói riêng
   trong repo của trò chơi đã duyệt, vì `game_cloud_save` chỉ nhận `kind` là `app`. Nhờ vậy trò chưa được duyệt không bị kéo theo thư viện đăng nhập qua phụ thuộc.
 - `check-central-login.sh` sẽ nêu `google_sign_in` ở luật `L2-sdk-nha-cung-cap`. Repo đã duyệt khai trong `.central-login-allow`: `L2-sdk-nha-cung-cap <đường dẫn gói đăng nhập>  # ADR-0070`.
@@ -65,7 +63,7 @@ Website của trò chơi chỉ hướng dẫn cách làm trong app và trong tra
 
 ## 4. Sản phẩm được duyệt
 
-Mỗi dòng `MUST` do chủ dự án duyệt. Agent không tự thêm. (Đã sửa bởi ADR-0072 mục 2.3: mọi trò chơi được duyệt sẵn, agent thêm dòng.) Trò chơi chưa có dòng ở đây thì không hiện nút đăng nhập.
+Chủ dự án đã yêu cầu cho mọi trò chơi (ADR-0072 mục 2.3), nên agent tự thêm dòng bằng PR của bộ quy ước. Sản phẩm không phải trò chơi thì `MUST NOT` thêm. Trò chơi chưa có dòng ở đây thì không hiện nút đăng nhập.
 
 | Trò chơi | `product` | Duyệt |
 | --- | --- | --- |

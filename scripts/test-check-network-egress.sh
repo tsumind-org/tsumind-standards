@@ -621,6 +621,55 @@ d=$(gd gd-pv-lanh); printf 'final w = PopScope(\n  child: Text("email"),\n);\nfi
 for k in drive drive.file drive.appdata.readonly userinfo.email; do
   d=$(gd gd-pv); echo "const a = 'https://www.googleapis.com/auth/$k';" > "$d/app/lib/b.dart"; expect 1 "phạm vi quyền $k" "$d" "ngoài drive.appdata"
 done
+# ADR-0072: trò đã duyệt sao lưu vẫn không được lấy định danh, nạp script Google, lưu mã ra nơi thường, gọi miền con của hệ
+g72() { local d; d=$(gd "$1"); printf '%s\n' "$3" > "$d/app/lib/$2"; echo "$d"; }
+d=$(g72 g72-rank b.dart "final u = Uri.parse('https://rank.tsumind.com/score');"); expect 1 "miền con tsumind.com chưa khai" "$d" "rank.tsumind.com"
+d=$(g72 g72-rank2 b.dart "final u = Uri.https('rank.tsumind.com', '/score');"); expect 1 "Uri.https tới miền con chưa khai" "$d" "ADR-0072 mục 2.4"
+d=$(g72 g72-rank3 b.dart "final u = 'https://' + ten + '.tsumind.com/score';"); expect 1 "ghép tên miền con" "$d" "ADR-0072 mục 2.4"
+d=$(g72 g72-goc b.dart "final u = Uri.parse('https://tsumind.com/versions/hop-nhat-hinh-tron.json');"); expect 0 "miền đã khai vẫn đạt" "$d" "LƯU Ý: game_cloud_save"
+d=$(g72 g72-pv b.dart "const s = 'openid https://www.googleapis.com/auth/drive.appdata';"); expect 1 "openid ghép chung chuỗi phạm vi" "$d" "định danh Google"
+d=$(g72 g72-pv2 b.dart "const s = 'https://www.googleapis.com/auth/drive.appdata openid';"); expect 1 "openid đứng sau trong chuỗi" "$d" "định danh Google"
+d=$(g72 g72-id b.dart "final t = tk.authentication.idToken;"); expect 1 "đọc ID token" "$d" "định danh Google"
+d=$(g72 g72-gsi b.html '<script src="https://accounts.google.com/gsi/client" async></script>'); expect 1 "nạp script GIS" "$d" "ADR-0072 mục 2.3"
+d=$(g72 g72-tap b.js "google.accounts.id.prompt();"); expect 1 "One Tap" "$d" "One Tap"
+d=$(g72 g72-luu b.js "localStorage.setItem('g', r.access_token);"); expect 1 "lưu mã vào localStorage" "$d" "mã truy cập Google"
+d=$(g72 g72-luu2 b.js "localStorage.setItem('diem', 12);"); expect 0 "lưu điểm khách vào localStorage" "$d" "LƯU Ý: game_cloud_save"
+# Các cách viết thường gặp (rà #701): lưu mã, định danh, tên miền con.
+g72x() { d=$(g72 "$2" "$3" "$4"); expect "$1" "$5" "$d" "${6:-}"; }
+g72x 1 g72-l1 b.dart "_prefs.setString('t', a.accessToken);" "prefs có dấu gạch dưới" "mã truy cập Google"
+g72x 1 g72-l2 b.dart "prefs.setString(
+  'g',
+  auth.accessToken,
+);" "lưu mã viết nhiều dòng" "mã truy cập Google"
+g72x 1 g72-l3 b.dart "File('t').writeAsString(a.accessToken);" "ghi mã ra tệp" "mã truy cập Google"
+g72x 1 g72-l4 b.kt 'p.edit().putString("access_token", t)' "putString của Kotlin" "mã truy cập Google"
+g72x 1 g72-l5 b.dart "prefs.setString('e', account.email);" "lưu email người chơi" "email của người chơi"
+g72x 0 g72-l6 b.js "localStorage.removeItem('access_token');" "dọn mã cũ không bị báo" "LƯU Ý: game_cloud_save"
+g72x 0 g72-l7 b.dart "await secure.write(key: 'g', value: a.accessToken);" "lưu bằng kho khoá" "LƯU Ý: game_cloud_save"
+g72x 0 g72-l8 b.dart "FlutterSecureStorage(aOptions: AndroidOptions(encryptedSharedPreferences: true))
+  .write(key: 'access_token', value: t);" "kho khoá dùng encryptedSharedPreferences" "LƯU Ý: game_cloud_save"
+g72x 0 g72-l9 b.kt 'val p = EncryptedSharedPreferences.create(c, "access_token", k, a, b)' "EncryptedSharedPreferences của Kotlin" "LƯU Ý: game_cloud_save"
+g72x 0 g72-l10 b.dart "await prefs.setInt('diem', d); final h = a.accessToken;" "hai câu lệnh không liên quan" "LƯU Ý: game_cloud_save"
+g72x 0 g72-l11 b.dart "void f(SharedPreferences prefs,
+  String accessToken) {}" "tham số không phải lệnh lưu" "LƯU Ý: game_cloud_save"
+g72x 1 g72-l12 b.dart "(await SharedPreferences.getInstance()).setString('g', a.accessToken);" "lưu qua getInstance" "mã truy cập Google"
+g72x 1 g72-x1 b.dart "await dio.delete('https://rank.tsumind.com/diem');" "lệnh delete tới miền chưa khai" "rank.tsumind.com"
+g72x 1 g72-x2 b.dart "api.delete(a.idToken);" "gửi ID token bằng delete" "định danh Google"
+g72x 1 g72-d1 b.kt 'b.requestIdToken(cid)' "requestIdToken" "định danh Google"
+g72x 1 g72-d2 b.kt 'GoogleIdTokenCredential.createFrom(x)' "GoogleIdTokenCredential" "định danh Google"
+g72x 1 g72-d3 b.dart "const s = 'scope=a%20openid';" "openid sau %20" "định danh Google"
+g72x 1 g72-d4 b.dart "const s = 'https://www.googleapis.com/auth/drive.appdata email profile';" "email ghép chuỗi phạm vi" "ngoài drive.appdata"
+g72x 0 g72-d5 b.dart "final a = f(); // không lấy idToken" "chú thích cuối dòng" "LƯU Ý: game_cloud_save"
+g72x 0 g72-d6 b.dart "final invalidToken = android_token;" "invalidToken không phải ID token" "LƯU Ý: game_cloud_save"
+g72x 1 g72-t1 b.g.dart "const u = 'https://rank.tsumind.com/score';" "miền con trong tệp sinh" "rank.tsumind.com"
+g72x 1 g72-t2 b.dart "final u = Uri.https('rank.gia-la.workers.dev', '/score');" "Uri.https tới máy chủ lạ" "chưa khai 'rank.gia-la.workers.dev'"
+g72x 0 g72-t3 b.dart "const t = 'Trang web:\\ntsumind.com https%3A%2F%2Ftsumind.com';" "ký tự mã hoá trước miền đã khai" "LƯU Ý: game_cloud_save"
+g72x 1 g72-t4 b.dart "const t = 'a\\nrank.tsumind.com';" "ký tự mã hoá trước miền chưa khai" "'rank.tsumind.com'"
+d=$(gd g72-t5); mkdir -p "$d/app/assets"; echo '{"u":"https://rank.tsumind.com/score"}' > "$d/app/assets/c.json"; expect 1 "miền con trong assets" "$d" "rank.tsumind.com"
+# Một dòng .js nén rất dài không được làm cổng treo.
+d=$(gd g72-dai); python3 -c 'print("const a=\"" + "A" * 200000 + "\";" + "localStorage.a=1;acc_tok=2;" * 6000 + "\n" + "// " * 60000 + "\"x\"")' > "$d/app/lib/b.js"
+t0=$SECONDS; expect 0 "dòng rất dài vẫn đạt" "$d" "LƯU Ý: game_cloud_save"
+if [ $((SECONDS - t0)) -gt 60 ]; then echo "  HỎNG  dòng rất dài mất $((SECONDS - t0)) giây"; exit 1; fi
 d=$(gd gd-pvt); echo 'final a = DriveApi.driveFileScope;' > "$d/app/lib/b.dart"; expect 1 "hằng DriveApi.driveFileScope" "$d" "ngoài drive.appdata"
 d=$(gd gd-pvd); echo 'final a = DriveApi.driveAppdataScope;' > "$d/app/lib/b.dart"; expect 0 "hằng DriveApi.driveAppdataScope" "$d"
 for k in "scopes: ['email']" "scopes = <String>['openid', 'x']" "CalendarApi.calendarScope"; do

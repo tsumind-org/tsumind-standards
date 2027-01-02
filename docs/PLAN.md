@@ -1208,11 +1208,18 @@ Nghiệm thu: 15 token không còn trên dashboard (hoặc có lý do giữ lạ
 ## Phase TC0 - Hai lối vào cho trò chơi (ADR-0072, làm ngay, không chờ TC1)
 
 - [ ] `tsumind-game-kit`: màn hình hai lối vào, kho điểm khách, phép thử ở ADR-0072 mục 3. Lớp gọi Google không nằm trong game-kit (ADR-0070 mục 3).
+- [ ] Xác minh bằng văn bản gốc Nghị định 147/2024: trò chơi tải về không có đăng nhập, và trò chơi chỉ có đăng nhập để sao lưu, có phải xin giấy chứng nhận hay giấy xác nhận không. Trình chủ dự án trước lần phát hành đầu có nút đăng nhập tại Việt Nam.
+- [ ] Đọc chính sách Gia đình của Google Play và điều khoản của Google Sign-In (có cho dùng trong dịch vụ hướng tới trẻ em không), chốt nhóm tuổi khai của từng trò chơi, ghi ngày đọc.
+
+Nghiệm thu: test ở ADR-0072 mục 3 đạt trên một trò chơi thật (đăng nhập, khách, đổi tài khoản, xoá bản Drive rồi đăng nhập lại, gỡ cài đặt); `check-network-egress.sh` đạt; chủ dự án đã nhận kết luận pháp lý.
 
 ## Phase TC1 - Xếp hạng trò chơi dùng chung (ADR-0072, chủ dự án yêu cầu 02/01/2027)
 
 - [ ] Xác minh Nghị định 147/2024 bằng văn bản gốc; trình chủ dự án kết luận trước khi mở xếp hạng tại Việt Nam.
 - [ ] Thiết kế máy chủ xếp hạng (gói miễn phí, dữ liệu tối thiểu, chống điểm giả, xoá dữ liệu, biệt danh có lọc và báo cáo), `THREAT_MODEL` trước mã.
-- [ ] Sửa `check-network-egress.sh` và test: máy chủ xếp hạng, quyền `openid`, mọi trò chơi, chặn miền con `tsumind.com` chưa khai.
+- [ ] Sửa `check-network-egress.sh` và test: khối khai máy chủ xếp hạng, cho quyền `openid` chỉ khi có khối đó.
 - [ ] Cách xin đồng ý cho trẻ em; trang xoá dữ liệu; trang quyền riêng tư, An toàn dữ liệu, hồ sơ cửa hàng.
+- [ ] Thời hạn lưu từng loại dữ liệu; cách xoay khoá HMAC mà không mất hạng; giới hạn tần suất; chủ dự án duyệt thiết kế máy chủ trước khi viết mã.
+
+Nghiệm thu: chủ dự án đã duyệt thiết kế và kết luận pháp lý; xoá dữ liệu chạy được từ trò chơi và website; điểm giả bị từ chối trong test; cổng mạng có khối cho máy chủ xếp hạng và test đạt.
 
