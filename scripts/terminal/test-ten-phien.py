@@ -84,7 +84,7 @@ class T(unittest.TestCase):
             self.assertEqual(self.chay(*a), (2, ""), a)
         self.git("config", "tsumind.may", "may-la")
         self.assertEqual(self.chay("dieu-phoi"), (2, ""))
-        for url in ("/tmp", "../x/y", "/home/u/a/b", "C:/a/b", "file:///a/b", "github.com:x/a/b", "https://github.com/a/..", "https://github.com/a/-rf",
+        for url in ("/tmp", "../x/y", "/home/u/a/b", "C:/a/b", "file:///a/b", "file:/a/b", "https:/a/b", "https://github.com/a/b\x1b[1m", b"https://github.com/a/b\xff", "github.com:x/a/b", "https://github.com/a/..", "https://github.com/a/-rf",
                     "https://github.com/a/.git", "https://github.com/a/$(id)"):
             self.dat("dell", url)
             self.assertEqual(self.chay("dieu-phoi"), (2, ""), url)
