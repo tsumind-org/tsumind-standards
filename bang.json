@@ -14,10 +14,12 @@
     "templates/app-ui/README.md",
     "docs/ECOSYSTEM_IDENTITY.md",
     "scripts/terminal/README.md",
-    "logs/state/dell.md"
+    "logs/state/dell.md",
+    "tokens/design-tokens.json",
+    "tokens/tokens.css"
    ],
-   "viec": "ADR-0074 kiểu phẳng + chuẩn bộ cài",
-   "het": 1798916004
+   "viec": "bo góc app theo ADR-0074",
+   "het": 1798916332
   }
  ],
  "the": null,
@@ -69,6 +71,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798873132,
+   "may": "dell",
+   "nhanh": "dell/feat/giao-dien-phang",
+   "viec": "nhan",
+   "vung": [
+    "tokens/design-tokens.json",
+    "tokens/tokens.css"
+   ]
+  },
   {
    "luc": 1798872804,
    "may": "dell",
@@ -1020,12 +1032,6 @@
    "may": "dell",
    "nhanh": "dell/feat/nhip-khung-hinh",
    "viec": "giu"
-  },
-  {
-   "luc": 1798817488,
-   "may": "dell",
-   "nhanh": "dell/feat/nhip-khung-hinh",
-   "viec": "nha"
   }
  ]
 }
