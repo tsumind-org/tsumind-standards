@@ -1,6 +1,16 @@
 {
  "v": 1,
- "vung": [],
+ "vung": [
+  {
+   "may": "dell",
+   "nhanh": "dell/docs/state-kieu-phang",
+   "vung": [
+    "logs/state/dell.md"
+   ],
+   "viec": "ghi xong đợt kiểu phẳng",
+   "het": 1798929212
+  }
+ ],
  "the": null,
  "adr": [
   {
@@ -50,6 +60,15 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798886012,
+   "may": "dell",
+   "nhanh": "dell/docs/state-kieu-phang",
+   "viec": "nhan",
+   "vung": [
+    "logs/state/dell.md"
+   ]
+  },
   {
    "luc": 1798880062,
    "may": "dell",
@@ -1014,19 +1033,6 @@
    "may": "dell",
    "nhanh": "dell/phieu/xd-0122",
    "viec": "nha"
-  },
-  {
-   "luc": 1798822224,
-   "may": "dell",
-   "nhanh": "dell/feat/chan-can-thiep",
-   "viec": "nhan",
-   "vung": [
-    "docs/APP_INTEGRITY.md",
-    "docs/PLAN.md",
-    "docs/adr/0056-chan-dung-khi-bi-can-thiep.md",
-    "scripts/check-install-update.sh",
-    "scripts/test-check-install-update.sh"
-   ]
   }
  ]
 }
