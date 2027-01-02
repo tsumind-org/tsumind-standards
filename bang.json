@@ -11,6 +11,23 @@
    ],
    "viec": "Thiết kế máy chủ xếp hạng trò chơi (Phase TC1)",
    "het": 1798919577
+  },
+  {
+   "may": "lm",
+   "nhanh": "lm/docs/mot-ten-tsumind",
+   "vung": [
+    "docs/ECOSYSTEM_IDENTITY.md",
+    "docs/PRODUCT_POLICY.md",
+    "docs/STORE_SUBMISSION.md",
+    "docs/NAMING_CONVENTION.md",
+    "docs/BRAND_GUIDELINES.md",
+    "docs/BRAND_ASSETS.md",
+    "docs/DESIGN_SYSTEM.md",
+    "templates/legal/FOOTER_OWNER.md",
+    "templates/legal/OWNER_INFO.md"
+   ],
+   "viec": "Mot ten TsuMIND, bo thong tin ca nhan, noi dung tro choi trung tinh (phieu 105)",
+   "het": 1798942756
   }
  ],
  "the": {
@@ -66,6 +83,23 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798899556,
+   "may": "lm",
+   "nhanh": "lm/docs/mot-ten-tsumind",
+   "viec": "nhan",
+   "vung": [
+    "docs/ECOSYSTEM_IDENTITY.md",
+    "docs/PRODUCT_POLICY.md",
+    "docs/STORE_SUBMISSION.md",
+    "docs/NAMING_CONVENTION.md",
+    "docs/BRAND_GUIDELINES.md",
+    "docs/BRAND_ASSETS.md",
+    "docs/DESIGN_SYSTEM.md",
+    "templates/legal/FOOTER_OWNER.md",
+    "templates/legal/OWNER_INFO.md"
+   ]
+  },
   {
    "luc": 1798898400,
    "may": "asus",
@@ -1025,22 +1059,6 @@
     "scripts/terminal/test-giao-dien.py",
     "docs/DISK_AND_WSL_SAFETY.md",
     "docs/MACHINE_REBUILD.md"
-   ]
-  },
-  {
-   "luc": 1798827771,
-   "may": "dell",
-   "nhanh": "dell/docs/bo-ba-cum",
-   "viec": "nhan",
-   "vung": [
-    "scripts/check-ba-cum.py",
-    "scripts/test-check-ba-cum.py",
-    "scripts/check-standards.sh",
-    ".github/workflows/standards.yml",
-    "docs/APPLE_CICD.md",
-    "templates/trang-tai-ve/README.md",
-    "templates/legal/TERMS_OF_USE.md",
-    "templates/legal/OWNER_INFO.md"
    ]
   }
  ]
