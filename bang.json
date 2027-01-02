@@ -2,23 +2,6 @@
  "v": 1,
  "vung": [
   {
-   "may": "lm",
-   "nhanh": "lm/docs/mot-ten-tsumind",
-   "vung": [
-    "docs/ECOSYSTEM_IDENTITY.md",
-    "docs/PRODUCT_POLICY.md",
-    "docs/STORE_SUBMISSION.md",
-    "docs/NAMING_CONVENTION.md",
-    "docs/BRAND_GUIDELINES.md",
-    "docs/BRAND_ASSETS.md",
-    "docs/DESIGN_SYSTEM.md",
-    "templates/legal/FOOTER_OWNER.md",
-    "templates/legal/OWNER_INFO.md"
-   ],
-   "viec": "Mot ten TsuMIND, bo thong tin ca nhan, noi dung tro choi trung tinh (phieu 105)",
-   "het": 1798942756
-  },
-  {
    "may": "asus",
    "nhanh": "asus/feat/cong-xep-hang",
    "vung": [
@@ -35,11 +18,7 @@
    "het": 1798929143
   }
  ],
- "the": {
-  "may": "lm",
-  "nhanh": "lm/docs/mot-ten-tsumind",
-  "het": 1798904627
- },
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -93,6 +72,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798903855,
+   "may": "lm",
+   "nhanh": "lm/docs/mot-ten-tsumind",
+   "viec": "tra",
+   "cua": [
+    "lm",
+    "lm/docs/mot-ten-tsumind"
+   ]
+  },
   {
    "luc": 1798902827,
    "may": "lm",
@@ -1056,18 +1045,6 @@
     "docs/adr/0071-lop-hoc-co-tai-khoan-giao-vien.md",
     "docs/CERTIFICATION.md",
     "docs/LEGAL_COMPLIANCE.md"
-   ]
-  },
-  {
-   "luc": 1798830606,
-   "may": "dell",
-   "nhanh": "dell/docs/bo-ba-cum",
-   "viec": "nhan",
-   "vung": [
-    "docs/PRODUCT_POLICY.md",
-    "AGENTS.md",
-    "docs/SECURITY_BASELINE.md",
-    "scripts/kho/**"
    ]
   }
  ]
