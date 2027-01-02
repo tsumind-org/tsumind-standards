@@ -15,7 +15,7 @@
  "the": {
   "may": "dell",
   "nhanh": "dell/docs/bo-cai-tieng-viet",
-  "het": 1798870380
+  "het": 1798871064
  },
  "adr": [
   {
@@ -60,6 +60,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798865664,
+   "may": "dell",
+   "nhanh": "dell/docs/bo-cai-tieng-viet",
+   "viec": "giu"
+  },
   {
    "luc": 1798864980,
    "may": "dell",
@@ -1015,16 +1021,6 @@
    "cua": [
     "asus",
     "asus/chore/phat-hanh-13.198.0"
-   ]
-  },
-  {
-   "luc": 1798814037,
-   "may": "dell",
-   "nhanh": "dell/feat/giao-viec-giua-cac-may",
-   "viec": "nhan",
-   "vung": [
-    "scripts/tsu-phoi.py",
-    "scripts/test-tsu-phoi.py"
    ]
   }
  ]
