@@ -5,6 +5,14 @@
 ; Phông Segoe UI thay Tahoma/MS Shell Dlg của NSIS (chữ đậm dính nhau, dấu lệch).
 SetFont "Segoe UI" 9
 
+; Bỏ màn chọn thư mục: còn màn chào, nhóm Start (nút "Cài đặt"), màn cuối = 3 lần bấm. Cài chỗ khác thì chạy bộ cài kèm /D=...
+; Mẫu đã nạp MUI2 trước tệp này nên ghi đè được. Macro mới phải bỏ CUSTOMFUNCTION_PRE, nếu không màn kế khai trùng và makensis dừng.
+; Không bỏ màn nhóm Start: lối tắt lấy tên thư mục từ màn đó.
+!macroundef MUI_PAGE_DIRECTORY
+!macro MUI_PAGE_DIRECTORY
+  !undef MUI_PAGE_CUSTOMFUNCTION_PRE
+!macroend
+
 ; Chỉ cần macro này khi phần mềm chạy ở khay: màn cuối mở cửa sổ chính thay vì chỉ nạp xuống khay.
 ; Hàm PHẢI nằm trong macro: Tauri nạp tệp này TRƯỚC khi định nghĩa MAINBINARYNAME. Để ngoài thì biên dịch vẫn xanh
 ; nhưng nút mở chạy một tệp không tồn tại.

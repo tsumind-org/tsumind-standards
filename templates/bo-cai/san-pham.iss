@@ -78,3 +78,11 @@ Name: "{autodesktop}\{#AppTen}"; Filename: "{app}\{#AppExe}"; WorkingDir: "{app}
 [Run]
 ; Mặc định chọn sẵn. Phần mềm chạy ở khay thì thêm Parameters để mở cửa sổ.
 Filename: "{app}\{#AppExe}"; Description: "Mở {#AppTen}"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+// Đã tắt màn xác nhận thì Inno vẫn ghi "Tiếp theo" trên màn cuối trước khi cài: đổi thành "Cài đặt" cho đúng việc nút làm.
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if CurPageID = wpSelectTasks then
+    WizardForm.NextButton.Caption := SetupMessage(msgButtonInstall);
+end;

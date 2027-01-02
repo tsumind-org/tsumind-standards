@@ -16,6 +16,7 @@ ISS = (KHUON / "san-pham.iss").read_text(encoding="utf-8-sig")
 HOOK = (KHUON / "tauri-hooks.nsh").read_text(encoding="utf-8-sig")
 CAU_HINH = json.loads((KHUON / "tauri-nsis.json").read_text(encoding="utf-8"))
 NSI = """!define MUI_ICON "a.ico"
+!define MUI_HEADERIMAGE
 !define MUI_HEADERIMAGE_BITMAP "h.bmp"
 !define MUI_WELCOMEFINISHPAGE_BITMAP "s.bmp"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\\a.exe"
@@ -47,7 +48,7 @@ class T(unittest.TestCase):
         return khoa
 
     def test_khuon_dat(self):
-        self.assertEqual(self.loi({"a.iss": ISS, "b/hooks.nsh": HOOK, "b/tauri.conf.json": json.dumps(CAU_HINH), "c.nsi": NSI}), set())
+        self.assertEqual(self.loi({"a.iss": ISS, "b/installer/hooks.nsh": HOOK, "b/tauri.conf.json": json.dumps(CAU_HINH), "c.nsi": NSI}), set())
 
     def test_khong_co_bo_cai(self):
         ma, ra = self.chay({"a.txt": "x"})
@@ -63,7 +64,7 @@ class T(unittest.TestCase):
         self.assertEqual(self.loi({"a.iss": ISS.replace("DisableWelcomePage=yes", "DisableWelcomePage=no")}), {"DisableWelcomePage"})
         self.assertEqual(self.loi({"a.iss": re.sub(r"(?m)^DisableWelcomePage=.*\n", "", ISS)}), set())  # mặc định của Inno là yes
         self.assertEqual(self.loi({"a.iss": ISS.replace("WizardStyle=modern", "WizardStyle=classic")}), {"WizardStyle"})
-        self.assertEqual(self.loi({"a.iss": ISS.replace("WizardStyle=modern", "wizardstyle = modern dynamic")}), set())
+        self.assertEqual(self.loi({"a.iss": ISS.replace("WizardStyle=modern", "wizardstyle = dynamic modern")}), set())
         self.assertEqual(self.loi({"a.iss": ISS.replace("postinstall skipifsilent", "postinstall skipifsilent unchecked")}), {"Run"})
         self.assertEqual(self.loi({"a.iss": ISS.replace("nowait postinstall", "nowait")}), {"Run"})
         self.assertEqual(self.loi({"a.iss": ISS.encode("utf-16")}), set())
@@ -81,14 +82,63 @@ class T(unittest.TestCase):
         self.assertEqual(self.loi({"a.nsi": NSI + "!insertmacro MUI_PAGE_WELCOME\n!insertmacro MUI_PAGE_DIRECTORY\n"}), {"MUI_PAGE_WELCOME", "MUI_PAGE_DIRECTORY"})
         self.assertEqual(self.loi({"a.nsi": NSI.replace("!define MUI_HEADERIMAGE_BITMAP", ";")}), {"MUI_HEADERIMAGE_BITMAP"})
 
+    def test_inno_them_man(self):
+        for k, v in (("InfoBeforeFile", "a.txt"), ("InfoAfterFile", "a.txt"), ("Password", "x"), ("UserInfoPage", "yes"), ("DisableFinishedPage", "yes")):
+            with self.subTest(k):
+                self.assertEqual(self.loi({"a.iss": ISS.replace("[Languages]", f"{k}={v}\n[Languages]", 1)}), {k})
+        self.assertEqual(self.loi({"a.iss": ISS.replace("[Files]", '[Components]\nName: "a"; Description: "A"\n[Files]', 1)}), {"Components"})
+        self.assertEqual(self.loi({"a.iss": re.sub(r"(?m)^Name: \"desktopicon\".*\n", "", ISS)}), {"Tasks"})
+        self.assertEqual(self.loi({"a.iss": ISS[:ISS.index("[Code]")]}), {"ButtonInstall"})
+        # nhánh #else sai cũng bị bắt
+        self.assertEqual(self.loi({"a.iss": ISS.replace("DisableDirPage=yes", "#ifdef A\nDisableDirPage=yes\n#else\nDisableDirPage=no\n#endif")}), {"DisableDirPage"})
+
+    def test_inno_nhan_dung_tep(self):
+        self.assertEqual(self.loi({"a.iss": "; xem [Setup] ở tệp chính\n[Files]\n"}), set())
+        self.assertEqual(self.loi({"a.iss": ISS + "// x\nLicenseFile=a\n"}), set())  # trong [Code]
+        dau, cuoi = ISS[:ISS.index("[Code]")], ISS[ISS.index("[Code]"):]
+        self.assertEqual(self.loi({"a.iss": dau + '#include "chung\\nut.iss"\n', "chung/nut.iss": cuoi}), set())
+        self.assertEqual(self.loi({"a.iss": ISS + '#include "a.iss"\n'}), set())  # tự gọi mình: dừng
+        self.assertEqual(self.loi({"build/a.iss": "[Setup]\nAppName=A\n"}) >= {"SetupIconFile"}, True)
+
+    def test_mien_chi_trong_chu_thich(self):
+        co = ISS.replace("[Languages]", "LicenseFile=L\nAppComments=BOCAI-MAY: LicenseFile - không phải chú thích\n[Languages]", 1)
+        self.assertEqual(self.loi({"a.iss": co}), {"LicenseFile"})
+
+    def test_nsi_them(self):
+        self.assertEqual(self.loi({"a.nsi": NSI + "!define MUI_FINISHPAGE_RUN_NOTCHECKED\n"}), {"MUI_FINISHPAGE_RUN_NOTCHECKED"})
+        self.assertEqual(self.loi({"a.nsi": NSI.replace("!insertmacro MUI_PAGE_FINISH\n", "")}), {"MUI_PAGE_FINISH"})
+        self.assertEqual(self.loi({"a.nsi": NSI.replace("!define MUI_HEADERIMAGE\n", "")}), {"MUI_HEADERIMAGE"})
+        self.assertEqual(self.loi({"a.nsi": NSI + "!insertmacro MUI_PAGE_COMPONENTS\n!insertmacro MUI_PAGE_STARTMENU A $B\n"}), {"MUI_PAGE_COMPONENTS", "MUI_PAGE_STARTMENU"})
+        self.assertEqual(self.loi({"a.nsi": NSI + "/*\n!insertmacro MUI_PAGE_WELCOME\n*/\n"}), set())
+
     def test_hook_ngoai_macro(self):
         self.assertEqual(self.loi({"h.nsh": 'Function A\n  Exec "$INSTDIR\\${MAINBINARYNAME}.exe"\nFunctionEnd\n'}), {"MAINBINARYNAME"})
-        self.assertEqual(self.loi({"h.nsh": "; ${MAINBINARYNAME}\n!macro NSIS_HOOK_PREINSTALL\n!macroend\n"}), set())
+        self.assertEqual(self.loi({"h.nsh": "; ${MAINBINARYNAME}\n/* ${MAINBINARYNAME}\n*/\n!ifndef MAINBINARYNAME\n!endif\n!macro NSIS_HOOK_PREINSTALL\n!macroend\n"}), set())
 
     def test_tauri(self):
-        self.assertEqual(self.loi({"tauri.conf.json": json.dumps({"bundle": {"targets": ["nsis"]}})}), {"installerIcon", "headerImage", "sidebarImage", "languages"})
+        anh = {"installerIcon", "headerImage", "sidebarImage", "languages"}
+        self.assertEqual(self.loi({"tauri.conf.json": json.dumps({"bundle": {"targets": ["nsis"]}})}), anh | {"SetAutoClose"})
+        self.assertEqual(self.loi({"tauri.conf.json": json.dumps({"bundle": {"active": True}})}), anh | {"SetAutoClose"})  # mặc định "all"
         self.assertEqual(self.loi({"tauri.conf.json": json.dumps({"bundle": {"targets": ["deb"]}}), "tauri.bundle.conf.json": '{"bundle": {"resources": {}}}'}), set())
-        self.assertEqual(self.chay({"tauri.conf.json": "{"})[0], 2)
+        self.assertEqual(self.loi({"tauri.conf.json": json.dumps({"bundle": {"active": False, "targets": "all"}})}), set())
+        for xau in ("{", "[]", "[" * 200000):
+            self.assertEqual(self.chay({"tauri.conf.json": xau})[0], 2)
+
+    def test_tauri_gop_tep(self):
+        goc = json.dumps({"bundle": {"active": True, "targets": ["nsis"]}})
+        h = {"installer/hooks.nsh": HOOK}
+        self.assertEqual(self.loi({"tauri.conf.json": goc, "tauri.windows.conf.json": json.dumps(CAU_HINH), **h}), set())
+        self.assertEqual(self.loi({"tauri.conf.json": json.dumps(CAU_HINH), "tauri.linux.conf.json": '{"bundle": {"targets": ["nsis"], "windows": null}}', **h}), set())
+        self.assertEqual(self.loi({"tauri.release.conf.json": goc}), set())
+
+    def test_tauri_so_lan_bam(self):
+        ch = json.dumps(CAU_HINH)
+        self.assertEqual(self.loi({"tauri.conf.json": ch}), {"installerHooks", "SetAutoClose"})
+        self.assertEqual(self.loi({"tauri.conf.json": ch, "installer/hooks.nsh": HOOK.replace("!macroundef", "; ")}), {"installerHooks"})
+        them = json.loads(ch)
+        them["bundle"]["licenseFile"] = "L"
+        them["bundle"]["windows"]["nsis"]["installMode"] = "both"
+        self.assertEqual(self.loi({"tauri.conf.json": json.dumps(them), "installer/hooks.nsh": HOOK}), {"licenseFile", "installMode"})
 
     def test_bo_qua_va_han(self):
         xau = "[Setup]\nAppName=A\n"

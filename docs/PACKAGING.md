@@ -162,7 +162,8 @@ máy cũ vẫn ra tiếng Anh; không bọc tệp dịch trong `#if FileExists`.
 
 1. **Tối đa 3 lần bấm** từ lúc mở bộ cài tới khi thấy cửa sổ phần mềm. Thư mục cài, nhóm Start, lối tắt nằm sau liên kết "Tuỳ chọn", không
    thành màn riêng. Inno: `DisableWelcomePage=yes`, `DisableDirPage=yes`, `DisableProgramGroupPage=yes`, `DisableReadyPage=yes` khi có nút "Cài đặt"
-   ở màn khác.
+   ở màn khác. Khi đó Inno vẫn ghi "Tiếp theo" trên nút của màn cuối trước khi cài, nên `MUST` có `CurPageChanged` đổi chữ nút như khuôn.
+   Tauri: hook bỏ màn thư mục và `SetAutoClose true`, còn màn chào, nhóm Start, màn cuối.
 2. **Cài xong phải thấy phần mềm.** Ô "Mở <sản phẩm>" mặc định chọn và mở ra cửa sổ dùng được. Phần mềm chạy ở khay thì bộ cài gọi kèm đối số
    mở cửa sổ. Lần mở đầu, cửa sổ nằm trong vùng làm việc của màn hình; không rơi ra ngoài, không đè giữa màn hình.
 3. **Kiểu phẳng** như `DESIGN_SYSTEM.md` mục 5.1: nền một màu, phông `Segoe UI`, logo 52px của sản phẩm, câu "Cài <sản phẩm> lên máy này", dòng dung

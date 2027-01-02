@@ -19,7 +19,13 @@ cài xong thấy cửa sổ phần mềm. Cổng kiểm: `check-bo-cai.py` (cổ
 ## Sản phẩm buộc phải hiện giấy phép
 
 Bỏ màn giấy phép để giữ 3 lần bấm; câu đồng ý điều khoản nằm ở màn đầu. Giấy phép của mã nguồn gốc buộc hiện nguyên văn thì giữ `LicenseFile`
-và ghi lý do ngay trên dòng đó: `; BOCAI-MAY: LicenseFile - <lý do>`.
+và ghi lý do ở một dòng riêng phía trên: `; BOCAI-MAY: LicenseFile - <lý do>`. Chương trình dòng lệnh không có cửa sổ để mở thì khai
+`; BOCAI-MAY: Run - <lý do>`. Tệp cấu hình Tauri là JSON, không có chú thích nên không miễn được.
+
+## Số lần bấm của từng khuôn
+
+- Inno: màn lối tắt ("Cài đặt"), màn cuối ("Hoàn tất"): 2 lần. Giữ đoạn `CurPageChanged` ở cuối tệp, thiếu nó thì nút vẫn ghi "Tiếp theo".
+- Tauri: màn chào, màn nhóm Start ("Cài đặt"), màn cuối: 3 lần. `tauri-hooks.nsh` bỏ màn thư mục và tự sang màn cuối; thiếu hook là 5 lần.
 
 ## Nghiệm thu
 
