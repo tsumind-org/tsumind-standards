@@ -13,7 +13,11 @@
    "het": 1798917356
   }
  ],
- "the": null,
+ "the": {
+  "may": "dell",
+  "nhanh": "dell/fix/kenh-chan-cung-repo",
+  "het": 1798880092
+ },
  "adr": [
   {
    "so": 66,
@@ -62,6 +66,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798874692,
+   "may": "dell",
+   "nhanh": "dell/fix/kenh-chan-cung-repo",
+   "viec": "giu"
+  },
   {
    "luc": 1798874684,
    "may": "dell",
@@ -1016,15 +1026,6 @@
    "may": "dell",
    "nhanh": "dell/docs/lien-ket-duyet",
    "viec": "giu"
-  },
-  {
-   "luc": 1798819693,
-   "may": "dell",
-   "nhanh": "dell/docs/lien-ket-duyet",
-   "viec": "nhan",
-   "vung": [
-    "docs/AGENT_PROTOCOL.md"
-   ]
   }
  ]
 }
