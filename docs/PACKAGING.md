@@ -169,6 +169,8 @@ máy cũ vẫn ra tiếng Anh; không bọc tệp dịch trong `#if FileExists`.
    lượng cùng "Cài cho riêng bạn, không cần quyền quản trị", câu đồng ý điều khoản có liên kết, "Tuỳ chọn" bên trái, "Huỷ" và "Cài đặt" bên phải.
    `MUST NOT` để ảnh mặc định của Inno hay NSIS. Khung của công cụ không vẽ được một phần thì giữ phần còn lại đúng chuẩn.
 4. Inno khai `WizardImageFile`, `WizardSmallImageFile`, `UninstallDisplayName`, `UninstallDisplayIcon`. Lối tắt trỏ thẳng tệp `.exe`.
+   Khuôn dùng ngay: [`templates/bo-cai/`](../templates/bo-cai/README.md). Cổng `check-bo-cai.py` (mục 5y của `check-standards.sh`): LƯU Ý tới hết
+   28/02/2027, TRƯỢT từ 01/03/2027. Miễn theo khoá bằng dòng `; BOCAI-MAY: <khoá> - <lý do>` trong chính tệp đó, ví dụ giấy phép gốc buộc hiện nguyên văn.
 5. Tauri (NSIS): hook `installerHooks` được nạp trước khi mẫu định nghĩa `MAINBINARYNAME`. Hàm dùng biến này `MUST` đặt trong thân macro
    `NSIS_HOOK_PREFINISHPAGE`, kèm `!ifndef MAINBINARYNAME` thì `!error`. Đặt ngoài thì biên dịch vẫn xanh nhưng nút mở ở màn cuối chạy một tệp không tồn tại.
 6. **Nghiệm thu**: cài thử trên Windows thật, đếm số lần bấm, chụp từng màn và cửa sổ hiện ra sau màn cuối. CI cài im lặng (`/S`, `/VERYSILENT`)

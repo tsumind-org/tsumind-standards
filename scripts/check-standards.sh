@@ -1028,6 +1028,33 @@ else
   warn "$mt_out (đổi theo thứ tự ở ADR-0063 mục 2.3)"
 fi
 
+# 5y. Bộ cài Windows phẳng, tối đa 3 lần bấm (PACKAGING.md mục 3.3, ADR-0074, HD-0339). LƯU Ý tới hết 28/02/2027, TRƯỢT từ 01/03/2027.
+#     Logic + test: scripts/check-bo-cai.py, test-check-bo-cai.py.
+echo
+echo "5y. Bộ cài Windows đúng chuẩn (PACKAGING.md mục 3.3)"
+BI_GATE="$STD_DIR/scripts/check-bo-cai.py"
+if [[ $IS_CENTRAL == 1 ]]; then
+  pass "bộ quy ước trung tâm (không có bộ cài, chỉ có khuôn)"
+elif [[ ! -f "$BI_GATE" ]]; then
+  warn "thiếu $BI_GATE - nâng bộ quy ước lên >= v@BAN_KE@ (./scripts/sync-standards.sh)"
+else
+  bi_out="$(python3 -I -X utf8 "$BI_GATE" --root "$ROOT" --han 20270301 2>&1)"; bi_rc=$?
+  bi_mien="$(printf '%s\n' "$bi_out" | sed -n 's/^LƯU Ý //p' | head -1)"
+  [[ -n "$bi_mien" ]] && warn "bộ cài: $bi_mien"
+  if [[ $bi_rc == 0 ]]; then
+    pass "$(printf '%s\n' "$bi_out" | tail -1) (check-bo-cai.py)"
+  else
+    bi_n="$(printf '%s\n' "$bi_out" | grep -c '^VI PHẠM' || true)"
+    bi_tom="$(printf '%s\n' "$bi_out" | sed -n 's/^VI PHẠM //p' | head -3 | cut -c1-140 | paste -sd ';' -)"
+    [[ -n "$bi_tom" ]] || bi_tom="cổng lỗi: $(printf '%s\n' "$bi_out" | tail -2 | paste -sd ' ' -)"
+    if [[ $bi_rc == 3 ]]; then
+      warn "$bi_n chỗ bộ cài chưa đúng chuẩn (hạn 01/03/2027, sau đó chặn merge; chạy python3 -I -X utf8 $BI_GATE --root . xem đủ; khuôn .standards/templates/bo-cai/): $bi_tom"
+    else
+      fail "$bi_n chỗ bộ cài chưa đúng chuẩn (PACKAGING.md 3.3): $bi_tom"
+    fi
+  fi
+fi
+
 # 5o. Không dấu vết AI ở commit mới, mô tả PR, tệp công khai (AGENT_PROTOCOL.md 6.1 lớp 3, HD-0017 mục 2.3, Phase DV1). Commit mới
 #     của nhánh/PR và mô tả PR: TRƯỢT ngay. Tệp công khai đã có từ trước: LƯU Ý tới hết 15/01/2027 (phiếu con sửa), TRƯỢT từ 16/01/2027.
 #     Lịch sử `main` KHÔNG kiểm (HD-0017 mục 2.5). CI: checkout `fetch-depth: 0` + GH_TOKEN chỉ đọc để kiểm mô tả PR.
