@@ -1,7 +1,8 @@
-# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v8.7.0)
+# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v8.8.0)
 
 > Áp dụng cho MỌI phần mềm / tool / app / trò chơi / website sản phẩm của hệ sinh thái TsuMIND, ở mọi giai đoạn xây
 > dựng và phát triển. Quyết định của chủ dự án ngày **19/11/2026**. Tài liệu này nói **sản phẩm phải như thế nào**;
+> **v8.8.0** (02/01/2027, bộ quy ước v@BAN_KE@, kênh #90): mục 1 - chữ của bộ cài, gỡ cài, hộp cập nhật và thuộc tính tệp `.exe` cũng phải là tiếng Việt.
 > **v8.7.0** (02/01/2027, bộ quy ước v14.0.0, chủ dự án yêu cầu, [ADR-0072](adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md)): mục 3.8, 6 - trò chơi có đăng nhập Google và chế độ khách.
 > **v8.6.0** (02/01/2027, bộ quy ước v13.200.0, chủ dự án giao chọn): mục 3.7 - sản phẩm không dùng ba cụm "mã nguồn mở", "không quảng cáo", "miễn phí", cổng `check-ba-cum.py`.
 > **v8.5.0** (02/01/2027, bộ quy ước v13.200.0, chủ dự án duyệt, [ADR-0071](adr/0071-lop-hoc-co-tai-khoan-giao-vien.md)): mục 7 - website lớp học TsuClass có tài khoản giáo viên, máy chủ giữ dữ liệu lớp.
@@ -108,6 +109,9 @@
      `hreflang`, không trang `/en`. Hồ sơ cửa hàng, winget, Scoop: ngôn ngữ mặc định `vi-VN`.
    - Chuỗi giao diện nằm trong **một tệp chuỗi `vi`** (ARB, `.resx`, `.ts` của Qt, JSON i18n...), `MUST NOT` viết cứng trong mã -
      thêm ngôn ngữ sau này chỉ là thêm một tệp.
+   - **Gồm cả chữ ngoài app** (từ `v@BAN_KE@`): bộ cài, trình gỡ cài, hộp cập nhật, lối tắt và phần mô tả (`FileDescription`) của tệp `.exe`
+     `MUST` là tiếng Việt có dấu, không hiện hộp chọn ngôn ngữ. Giữ nguyên tên sản phẩm, tên tệp, văn bản giấy phép gốc và hộp thoại do
+     Windows tự hiện. Bản đã phát hành sửa ở lần phát hành kế. Cách làm: [`PACKAGING.md`](PACKAGING.md) mục 3.2.
    - Sản phẩm đã phát hành có vi/en: gỡ EN ở **lần phát hành kế** (PR riêng `refactor(i18n)`); chuỗi mới không dịch EN; lựa chọn đã lưu
      `en` ⇒ coi như tiếng Việt. Repo fork giữ bản dịch kế thừa nguyên văn từ upstream, chỉ đổi mặc định sang tiếng Việt (ADR-0021 3.2).
    - Ngoại lệ: bản quốc tế của trò chơi có tên ở mục 4 [ADR-0069](adr/0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md) dùng ngôn ngữ của nước mở bán; bản Việt Nam vẫn chỉ tiếng Việt.

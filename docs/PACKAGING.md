@@ -1,4 +1,4 @@
-# PHÂN PHỐI VÀ CÀI ĐẶT BẰNG LỆNH (v1.11.0)
+# PHÂN PHỐI VÀ CÀI ĐẶT BẰNG LỆNH (v1.12.0)
 
 > Mọi app/tool TsuMIND có bản cài cho máy tính `SHOULD` cài được bằng **một lệnh terminal** qua trình quản lý gói
 > chính thống của từng hệ điều hành, với gói do chính TsuMIND đóng gói, ký và kiểm. Tài liệu này quy định kênh,
@@ -141,6 +141,18 @@ Không viết tay manifest từng kênh rồi để lệch nhau. Tệp sinh ra g
 - Repo sản phẩm **private** (vd. TsuGameLabs) `MUST` có repo công khai riêng `<org>/tsumind-<id>-releases` (repo đã có tên `tsudev-<id>-releases` giữ tên, không đổi - mục 4 `AGENTS.md`) chỉ chứa
   `README.md`, `LICENSE`, `packaging/package.json` và GitHub Releases. Kho gói và trình cập nhật đọc từ repo đó; mã
   nguồn vẫn private. Không dùng token đọc repo private cho việc này.
+
+### 3.2. Chữ tiếng Việt trong bộ cài Windows (`MUST`, từ v1.12.0, bộ quy ước v@BAN_KE@)
+
+Quy tắc ở [`PRODUCT_POLICY.md`](PRODUCT_POLICY.md) mục 1. Cách làm theo công cụ:
+
+- **Inno Setup**: khai đúng một ngôn ngữ trong `[Languages]`, trỏ tới `Vietnamese.isl` đặt ngay trong repo (bản cài Inno Setup mặc định
+  không kèm tệp này). Thiếu tệp thì build `MUST` dừng, không tự lùi về `Default.isl`. Chữ tự viết ở `[Tasks]`, `[Run]`, `[Code]` cũng là
+  tiếng Việt.
+- **Tauri (NSIS)**: `"languages": ["Vietnamese"]` và `"displayLanguageSelector": false` là chưa đủ, vì bản dịch có sẵn còn sót chữ như
+  "nhấn Next", "Nhấn OK". Thêm `customLanguageFiles` trỏ tới tệp `.nsh` tiếng Việt của repo; chữ trong `installerHooks` cũng là tiếng Việt.
+- **Kiểm**: có bài test trong CI đọc các tệp chữ của bộ cài và trượt khi còn nhãn tiếng Anh (`Next`, `Back`, `Cancel`, `Install`, `Finish`).
+  Trước khi phát hành, mở bộ cài và trình gỡ cài xem đủ các màn hình.
 
 ## 4. Chữ ký và kiểm chứng (bắt buộc với mọi kênh)
 
@@ -309,6 +321,7 @@ Mẫu dùng ngay, kèm bài thử cho iPad báo là Mac, Windows ARM, Chromebook
 - [ ] `packaging/package.json` hợp lệ, tên gói đúng mục 2.
 - [ ] Gói đổi tên: tên cũ còn nhận bản mới theo bảng mục 2.2, CI kiểm đường nâng cấp từ bản cũ xanh.
 - [ ] `SHA256SUMS` và chứng thực build có trên Release.
+- [ ] Bộ cài, trình gỡ cài, hộp cập nhật và mô tả tệp `.exe` là tiếng Việt có dấu, không còn nhãn tiếng Anh (mục 3.2).
 - [ ] Manifest kênh ghim SHA-256, sinh tự động.
 - [ ] Job `verify-install` xanh trên cả ba hệ điều hành liên quan.
 - [ ] Gói có trong `catalog.json` của kênh (mục 5.1); website sinh lệnh từ danh mục lúc build, không chép tay (mục 8.1).
