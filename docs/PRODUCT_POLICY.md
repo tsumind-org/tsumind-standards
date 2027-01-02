@@ -2,7 +2,7 @@
 
 > Áp dụng cho MỌI phần mềm / tool / app / trò chơi / website sản phẩm của hệ sinh thái TsuMIND, ở mọi giai đoạn xây
 > dựng và phát triển. Quyết định của chủ dự án ngày **19/11/2026**. Tài liệu này nói **sản phẩm phải như thế nào**;
-> **v8.9.0** (02/01/2027, bộ quy ước v@BAN_KE@, chủ dự án): mục 3.7.7 - bỏ nhãn OPEN / PRIVATE ở mọi website và phần mềm.
+> **v8.9.0** (02/01/2027, bộ quy ước v14.3.0, chủ dự án): mục 3.7.7 - bỏ nhãn OPEN / PRIVATE ở mọi website và phần mềm.
 > **v8.8.0** (02/01/2027, bộ quy ước v14.1.0, kênh #90): mục 1 - chữ của bộ cài, gỡ cài, hộp cập nhật và thuộc tính tệp `.exe` cũng phải là tiếng Việt.
 > **v8.7.0** (02/01/2027, bộ quy ước v14.0.0, chủ dự án yêu cầu, [ADR-0072](adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md)): mục 3.8, 6 - trò chơi có đăng nhập Google và chế độ khách.
 > **v8.6.0** (02/01/2027, bộ quy ước v13.200.0, chủ dự án giao chọn): mục 3.7 - sản phẩm không dùng ba cụm "mã nguồn mở", "không quảng cáo", "miễn phí", cổng `check-ba-cum.py`.
