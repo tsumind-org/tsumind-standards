@@ -2,6 +2,12 @@
 
 Chỉ máy `dell` ghi. Mục mới ở đầu. Hàng đợi chung ở `logs/STATE.md`.
 
+## 02/01/2027 - phát hành `14.1.0`
+
+- Gom #703 (`asus`), #704, #705, #706. Đã gộp bộ cài chỉ tiếng Việt ở tsucontact #110, tsuswico #166, sound-db #155, tsucwico #259, tsuguard #137, lotus-share #287; tsutramon đạt sẵn.
+- Còn nhỏ: ghim Tauri CLI trong `release.yml` của tsucwico; kiểm đủ 28 tên chuỗi ở bài kiểm tệp dịch của tsucwico, tsuguard; xem tận mắt giao diện bộ cài khi phát hành.
+- Bài học: bộ cài Inno còn nhiều tiếng mà tắt hộp chọn ngôn ngữ thì phải thêm `UsePreviousLanguage=no`, nếu không người từng cài bằng tiếng Anh vẫn thấy tiếng Anh khi nâng cấp.
+
 ## 02/01/2027 - phát hành `14.0.0`
 
 - Đã gộp #700 (ADR-0073), #701 (sửa ADR-0072 và cổng mạng của trò chơi).

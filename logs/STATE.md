@@ -15,6 +15,10 @@
 > Bảng trên: tối đa 6 dòng, mỗi dòng 300 ký tự, chỉ giữ điều còn hiệu lực (`scripts/luu-y.py --kiem`). Lịch sử trước 23/12/2026 và việc đã xong ở
 > `logs/STATE_LUU_TRU.md`; tìm mọi nơi bằng `python3 scripts/luu-y.py --tim <chữ>`.
 
+> **02/01/2027 - `14.1.0`** (`dell`): chữ của bộ cài Windows phải là tiếng Việt (#705); kiểm lỗi web trên trình duyệt thật (`asus`, #703); `tsu-kho khoa-may` (#704); dọn góp ý nhỏ (#706).
+> Bảy app Windows của hệ đã có bộ cài chỉ tiếng Việt trong mã, chờ bản phát hành kế của từng app.
+> **Bước tiếp** (ADR-0073 mục 3 bước 2): chờ `lm`, `asus` cài lại công cụ kho; chờ khoá công khai của TSUMIND-DEV để lập `inventory/khoa-may.tsv`; đủ thì gửi chủ dự án bước 3. Dọn build: 0 GB (không build).
+>
 > **02/01/2027 - `14.0.0`** (`dell`): khoá khôi phục ở ngăn riêng Bitwarden, bản mã hoá trên OneDrive (ADR-0073, #700); mọi trò chơi có đăng nhập Google và chế độ khách
 > (ADR-0072, #696, #701). Chủ dự án đã dời hai mục IP sang `tsumind-ghi`, đối chiếu đủ.
 > **Bước tiếp** (ADR-0073 mục 3, đúng thứ tự): bốn máy cài lại `scripts/kv/cai-kv.sh` và `scripts/kho/cai-kho.sh`; rồi chủ dự án thu hồi access token `may-dieu-phoi`. Chưa dán khoá khôi phục trước khi thu hồi xong. Dọn build: 0 GB (không build).
