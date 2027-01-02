@@ -33,6 +33,19 @@
    ],
    "viec": "TC1: cong kiem ket noi mang cho may chu xep hang",
    "het": 1798929143
+  },
+  {
+   "may": "dell",
+   "nhanh": "dell/feat/loc-ip-doi",
+   "vung": [
+    "AGENTS.md",
+    "docs/SECURITY_BASELINE.md",
+    "scripts/theo-doi-ip.py",
+    "scripts/test-theo-doi-ip.sh",
+    "scripts/kv/README.md"
+   ],
+   "viec": "Xu ly khi may doi IP (phieu 110), canh bao khong xoa tai khoan may",
+   "het": 1798945085
   }
  ],
  "the": null,
@@ -89,6 +102,19 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798901885,
+   "may": "dell",
+   "nhanh": "dell/feat/loc-ip-doi",
+   "viec": "nhan",
+   "vung": [
+    "AGENTS.md",
+    "docs/SECURITY_BASELINE.md",
+    "scripts/theo-doi-ip.py",
+    "scripts/test-theo-doi-ip.sh",
+    "scripts/kv/README.md"
+   ]
+  },
   {
    "luc": 1798900343,
    "may": "asus",
@@ -1052,16 +1078,6 @@
    "may": "dell",
    "nhanh": "dell/docs/adr-tsuclass",
    "viec": "giu"
-  },
-  {
-   "luc": 1798829944,
-   "may": "asus",
-   "nhanh": "asus/docs/nhac-han-moi-phien",
-   "viec": "tra",
-   "cua": [
-    "asus",
-    "asus/docs/nhac-han-moi-phien"
-   ]
   }
  ]
 }
