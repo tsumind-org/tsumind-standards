@@ -15,7 +15,11 @@
    "het": 1798916480
   }
  ],
- "the": null,
+ "the": {
+  "may": "asus",
+  "nhanh": "asus/docs/nd147-tro-choi",
+  "het": 1798899697
+ },
  "adr": [
   {
    "so": 66,
@@ -64,6 +68,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798896097,
+   "may": "asus",
+   "nhanh": "asus/docs/nd147-tro-choi",
+   "viec": "giu"
+  },
   {
    "luc": 1798896044,
    "may": "dell",
@@ -1052,15 +1062,6 @@
     "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
     "scripts/check-network-egress.sh",
     "scripts/test-check-network-egress.sh"
-   ]
-  },
-  {
-   "luc": 1798824781,
-   "may": "dell",
-   "nhanh": "dell/docs/adr-tsuclass",
-   "viec": "nhan",
-   "vung": [
-    "docs/adr/0071-lop-hoc-co-tai-khoan-giao-vien.md"
    ]
   }
  ]
