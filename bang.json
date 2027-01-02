@@ -1,6 +1,25 @@
 {
  "v": 1,
- "vung": [],
+ "vung": [
+  {
+   "may": "dell",
+   "nhanh": "dell/docs/bo-nhan-va-dau-nhac",
+   "vung": [
+    "docs/PRODUCT_POLICY.md",
+    "docs/APP_INTEGRITY.md",
+    "docs/LOCAL_SYNC.md",
+    "docs/adr/0030-go-pro-chi-ung-ho-mo-ngoai-app-qua-modal.md",
+    "docs/adr/0036-khong-dan-lien-ket-github-tren-be-mat-nguoi-dung.md",
+    "docs/adr/0068-tmux-bat-buoc.md",
+    "docs/MACHINE_REBUILD.md",
+    "docs/DISK_AND_WSL_SAFETY.md",
+    "scripts/terminal/**",
+    "AGENTS.md"
+   ],
+   "viec": "Bỏ nhãn OPEN/PRIVATE, dấu nhắc hiện ở cửa sổ mới",
+   "het": 1798936806
+  }
+ ],
  "the": null,
  "adr": [
   {
@@ -50,6 +69,24 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798893606,
+   "may": "dell",
+   "nhanh": "dell/docs/bo-nhan-va-dau-nhac",
+   "viec": "nhan",
+   "vung": [
+    "docs/PRODUCT_POLICY.md",
+    "docs/APP_INTEGRITY.md",
+    "docs/LOCAL_SYNC.md",
+    "docs/adr/0030-go-pro-chi-ung-ho-mo-ngoai-app-qua-modal.md",
+    "docs/adr/0036-khong-dan-lien-ket-github-tren-be-mat-nguoi-dung.md",
+    "docs/adr/0068-tmux-bat-buoc.md",
+    "docs/MACHINE_REBUILD.md",
+    "docs/DISK_AND_WSL_SAFETY.md",
+    "scripts/terminal/**",
+    "AGENTS.md"
+   ]
+  },
   {
    "luc": 1798886754,
    "may": "dell",
@@ -1018,15 +1055,6 @@
    "may": "dell",
    "nhanh": "dell/feat/chan-can-thiep",
    "viec": "giu"
-  },
-  {
-   "luc": 1798823363,
-   "may": "dell",
-   "nhanh": "dell/feat/chan-can-thiep",
-   "viec": "nhan",
-   "vung": [
-    "scripts/test-check-app-integrity.sh"
-   ]
   }
  ]
 }
