@@ -58,11 +58,13 @@ try:
     KY = f"{A}/ky-phat-hanh/android-upload"
     TK = f"{A}/token/cloudflare-pages"
 
-    chk("chưa cài: mã 2", goi("liet-ke")[0] == 2)
+    chk("chưa cài: mã 2", goi("liet-ke")[0] == 2 and goi("khoa-may")[0] == 2)
     chk("--chu sai khuôn: từ chối", goi("cai-dat", "--goc", str(GOC), "--chu", "AGE-SECRET-KEY-1X")[0] == 2)
     ma, ra = goi("cai-dat", "--goc", str(GOC), "--chu", pub)
     chk("cài đặt", ma == 0 and "ssh-ed25519" in ra and (T / "vp/.config/tsumind-kho/may.key").stat().st_mode & 0o77 == 0)
     khoa_vp = ra.strip().splitlines()[-1].split(": ")[1]
+    ma, ra = goi("khoa-may")
+    chk("khoa-may: đúng một dòng tên và khoá công khai", ma == 0 and ra.strip() == f"vp\t{khoa_vp}")
     chk("cài lại: giữ khoá máy", khoa_vp in goi("cai-dat", "--goc", str(GOC), "--chu", pub)[1])
 
     for m in ("a/b/c", "../x/token/y", f"{A}/khac/x", f"{A}/token/a__b", "a/b/token/.x"):

@@ -11,7 +11,7 @@ bash scripts/kho/cai-kho.sh
 tsu-kho cai-dat --goc "/mnt/c/Users/<user>/OneDrive/TsuMIND-kho-khoa" --chu <age1...>
 ```
 
-Máy thứ hai trở đi: lệnh trên in khoá công khai của máy. Ở **mỗi** máy kia chạy `tsu-kho them-may <tên> "<khoá công khai>"`, và ngược lại. Lấy khoá công khai từ chính phiên trên máy đó;
+Máy thứ hai trở đi: lệnh trên in khoá công khai của máy (in lại bất cứ lúc nào bằng `tsu-kho khoa-may`). Ở **mỗi** máy kia chạy `tsu-kho them-may <tên> "<khoá công khai>"`, và ngược lại. Lấy khoá công khai từ chính phiên trên máy đó;
 `MUST NOT` lấy từ tệp để sẵn trên OneDrive.
 
 `them-may` cho máy kia **mở được mọi mục** máy này cất từ lúc đó. Chỉ cần dùng mục máy kia ghi, không muốn cho nó mở mục của mình thì thêm `--chi-ky`. Chủ dự án chốt 02/01/2027: `dell` mở được mục của cả bốn máy; `lm`, `vp`, `asus` chỉ mở mục của mình và mục của dự án máy đó đang làm. Chưa có lệnh cho mở riêng từng mục, nên ở `dell` và giữa ba máy kia với nhau dùng `--chi-ky`.
