@@ -279,11 +279,13 @@ chưa nhận được bản đó. Cách làm dưới đây do phiên điều ph�
 Chủ dự án đồng ý ngoại lệ này ngày 01/01/2027. Khoá giữa ván làm người chơi mất kết quả đang có. Riêng trò chơi `MAY` lùi modal khoá tới hết ván, khi đủ bốn điều kiện:
 
 1. **Chỉ khi đang giữa ván.** Bản mới được phát hiện trong lúc một ván đang chạy, ở lượt kiểm định kỳ, lượt kiểm lúc quay lại từ nền, hoặc lượt kiểm lúc mở app trả
-   kết quả muộn. Chưa vào ván thì khoá ngay như mục 2.2, kể cả khi chỉ có bản kê đệm.
-2. **Có trần 10 phút.** Khoá khi ván kết thúc hoặc đủ 10 phút, tuỳ cái nào tới trước. Mốc tính từ lần đầu biết có bản mới. Tạm dừng ván, xuống nền, máy ngủ, chỉnh giờ máy
+   kết quả muộn. Chưa vào ván thì khoá ngay như mục 2.2, kể cả khi chỉ có bản kê đệm: `MUST` đọc xong bản kê đệm rồi mới cho vào ván.
+2. **Có trần 10 phút.** Khoá khi ván kết thúc hoặc đủ 10 phút, tuỳ cái nào tới trước. Ván kết thúc khi có kết quả (thắng, thua, hoà, hết giờ...)
+   hoặc người chơi bỏ ván, về màn hình chính của trò chơi; đưa app xuống nền không tính là kết thúc ván. Mốc tính từ lần đầu biết có bản mới. Tạm dừng ván, xuống nền, máy ngủ, chỉnh giờ máy
    hay có thêm bản mới hơn nữa `MUST NOT` kéo dài mốc này. Quay lại từ nền mà đã quá 10 phút thì khoá ngay.
 3. **Không mở ván mới.** Trong lúc lùi `MUST NOT` bắt đầu ván nào khác: chơi lại, màn kế tiếp, mở ván đã lưu và lối vào từ ngoài app đều tính là ván mới. Trò chơi không
    chia ván thì chỉ áp mốc 10 phút.
+   Khởi động lại app (kể cả khi hệ điều hành đã đóng app ở nền) mà đã biết có bản mới thì khoá ngay, dù ván cũ còn dở. Quy tắc này áp cho mọi trò chơi.
 4. **Không lùi khi bản đang chạy thấp hơn `min`** của kênh, nếu bản kê có trường này, hay với modal "Phiên bản không chính thức" (mục 2.3).
 
 Trước khi hiện modal, dù ván đã xong hay hết 10 phút, `MUST` ghi kết quả và tiến độ xuống máy. Việc ghi chờ tối đa 3 giây; lỗi hoặc quá giờ thì vẫn khoá. Từ lúc modal hiện,

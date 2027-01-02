@@ -599,7 +599,7 @@ Nghiệm thu: test đạt; `check-standards.sh` đạt; CI xanh.
 
 ## Phase CT3 - Tầng L1 (`~/projects/CLAUDE.md`), không còn L1b (ADR-0061) - làm ở bước M5
 
-- [ ] Mỗi máy đổi `~/projects/CLAUDE.md` sang mẫu `templates/projects/CLAUDE.workspace.md` (ghi thẳng nội dung), gỡ `~/projects/AGENTS.md` (`dell` xong 28/12/2026; còn `lm`, `vp`)
+- [ ] Mỗi máy đổi `~/projects/CLAUDE.md` sang mẫu `templates/projects/CLAUDE.workspace.md` (ghi thẳng nội dung), gỡ `~/projects/AGENTS.md` (`dell` xong 28/12/2026, `asus` xong 01/01/2027; còn `lm`, `vp`)
 - [ ] Kiểm `/memory` trong phiên thử: L0 → L1 → L2, không trùng
 
 ## Phase CT4 - Kế hoạch và thí điểm trên máy chính (M1-M3)

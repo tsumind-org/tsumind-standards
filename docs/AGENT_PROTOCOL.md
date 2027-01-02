@@ -994,10 +994,10 @@ Tên phiên theo khuôn `<Vai> <Dự án> <MÁY>`, sinh bằng `ten-phien` khi �
 | Phiên đang mở | `ten-phien thi-cong`, rồi chủ dự án gõ `/rename <tên vừa in>` |
 
 1. Vai trong một repo: `dieu-phoi` nhận việc, gộp, phát hành, cấp số, ghi STATE; `thi-cong` làm một việc trên nhánh riêng; `ra-soat` chỉ đọc và gửi phiếu.
-   Repo không có phiên `Điều phối` đang mở thì phiên `Thi công` tự ghi STATE, tự gộp như trước. Có thì báo cho phiên đó.
+   Repo không có phiên `Điều phối` đang mở thì phiên `Thi công` làm cả phần việc đó. Có thì báo cho phiên đó.
 2. Repo đã bật bảng điều phối (mục 7.6): mỗi máy được một phiên `Điều phối`, việc gộp và phát hành đi lần lượt qua thẻ gộp. Repo chưa bật: một lúc chỉ một phiên `Điều phối` trên mọi máy, ở máy đang giữ quyền ghi. `Thi công` cũng chỉ ở máy đó. Máy khác mở repo đó thì là `Rà soát`, trừ khi đã chuyển máy.
 3. Agent không tự đổi được tên phiên: tên sai vai thì in tên đúng và đề nghị chủ dự án gõ `/rename` một lần, rồi làm tiếp.
-4. Tên không cấp quyền và không phải khoá. Quyền hạ tầng, DNS, token gốc mà tài liệu khác dành cho "phiên điều phối" chỉ thuộc phiên điều phối của `tsumind-standards`, không thuộc vai `Điều phối` ở repo khác. Phiếu vẫn ghi repo và nhãn máy.
+4. Tên không cấp quyền và không phải khoá. Quyền hạ tầng, DNS, token gốc mà tài liệu khác dành cho "phiên điều phối" chỉ thuộc phiên điều phối của `tsumind-standards`, không thuộc vai `Điều phối` ở repo khác. Giữ nguyên hai trường hợp: zone của khách (ADR-0003) và token con tạo từ token gốc (ADR-0031). Phiếu vẫn ghi repo và nhãn máy.
 
 ### 7.9. Giao việc giữa các máy (MUST - phiếu kênh #64)
 
