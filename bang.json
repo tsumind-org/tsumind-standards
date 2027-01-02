@@ -3,26 +3,6 @@
  "vung": [
   {
    "may": "dell",
-   "nhanh": "dell/feat/giao-dien-phang",
-   "vung": [
-    "docs/DESIGN_SYSTEM.md",
-    "docs/PACKAGING.md",
-    "docs/adr/0033-mau-duoc-trung-chuan-app-chung.md",
-    "docs/adr/0074-giao-dien-phang-cho-phan-mem.md",
-    "AGENTS.md",
-    "templates/app-ui/app-ui.css",
-    "templates/app-ui/README.md",
-    "docs/ECOSYSTEM_IDENTITY.md",
-    "scripts/terminal/README.md",
-    "logs/state/dell.md",
-    "tokens/design-tokens.json",
-    "tokens/tokens.css"
-   ],
-   "viec": "bo góc app theo ADR-0074",
-   "het": 1798916332
-  },
-  {
-   "may": "dell",
    "nhanh": "dell/fix/kenh-chan-cung-repo",
    "vung": [
     "scripts/tsu-kenh.py",
@@ -33,11 +13,7 @@
    "het": 1798917356
   }
  ],
- "the": {
-  "may": "dell",
-  "nhanh": "dell/feat/giao-dien-phang",
-  "het": 1798879250
- },
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -86,6 +62,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798874684,
+   "may": "dell",
+   "nhanh": "dell/feat/giao-dien-phang",
+   "viec": "tra",
+   "cua": [
+    "dell",
+    "dell/feat/giao-dien-phang"
+   ]
+  },
   {
    "luc": 1798874156,
    "may": "dell",
@@ -1038,15 +1024,6 @@
    "viec": "nhan",
    "vung": [
     "docs/AGENT_PROTOCOL.md"
-   ]
-  },
-  {
-   "luc": 1798819183,
-   "may": "dell",
-   "nhanh": "dell/feat/tro-choi-quoc-te-va-dang-nhap",
-   "viec": "nhan",
-   "vung": [
-    "docs/LOCAL_SYNC.md"
    ]
   }
  ]
