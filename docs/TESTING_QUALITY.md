@@ -1,6 +1,6 @@
 # CHUẨN KIỂM THỬ VÀ CHẤT LƯỢNG MÃ (v2.14.0)
 
-> **v2.14.0** (02/01/2027, bộ quy ước v@BAN_KE@, chủ dự án yêu cầu): mục 6.3 kiểm lỗi giao diện web trên trình duyệt thật với card đồ hoạ thật.
+> **v2.14.0** (02/01/2027, bộ quy ước v14.1.0, chủ dự án yêu cầu): mục 6.3 kiểm lỗi giao diện web trên trình duyệt thật với card đồ hoạ thật.
 
 > **v2.13.0** (01/01/2027, bộ quy ước v13.199.0, phiếu KN-0122 từ `tsumind-hop-nhat-hinh-tron`): mục 8.1 ngưỡng khung hình dùng được cho cả màn 90 Hz, thêm sáu điểm
 > vào danh sách kiểm.

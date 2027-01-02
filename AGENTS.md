@@ -349,7 +349,7 @@ git grep -lP '\x{2014}' -- . | grep -v '^migrations/'
   `<html data-product="<id>">`. Chi tiết: [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) mục 1.2.
 - **Một chuẩn giao diện cho mọi app** máy tính/di động/tool (từ `v13.77.0`): tối giản, nút chính gradient cùng tông, bóng mềm, kính mờ chỉ ở
   thanh đầu, menu, hộp thoại; giữa hai app chỉ khác màu chính, logo, nội dung. Chi tiết: `docs/DESIGN_SYSTEM.md` mục 5.1, mẫu `templates/app-ui/`.
-- **Lỗi giao diện web: kiểm trên trình duyệt thật** (từ `v@BAN_KE@`, chủ dự án 02/01/2027): `MUST` tái hiện và nghiệm thu bằng trình duyệt mặc định của máy với card đồ hoạ thật,
+- **Lỗi giao diện web: kiểm trên trình duyệt thật** (từ `v14.1.0`, chủ dự án 02/01/2027): `MUST` tái hiện và nghiệm thu bằng trình duyệt mặc định của máy với card đồ hoạ thật,
   không kết luận từ headless hay trình duyệt của công cụ test. Chi tiết: [`docs/TESTING_QUALITY.md`](docs/TESTING_QUALITY.md) mục 6.3.
 - Mọi vùng hiển thị danh sách bản ghi phải có bộ chọn số bản ghi đúng vị trí và
   đúng các mốc `10/20/50/100/200`, mặc định `10`. Chi tiết:

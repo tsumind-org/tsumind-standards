@@ -142,7 +142,7 @@ Không viết tay manifest từng kênh rồi để lệch nhau. Tệp sinh ra g
   `README.md`, `LICENSE`, `packaging/package.json` và GitHub Releases. Kho gói và trình cập nhật đọc từ repo đó; mã
   nguồn vẫn private. Không dùng token đọc repo private cho việc này.
 
-### 3.2. Chữ tiếng Việt trong bộ cài Windows (`MUST`, từ v1.12.0, bộ quy ước v@BAN_KE@)
+### 3.2. Chữ tiếng Việt trong bộ cài Windows (`MUST`, từ v1.12.0, bộ quy ước v14.1.0)
 
 Quy tắc ở [`PRODUCT_POLICY.md`](PRODUCT_POLICY.md) mục 1. Cách làm theo công cụ:
 

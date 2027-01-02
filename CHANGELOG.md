@@ -8,6 +8,17 @@ Mới nhất trên cùng.
 
 ---
 
+## 14.1.0 - 02/01/2027
+
+- Kiểm lỗi giao diện web trên trình duyệt mặc định của máy với card đồ hoạ thật (TESTING_QUALITY.md mục 6.3), không kết luận từ headless.
+- `PRODUCT_POLICY.md` mục 1, `PACKAGING.md` mục 3.2: chữ của bộ cài, trình gỡ cài, hộp cập nhật, lối tắt và mô tả tệp `.exe` phải là tiếng Việt có dấu. Có cách làm cho Inno Setup và Tauri, kèm bài kiểm chữ tiếng Anh còn sót. Bản đã phát hành sửa ở lần phát hành kế (kênh #90).
+- `tsu-kho khoa-may`: in tên và khoá công khai của máy, một dòng TSV, để ghi vào sổ `inventory/khoa-may.tsv` (ADR-0073).
+- `tsu-kho khoi-phuc`: nhật ký ghi số mục cất lại ở đầu dòng kết quả.
+- `ten-phien` nhận thêm các dạng địa chỉ remote: bí danh SSH không có tên người dùng, `git@máy:/chủ/repo`, `http://`, `git://`, chữ hoa; đầu ra của git có byte lạ không còn làm lệnh lỗi.
+- `AGENT_PROTOCOL.md` mục 7.8: viết rõ phiên `Thi công` làm cả phần của `Điều phối` khi repo không có phiên đó; zone của khách (ADR-0003) và token con từ token gốc (ADR-0031) giữ nguyên.
+- `APP_INTEGRITY.md` mục 2.2.3: định nghĩa "ván kết thúc", đọc xong bản kê đệm mới cho vào ván, mở lại app khi đã biết có bản mới thì khoá ngay.
+- ADR-0008 ghi đủ dữ liệu của TsuClass (có ngày sinh); `PLAN.md` Phase CT3 ghi máy `asus` đã xong.
+
 ## 14.0.0 - 02/01/2027
 
 - ADR-0073 (chủ dự án 02/01/2027): khoá khôi phục của kho khoá để ở ngăn riêng trên Bitwarden (`tsumind-khoi-phuc`, tài khoản `may-khoi-phuc`), bản đã mã hoá trên OneDrive và bản giấy. Agent tự lấy khi khôi phục hoặc diễn tập, mỗi lần ghi nhật ký trước khi lấy.
