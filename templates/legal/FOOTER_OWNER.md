@@ -12,7 +12,7 @@ TsuMIND là nền tảng cung cấp các giải pháp phần mềm: ứng dụng
 Liên hệ: contact@tsumind.com · Dữ liệu cá nhân: privacy@tsumind.com · An toàn thông tin: security@tsumind.com
 Tên miền: tsumind.com
 Chính sách dữ liệu cá nhân · Điều khoản sử dụng · An toàn thông tin · Cookie · Liên hệ và khiếu nại
-© [năm] TsuMIND
+© [năm] TsuMIND. Bảo lưu mọi quyền. TsuMIND™ và logo là nhãn hiệu của TsuMIND.
 ```
 
 Ghi chú: dùng `™` cho tới khi có văn bằng bảo hộ; chỉ dùng `®` sau khi được cấp.
