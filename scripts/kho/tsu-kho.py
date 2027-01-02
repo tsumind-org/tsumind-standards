@@ -19,6 +19,7 @@
   tsu-kho cat-khoi-phuc --ly-do "..."                   cất bản mã hoá của khoá khôi phục vào kho, chỉ máy này mở được; dùng khi không vào được Bitwarden
   tsu-kho doi-chu <age1...> --ly-do "..."               đổi khoá khôi phục của máy này sang khoá đang ở ngăn riêng trong Bitwarden
                                                         máy không có quyền vào ngăn: thêm --khong-doi-chieu, chỉ với chuỗi age1... chủ dự án xác nhận
+  tsu-kho khoa-may                                      in tên và khoá CÔNG KHAI của máy này, một dòng TSV
   tsu-kho kiem                                          mã 0 khi mọi BẢN còn chữ ký đúng, không mục nào mất, không có tệp lạ trong kho
 
 <mục> = <owner>/<repo>/<loại>/<tên>, loại: ky-phat-hanh | ky-cap-nhat | token | cau-hinh | du-lieu
@@ -980,6 +981,12 @@ def cai_dat(goc, chu):
     print(f"Khoá công khai của máy này (để máy khác chạy them-may): {khoa_cong_khai()}")
 
 
+def khoa_may_in():
+    """Một dòng `<tên máy><TAB><khoá công khai>` để ghi vào sổ khoá của bốn máy; chỉ đọc, không chạm khoá riêng."""
+    print(f"{doc_tin()['may']}\t{khoa_cong_khai()}")
+    return 0
+
+
 def khoa_cong_khai():
     return " ".join(KHOA.with_name("may.key.pub").read_text().split()[:2])
 
@@ -1299,7 +1306,7 @@ def khoi_phuc(mot, tat_ca, ly_do, nguon, thay_may, thieu_may):
             print("(*) máy này chưa từng thấy mục đó nên không tự biết có bản mới hơn đã bị xoá hay không: so số bản với 'liet-ke' ở máy còn chạy, hoặc thùng rác OneDrive.")
         if xong:
             print("Máy khác chưa tin khoá của máy này thì chạy them-may ở đó (kèm --chi-ky nếu máy này không được mở mục của chúng), nếu không sẽ không dùng được bản vừa cất.")
-        them.append(f"{xong} mục cất lại, {len(hong)} trượt")
+        them.insert(0, f"{xong} mục cất lại, {len(hong)} trượt")
         bo = 0 if mot else len([k for k in muc if k.startswith("xanuicam/")])
         if bo:
             print(f"Bỏ qua {bo} mục xanuicam/: cần thì gọi đích danh từng mục.")
@@ -1348,6 +1355,7 @@ def main(a):
     x = s.add_parser("doi-chieu"); x.add_argument("muc"); x.add_argument("--cong-khai", required=True); x.add_argument("--phien", type=int)
     x = s.add_parser("liet-ke"); x.add_argument("loc", nargs="?", default="")
     s.add_parser("kiem")
+    s.add_parser("khoa-may")
     for ten in ("dien-tap", "khoi-phuc", "cat-khoi-phuc", "doi-chu"):
         x = s.add_parser(ten); x.add_argument("--ly-do", required=True)
         if ten in ("dien-tap", "khoi-phuc"):
@@ -1368,7 +1376,7 @@ def main(a):
         return {"cai-dat": lambda: cai_dat(n.goc, n.chu), "them-may": lambda: khoa_cu_cua_may(n.ten, n.khoa) if n.khoa_cu else them_may(n.ten, n.khoa, n.chi_ky), "go-may": lambda: go_may(n.ten), "cat-lai": lambda: cat_lai(n.muc, n.thay_may),
                 "tao": lambda: tao(n.muc, lenh, n.ban_moi, n.thay_may), "cat": lambda: cat(n.muc, n.tep, n.bien, n.ban_moi, n.thay_may),
                 "chay": lambda: chay(n.muc, lenh, n.phien), "van-tay": lambda: van_tay(n.muc, n.phien), "doi-chieu": lambda: doi_chieu(n.muc, n.cong_khai, n.phien),
-                "liet-ke": lambda: liet_ke(n.loc), "kiem": kiem, "dien-tap": lambda: dien_tap(n.loc, n.ly_do, n.nguon),
+                "liet-ke": lambda: liet_ke(n.loc), "kiem": kiem, "khoa-may": khoa_may_in, "dien-tap": lambda: dien_tap(n.loc, n.ly_do, n.nguon),
                 "khoi-phuc": lambda: khoi_phuc(n.muc, n.tat_ca, n.ly_do, n.nguon, n.thay_may, n.thieu_may), "cat-khoi-phuc": lambda: cat_khoi_phuc(n.ly_do), "doi-chu": lambda: doi_chu(n.moi, n.ly_do, n.khong_doi_chieu)}[n.l]() or 0
     except (Loi, OSError, ValueError, tarfile.TarError) as e:
         print(f"tsu-kho: {e}", file=sys.stderr)
