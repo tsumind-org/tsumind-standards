@@ -9,22 +9,9 @@
    ],
    "viec": "ADR-0076 TsuClass mở (đề xuất)",
    "het": 1798948306
-  },
-  {
-   "may": "dell",
-   "nhanh": "dell/chore/phat-hanh-14-4",
-   "vung": [
-    "logs/state/dell.md"
-   ],
-   "viec": "phát hành 14.4.0",
-   "het": 1798948571
   }
  ],
- "the": {
-  "may": "dell",
-  "nhanh": "dell/chore/phat-hanh-14-4",
-  "het": 1798910744
- },
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -83,6 +70,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798905989,
+   "may": "dell",
+   "nhanh": "dell/chore/phat-hanh-14-4",
+   "viec": "tra",
+   "cua": [
+    "dell",
+    "dell/chore/phat-hanh-14-4"
+   ]
+  },
   {
    "luc": 1798905371,
    "may": "dell",
@@ -1024,12 +1021,6 @@
     "dell",
     "dell/fix/ten-sound-db"
    ]
-  },
-  {
-   "luc": 1798835497,
-   "may": "dell",
-   "nhanh": "dell/fix/ten-sound-db",
-   "viec": "giu"
   }
  ]
 }
