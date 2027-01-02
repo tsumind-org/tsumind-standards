@@ -7,13 +7,17 @@
 - Máy giao việc: `dell` (02/01/2027). Hàng đợi: `BG-0050`, rồi `BG-0049` mục 3, uỷ quyền ở mục 0 và BG-0026 mục 0. Phase XK-DP (`XD-0096` ở `tsumind-infra`): mỗi tin nhắn một bước. Phiếu riêng tư BG-0027 ở `tsumind-infra`, không chép ra ngoài.
 - Từ `v13.195.0` (ADR-0066) nhiều máy cùng ghi repo này: `tsu-phoi nhan` trước khi sửa, `tsu-phoi giu` trước khi chọn số bản và gộp, `tsu-phoi so-adr` lấy số ADR. Repo chưa bật bảng vẫn một máy ghi (ADR-0055), chạy `kiem-mot-may.py`.
 - Environment ký chỉ `nguyentrangtinhsu` duyệt, bằng tay (`v13.141.0`). Agent không duyệt thay.
-- Kho Bitwarden: cả bốn máy đã nối; khoá máy `lm` hết hạn 26/03/2027, `asus` 01/04/2027. Token chỉ lấy từ kho (ADR-0058): `tsu-kv xac-minh` xem bó nào sống; `dell` kiểm 02/01/2027 không có bó cần sửa.
+- Kho Bitwarden: cả bốn máy đã nối; khoá cả bốn máy hết hạn 02/04/2027. Token chỉ lấy từ kho (ADR-0058): `tsu-kv xac-minh` xem bó nào sống; `dell` kiểm 02/01/2027 không có bó cần sửa.
 - Website được dùng chung giao diện `tokens/web-default.json` (ADR-0051). Trước khi bỏ trường nào trong `tokens/products/<id>.json`, repo đó phải biết gộp giá trị mặc định.
 - Repo UBND thuộc phiên khác: chỉ gửi phiếu. Nhắc hạn token ở mọi phiên, từ 3 ngày trước hạn (`AGENT_PROTOCOL.md` mục 7.5); gần nhất 07/01/2027.
 <!-- LUU-Y:CUOI -->
 
 > Bảng trên: tối đa 6 dòng, mỗi dòng 300 ký tự, chỉ giữ điều còn hiệu lực (`scripts/luu-y.py --kiem`). Lịch sử trước 23/12/2026 và việc đã xong ở
 > `logs/STATE_LUU_TRU.md`; tìm mọi nơi bằng `python3 scripts/luu-y.py --tim <chữ>`.
+
+> **02/01/2027 - `14.4.0`** (`dell`): máy chủ xếp hạng trò chơi, ADR-0075 (`asus`, #718, #719); một tên TsuMIND, giới thiệu không có thông tin cá nhân (`lm`, #720);
+> xử lý token bị chặn khi mạng đổi IP (#721); tách PR đồng bộ lần đầu (#722).
+> **Bước tiếp**: chủ dự án làm bước 5a của ADR-0073 và duyệt hoặc sửa ADR-0076 (#723). Dọn build: 0 GB (không build).
 
 > **02/01/2027 - `14.3.0`** (`dell`): bỏ nhãn OPEN/PRIVATE ở mọi website và phần mềm; dấu nhắc terminal hiện đúng ở cửa sổ mới trên Ubuntu, `giao-dien.py --kiem` mở thử cửa sổ mới (#715). Mọi máy chạy lại `--ghi`.
 

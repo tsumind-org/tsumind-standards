@@ -8,6 +8,19 @@ Mới nhất trên cùng.
 
 ---
 
+## 14.4.0 - 02/01/2027
+
+- Pháp lý trò chơi: kết luận Nghị định 147/2024 từ văn bản gốc (trò chơi ngoại tuyến G4 cũng cần giấy tờ), đăng nhập Google với trẻ em theo chính sách của Google
+- Bản nháp thiết kế máy chủ xếp hạng trò chơi dùng chung (Phase TC1), chờ chủ dự án duyệt
+- ADR-0075: máy chủ xếp hạng trò chơi dùng chung; cổng mạng có khối game_leaderboard, chỉ trò chơi đã khai mới được dùng openid
+- Thiết kế máy chủ xếp hạng (Phase TC1) đã được chủ dự án giao agent tự chọn phương án, không còn là bản nháp
+- Thiết kế máy chủ xếp hạng: chạy lại ván trước khi ghi mọi điểm cao mới, không lưu tóm tắt ván; trần riêng cho mỗi tài khoản; người chơi cũ luôn đăng nhập được để xoá dữ liệu
+- `docs/SYNC.md` mục 3.2: gói đồng bộ đã quá 300 tệp nên lần đồng bộ đầu của repo mới tách thành hai PR (phiếu #115).
+- Token bị chặn vì mạng đổi IP (`SECURITY_BASELINE.md` 12.6 điểm 7): agent nhận ra mã `9109`, nhắc chủ dự án thêm IP, không gợi ý bỏ lọc; áp cho mọi tài khoản, kể cả của khách.
+- `theo-doi-ip.py` thêm `chep` (chủ dự án chép IP vào bộ nhớ tạm, không hiện ra) và `che` (che IP trong đầu ra của lệnh).
+- `scripts/kv/README.md`: mục 1.6 thêm IP vào token, mục 1.7 bỏ quyền tài khoản máy mà không xoá nhầm tài khoản.
+- Nhận diện: chỉ một tên TsuMIND, gọi là nền tảng thay cho hệ sinh thái trên bề mặt người dùng thấy, bảng tên sản phẩm đích, nội dung giới thiệu không có thông tin cá nhân và mô tả trung tính cho trò chơi; mẫu chân trang và thông tin chủ quản bỏ họ tên, mã số thuế, điện thoại, địa chỉ
+
 ## 14.3.0 - 02/01/2027
 
 - Bỏ nhãn OPEN / PRIVATE ở mọi website và phần mềm (`docs/PRODUCT_POLICY.md` mục 3.7.7, chủ dự án 02/01/2027). Đang có thì gỡ ở lần sửa kế tiếp; phần ghi công giấy phép và dự án gốc giữ nguyên.
