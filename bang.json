@@ -1,22 +1,7 @@
 {
  "v": 1,
- "vung": [
-  {
-   "may": "dell",
-   "nhanh": "dell/docs/bo-cai-tieng-viet",
-   "vung": [
-    "docs/PRODUCT_POLICY.md",
-    "docs/PACKAGING.md"
-   ],
-   "viec": "chữ bộ cài tiếng Việt (?90)",
-   "het": 1798908144
-  }
- ],
- "the": {
-  "may": "dell",
-  "nhanh": "dell/docs/bo-cai-tieng-viet",
-  "het": 1798871064
- },
+ "vung": [],
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -60,6 +45,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798865725,
+   "may": "dell",
+   "nhanh": "dell/docs/bo-cai-tieng-viet",
+   "viec": "tra",
+   "cua": [
+    "dell",
+    "dell/docs/bo-cai-tieng-viet"
+   ]
+  },
   {
    "luc": 1798865664,
    "may": "dell",
@@ -1012,16 +1007,6 @@
    "may": "dell",
    "nhanh": "dell/feat/giao-viec-giua-cac-may",
    "viec": "giu"
-  },
-  {
-   "luc": 1798814218,
-   "may": "asus",
-   "nhanh": "asus/chore/phat-hanh-13.198.0",
-   "viec": "tra",
-   "cua": [
-    "asus",
-    "asus/chore/phat-hanh-13.198.0"
-   ]
   }
  ]
 }
