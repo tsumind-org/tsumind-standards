@@ -26,10 +26,11 @@
     "docs/LEGAL_COMPLIANCE.md",
     "docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md",
     "docs/PROJECTS_MIGRATION.md",
-    "docs/PLAN.md"
+    "docs/PLAN.md",
+    "docs/adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md"
    ],
    "viec": "Kết luận Nghị định 147 và chính sách Google cho trò chơi (Phase TC0)",
-   "het": 1798916055
+   "het": 1798916480
   }
  ],
  "the": {
@@ -85,6 +86,19 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798894880,
+   "may": "asus",
+   "nhanh": "asus/docs/nd147-tro-choi",
+   "viec": "nhan",
+   "vung": [
+    "docs/LEGAL_COMPLIANCE.md",
+    "docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md",
+    "docs/adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md",
+    "docs/PROJECTS_MIGRATION.md",
+    "docs/PLAN.md"
+   ]
+  },
   {
    "luc": 1798894730,
    "may": "dell",
@@ -1058,21 +1072,6 @@
    "may": "dell",
    "nhanh": "dell/chore/phat-hanh-13-199",
    "viec": "giu"
-  },
-  {
-   "luc": 1798824046,
-   "may": "dell",
-   "nhanh": "dell/chore/phat-hanh-13-199",
-   "viec": "nhan",
-   "vung": [
-    "docs/AGENT_PROTOCOL.md",
-    "docs/APP_INTEGRITY.md",
-    "docs/AUTH_AND_ACCOUNT.md",
-    "docs/PRODUCT_POLICY.md",
-    "docs/TESTING_QUALITY.md",
-    "docs/adr/0069-quang-cao-co-thuong-ban-quoc-te-cua-tro-choi.md",
-    "docs/adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md"
-   ]
   }
  ]
 }
