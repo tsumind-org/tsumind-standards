@@ -1,6 +1,6 @@
 # ADR-0073: Khoá khôi phục ở ngăn riêng trên Bitwarden, agent tự lấy khi khôi phục hoặc diễn tập
 
-- **Trạng thái**: CHẤP NHẬN - chủ dự án quyết trong phiên điều phối ngày 02/01/2027, bộ quy ước `v@BAN_KE@`
+- **Trạng thái**: CHẤP NHẬN - chủ dự án quyết trong phiên điều phối ngày 02/01/2027, bộ quy ước `v14.0.0`
 - **Ngày**: 02/01/2027
 - **Thay**:
   - [ADR-0060](0060-kho-khoa-ma-hoa-tren-onedrive.md) mục 2 điểm 4 và mục 3, phần "agent không mở khoá khôi phục", "chủ dự án tự giữ".

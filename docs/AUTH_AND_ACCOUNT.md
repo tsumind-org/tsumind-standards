@@ -5,7 +5,7 @@
 > sản phẩm đã phát hành (phiếu con NB1R) và cho cổng quản trị của chủ dự án (`CONTROL_PLANE.md`). Mọi chỗ nhắc Pro, quyền lợi, huy hiệu
 > bên dưới cũng đã bỏ theo [ADR-0030](adr/0030-go-pro-chi-ung-ho-mo-ngoai-app-qua-modal.md) (10/12/2026).
 >
-> **v5.4.0** (02/01/2027, bộ quy ước v@BAN_KE@): **mọi trò chơi** `MUST` có "Đăng nhập bằng Google" và "Chơi với tư cách khách" (ngoại lệ ở mục 2.1 của ADR), không đi qua `id.tsumind.com`; làm theo [ADR-0072](adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md), không theo tài liệu này.
+> **v5.4.0** (02/01/2027, bộ quy ước v14.0.0): **mọi trò chơi** `MUST` có "Đăng nhập bằng Google" và "Chơi với tư cách khách" (ngoại lệ ở mục 2.1 của ADR), không đi qua `id.tsumind.com`; làm theo [ADR-0072](adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md), không theo tài liệu này.
 >
 > **v5.3.0** (02/01/2027, bộ quy ước v13.200.0): website lớp học có tên ở mục 4 [ADR-0071](adr/0071-lop-hoc-co-tai-khoan-giao-vien.md) có tài khoản giáo viên riêng, không đi qua `id.tsumind.com`; làm theo ADR, không theo tài liệu này.
 >

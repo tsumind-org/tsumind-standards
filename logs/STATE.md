@@ -15,6 +15,10 @@
 > Bảng trên: tối đa 6 dòng, mỗi dòng 300 ký tự, chỉ giữ điều còn hiệu lực (`scripts/luu-y.py --kiem`). Lịch sử trước 23/12/2026 và việc đã xong ở
 > `logs/STATE_LUU_TRU.md`; tìm mọi nơi bằng `python3 scripts/luu-y.py --tim <chữ>`.
 
+> **02/01/2027 - `14.0.0`** (`dell`): khoá khôi phục ở ngăn riêng Bitwarden, bản mã hoá trên OneDrive (ADR-0073, #700); mọi trò chơi có đăng nhập Google và chế độ khách
+> (ADR-0072, #696, #701). Chủ dự án đã dời hai mục IP sang `tsumind-ghi`, đối chiếu đủ.
+> **Bước tiếp** (ADR-0073 mục 3, đúng thứ tự): bốn máy cài lại `scripts/kv/cai-kv.sh` và `scripts/kho/cai-kho.sh`; rồi chủ dự án thu hồi access token `may-dieu-phoi`. Chưa dán khoá khôi phục trước khi thu hồi xong. Dọn build: 0 GB (không build).
+>
 > **02/01/2027 - `13.200.0`** (`dell`): bỏ ba cụm từ quảng bá, cổng 5t trượt từ 15/02/2027 (#697); giao diện terminal chung cho mọi máy (ADR-0068, #697);
 > `tsu-kho` thêm `--chi-ky`, `--thay-may` (#697); TsuClass có tài khoản giáo viên (ADR-0071, #694, #697); nhắc hạn khoá ở mọi phiên (#695); tên `Sound dB` (#698).
 > **Bước tiếp**: `tsu-kho` cho mở từng mục theo máy, đường kéo khoá `lm` về `dell`; rà lại #696 của `asus`. Chờ chủ dự án: chuyển repo TsuClass, Google OAuth, luật nhánh. Dọn build: 0 GB (không build).
