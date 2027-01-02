@@ -1,26 +1,7 @@
 {
  "v": 1,
- "vung": [
-  {
-   "may": "dell",
-   "nhanh": "dell/fix/don-viec-nho",
-   "vung": [
-    "scripts/terminal/ten-phien",
-    "scripts/terminal/test-ten-phien.py",
-    "docs/AGENT_PROTOCOL.md",
-    "docs/APP_INTEGRITY.md",
-    "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
-    "docs/PLAN.md"
-   ],
-   "viec": "Dọn góp ý nhỏ: ten-phien, mục 7.8, mục 2.2.3",
-   "het": 1798909377
-  }
- ],
- "the": {
-  "may": "dell",
-  "nhanh": "dell/fix/don-viec-nho",
-  "het": 1798872413
- },
+ "vung": [],
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -64,6 +45,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798867062,
+   "may": "dell",
+   "nhanh": "dell/fix/don-viec-nho",
+   "viec": "tra",
+   "cua": [
+    "dell",
+    "dell/fix/don-viec-nho"
+   ]
+  },
   {
    "luc": 1798867013,
    "may": "dell",
@@ -1019,16 +1010,6 @@
    "vung": [
     "scripts/tsu-phoi.py",
     "scripts/test-tsu-phoi.py"
-   ]
-  },
-  {
-   "luc": 1798814932,
-   "may": "dell",
-   "nhanh": "dell/feat/giao-viec-giua-cac-may",
-   "viec": "tra",
-   "cua": [
-    "dell",
-    "dell/feat/giao-viec-giua-cac-may"
    ]
   }
  ]
