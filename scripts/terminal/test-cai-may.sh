@@ -12,8 +12,9 @@ export TSU_CAI_BO_KIEM_GIT=1  # test chạy được khi cây làm việc đang 
 mkdir -p "$t.gia"; trap 'rm -rf "$t" "$t.settings.json" "$t.gia"' EXIT
 gia() { printf '#!/bin/sh\necho "%s"\n' "$2" > "$t.gia/$1"; chmod 755 "$t.gia/$1"; }
 # giao diện đủ: starship giả, dòng nạp
-echo 'eval "$(starship init bash)"' > "$t.gia/.bashrc"
-gia starship 0; gia tmux "tmux 3.4"; gia fzf 0; gia loginctl yes; export PATH="$t.gia:$PATH"
+nap() { echo 'PATH="$HOME/.local/bin:$PATH"; eval "$(starship init bash)"' > "$t.gia/.bashrc"; }
+nap; echo '. "$HOME/.bashrc"' > "$t.gia/.profile"
+mkdir -p "$t.gia/.local/bin"; gia .local/bin/starship "starship_precmd() { :; }"; gia tmux "tmux 3.4"; gia fzf 0; gia loginctl yes; export PATH="$t.gia:$PATH"
 dat=0; truot=0
 ok() { if [ "$2" = "$3" ]; then echo "ĐẠT  $1"; dat=$((dat+1)); else echo "TRƯỢT $1: muốn [$3], được [$2]"; truot=$((truot+1)); fi; }
 
@@ -42,7 +43,7 @@ moi() { # tên ca, mã thoát muốn
 }
 for v in "tmux 3.2a" "tmux 2.9" "lạ"; do gia tmux "$v"; moi "$v: THIẾU" 1; done
 for v in "tmux 3.3a" "tmux 3.10" "tmux next-3.7"; do gia tmux "$v"; moi "$v: đủ" 0; done
-echo "{}" > "$t.gia/.bashrc"; moi "thiếu dòng nạp starship: THIẾU" 1; echo 'eval "$(starship init bash)"' > "$t.gia/.bashrc"; moi "đủ giao diện" 0
+echo ":" > "$t.gia/.bashrc"; moi "thiếu dòng nạp starship: THIẾU" 1; nap; moi "đủ giao diện" 0
 gia loginctl no; moi "chưa bật linger: THIẾU" 1; gia loginctl yes
 # máy không có fzf: PATH chỉ còn lệnh hệ thống, trừ fzf
 mkdir "$t.gia/he"; ln -s /usr/bin/* "$t.gia/he/" 2>/dev/null; rm -f "$t.gia/he/fzf" "$t.gia/he/tmux" "$t.gia/he/loginctl" "$t.gia/fzf"
