@@ -7,6 +7,9 @@
   theo-doi-ip.py xem    bảng IP đã gặp; chỉ hiện IP đầy đủ khi chủ dự án chạy ở terminal thật và gõ CO, còn lại hiện `mạng 1`, `mạng 2`...
   tsu-kv --tai-khoan may-agent-ghi chay ip-tsumind-hop-le -- python3 -I theo-doi-ip.py kiem
                         kiểm cú pháp IP_NHA, IP_CO_QUAN trong kho và IP hiện tại có nằm trong đó không; không in IP
+  theo-doi-ip.py chep   CHỦ DỰ ÁN chạy ở terminal thật: chép IP đang dùng vào bộ nhớ tạm để dán vào trang token, không hiện trên màn hình
+  <lệnh> 2>&1 | theo-doi-ip.py che
+                        in lại đầu ra của lệnh, thay mọi địa chỉ IP bằng <IP>; đặt `set -o pipefail` để giữ mã lỗi của lệnh
 
 Mã thoát: 0 đạt, 1 không đạt, 2 sai cách dùng hoặc không đo được IP.
 """
@@ -15,6 +18,7 @@ import http.client
 import ipaddress
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -40,6 +44,50 @@ def do_ip():
         return str(ipaddress.ip_address(dong["ip"]))
     except (OSError, KeyError, ValueError, http.client.HTTPException):
         return None
+
+
+def la_agent():
+    return any(os.environ.get(b) for b in ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT"))
+
+
+def chep():
+    if la_agent() or not (sys.stdin.isatty() and sys.stdout.isatty()):
+        print("Lệnh này chỉ chủ dự án chạy, ở terminal riêng ngoài Claude Code.", file=sys.stderr)
+        return 2
+    ip = do_ip()
+    if not ip:
+        print("không đo được IP (mất mạng?)", file=sys.stderr)
+        return 2
+    # nhom() gộp IPv6 về /64 vì phần sau tự đổi.
+    for lenh in (["clip.exe"], ["wl-copy"], ["xsel", "-bi"]):
+        if shutil.which(lenh[0]):
+            if subprocess.run(lenh, input=nhom(ip).encode(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=20).returncode == 0:
+                print("Đã chép IP đang dùng vào bộ nhớ tạm. Đang dùng mạng di động hay VPN thì đừng thêm IP này.")
+                return 0
+    print("không chép được vào bộ nhớ tạm, lấy IP theo scripts/kv/README.md mục 1.5 điểm 1", file=sys.stderr)
+    return 1
+
+
+UNG_VIEN = re.compile(r"(?<![\w.:])(?:\d{1,3}(?:\.\d{1,3}){3}|[0-9A-Fa-f:]*:[0-9A-Fa-f:]*:[0-9A-Fa-f:.]*)(?![\w:])")
+
+
+def che_ip(m):
+    chu = m.group(0)
+    than = chu.rstrip(".:")
+    for thu in (chu, than):
+        try:
+            ipaddress.ip_address(thu)
+            return "<IP>" + chu[len(thu):]
+        except ValueError:
+            continue
+    return chu
+
+
+def che():
+    for dong in sys.stdin.buffer:
+        sys.stdout.write(UNG_VIEN.sub(che_ip, dong.decode("utf-8", "replace")))
+        sys.stdout.flush()
+    return 0
 
 
 def ghi():
@@ -88,7 +136,7 @@ def xem():
     for t, ip in do:
         gap.setdefault(ip, []).append(t)
     # Hiện IP thật chỉ khi người ngồi ở terminal thật và tự xác nhận.
-    that = sys.stdout.isatty() and sys.stdin.isatty() and not any(os.environ.get(b) for b in ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT"))
+    that = sys.stdout.isatty() and sys.stdin.isatty() and not la_agent()
     if that:
         that = input("Hiện IP đầy đủ trên màn hình này? Gõ CO để hiện: ").strip().upper() == "CO"
     # Không băm IP: IPv4 chỉ có 2^32 giá trị nên dò ngược được. Số thứ tự theo lần gặp đầu.
@@ -193,7 +241,7 @@ def go():
 
 
 if __name__ == "__main__":
-    lenh = {"ghi": ghi, "xem": xem, "kiem": kiem, "cai": cai, "go": go}
+    lenh = {"ghi": ghi, "xem": xem, "kiem": kiem, "cai": cai, "go": go, "chep": chep, "che": che}
     if len(sys.argv) != 2 or sys.argv[1] not in lenh:
         print(__doc__, file=sys.stderr)
         sys.exit(2)

@@ -1,4 +1,4 @@
-# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.52.0)
+# CHUẨN BẢO MẬT BẮT BUỘC - mọi project/tool/phần mềm TsuMIND (v3.53.0)
 
 > **Bất khả xâm phạm.** File này là chuẩn tối thiểu, không phải danh sách gợi ý.
 >
@@ -756,6 +756,14 @@ check bắt buộc hay nhờ phiên khác duyệt/gộp hộ - kích lại bằn
    [`API_ACCESS.md`](API_ACCESS.md) (v3.25.0, phiếu KN-0044).
 7. **Lọc IP nguồn** (từ v3.39.0, [ADR-0053](adr/0053-loc-ip-cho-token-dung-tren-may.md), chủ dự án 24/12/2026): token dùng trên máy `MUST` lọc IP khi nền tảng hỗ trợ; token
    không lọc `MUST` ghi lý do vào sổ hạn (token CI là ngoại lệ thường gặp). `MUST NOT` ghi IP thật ngoài kho, thêm IP mạng di động, hay mở cho mọi IP để chạy tạm.
+   **Khi token bị chặn vì mạng đổi IP** (từ v3.53.0, phiếu #110), áp cho mọi tài khoản nền tảng, kể cả của khách:
+   - Nhận ra: Cloudflare trả mã `9109` là IP ngoài danh sách. Gặp `10000` thì tìm `9109` trong cùng nhật ký trước khi kết luận token hỏng.
+   - Agent `MUST` dừng việc cần token đó, làm việc khác, và nhắc chủ dự án thêm IP: nêu tài khoản, tên token, đường bấm tới **Client IP Address Filtering**, giữ nguyên quyền và hạn.
+     `MUST NOT` gợi ý bỏ lọc, mở dải rộng, đổi sang token khác hay chạy qua máy khác để né.
+   - Chủ dự án lấy IP bằng `theo-doi-ip.py chep` (`scripts/kv/README.md` mục 1.6): IP vào bộ nhớ tạm, không hiện trên màn hình.
+   - Thông báo `9109` in IP thật. Agent chạy lệnh dùng token có lọc IP `MUST` cho đầu ra qua `theo-doi-ip.py che`.
+   - Thêm IP mới thì gỡ IP động không còn dùng, vì nhà mạng có thể cấp lại cho người khác.
+   - Tài khoản không có token gốc trong kho TsuMIND (ví dụ của khách): chủ dự án sửa thẳng trên trang nền tảng, danh sách IP để trong kho riêng của khách đó.
 
 ### 12.7. Kho bí mật có CLI cho máy agent (MUST - ADR-0007, 02/12/2026, v3.6.0)
 

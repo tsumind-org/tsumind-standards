@@ -232,6 +232,7 @@ Chi tiết: [`docs/AGENT_PROTOCOL.md`](docs/AGENT_PROTOCOL.md).
   mục `<owner>/<repo>/<loại>/<tên>`. `MUST NOT` để bản rõ trên OneDrive, `MUST NOT` thay khoá của sản phẩm đã phát hành. Chi tiết: `SECURITY_BASELINE.md` mục 12.15.
 - **Lọc IP cho token dùng trên máy** (từ `v13.148.0`, [ADR-0053](docs/adr/0053-loc-ip-cho-token-dung-tren-may.md), chủ dự án 24/12/2026): tạo hay hướng dẫn tạo token `MUST` nhắc
   điền IP hợp lệ khi nền tảng hỗ trợ; không lọc thì ghi lý do vào sổ hạn. IP thật chỉ nằm trong kho, `MUST NOT` ghi vào repo, PR, phiếu hay hội thoại.
+  Token bị chặn vì mạng đổi IP (Cloudflare `9109`): nhắc chủ dự án thêm IP, `MUST NOT` gợi ý bỏ lọc. Chi tiết: `SECURITY_BASELINE.md` mục 12.6 điểm 7.
 - **Tên repo GitHub cũ là bất khả xâm phạm.** Repo hệ sinh thái nằm trong Organization
   `tsumind-org` (đổi tên từ `tsudev-org` ngày 30/11/2026, D-18, `TSUMIND_MIGRATION.md` mục 0.6); quy tắc dưới đây áp cho cả org mới,
   và mọi tên repo `tsudev*` vừa đổi đi cũng thành tên bất khả xâm phạm (chuyển từ tài khoản `tsudev-tsudev` ngày 09/11/2026). `MUST NOT` tạo,
