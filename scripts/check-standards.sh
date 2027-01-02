@@ -1047,7 +1047,9 @@ else
     bi_n="$(printf '%s\n' "$bi_out" | grep -c '^VI PHẠM' || true)"
     bi_tom="$(printf '%s\n' "$bi_out" | sed -n 's/^VI PHẠM //p' | head -3 | cut -c1-140 | paste -sd ';' -)"
     [[ -n "$bi_tom" ]] || bi_tom="cổng lỗi: $(printf '%s\n' "$bi_out" | tail -2 | paste -sd ' ' -)"
-    if [[ $bi_rc == 3 ]]; then
+    if [[ $bi_n == 0 ]]; then
+      fail "check-bo-cai.py không chạy xong (mã $bi_rc): $bi_tom"
+    elif [[ $bi_rc == 3 ]]; then
       warn "$bi_n chỗ bộ cài chưa đúng chuẩn (hạn 01/03/2027, sau đó chặn merge; chạy python3 -I -X utf8 $BI_GATE --root . xem đủ; khuôn .standards/templates/bo-cai/): $bi_tom"
     else
       fail "$bi_n chỗ bộ cài chưa đúng chuẩn (PACKAGING.md 3.3): $bi_tom"
