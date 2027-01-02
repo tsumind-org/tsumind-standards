@@ -42,9 +42,21 @@
    "so": 73,
    "may": "dell",
    "nhanh": "dell/feat/khoa-khoi-phuc"
+  },
+  {
+   "so": 74,
+   "may": "dell",
+   "nhanh": "dell/feat/giao-dien-phang"
   }
  ],
  "ls": [
+  {
+   "luc": 1798871424,
+   "may": "dell",
+   "nhanh": "dell/feat/giao-dien-phang",
+   "viec": "adr",
+   "so": 74
+  },
   {
    "luc": 1798871232,
    "may": "dell",
@@ -983,15 +995,6 @@
    "may": "dell",
    "nhanh": "dell/feat/nhip-khung-hinh",
    "viec": "giu"
-  },
-  {
-   "luc": 1798816855,
-   "may": "dell",
-   "nhanh": "dell/feat/nhip-khung-hinh",
-   "viec": "nhan",
-   "vung": [
-    "docs/TESTING_QUALITY.md"
-   ]
   }
  ]
 }
