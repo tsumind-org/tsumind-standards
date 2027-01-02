@@ -12,7 +12,7 @@ Phiên điều phối đã đề xuất không cấp quyền ghi cho laptop LM v
 ## 2. Quyết định
 
 1. TSUMIND-DEV, laptop DELL và laptop LM được nối kho với cùng hai machine account: `may-agent-doc`, `may-agent-ghi`.
-   Tài khoản `may-dieu-phoi` đã bỏ; `may-khoi-phuc` bình thường chỉ đặt ở `dell` ([ADR-0073](0073-khoa-khoi-phuc-o-ngan-rieng.md), v@BAN_KE@).
+   Tài khoản `may-dieu-phoi` đã bỏ; `may-khoi-phuc` bình thường chỉ đặt ở `dell` ([ADR-0073](0073-khoa-khoi-phuc-o-ngan-rieng.md), v14.0.0).
    Máy thứ tư `asus` (01/01/2027) chưa nằm trong quyết định này: nối tài khoản nào do chủ dự án chọn khi tự chạy `dat-khoa-may.sh`.
 2. **Mỗi máy một access token riêng** (`MUST`), tên `<machine account>-<tên máy>-<YYYYMMDD>`, hạn 90 ngày. `MUST NOT` chép access token từ máy này sang máy khác.
    Mất một máy thì thu hồi đúng các token của máy đó, máy khác không bị ảnh hưởng.
