@@ -39,6 +39,16 @@ kt "mở cho mọi IP" 1 "quá rộng" env IP_NHA=0.0.0.0/0 IP_CO_QUAN=8.8.8.8 "
 kt "IP nội bộ" 1 "nội bộ" env IP_NHA=192.168.1.5 IP_CO_QUAN=8.8.8.8 "${P[@]}" kiem
 kt "gõ sai" 1 "không đúng dạng" env IP_NHA=8.8.8 IP_CO_QUAN=8.8.8.8 "${P[@]}" kiem
 kt "thiếu biến" 1 "IP_CO_QUAN chưa có" env IP_NHA=8.8.8.8 "${P[@]}" kiem
+kt "agent không chép được IP" 2 "chỉ chủ dự án" env -u CLAUDECODE CLAUDE_CODE_ENTRYPOINT=cli script -qec "python3 -I theo-doi-ip.py chep" /dev/null
+mkdir -p "$T/bin"; printf '#!/bin/sh\ncat > "%s/clip"\n' "$T" > "$T/bin/clip.exe"; chmod +x "$T/bin/clip.exe"
+kt "chủ dự án chép, không hiện IP" 0 "Đã chép" env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT PATH="$T/bin:$PATH" script -qec "python3 -I theo-doi-ip.py chep" /dev/null
+kt "bộ nhớ tạm nhận đúng IP" 0 "đúng" bash -c 'grep -qx 8.8.8.8 "$1" && echo đúng' _ "$T/clip"
+che() { printf '%s\n' "$1" | "${P[@]}" che; }
+kt "che IPv4 trong lỗi" 0 "from location: <IP> [code: 9109]" che "from location: 8.8.8.8 [code: 9109]"
+kt "che IPv4 cuối câu" 0 "từ <IP>." che "từ 8.8.8.8."
+kt "che IPv6, giữ giờ" 0 "12:34:56 [<IP>]" che "12:34:56 [2606:4700:1:2::9]"
+kt "che IPv6 có dấu hai chấm sau" 0 "ip <IP>: hỏng" che "ip 2606:4700:1:2::9: hỏng"
+kt "chữ thường giữ nguyên" 0 "std::move 14.3.0" che "std::move 14.3.0"
 kt "sai cách dùng" 2 "theo-doi-ip.py" "${P[@]}" la
 echo "đạt $dat, trượt $truot"
 [[ $truot == 0 ]]
