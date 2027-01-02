@@ -11,7 +11,11 @@
    "het": 1798929212
   }
  ],
- "the": null,
+ "the": {
+  "may": "dell",
+  "nhanh": "dell/docs/state-kieu-phang",
+  "het": 1798891427
+ },
  "adr": [
   {
    "so": 66,
@@ -60,6 +64,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798886027,
+   "may": "dell",
+   "nhanh": "dell/docs/state-kieu-phang",
+   "viec": "giu"
+  },
   {
    "luc": 1798886012,
    "may": "dell",
@@ -1027,12 +1037,6 @@
    "may": "dell",
    "nhanh": "dell/feat/chan-can-thiep",
    "viec": "giu"
-  },
-  {
-   "luc": 1798822807,
-   "may": "dell",
-   "nhanh": "dell/phieu/xd-0122",
-   "viec": "nha"
   }
  ]
 }
