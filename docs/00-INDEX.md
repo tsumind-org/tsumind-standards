@@ -215,6 +215,7 @@
 | [`MACHINE_REBUILD.md`](MACHINE_REBUILD.md) | Sổ tay dựng lại máy chính sau mất ổ: cứu hộ PXE, chẩn đoán ổ, 13 bước, kênh LM, khôi phục restic, đối chiếu GitHub, cứu nhánh `cuu/*`, gỡ đường vào cứu hộ, bẫy, kho gương và LM không ngủ (ADR-0042 2.8, KN-0069) | Bắt buộc khi dựng lại máy |
 | [`DISK_AND_WSL_SAFETY.md`](DISK_AND_WSL_SAFETY.md) | An toàn ổ đĩa/VHDX/WSL: tiền kiểm, chờ có điều kiện, nhật ký TRƯỚC/SAU; agent không tắt WSL của chính mình; mục 5 terminal và tải máy (hàng đợi `nang`, tmux tối giản + `da` + báo "cần xem", `.wslconfig`) | Bất khả xâm phạm |
 | [`LOCAL_SYNC.md`](LOCAL_SYNC.md) | TsuLink: đồng bộ trực tiếp giữa thiết bị qua Wi-Fi nội bộ/Bluetooth/QR, không internet; nhóm khoá lai `X25519MLKEM768`, thay khoá thiết bị (v13.39.0; chứng thư thay khoá riêng v13.40.0); sao lưu `.tsubak` | Bất khả xâm phạm |
+| [`GAME_LEADERBOARD.md`](GAME_LEADERBOARD.md) | Thiết kế máy chủ xếp hạng trò chơi dùng chung: dữ liệu, thời hạn lưu, chống điểm giả, xoay khoá, điều kiện mở (bản nháp, chờ chủ dự án duyệt) | Bản nháp |
 | [`STORE_SUBMISSION.md`](STORE_SUBMISSION.md) | Nộp duyệt cửa hàng/nền tảng: phiên agent điền biểu mẫu trên trình duyệt | Bất khả xâm phạm |
 | [`CERTIFICATION.md`](CERTIFICATION.md) | Huy hiệu/chứng nhận/nhãn hiệu/bản quyền: danh mục theo loại sản phẩm, Kế hoạch huy hiệu, hồ sơ trong repo, sổ hồ sơ OpenSSF (ADR-0012) | Bất khả xâm phạm |
 | [`APPLE_CICD.md`](APPLE_CICD.md) | Apple iOS/iPadOS/macOS: CI/CD từ Ubuntu, ký, TestFlight, bí mật `APPLE_*`, script `scripts/apple/` | Bất khả xâm phạm |

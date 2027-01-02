@@ -20,7 +20,7 @@ khách; dữ liệu của tài khoản vẫn theo quy tắc chung.
 
 ## 2. Quyết định
 
-Áp cho **mọi** sản phẩm là trò chơi, trên mọi nền tảng đang phát triển, trừ bản chạy trên trình duyệt (mục 2.3) bản chủ yếu dành cho trẻ em và bản chưa chắc về chính sách Gia đình (mục 2.6): các loại này chỉ có chế độ khách. Lập trình viên và agent `MUST` hoàn thiện cả hai lối vào.
+Áp cho **mọi** sản phẩm là trò chơi, trên mọi nền tảng đang phát triển, trừ bản chạy trên trình duyệt (mục 2.3), bản chủ yếu dành cho trẻ em và bản chưa chắc về chính sách Gia đình (mục 2.6): các loại này chỉ có chế độ khách. Lập trình viên và agent `MUST` hoàn thiện cả hai lối vào.
 
 ### 2.1. Màn hình chọn lối vào
 
