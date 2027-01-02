@@ -1147,6 +1147,8 @@ def khoa_tu_kho(tin, them):
         try:
             ro = mo(tin, f)
             break
+        except KhongMo as e:  # nguyên vẹn, chỉ mã hoá cho khoá máy cũ: không phải tệp giả
+            loi = loi or e
         except (Loi, OSError) as e:
             loi = loi or e
             them.append(f"{BO_QUA} {f.name}")
@@ -1245,7 +1247,7 @@ def dien_tap(loc, ly_do, nguon):
         hong += [x for x in them if x.startswith(BO_QUA)]
         for x in hong:
             print(f"TRƯỢT  {x}")
-        them.append(f"{dat}/{len(chon_muc)} mục đạt, {len(hong)} lỗi")
+        them.insert(0, f"{dat}/{len(chon_muc)} mục đạt, {len(hong)} lỗi")  # đứng đầu để nhật ký cắt dòng dài không mất
         bo = len([k for k in muc if k != MUC_KP]) - len(chon_muc)
         print(f"Diễn tập bằng khoá ở {dung}: {dat}/{len(chon_muc)} mục mở được" + (f", bỏ qua {bo} mục ngoài phạm vi." if bo else "."))
         if not chon_muc:
