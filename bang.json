@@ -67,9 +67,21 @@
    "so": 75,
    "may": "asus",
    "nhanh": "asus/feat/cong-xep-hang"
+  },
+  {
+   "so": 76,
+   "may": "dell",
+   "nhanh": "dell/docs/tsuclass-nen-tang-mo"
   }
  ],
  "ls": [
+  {
+   "luc": 1798904727,
+   "may": "dell",
+   "nhanh": "dell/docs/tsuclass-nen-tang-mo",
+   "viec": "adr",
+   "so": 76
+  },
   {
    "luc": 1798904544,
    "may": "dell",
@@ -1017,22 +1029,6 @@
    "viec": "nhan",
    "vung": [
     "docs/MACHINE_REBUILD.md"
-   ]
-  },
-  {
-   "luc": 1798832364,
-   "may": "asus",
-   "nhanh": "asus/docs/dang-nhap-tro-choi",
-   "viec": "nhan",
-   "vung": [
-    "docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md",
-    "docs/adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md",
-    "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
-    "docs/AUTH_AND_ACCOUNT.md",
-    "docs/INSTALL_LOCATIONS.md",
-    "docs/PLAN.md",
-    "docs/APP_INTEGRITY.md",
-    "templates/legal/PRIVACY_POLICY.md"
    ]
   }
  ]
