@@ -621,6 +621,19 @@ d=$(gd gd-pv-lanh); printf 'final w = PopScope(\n  child: Text("email"),\n);\nfi
 for k in drive drive.file drive.appdata.readonly userinfo.email; do
   d=$(gd gd-pv); echo "const a = 'https://www.googleapis.com/auth/$k';" > "$d/app/lib/b.dart"; expect 1 "phạm vi quyền $k" "$d" "ngoài drive.appdata"
 done
+# ADR-0072: trò đã duyệt sao lưu vẫn không được lấy định danh, nạp script Google, lưu mã ra nơi thường, gọi miền con của hệ
+g72() { local d; d=$(gd "$1"); printf '%s\n' "$3" > "$d/app/lib/$2"; echo "$d"; }
+d=$(g72 g72-rank b.dart "final u = Uri.parse('https://rank.tsumind.com/score');"); expect 1 "miền con tsumind.com chưa khai" "$d" "rank.tsumind.com"
+d=$(g72 g72-rank2 b.dart "final u = Uri.https('rank.tsumind.com', '/score');"); expect 1 "Uri.https tới miền con chưa khai" "$d" "ADR-0072 mục 2.4"
+d=$(g72 g72-rank3 b.dart "final u = 'https://' + ten + '.tsumind.com/score';"); expect 1 "ghép tên miền con" "$d" "ADR-0072 mục 2.4"
+d=$(g72 g72-goc b.dart "final u = Uri.parse('https://tsumind.com/versions/hop-nhat-hinh-tron.json');"); expect 0 "miền đã khai vẫn đạt" "$d" "LƯU Ý: game_cloud_save"
+d=$(g72 g72-pv b.dart "const s = 'openid https://www.googleapis.com/auth/drive.appdata';"); expect 1 "openid ghép chung chuỗi phạm vi" "$d" "định danh Google"
+d=$(g72 g72-pv2 b.dart "const s = 'https://www.googleapis.com/auth/drive.appdata openid';"); expect 1 "openid đứng sau trong chuỗi" "$d" "định danh Google"
+d=$(g72 g72-id b.dart "final t = tk.authentication.idToken;"); expect 1 "đọc ID token" "$d" "định danh Google"
+d=$(g72 g72-gsi b.html '<script src="https://accounts.google.com/gsi/client" async></script>'); expect 1 "nạp script GIS" "$d" "ADR-0072 mục 2.3"
+d=$(g72 g72-tap b.js "google.accounts.id.prompt();"); expect 1 "One Tap" "$d" "One Tap"
+d=$(g72 g72-luu b.js "localStorage.setItem('g', r.access_token);"); expect 1 "lưu mã vào localStorage" "$d" "mã truy cập Google"
+d=$(g72 g72-luu2 b.js "localStorage.setItem('diem', 12);"); expect 0 "lưu điểm khách vào localStorage" "$d" "LƯU Ý: game_cloud_save"
 d=$(gd gd-pvt); echo 'final a = DriveApi.driveFileScope;' > "$d/app/lib/b.dart"; expect 1 "hằng DriveApi.driveFileScope" "$d" "ngoài drive.appdata"
 d=$(gd gd-pvd); echo 'final a = DriveApi.driveAppdataScope;' > "$d/app/lib/b.dart"; expect 0 "hằng DriveApi.driveAppdataScope" "$d"
 for k in "scopes: ['email']" "scopes = <String>['openid', 'x']" "CalendarApi.calendarScope"; do

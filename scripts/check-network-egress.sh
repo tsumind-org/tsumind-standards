@@ -497,6 +497,7 @@ RE_FCM = re_ten(FCM_HOSTS)
 RE_PHAT_CON = re.compile(r"(?i)[\w-]\.(?:" + "|".join(re.escape(d) for d in sorted(may_phat)) + r")(?![\w-]|\.\w)") if may_phat else None
 DART_HTTP = re.compile(r"\bUri\.http\s*\(|\bscheme\s*[:=]\s*[\"'](?:http|ws)[\"']")
 
+ten_he_khai = {h.lower() for h in update_hosts + browser_hosts}
 RE_DRIVE_CON = re.compile(r"(?i)[\w}*-]\.(?:" + "|".join(re.escape(d) for d in sorted(DRIVE_HOSTS)) + r")(?![\w-]|\.\w)")
 RE_DRIVE = re_ten(DRIVE_HOSTS)
 PHAM_VI = re.compile(r"(?i)googleapis\.com/auth/([\w.-]*)")
@@ -507,6 +508,12 @@ PHAM_VI_TEN = re.compile(r"(?i)scopes?(?:hint)?\b[^;]*[\"'](email|profile|openid
 PHAM_VI_TEN_KHOI = re.compile(r"(?i)scopes?(?:hint)?\b\s*[:=(]?\s*(?:const\s*)?(?:<\s*\w+\s*>\s*)?[\[{][^\]};]*[\"'](email|profile|openid)[\"']")
 DRIVE_HTTP = re.compile(r"(?i)\b(?:http|ws)://(?:[^/\s\"']*@)?(?:" + "|".join(re.escape(d) for d in sorted(DRIVE_HOSTS)) + r")(?![\w-]|\.\w)")
 DRIVE_URI = re.compile(r"(?i)\bUri(?:\.https?)?\s*\([^;]*[\"'](?:" + "|".join(re.escape(d) for d in sorted(DRIVE_HOSTS)) + r")[\"']")
+# ADR-0072 mục 2.3: trò chơi chỉ sao lưu, không lấy định danh, không nạp script của Google, không gọi miền con chưa khai của hệ.
+DINH_DANH = re.compile(r"(?i)(?<![\w])(?:openid|id_?token)(?![\w])")
+GSI_WEB = re.compile(r"(?i)accounts\.google\.com/gsi|apis\.google\.com/js|\bgoogle\.accounts\.(?:id|oauth2)\b|\bg_id_(?:onload|signin)\b")
+LUU_MA = re.compile(r"(?i)(?:\b(?:local|session)Storage\b|\bdocument\.cookie\b|\bSharedPreferences\w*\b|\bprefs\.setString\b).*(?:access|refresh)_?token"
+                    r"|(?:access|refresh)_?token.*(?:\b(?:local|session)Storage\b|\bdocument\.cookie\b|\bprefs\.setString\b)")
+TEN_HE = re.compile(r"(?i)([\w.${}*-]*)\.tsumind\.com(?![\w-]|\.\w)")
 QC_CAM = re.compile(r"\b(\w*(?:BannerAd|InterstitialAd|AppOpenAd|NativeAd|AdWidget|AdView))\b")
 CHU_THICH = re.compile(r"/\*.*?\*/|(?<!:)//[^\n]*", re.S)
 
@@ -543,6 +550,15 @@ def loi_tro_choi(rel, s):
             return "phạm vi quyền Google ngoài drive.appdata (ADR-0070 mục 2.2)"
         if any(x.group(1) != "driveAppdataScope" for x in PHAM_VI_TAT.finditer(s)) or PHAM_VI_TEN.search(s):
             return "phạm vi quyền Google ngoài drive.appdata (ADR-0070 mục 2.2)"
+        if DINH_DANH.search(s):
+            return "lấy định danh Google (openid, ID token) - trò chơi chỉ được sao lưu, xếp hạng chờ Phase TC1 (ADR-0072 mục 2.4)"
+        if GSI_WEB.search(s):
+            return "nạp script đăng nhập của Google hoặc One Tap (ADR-0072 mục 2.3)"
+        if LUU_MA.search(s):
+            return "ghi mã truy cập Google ra nơi lưu thường (ADR-0070 mục 2.2, ADR-0072 mục 2.3)"
+        for x in TEN_HE.finditer(s):
+            if x.group(0).lower() not in ten_he_khai:
+                return f"nhắc '{x.group(0)}' mà chưa khai đúng tên ở update_hosts hoặc allow_open_in_browser - trò chơi chưa được gửi điểm đi đâu (ADR-0072 mục 2.4)"
     return None
 
 def loi_0037(rel, s):
