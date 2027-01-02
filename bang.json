@@ -1,23 +1,7 @@
 {
  "v": 1,
- "vung": [
-  {
-   "may": "dell",
-   "nhanh": "dell/fix/kenh-chan-cung-repo",
-   "vung": [
-    "scripts/tsu-kenh.py",
-    "scripts/test-tsu-kenh.py",
-    "docs/AGENT_PROTOCOL.md"
-   ],
-   "viec": "tsu-kenh chỉ chặn theo cùng repo",
-   "het": 1798917356
-  }
- ],
- "the": {
-  "may": "dell",
-  "nhanh": "dell/fix/kenh-chan-cung-repo",
-  "het": 1798880092
- },
+ "vung": [],
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -66,6 +50,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798874906,
+   "may": "dell",
+   "nhanh": "dell/fix/kenh-chan-cung-repo",
+   "viec": "tra",
+   "cua": [
+    "dell",
+    "dell/fix/kenh-chan-cung-repo"
+   ]
+  },
   {
    "luc": 1798874692,
    "may": "dell",
@@ -1020,12 +1014,6 @@
     "scripts/test-check-store-declarations.py",
     "templates/AGENTS.downstream.md"
    ]
-  },
-  {
-   "luc": 1798819815,
-   "may": "dell",
-   "nhanh": "dell/docs/lien-ket-duyet",
-   "viec": "giu"
   }
  ]
 }
