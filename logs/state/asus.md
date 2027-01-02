@@ -4,7 +4,7 @@ Chỉ máy `asus` ghi. Mục mới ở đầu. Hàng đợi chung ở `logs/STAT
 
 ## 02/01/2027 - pháp lý trò chơi, công cụ máy, phiếu
 
-- Phase TC0: đọc văn bản gốc NĐ 147/2024, NĐ 116/2026 và chính sách của Google, kết luận ở `docs/LEGAL_COMPLIANCE.md` mục 4.4, ADR-0072 mục 2.5, 2.6. Chờ chủ dự án chọn hướng.
+- Phase TC0: đọc văn bản gốc NĐ 147/2024, NĐ 116/2026 và chính sách của Google, kết luận ở `docs/LEGAL_COMPLIANCE.md` mục 4.4, ADR-0072 mục 2.5, 2.6. Chủ dự án chốt: phát triển mọi trò chơi liên tục; phiên `tsumind` chuẩn hoá nội dung giới thiệu.
   Chưa đọc được bản gốc NĐ 174/2026 (mức phạt).
 - #695, #696, #703 đã gộp. Máy `asus` đã cài bộ công cụ theo phiếu.
 - Đã trả lời phiếu #89, #98, #100.

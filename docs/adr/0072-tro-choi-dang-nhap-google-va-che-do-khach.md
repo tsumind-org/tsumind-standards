@@ -94,6 +94,8 @@ phần đăng ký người chơi phải theo nghị định, không dùng nguyê
 Dữ liệu người chơi còn theo Luật 91/2025. Chủ dự án `MUST` nhận kết luận này và chọn hướng trước lần phát hành đầu có nút đăng nhập tại Việt Nam (Phase TC0) và trước khi mở
 xếp hạng (Phase TC1). Agent không tự nộp hồ sơ (ADR-0062).
 
+Chủ dự án nhận kết luận ngày 02/01/2027 và chốt: việc xây dựng, phát triển mọi trò chơi tiếp tục liên tục, không gián đoạn.
+
 ### 2.6. Trẻ em
 
 Không hỏi tuổi chỉ để bật đăng nhập sao lưu (ADR-0070 mục 2.6). Nhóm tuổi khai trên cửa hàng phải đúng với nội dung thật. Trò chơi khai có
