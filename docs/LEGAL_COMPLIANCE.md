@@ -101,24 +101,25 @@ Mỗi dòng: nghĩa vụ, điều khoản, hành động của TsuMIND, mẫu li
 | --- | --- | --- |
 | Phân loại | V7 Điều 37 khoản 1 | G1: nhiều người chơi với nhau qua máy chủ của doanh nghiệp. G2: người chơi chỉ tương tác với máy chủ. G3: nhiều người chơi với nhau, không qua máy chủ. G4: **tải về qua mạng, không tương tác** với người khác hay máy chủ |
 | Giấy tờ của G2, G3, G4 | V7 Điều 37 khoản 3 | **Doanh nghiệp** được phát hành khi có **cả** Giấy chứng nhận cung cấp dịch vụ **và** Giấy xác nhận thông báo phát hành của từng trò chơi |
-| Nơi cấp, thời hạn | V7 Điều 52, V10 Điều 23 | Sở Văn hoá và Thể thao (hoặc Sở Văn hoá, Thể thao và Du lịch), 10 ngày từ khi đủ hồ sơ; giấy xác nhận tối đa 5 năm |
-| Người chơi | V7 Điều 48, 54, 56 | Họ tên, ngày sinh, số điện thoại Việt Nam đã xác thực mới được chơi; dưới 16 tuổi do cha mẹ hoặc người giám hộ đăng ký; dưới 18 tuổi tối đa 60 phút mỗi trò chơi và 180 phút mỗi ngày |
+| Nơi cấp, thời hạn | V7 Điều 48, 50, 52; V10 Điều 23 | Sở Văn hoá và Thể thao (hoặc Sở Văn hoá, Thể thao và Du lịch). Giấy chứng nhận: 15 ngày từ khi nhận hồ sơ hợp lệ, tối đa 10 năm. Giấy xác nhận: 10 ngày, tối đa 5 năm. Nghị định 138/2025 về phân cấp có đổi nơi cấp không: **cần xác minh** |
+| Người chơi | V7 Điều 48, 54, 56 | Họ tên, ngày sinh, số điện thoại Việt Nam đã xác thực mới được chơi; dưới 16 tuổi do cha mẹ hoặc người giám hộ đăng ký; dưới 18 tuổi tối đa 60 phút mỗi trò chơi và 180 phút mỗi ngày cho mọi trò chơi của cùng doanh nghiệp |
 | Vận hành | V7 Điều 54 | Máy chủ đặt tại Việt Nam; số giấy tờ ghi trên website và cửa hàng; **chưa có giấy thì không được quảng cáo trò chơi** (khoản 8) |
-| Xử phạt | NĐ 174/2026 Điều 99 | Mức C, **cần xác minh** bằng văn bản gốc: báo chí ghi 20 đến 40 triệu đồng với G2, G3, G4 không xác thực tài khoản |
+| Xử phạt | NĐ 174/2026, số điều **cần xác minh** | Mức C, theo [báo Luật sư Việt Nam](https://lsvn.vn/mot-so-quy-dinh-dang-chu-y-lien-quan-den-hoat-dong-cung-cap-va-su-dung-dich-vu-tro-choi-dien-tu-truc-tuyen-a175748.html): 20 đến 40 triệu đồng với G2, G3, G4 không xác thực tài khoản. Mức phạt khi không có giấy: chưa tra được |
 
 Kết luận cho hệ:
 
 1. Theo chữ của Điều 37, không có đăng nhập **không** đưa trò chơi ra khỏi V7: trò chơi tải về chơi ngoại tuyến đúng mô tả G4. Đăng nhập Google chỉ để sao lưu không làm nghĩa vụ nhẹ đi.
    Xếp hạng trên máy chủ của hệ nhiều khả năng chuyển trò chơi sang G2.
 2. Cá nhân không thuộc đối tượng được cấp hai giấy trên; điều kiện cấp là doanh nghiệp thành lập theo luật Việt Nam, có đăng ký ngành nghề này.
-3. Chế độ khách và dữ liệu chỉ ở thiết bị ([ADR-0072](adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md), [ADR-0008](adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md)) không khớp yêu cầu lưu và
-   xác thực thông tin người chơi.
+3. Trò chơi thuộc diện áp dụng thì phần đăng ký người chơi phải thiết kế theo Điều 48, 54, 56, không dùng nguyên khuôn chế độ khách ở
+   [ADR-0072](adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md).
 4. **Cần xác minh** với luật sư: V7 Điều 3 khoản 34 định nghĩa dịch vụ là cho người chơi "khả năng truy nhập vào mạng để chơi", nên có chỗ để hiểu khác với trò chơi
    ngoại tuyến hoàn toàn. `MUST NOT` tự coi đây là miễn trừ.
-5. Dự thảo 07/2026 (chưa có hiệu lực, `MUST NOT` dựa vào): bỏ Giấy chứng nhận với G2, G3, G4; yêu cầu thông tin và giờ chơi chỉ còn ở G2; trò chơi chỉ phát hành ở nước ngoài
-   không phải xin phép. Ba điểm này đều có lợi cho trò chơi ngoại tuyến, nên theo dõi.
+5. Dự thảo 07/2026 (chưa có hiệu lực, `MUST NOT` dựa vào): bỏ Giấy chứng nhận với G2, G3, G4, nhưng vẫn chỉ doanh nghiệp và vẫn cần Giấy xác nhận. Điều kiện cấp giấy về
+   thông tin và giờ chơi chỉ còn đặt cho G2, song Điều 54 sửa đổi vẫn yêu cầu lưu và xác thực thông tin người chơi nói chung; tài khoản chơi thử tối đa 05 ngày. Trò chơi chỉ
+   cung cấp cho nước ngoài không phải xin phép nếu không quảng cáo, hỗ trợ thanh toán hay hướng tới người dùng tại Việt Nam.
 
-Phát hành trò chơi tại Việt Nam trong tình trạng này là lựa chọn pháp lý của chủ dự án, agent không tự quyết và không tự nộp hồ sơ (ADR-0062).
+Chủ dự án chốt phương án đáp ứng mục này; agent không tự quyết và không tự nộp hồ sơ (ADR-0062).
 
 ## 5. Áp dụng cho TsuMIND (chủ sở hữu là cá nhân)
 
@@ -164,7 +165,7 @@ Cột "Việc [OWNER]" dưới đây là thông tin để chủ dự án tự c�
 ## 8. Lịch rà soát pháp lý
 
 - Mỗi 6 tháng và khi có văn bản mới: tra lại V1-V10; ghi ngày tra vào mục 2.
-- Mục "cần xác minh" `MUST` được đóng trước khi công bố chính thức bộ chính sách: mức phạt của NĐ 174/2026 với trò chơi (mục 4.4), nghị định
+- Mục "cần xác minh" `MUST` được đóng trước khi công bố chính thức bộ chính sách: mức phạt của NĐ 174/2026 với trò chơi, nơi cấp giấy, V7 Điều 3 khoản 34 (mục 4.4), nghị định
   hướng dẫn Luật ANM 2025 (thời hạn lưu trữ), nội dung từng khoản V5 Điều 4-16, V6 Điều 7.
 - Khi tra được bản chính thức (`vbpl.vn`, `congbao.chinhphu.vn`): nâng mức nguồn từ B/C lên A, ghi URL bản chính thức.
 

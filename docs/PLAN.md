@@ -1211,7 +1211,7 @@ Nghiệm thu: 15 token không còn trên dashboard (hoặc có lý do giữ lạ
 - [x] (02/01/2027: theo chữ của Điều 37 thì CÓ, cả hai loại; còn một điểm nên hỏi luật sư, `LEGAL_COMPLIANCE.md` mục 4.4) Xác minh bằng văn bản gốc Nghị định 147/2024: trò chơi tải về không có đăng nhập, và trò chơi chỉ có đăng nhập để sao lưu, có phải xin giấy chứng nhận hay giấy xác nhận không. Trình chủ dự án trước lần phát hành đầu có nút đăng nhập tại Việt Nam.
 - [x] (02/01/2027, ADR-0072 mục 2.6) Đọc chính sách Gia đình của Google Play và điều khoản của Google Sign-In, ghi ngày đọc.
 - [ ] Chốt nhóm tuổi khai của từng trò chơi theo ADR-0072 mục 2.6; trò chơi chủ yếu cho trẻ em chỉ có chế độ khách.
-- [ ] `[OWNER]` Chọn hướng phát hành trò chơi tại Việt Nam theo kết luận ở `LEGAL_COMPLIANCE.md` mục 4.4.
+- [ ] `[OWNER]` Chọn hướng phát hành trò chơi tại Việt Nam theo kết luận ở `LEGAL_COMPLIANCE.md` mục 4.4, kể cả bản không có đăng nhập.
 
 Nghiệm thu: test ở ADR-0072 mục 3 đạt trên một trò chơi thật (đăng nhập, khách, đổi tài khoản, xoá bản Drive rồi đăng nhập lại, gỡ cài đặt); `check-network-egress.sh` đạt; chủ dự án đã nhận kết luận pháp lý.
 
