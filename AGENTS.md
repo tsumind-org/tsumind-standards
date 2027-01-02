@@ -347,7 +347,7 @@ git grep -lP '\x{2014}' -- . | grep -v '^migrations/'
 - **Màu và giao diện website được trùng** (từ `v13.143.0`, [ADR-0051](docs/adr/0051-giao-dien-website-dung-chung.md), chủ dự án 24/12/2026): website dùng chung
   giao diện `tokens/web-default.json`, muốn khác thì khai riêng; logo và tên sản phẩm vẫn phải đúng. Sản phẩm chọn màu tự do (đạt WCAG, không giống nút Xoá), khai ở `tokens/products/<id>.json`, dùng qua
   `<html data-product="<id>">`. Chi tiết: [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) mục 1.2.
-- **Một chuẩn giao diện cho mọi app** máy tính/di động/tool (từ `v@BAN_KE@`, [ADR-0074](docs/adr/0074-giao-dien-phang-cho-phan-mem.md), chủ dự án 02/01/2027): **phẳng
+- **Một chuẩn giao diện cho mọi app** máy tính/di động/tool (từ `v14.2.0`, [ADR-0074](docs/adr/0074-giao-dien-phang-cho-phan-mem.md), chủ dự án 02/01/2027): **phẳng
   hoàn toàn**, nền và nút một màu, không bóng, không kính mờ, không gradient; màn đầu có một câu trạng thái và một nút chính; bộ cài Windows cùng kiểu, tối đa 3 lần bấm. Chi tiết: `docs/DESIGN_SYSTEM.md` mục 5.1, mẫu `templates/app-ui/`.
 - **Lỗi giao diện web: kiểm trên trình duyệt thật** (từ `v14.1.0`, chủ dự án 02/01/2027): `MUST` tái hiện và nghiệm thu bằng trình duyệt mặc định của máy với card đồ hoạ thật,
   không kết luận từ headless hay trình duyệt của công cụ test. Chi tiết: [`docs/TESTING_QUALITY.md`](docs/TESTING_QUALITY.md) mục 6.3.

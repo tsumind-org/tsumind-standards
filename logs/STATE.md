@@ -15,6 +15,9 @@
 > Bảng trên: tối đa 6 dòng, mỗi dòng 300 ký tự, chỉ giữ điều còn hiệu lực (`scripts/luu-y.py --kiem`). Lịch sử trước 23/12/2026 và việc đã xong ở
 > `logs/STATE_LUU_TRU.md`; tìm mọi nơi bằng `python3 scripts/luu-y.py --tim <chữ>`.
 
+> **02/01/2027 - `14.2.0`** (`dell`): phần mềm và bộ cài Windows dùng kiểu phẳng hoàn toàn, ADR-0074 (#710); khuôn bộ cài ít màn và cổng 5y (#712); phiếu chưa đọc chỉ chặn trong cùng repo (#711);
+> dấu nhắc terminal chỉ đổi ký tự (#708). Cổng 5y chỉ LƯU Ý tới 01/03/2027. Bảy repo đã sửa bộ cài; tmylink và nuicam3d có phiếu HD-0342, HD-0346.
+>
 > **02/01/2027 - `14.1.0`** (`dell`): chữ của bộ cài Windows phải là tiếng Việt (#705); kiểm lỗi web trên trình duyệt thật (`asus`, #703); `tsu-kho khoa-may` (#704); dọn góp ý nhỏ (#706).
 > Bảy app Windows của hệ đã có bộ cài chỉ tiếng Việt trong mã, chờ bản phát hành kế của từng app.
 > **Bước tiếp** (ADR-0073 mục 3 bước 2): chờ `lm`, `asus` cài lại công cụ kho; chờ khoá công khai của TSUMIND-DEV để lập `inventory/khoa-may.tsv`; đủ thì gửi chủ dự án bước 3. Dọn build: 0 GB (không build).

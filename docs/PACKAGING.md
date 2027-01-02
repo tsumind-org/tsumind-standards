@@ -158,7 +158,7 @@ Quy tắc ở [`PRODUCT_POLICY.md`](PRODUCT_POLICY.md) mục 1. Cách làm theo 
 Bẫy đã gặp: tệp `.isl` viết UTF-8 thì `MUST` có BOM; Inno còn giữ nhiều tiếng mà tắt hộp chọn thì thêm `UsePreviousLanguage=no`, không thì
 máy cũ vẫn ra tiếng Anh; không bọc tệp dịch trong `#if FileExists`.
 
-### 3.3. Trải nghiệm bộ cài Windows (`MUST`, từ v1.13.0, bộ quy ước v@BAN_KE@, ADR-0074, phiếu HD-0339)
+### 3.3. Trải nghiệm bộ cài Windows (`MUST`, từ v1.13.0, bộ quy ước v14.2.0, ADR-0074, phiếu HD-0339)
 
 1. **Tối đa 3 lần bấm** từ lúc mở bộ cài tới khi thấy cửa sổ phần mềm. Thư mục cài, nhóm Start, lối tắt nằm sau liên kết "Tuỳ chọn", không
    thành màn riêng. Inno: `DisableWelcomePage=yes`, `DisableDirPage=yes`, `DisableProgramGroupPage=yes`, `DisableReadyPage=yes` khi có nút "Cài đặt"
