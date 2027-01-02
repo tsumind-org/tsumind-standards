@@ -1,21 +1,7 @@
 {
  "v": 1,
- "vung": [
-  {
-   "may": "dell",
-   "nhanh": "dell/docs/state-kieu-phang",
-   "vung": [
-    "logs/state/dell.md"
-   ],
-   "viec": "ghi xong đợt kiểu phẳng",
-   "het": 1798929212
-  }
- ],
- "the": {
-  "may": "dell",
-  "nhanh": "dell/docs/state-kieu-phang",
-  "het": 1798891427
- },
+ "vung": [],
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -64,6 +50,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798886754,
+   "may": "dell",
+   "nhanh": "dell/docs/state-kieu-phang",
+   "viec": "tra",
+   "cua": [
+    "dell",
+    "dell/docs/state-kieu-phang"
+   ]
+  },
   {
    "luc": 1798886027,
    "may": "dell",
@@ -1031,12 +1027,6 @@
    "vung": [
     "scripts/test-check-app-integrity.sh"
    ]
-  },
-  {
-   "luc": 1798822814,
-   "may": "dell",
-   "nhanh": "dell/feat/chan-can-thiep",
-   "viec": "giu"
   }
  ]
 }
