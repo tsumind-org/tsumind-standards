@@ -12,7 +12,11 @@
    "het": 1798908144
   }
  ],
- "the": null,
+ "the": {
+  "may": "dell",
+  "nhanh": "dell/docs/bo-cai-tieng-viet",
+  "het": 1798870380
+ },
  "adr": [
   {
    "so": 66,
@@ -56,6 +60,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798864980,
+   "may": "dell",
+   "nhanh": "dell/docs/bo-cai-tieng-viet",
+   "viec": "giu"
+  },
   {
    "luc": 1798864944,
    "may": "dell",
@@ -1015,18 +1025,6 @@
    "vung": [
     "scripts/tsu-phoi.py",
     "scripts/test-tsu-phoi.py"
-   ]
-  },
-  {
-   "luc": 1798813557,
-   "may": "dell",
-   "nhanh": "dell/feat/giao-viec-giua-cac-may",
-   "viec": "nhan",
-   "vung": [
-    "docs/AGENT_PROTOCOL.md",
-    "docs/templates/PHIEU_GIAO_VIEC.md",
-    "scripts/terminal/ten-phien",
-    "scripts/terminal/test-ten-phien.py"
    ]
   }
  ]
