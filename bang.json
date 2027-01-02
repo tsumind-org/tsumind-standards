@@ -18,7 +18,11 @@
    "het": 1798929143
   }
  ],
- "the": null,
+ "the": {
+  "may": "asus",
+  "nhanh": "asus/feat/cong-xep-hang",
+  "het": 1798907467
+ },
  "adr": [
   {
    "so": 66,
@@ -72,6 +76,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798903867,
+   "may": "asus",
+   "nhanh": "asus/feat/cong-xep-hang",
+   "viec": "giu"
+  },
   {
    "luc": 1798903855,
    "may": "lm",
@@ -1033,18 +1043,6 @@
     "docs/AUTH_AND_ACCOUNT.md",
     "docs/INSTALL_LOCATIONS.md",
     "docs/PLAN.md"
-   ]
-  },
-  {
-   "luc": 1798831329,
-   "may": "dell",
-   "nhanh": "dell/docs/bo-ba-cum",
-   "viec": "nhan",
-   "vung": [
-    "docs/adr/0060-kho-khoa-ma-hoa-tren-onedrive.md",
-    "docs/adr/0071-lop-hoc-co-tai-khoan-giao-vien.md",
-    "docs/CERTIFICATION.md",
-    "docs/LEGAL_COMPLIANCE.md"
    ]
   }
  ]
