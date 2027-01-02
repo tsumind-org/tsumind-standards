@@ -5,10 +5,12 @@
    "may": "asus",
    "nhanh": "asus/docs/thiet-ke-xep-hang",
    "vung": [
-    "docs/GAME_LEADERBOARD.md"
+    "docs/GAME_LEADERBOARD.md",
+    "docs/PLAN.md",
+    "docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md"
    ],
    "viec": "Thiết kế máy chủ xếp hạng trò chơi (Phase TC1)",
-   "het": 1798918500
+   "het": 1798919577
   }
  ],
  "the": null,
@@ -60,6 +62,17 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798897977,
+   "may": "asus",
+   "nhanh": "asus/docs/thiet-ke-xep-hang",
+   "viec": "nhan",
+   "vung": [
+    "docs/GAME_LEADERBOARD.md",
+    "docs/PLAN.md",
+    "docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md"
+   ]
+  },
   {
    "luc": 1798897969,
    "may": "asus",
@@ -1029,22 +1042,6 @@
     "docs/ECOSYSTEM_IDENTITY.md",
     "templates/network-egress.README.md",
     "templates/legal/PRIVACY_POLICY.md"
-   ]
-  },
-  {
-   "luc": 1798827261,
-   "may": "asus",
-   "nhanh": "asus/docs/nhac-han-moi-phien",
-   "viec": "nhan",
-   "vung": [
-    "docs/AGENT_PROTOCOL.md",
-    "docs/API_ACCESS.md",
-    "docs/PLAN.md",
-    "docs/SECURITY_BASELINE.md",
-    "scripts/agent-hooks/README.md",
-    "scripts/agent-hooks/nhac-han.py",
-    "scripts/agent-hooks/test-ap-mau-quyen.py",
-    "scripts/agent-hooks/test-nhac-han.py"
    ]
   }
  ]
