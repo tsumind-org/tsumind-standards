@@ -106,6 +106,7 @@
 - [ADR-0073](adr/0073-khoa-khoi-phuc-o-ngan-rieng.md) - **khoá khôi phục ở ngăn riêng trên Bitwarden**, agent tự lấy khi khôi phục hoặc diễn tập, có nhật ký; OneDrive giữ bản mã hoá
 - [ADR-0074](adr/0074-giao-dien-phang-cho-phan-mem.md) - **phần mềm và bộ cài Windows dùng kiểu phẳng hoàn toàn**; chuẩn màn đầu tiên và chuẩn bộ cài tối đa 3 lần bấm
 - [ADR-0075](adr/0075-may-chu-xep-hang-tro-choi.md) - **máy chủ xếp hạng trò chơi dùng chung** `rank.tsumind.com`: chỉ trò chơi từ 13 tuổi, người chơi từ 16 tuổi; khối `game_leaderboard` trong `network-egress.json`
+- [ADR-0076](adr/0076-tsuclass-mo-cho-giao-vien-va-phu-huynh.md) - **ĐỀ XUẤT, chưa hiệu lực**: TsuClass mở cho giáo viên và phụ huynh, học sinh vào qua phụ huynh hoặc mã PIN
   ([`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) mục 5.1, [`PACKAGING.md`](PACKAGING.md) mục 3.3; 02/01/2027, `v14.2.0`)
 - [ADR-0061](adr/0061-claude-md-di-cung-repo-bo-tang-owner.md) - **`CLAUDE.md` đi cùng repo**, nhập `AGENTS.md`; bỏ tầng owner; cổng 5w, `v13.175.0`
 - [ADR-0058](adr/0058-agent-chi-dung-token-tu-kho.md) - **agent chỉ dùng token lấy từ kho Bitwarden**, ngoại lệ là danh sách đóng, cổng 5v, `v13.163.0`
