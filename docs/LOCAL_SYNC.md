@@ -128,7 +128,7 @@ ghi nhận app đã dùng, chống lạm dụng/truy cập trái phép (`PRODUCT
 
 ## 8. Thư viện `tsulink`
 
-- Repo mới `tsumind-org/tsulink` (công khai, OPEN): crate Rust tách từ lõi Lotus v2 (`lotus-share/packages/core`):
+- Repo mới `tsumind-org/tsulink` (Public): crate Rust tách từ lõi Lotus v2 (`lotus-share/packages/core`):
   khám phá, mTLS + ghim, ghép đôi QR/so mã số, khung đồng bộ CRDT, truyền tệp; vector kiểm thử chéo.
 - Ràng buộc: Flutter qua `flutter_rust_bridge` (như lotus-share); .NET qua C ABI; Tauri dùng trực tiếp; web/PWA một gói
   TypeScript `@tsumind/link` (WebRTC, mục 5).

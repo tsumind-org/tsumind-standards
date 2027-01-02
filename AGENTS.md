@@ -142,6 +142,9 @@ chuyên đề. Bản đồ đầy đủ: [`docs/00-INDEX.md`](docs/00-INDEX.md).
 - **Nhắc hạn token ở mọi phiên** (chủ dự án 02/01/2027, từ `v13.200.0`, thay HD-0257): tạo hay thay token thì đặt hạn và ghi sổ `so-han.py`; từ 3 ngày trước hạn nhắc chủ dự án, mỗi ngày một lần
   trên mỗi máy. Nguy cơ lộ khoá, phiếu `XK` còn mở, lỗi 401/403 chặn việc thì báo ngay. Chi tiết: `docs/AGENT_PROTOCOL.md` mục 7.5.
 
+- **Cửa sổ terminal giống nhau ở mọi máy** (từ `v@BAN_KE@`, chủ dự án 02/01/2027): mọi lập trình viên/agent `MUST` cài dấu nhắc hai dòng kiểu Kali `┌──(người㉿máy)-[~]`, kiểm bằng
+  `python3 -I ~/projects/tsumind-org/tsumind-standards/scripts/terminal/giao-dien.py --kiem`, thiếu thì `--ghi`. Không đổi màu, phông. Chi tiết: [ADR-0068](docs/adr/0068-tmux-bat-buoc.md) mục 2 điểm 4.
+
 - **Cần chủ dự án duyệt hay thao tác ⇒ gửi liên kết** (từ `v13.160.0`, chủ dự án 25/12/2026): mỗi lần cần chủ dự án duyệt, chấp nhận, cấp quyền hay bấm một bước, agent `MUST` gửi ngay
   liên kết mở thẳng tới chỗ bấm, kèm tài khoản đăng nhập và tên nút. Địa chỉ phải kiểm trước, không đoán, không chứa bí mật. Không có trang thì gửi lệnh để chép. Chi tiết: `docs/AGENT_PROTOCOL.md` mục 6.8.
 

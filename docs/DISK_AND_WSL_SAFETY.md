@@ -1,4 +1,4 @@
-# AN TOÀN Ổ ĐĨA, VHDX VÀ WSL - mọi sản phẩm và agent TsuMIND (v1.15.0)
+# AN TOÀN Ổ ĐĨA, VHDX VÀ WSL - mọi sản phẩm và agent TsuMIND (v1.17.0)
 
 > Bài học từ sự cố 27-28/11/2026 (phiếu `logs/handover/20261128-WR1_*`): `ext4.vhdx` của WSL bị hỏng sau một script thu nhỏ
 > VHDX chạy dở trên ổ `C:` còn 7% trống; 346 tệp giữ nguyên kích thước nhưng toàn byte 0, kể cả object git cũ hàng tháng.
@@ -7,7 +7,7 @@
 
 | Mục | Nội dung |
 | --- | --- |
-| **Phiên bản** | 1.16.0 (02/01/2027, bộ quy ước v13.200.0, ADR-0068: mục 5.2 thêm giao diện terminal). 1.15.0 (01/01/2027, bộ quy ước v13.198.0, ADR-0068: mục 5.2 bắt buộc tmux). 1.14.0 (01/01/2027, bộ quy ước v13.194.0, KN-T9G0Z: D2 điểm 6, mục 8). 1.13.0 (25/12/2026, bộ quy ước v13.150.0, KN-0075: mục 8 gỡ phần mềm Windows). 1.12.0 (24/12/2026, bộ quy ước v13.137.0, KN-0073 từ ubnd: mục 6.4 thêm dọn scratchpad và dịch vụ thử, mục 6.5 đo thay vì đoán, công cụ `thu-muc-tam.py`). 1.9.1 (23/12/2026, bộ quy ước v13.118.0, LO-0064: mục 6.6 rào chắn mới của `don-ban-build.sh`). 1.9.0 (22/12/2026, bộ quy ước v13.115.0, ADR-0042: mục 7 điểm 9-11 sức khoẻ ổ, ngân sách ghi, ảnh hệ thống) |
+| **Phiên bản** | 1.17.0 (02/01/2027, bộ quy ước v@BAN_KE@: mục 5.2 kiểm dấu nhắc bằng cửa sổ mới). 1.16.0 (02/01/2027, bộ quy ước v13.200.0, ADR-0068: mục 5.2 thêm giao diện terminal). 1.15.0 (01/01/2027, bộ quy ước v13.198.0, ADR-0068: mục 5.2 bắt buộc tmux). 1.14.0 (01/01/2027, bộ quy ước v13.194.0, KN-T9G0Z: D2 điểm 6, mục 8). 1.13.0 (25/12/2026, bộ quy ước v13.150.0, KN-0075: mục 8 gỡ phần mềm Windows). 1.12.0 (24/12/2026, bộ quy ước v13.137.0, KN-0073 từ ubnd: mục 6.4 thêm dọn scratchpad và dịch vụ thử, mục 6.5 đo thay vì đoán, công cụ `thu-muc-tam.py`). 1.9.1 (23/12/2026, bộ quy ước v13.118.0, LO-0064: mục 6.6 rào chắn mới của `don-ban-build.sh`). 1.9.0 (22/12/2026, bộ quy ước v13.115.0, ADR-0042: mục 7 điểm 9-11 sức khoẻ ổ, ngân sách ghi, ảnh hệ thống) |
 | **Áp dụng** | Mã mới và bản phát hành kế tiếp của sản phẩm có thao tác ghi lên ổ đĩa/phân vùng/VHDX; mọi phiên agent; mục 5, 6 cho mọi lập trình viên, agent và máy WSL |
 | **Liên quan** | `SECURITY_BASELINE.md` mục 12.2 (bí mật lúc lưu trữ), `AGENT_PROTOCOL.md` mục 6, `TESTING_QUALITY.md` |
 
@@ -145,7 +145,7 @@ Mỗi nguyên tắc D1-D4 sản phẩm đã cài `MUST` có test tích hợp tro
 | Mức | Nội dung |
 | --- | --- |
 | `MUST` | Máy Linux/WSL chạy agent có tmux từ 3.3, `fzf`, linger và `tmux.conf` chuẩn. Kiểm: `cai-may.sh --kiem` |
-| `MUST` | Cùng dấu nhắc kiểu Kali Linux bằng `starship` theo tệp chuẩn; không đổi màu, phông hay thiết lập khác của cửa sổ. Kiểm: `giao-dien.py --kiem` |
+| `MUST` | Cùng dấu nhắc kiểu Kali Linux bằng `starship` theo tệp chuẩn; không đổi màu, phông hay thiết lập khác của cửa sổ. Kiểm: `giao-dien.py --kiem` (mở thử cửa sổ mới), rồi mở một cửa sổ thật và nhìn |
 | `MUST` | Phiên `Điều phối`, và phiên trong terminal dự kiến chạy quá 30 phút hoặc chạy khi không có người ngồi máy, mở trong tmux (`da`) |
 | `MUST` | Chữ tiếng Việt hiện đúng: locale có đuôi UTF-8, font có đủ dấu tiếng Việt |
 | `SHOULD` | Các điểm 1-4, 6 dưới đây |

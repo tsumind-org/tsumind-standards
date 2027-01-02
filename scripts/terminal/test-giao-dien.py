@@ -25,6 +25,8 @@ class GiaoDien(unittest.TestCase):
         self.wt.parent.mkdir(parents=True)
         self.bashrc = self.t / "nha/.bashrc"
         self.bashrc.write_text("# cũ\n")
+        # đúng thứ tự của Ubuntu: nạp .bashrc trước, thêm ~/.local/bin sau
+        (self.t / "nha/.profile").write_text('. "$HOME/.bashrc"\nPATH="$HOME/.local/bin:$PATH"\n')
         self.dat(self.wt, {})
 
     def dat(self, tep, goc):
@@ -36,9 +38,16 @@ class GiaoDien(unittest.TestCase):
     def goc(self):
         return json.loads(self.wt.read_text())["profiles"]["defaults"]
 
+    def kieu(self, nd=None):
+        p = self.t / "nha/.config/starship.toml"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes((LENH.parent / "starship.toml").read_bytes() if nd is None else nd)
+        return p
+
     def co_starship(self):
-        p = self.t / "bin/starship"
-        p.write_text("#!/bin/sh\n")
+        p = self.t / "nha/.local/bin/starship"
+        p.parent.mkdir(parents=True)
+        p.write_text("#!/bin/sh\necho 'starship_precmd() { :; }'\n")
         p.chmod(0o755)
 
     def chay(self, *a):
@@ -49,13 +58,14 @@ class GiaoDien(unittest.TestCase):
     def test_kiem_chi_doc(self):
         cu = self.wt.read_bytes(), self.bashrc.read_bytes()
         ma, ra = self.chay("--kiem")
-        self.assertEqual((ma, ra.count("THIẾU")), (1, 2), ra)
+        self.assertEqual((ma, ra.count("THIẾU")), (1, 3), ra)
         self.assertEqual(cu, (self.wt.read_bytes(), self.bashrc.read_bytes()))
 
     def test_ghi_khong_dung_cua_so(self):
         self.co_starship()
         self.dat(self.wt, {"colorScheme": "Campbell", "font": {"size": 14}, "opacity": 90})
         cu = self.wt.read_bytes()
+        self.assertEqual(self.chay("--kiem")[0], 1)
         self.assertEqual(self.chay("--ghi")[0], 0)
         self.assertEqual(self.chay("--kiem"), (0, ""))
         nd = self.bashrc.read_text()
@@ -121,13 +131,54 @@ class GiaoDien(unittest.TestCase):
         d = json.loads(that.read_text())
         self.assertEqual((d["ten"], d["profiles"]["defaults"]), ("\ud83d", {}))
 
+    def test_dong_nap_cu_duoc_thay(self):
+        """Dòng nạp cũ nằm sẵn trong tệp nhưng cửa sổ mới không thấy starship: phải báo THIẾU và thay được."""
+        self.co_starship()
+        d = {}
+        exec("\n".join(x for x in LENH.read_text(encoding="utf-8").splitlines() if x.startswith("NAP_CU = ")), d)
+        self.bashrc.write_bytes(b"# tr\xff\n" + d["NAP_CU"].encode() + b"\n# sau\n")
+        self.bashrc.chmod(0o600)
+        self.assertEqual(self.chay("--kiem")[0], 1)
+        self.assertEqual(self.chay("--ghi")[0], 0)
+        self.assertEqual(self.chay("--kiem"), (0, ""))
+        nd = self.bashrc.read_bytes()
+        self.assertEqual(nd.count(b"starship init bash"), 1)
+        self.assertTrue(nd.startswith(b"# tr\xff\n") and nd.endswith(b"\n# sau\n"))
+        self.assertEqual(self.bashrc.stat().st_mode & 0o777, 0o600)
+
+    def test_kieu_dang_khac_tep_chuan(self):
+        """Có starship nhưng kiểu dáng khác thì cửa sổ vẫn không giống máy khác: báo, không tự đè."""
+        self.co_starship()
+        self.assertEqual(self.chay("--ghi")[0], 0)
+        p = self.kieu(b"# sua tay\n")
+        for lenh in ("--kiem", "--ghi"):
+            ma, ra = self.chay(lenh)
+            self.assertEqual(ma, 1)
+            self.assertIn("khác tệp chuẩn", ra)
+        self.assertEqual(p.read_bytes(), b"# sua tay\n")
+        p.unlink()
+        self.assertEqual(self.chay("--kiem")[0], 1)
+        self.assertEqual(self.chay("--ghi")[0], 0)
+        self.assertEqual(self.chay("--kiem"), (0, ""))
+
+    def test_khong_nap_bashrc_thi_bao(self):
+        self.co_starship()
+        (self.t / "nha/.profile").write_text("")
+        for _ in range(2):
+            ma, ra = self.chay("--ghi")
+            self.assertEqual(ma, 1)
+            self.assertIn(".profile", ra)
+        self.assertEqual(self.bashrc.read_text().count("starship init bash"), 1)
+
     def test_dong_nap(self):
         self.co_starship()
         self.bashrc.write_text('# eval "$(starship init bash)"\n')
         self.assertEqual(self.chay("--kiem")[0], 1)
         p = self.t / "nha/.config/dev/interactive.sh"
         p.parent.mkdir(parents=True)
-        p.write_text('eval "$(starship init bash)"\n')
+        self.kieu()
+        p.write_text('PATH="$HOME/.local/bin:$PATH"; eval "$(starship init bash)"\n')
+        self.bashrc.write_text('. "$HOME/.config/dev/interactive.sh"\n')
         self.assertEqual(self.chay("--kiem"), (0, ""))
 
     def test_doi_so_la(self):
