@@ -1218,8 +1218,8 @@ Nghiệm thu: test ở ADR-0072 mục 3 đạt trên một trò chơi thật (đ
 
 ## Phase TC1 - Xếp hạng trò chơi dùng chung (ADR-0072, chủ dự án yêu cầu 02/01/2027)
 
-- [ ] (Đã xác minh 02/01/2027: nhiều khả năng là G2) Xác minh Nghị định 147/2024 bằng văn bản gốc; trình chủ dự án kết luận trước khi mở xếp hạng tại Việt Nam.
-- [ ] Thiết kế máy chủ xếp hạng (gói miễn phí, dữ liệu tối thiểu, chống điểm giả, xoá dữ liệu, biệt danh có lọc và báo cáo), `THREAT_MODEL` trước mã.
+- [x] (02/01/2027: nhiều khả năng là G2, `LEGAL_COMPLIANCE.md` mục 4.4; bản công khai cần ít nhất một máy chủ tại Việt Nam, Điều 54 khoản 1. Chủ dự án đã nhận kết luận, giấy tờ không chặn Phase) Xác minh Nghị định 147/2024 bằng văn bản gốc.
+- [ ] (02/01/2027: bản nháp ở `GAME_LEADERBOARD.md`, chờ chủ dự án duyệt mục 8) Thiết kế máy chủ xếp hạng (gói miễn phí, dữ liệu tối thiểu, chống điểm giả, xoá dữ liệu, biệt danh có lọc và báo cáo), `THREAT_MODEL` trước mã.
 - [ ] Sửa `check-network-egress.sh` và test: khối khai máy chủ xếp hạng, cho quyền `openid` chỉ khi có khối đó.
 - [ ] Cách xin đồng ý cho trẻ em; trang xoá dữ liệu; trang quyền riêng tư, An toàn dữ liệu, hồ sơ cửa hàng.
 - [ ] Thời hạn lưu từng loại dữ liệu; cách xoay khoá HMAC mà không mất hạng; giới hạn tần suất; chủ dự án duyệt thiết kế máy chủ trước khi viết mã.
