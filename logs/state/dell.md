@@ -2,6 +2,12 @@
 
 Chỉ máy `dell` ghi. Mục mới ở đầu. Hàng đợi chung ở `logs/STATE.md`.
 
+## 02/01/2027 - phát hành `14.4.0`
+
+- Gom #718, #719, #720, #721, #722 và phiếu xếp hạng của `asus`. ADR-0075 (máy chủ xếp hạng trò chơi) có hiệu lực từ bản này.
+- `app-la-ban` #188 đã gộp, lượt tự triển khai đầu đạt: 41 đường dẫn trùng bản build, trang tải đủ nút APK (#80 đóng).
+- TsuClass mở (XD-0126): đề xuất ADR-0076 ở PR nháp #723. Chưa hiệu lực, chờ chủ dự án duyệt trực tiếp; tới lúc đó ADR-0071 giữ nguyên.
+
 ## 02/01/2027 - nối lại kho Bitwarden, website La bàn
 
 - Hai tài khoản máy `may-agent-doc`, `may-agent-ghi` bị xoá nhầm khi gỡ quyền trên web; chủ dự án đã tạo lại. `dell`, `vp`, `asus` kiểm đạt; `lm` chưa báo lại (#106). Cách tránh: `scripts/kv/README.md` mục 1.7 (#721).
