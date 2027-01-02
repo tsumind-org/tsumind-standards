@@ -1,6 +1,25 @@
 {
  "v": 1,
- "vung": [],
+ "vung": [
+  {
+   "may": "dell",
+   "nhanh": "dell/feat/giao-dien-phang",
+   "vung": [
+    "docs/DESIGN_SYSTEM.md",
+    "docs/PACKAGING.md",
+    "docs/adr/0033-mau-duoc-trung-chuan-app-chung.md",
+    "docs/adr/0074-giao-dien-phang-cho-phan-mem.md",
+    "AGENTS.md",
+    "templates/app-ui/app-ui.css",
+    "templates/app-ui/README.md",
+    "docs/ECOSYSTEM_IDENTITY.md",
+    "scripts/terminal/README.md",
+    "logs/state/dell.md"
+   ],
+   "viec": "ADR-0074 kiểu phẳng + chuẩn bộ cài",
+   "het": 1798916004
+  }
+ ],
  "the": null,
  "adr": [
   {
@@ -50,6 +69,24 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798872804,
+   "may": "dell",
+   "nhanh": "dell/feat/giao-dien-phang",
+   "viec": "nhan",
+   "vung": [
+    "docs/DESIGN_SYSTEM.md",
+    "docs/PACKAGING.md",
+    "docs/adr/0033-mau-duoc-trung-chuan-app-chung.md",
+    "docs/adr/0074-giao-dien-phang-cho-phan-mem.md",
+    "AGENTS.md",
+    "templates/app-ui/app-ui.css",
+    "templates/app-ui/README.md",
+    "docs/ECOSYSTEM_IDENTITY.md",
+    "scripts/terminal/README.md",
+    "logs/state/dell.md"
+   ]
+  },
   {
    "luc": 1798871424,
    "may": "dell",
@@ -989,12 +1026,6 @@
    "may": "dell",
    "nhanh": "dell/feat/nhip-khung-hinh",
    "viec": "nha"
-  },
-  {
-   "luc": 1798817419,
-   "may": "dell",
-   "nhanh": "dell/feat/nhip-khung-hinh",
-   "viec": "giu"
   }
  ]
 }
