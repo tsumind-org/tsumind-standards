@@ -2,6 +2,13 @@
 
 Chỉ máy `dell` ghi. Mục mới ở đầu. Hàng đợi chung ở `logs/STATE.md`.
 
+## 02/01/2027 - phát hành `14.3.0`
+
+- Gom #715. Chủ dự án chốt bỏ nhãn OPEN/PRIVATE; repo còn nhãn thì gỡ ở lần sửa kế, giữ phần ghi công giấy phép.
+- Đã gỡ 4 liên kết cũ và thư mục trống `TsuTmyLINK/` trong `~/projects` của `dell` (chủ dự án đồng ý). Kiểm kê 51/52; còn `tsumind-giai-do-nui-cam`, chờ phiên đang mở đóng.
+- Để bản sau (`giao-dien.py`): báo đạt sai khi `.bashrc` đặt lại `PS1` sau dòng nạp; báo thiếu sai khi `.bashrc` tự `exec tmux`; lỗi ghi in traceback. Chữ `PRIVATE` còn ở `00-INDEX.md`, `DISTRIBUTION_TRUST.md`, `APP_INTEGRITY.md`, chỉ lệch thuật ngữ.
+- Bài học: kiểm cấu hình shell phải chạy với PATH mặc định của hệ thống. Shell đang mở đã có sẵn PATH nên che lỗi: `.profile` của Ubuntu nạp `.bashrc` trước khi thêm `~/.local/bin`.
+
 ## 02/01/2027 - xong đợt kiểu phẳng (ADR-0074)
 
 - Đã gộp: tsumind-ui-flutter `v3.0.0`, app-la-ban #187, qulythuchi #181, sound-db #157, tsuguard #141 và #142, tsufiles #485, tsuscan #116, lotus-share #291. Không làm trùng tmylink (HD-0342) và nuicam3d (HD-0346): hai repo đó đã có phiếu.

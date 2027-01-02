@@ -7,7 +7,7 @@
   `https://github.com/sponsors/nguyentrangtinhsu`, chỉ ở trang đồng hành của website chính
 - **Sửa bởi** [ADR-0046](0046-han-che-tiep-can-ma-nguon-va-giay-phep-agpl.md) (23/12/2026): bỏ ngoại lệ Sponsors; mục 2 điểm 3 (lệnh cài) đi qua `tsumind.com/git`;
   điểm 7 TRƯỢT từ 01/02/2027
-- **Sửa một phần** 02/01/2027 (chủ dự án, `v@BAN_KE@`): bỏ nhãn OPEN/PRIVATE, `PRODUCT_POLICY.md` mục 3.7.7. Các câu về nhãn bên dưới không còn áp dụng
+- **Sửa một phần** 02/01/2027 (chủ dự án, `v14.3.0`): bỏ nhãn OPEN/PRIVATE, `PRODUCT_POLICY.md` mục 3.7.7. Các câu về nhãn bên dưới không còn áp dụng
 - **Ngày**: 16/12/2026
 - **Liên quan**: sửa một phần ADR-0030 (danh sách trắng mở ngoài app); `ECOSYSTEM_IDENTITY.md` mục 3 (bỏ nút GitHub); `PRODUCT_POLICY.md` mục 3.7.7, 3.9, 3.10 (mới); `PACKAGING.md` mục 4, 8; `APP_INTEGRITY.md` mục 0, 2.1; `DISTRIBUTION_TRUST.md`
   mục 2; mẫu `templates/UNG_HO_VA_MO_NGOAI_APP.md`; cổng `scripts/check-lien-ket-github.py`; bài học LO-0043 (cổng mã gói).
