@@ -1,3 +1,37 @@
-add_newline = false
-command_timeout = 300
-format = "$directory$git_branch$git_status$nodejs$rust$golang$python$cmd_duration$line_break$character"
+# Dấu nhắc hai dòng kiểu Kali Linux (ADR-0068 mục 2 điểm 4). Chỉ dùng ký tự có sẵn trong phông hệ thống, không cần Nerd Font.
+add_newline = true
+command_timeout = 1000
+format = '''
+[┌──\(](green)$username[㉿](bold blue)$hostname[\)-\[](green)$directory[\]](green)$git_branch$git_status
+[└─](green)$character'''
+
+[username]
+show_always = true
+style_user = "bold blue"
+style_root = "bold red"
+format = '[$user]($style)'
+
+[hostname]
+ssh_only = false
+style = "bold blue"
+format = '[$hostname]($style)'
+
+[directory]
+truncation_length = 5
+truncate_to_repo = false
+truncation_symbol = "…/"
+style = "bold"
+format = '[$path]($style)[$read_only]($read_only_style)'
+read_only = " (chỉ đọc)"
+
+[git_branch]
+format = '[-\[](green)[$branch]($style)[\]](green)'
+style = "bold"
+
+[git_status]
+format = '( [$all_status$ahead_behind]($style))'
+style = "bold red"
+
+[character]
+success_symbol = '[\$](bold blue)'
+error_symbol = '[\$](bold red)'

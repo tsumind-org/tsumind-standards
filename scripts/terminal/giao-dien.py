@@ -1,29 +1,24 @@
 #!/usr/bin/env python3
-"""giao-dien.py - giao diện terminal chung cho mọi máy chạy agent (ADR-0068 mục 2 điểm 4).
+"""giao-dien.py - dấu nhắc kiểu Kali chung cho mọi máy chạy agent (ADR-0068 mục 2 điểm 4).
 
-  giao-dien.py --kiem   CHỈ ĐỌC: in THIẾU từng phần, thoát 1 nếu còn thiếu
-  giao-dien.py --ghi    đặt dòng nạp starship vào ~/.bashrc và màu, phông, cỡ chữ vào Windows Terminal
-                        (sao lưu settings.json trước khi ghi). Không tự cài starship hay phông.
+  giao-dien.py --kiem       CHỈ ĐỌC: in THIẾU từng phần, thoát 1 nếu còn thiếu
+  giao-dien.py --ghi        đặt dòng nạp starship vào ~/.bashrc. Không tự cài starship
+  giao-dien.py --hoan-mau   trả màu, phông, cỡ chữ của Windows Terminal về như trước khi bản cũ của lệnh này đổi
 
-Máy Linux không phải WSL: chỉ kiểm starship và dòng nạp; màu, phông đặt trong terminal đang dùng.
+Chỉ đổi ký tự của dấu nhắc. Không đặt màu, phông, cỡ chữ hay thiết lập nào khác của cửa sổ terminal.
 """
 import json
 import os
-import re
 import shutil
 import sys
 import time
 from pathlib import Path
 
-MUON = {"colorScheme": "One Half Dark", "font": {"face": "JetBrainsMono NF", "size": 11}}
+# Giá trị bản cũ (v13.200.0 - v14.1.0) từng ghi vào Windows Terminal; chỉ dùng để nhận ra và hoàn lại.
+DA_GHI = {"colorScheme": "One Half Dark", "font": {"face": "JetBrainsMono NF", "size": 11}}
 NAP = 'if [[ $- == *i* && ${TERM:-dumb} != dumb ]] && command -v starship >/dev/null; then eval "$(starship init bash)"; fi'
-TEP_PHONG = "JetBrainsMonoNerdFont-Regular.ttf"
 NHA = Path(os.environ.get("TSU_NHA") or Path.home())
 O_C = Path(os.environ.get("TSU_O_C") or "/mnt/c")
-
-
-def la_wsl():
-    return "TSU_O_C" in os.environ or bool(os.environ.get("WSL_DISTRO_NAME")) or "microsoft" in os.uname().release.lower()
 
 
 def dong_nap():
@@ -42,11 +37,6 @@ def cau_hinh_wt():
     return sorted((O_C / "Users").glob("*/AppData/Local/Packages/Microsoft.WindowsTerminal*/LocalState/settings.json"))
 
 
-def co_phong():
-    ten = [O_C / "Windows/Fonts" / TEP_PHONG, *(O_C / "Users").glob("*/AppData/Local/Microsoft/Windows/Fonts/" + TEP_PHONG)]
-    return any(p.is_file() for p in ten)
-
-
 def doc_wt(tep):
     """(dữ liệu, lỗi). Tệp có chú thích // thì không tự sửa: ghi lại sẽ mất chú thích."""
     try:
@@ -58,25 +48,38 @@ def doc_wt(tep):
     return d, None
 
 
-def lech_wt(d):
-    """Khoá còn sai, xét cả hồ sơ Linux riêng vì nó thắng defaults."""
-    goc = d["profiles"].get("defaults", {})
-    hs = [goc] + [p for p in (d["profiles"].get("list") or []) if isinstance(p, dict) and not p.get("hidden")
-                  and re.search("wsl|canonical", f"{p.get('source', '')} {p.get('commandline', '')}".lower())]
-    sai = []
-    for i, p in enumerate(hs):
-        phong = p.get("font") if isinstance(p.get("font"), dict) else {}
-        for k, co, muon in (("colorScheme", p.get("colorScheme"), MUON["colorScheme"]), ("font.face", phong.get("face"), MUON["font"]["face"]),
-                            ("font.size", phong.get("size"), MUON["font"]["size"])):
-            if co != muon and (i == 0 or co is not None):
-                sai.append(k if i == 0 else f"{p.get('name', '?')}: {k}")
-    return sai
+def ban_truoc(tep):
+    """profiles.defaults ở bản sao lưu cũ nhất do lệnh này tạo; None khi lệnh chưa từng ghi trên máy này."""
+    for sao in sorted(tep.resolve().parent.glob("settings.json.bak-" + "[0-9]" * 8 + "-" + "[0-9]" * 6)):
+        d, loi = doc_wt(sao)
+        return None if loi else d["profiles"].get("defaults", {})
+    return None
+
+
+def hoan(goc, cu):
+    """Trả lại từng khoá còn đúng giá trị lệnh cũ đã ghi; khoá người dùng đã đổi sau đó thì để nguyên."""
+    doi = []
+
+    def mot(dich, nguon, khoa, da_ghi, ten):
+        if dich.get(khoa) != da_ghi or nguon.get(khoa) == da_ghi:
+            return
+        if khoa in nguon:
+            dich[khoa] = nguon[khoa]
+        else:
+            del dich[khoa]
+        doi.append(ten)
+
+    mot(goc, cu, "colorScheme", DA_GHI["colorScheme"], "màu")
+    if isinstance(goc.get("font"), dict):
+        phong_cu = cu["font"] if isinstance(cu.get("font"), dict) else {}
+        mot(goc["font"], phong_cu, "face", DA_GHI["font"]["face"], "phông")
+        mot(goc["font"], phong_cu, "size", DA_GHI["font"]["size"], "cỡ chữ")
+        if not goc["font"] and "font" not in cu:
+            del goc["font"]
+    return doi
 
 
 def ghi_wt(tep, d):
-    goc = d["profiles"].setdefault("defaults", {})
-    goc["colorScheme"] = MUON["colorScheme"]
-    goc["font"] = {**(goc["font"] if isinstance(goc.get("font"), dict) else {}), **MUON["font"]}
     tep = tep.resolve()  # là liên kết thì ghi vào tệp thật, không thay mất liên kết
     try:
         nd = (json.dumps(d, ensure_ascii=False, indent=4) + "\n").encode("utf-8")
@@ -94,42 +97,45 @@ def ghi_wt(tep, d):
     print(f"ĐÃ GHI {tep} (sao lưu {sao.name})")
 
 
+def hoan_mau():
+    hong = 0
+    for tep in cau_hinh_wt():
+        cu = ban_truoc(tep)
+        if cu is None:
+            print(f"Không có bản sao lưu đọc được do lệnh này tạo, để nguyên: {tep}")
+            continue
+        d, loi = doc_wt(tep)
+        doi = [] if loi else hoan(d["profiles"].get("defaults", {}), cu)
+        if doi:
+            try:
+                ghi_wt(tep, d)
+                print("ĐÃ HOÀN LẠI " + ", ".join(doi))
+            except OSError as e:
+                loi = f"không ghi được {tep} ({e.strerror})"
+        elif not loi:
+            print(f"Không còn gì phải hoàn lại: {tep}")
+        if loi:
+            print(f"LỖI  Windows Terminal: {loi}")
+            hong = 1
+    return hong
+
+
 def main(doi):
-    if doi not in (["--kiem"], ["--ghi"]):
+    if doi not in (["--kiem"], ["--ghi"], ["--hoan-mau"]):
         print(__doc__)
         return 0 if doi in (["-h"], ["--help"]) else 2
-    sys.stdout.reconfigure(errors="backslashreplace")  # tên hồ sơ có thể chứa ký tự không in được
-    ghi = doi == ["--ghi"]
+    if doi == ["--hoan-mau"]:
+        return hoan_mau()
     thieu = []
     if not shutil.which("starship"):
         thieu.append("starship: cài theo scripts/terminal/README.md mục 1.1")
     if not dong_nap():
-        if ghi:
+        if doi == ["--ghi"]:
             with open(NHA / ".bashrc", "a", encoding="utf-8") as f:
                 f.write("\n# Dấu nhắc chung của hệ TsuMIND (ADR-0068)\n" + NAP + "\n")
             print("ĐÃ GHI dòng nạp starship vào ~/.bashrc")
         else:
             thieu.append("dòng nạp starship trong ~/.bashrc: chạy giao-dien.py --ghi")
-    if la_wsl():
-        if not co_phong():
-            thieu.append("phông JetBrainsMono Nerd Font phía Windows: cài theo scripts/terminal/README.md mục 1.1")
-        ds = cau_hinh_wt()
-        if not ds:
-            thieu.append("Windows Terminal: không thấy settings.json (chưa cài hoặc chưa mở lần nào)")
-        for tep in ds:
-            d, loi = doc_wt(tep)
-            if loi:
-                thieu.append(f"Windows Terminal: {loi}")
-                continue
-            if ghi and lech_wt({"profiles": {"defaults": d["profiles"].get("defaults", {})}}):
-                try:
-                    ghi_wt(tep, d)
-                except OSError as e:
-                    thieu.append(f"Windows Terminal: không ghi được {tep} ({e.strerror})")
-                    continue
-            sai = lech_wt(d)
-            if sai:
-                thieu.append("Windows Terminal chưa đúng " + ", ".join(sai) + ("" if ghi else ": chạy giao-dien.py --ghi"))
     for t in thieu:
         print("THIẾU  " + t)
     return 1 if thieu else 0
