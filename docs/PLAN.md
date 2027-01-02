@@ -1208,8 +1208,8 @@ Nghiệm thu: 15 token không còn trên dashboard (hoặc có lý do giữ lạ
 ## Phase TC0 - Hai lối vào cho trò chơi (ADR-0072, làm ngay, không chờ TC1)
 
 - [ ] `tsumind-game-kit`: màn hình hai lối vào, kho điểm khách, phép thử ở ADR-0072 mục 3. Lớp gọi Google không nằm trong game-kit (ADR-0070 mục 3).
-- [ ] Xác minh bằng văn bản gốc Nghị định 147/2024: trò chơi chỉ có đăng nhập để sao lưu, không máy chủ, có phải xin giấy xác nhận không. Trình chủ dự án trước lần phát hành đầu có nút đăng nhập tại Việt Nam.
-- [ ] Đọc chính sách Gia đình của Google Play, chốt nhóm tuổi khai của từng trò chơi, ghi ngày đọc.
+- [ ] Xác minh bằng văn bản gốc Nghị định 147/2024: trò chơi tải về không có đăng nhập, và trò chơi chỉ có đăng nhập để sao lưu, có phải xin giấy chứng nhận hay giấy xác nhận không. Trình chủ dự án trước lần phát hành đầu có nút đăng nhập tại Việt Nam.
+- [ ] Đọc chính sách Gia đình của Google Play và điều khoản của Google Sign-In (có cho dùng trong dịch vụ hướng tới trẻ em không), chốt nhóm tuổi khai của từng trò chơi, ghi ngày đọc.
 
 Nghiệm thu: test ở ADR-0072 mục 3 đạt trên một trò chơi thật (đăng nhập, khách, đổi tài khoản, xoá bản Drive rồi đăng nhập lại, gỡ cài đặt); `check-network-egress.sh` đạt; chủ dự án đã nhận kết luận pháp lý.
 

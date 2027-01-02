@@ -634,6 +634,33 @@ d=$(g72 g72-gsi b.html '<script src="https://accounts.google.com/gsi/client" asy
 d=$(g72 g72-tap b.js "google.accounts.id.prompt();"); expect 1 "One Tap" "$d" "One Tap"
 d=$(g72 g72-luu b.js "localStorage.setItem('g', r.access_token);"); expect 1 "lưu mã vào localStorage" "$d" "mã truy cập Google"
 d=$(g72 g72-luu2 b.js "localStorage.setItem('diem', 12);"); expect 0 "lưu điểm khách vào localStorage" "$d" "LƯU Ý: game_cloud_save"
+# Các cách viết thường gặp (rà #701): lưu mã, định danh, tên miền con.
+g72x() { d=$(g72 "$2" "$3" "$4"); expect "$1" "$5" "$d" "${6:-}"; }
+g72x 1 g72-l1 b.dart "_prefs.setString('t', a.accessToken);" "prefs có dấu gạch dưới" "mã truy cập Google"
+g72x 1 g72-l2 b.dart "prefs.setString(
+  'g',
+  auth.accessToken,
+);" "lưu mã viết nhiều dòng" "mã truy cập Google"
+g72x 1 g72-l3 b.dart "File('t').writeAsString(a.accessToken);" "ghi mã ra tệp" "mã truy cập Google"
+g72x 1 g72-l4 b.kt 'p.edit().putString("access_token", t)' "putString của Kotlin" "mã truy cập Google"
+g72x 1 g72-l5 b.dart "prefs.setString('e', account.email);" "lưu email người chơi" "email của người chơi"
+g72x 0 g72-l6 b.js "localStorage.removeItem('access_token');" "dọn mã cũ không bị báo" "LƯU Ý: game_cloud_save"
+g72x 0 g72-l7 b.dart "await secure.write(key: 'g', value: a.accessToken);" "lưu bằng kho khoá" "LƯU Ý: game_cloud_save"
+g72x 1 g72-d1 b.kt 'b.requestIdToken(cid)' "requestIdToken" "định danh Google"
+g72x 1 g72-d2 b.kt 'GoogleIdTokenCredential.createFrom(x)' "GoogleIdTokenCredential" "định danh Google"
+g72x 1 g72-d3 b.dart "const s = 'scope=a%20openid';" "openid sau %20" "định danh Google"
+g72x 1 g72-d4 b.dart "const s = 'https://www.googleapis.com/auth/drive.appdata email profile';" "email ghép chuỗi phạm vi" "ngoài drive.appdata"
+g72x 0 g72-d5 b.dart "final a = f(); // không lấy idToken" "chú thích cuối dòng" "LƯU Ý: game_cloud_save"
+g72x 0 g72-d6 b.dart "final invalidToken = android_token;" "invalidToken không phải ID token" "LƯU Ý: game_cloud_save"
+g72x 1 g72-t1 b.g.dart "const u = 'https://rank.tsumind.com/score';" "miền con trong tệp sinh" "rank.tsumind.com"
+g72x 1 g72-t2 b.dart "final u = Uri.https('rank.gia-la.workers.dev', '/score');" "Uri.https tới máy chủ lạ" "chưa khai 'rank.gia-la.workers.dev'"
+g72x 0 g72-t3 b.dart "const t = 'Trang web:\\ntsumind.com https%3A%2F%2Ftsumind.com';" "ký tự mã hoá trước miền đã khai" "LƯU Ý: game_cloud_save"
+g72x 1 g72-t4 b.dart "const t = 'a\\nrank.tsumind.com';" "ký tự mã hoá trước miền chưa khai" "'rank.tsumind.com'"
+d=$(gd g72-t5); mkdir -p "$d/app/assets"; echo '{"u":"https://rank.tsumind.com/score"}' > "$d/app/assets/c.json"; expect 1 "miền con trong assets" "$d" "rank.tsumind.com"
+# Một dòng .js nén rất dài không được làm cổng treo.
+d=$(gd g72-dai); python3 -c 'print("const a=\"" + "A" * 200000 + "\";" + "localStorage.a=1;acc_tok=2;" * 6000)' > "$d/app/lib/b.js"
+t0=$SECONDS; expect 0 "dòng rất dài vẫn đạt" "$d" "LƯU Ý: game_cloud_save"
+if [ $((SECONDS - t0)) -gt 60 ]; then echo "  HỎNG  dòng rất dài mất $((SECONDS - t0)) giây"; exit 1; fi
 d=$(gd gd-pvt); echo 'final a = DriveApi.driveFileScope;' > "$d/app/lib/b.dart"; expect 1 "hằng DriveApi.driveFileScope" "$d" "ngoài drive.appdata"
 d=$(gd gd-pvd); echo 'final a = DriveApi.driveAppdataScope;' > "$d/app/lib/b.dart"; expect 0 "hằng DriveApi.driveAppdataScope" "$d"
 for k in "scopes: ['email']" "scopes = <String>['openid', 'x']" "CalendarApi.calendarScope"; do

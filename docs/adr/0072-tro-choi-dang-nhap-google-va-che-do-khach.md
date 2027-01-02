@@ -20,7 +20,7 @@ khách; dữ liệu của tài khoản vẫn theo quy tắc chung.
 
 ## 2. Quyết định
 
-Áp cho **mọi** sản phẩm là trò chơi, trên mọi nền tảng đang phát triển. Lập trình viên và agent `MUST` hoàn thiện cả hai lối vào.
+Áp cho **mọi** sản phẩm là trò chơi, trên mọi nền tảng đang phát triển, trừ bản chạy trên trình duyệt (mục 2.3) và bản chưa chắc về chính sách Gia đình (mục 2.6): hai loại này chỉ có chế độ khách. Lập trình viên và agent `MUST` hoàn thiện cả hai lối vào.
 
 ### 2.1. Màn hình chọn lối vào
 
@@ -45,7 +45,7 @@ khách; dữ liệu của tài khoản vẫn theo quy tắc chung.
 - **Cập nhật** phiên bản `MUST NOT` làm mất dữ liệu khách.
 - Nhận ra tài khoản mà không lấy định danh: app sinh một mã ngẫu nhiên, cất trong `appDataFolder` của người chơi và dùng mã đó đặt tên kho
   trên máy. `MUST NOT` lưu email, tên hay `sub` vào việc này.
-- Nút "Xoá bản sao lưu trên Drive" xoá nội dung ván chơi nhưng giữ mã này, để lần đăng nhập sau mở lại đúng kho trên máy. "Ngắt kết nối" cũng
+- Nút "Xoá bản sao lưu trên Drive" xoá nội dung ván chơi nhưng giữ mã này (hộp thoại `MUST` nói rõ còn giữ mã nhận kho và có lựa chọn xoá cả mã), để lần đăng nhập sau mở lại đúng kho trên máy. "Ngắt kết nối" cũng
   giữ kho trên máy. Drive trống mà máy còn kho của một tài khoản thì `MUST` hỏi người chơi có dùng lại kho đó không, `MUST NOT` lặng lẽ tạo kho mới.
 - Dữ liệu đã có trên máy khi nâng lên bản có hai lối vào, mà chưa đăng nhập, là dữ liệu khách. Ghi chú phát hành `MUST` nói rõ từ bản này
   gỡ trò chơi là mất.
@@ -63,7 +63,8 @@ mục 4 ADR-0070 trong PR của bộ quy ước, không cần hỏi lại. Thứ
 rồi mới dựng được (cổng đọc bảng ở `.standards/`). `check-central-login.sh` khai ngoại lệ theo ADR-0070 mục 3. Mục này thay ADR-0070 ở điểm "nút đăng nhập chỉ nằm trong Cài đặt".
 
 **Trò chơi chạy trên trình duyệt: chưa làm đăng nhập.** Thư viện đăng nhập của Google cho web là mã tải từ máy chủ Google lúc chạy, trái
-ADR-0008 mục 2.2, và cổng mạng chặn. Muốn mở thì phải có ADR chốt luồng riêng. Khi đó vẫn giữ: mã truy cập chỉ ở bộ nhớ (không
+ADR-0008 mục 2.2. Cổng mạng bắt đoạn nạp thư viện viết thẳng trong mã, nhưng KHÔNG thấy phần gói `google_sign_in_web` tự nạp lúc chạy. Vì vậy
+bản web `MUST` có CSP không cho tải từ máy chủ Google và có phép thử rằng mở trang không gọi máy chủ Google nào. Muốn mở thì phải có ADR chốt luồng riêng. Khi đó vẫn giữ: mã truy cập chỉ ở bộ nhớ (không
 `localStorage`, không cookie), CSP chỉ mở máy chủ Google cần dùng, không One Tap, không tự bật đăng nhập.
 
 Mỗi trò chơi, và bản quốc tế `.global` của nó, dùng **dự án Google Cloud riêng** để hai bản không đọc được dữ liệu sao lưu của nhau
@@ -84,9 +85,10 @@ Xếp hạng cần máy chủ nhận dữ liệu người chơi, là đường m
 
 ### 2.5. Pháp lý trước khi mở xếp hạng tại Việt Nam
 
-Nghị định 147/2024/NĐ-CP đặt điều kiện cho trò chơi điện tử trên mạng: giấy phép hoặc giấy xác nhận của doanh nghiệp, xác thực người chơi bằng
+Theo nguồn thứ cấp, **chưa đối chiếu văn bản gốc**: Nghị định 147/2024/NĐ-CP đặt điều kiện cho trò chơi điện tử trên mạng: giấy phép, giấy chứng nhận
+cung cấp dịch vụ hoặc giấy xác nhận phát hành, xác thực người chơi bằng
 số điện thoại Việt Nam, quy định riêng cho trẻ em. Trò chơi có đăng nhập và xếp hạng trên máy chủ có thể thuộc diện này. Trò chơi tải về, không
-tương tác với máy chủ cũng là một loại (G4) trong cách phân loại. Cả hai **cần xác minh** bằng văn bản gốc. Dữ liệu người chơi còn theo Luật 91/2025. Phase TC1 `MUST` trình chủ dự án kết luận trước khi mở xếp hạng
+tương tác với máy chủ cũng là một loại (G4) trong cách phân loại. Nếu đúng vậy, nghĩa vụ có thể áp cho cả trò chơi không có đăng nhập. Mọi ý trên **cần xác minh** bằng văn bản gốc. Dữ liệu người chơi còn theo Luật 91/2025. Phase TC1 `MUST` trình chủ dự án kết luận trước khi mở xếp hạng
 cho người chơi ở Việt Nam. Trò chơi chỉ có đăng nhập để sao lưu thì xác minh ở Phase TC0, trình chủ dự án trước lần phát hành đầu có nút
 đăng nhập tại Việt Nam. Agent không tự nộp hồ sơ (ADR-0062).
 
@@ -107,8 +109,9 @@ thì bản đó chỉ có chế độ khách. Bản quốc tế có quảng cáo
 
 - Nơi lưu điểm xếp hạng: máy chủ dùng chung do Phase TC1 thiết kế, **không** phải Drive của người chơi. Chưa có máy chủ thì chưa có xếp hạng.
 - `network-egress.json` và cổng mạng: sao lưu dùng khối `game_cloud_save` sẵn có; khối cho xếp hạng do Phase TC1 thêm. Mọi trò chơi
-  `MUST` có `network-egress.json`. Với trò chơi đã khai `game_cloud_save`, cổng chặn `openid` và ID token, thư viện đăng nhập web của Google, mã truy cập
-  ghi vào nơi lưu không mã hoá, và miền con của `tsumind.com` chưa khai. Cổng chỉ đọc mã nguồn, nên trò chơi vẫn `MUST` có phép thử rằng không gửi
+  `MUST` có `network-egress.json`. Với trò chơi đã khai `game_cloud_save`, cổng bắt các cách viết thường gặp của: `openid` và ID token, thư viện
+  đăng nhập web của Google, mã truy cập hoặc email ghi vào nơi lưu không mã hoá, miền con của `tsumind.com` chưa khai. Cổng chỉ đọc mã nguồn: không thấy giá trị đi
+  qua biến trung gian, tên miền ghép lúc chạy, hay đường dẫn gửi điểm trên tên miền đã khai. Vì vậy trò chơi vẫn `MUST` có phép thử rằng không gửi
   điểm đi đâu.
 
 ## 3. Áp dụng
