@@ -1,22 +1,7 @@
 {
  "v": 1,
- "vung": [
-  {
-   "may": "asus",
-   "nhanh": "asus/docs/trinh-duyet-that",
-   "vung": [
-    "AGENTS.md",
-    "docs/TESTING_QUALITY.md"
-   ],
-   "viec": "Quy ước kiểm web trên trình duyệt thật, GPU thật",
-   "het": 1798894860
-  }
- ],
- "the": {
-  "may": "asus",
-  "nhanh": "asus/docs/trinh-duyet-that",
-  "het": 1798858768
- },
+ "vung": [],
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -60,6 +45,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798855203,
+   "may": "asus",
+   "nhanh": "asus/docs/trinh-duyet-that",
+   "viec": "tra",
+   "cua": [
+    "asus",
+    "asus/docs/trinh-duyet-that"
+   ]
+  },
   {
    "luc": 1798853368,
    "may": "asus",
@@ -1018,15 +1013,6 @@
    "may": "asus",
    "nhanh": "asus/chore/phat-hanh-13.198.0",
    "viec": "giu"
-  },
-  {
-   "luc": 1798812985,
-   "may": "asus",
-   "nhanh": "asus/chore/phat-hanh-13.198.0",
-   "viec": "nhan",
-   "vung": [
-    "docs/DISK_AND_WSL_SAFETY.md"
-   ]
   }
  ]
 }
