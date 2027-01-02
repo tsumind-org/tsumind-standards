@@ -3,16 +3,6 @@
  "vung": [
   {
    "may": "dell",
-   "nhanh": "dell/docs/dong-bo-lan-dau",
-   "vung": [
-    "docs/SYNC.md",
-    "logs/state/dell.md"
-   ],
-   "viec": "Tach PR dong bo lan dau (phieu 115), nhat ky dell",
-   "het": 1798947133
-  },
-  {
-   "may": "dell",
    "nhanh": "dell/docs/tsuclass-nen-tang-mo",
    "vung": [
     "docs/adr/0076-tsuclass-mo-cho-giao-vien-va-phu-huynh.md"
@@ -80,6 +70,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798905215,
+   "may": "dell",
+   "nhanh": "dell/docs/dong-bo-lan-dau",
+   "viec": "tra",
+   "cua": [
+    "dell",
+    "dell/docs/dong-bo-lan-dau"
+   ]
+  },
   {
    "luc": 1798905211,
    "may": "dell",
@@ -1021,12 +1021,6 @@
     "dell",
     "dell/docs/bo-ba-cum"
    ]
-  },
-  {
-   "luc": 1798834499,
-   "may": "dell",
-   "nhanh": "dell/docs/bo-ba-cum",
-   "viec": "giu"
   }
  ]
 }
