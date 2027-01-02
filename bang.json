@@ -16,7 +16,11 @@
    "het": 1798909377
   }
  ],
- "the": null,
+ "the": {
+  "may": "dell",
+  "nhanh": "dell/fix/don-viec-nho",
+  "het": 1798872413
+ },
  "adr": [
   {
    "so": 66,
@@ -60,6 +64,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798867013,
+   "may": "dell",
+   "nhanh": "dell/fix/don-viec-nho",
+   "viec": "giu"
+  },
   {
    "luc": 1798866177,
    "may": "dell",
@@ -1019,16 +1029,6 @@
    "cua": [
     "dell",
     "dell/feat/giao-viec-giua-cac-may"
-   ]
-  },
-  {
-   "luc": 1798814828,
-   "may": "asus",
-   "nhanh": "asus/test/dung-chung-thay-doi",
-   "viec": "nhan",
-   "vung": [
-    "scripts/thay-doi.py",
-    "scripts/test-thay-doi.py"
    ]
   }
  ]
