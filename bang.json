@@ -13,6 +13,15 @@
    ],
    "viec": "Kết luận Nghị định 147 và chính sách Google cho trò chơi (Phase TC0)",
    "het": 1798916480
+  },
+  {
+   "may": "asus",
+   "nhanh": "asus/docs/thiet-ke-xep-hang",
+   "vung": [
+    "docs/GAME_LEADERBOARD.md"
+   ],
+   "viec": "Thiết kế máy chủ xếp hạng trò chơi (Phase TC1)",
+   "het": 1798918500
   }
  ],
  "the": {
@@ -68,6 +77,15 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798896900,
+   "may": "asus",
+   "nhanh": "asus/docs/thiet-ke-xep-hang",
+   "viec": "nhan",
+   "vung": [
+    "docs/GAME_LEADERBOARD.md"
+   ]
+  },
   {
    "luc": 1798896097,
    "may": "asus",
@@ -1046,22 +1064,6 @@
    "viec": "nhan",
    "vung": [
     "scripts/agent-hooks/README.md"
-   ]
-  },
-  {
-   "luc": 1798825801,
-   "may": "dell",
-   "nhanh": "dell/docs/adr-tsuclass",
-   "viec": "nhan",
-   "vung": [
-    "AGENTS.md",
-    "docs/AUTH_AND_ACCOUNT.md",
-    "docs/PRODUCT_POLICY.md",
-    "docs/LEGAL_COMPLIANCE.md",
-    "docs/CONTROL_PLANE.md",
-    "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
-    "scripts/check-network-egress.sh",
-    "scripts/test-check-network-egress.sh"
    ]
   }
  ]
