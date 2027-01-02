@@ -13,7 +13,11 @@
    "het": 1798919577
   }
  ],
- "the": null,
+ "the": {
+  "may": "asus",
+  "nhanh": "asus/docs/thiet-ke-xep-hang",
+  "het": 1798903800
+ },
  "adr": [
   {
    "so": 66,
@@ -62,6 +66,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798898400,
+   "may": "asus",
+   "nhanh": "asus/docs/thiet-ke-xep-hang",
+   "viec": "giu"
+  },
   {
    "luc": 1798897977,
    "may": "asus",
@@ -1031,17 +1041,6 @@
     "templates/trang-tai-ve/README.md",
     "templates/legal/TERMS_OF_USE.md",
     "templates/legal/OWNER_INFO.md"
-   ]
-  },
-  {
-   "luc": 1798827407,
-   "may": "dell",
-   "nhanh": "dell/docs/adr-tsuclass",
-   "viec": "nhan",
-   "vung": [
-    "docs/ECOSYSTEM_IDENTITY.md",
-    "templates/network-egress.README.md",
-    "templates/legal/PRIVACY_POLICY.md"
    ]
   }
  ]
