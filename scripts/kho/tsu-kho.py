@@ -185,7 +185,7 @@ def cac_ban(tin, muc):
     td = that(tin["goc"], ow, repo, loai)
     for f in td.iterdir() if td.is_dir() else []:
         m = MAU.match(f.name)
-        if m and m["repo"] == repo and m["ten"] == ten and m["loai"] == loai:
+        if m and m["repo"] == repo and m["ten"] == ten and m["loai"] == loai and not f.is_dir():  # thư mục mang tên bản: `kiem` báo
             ra.append((int(m["v"]), f))
     return sorted(ra)
 
@@ -869,11 +869,11 @@ def moi_muc(tin):
     goc, muc, la = Path(tin["goc"]), {}, []
     for f in sorted(goc.rglob("*")):
         p = f.relative_to(goc).parts
-        if not f.is_symlink() and (f.is_dir() or (f.name.lower() == "desktop.ini" and ini_cua_windows(f))):
+        if not f.is_symlink() and ((f.is_dir() and not MAU.match(f.name)) or (f.name.lower() == "desktop.ini" and ini_cua_windows(f))):
             continue
         ten = f.name.removesuffix(".sig")
         m = MAU.match(ten)
-        if f.is_symlink() or len(p) != 4 or not m or m["repo"] != p[1] or m["loai"] != p[2] or (ten != f.name and not f.with_name(ten).exists()):
+        if f.is_symlink() or f.is_dir() or len(p) != 4 or not m or m["repo"] != p[1] or m["loai"] != p[2] or (ten != f.name and not f.with_name(ten).exists()):
             la.append("/".join(p))
         elif ten == f.name:
             muc.setdefault(f"{p[0]}/{p[1]}/{p[2]}/{m['ten']}", []).append((int(m["v"]), f))
@@ -1133,8 +1133,11 @@ def khoa_tu_bitwarden(viec, ly_do):
     return dung_khuon(khoa)
 
 
-def khoa_tu_kho(tin):
-    """Bản mã hoá trong kho OneDrive: chỉ máy đã chạy cat-khoi-phuc mở được."""
+BO_QUA = "bỏ qua bản hỏng hoặc giả"
+
+
+def khoa_tu_kho(tin, them):
+    """Bản mã hoá trong kho OneDrive: chỉ máy đã chạy cat-khoi-phuc mở được. Bản nào bị bỏ qua thì báo và ghi vào `them`."""
     # Mỗi máy cất bản riêng cho nó, nên tìm bản của chính máy này trước: bản mới hơn của máy khác không chặn được.
     # Duyệt từ mới về cũ: tệp giả mang đúng tên máy này không qua được chữ ký thì dùng bản trước nó.
     # Khoá đã đổi thì bước so khoá chủ sẽ chặn.
@@ -1144,8 +1147,10 @@ def khoa_tu_kho(tin):
         try:
             ro = mo(tin, f)
             break
-        except Loi as e:
+        except (Loi, OSError) as e:
             loi = loi or e
+            them.append(f"{BO_QUA} {f.name}")
+            print(f"LƯU Ý  {BO_QUA} {f.name}: {e}. Chạy `tsu-kho kiem` để xem ai đã đặt tệp này.", file=sys.stderr)
     if ro is None:
         if loi:
             raise loi
@@ -1172,7 +1177,7 @@ def khoa_khoi_phuc(viec, ly_do, nguon="tu-dong", chu=None):
     ket_qua, them = "TRƯỢT", []
     try:
         if nguon == "onedrive":
-            khoa, dung = khoa_tu_kho(tin), "onedrive"
+            khoa, dung = khoa_tu_kho(tin, them), "onedrive"
         else:
             try:
                 khoa, dung = khoa_tu_bitwarden(viec, ly_do), "bitwarden"
@@ -1181,7 +1186,7 @@ def khoa_khoi_phuc(viec, ly_do, nguon="tu-dong", chu=None):
                     raise Loi(f"Không lấy được khoá khôi phục từ Bitwarden: {e}")
                 print(f"LƯU Ý  không lấy được từ Bitwarden ({e}). Chuyển sang bản mã hoá trong kho.", file=sys.stderr)
                 try:
-                    khoa, dung = khoa_tu_kho(tin), "onedrive"
+                    khoa, dung = khoa_tu_kho(tin, them), "onedrive"
                 except (Loi, OSError) as e2:
                     raise Loi(f"Không lấy được khoá khôi phục từ cả hai nơi. Kho: {e2}. Còn bản giấy chủ dự án giữ.")
         cong = cong_khai_age(khoa)
@@ -1231,12 +1236,13 @@ def dien_tap(loc, ly_do, nguon):
                 print("LƯU Ý  chưa có bản mã hoá trong kho: chạy cat-khoi-phuc ở máy giữ vai trò khôi phục.")
             else:
                 try:
-                    if khoa_tu_kho(tin).strip() != khoa.strip():
+                    if khoa_tu_kho(tin, them).strip() != khoa.strip():
                         hong.append("bản mã hoá trong kho khác khoá ở Bitwarden: chạy lại cat-khoi-phuc")
                 except KhongMo:
                     print("LƯU Ý  bản mã hoá trong kho chỉ máy đã cất nó mở được; máy này chưa kiểm bản đó.")
                 except (Loi, OSError) as e:
                     hong.append(f"bản mã hoá trong kho: {e}")
+        hong += [x for x in them if x.startswith(BO_QUA)]
         for x in hong:
             print(f"TRƯỢT  {x}")
         them.append(f"{dat}/{len(chon_muc)} mục đạt, {len(hong)} lỗi")
