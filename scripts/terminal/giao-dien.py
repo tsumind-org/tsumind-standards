@@ -2,7 +2,7 @@
 """giao-dien.py - dấu nhắc kiểu Kali chung cho mọi máy chạy agent (ADR-0068 mục 2 điểm 4).
 
   giao-dien.py --kiem       CHỈ ĐỌC: mở thử một cửa sổ mới, chưa hiện dấu nhắc chung thì in THIẾU, thoát 1
-  giao-dien.py --ghi        đặt dòng nạp starship vào ~/.bashrc. Không tự cài starship
+  giao-dien.py --ghi        đặt dòng nạp starship vào ~/.bashrc, chép starship.toml khi chưa có. Không tự cài starship
   giao-dien.py --hoan-mau   trả màu, phông, cỡ chữ của Windows Terminal về như trước khi bản cũ của lệnh này đổi
 
 --kiem chạy bash đăng nhập với PATH mặc định của hệ thống, không dùng PATH của shell đang gọi: shell đang gọi có
@@ -26,7 +26,9 @@ NAP = ('if [[ $- == *i* && ${TERM:-dumb} != dumb ]]; then [[ ":$PATH:" == *":$HO
 # Dòng của v13.200.0 - v14.2.0: không tự thêm PATH, cửa sổ mới vẫn hiện dấu nhắc cũ. --ghi thay bằng NAP.
 NAP_CU = 'if [[ $- == *i* && ${TERM:-dumb} != dumb ]] && command -v starship >/dev/null; then eval "$(starship init bash)"; fi'
 PATH_MAY = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+MAU = Path(__file__).resolve().parent / "starship.toml"
 NHA = Path(os.environ.get("TSU_NHA") or Path.home())
+KIEU = Path(os.environ.get("TSU_CONFIG_DIR") or NHA / ".config") / "starship.toml"
 O_C = Path(os.environ.get("TSU_O_C") or "/mnt/c")
 
 
@@ -39,6 +41,20 @@ def cua_so_moi_dat():
     except (OSError, subprocess.TimeoutExpired):
         return False
     return r.returncode == 0
+
+
+def kieu_dang(ghi):
+    """Phần còn thiếu của tệp kiểu dáng; None khi trùng tệp chuẩn. Có starship mà thiếu tệp này thì ra dấu nhắc khác."""
+    if ghi and not KIEU.exists() and not KIEU.is_symlink():
+        KIEU.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(MAU, KIEU)
+        print(f"ĐÃ GHI {KIEU}")
+    try:
+        if KIEU.read_bytes() == MAU.read_bytes():
+            return None
+    except OSError:
+        return f"{KIEU}: chạy giao-dien.py --ghi"
+    return f"{KIEU} khác tệp chuẩn: chạy cai-may.sh --de (có sao lưu)"
 
 
 def ghi_nap():
@@ -162,6 +178,9 @@ def main(doi):
             thieu.append("cửa sổ mới vẫn chưa hiện dấu nhắc chung: xem ~/.profile (hoặc ~/.bash_profile) có nạp ~/.bashrc không")
     elif not dat:
         thieu.append("dấu nhắc chung ở cửa sổ mới: chạy giao-dien.py --ghi")
+    kieu = kieu_dang(doi == ["--ghi"])
+    if kieu:
+        thieu.append(kieu)
     for t in thieu:
         print("THIẾU  " + t)
     return 1 if thieu else 0

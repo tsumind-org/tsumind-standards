@@ -77,7 +77,7 @@ Mọi máy dùng dấu nhắc hai dòng kiểu Kali Linux, có thêm nhánh git:
 ```
 
 Chỉ đổi ký tự của dấu nhắc. `MUST NOT` đặt màu, phông, cỡ chữ hay thiết lập khác của cửa sổ terminal: những thứ đó người dùng tự chọn.
-`cai-may.sh` cài `starship.toml` và báo phần còn thiếu.
+`giao-dien.py` và `cai-may.sh` chép `starship.toml`, báo phần còn thiếu hoặc khác tệp chuẩn.
 
 1. `starship`: `sudo apt install starship` (Ubuntu từ 25.04). Không có `sudo` thì lấy từ kho Ubuntu, `apt` tự kiểm chữ ký:
 
