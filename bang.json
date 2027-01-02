@@ -20,6 +20,17 @@
    ],
    "viec": "bo góc app theo ADR-0074",
    "het": 1798916332
+  },
+  {
+   "may": "dell",
+   "nhanh": "dell/fix/kenh-chan-cung-repo",
+   "vung": [
+    "scripts/tsu-kenh.py",
+    "scripts/test-tsu-kenh.py",
+    "docs/AGENT_PROTOCOL.md"
+   ],
+   "viec": "tsu-kenh chỉ chặn theo cùng repo",
+   "het": 1798917356
   }
  ],
  "the": {
@@ -75,6 +86,17 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798874156,
+   "may": "dell",
+   "nhanh": "dell/fix/kenh-chan-cung-repo",
+   "viec": "nhan",
+   "vung": [
+    "scripts/tsu-kenh.py",
+    "scripts/test-tsu-kenh.py",
+    "docs/AGENT_PROTOCOL.md"
+   ]
+  },
   {
    "luc": 1798873850,
    "may": "dell",
@@ -1025,16 +1047,6 @@
    "viec": "nhan",
    "vung": [
     "docs/LOCAL_SYNC.md"
-   ]
-  },
-  {
-   "luc": 1798818890,
-   "may": "dell",
-   "nhanh": "dell/feat/nhip-khung-hinh",
-   "viec": "tra",
-   "cua": [
-    "dell",
-    "dell/feat/nhip-khung-hinh"
    ]
   }
  ]
