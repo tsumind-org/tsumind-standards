@@ -1,6 +1,17 @@
 {
  "v": 1,
- "vung": [],
+ "vung": [
+  {
+   "may": "dell",
+   "nhanh": "dell/fix/terminal-chi-ky-tu",
+   "vung": [
+    "scripts/terminal/**",
+    "docs/adr/0068-*"
+   ],
+   "viec": "LO-0134 terminal chỉ đổi ký tự",
+   "het": 1798913185
+  }
+ ],
  "the": null,
  "adr": [
   {
@@ -45,6 +56,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798869985,
+   "may": "dell",
+   "nhanh": "dell/fix/terminal-chi-ky-tu",
+   "viec": "nhan",
+   "vung": [
+    "scripts/terminal/**",
+    "docs/adr/0068-*"
+   ]
+  },
   {
    "luc": 1798868590,
    "may": "dell",
@@ -998,12 +1019,6 @@
     "scripts/test-check-network-egress.sh",
     "scripts/check-install-update.sh"
    ]
-  },
-  {
-   "luc": 1798815501,
-   "may": "asus",
-   "nhanh": "asus/test/dung-chung-thay-doi",
-   "viec": "giu"
   }
  ]
 }
