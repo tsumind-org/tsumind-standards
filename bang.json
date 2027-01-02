@@ -2,21 +2,6 @@
  "v": 1,
  "vung": [
   {
-   "may": "dell",
-   "nhanh": "dell/chore/phat-hanh-1400",
-   "vung": [
-    "docs/AUTH_AND_ACCOUNT.md",
-    "docs/PRODUCT_POLICY.md",
-    "docs/SECURITY_BASELINE.md",
-    "docs/adr/0007-kho-bi-mat-cli-may-agent.md",
-    "docs/adr/0052-ba-may-agent-cung-quyen.md",
-    "docs/adr/0060-kho-khoa-ma-hoa-tren-onedrive.md",
-    "docs/adr/0073-khoa-khoi-phuc-o-ngan-rieng.md"
-   ],
-   "viec": "phát hành v14.0.0",
-   "het": 1798862212
-  },
-  {
    "may": "asus",
    "nhanh": "asus/docs/trinh-duyet-that",
    "vung": [
@@ -27,11 +12,7 @@
    "het": 1798894860
   }
  ],
- "the": {
-  "may": "dell",
-  "nhanh": "dell/chore/phat-hanh-1400",
-  "het": 1798856765
- },
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -75,6 +56,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798852113,
+   "may": "dell",
+   "nhanh": "dell/chore/phat-hanh-1400",
+   "viec": "tra",
+   "cua": [
+    "dell",
+    "dell/chore/phat-hanh-1400"
+   ]
+  },
   {
    "luc": 1798851660,
    "may": "asus",
@@ -1033,20 +1024,6 @@
    "may": "asus",
    "nhanh": "asus/fix/va-tsu-phoi",
    "viec": "giu"
-  },
-  {
-   "luc": 1798811843,
-   "may": "asus",
-   "nhanh": "asus/fix/va-tsu-phoi",
-   "viec": "nhan",
-   "vung": [
-    "scripts/tsu-phoi.py",
-    "scripts/test-tsu-phoi.py",
-    "scripts/thay-doi.py",
-    "scripts/test-thay-doi.py",
-    ".github/workflows/standards.yml",
-    "docs/adr/0066-nhieu-may-cung-mot-repo.md"
-   ]
   }
  ]
 }
