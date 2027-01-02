@@ -2,6 +2,13 @@
 
 Chỉ máy `dell` ghi. Mục mới ở đầu. Hàng đợi chung ở `logs/STATE.md`.
 
+## 02/01/2027 - phát hành `14.0.0`
+
+- Đã gộp #700 (ADR-0073), #701 (sửa ADR-0072 và cổng mạng của trò chơi).
+- Chủ dự án đổi quyết định về khoá khôi phục: để ở ngăn riêng trên Bitwarden, agent tự lấy khi khôi phục hoặc diễn tập, có nhật ký; OneDrive giữ bản đã mã hoá. Câu "chủ dự án tự giữ" ở mục `13.200.0` hết hiệu lực.
+- Chủ dự án đã dời `ip-tsumind-hop-le__IP_CO_QUAN` và `__IP_NHA` sang `tsumind-ghi`; `may-agent-ghi` đọc đủ 31 mục, không mất mục nào.
+- Bài học: bản vá biểu thức chính quy của cổng phải được rà lại như mã mới; lượt vá đầu của #701 tự sinh bốn lỗi.
+
 ## 02/01/2027 - phát hành `13.200.0`
 
 - Đã gộp #694, #695, #697, #698.

@@ -8,6 +8,25 @@ Mới nhất trên cùng.
 
 ---
 
+## 14.0.0 - 02/01/2027
+
+- ADR-0073 (chủ dự án 02/01/2027): khoá khôi phục của kho khoá để ở ngăn riêng trên Bitwarden (`tsumind-khoi-phuc`, tài khoản `may-khoi-phuc`), bản đã mã hoá trên OneDrive và bản giấy. Agent tự lấy khi khôi phục hoặc diễn tập, mỗi lần ghi nhật ký trước khi lấy.
+- `tsu-kho` có bốn lệnh mới: `dien-tap`, `khoi-phuc`, `cat-khoi-phuc`, `doi-chu`. Bitwarden không vào được thì tự dùng bản mã hoá trong kho.
+- `tsu-kv`: bỏ tài khoản `may-dieu-phoi`; nhóm token hạ tầng nhạy và danh sách IP chuyển sang `tsumind-ghi`, đọc bằng `may-agent-ghi`. Thêm `may-khoi-phuc`, chỉ dùng được để lấy khoá khôi phục qua `tsu-kho`.
+- `tsu-kho them-may <tên> "<khoá cũ>" --khoa-cu`: máy hỏng ổ được dựng lại đúng tên cũ vẫn dùng được các bản nó từng ghi, từng bản theo mã băm. `cai-kv.sh` tự cập nhật lịch kiểm token hằng tuần.
+- Cổng mạng (`check-network-egress.sh`): trò chơi khai `game_cloud_save` bị chặn khi xin `openid` hay ID token, dùng thư viện đăng nhập web của Google, ghi mã truy cập hoặc email vào `localStorage`, cookie, `SharedPreferences`, tệp thường, hoặc gọi miền con của `tsumind.com` chưa khai (kể cả trong `assets` và tệp sinh). Dòng mã nén rất dài không làm cổng chậm.
+- ADR-0072, ADR-0070: bản chạy trên trình duyệt chưa làm đăng nhập; Drive trống mà máy còn kho của tài khoản thì phải hỏi người chơi; nhóm tuổi theo chính sách Gia đình của Google Play; xác minh Nghị định 147/2024 trước lần phát hành đầu có nút đăng nhập tại Việt Nam.
+- `PLAN.md`: Phase TC0 và TC1 có dòng nghiệm thu, thời hạn lưu, xoay khoá, giới hạn tần suất.
+
+### Thay đổi
+
+- ADR-0072 (chủ dự án 02/01/2027): mọi trò chơi `MUST` có "Đăng nhập bằng Google" và "Chơi với tư cách khách". Khách chỉ lưu điểm trên máy, không xếp hạng, không đồng bộ, gỡ trò chơi là mất. Xếp hạng trên hệ thống chờ Phase TC1.
+
+### Hướng dẫn nâng cấp
+
+- Repo trò chơi: thêm hai lối vào và phép thử ở ADR-0072 mục 3 trước lần phát hành kế (trừ bản vá gấp). Trước đó mở PR thêm dòng vào bảng mục 4 ADR-0070, chờ phát hành rồi đồng bộ. Chưa gửi điểm lên máy chủ nào cho tới khi Phase TC1 xong.
+- Repo không phải trò chơi: không phải làm gì.
+
 ## 13.200.0 - 02/01/2027
 
 - Xoay token và nhắc hạn trước ba ngày áp cho mọi lập trình viên/agent ở mọi repo (`AGENT_PROTOCOL.md` mục 7.5, chủ dự án 02/01/2027), thay quy định chỉ phiên điều phối được nhắc.
