@@ -82,7 +82,7 @@ Xếp hạng cần máy chủ nhận dữ liệu người chơi, là đường m
 3. Người chơi xoá được dữ liệu xếp hạng ngay trong trò chơi và trên website (yêu cầu của cửa hàng).
 4. Trang quyền riêng tư, mục An toàn dữ liệu và hồ sơ cửa hàng khai đúng việc này.
 5. Máy chủ dùng gói miễn phí, vùng gần Việt Nam. Thiết kế một lần, dùng chung (Phase TC1 ở `PLAN.md`), kèm sửa `check-network-egress.sh`.
-   Chưa xong Phase này thì trò chơi `MUST NOT` gửi điểm đi đâu; bảng điểm chỉ ở máy.
+   Trò chơi chưa có dòng ở mục 4 [ADR-0075](0075-may-chu-xep-hang-tro-choi.md) thì `MUST NOT` gửi điểm đi đâu; bảng điểm chỉ ở máy.
 
 ### 2.5. Pháp lý khi phát hành trò chơi tại Việt Nam
 
@@ -120,7 +120,7 @@ thì bản đó chỉ có chế độ khách. Bản quốc tế có quảng cáo
 | ADR-0070 mục 2.1, 2.2, 2.3, 2.5, 2.6, 4 | Nút ở màn hình đầu; hỏi tuổi với trò chơi cho cả trẻ em và người lớn; thêm quyền `openid` chỉ cho xếp hạng; mã nhận tài khoản trong bản sao lưu; cho phép xếp hạng theo mục 2.4; mọi trò chơi được duyệt sẵn | `drive.appdata`, ba máy chủ Google, cấm Facebook |
 
 - Nơi lưu điểm xếp hạng: máy chủ dùng chung do Phase TC1 thiết kế, **không** phải Drive của người chơi. Chưa có máy chủ thì chưa có xếp hạng.
-- `network-egress.json` và cổng mạng: sao lưu dùng khối `game_cloud_save` sẵn có; khối cho xếp hạng do Phase TC1 thêm. Mọi trò chơi
+- `network-egress.json` và cổng mạng: sao lưu dùng khối `game_cloud_save` sẵn có; xếp hạng dùng khối `game_leaderboard` ([ADR-0075](0075-may-chu-xep-hang-tro-choi.md)). Mọi trò chơi
   `MUST` có `network-egress.json`. Với trò chơi đã khai `game_cloud_save`, cổng bắt các cách viết thường gặp của: `openid` và ID token, thư viện
   đăng nhập web của Google, mã truy cập hoặc email ghi vào nơi lưu không mã hoá, miền con của `tsumind.com` chưa khai. Cổng chỉ đọc mã nguồn: không thấy giá trị đi
   qua biến trung gian, tên miền ghép lúc chạy, hay đường dẫn gửi điểm trên tên miền đã khai. Vì vậy trò chơi vẫn `MUST` có phép thử rằng không gửi

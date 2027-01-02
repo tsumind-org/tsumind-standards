@@ -798,7 +798,45 @@ rm "$STDG/docs/adr/0057-x.md"
 WS4() { printf '## 4. Duyệt\n\n| A | B | C | D | E | F |\n| - | - | - | - | - | - |\n| `x/gia` | `tsutmylink` | `api-tmylink.tsumind.com` | `api-thu-tmylink.tsumind.com` | %s | nay |\n\n## 5. X\n' "$1" > "$STDG/docs/adr/0044-x.md"; }
 WS4 '`khong`'; d=$(ow ws-khong "$OWP"); expect 2 "push_wake khi bảng không cho đẩy" "$d" "chưa được duyệt đẩy"
 WS4 'co'; d=$(mk ws-sai); expect 2 "bảng ADR-0044 có dòng sai khuôn ⇒ từ chối" "$d" "sai khuôn"
+# "game_leaderboard" (ADR-0075): bảng thật chưa có trò chơi nào nên dùng bảng giả ở bộ quy ước giả.
+rm -f "$STDG"/docs/adr/*; cp "$HERE"/../docs/adr/00{35,37,44,57,70}-*.md "$STDG/docs/adr/"
+printf '## 4. Duyệt\n\n| A | B | C |\n| - | - | - |\n| Trò | `hop-nhat-hinh-tron` | nay |\n\n## 5. X\n' > "$STDG/docs/adr/0075-x.md"
+XH='{"adr":"docs/adr/0009-tro.md","hosts":["rank.tsumind.com"],"audience":"13+","purpose":"xếp hạng"}'
+xh() { # xh <tên> [game_leaderboard JSON] [dòng mã Dart]
+  local d; d=$(tro "$1" "\"game_cloud_save\":$GD,\"game_leaderboard\":${2:-$XH}" hop-nhat-hinh-tron app "Áp dụng ADR-0070 và ADR-0075.")
+  printf '%s\n' "${3:-final a = 1;}" > "$d/app/lib/b.dart"; echo "$d"
+}
+d=$(xh xh-dat "$XH" "final u = Uri.https('rank.tsumind.com', '/v1/scores');"); expect 0 "game_leaderboard: đủ điều kiện" "$d" "LƯU Ý: game_leaderboard"
+d=$(xh xh-tuoi "${XH/13+/all}"); expect 2 "game_leaderboard: trò chơi có trẻ em" "$d" "13+"
+d=$(xh xh-thieu-tuoi "${XH/\"audience\":\"13+\",/}"); expect 2 "game_leaderboard: thiếu nhóm tuổi" "$d" "13+"
+d=$(xh xh-may "${XH/rank.tsumind.com/diem.tsumind.com}"); expect 2 "game_leaderboard: máy chủ khác" "$d" "phải đúng là"
+d=$(xh xh-la "${XH/\{/\{\"x\":1,}"); expect 2 "game_leaderboard: trường lạ" "$d" "trường lạ"
+d=$(xh xh-rong "${XH/\"rank.tsumind.com\"/}"); expect 2 "game_leaderboard: hosts rỗng" "$d" "phải đúng là"
+d=$(tro xh-le "\"game_leaderboard\":$XH" hop-nhat-hinh-tron app "ADR-0075"); expect 2 "game_leaderboard: thiếu game_cloud_save" "$d" "khai kèm"
+d=$(tro xh-adr "\"game_cloud_save\":$GD,\"game_leaderboard\":$XH" hop-nhat-hinh-tron app "Chỉ ADR-0070."); expect 2 "game_leaderboard: adr không nhắc ADR-0075" "$d" "phải nhắc ADR-0075"
+d=$(xh xh-noi); sed -i 's/"update_hosts":\[/&"rank.tsumind.com",/' "$d/network-egress.json"; expect 2 "khai máy chủ xếp hạng ở update_hosts" "$d" "chỉ khai ở"
+xhm() { d=$(xh "$2" "$XH" "$3"); expect "$1" "$4" "$d" "$5"; }
+xhm 0 xh-id "final t = tk.authentication.idToken;" "ID token khi đã khai" "LƯU Ý: game_leaderboard"
+xhm 0 xh-pv "g.authenticate(scopeHint: ['openid']);" "openid khi đã khai" "LƯU Ý: game_leaderboard"
+xhm 1 xh-pv2 "g.authenticate(scopeHint: ['openid', 'email']);" "email vẫn cấm" "ngoài drive.appdata"
+xhm 1 xh-pv3 "const s = 'openid email';" "openid email trong một chuỗi" "ngoài drive.appdata"
+xhm 1 xh-pv4 "const s = 'profile https://www.googleapis.com/auth/drive.appdata openid';" "profile trong chuỗi phạm vi" "ngoài drive.appdata"
+xhm 1 xh-pv5 "const scopes = <String>[
+  'openid',
+  'profile',
+];" "profile trong danh sách nhiều dòng" "phạm vi quyền Google"
+xhm 1 xh-luu "prefs.setString('t', a.idToken);" "lưu ID token ra nơi thường" "mã truy cập Google"
+xhm 1 xh-luu2 "prefs.setString(
+  't',
+  a.idToken,
+);" "lưu ID token viết nhiều dòng" "mã truy cập Google"
+xhm 1 xh-con "const u = 'https://x.rank.tsumind.com/a';" "miền con máy chủ xếp hạng" "miền con"
+xhm 1 xh-http "const u = 'http://rank.tsumind.com/a';" "http tới máy chủ xếp hạng" "không mã hoá"
+xhm 1 xh-uri "final u = Uri.http('rank.tsumind.com', '/a');" "Uri.http tới máy chủ xếp hạng" "không mã hoá"
+xhm 1 xh-khac "const u = 'https://diem.tsumind.com/a';" "miền con khác của hệ" "ADR-0072 mục 2.4"
 GATE="$GATE_THAT"
+d=$(xh xh-that); expect 2 "game_leaderboard: bảng thật chưa có trò chơi" "$d" "mục 4 ADR-0075"
+d=$(mk xh-cha); echo "const u = 'https://rank.tsumind.com/v1';" > "$d/src/a.ts"; expect 1 "chưa khai mà nhắc máy chủ xếp hạng, đã khai miền cha" "$d" "chưa khai game_leaderboard"
 for k in google_sign_in googleapis googleapis_auth; do
   d=$(mk goi-google); mkdir -p "$d/app"; printf "dependencies:\n  $k: ^7.0.0\n" > "$d/app/pubspec.yaml"; expect 1 "gói $k khi chưa khai game_cloud_save" "$d" "chưa khai game_cloud_save"
 done

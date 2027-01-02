@@ -1,6 +1,6 @@
 # Xếp hạng trò chơi dùng chung - thiết kế
 
-- **Trạng thái**: bản nháp, CHỜ chủ dự án duyệt. Chưa duyệt thì `MUST NOT` viết mã máy chủ, `MUST NOT` trò chơi nào gửi điểm đi đâu.
+- **Trạng thái**: đã duyệt ngày 02/01/2027 ([ADR-0075](adr/0075-may-chu-xep-hang-tro-choi.md)). Máy chủ chưa chạy; trò chơi chỉ được gửi điểm khi có dòng ở mục 4 ADR đó.
 - **Cập nhật**: 02/01/2027. Căn cứ: [ADR-0072](adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md) mục 2.4, 2.6; `PLAN.md` Phase TC1.
 
 ## 1. Phạm vi
@@ -32,7 +32,7 @@ Cách này bỏ được luồng xin đồng ý của cha mẹ ở bản đầu.
 
 ## 4. Kiến trúc
 
-Trò chơi -> Worker (tên miền con riêng của `tsumind.com`) -> D1, gợi ý vùng châu Á - Thái Bình Dương. Luật tính điểm và truy vấn tách khỏi phần gắn với Cloudflare,
+Trò chơi -> Worker (`rank.tsumind.com`) -> D1, gợi ý vùng châu Á - Thái Bình Dương. Luật tính điểm và truy vấn tách khỏi phần gắn với Cloudflare,
 để chuyển được sang máy chủ tại Việt Nam mà không sửa trò chơi.
 
 1. Trò chơi xin một mã thách thức dùng một lần, sống 5 phút.
@@ -91,7 +91,7 @@ Khoá cất theo `SECURITY_BASELINE.md` mục 12, không nằm trong repo hay c�
 
 ## 7. Cổng mạng và phép thử
 
-`network-egress.json` thêm khối `game_leaderboard`: tên miền, mã trò chơi, số ADR, nhóm tuổi khai. `check-network-egress.sh`:
+`network-egress.json` có khối `game_leaderboard` (ADR-0075 mục 3): máy chủ, tệp ADR, nhóm tuổi khai, mục đích. `check-network-egress.sh`:
 
 - Có khối và trò chơi có tên trong bảng cho phép thì mới được dùng `openid` và ID token. `email`, `profile` vẫn bị cấm.
 - Trò chơi chủ yếu cho trẻ em, hoặc cho cả trẻ em và người lớn, mà có khối này thì trượt.
@@ -100,11 +100,7 @@ Khoá cất theo `SECURITY_BASELINE.md` mục 12, không nằm trong repo hay c�
 Phép thử bắt buộc: mỗi trường hợp token sai đều bị từ chối; gửi lại mã ván; điểm vượt trần; phiên của trò chơi khác; xoay khoá giữ hạng; xoá xong không còn hàng nào;
 chế độ khách không gọi máy chủ; máy chủ ngừng thì trò chơi vẫn chơi được.
 
-## 8. Việc chủ dự án chốt
+## 8. Đã chốt ngày 02/01/2027
 
-| # | Câu hỏi | Đề xuất |
-| --- | --- | --- |
-| 1 | Chỉ trò chơi khai từ 13 tuổi và người chơi từ đủ 16 tuổi? | Có |
-| 2 | Biệt danh chỉ chọn từ danh sách? | Có ở bản đầu |
-| 3 | Giữ dữ liệu 12 tháng kể từ lần đăng nhập cuối? | Có |
-| 4 | Thuê máy chủ tại Việt Nam (tốn tiền)? | Chưa thuê ở bản đầu; kiến trúc giữ sẵn đường chuyển |
+Chủ dự án giao agent tự chọn phương án sau khi nhận bốn đề xuất: chỉ trò chơi khai từ 13 tuổi và người chơi từ đủ 16 tuổi; biệt danh chọn từ danh sách; giữ dữ liệu 12 tháng kể từ lần đăng nhập cuối;
+chưa thuê máy chủ tại Việt Nam ở bản đầu. Đổi một trong bốn điểm thì sửa ADR-0075.
