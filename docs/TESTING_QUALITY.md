@@ -1,4 +1,6 @@
-# CHUẨN KIỂM THỬ VÀ CHẤT LƯỢNG MÃ (v2.13.0)
+# CHUẨN KIỂM THỬ VÀ CHẤT LƯỢNG MÃ (v2.14.0)
+
+> **v2.14.0** (02/01/2027, bộ quy ước v@BAN_KE@, chủ dự án yêu cầu): mục 6.3 kiểm lỗi giao diện web trên trình duyệt thật với card đồ hoạ thật.
 
 > **v2.13.0** (01/01/2027, bộ quy ước v13.199.0, phiếu KN-0122 từ `tsumind-hop-nhat-hinh-tron`): mục 8.1 ngưỡng khung hình dùng được cho cả màn 90 Hz, thêm sáu điểm
 > vào danh sách kiểm.
@@ -191,6 +193,21 @@ Mã 200 hay trang theo dõi "còn sống" chỉ chứng minh có MỘT bản đa
 - Trước bước deploy, ghi `{"commit":"<SHA>"}` vào `version.json` của thư mục dựng. Đổi header bảo mật (`_headers`), `_redirects` hay mã Worker không làm đổi tệp nào tải về được, chỉ dấu này cho biết bản cũ còn chạy.
 - Website dựng HTML lúc có yêu cầu (máy chủ, nonce CSP theo lượt) không so từng byte được: chỉ so `version.json`.
 - Script báo LƯU Ý khi Cloudflare che địa chỉ email (Email Address Obfuscation). Người tắt JavaScript sẽ không đọc được email liên hệ, nên zone phải tắt tính năng này.
+
+### 6.3. Kiểm lỗi trên trình duyệt thật, card đồ hoạ thật (v2.14.0, chủ dự án 02/01/2027)
+
+Trình duyệt do công cụ test bật (headless, Chromium của Playwright qua WSLg, dựng hình bằng CPU) không cho thấy đúng lỗi của người dùng.
+Áp cho mọi lập trình viên và agent khi tái hiện, sửa hay nghiệm thu lỗi giao diện của website, hệ thống web.
+
+1. `MUST` mở bằng **trình duyệt mặc định đã cài trên máy tính** (máy Windows + WSL: trình duyệt phía Windows, ví dụ `powershell.exe -NoProfile -Command "Start-Process '<URL>'"`),
+   có giao diện, tăng tốc phần cứng bật. Quan sát bằng tiện ích Claude in Chrome, công cụ điều khiển màn hình hoặc ảnh chụp của chủ dự án; agent chỉ làm trong thẻ mới do mình mở.
+2. Chỉ khi buộc phải tự động hoá: dùng **chính trình duyệt đã cài** (kênh `msedge`/`chrome`), có giao diện, thư mục hồ sơ mới và bỏ đi được. `MUST NOT` mở cổng gỡ lỗi trên
+   hồ sơ đăng nhập thật (`SECURITY_BASELINE.md` mục 12.14). Lỗi không tái hiện ở đó thì quay lại điểm 1.
+3. Ghi kèm bằng chứng: trình duyệt và phiên bản, hệ điều hành, tên bộ dựng hình (`edge://gpu`, `chrome://gpu` hoặc `UNMASKED_RENDERER_WEBGL`). Có `SwiftShader`, `llvmpipe`
+   hay `Basic Render` thì phép kiểm không tính.
+4. Chỉ báo "đã sửa" khi đã tái hiện được lỗi rồi kiểm lại đạt **trong đúng môi trường bị lỗi**. Lỗi ở điện thoại hay trình duyệt khác thì kiểm trên đúng thiết bị, trình duyệt đó;
+   không làm được thì nói rõ là chưa kiểm.
+5. Test headless trong CI vẫn giữ làm cổng, nhưng không thay được bằng chứng ở mục này.
 
 ---
 
