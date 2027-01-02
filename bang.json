@@ -17,7 +17,11 @@
    "het": 1798919678
   }
  ],
- "the": null,
+ "the": {
+  "may": "dell",
+  "nhanh": "dell/feat/bo-cai-mau",
+  "het": 1798884721
+ },
  "adr": [
   {
    "so": 66,
@@ -66,6 +70,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798879321,
+   "may": "dell",
+   "nhanh": "dell/feat/bo-cai-mau",
+   "viec": "giu"
+  },
   {
    "luc": 1798876478,
    "may": "dell",
@@ -1026,13 +1036,6 @@
    "may": "dell",
    "nhanh": "dell/feat/tro-choi-quoc-te-va-dang-nhap",
    "viec": "giu"
-  },
-  {
-   "luc": 1798821557,
-   "may": "dell",
-   "nhanh": "dell/feat/tro-choi-quoc-te-va-dang-nhap",
-   "viec": "adr",
-   "so": 70
   }
  ]
 }
