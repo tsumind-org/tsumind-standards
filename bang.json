@@ -3,19 +3,6 @@
  "vung": [
   {
    "may": "asus",
-   "nhanh": "asus/docs/nd147-tro-choi",
-   "vung": [
-    "docs/LEGAL_COMPLIANCE.md",
-    "docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md",
-    "docs/PROJECTS_MIGRATION.md",
-    "docs/PLAN.md",
-    "docs/adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md"
-   ],
-   "viec": "Kết luận Nghị định 147 và chính sách Google cho trò chơi (Phase TC0)",
-   "het": 1798916480
-  },
-  {
-   "may": "asus",
    "nhanh": "asus/docs/thiet-ke-xep-hang",
    "vung": [
     "docs/GAME_LEADERBOARD.md"
@@ -24,11 +11,7 @@
    "het": 1798918500
   }
  ],
- "the": {
-  "may": "asus",
-  "nhanh": "asus/docs/nd147-tro-choi",
-  "het": 1798902489
- },
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -77,6 +60,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798897969,
+   "may": "asus",
+   "nhanh": "asus/docs/nd147-tro-choi",
+   "viec": "tra",
+   "cua": [
+    "asus",
+    "asus/docs/nd147-tro-choi"
+   ]
+  },
   {
    "luc": 1798897089,
    "may": "asus",
@@ -1052,15 +1045,6 @@
     "scripts/agent-hooks/nhac-han.py",
     "scripts/agent-hooks/test-ap-mau-quyen.py",
     "scripts/agent-hooks/test-nhac-han.py"
-   ]
-  },
-  {
-   "luc": 1798827146,
-   "may": "asus",
-   "nhanh": "asus/docs/nhac-han-moi-phien",
-   "viec": "nhan",
-   "vung": [
-    "scripts/agent-hooks/test-ap-mau-quyen.py"
    ]
   }
  ]
