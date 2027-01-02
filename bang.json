@@ -1,24 +1,7 @@
 {
  "v": 1,
- "vung": [
-  {
-   "may": "dell",
-   "nhanh": "dell/fix/terminal-chi-ky-tu",
-   "vung": [
-    "scripts/terminal/**",
-    "docs/adr/0068-*",
-    "docs/DISK_AND_WSL_SAFETY.md",
-    "docs/MACHINE_REBUILD.md"
-   ],
-   "viec": "LO-0134 terminal chỉ đổi ký tự",
-   "het": 1798913479
-  }
- ],
- "the": {
-  "may": "dell",
-  "nhanh": "dell/fix/terminal-chi-ky-tu",
-  "het": 1798876427
- },
+ "vung": [],
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -62,6 +45,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798871232,
+   "may": "dell",
+   "nhanh": "dell/fix/terminal-chi-ky-tu",
+   "viec": "tra",
+   "cua": [
+    "dell",
+    "dell/fix/terminal-chi-ky-tu"
+   ]
+  },
   {
    "luc": 1798871027,
    "may": "dell",
@@ -998,15 +991,6 @@
    "viec": "nhan",
    "vung": [
     "docs/TESTING_QUALITY.md"
-   ]
-  },
-  {
-   "luc": 1798816793,
-   "may": "dell",
-   "nhanh": "dell/feat/tro-choi-quoc-te-va-dang-nhap",
-   "viec": "nhan",
-   "vung": [
-    "templates/legal/PRIVACY_POLICY.md"
    ]
   }
  ]
