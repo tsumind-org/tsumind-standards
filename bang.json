@@ -42,10 +42,12 @@
     "docs/LOCAL_SYNC.md",
     "scripts/check-network-egress.sh",
     "scripts/test-network-egress.sh",
-    "scripts/test-check-network-egress.sh"
+    "scripts/test-check-network-egress.sh",
+    "AGENTS.md",
+    "docs/AUTH_AND_ACCOUNT.md"
    ],
-   "viec": "ADR-0072: vá cổng mạng trò chơi",
-   "het": 1798891851
+   "viec": "ADR-0072 ngoại lệ bản web",
+   "het": 1798893168
   }
  ],
  "the": {
@@ -96,6 +98,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798849968,
+   "may": "dell",
+   "nhanh": "dell/fix/adr-0072",
+   "viec": "nhan",
+   "vung": [
+    "AGENTS.md",
+    "docs/AUTH_AND_ACCOUNT.md"
+   ]
+  },
   {
    "luc": 1798849652,
    "may": "dell",
@@ -1059,15 +1071,6 @@
    "cua": [
     "dell",
     "dell/chore/phat-hanh-13-196-0"
-   ]
-  },
-  {
-   "luc": 1798806950,
-   "may": "dell",
-   "nhanh": "dell/docs/tro-choi-khoa-het-van",
-   "viec": "nhan",
-   "vung": [
-    "docs/APP_INTEGRITY.md"
    ]
   }
  ]
