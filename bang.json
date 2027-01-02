@@ -1,7 +1,11 @@
 {
  "v": 1,
  "vung": [],
- "the": null,
+ "the": {
+  "may": "dell",
+  "nhanh": "dell/fix/kenh-chan-cung-repo",
+  "het": 1798880683
+ },
  "adr": [
   {
    "so": 66,
@@ -50,6 +54,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798875283,
+   "may": "dell",
+   "nhanh": "dell/fix/kenh-chan-cung-repo",
+   "viec": "giu"
+  },
   {
    "luc": 1798874906,
    "may": "dell",
@@ -1002,18 +1012,6 @@
    "may": "dell",
    "nhanh": "dell/docs/lien-ket-duyet",
    "viec": "nha"
-  },
-  {
-   "luc": 1798820882,
-   "may": "dell",
-   "nhanh": "dell/feat/tro-choi-quoc-te-va-dang-nhap",
-   "viec": "nhan",
-   "vung": [
-    "docs/adr/0044-he-thong-lam-viec-nhom-cua-to-chuc.md",
-    "scripts/check-store-declarations.py",
-    "scripts/test-check-store-declarations.py",
-    "templates/AGENTS.downstream.md"
-   ]
   }
  ]
 }
