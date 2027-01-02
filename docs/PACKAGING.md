@@ -1,4 +1,4 @@
-# PHÂN PHỐI VÀ CÀI ĐẶT BẰNG LỆNH (v1.12.0)
+# PHÂN PHỐI VÀ CÀI ĐẶT BẰNG LỆNH (v1.13.0)
 
 > Mọi app/tool TsuMIND có bản cài cho máy tính `SHOULD` cài được bằng **một lệnh terminal** qua trình quản lý gói
 > chính thống của từng hệ điều hành, với gói do chính TsuMIND đóng gói, ký và kiểm. Tài liệu này quy định kênh,
@@ -154,6 +154,25 @@ Quy tắc ở [`PRODUCT_POLICY.md`](PRODUCT_POLICY.md) mục 1. Cách làm theo 
   "nhấn Next", "Nhấn OK". Thêm `customLanguageFiles` trỏ tới tệp `.nsh` tiếng Việt của repo; chữ trong `installerHooks` cũng là tiếng Việt.
 - **Kiểm**: có bài test trong CI đọc các tệp chữ của bộ cài và trượt khi còn nhãn tiếng Anh (`Next`, `Back`, `Cancel`, `Install`, `Finish`).
   Trước khi phát hành, mở bộ cài và trình gỡ cài xem đủ các màn hình.
+
+Bẫy đã gặp: tệp `.isl` viết UTF-8 thì `MUST` có BOM; Inno còn giữ nhiều tiếng mà tắt hộp chọn thì thêm `UsePreviousLanguage=no`, không thì
+máy cũ vẫn ra tiếng Anh; không bọc tệp dịch trong `#if FileExists`.
+
+### 3.3. Trải nghiệm bộ cài Windows (`MUST`, từ v1.13.0, bộ quy ước v@BAN_KE@, ADR-0074, phiếu HD-0339)
+
+1. **Tối đa 3 lần bấm** từ lúc mở bộ cài tới khi thấy cửa sổ phần mềm. Thư mục cài, nhóm Start, lối tắt nằm sau liên kết "Tuỳ chọn", không
+   thành màn riêng. Inno: `DisableWelcomePage=yes`, `DisableDirPage=yes`, `DisableProgramGroupPage=yes`, `DisableReadyPage=yes` khi có nút "Cài đặt"
+   ở màn khác.
+2. **Cài xong phải thấy phần mềm.** Ô "Mở <sản phẩm>" mặc định chọn và mở ra cửa sổ dùng được. Phần mềm chạy ở khay thì bộ cài gọi kèm đối số
+   mở cửa sổ. Lần mở đầu, cửa sổ nằm trong vùng làm việc của màn hình; không rơi ra ngoài, không đè giữa màn hình.
+3. **Kiểu phẳng** như `DESIGN_SYSTEM.md` mục 5.1: nền một màu, phông `Segoe UI`, logo 52px của sản phẩm, câu "Cài <sản phẩm> lên máy này", dòng dung
+   lượng cùng "Cài cho riêng bạn, không cần quyền quản trị", câu đồng ý điều khoản có liên kết, "Tuỳ chọn" bên trái, "Huỷ" và "Cài đặt" bên phải.
+   `MUST NOT` để ảnh mặc định của Inno hay NSIS. Khung của công cụ không vẽ được một phần thì giữ phần còn lại đúng chuẩn.
+4. Inno khai `WizardImageFile`, `WizardSmallImageFile`, `UninstallDisplayName`, `UninstallDisplayIcon`. Lối tắt trỏ thẳng tệp `.exe`.
+5. Tauri (NSIS): hook `installerHooks` được nạp trước khi mẫu định nghĩa `MAINBINARYNAME`. Hàm dùng biến này `MUST` đặt trong thân macro
+   `NSIS_HOOK_PREFINISHPAGE`, kèm `!ifndef MAINBINARYNAME` thì `!error`. Đặt ngoài thì biên dịch vẫn xanh nhưng nút mở ở màn cuối chạy một tệp không tồn tại.
+6. **Nghiệm thu**: cài thử trên Windows thật, đếm số lần bấm, chụp từng màn và cửa sổ hiện ra sau màn cuối. CI cài im lặng (`/S`, `/VERYSILENT`)
+   không thay được bước này.
 
 ## 4. Chữ ký và kiểm chứng (bắt buộc với mọi kênh)
 
@@ -323,6 +342,7 @@ Mẫu dùng ngay, kèm bài thử cho iPad báo là Mac, Windows ARM, Chromebook
 - [ ] Gói đổi tên: tên cũ còn nhận bản mới theo bảng mục 2.2, CI kiểm đường nâng cấp từ bản cũ xanh.
 - [ ] `SHA256SUMS` và chứng thực build có trên Release.
 - [ ] Bộ cài, trình gỡ cài, hộp cập nhật và mô tả tệp `.exe` là tiếng Việt có dấu, không còn nhãn tiếng Anh (mục 3.2).
+- [ ] Cài thử trên Windows thật: tối đa 3 lần bấm, màn cuối mở ra cửa sổ dùng được, không có ảnh mặc định của công cụ (mục 3.3).
 - [ ] Manifest kênh ghim SHA-256, sinh tự động.
 - [ ] Job `verify-install` xanh trên cả ba hệ điều hành liên quan.
 - [ ] Gói có trong `catalog.json` của kênh (mục 5.1); website sinh lệnh từ danh mục lúc build, không chép tay (mục 8.1).

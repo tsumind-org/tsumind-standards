@@ -1,6 +1,7 @@
 # Chuẩn giao diện app TsuMIND - mẫu dùng ngay
 
-Quy định: [`DESIGN_SYSTEM.md`](../../docs/DESIGN_SYSTEM.md) mục 5.1, [ADR-0033](../../docs/adr/0033-mau-duoc-trung-chuan-app-chung.md).
+Quy định: [`DESIGN_SYSTEM.md`](../../docs/DESIGN_SYSTEM.md) mục 5.1, [ADR-0074](../../docs/adr/0074-giao-dien-phang-cho-phan-mem.md): phẳng
+hoàn toàn, không bóng, không kính mờ, không gradient. Tên lớp `tsu-glass` giữ từ bản cũ để repo con không phải sửa mã; nay nó là nền đặc có viền.
 
 ## App dùng web (Tauri, Electron)
 
@@ -16,12 +17,11 @@ Nạp theo thứ tự `tokens.css`, `products.css`, `app-ui.css`, rồi đặt:
 </html>
 ```
 
-`data-platform` là `desktop` hoặc `mobile`; thiếu nó thì bo góc và bóng rơi về bộ của website.
+`data-platform` là `desktop` hoặc `mobile`; thiếu nó thì nút trên di động không đủ cao 48px.
 
 ## Màu chủ đạo
 
-Chọn màu nào cũng được, trùng sản phẩm khác cũng được (ADR-0033). Muốn dùng ngay màu đã kiểm sẵn (vd. `xanh-tuoi` - xanh dương tươi,
-gradient bóng kính): lấy `hue`/`chroma` trong `tokens/color-presets.json`, khai `seed.preset` ở `tokens/products/<id>.json` rồi chạy
+Chọn màu nào cũng được, trùng sản phẩm khác cũng được (ADR-0033). Muốn dùng ngay màu đã kiểm sẵn (vd. `xanh-tuoi` - xanh dương tươi): lấy `hue`/`chroma` trong `tokens/color-presets.json`, khai `seed.preset` ở `tokens/products/<id>.json` rồi chạy
 `node scripts/gen-product-palette.mjs <id>` (`DESIGN_SYSTEM.md` mục 1.2.0).
 
 ## Test tương phản điều hướng (bắt buộc, DESIGN_SYSTEM.md mục 1.1)
@@ -37,9 +37,10 @@ gradient bóng kính): lấy `hue`/`chroma` trong `tokens/color-presets.json`, k
 
 | Phần | Giá trị |
 | --- | --- |
-| Nút chính | Gradient dọc `primary-from` → `primary-to`, chữ `on-primary`, viền sáng trong 1px `app.<chế độ>.button-edge`, bóng `0 6px 14px` màu `primary-shadow` |
+| Nút chính | Nền `primary`, di chuột `primary-hover`, nhấn `primary-active`, chữ `on-primary`, không bóng |
+| Nút phụ | Nền `bg-surface`, viền 1px `border-control`, di chuột `bg-hover`, nhấn `bg-subtle` |
 | Bo góc | `app.radius` - KHÔNG dùng `shape` của sản phẩm (`shape` chỉ cho website) |
-| Bóng | `app.<chế độ>.shadow-sm` thẻ, `shadow-md` menu, `shadow-lg` hộp thoại |
-| Kính | Nền `app.<chế độ>.glass`, làm mờ `app.glass-blur`; nền tảng không làm mờ được hoặc người dùng tắt độ trong suốt thì dùng `bg-surface` |
+| Thẻ | Nền `bg-surface`, viền 1px `border`, không bóng (Flutter: `elevation: 0`) |
+| Menu, hộp thoại | Nền đặc `bg-surface`, viền 1px `border-control`, không bóng, không làm mờ |
 
 Flutter: widget dùng chung đặt ở gói `tsumind_ui`, app không tự vẽ lại.
