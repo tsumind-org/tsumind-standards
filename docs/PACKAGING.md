@@ -149,6 +149,7 @@ Quy tắc ở [`PRODUCT_POLICY.md`](PRODUCT_POLICY.md) mục 1. Cách làm theo 
 - **Inno Setup**: khai đúng một ngôn ngữ trong `[Languages]`, trỏ tới `Vietnamese.isl` đặt ngay trong repo (bản cài Inno Setup mặc định
   không kèm tệp này). Thiếu tệp thì build `MUST` dừng, không tự lùi về `Default.isl`. Chữ tự viết ở `[Tasks]`, `[Run]`, `[Code]` cũng là
   tiếng Việt.
+  Repo fork được giữ các ngôn ngữ kế thừa từ upstream, với tiếng Việt đứng đầu và `ShowLanguageDialog=no`, `LanguageDetectionMethod=none`.
 - **Tauri (NSIS)**: `"languages": ["Vietnamese"]` và `"displayLanguageSelector": false` là chưa đủ, vì bản dịch có sẵn còn sót chữ như
   "nhấn Next", "Nhấn OK". Thêm `customLanguageFiles` trỏ tới tệp `.nsh` tiếng Việt của repo; chữ trong `installerHooks` cũng là tiếng Việt.
 - **Kiểm**: có bài test trong CI đọc các tệp chữ của bộ cài và trượt khi còn nhãn tiếng Anh (`Next`, `Back`, `Cancel`, `Install`, `Finish`).
