@@ -77,9 +77,21 @@
    "so": 74,
    "may": "dell",
    "nhanh": "dell/feat/giao-dien-phang"
+  },
+  {
+   "so": 75,
+   "may": "asus",
+   "nhanh": "asus/feat/cong-xep-hang"
   }
  ],
  "ls": [
+  {
+   "luc": 1798899928,
+   "may": "asus",
+   "nhanh": "asus/feat/cong-xep-hang",
+   "viec": "adr",
+   "so": 75
+  },
   {
    "luc": 1798899902,
    "may": "asus",
@@ -1036,15 +1048,6 @@
    "may": "asus",
    "nhanh": "asus/docs/nhac-han-moi-phien",
    "viec": "giu"
-  },
-  {
-   "luc": 1798829730,
-   "may": "dell",
-   "nhanh": "dell/docs/bo-ba-cum",
-   "viec": "nhan",
-   "vung": [
-    "scripts/sync-scripts.list"
-   ]
   }
  ]
 }
