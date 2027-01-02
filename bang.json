@@ -30,7 +30,11 @@
    "het": 1798938501
   }
  ],
- "the": null,
+ "the": {
+  "may": "dell",
+  "nhanh": "dell/chore/phat-hanh-14-3",
+  "het": 1798900708
+ },
  "adr": [
   {
    "so": 66,
@@ -79,6 +83,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798895308,
+   "may": "dell",
+   "nhanh": "dell/chore/phat-hanh-14-3",
+   "viec": "giu"
+  },
   {
    "luc": 1798895301,
    "may": "dell",
@@ -1068,16 +1078,6 @@
    "nhanh": "dell/docs/adr-tsuclass",
    "viec": "adr",
    "so": 71
-  },
-  {
-   "luc": 1798824718,
-   "may": "dell",
-   "nhanh": "dell/chore/phat-hanh-13-199",
-   "viec": "tra",
-   "cua": [
-    "dell",
-    "dell/chore/phat-hanh-13-199"
-   ]
   }
  ]
 }
