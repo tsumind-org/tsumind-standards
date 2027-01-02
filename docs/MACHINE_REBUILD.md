@@ -156,6 +156,7 @@ Chỉ dùng để **đọc** ổ và chẩn đoán; phiên có người trên LM
 3. Windows: `LongPathsEnabled=1`, `git config --global core.longpaths true`; Windows Terminal mặc định Ubuntu; `%USERPROFILE%\.local\bin` vào PATH.
 4. `sudo apt install tmux fzf` và `sudo loginctl enable-linger $USER` (👤, bắt buộc theo [ADR-0068](adr/0068-tmux-bat-buoc.md)); clone `tsumind-standards` → `scripts/terminal/cai-may.sh` (👤, ghi vào thư mục hook) → `test-tmux.sh`, `test-nang.sh` (máy có swap phải 9/9 - LM-079).
    Giao diện terminal: cài `starship` theo `scripts/terminal/README.md` mục 1.1, rồi `python3 -I scripts/terminal/giao-dien.py --ghi`.
+   Nghiệm thu: `giao-dien.py --kiem` không in gì, và một cửa sổ mở mới hiện dấu nhắc hai dòng `┌──(người㉿máy)-[~]`.
 5. Gộp `settings.json` theo `scripts/agent-hooks/README.md` + `ap-mau-quyen.py --ghi`: 👤 chạy (12.9); agent chỉ soạn script và chạy `--kiem`.
 6. Cài `mo-trinh-duyet` trước (mục 20.1), rồi `gh auth login` từng tài khoản trong `tai-khoan-may.tsv`, đặt active đúng vai ⇒ `kiem-tai-khoan-may.sh` OK. Bẫy: đăng nhập nhầm tài khoản `ngoai-pham-vi` trước.
 7. VHDX mới tạo KHÔNG sparse: giữ nguyên, chỉ xét `--set-sparse` theo ADR-0039 (khi đã có bản sao đầy đủ ở máy khác).

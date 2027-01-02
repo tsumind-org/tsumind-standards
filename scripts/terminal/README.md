@@ -13,6 +13,7 @@ A, B đạt 04/12/2026). Sửa công cụ thì sửa ở đây rồi cài lại;
 | `cc-ls` | `~/.local/bin/cc-ls` | Bảng tài khoản + hạn mức 5 giờ/tuần cho `ccx ls`; đọc cache do `statusline.py` ghi |
 | `ten-phien` | `~/.local/bin/ten-phien` | In tên phiên chuẩn `<Vai> <Dự án> <MÁY>` theo repo và nhãn máy, nhắc khi phiên điều phối ở ngoài tmux (ADR-0068): `t=$(ten-phien dieu-phoi) && claude -n "$t"` (ADR-0065) |
 | `cai-may.sh` | - | Cài + `--kiem` cho máy mới (hook, tmux, `da`, `nang`, `can-xem`, `ccx`, `cc-ls`, `ten-phien`, `tsu-phieu`, `tsu-kenh`, `tsu-phoi`); báo tệp LỆCH bản gốc trước khi đè, `--de` sao lưu rồi đè |
+| `giao-dien.py` | - | Đặt và kiểm dấu nhắc chung (mục 1.1), `--kiem` mở thử một cửa sổ mới; kiểm thử `test-giao-dien.py` |
 | `test-cai-may.sh` | - | Kiểm `cai-may.sh` (kèm `ccx rm`) trên thư mục tạm |
 | `test-tmux.sh` | - | 19 ca: nạp `tmux.conf`, tuỳ chọn bảo mật, đếm/gỡ "cần xem"; chạy trên máy chủ tmux riêng |
 | `test-nang.sh` | - | 8 ca của `KN-0012` mục 8; cần systemd `--user`, thiếu thì BỎ QUA |
@@ -76,7 +77,7 @@ Mọi máy dùng dấu nhắc hai dòng kiểu Kali Linux, có thêm nhánh git:
 ```
 
 Chỉ đổi ký tự của dấu nhắc. `MUST NOT` đặt màu, phông, cỡ chữ hay thiết lập khác của cửa sổ terminal: những thứ đó người dùng tự chọn.
-`cai-may.sh` cài `starship.toml` và báo phần còn thiếu.
+`giao-dien.py` và `cai-may.sh` chép `starship.toml`, báo phần còn thiếu hoặc khác tệp chuẩn.
 
 1. `starship`: `sudo apt install starship` (Ubuntu từ 25.04). Không có `sudo` thì lấy từ kho Ubuntu, `apt` tự kiểm chữ ký:
 
@@ -93,7 +94,9 @@ Chỉ đổi ký tự của dấu nhắc. `MUST NOT` đặt màu, phông, cỡ c
      && tar xzf "$t" && mkdir -p ~/.local/bin && install -m 755 starship ~/.local/bin/starship
    ```
 
-2. `python3 -I scripts/terminal/giao-dien.py --ghi` đặt dòng nạp vào `~/.bashrc`. Mở cửa sổ mới để thấy thay đổi.
+2. `python3 -I scripts/terminal/giao-dien.py --ghi` đặt dòng nạp vào `~/.bashrc`. Cửa sổ đang mở vẫn giữ dấu nhắc cũ: mở cửa sổ mới hoặc gõ
+   `exec bash -l`. Máy đã cài bằng bản `v13.200.0` đến `v14.2.0` thì chạy lại `--ghi`: dòng nạp cũ không thấy `~/.local/bin` ở cửa sổ mới (trên Ubuntu,
+   `~/.profile` nạp `~/.bashrc` trước khi thêm thư mục đó vào PATH). Lệnh tự thay dòng cũ rồi mở thử một cửa sổ mới để kiểm.
 3. Máy từng chạy `--ghi` của bản `v13.200.0` đến `v14.1.0` đã bị đổi màu, phông, cỡ chữ của Windows Terminal. Chạy một lần
    `python3 -I scripts/terminal/giao-dien.py --hoan-mau` để trả về như trước; thiết lập bạn tự đổi sau đó được giữ nguyên.
 

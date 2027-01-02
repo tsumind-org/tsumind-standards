@@ -15,7 +15,8 @@ Với nhiều máy cùng làm một repo, phiên chết giữa chừng còn gi�
 2. Phiên `Điều phối`, và phiên trong terminal dự kiến chạy quá 30 phút hoặc chạy khi không có người ngồi máy, **phải** mở trong tmux.
 3. Tiếng Việt **phải** hiện đúng: locale có đuôi UTF-8, font có đủ dấu.
 4. **Dấu nhắc giống nhau ở mọi máy** (sửa lần hai 02/01/2027, chủ dự án chốt): dạng hai dòng kiểu Kali Linux, bằng `starship` với tệp `scripts/terminal/starship.toml`.
-   Chỉ đổi ký tự của dấu nhắc; `MUST NOT` đặt màu, phông, cỡ chữ hay thiết lập khác của cửa sổ terminal. `cai-may.sh --kiem` báo THIẾU khi chưa có `starship` hoặc dòng nạp.
+   Chỉ đổi ký tự của dấu nhắc; `MUST NOT` đặt màu, phông, cỡ chữ hay thiết lập khác của cửa sổ terminal. `cai-may.sh --kiem` và `giao-dien.py --kiem`
+   mở thử một cửa sổ đăng nhập mới với PATH mặc định của hệ thống, chưa hiện dấu nhắc chung thì báo THIẾU. Chỉ thấy dòng nạp trong tệp thì chưa đủ.
    Máy đã bị bản trước đổi màu thì chạy `giao-dien.py --hoan-mau`.
 5. Không áp cho phiên trên web, ứng dụng Claude, IDE và phiên hỏi đáp ngắn.
 

@@ -15,6 +15,8 @@
 > Bảng trên: tối đa 6 dòng, mỗi dòng 300 ký tự, chỉ giữ điều còn hiệu lực (`scripts/luu-y.py --kiem`). Lịch sử trước 23/12/2026 và việc đã xong ở
 > `logs/STATE_LUU_TRU.md`; tìm mọi nơi bằng `python3 scripts/luu-y.py --tim <chữ>`.
 
+> **02/01/2027 - `14.3.0`** (`dell`): bỏ nhãn OPEN/PRIVATE ở mọi website và phần mềm; dấu nhắc terminal hiện đúng ở cửa sổ mới trên Ubuntu, `giao-dien.py --kiem` mở thử cửa sổ mới (#715). Mọi máy chạy lại `--ghi`.
+
 > **02/01/2027 - `14.2.0`** (`dell`): phần mềm và bộ cài Windows dùng kiểu phẳng hoàn toàn, ADR-0074 (#710); khuôn bộ cài ít màn và cổng 5y (#712); phiếu chưa đọc chỉ chặn trong cùng repo (#711);
 > dấu nhắc terminal chỉ đổi ký tự (#708). Cổng 5y chỉ LƯU Ý tới 01/03/2027. Bảy repo đã sửa bộ cài; tmylink và nuicam3d có phiếu HD-0342, HD-0346.
 >

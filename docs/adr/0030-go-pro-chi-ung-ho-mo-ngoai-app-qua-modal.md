@@ -51,7 +51,7 @@ Chọn **C**.
    nút chính "Mở <đích>" + nút "Huỷ"; focus mặc định ở "Huỷ"; Esc/nút quay lại = Huỷ; không "Đừng hỏi lại" cho liên kết ủng hộ. Chỉ mở URL
    khớp danh sách trắng ghim trong mã (`https` tới `tsumind.com`, `*.tsumind.com`, `github.com/tsumind-org/...`, trang cửa hàng của chính
    app; scheme cửa hàng trong danh sách đóng); URL ngoài danh sách ⇒ không mở.
-5. **Giữ nguyên**: cấm chữ "phi lợi nhuận/non-profit/quỹ từ thiện/khấu trừ thuế" (mục 3.7.4); nhãn OPEN/PRIVATE (3.7.7); chỉ `tsumind.com`
+5. **Giữ nguyên**: cấm chữ "phi lợi nhuận/non-profit/quỹ từ thiện/khấu trừ thuế" (mục 3.7.4); nhãn OPEN/PRIVATE (3.7.7; chủ dự án bỏ nhãn này 02/01/2027, từ `v14.3.0`); chỉ `tsumind.com`
    nhận tiền, website sản phẩm khác chỉ liên kết (3.7.5); không quảng cáo; không thông báo làm phiền (3.8).
 6. **Khoá ký `.tsulic`**: không còn dùng. Agent không đụng khoá; chủ dự án tự quyết huỷ hay cất (khoá ký ngoài phạm vi agent).
 7. **Không di trú quyền lợi**: chưa ai mua. Sản phẩm đã phát hành có mã Pro ⇒ gỡ ở lần phát hành kế; dữ liệu cục bộ liên quan (lựa chọn

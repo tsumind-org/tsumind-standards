@@ -1,7 +1,8 @@
-# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v8.8.0)
+# CHÍNH SÁCH SẢN PHẨM TOÀN HỆ TSUMIND (v8.9.0)
 
 > Áp dụng cho MỌI phần mềm / tool / app / trò chơi / website sản phẩm của hệ sinh thái TsuMIND, ở mọi giai đoạn xây
 > dựng và phát triển. Quyết định của chủ dự án ngày **19/11/2026**. Tài liệu này nói **sản phẩm phải như thế nào**;
+> **v8.9.0** (02/01/2027, bộ quy ước v14.3.0, chủ dự án): mục 3.7.7 - bỏ nhãn OPEN / PRIVATE ở mọi website và phần mềm.
 > **v8.8.0** (02/01/2027, bộ quy ước v14.1.0, kênh #90): mục 1 - chữ của bộ cài, gỡ cài, hộp cập nhật và thuộc tính tệp `.exe` cũng phải là tiếng Việt.
 > **v8.7.0** (02/01/2027, bộ quy ước v14.0.0, chủ dự án yêu cầu, [ADR-0072](adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md)): mục 3.8, 6 - trò chơi có đăng nhập Google và chế độ khách.
 > **v8.6.0** (02/01/2027, bộ quy ước v13.200.0, chủ dự án giao chọn): mục 3.7 - sản phẩm không dùng ba cụm "mã nguồn mở", "không quảng cáo", "miễn phí", cổng `check-ba-cum.py`.
@@ -81,7 +82,7 @@
 > **v2.0.0 (25/11/2026, phiếu `20261125-SYN1`, `20261125-INT1`)**: bỏ Pro Q3 và mọi đồng bộ/sao lưu đám mây - dữ
 > liệu chỉ ở thiết bị, đồng bộ trực tiếp qua Wi-Fi/Bluetooth/QR ([`LOCAL_SYNC.md`](LOCAL_SYNC.md)); bắt buộc cập nhật +
 > chống can thiệp ([`APP_INTEGRITY.md`](APP_INTEGRITY.md)); mục đích đăng nhập 7.7; điều khoản 7.5 và nhắc 7.6 đổi nguyên văn.
-> **v1.4.0 (25/11/2026, phiếu `20261125-ECO2`)**: nhãn **OPEN / PRIVATE** theo trạng thái thật của repo GitHub - mục 3.7.7.
+> **v1.4.0 (25/11/2026, phiếu `20261125-ECO2`)**: nhãn **OPEN / PRIVATE** theo trạng thái thật của repo GitHub - mục 3.7.7 (đã bỏ ở v8.9.0).
 > **v1.3.0 (25/11/2026, phiếu `20261125-PRO3`)**: mọi sản phẩm miễn phí, mã nguồn mở; **Pro là gói KHÔNG bắt buộc để
 > ủng hộ tác giả** - quyền lợi, lời mời mua, màn thanh toán và nghĩa vụ pháp lý ở **mục 3.7**.
 > cách đưa sản phẩm tới người dùng không bị chặn ở [`DISTRIBUTION_TRUST.md`](DISTRIBUTION_TRUST.md); cách agent hỗ
@@ -205,26 +206,15 @@ của Apple ở lõi. `MUST NOT` chứng chỉ doanh nghiệp, dịch vụ "ký 
 
 - Bản fork `MUST NOT` dùng tên/biểu tượng TsuMIND, bản kê phiên bản hay khoá ký của TsuMIND (Điều khoản sử dụng).
 
-#### 3.7.7. Nhãn OPEN / PRIVATE (v1.4.0 - chủ dự án 25/11/2026, phiếu `20261125-ECO2`)
+#### 3.7.7. Không gắn nhãn OPEN / PRIVATE (v8.9.0 - chủ dự án 02/01/2027, thay nhãn của v1.4.0)
 
-Mọi nơi giới thiệu dự án (tsumind.com `/apps`, trang chủ, website sản phẩm, trang "Giới thiệu" trong app) gắn đúng một
-nhãn theo **trạng thái hiển thị thật của repo GitHub** chứa mã nguồn:
+- Website, app, cửa hàng, bộ cài `MUST NOT` hiện nhãn `OPEN`, `PRIVATE` hay chữ "mã nguồn công khai", "mã nguồn riêng tư". Đang có thì gỡ ở lần
+  sửa kế tiếp của sản phẩm, gỡ cả test và bước dựng chỉ phục vụ nhãn.
+- Ghi "Giấy phép" và "Dự án gốc" khi có nghĩa vụ ghi công: bản fork, thư viện bên thứ ba, giấy phép đòi hỏi. Việc bỏ nhãn `MUST NOT` làm mất phần này.
+- Không liên kết GitHub của hệ; lệnh cài đi qua kênh công khai (mục 3.10). Giữ nguyên.
+- Chuyển repo private → public là quyết định của chủ dự án (rà bí mật và lịch sử trước, `SECURITY_BASELINE.md`).
+- Repo Public hay Private chỉ còn là thông tin nội bộ, dùng để chọn cách làm rối mã (`APP_INTEGRITY.md` mục 5.1).
 
-| Repo GitHub | Nhãn | Được hiện | `MUST NOT` |
-| --- | --- | --- | --- |
-| **Public** | **OPEN** | Tên giấy phép, số người đóng góp (không liên kết), lệnh cài sao chép được (mục 3.10 điểm 3) | Nút/liên kết/biểu tượng tới repo, Org, Releases, hồ sơ GitHub (mục 3.10, từ v7.4.0) |
-| **Private** | **PRIVATE** | Chỉ phần **giới thiệu**: tên, mô tả, ảnh, nền tảng, website sản phẩm, lệnh cài/tải từ kênh công khai (repo `*-releases` công khai, `PACKAGING.md`) | Nút/liên kết tới repo nguồn hay tổ chức chứa repo private (và mọi liên kết GitHub của hệ, mục 3.10), chữ "mã nguồn mở"/"open source", tệp mã nguồn đính kèm, liên kết studio/nội bộ |
-
-- Nguồn sự thật là GitHub, **không khai tay**: build đọc `visibility` của từng repo (`gh api repos/<owner>/<repo>
-  --jq .visibility`, chạy trong CI hoặc script chụp như `contributors.json`, không gọi GitHub lúc người dùng tải
-  trang) và test chặn: khai `OPEN` mà repo private, hoặc có liên kết tới GitHub của hệ ở BẤT KỲ nhãn nào (đổi chiều từ v7.4.0 - trước đó
-  OPEN được liên kết repo). Repo đổi trạng thái ⇒ build kế tiếp tự đổi nhãn.
-- Chuyển repo private → public là quyết định của chủ dự án (rà bí mật/lịch sử trước - `SECURITY_BASELINE`).
-- Nhãn là thông tin, không phải nút: chữ hiển thị tiếng Anh `OPEN` / `PRIVATE`, nhãn đọc màn hình tiếng Việt ("mã nguồn
-  công khai" / "mã nguồn riêng tư"). Chữ trên nhãn `MUST` đạt **≥ 4.5:1 trên MỌI điểm** của nền (kể cả nền chuyển sắc và lớp
-  kính), ở cả Sáng/Tối; hiệu ứng kính/bóng/chuyển động tắt khi `prefers-reduced-transparency`, `prefers-reduced-motion`,
-  `prefers-contrast: more` (`ACCESSIBILITY.md`).
-- Chữ "mã nguồn công khai" chỉ được nói về dự án mang nhãn **OPEN**; không dùng "mã nguồn mở" (mục 3.7.4).
 ### 3.8. Không thông báo làm phiền (v3.0.0 - chủ dự án 26/11/2026, phiếu `20261126-LG4`)
 
 **Định hướng:** mọi sản phẩm TsuMIND không quảng cáo (mục 3) **và không làm phiền**: người dùng mở app là để làm việc của
