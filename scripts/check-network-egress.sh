@@ -33,6 +33,8 @@
 #   nằm trong "dir"; mọi SDK quảng cáo khác, mọi kiểu quảng cáo khác có thưởng, quyền AD_ID đều trượt.
 # "game_cloud_save" (sao lưu ván chơi vào Google Drive của người chơi, ADR-0070; chỉ "kind": "app"): {"adr": tệp của repo nhắc ADR-0070,
 #   "hosts": [tập con ba máy chủ Google ở ADR-0070 mục 2.3], "purpose": "..."}; product phải có ở bảng mục 4 ADR-0070.
+# "game_leaderboard" (gửi điểm lên máy chủ xếp hạng dùng chung, ADR-0075; chỉ "kind": "app", phải kèm "game_cloud_save"):
+#   {"adr": tệp của repo nhắc ADR-0075, "hosts": ["rank.tsumind.com"], "audience": "13+", "purpose": "..."}; product phải có ở bảng mục 4 ADR-0075.
 # Mã thoát: 0 đạt, 1 có vi phạm, 2 tệp khai sai/thiếu (fail-closed).
 # Giới hạn: không bắt được URL ghép chuỗi hay mã nhị phân - bổ sung bằng test chế độ máy bay + đo proxy (ADR-0008).
 set -euo pipefail
@@ -320,6 +322,8 @@ def tro_choi_duyet(so, khoa):
 
 ads_dir = None      # thư mục gói app quốc tế, kết thúc bằng "/"
 drive_hosts = []
+RANK_HOST = "rank.tsumind.com"  # máy chủ xếp hạng duy nhất (ADR-0075 mục 2)
+rank_hosts = []
 DRIVE_HOSTS = {"accounts.google.com", "oauth2.googleapis.com", "www.googleapis.com"}
 ADS_HOSTS = {"doubleclick.net", "googlesyndication.com", "googleadservices.com", "googletagservices.com", "admob.com", "app-measurement.com"}
 
@@ -416,7 +420,7 @@ if "map_tiles" in m:
         die('"map_tiles.purpose" phải ghi mục đích')
 
 def khai_tro_choi(khoa, so, truong):
-    """Kiểm phần chung của hai ngoại lệ trò chơi, trả về đối tượng đã khai."""
+    """Kiểm phần chung của ba ngoại lệ trò chơi, trả về đối tượng đã khai."""
     k = m[khoa]
     if not isinstance(k, dict):
         die(f'"{khoa}" phải là đối tượng')
@@ -456,11 +460,22 @@ if "game_cloud_save" in m:
     for h in drive_hosts:
         if h not in DRIVE_HOSTS:
             die(f'"game_cloud_save.hosts": {h!r} không phải máy chủ đã duyệt ({", ".join(sorted(DRIVE_HOSTS))}, ADR-0070 mục 2.3)')
+if "game_leaderboard" in m:
+    xh = khai_tro_choi("game_leaderboard", "0075", {"adr", "hosts", "audience", "purpose"})
+    if "game_cloud_save" not in m:
+        die('"game_leaderboard" phải khai kèm "game_cloud_save": hai việc dùng chung đăng nhập Google (ADR-0075 mục 3)')
+    rank_hosts = norm_hosts(xh.get("hosts")) or []
+    if rank_hosts != [RANK_HOST]:
+        die(f'"game_leaderboard.hosts" phải đúng là ["{RANK_HOST}"] (ADR-0075 mục 3)')
+    if xh.get("audience") != "13+":
+        die('"game_leaderboard.audience" phải là "13+": trò chơi có trẻ em không mở xếp hạng (ADR-0075 mục 2)')
 for ten, ds in (("update_hosts", update_hosts), ("exceptions", exc_hosts), ("server_egress", srv_hosts), ("org_identity", org_hosts),
                 ("signed_feed.admin_egress", admin_hosts), ("neutral_hosts", host_list("neutral_hosts")), ("allow_open_in_browser", browser_hosts)):
     for h in ds:
         if thuoc(h, may_ban_do):
             die(f'"{ten}" có {h!r}: máy chủ bản đồ chỉ khai ở "map_tiles" (ADR-0057 mục 3)')
+        if kind == "app" and thuoc(h, {RANK_HOST}):
+            die(f'"{ten}" có {h!r}: máy chủ xếp hạng chỉ khai ở "game_leaderboard" (ADR-0075 mục 3)')
         if thuoc(h, may_api):
             die(f'"{ten}" có {h!r}: máy chủ API của tổ chức chỉ khai ở "org_workspace" (ADR-0044 mục 3)')
         if h == "fcm.googleapis.com" or "fcm.googleapis.com".endswith("." + h):  # cả miền cha: host_ok so theo hậu tố
@@ -497,26 +512,37 @@ RE_FCM = re_ten(FCM_HOSTS)
 RE_PHAT_CON = re.compile(r"(?i)[\w-]\.(?:" + "|".join(re.escape(d) for d in sorted(may_phat)) + r")(?![\w-]|\.\w)") if may_phat else None
 DART_HTTP = re.compile(r"\bUri\.http\s*\(|\bscheme\s*[:=]\s*[\"'](?:http|ws)[\"']")
 
-ten_he_khai = {h.lower() for h in update_hosts + browser_hosts + exc_hosts}
+ten_he_khai = {h.lower() for h in update_hosts + browser_hosts + exc_hosts + rank_hosts}
 RE_DRIVE_CON = re.compile(r"(?i)[\w}*-]\.(?:" + "|".join(re.escape(d) for d in sorted(DRIVE_HOSTS)) + r")(?![\w-]|\.\w)")
 RE_DRIVE = re_ten(DRIVE_HOSTS)
+RE_RANK = re_ten({RANK_HOST})
+RE_RANK_CON = re.compile(r"(?i)[\w}*-]\." + re.escape(RANK_HOST) + r"(?![\w-]|\.\w)")
+# 'máy chủ', 80: HttpClient().post(...), Socket.connect(...) của Dart đều đi không mã hoá.
+RANK_CONG = re.compile(r"(?i)[\"']" + re.escape(RANK_HOST) + r"[\"']\s{0,80},\s{0,80}\d")
+RANK_HTTP = re.compile(r"(?i)\b(?:http|ws)://(?:[^/\s\"']*@)?" + re.escape(RANK_HOST) + r"(?![\w-]|\.\w)")
+# Phạm vi viết bằng tên: openid chỉ mở khi đã khai game_leaderboard (ADR-0075 mục 3).
+TEN_PV = "email|profile" if rank_hosts else "email|profile|openid"
 PHAM_VI = re.compile(r"(?i)googleapis\.com/auth/([\w.-]*)")
 PHAM_VI_FCM = re.compile(r"https://www\.googleapis\.com/auth/firebase\.messaging(?![\w./-])")
 PHAM_VI_TAT = re.compile(r"\b\w+Api\.(\w+Scope)\b")
-PHAM_VI_TEN = re.compile(r"(?i)scopes?(?:hint)?\b[^;]*[\"'](email|profile|openid)[\"']")
+PHAM_VI_TEN = re.compile(r"(?i)scopes?(?:hint)?\b[^;]*[\"'](" + TEN_PV + r")[\"']")
 # Cùng phạm vi đó nhưng danh sách viết trên nhiều dòng (kiểu dart format): dò trên cả tệp, chỉ trong một danh sách [...] hoặc {...}.
-PHAM_VI_TEN_KHOI = re.compile(r"(?i)scopes?(?:hint)?\b\s*[:=(]?\s*(?:const\s*)?(?:<\s*\w+\s*>\s*)?[\[{][^\]};]*[\"'](email|profile|openid)[\"']")
+PHAM_VI_TEN_KHOI = re.compile(r"(?i)scopes?(?:hint)?\b\s*[:=(]?\s*(?:const\s*)?(?:<\s*\w+\s*>\s*)?[\[{][^\]};]*[\"'](" + TEN_PV + r")[\"']")
 DRIVE_HTTP = re.compile(r"(?i)\b(?:http|ws)://(?:[^/\s\"']*@)?(?:" + "|".join(re.escape(d) for d in sorted(DRIVE_HOSTS)) + r")(?![\w-]|\.\w)")
 DRIVE_URI = re.compile(r"(?i)\bUri(?:\.https?)?\s*\([^;]*[\"'](?:" + "|".join(re.escape(d) for d in sorted(DRIVE_HOSTS)) + r")[\"']")
 # ADR-0072 mục 2.3: trò chơi chỉ sao lưu, không lấy định danh, không nạp script của Google, không gọi miền con chưa khai của hệ.
 DINH_DANH = re.compile(r"(?<![A-Za-z])(?i:openid)(?![A-Za-z])|(?<![A-Za-z])(?:id|ID)_?[Tt](?:oken|OKEN)|Id_?Token")
 # email, profile ghép chung chuỗi với phạm vi của Google: 'https://.../auth/drive.appdata email profile'.
-PHAM_VI_GHEP = re.compile(r"(?i)googleapis\.com/auth/[\w.-]+[ +]+(?:email|profile)\b|\b(?:email|profile)[ +]+https://www\.googleapis\.com/auth/")
+PHAM_VI_GHEP = re.compile(r"(?i)googleapis\.com/auth/[\w.-]+[ +]+(?:email|profile)\b|\b(?:email|profile)[ +]+https://www\.googleapis\.com/auth/"
+                         r"|\bopenid\b[A-Za-z0-9_.:/+,${} -]{0,200}[ +,](?:email|profile)\b|\b(?:email|profile)[ +,][A-Za-z0-9_.:/+,${} -]{0,200}\bopenid\b")
+# openid và email/profile là hai chuỗi riêng trong cùng một danh sách hay biểu thức, kể cả viết nhiều dòng, biến đặt tên gì cũng bắt.
+PHAM_VI_CUNG = re.compile(r"(?i)[\"']\s{0,20}openid\s{0,20}[\"'][^\]};]{0,300}[\"']\s{0,20}(?:email|profile)\s{0,20}[\"']"
+                          r"|[\"']\s{0,20}(?:email|profile)\s{0,20}[\"'][^\]};]{0,300}[\"']\s{0,20}openid\s{0,20}[\"']")
 GSI_WEB = re.compile(r"(?i)accounts\.google\.com/gsi|apis\.google\.com/js|\bgoogle\.accounts\.(?:id|oauth2)\b|\bg_id_(?:onload|signin)\b")
 # Khoảng cách có chặn để một dòng .js nén rất dài không làm cổng treo.
 NOI_LUU = (r"(?:\b(?:local|session)Storage\b|\bdocument\.cookie\b|(?<!encrypted)SharedPreferences\b[^;]{0,120}?\.\s{0,80}(?:set|put)[A-Z]|prefs\w{0,40}\s{0,80}\.\s{0,80}set[A-Z]\w{0,40}"
            r"|\bputString\b|\bwriteAs(?:String|Bytes)(?:Sync)?\b)")
-MA_GOOGLE = r"(?:(?:access|refresh)_?token|serverAuthCode|\.\s{0,80}(?:email|photoUrl)\b)"
+MA_GOOGLE = r"(?:(?:access|refresh)_?token|(?<![a-z])id_?token|(?<=google)id_?token|(?-i:Id_?Token|(?<=[a-z])IDToken)|serverAuthCode|\.\s{0,80}(?:email|photoUrl)\b)"
 LUU_MA = re.compile(f"(?i){NOI_LUU}[^;]{{0,200}}?{MA_GOOGLE}|{MA_GOOGLE}[^;]{{0,200}}?{NOI_LUU}")
 # Cùng một câu lệnh viết trên nhiều dòng (kiểu dart format).
 LUU_MA_KHOI = re.compile(f"(?i){NOI_LUU}[^;{{}}]{{0,300}}?{MA_GOOGLE}")
@@ -552,12 +578,14 @@ def gon_dong(s):
 def loi_ten_he(s):
     """Tên miền con của hệ chưa khai đúng tên trong một dòng của trò chơi, hoặc None."""
     for x in TEN_HE.finditer(s):
+        if x.group(0).lower() == RANK_HOST and not rank_hosts:
+            return f"nhắc máy chủ xếp hạng '{RANK_HOST}' mà chưa khai game_leaderboard (ADR-0075 mục 3)"
         if x.group(0).lower() not in ten_he_khai:
-            return f"nhắc tên miền con chưa khai '{x.group(0)}' - khai đúng tên ở update_hosts hoặc allow_open_in_browser; chưa được gửi điểm đi đâu (ADR-0072 mục 2.4)"
+            return f"nhắc tên miền con chưa khai '{x.group(0)}' - khai đúng tên ở update_hosts hoặc allow_open_in_browser; điểm chỉ gửi qua game_leaderboard (ADR-0072 mục 2.4)"
     return None
 
 def loi_tro_choi(rel, s):
-    """Vi phạm ADR-0069, ADR-0070 mục 3 trong một dòng mã, hoặc None."""
+    """Vi phạm ADR-0069, ADR-0070 mục 3, phần định danh của ADR-0075 mục 3 trong một dòng mã, hoặc None."""
     if rel.endswith(".dart"):
         if "package:google_mobile_ads/" in s and not (ads_dir and rel.startswith(ads_dir)):
             return "dùng google_mobile_ads ngoài gói app quốc tế đã khai ở rewarded_ads.dir (ADR-0069 mục 3)"
@@ -579,8 +607,8 @@ def loi_tro_choi(rel, s):
         s = gon_dong(s)
         if PHAM_VI_GHEP.search(s):
             return "phạm vi quyền Google ngoài drive.appdata (ADR-0070 mục 2.2)"
-        if DINH_DANH.search(s):
-            return "lấy định danh Google (openid, ID token) - trò chơi chỉ được sao lưu, xếp hạng chờ Phase TC1 (ADR-0072 mục 2.4)"
+        if not rank_hosts and DINH_DANH.search(s):
+            return "lấy định danh Google (openid, ID token) - chỉ trò chơi đã khai game_leaderboard (ADR-0072 mục 2.4, ADR-0075)"
         if GSI_WEB.search(s):
             return "nạp script đăng nhập của Google hoặc One Tap (ADR-0072 mục 2.3)"
         if LUU_MA.search(XOA_MA.sub(" ", s)):
@@ -592,8 +620,27 @@ def loi_tro_choi(rel, s):
         return loi_ten_he(s)
     return None
 
+LOI_RANK_HTTP = "lối không mã hoá tới máy chủ xếp hạng - phải https (ADR-0075 mục 3)"
+
+def loi_rank_khoi(t):
+    """Số dòng có lối không mã hoá tới máy chủ xếp hạng viết trên nhiều dòng; một dòng thì loi_0037 đã báo."""
+    for x in RE_RANK.finditer(t):
+        dau, cuoi = t.rfind(";", max(0, x.start() - 300), x.start()) + 1 or max(0, x.start() - 300), x.end() + 300
+        ket = t.find(";", x.end(), cuoi)
+        lenh = t[dau:cuoi if ket < 0 else ket]
+        dong = t[t.rfind("\n", 0, x.start()) + 1:(t.find("\n", x.end()) + 1 or len(t) + 1) - 1]
+        if (DART_HTTP.search(lenh) or RANK_CONG.search(lenh)) and not (DART_HTTP.search(dong) or RANK_CONG.search(dong)):
+            yield t.count("\n", 0, x.start()) + 1
+
 def loi_0037(rel, s):
-    """Vi phạm ADR-0037 mục 3 trong đoạn mã s, hoặc None."""
+    """Nhắc máy chủ duyệt riêng sai chỗ (ADR-0037, 0044, 0057, 0075 mục 3) trong một dòng của mọi loại tệp, hoặc None."""
+    if kind == "app":
+        if RE_RANK_CON.search(s):
+            return f"nhắc miền con của máy chủ xếp hạng - chỉ đúng {RANK_HOST} (ADR-0075 mục 3)"
+        if not rank_hosts and RE_RANK.search(s):
+            return f"nhắc máy chủ xếp hạng '{RANK_HOST}' mà chưa khai game_leaderboard (ADR-0075 mục 3)"
+        if RANK_HTTP.search(s) or RANK_CONG.search(s) or RE_RANK.search(s) and DART_HTTP.search(s):
+            return LOI_RANK_HTTP
     if RE_QT and RE_QT.search(s) and not (feed_hosts and rel.startswith("admin/")):
         return "nhắc máy chủ quản trị ngoài admin/ của sản phẩm đã khai signed_feed (ADR-0037 mục 3)"
     if RE_PHAT and any(x.group(0).lower() not in feed_hosts for x in RE_PHAT.finditer(s)):
@@ -646,7 +693,7 @@ for i, c in enumerate(os_components):
     os_declared.add(c["name"])
 
 neutral_extra = host_list("neutral_hosts")  # không gian tên XML/định dạng tệp riêng của repo - không phải đường mạng
-allowed = set(update_hosts + browser_hosts + exc_hosts + srv_hosts + org_hosts + feed_hosts + api_hosts + tile_hosts + drive_hosts)
+allowed = set(update_hosts + browser_hosts + exc_hosts + srv_hosts + org_hosts + feed_hosts + api_hosts + tile_hosts + drive_hosts + rank_hosts)
 
 # Máy chủ không phải đường mạng: không gian tên XML/lược đồ, giấy phép, tên miền dành riêng cho ví dụ/test (RFC 2606/6761).
 NEUTRAL = {
@@ -694,8 +741,8 @@ RUST_TEST_MOD = re.compile(r"^\s*(pub(\([\w:]+\))?\s+)?mod\s+\w+\s*\{")
 KHONG_MA_HOA = re.compile(r"(?i)(?:http|ws)://")
 
 def la_don_vi(h):
-    """Máy chủ bắt buộc mã hoá: miền đơn vị (bảng ADR-0035), máy chủ phát + quản trị (bảng ADR-0037), máy chủ bản đồ (bảng ADR-0057)."""
-    return thuoc(h, mien_dv) or thuoc(h, may_phat) or thuoc(h, may_qt) or thuoc(h, may_api) or thuoc(h, may_ban_do)
+    """Máy chủ bắt buộc mã hoá: miền đơn vị (bảng ADR-0035), máy chủ phát + quản trị (bảng ADR-0037), máy chủ bản đồ (bảng ADR-0057), máy chủ xếp hạng (ADR-0075)."""
+    return thuoc(h, mien_dv) or thuoc(h, may_phat) or thuoc(h, may_qt) or thuoc(h, may_api) or thuoc(h, may_ban_do) or thuoc(h, {RANK_HOST})
 
 # Gói nhắn tin FCM và lõi nó cần: chỉ khi khai push_wake (ADR-0044 mục 2.2). Mọi gói Firebase khác vẫn là vi phạm.
 FCM_PUB = {"firebase_core", "firebase_messaging"}
@@ -895,8 +942,15 @@ for rel in files():
             if "\n" in mt.group(0):  # trên một dòng thì loi_tro_choi đã báo
                 viol.append(f"{rel}:{sach.count(chr(10), 0, mt.start(1)) + 1}: phạm vi quyền Google ngoài drive.appdata (ADR-0070 mục 2.2)")
 
+    if rank_hosts and ext in CODE_EXT and not la_thu:
+        for dong in loi_rank_khoi(bo_chu_thich(text)):
+            viol.append(f"{rel}:{dong}: {LOI_RANK_HTTP}")
+
     if drive_hosts and not la_thu:
         if ext in CODE_EXT:
+            sach = bo_chu_thich(text)
+            for mt in PHAM_VI_CUNG.finditer(sach):
+                viol.append(f"{rel}:{sach.count(chr(10), 0, mt.start()) + 1}: xin openid kèm email hoặc profile của Google (ADR-0072 mục 2.4)")
             sach = XOA_MA.sub(" ", bo_chu_thich(text))
             for mt in LUU_MA_KHOI.finditer(sach):
                 if "\n" in mt.group(0):
@@ -905,7 +959,7 @@ for rel in files():
         if "/assets/" in "/" + rel and ext in {".json", ".yaml", ".yml", ".toml"} or base.startswith(".env") or ext in CODE_EXT and GENERATED.search(base):
             for n, ln in enumerate(text.splitlines(), 1):
                 loi = None if COMMENT_LINE.match(ln) else loi_ten_he(gon_dong(ln))
-                if loi:
+                if loi and (ext == ".md" or not loi_0037(rel, ln)):  # vòng dưới báo loi_0037 rồi, trừ đuôi .md
                     viol.append(f"{rel}:{n}: {loi}")
 
     if ext in CODE_EXT and not la_thu and (
@@ -1077,6 +1131,9 @@ if ads_dir:
 if drive_hosts:
     extra += f"; sao lưu Google Drive ADR-0070: {', '.join(sorted(set(drive_hosts)))}"
     print("LƯU Ý: game_cloud_save - cổng tĩnh không kiểm được app chỉ gọi mạng sau khi người chơi bấm, chơi đủ khi không đăng nhập, xoá và thu hồi quyền: cần test của repo + rà độc lập (ADR-0070 mục 3).")
+if rank_hosts:
+    extra += f"; xếp hạng ADR-0075: {RANK_HOST}"
+    print("LƯU Ý: game_leaderboard - cổng tĩnh không kiểm được điểm chỉ gửi sau đăng nhập, khách không gọi máy chủ, bước hỏi tuổi, xoá dữ liệu: cần test của repo + rà độc lập (ADR-0075 mục 3).")
 if api_hosts:
     extra += f"; hệ thống tổ chức ADR-0044: {', '.join(sorted(set(api_hosts)))}{' + FCM đánh thức' if push_fcm else ''}"
     print("LƯU Ý: org_workspace - cổng tĩnh không kiểm được quyền ở máy chủ, cách ly tổ chức, nội dung tin đẩy, chặn văn bản mật: cần test của repo + rà độc lập (ADR-0044 mục 2).")
