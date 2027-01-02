@@ -47,7 +47,7 @@ tin cậy*.
   ([`NAMING_CONVENTION.md`](NAMING_CONVENTION.md) mục 3). Sản phẩm: `TsuCwico`, `TsuSwico`... (mục 3.4).
 - Dải chữ **TSUMIND** in hoa trong logo là **đồ hoạ** (kiểu chữ kim loại), không phải cách viết tên. `MUST NOT` gõ
   `TSUMIND` trong văn bản để "giống logo"; `TSUMIND_` chỉ là tiền tố hằng/biến môi trường.
-- Giai đoạn chuyển tiếp: "TsuMIND (trước đây là TsuDEV)".
+- Chỉ một tên `TsuMIND`: không ghi tên cũ hay câu "trước đây là..." ([`ECOSYSTEM_IDENTITY.md`](ECOSYSTEM_IDENTITY.md) mục 3).
 
 ## 2. Ý nghĩa logo
 
@@ -195,7 +195,7 @@ Agent không làm thay các bước pháp lý; chỉ chuẩn bị tài liệu kh
 | iOS | 1024x1024 vuông, không trong suốt, không tự bo góc (`app-icon/tsumind-app-icon-1024.png`) |
 
 **Sản phẩm con:** giữ logo riêng ([`BRAND_ASSETS.md`](BRAND_ASSETS.md) mục 15) và lớp màu khai ở
-`tokens/products/<id>.json` (được trùng sản phẩm khác, ADR-0033); nối về nhà chung bằng khối "Thuộc hệ sinh thái TsuMIND"
+`tokens/products/<id>.json` (được trùng sản phẩm khác, ADR-0033); nối về nhà chung bằng khối "Một sản phẩm của TsuMIND"
 ([`ECOSYSTEM_IDENTITY.md`](ECOSYSTEM_IDENTITY.md) mục 4.4). Tên sản phẩm theo [`NAMING_CONVENTION.md`](NAMING_CONVENTION.md)
 mục 3.4. Khung huy hiệu chung cho icon sản phẩm con (Sổ tay mục 8) là việc thiết kế sau, cần chủ dự án duyệt từng icon.
 

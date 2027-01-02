@@ -469,7 +469,7 @@ tệp rỗng do build bị cắt ngang).
 | --- | --- | --- |
 | Logo chính | `logo/tsumind-logo-primary-{128,192,256,384,512,1024}.{avif,webp,png}` | Trang giới thiệu, ảnh bìa, tài liệu - rộng ≥ 120px |
 | Biểu tượng | `symbol/tsumind-symbol-{32,64,128,256,512,768}.*` | Ảnh đại diện, avatar, chỗ hẹp, watermark |
-| Logo ngang nền tối | `horizontal/tsumind-logo-horizontal-{240,360,480,720,910}w.*` | Header website (cao 36-44px ⇒ `240w`/`360w`/`480w` cho 1x/2x/3x), README, khối "Thuộc hệ sinh thái TsuMIND" |
+| Logo ngang nền tối | `horizontal/tsumind-logo-horizontal-{240,360,480,720,910}w.*` | Header website (cao 36-44px ⇒ `240w`/`360w`/`480w` cho 1x/2x/3x), README, khối "Một sản phẩm của TsuMIND" |
 | Logo ngang nền sáng | `horizontal/tsumind-logo-horizontal-light-*w.*` | Như trên, trên nền trắng/sáng |
 | Dải chữ | `wordmark/tsumind-wordmark{,-light}-{240,360,499}w.*` | Ghép cạnh biểu tượng |
 | Favicon + PWA | `favicon/`: `favicon.ico` (16/32/48), `favicon-{16,32,48,96}x*.png`, `apple-touch-icon.png` (180, nền liền), `android-chrome-{192,512}` (squircle, `any`), `maskable-{192,512}` (cú 70% trên nền liền), `site.webmanifest`, `head-snippet.html` (thẻ `<head>` chép sẵn) | Đủ bảng mục 12.1 |

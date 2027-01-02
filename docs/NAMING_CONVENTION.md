@@ -371,27 +371,27 @@ Nếu commit/PR nhắc đến thương hiệu, phải dùng dạng hiển thị 
 ### 11.2 Khối giới thiệu chuẩn (boilerplate)
 
 **Tiếng Việt - dạng ngắn (1 câu):**
-> **TsuCwico** là bộ công cụ rà quét và gỡ bỏ phần mềm Windows chuyên sâu thuộc hệ sinh thái **TsuMIND**.
+> **TsuCwico** là bộ công cụ rà quét và gỡ bỏ phần mềm Windows chuyên sâu, một sản phẩm của **TsuMIND**.
 
 **Tiếng Việt - dạng đầy đủ (đoạn mở đầu README/website):**
-> **TsuCwico** (tên đầy đủ: *Bộ công cụ rà quét và gỡ bỏ phần mềm Windows chuyên sâu*) giúp rà quét ứng dụng đã cài, phát hiện và dọn dẹp tệp, thư mục, mục registry còn sót lại, giúp giải phóng dung lượng ổ đĩa. Dự án thuộc hệ sinh thái **TsuMIND**.
+> **TsuCwico** (tên đầy đủ: *Bộ công cụ rà quét và gỡ bỏ phần mềm Windows chuyên sâu*) giúp rà quét ứng dụng đã cài, phát hiện và dọn dẹp tệp, thư mục, mục registry còn sót lại, giúp giải phóng dung lượng ổ đĩa. Một sản phẩm của **TsuMIND**.
 
 **English - short:**
-> **TsuCwico** is a deep scan and uninstall toolkit for Windows, part of the **TsuMIND** ecosystem.
+> **TsuCwico** is a deep scan and uninstall toolkit for Windows, a **TsuMIND** product.
 
 > Mô tả tính năng trong boilerplate phải khớp thực tế sản phẩm; người phụ trách cập nhật khi tính năng thay đổi.
 
 ### 11.3 Khối ghi chú cuối tài liệu/README
 ```markdown
 ---
-© TsuMIND. Thuộc hệ sinh thái TsuMIND.
+© TsuMIND. Một sản phẩm của TsuMIND.
 ```
 
 ### 11.4 Mẫu README tối thiểu
 ```markdown
 # TsuCwico
 
-> Bộ công cụ rà quét và gỡ bỏ phần mềm Windows chuyên sâu - thuộc hệ sinh thái TsuMIND.
+> Bộ công cụ rà quét và gỡ bỏ phần mềm Windows chuyên sâu - một sản phẩm của TsuMIND.
 
 ## Giới thiệu
 ## Tính năng

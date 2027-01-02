@@ -320,6 +320,9 @@ Mọi website sản phẩm (`<ten>.tsumind.com`) `MUST` giới thiệu bằng h�
 | Nền tảng | Ảnh trên từng nền tảng hỗ trợ (desktop, điện thoại) | Khung thiết bị đơn giản, không dùng ảnh nhãn hiệu thiết bị khi không được phép |
 | Tải về | Biểu tượng nền tảng + nút tải / nút cửa hàng chính thức (huy hiệu Google Play, Microsoft Store đúng hướng dẫn thương hiệu của họ) | |
 
+Chữ giới thiệu trên website sản phẩm (kể cả trò chơi) theo [`ECOSYSTEM_IDENTITY.md`](ECOSYSTEM_IDENTITY.md) mục 8.1: giới thiệu TsuMIND chứ không
+giới thiệu cá nhân, không tự nhận tư cách chưa có, mô tả trung tính.
+
 Kỹ thuật bắt buộc:
 
 - Ảnh AVIF/WebP + PNG dự phòng, có `width`/`height` (không nhảy bố cục), `loading="lazy"` trừ ảnh hero, `alt` mô tả
@@ -337,7 +340,7 @@ nội bộ và repo hạ tầng không bắt buộc (giới thiệu trên trang 
 
 1. `MUST` có website riêng `<ten>.tsumind.com` **làm đầu tiên** (ADR-0009), trước bản phát hành công khai đầu tiên (tên miền
    `<ten>.tsudev.com` cũ giữ chuyển hướng theo `TSUMIND_MIGRATION.md`).
-2. **Dùng chung giao diện, riêng nội dung.** Chung: token nền + lớp bản sắc `tokens/products/<ten>`, khối "Thuộc hệ sinh thái TsuMIND" (4.4), chân trang pháp lý, header bảo mật,
+2. **Dùng chung giao diện, riêng nội dung.** Chung: token nền + lớp bản sắc `tokens/products/<ten>`, khối "Một sản phẩm của TsuMIND" (4.4), chân trang pháp lý, header bảo mật,
    và giao diện website chung (`DESIGN_SYSTEM.md` mục 1.2). Màu, phông, bo góc, bố cục, kiểu hero và khối tính năng đều được trùng sản phẩm
    khác ([ADR-0051](adr/0051-giao-dien-website-dung-chung.md)); sản phẩm muốn khác thì khai riêng trong `tokens/products/<id>.json`. Riêng của mỗi sản phẩm: logo, tên, chữ, ảnh chụp
    và video của chính sản phẩm.

@@ -1,22 +1,18 @@
-# Mẫu chân trang: thông tin chủ sở hữu
+# Mẫu chân trang
 
-> Mẫu, không thay tư vấn pháp lý (xem `docs/LEGAL_COMPLIANCE.md`). Căn cứ công khai thông tin chủ quản: NĐ 248/2026/NĐ-CP
-> Điều 4 (nội dung từng khoản cần đối chiếu khi triển khai). Chủ sở hữu hiện là **cá nhân không đăng ký kinh doanh** (28/11/2026).
-> Khi đã có hộ kinh doanh hoặc doanh nghiệp, đổi bốn dòng "Chủ sở hữu" theo giấy chứng nhận.
+> Mẫu, không thay tư vấn pháp lý (xem `docs/LEGAL_COMPLIANCE.md`). Từ 02/01/2027 (chủ dự án chốt): chân trang chỉ ghi `TsuMIND` và hộp thư chung,
+> không ghi họ tên, mã số thuế, điện thoại hay địa chỉ cá nhân (`docs/ECOSYSTEM_IDENTITY.md` mục 8.1).
+> Nghĩa vụ công khai thông tin chủ quản theo NĐ 248/2026/NĐ-CP Điều 4 có áp cho website chỉ giới thiệu sản phẩm hay không: **cần xác minh**;
+> thủ tục pháp lý do chủ dự án tự xử lý.
 
 ## Khối dán trực tiếp (bản đầy đủ)
 
 ```
-TsuMIND (trước đây là TsuDEV) - hệ sinh thái phần mềm, công cụ và ứng dụng.
-Chủ sở hữu và đơn vị vận hành: [OWNER: họ tên đầy đủ]
-Mã số thuế: [OWNER: MST cá nhân]
-Địa chỉ liên hệ: [OWNER: địa chỉ liên hệ công khai] · Điện thoại: [OWNER: số] · Email: contact@tsumind.com
-Người chịu trách nhiệm quản lý nội dung: [OWNER: họ tên]
-Đầu mối bảo vệ dữ liệu cá nhân: privacy@tsumind.com
+TsuMIND là nền tảng cung cấp các giải pháp phần mềm: ứng dụng, tiện ích và công cụ số đa nền tảng.
+Liên hệ: contact@tsumind.com · Dữ liệu cá nhân: privacy@tsumind.com · An toàn thông tin: security@tsumind.com
 Tên miền: tsumind.com
-[OWNER: nếu đã được xác nhận thông báo TMĐT: "Đã thông báo với [UBND tỉnh/thành] - số xác nhận ..." và biểu tượng thông báo của online.gov.vn]
 Chính sách dữ liệu cá nhân · Điều khoản sử dụng · An toàn thông tin · Cookie · Liên hệ và khiếu nại
-© [năm] TsuMIND. Bảo lưu mọi quyền. TsuMIND và logo là nhãn hiệu của [OWNER: chủ sở hữu].
+© [năm] TsuMIND
 ```
 
 Ghi chú: dùng `™` cho tới khi có văn bằng bảo hộ; chỉ dùng `®` sau khi được cấp.
@@ -24,11 +20,13 @@ Ghi chú: dùng `™` cho tới khi có văn bằng bảo hộ; chỉ dùng `®`
 ## Bản rút gọn (chân trang app, màn "Giới thiệu")
 
 ```
-TsuMIND · [OWNER: họ tên chủ sở hữu] · MST [OWNER] · privacy@[OWNER: tên miền] · Chính sách · Điều khoản
+Một sản phẩm của TsuMIND · privacy@tsumind.com · Chính sách · Điều khoản
 ```
 
 ## Quy tắc
 
-- Chân trang `MUST` có mặt ở mọi trang và khớp **từng chữ** với hồ sơ thông báo TMĐT đã nộp.
+- Chân trang `MUST` có mặt ở mọi trang.
 - Email dùng hộp thư tổ chức (`docs/EMAIL.md`), không dùng thư cá nhân.
-- Đổi tên miền (TM10): cập nhật khối này và sửa đổi thông báo trong 20 ngày làm việc.
+- `MUST NOT` ghi "công ty", "doanh nghiệp", "pháp nhân" hay mã số khi chưa có giấy đăng ký. Khi có giấy, [OWNER] bổ sung tên tổ chức,
+  mã số và địa chỉ theo đúng giấy chứng nhận; agent không tự điền.
+- Đã nộp hồ sơ thông báo với cơ quan nhà nước thì chân trang `MUST` khớp từng chữ với hồ sơ đã nộp.

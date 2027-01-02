@@ -67,6 +67,7 @@ package name không khớp chứng chỉ, URL chính sách quyền riêng tư kh
 | Scoop / Homebrew / APT tên gói | `tsu<ma>` hoặc tên đã công bố trong `PACKAGING.md` | |
 | Trang chủ / chính sách quyền riêng tư / điều khoản | `https://<x>.tsumind.com`, `https://tsumind.com/privacy/<ma>`, `https://tsumind.com/terms` | Nộp cửa hàng dùng địa chỉ trên `tsumind.com`; trang `/privacy/` của website sản phẩm (`URL_AND_UI_TERMS.md`) không thay địa chỉ này |
 | Email hỗ trợ công khai | hộp thư chung của hệ (không email cá nhân) | |
+| Lời giới thiệu, tên nhà phát triển hiển thị | Theo `ECOSYSTEM_IDENTITY.md` mục 8.1. Phần mình soạn không thêm thông tin cá nhân; thông tin cửa hàng TỰ hiện theo loại tài khoản (tên pháp lý, quốc gia, email của tài khoản) thì để nguyên và nội dung mình soạn `MUST NOT` mâu thuẫn với nó (không ghi "công ty" khi cửa hàng hiện tài khoản cá nhân) | |
 | Danh mục, xếp hạng nội dung (đáp án IARC), đối tượng | chọn một lần, dùng cho mọi cửa hàng | |
 | Tờ khai dữ liệu | sinh từ bảng dữ liệu thật trong `docs/threat-model.md` / mã (SDK, quyền) | |
 | Thanh toán | Không: miễn phí, không mua trong app, không nhận tiền (`PRODUCT_POLICY.md` mục 3) | |

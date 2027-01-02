@@ -273,7 +273,7 @@ Mọi website và app trong hệ sinh thái TsuMIND dùng cùng một khung đ�
 | --- | --- |
 | Header | Cao 56-64px (web), dính đầu trang bằng `z-index.sticky`; trái: logo sản phẩm (cao 28-40px) về trang chủ sản phẩm; giữa/phải: điều hướng chính; ngoài cùng bên phải: khu vực tài khoản (`ECOSYSTEM_IDENTITY.md` mục 4.3). Di động: điều hướng thu vào nút menu, không bao giờ tràn ngang |
 | Nội dung | Một cột chính rộng tối đa 1200px căn giữa, lề 16px (di động) / 24px (máy tính); văn bản dài ≤ 72ch |
-| Chân trang | Theo `ECOSYSTEM_IDENTITY.md` mục 4 + khối "Thuộc hệ sinh thái TsuMIND" (mục 4.4); hàng cuối: bản quyền trái, bộ chọn giao diện phải |
+| Chân trang | Theo `ECOSYSTEM_IDENTITY.md` mục 4 + khối "Một sản phẩm của TsuMIND" (mục 4.4); hàng cuối: bản quyền trái, bộ chọn giao diện phải |
 | Nút | Một nút Primary mỗi vùng hành động; thứ tự [Huỷ] [Primary] căn phải; nút nguy hiểm dùng `danger`, không đặt cạnh Primary cùng màu |
 
 **Lớp chồng (overlay) - `MUST`:**
