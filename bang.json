@@ -2,17 +2,6 @@
  "v": 1,
  "vung": [
   {
-   "may": "asus",
-   "nhanh": "asus/docs/thiet-ke-xep-hang",
-   "vung": [
-    "docs/GAME_LEADERBOARD.md",
-    "docs/PLAN.md",
-    "docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md"
-   ],
-   "viec": "Thiết kế máy chủ xếp hạng trò chơi (Phase TC1)",
-   "het": 1798919577
-  },
-  {
    "may": "lm",
    "nhanh": "lm/docs/mot-ten-tsumind",
    "vung": [
@@ -30,11 +19,7 @@
    "het": 1798942756
   }
  ],
- "the": {
-  "may": "asus",
-  "nhanh": "asus/docs/thiet-ke-xep-hang",
-  "het": 1798903800
- },
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -83,6 +68,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798899670,
+   "may": "asus",
+   "nhanh": "asus/docs/thiet-ke-xep-hang",
+   "viec": "tra",
+   "cua": [
+    "asus",
+    "asus/docs/thiet-ke-xep-hang"
+   ]
+  },
   {
    "luc": 1798899556,
    "may": "lm",
@@ -1042,23 +1037,6 @@
     "scripts/agent-hooks/so-han.py",
     "scripts/agent-hooks/test-ap-mau-quyen.py",
     "scripts/agent-hooks/test-nhac-han.py"
-   ]
-  },
-  {
-   "luc": 1798828516,
-   "may": "dell",
-   "nhanh": "dell/docs/bo-ba-cum",
-   "viec": "nhan",
-   "vung": [
-    "docs/adr/0068-tmux-bat-buoc.md",
-    "scripts/terminal/cai-may.sh",
-    "scripts/terminal/test-cai-may.sh",
-    "scripts/terminal/README.md",
-    "scripts/terminal/starship.toml",
-    "scripts/terminal/giao-dien.py",
-    "scripts/terminal/test-giao-dien.py",
-    "docs/DISK_AND_WSL_SAFETY.md",
-    "docs/MACHINE_REBUILD.md"
    ]
   }
  ]
