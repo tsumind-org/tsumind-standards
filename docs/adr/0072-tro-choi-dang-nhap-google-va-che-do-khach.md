@@ -76,7 +76,8 @@ Mỗi trò chơi, và bản quốc tế `.global` của nó, dùng **dự án Go
 Xếp hạng cần máy chủ nhận dữ liệu người chơi, là đường mạng mới. Điều kiện:
 
 1. Dữ liệu tối thiểu: mã người chơi là HMAC-SHA256 của `sub` Google với khoá chỉ có ở máy chủ, tách theo từng trò chơi, không công khai;
-   biệt danh; điểm; thời điểm. Không email, tên thật, ảnh. Biệt danh mặc định ngẫu nhiên, đổi được, có lọc, báo cáo, gỡ và thời hạn lưu.
+   biệt danh; điểm; thời điểm. Không email, tên thật, ảnh. Biệt danh mặc định ngẫu nhiên, đổi bằng cách chọn lại từ danh sách
+   có sẵn, không gõ tự do; có thời hạn lưu (ADR-0075).
 2. Quyền Google thêm duy nhất là `openid`. Máy chủ kiểm chữ ký, `iss`, `aud`, `exp`, `nonce` của ID token rồi tự tính mã người chơi, không
    nhận mã do máy gửi; không tin điểm do máy gửi lên mà không kiểm.
 3. Người chơi xoá được dữ liệu xếp hạng ngay trong trò chơi và trên website (yêu cầu của cửa hàng).
@@ -108,7 +109,7 @@ thì bản đó chỉ có chế độ khách. Bản quốc tế có quảng cáo
 - Trò chơi **chủ yếu dành cho trẻ em**: Google không cho dùng đăng nhập Google hay API nào đọc dữ liệu tài khoản Google. Bản đó `MUST` chỉ có chế độ khách.
 - Trò chơi cho **cả trẻ em và người lớn**: đăng nhập chỉ được là tuỳ chọn, chơi được toàn bộ mà không cần đăng nhập. Trên Google Play, nút đăng nhập `MUST` nằm sau bước hỏi tuổi trung lập
   (không gợi ý đáp án) và không hiện cho trẻ em. Bước này thay câu "không hỏi tuổi" ở trên cho riêng loại này; tuổi chỉ dùng trên máy, không gửi đi.
-  Google còn cho cách khác (không thu dữ liệu của trẻ); hệ chọn bước hỏi tuổi vì dễ kiểm. Loại này chưa mở xếp hạng tới khi Phase TC1 xác minh: xếp hạng chỉ cho người đăng nhập có thể trái yêu cầu "chơi được toàn bộ".
+  Google còn cho cách khác (không thu dữ liệu của trẻ); hệ chọn bước hỏi tuổi vì dễ kiểm. Loại này không mở xếp hạng ([ADR-0075](0075-may-chu-xep-hang-tro-choi.md) mục 2): xếp hạng chỉ cho người đăng nhập có thể trái yêu cầu "chơi được toàn bộ".
 - Trò chơi chỉ khai từ 13 tuổi trở lên: theo mục 2.1. Nhóm tuổi phải đúng với nội dung và hình ảnh, khai cao hơn để né chính sách là vi phạm.
 
 ### 2.7. Sửa điểm nào của ADR cũ
