@@ -47,7 +47,7 @@ Website của trò chơi chỉ hướng dẫn cách làm trong app và trong tra
 
 ### 2.6. Trẻ em và khai báo
 
-- Không hỏi tuổi chỉ để bật nút. Tài khoản Google của trẻ do phụ huynh quản lý thì Google quyết định cho hay không; app coi từ chối là bình thường.
+- Không hỏi tuổi chỉ để bật nút (trừ trò chơi cho cả trẻ em và người lớn, ADR-0072 mục 2.6). Tài khoản Google của trẻ do phụ huynh quản lý thì Google quyết định cho hay không; app coi từ chối là bình thường.
 - Trang quyền riêng tư, mục An toàn dữ liệu và hồ sơ cửa hàng khai việc truyền dữ liệu trò chơi sang Google Drive của chính người chơi, do người chơi tự bật.
 - Màn hình xin quyền OAuth của Google đứng tên TsuMIND, mỗi trò chơi một mã ứng dụng riêng. Mã bí mật của ứng dụng (nếu loại ứng dụng có) không được coi là bí mật khi nằm trong app; dùng PKCE.
 
