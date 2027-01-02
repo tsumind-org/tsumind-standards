@@ -104,6 +104,20 @@ Agent repo `xanuicam/ubnd` dùng: `tsu-kv --tai-khoan may-ubnd chay ubnd-cloudfl
    IP có dấu `:` là IPv6: giữ bốn nhóm đầu rồi thêm `::/64`, vd. `2606:4700:1:2::/64`.
 4. Agent kiểm, không in IP: `tsu-kv --tai-khoan may-agent-ghi chay ip-tsumind-hop-le -- python3 -I scripts/theo-doi-ip.py kiem`.
 
+**1.6 Token bị chặn vì mạng đổi IP** (Cloudflare mã `9109`) - chủ dự án làm, khoảng hai phút:
+
+1. Ở máy đang bị chặn, mở terminal riêng ngoài Claude Code, tắt VPN/WARP, chạy
+   `python3 -I ~/projects/tsumind-org/tsumind-standards/scripts/theo-doi-ip.py chep`. IP nằm trong bộ nhớ tạm, không hiện ra.
+2. Cloudflare › đúng tài khoản › trang API Tokens › token agent đã nêu › Edit › **Client IP Address Filtering** › `Is in`: dán IP mới, xoá IP cũ không còn dùng.
+   Giữ nguyên quyền và hạn rồi lưu. Giá trị token không đổi nên không phải nhập lại.
+3. Token của TsuMIND: sửa cả mục IP tương ứng ở mục 1.5 để danh sách trong kho khớp.
+
+Agent chạy lệnh có thể in IP: `set -o pipefail; <lệnh> 2>&1 | python3 -I <đường dẫn trên> che`.
+
+**1.7 Bỏ quyền của tài khoản máy** - chỉ làm ở thẻ **Projects** của tài khoản hoặc thẻ **Machine accounts** bên trong một project.
+`MUST NOT` dùng nút xoá ở danh sách **Machine accounts** chung: nút đó xoá hẳn tài khoản, mọi máy mất access token cùng lúc (đã xảy ra 02/01/2027).
+Làm xong kiểm số ở cột trái vẫn là 3. Lỡ xoá: tạo lại theo mục 1.2 điểm 4, rồi chạy `dat-khoa-may.sh` ở từng máy. Bí mật trong kho không mất.
+
 ## 2. Agent cài và dùng
 
 ```bash
