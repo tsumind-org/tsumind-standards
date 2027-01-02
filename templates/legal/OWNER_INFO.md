@@ -1,6 +1,9 @@
 # Mẫu trang thông tin chủ sở hữu
 
-> Mẫu, không thay tư vấn pháp lý. Đăng ở trang "Giới thiệu". Mọi `[OWNER]` do chủ dự án tự điền.
+> Mẫu, không thay tư vấn pháp lý. Mọi `[OWNER]` do chủ dự án tự điền.
+> Từ 02/01/2027: mục 1 và cột "Họ tên" của mục 2 `MUST NOT` đăng công khai khi chủ quản còn là cá nhân; trang "Giới thiệu" chỉ ghi `TsuMIND`,
+> lĩnh vực, sản phẩm, website và hộp thư chung (`docs/ECOSYSTEM_IDENTITY.md` mục 8.1). Dùng mẫu đầy đủ khi đã có giấy đăng ký tổ chức,
+> hoặc làm hồ sơ nội bộ, hồ sơ nộp cơ quan nhà nước.
 
 ## 1. Chủ quản
 

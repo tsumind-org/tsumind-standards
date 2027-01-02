@@ -1,4 +1,4 @@
-# NHẬN DIỆN HỆ SINH THÁI TSUMIND (v4.7.0)
+# NHẬN DIỆN HỆ SINH THÁI TSUMIND (v4.8.0)
 
 > `https://tsumind.com` là nhà chung của mọi dịch vụ, sản phẩm và công cụ trong hệ
 > sinh thái. Tài liệu này quy định mọi project **tự khai mình thuộc về đâu** như
@@ -41,16 +41,20 @@ Từ v4.1.0 (bộ quy ước v7.2.0) ba vai này chia thành ba vùng tên miề
 
 Mô tả chuẩn, dùng nguyên văn khi cần một câu giới thiệu:
 
-> **TsuMIND** là hệ sinh thái ứng dụng, tiện ích và công cụ số đa nền tảng.
+> **TsuMIND** là nền tảng cung cấp các giải pháp phần mềm: ứng dụng, tiện ích và công cụ số đa nền tảng.
 
 Bản dài, dùng cho trang giới thiệu và mô tả kho mã:
 
-> **TsuMIND** là hệ sinh thái ứng dụng, tiện ích và công cụ số đa nền tảng tại
-> [tsumind.com](https://tsumind.com). Mọi sản phẩm trong hệ sinh thái dùng chung một
+> **TsuMIND** là nền tảng cung cấp các giải pháp phần mềm: ứng dụng, tiện ích và công cụ số đa nền tảng tại
+> [tsumind.com](https://tsumind.com). Mọi sản phẩm của TsuMIND dùng chung một
 > tài khoản, một bộ quy ước kỹ thuật, và một bộ nhận diện.
 
 `MUST NOT` tự nghĩ ra bản mô tả khác cho từng repo. Một câu giới thiệu lệch ở một
 repo là một mảnh nhận diện lệch.
+
+Từ v4.8.0 (chủ dự án chốt 02/01/2027, phiếu kênh #105): trên mọi bề mặt người dùng thấy (website, app, cửa hàng, README,
+mô tả repo) cách gọi là **"nền tảng TsuMIND"** hoặc **"các sản phẩm của TsuMIND"**; `MUST NOT` dùng "hệ sinh thái".
+Tài liệu kỹ thuật nội bộ của bộ quy ước còn chữ "hệ sinh thái" thì đổi dần khi sửa tới, không phải lỗi cổng.
 
 ---
 
@@ -123,7 +127,8 @@ Hộp thoại **Giới thiệu** `MUST` có dấu hiệu, tên sản phẩm, chu
 
 > **Từ v3.8.0 (quyết định chủ dự án 19/11/2026):** tên thương hiệu HIỂN THỊ viết hoa phần sau ở mọi nơi người đọc thấy
 > (website, giao diện app, tài liệu, bài viết, hồ sơ cửa hàng, Release notes); thay quy tắc "luôn viết thường" của các bản
-> trước. **Từ D-18 (30/11/2026, phiếu TM7):** tên đó là **`TsuMIND`** (tên cũ TsuDEV chỉ còn trong câu chuyển tiếp mục 4.5).
+> trước. **Từ D-18 (30/11/2026, phiếu TM7):** tên đó là **`TsuMIND`**. **Từ v4.8.0 (chủ dự án chốt 02/01/2027):** chỉ MỘT tên `TsuMIND`; bề mặt người dùng thấy `MUST NOT` nhắc tên cũ,
+> câu chuyển tiếp "trước đây là..." hay mục "các tên gọi trước đây". Tên cũ chỉ còn ở lớp máy đọc đã công bố (dòng 3 của bảng).
 
 | Ngữ cảnh | Đúng | Sai |
 | --- | --- | --- |
@@ -145,6 +150,25 @@ Hộp thoại **Giới thiệu** `MUST` có dấu hiệu, tên sản phẩm, chu
 - Tên miền chính `MUST` là `tsumind.com` không có `www.`. `www.tsumind.com` `MUST` chuyển hướng `301` về bản không `www`.
 - `MUST` dùng `https://`. `http://` `MUST` chuyển hướng `301`, kèm `HSTS` theo
   [`SECURITY_BASELINE.md`](SECURITY_BASELINE.md) mục 7.2.
+
+### 3.0. Tên sản phẩm hiển thị (từ v4.8.0)
+
+Quy tắc: `Tsu` + tên riêng viết liền, hoa chữ đầu của tên riêng (`TsuSwico`, `TsuFiles`). Sản phẩm mới `MUST` theo quy tắc ngay từ đầu.
+Sản phẩm đang mang tên khác chuyển theo bảng đích dưới đây, mỗi sản phẩm một lượt: website sản phẩm và hồ sơ cửa hàng đổi trước,
+danh sách ở `tsumind.com` đổi sau khi đo thấy website sản phẩm đã đổi (phiếu `WEB`).
+
+| Đang hiển thị | Tên đích |
+| --- | --- |
+| Tsu Guard | TsuGuard |
+| Tsu Tmy LINK | TsuTmyLink |
+| Lotus Share | TsuShare |
+| Sound dB | TsuSound |
+| La bàn | TsuCompass |
+| Quly Thu Chi | TsuThuChi |
+
+- Đổi tên hiển thị `MUST NOT` kéo theo đổi định danh máy đọc: mã gói, `applicationId`, tên miền con, slug, tên repo, khoá ký giữ nguyên.
+- Tên trên cửa hàng đã nộp: đổi ở lượt cập nhật kế tiếp của chính sản phẩm đó, theo [`STORE_SUBMISSION.md`](STORE_SUBMISSION.md).
+- Sản phẩm đã ngừng phát triển (nhóm Lưu trữ) giữ tên cũ. Trò chơi đặt tên riêng theo nội dung, không buộc tiền tố `Tsu`.
 
 ### 3.1. Danh sách ứng dụng trên tsumind.com (từ v3.8.0)
 
@@ -287,14 +311,14 @@ Site có đăng nhập:
 - Kiểm tự động: E2E nhận diện trạng thái đăng nhập bằng `header button[aria-controls]` trỏ tới khối tài khoản. Mẫu tham
   chiếu: `tsumind` `packages/ui/src/components/SiteHeader.tsx` (PR #251, id `tsu-user-menu`).
 
-### 4.4. Khối "Thuộc hệ sinh thái TsuMIND" (từ v10.1.0)
+### 4.4. Khối "Một sản phẩm của TsuMIND" (từ v10.1.0, đổi chữ v4.8.0)
 
 Thay dần khối "nhà làm" cũ theo lộ trình [`TSUMIND_MIGRATION.md`](TSUMIND_MIGRATION.md) (website gốc ở Phase TM6,
 repo sản phẩm ở Phase TM7 - **chưa repo nào tự đổi trước phiếu `TM7`**):
 
 - Vị trí: chân trang, trên hàng bản quyền. Nội dung: logo ngang TsuMIND (`horizontal/tsumind-logo-horizontal-240w` nền tối,
-  `-light-240w` nền sáng, cao 28-32px, `<picture>` AVIF/WebP/PNG) + dòng "Thuộc hệ sinh thái TsuMIND", liên kết về trang chủ hệ sinh thái.
-- Giai đoạn chuyển tiếp ghi "TsuMIND (trước đây là TsuDEV)"; liên kết trỏ `https://tsumind.com`.
+  `-light-240w` nền sáng, cao 28-32px, `<picture>` AVIF/WebP/PNG) + dòng "Một sản phẩm của TsuMIND", liên kết về `https://tsumind.com`. Dòng cũ "Thuộc hệ sinh thái TsuMIND" đổi ở lượt phát hành kế tiếp của từng sản phẩm.
+- Không ghi câu chuyển tiếp về tên cũ (mục 3).
 - Bản quyền: `© {năm} TsuMIND`.
 - App desktop/di động: cùng khối ở màn Giới thiệu (About), không ở màn chính.
 - Cách viết tên, màu, cỡ tối thiểu: [`BRAND_GUIDELINES.md`](BRAND_GUIDELINES.md).
@@ -538,8 +562,26 @@ Sản phẩm có hồ sơ công khai (`/nguoi-dung/{ten-dinh-danh}`):
 | Bản ghi | Record, Mục, Dòng dữ liệu |
 | Lưu thay đổi | Cập nhật, Submit |
 
+- Nền tảng TsuMIND, các sản phẩm của TsuMIND: không dùng "hệ sinh thái TsuMIND" trên bề mặt người dùng thấy (mục 1).
 - Ngày `DD/MM/YYYY`, ngày giờ `HH:mm DD/MM/YYYY`, theo `AGENTS.md` mục 7.
 - Chỉ dùng gạch ngang ngắn `-` trong mọi chuỗi hiển thị, theo `AGENTS.md` mục 7.
+
+### 8.1. Nội dung giới thiệu (từ v4.8.0, chủ dự án chốt 02/01/2027)
+
+Áp cho website, app, hồ sơ cửa hàng, README và mô tả repo của mọi sản phẩm, kể cả trò chơi.
+
+1. **Giới thiệu TsuMIND, không giới thiệu cá nhân.** `MUST NOT` có tiểu sử, ảnh chân dung, chức danh, biệt danh, mạng xã hội cá nhân,
+   số điện thoại, địa chỉ nhà hay mã số thuế cá nhân. Liên hệ qua hộp thư chung ([`EMAIL.md`](EMAIL.md)). Chân trang và trang pháp lý
+   theo [`../templates/legal/FOOTER_OWNER.md`](../templates/legal/FOOTER_OWNER.md).
+2. **Không tự nhận tư cách chưa có.** `MUST NOT` ghi "công ty", "doanh nghiệp", "pháp nhân", mã số doanh nghiệp, "đã được cấp phép"
+   hay số giấy phép khi chưa có giấy tương ứng. Có giấy thì chủ dự án bổ sung; agent không tự điền.
+3. **Mô tả trung tính, kiểm chứng được.** Nói sản phẩm làm gì và chạy ở đâu. Không dùng các cụm "mã nguồn mở", "miễn phí",
+   "không quảng cáo", "không tài khoản", "không thu thập dữ liệu", "không telemetry" làm lời giới thiệu. Tuyên bố về dữ liệu chỉ ghi ở trang
+   quyền riêng tư của chính sản phẩm, đúng với mã đang phát hành, và sửa cùng lượt khi tính năng đổi (ví dụ thêm đăng nhập).
+4. **Trò chơi.** Mô tả lối chơi và nền tảng; trò chơi chưa hoàn thiện ghi "đang phát triển". Không lời mời gọi, không so sánh hơn nhất.
+   Thủ tục pháp lý do chủ dự án tự xử lý, không chặn Phase; nội dung vẫn phải đúng điểm 2.
+5. **Ghi công dự án gốc** (sản phẩm dựa trên mã của bên khác) đặt ở `NOTICE` và trang chi tiết của sản phẩm, không ở thẻ danh sách.
+6. Không có mục ủng hộ, donate ([`PRODUCT_POLICY.md`](PRODUCT_POLICY.md) mục 3.7).
 
 ---
 
