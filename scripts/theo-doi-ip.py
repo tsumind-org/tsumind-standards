@@ -5,7 +5,7 @@
   theo-doi-ip.py cai    cài bộ hẹn giờ của người dùng, chạy `ghi` mỗi giờ khi máy bật
   theo-doi-ip.py go     gỡ bộ hẹn giờ (giữ sổ)
   theo-doi-ip.py xem    bảng IP đã gặp; chỉ hiện IP đầy đủ khi chủ dự án chạy ở terminal thật và gõ CO, còn lại hiện `mạng 1`, `mạng 2`...
-  tsu-kv --tai-khoan may-dieu-phoi chay ip-tsumind-hop-le -- python3 -I theo-doi-ip.py kiem
+  tsu-kv --tai-khoan may-agent-ghi chay ip-tsumind-hop-le -- python3 -I theo-doi-ip.py kiem
                         kiểm cú pháp IP_NHA, IP_CO_QUAN trong kho và IP hiện tại có nằm trong đó không; không in IP
 
 Mã thoát: 0 đạt, 1 không đạt, 2 sai cách dùng hoặc không đo được IP.

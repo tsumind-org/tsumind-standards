@@ -45,10 +45,10 @@ chk("chưa nối kho: câu lỗi chỉ đúng quy trình mỗi máy một token"
 chk("trạng thái: chưa nối được ghi riêng, giữ mục cũ", tt()["may-agent-ghi"]["kq"] == "chua-noi" and tt()["may-agent-doc"]["kq"] == "dat")
 c, o = run("--tai-khoan", "../la", "kiem"); chk("trạng thái: tài khoản lạ không được ghi", c == 1 and set(tt()) == {"may-agent-doc", "may-agent-ghi"})
 open(TT, "w").write("hong{"); c, o = run("kiem"); chk("trạng thái: tệp hỏng thì ghi lại, lệnh vẫn đạt", c == 0 and set(tt()) == {"may-agent-doc"})
-c, o = run("--tai-khoan", "may-dieu-phoi", "xac-minh"); chk("trạng thái: xac-minh không vào được kho ghi loi", c == 1 and tt()["xac-minh"]["kq"] == "loi")
+c, o = run("--tai-khoan", "may-agent-ghi", "xac-minh"); chk("trạng thái: xac-minh không vào được kho ghi loi", c == 1 and tt()["xac-minh"]["kq"] == "loi")
 def dat_cu(): json.dump({"may-agent-doc": {"kq": "dat", "luc": 1}, "xac-minh": {"kq": "dat", "can_sua": 0, "luc": 1}}, open(TT, "w"))
 def voi_bws(nd, *a):  # chạy với bws giả khác, tài khoản điều phối mượn khoá thử
-    f = H + "/bws-khac"; open(f, "w").write(nd); os.chmod(f, 0o700); k = CFG + "/bws-may-dieu-phoi.env"
+    f = H + "/bws-khac"; open(f, "w").write(nd); os.chmod(f, 0o700); k = CFG + "/bws-may-agent-ghi.env"
     shutil.copy(CFG + "/bws-may-agent-doc.env", k); os.chmod(k, 0o600); ENV["TSU_KV_BWS"] = f
     try:
         return run(*a)
@@ -56,7 +56,7 @@ def voi_bws(nd, *a):  # chạy với bws giả khác, tài khoản điều phố
         ENV["TSU_KV_BWS"] = FAKE; os.unlink(k)
 for ten, nd in (("kho rỗng", "#!/bin/sh\necho '[]'\n"), ("JSON sai khuôn", "#!/bin/sh\necho '[1]'\n"), ("bws hỏng", "\x7fELFhong")):
     dat_cu(); c, o = voi_bws(nd, "kiem"); chk(f"trạng thái: {ten} thì kiem không để lại dat", c == 1 and tt()["may-agent-doc"]["kq"] == "loi")
-    dat_cu(); c, o = voi_bws(nd, "--tai-khoan", "may-dieu-phoi", "xac-minh"); chk(f"trạng thái: {ten} thì lượt tuần ghi loi", c == 1 and tt()["xac-minh"]["kq"] == "loi")
+    dat_cu(); c, o = voi_bws(nd, "--tai-khoan", "may-agent-ghi", "xac-minh"); chk(f"trạng thái: {ten} thì lượt tuần ghi loi", c == 1 and tt()["xac-minh"]["kq"] == "loi")
 for ten, nd in (("ký tự lạ", '{"x":"\\ud800"}'), ("lồng quá sâu", "[" * 200000)):
     open(TT, "w").write(nd); c, o = run("kiem"); chk(f"trạng thái: tệp {ten} không làm hỏng lệnh", c == 0 and set(tt()) == {"may-agent-doc"})
 with open(TT + ".khoa", "w") as kh:
@@ -294,7 +294,7 @@ for h_ in ("2027-99-99", "2020-01-01"):
     c, o, s = ghi("c", "X_TOKEN", "--ghi-chu", f"x; han={h_}"); chk(f"ghi: từ chối han={h_}", c == 1 and not kho("C__X_TOKEN"))
 c, o, s = ghi("storage-x", "X_TOKEN", *NC, vao=f"  {G} \n"); chk("ghi: STORAGE không bị chặn nhầm, cắt khoảng trắng", c == 0 and kho("STORAGE_X__X_TOKEN")["value"] == G)
 c, o, s = ghi("b", "X_TOKEN", *NC, "--ghi-de"); chk("ghi: từ chối bí mật ở project khác", c == 1 and kho("B__X_TOKEN")["value"] == V1)
-for tk in ("may-agent-doc", "may-dieu-phoi"):
+for tk in ("may-agent-doc", "may-khoi-phuc"):
     c, o, s = ghi("c", "X_TOKEN", *NC, tk=tk); chk(f"ghi: {tk} bị từ chối", c == 1 and not kho("C__X_TOKEN"))
 for ten, bo, bien, vao in (("khoá ký", "c", "RELEASE_SIGNING_SECRET", G), ("bó khách", "ubnd-x", "X_TOKEN", G), ("khoá riêng", "c", "X_TOKEN", "-----BEGIN PRIVATE KEY-----"),
                            ("nhiều dòng", "c", "X_TOKEN", "a\nb"), ("rỗng", "c", "X_TOKEN", "")):
@@ -316,6 +316,39 @@ c, o = run("--tai-khoan", "may-agent-ghi", "chay", "doc", "--", "true"); chk("ch
 for bien in ("GH_HOST", "NODE_TLS_REJECT_UNAUTHORIZED", "REQUESTS_CA_BUNDLE", "OPENSSL_CONF", "GOFLAGS"):
     fx["secrets"][-1]["key"] = f"DOC__{bien}"; json.dump(fx, open(FG, "w"))
     c, o = run("--tai-khoan", "may-agent-ghi", "chay", "doc", "--", "true"); chk(f"chay: từ chối {bien}", c == 1 and bien in o)
+# --- Ngăn khôi phục (ADR-0073) ---
+KP = "AGE-SECRET-KEY-1" + "0" * 58; FK, GOI = H + "/fk.json", H + "/goi"; NK = H + "/.local/state/tsumind/kv-nhat-ky.tsv"
+open(H + "/bws-kp", "w").write(open(FAKE).read().replace(repr(FX), repr(FK)).replace("a = sys.argv[1:]", f"a = sys.argv[1:]; open({GOI!r}, 'a').write('x')", 1)); os.chmod(H + "/bws-kp", 0o700)
+shutil.copy(CFG + "/bws-may-agent-doc.env", CFG + "/bws-may-khoi-phuc.env"); os.chmod(CFG + "/bws-may-khoi-phuc.env", 0o600)
+def ngan(pj=("tsumind-khoi-phuc",), muc=(("KHOI_PHUC__AGE_SECRET_KEY", KP),)):
+    json.dump({"projects": [{"id": f"k{n}", "name": x} for n, x in enumerate(pj)], "secrets": [{"id": f"m{n}", "projectId": "k0", "key": k, "value": v, "note": ""} for n, (k, v) in enumerate(muc)]}, open(FK, "w"))
+def lay(*a, tk="may-khoi-phuc", dich="ong", them=("--viec", "dien-tap", "--ly-do", "thu\tcot\nmoi")):
+    """-> (mã, chữ in ra, dữ liệu trong ống, số lần gọi bws)"""
+    if os.path.exists(GOI): os.unlink(GOI)
+    r_, w_ = os.pipe(); tep = os.open(H + "/dich", os.O_CREAT | os.O_RDWR, 0o600); so_fd = {"ong": w_, "tep": tep, "dong": 999}[dich]
+    r = subprocess.run(["python3", KV, "--tai-khoan", tk, *(a or ("khoi-phuc-khoa", "--fd", str(so_fd), *them))], env=dict(ENV, TSU_KV_BWS=H + "/bws-kp"), capture_output=True, text=True, pass_fds=(w_, tep))
+    os.close(w_); os.close(tep); du = b""
+    with os.fdopen(r_, "rb") as f: du = f.read()
+    return r.returncode, r.stdout + r.stderr, du, len(open(GOI).read()) if os.path.exists(GOI) else 0
+ngan(); c, o, du, n = lay(); nk = open(NK).read(); dong = [x for x in nk.splitlines() if "khoi-phuc-khoa" in x]
+chk("khôi phục: khoá chỉ vào ống, không in", c == 0 and du == KP.encode() + b"\n" and KP not in o)
+chk("khôi phục: nhật ký hai dòng (xin, đã đưa), không có khoá, lý do không làm vỡ cột", len(dong) == 2 and "xin - " in dong[0] and "đã đưa" in dong[1] and "thu cot moi" in dong[0] and KP not in nk)
+c, o, du, n = lay(tk="may-agent-doc"); chk("khôi phục: tài khoản khác bị từ chối", c == 1 and not du and n == 0)
+for d in ("tep", "dong"):
+    c, o, du, n = lay(dich=d); chk(f"khôi phục: đích {d} bị từ chối trước khi gọi kho", c == 1 and n == 0 and os.path.getsize(H + "/dich") == 0)
+c, o, du, n = lay("khoi-phuc-khoa", "--fd", "1", "--viec", "x", "--ly-do", "y"); chk("khôi phục: không ghi ra stdout", c == 1 and n == 0 and KP not in o)
+c, o, du, n = lay(them=("--viec", "x", "--ly-do", "  ")); chk("khôi phục: thiếu lý do bị từ chối", c == 1 and n == 0 and not du)
+for ten, kw in (("project thừa", {"pj": ("tsumind-khoi-phuc", "tsumind-doc")}), ("mục thừa", {"muc": (("KHOI_PHUC__AGE_SECRET_KEY", KP), ("A__B", "c"))}), ("ngăn trống", {"muc": ()}),
+                ("khoá sai dạng", {"muc": (("KHOI_PHUC__AGE_SECRET_KEY", "khong-phai-khoa-NR"),)})):
+    ngan(**kw); c, o, du, n = lay(); chk(f"khôi phục: {ten} thì không đưa khoá", c == 1 and not du and KP not in o and "khong-phai-khoa-NR" not in o)
+ngan()
+for l in (("liet-ke",), ("chay", "khoi-phuc", "--", "true"), ("nap", "khoi-phuc"), ("xac-minh",)):
+    c, o, du, n = lay(*l); chk(f"khôi phục: lệnh {l[0]} bị từ chối, không gọi kho", c == 1 and n == 0 and KP not in o)
+c, o, du, n = lay("kiem"); chk("khôi phục: kiem đạt khi đúng một project", c == 0 and "tsumind-khoi-phuc" in o)
+ngan(pj=("tsumind-khoi-phuc", "tsumind-doc")); c, o, du, n = lay("kiem"); chk("khôi phục: kiem báo thừa project", c == 1 and "sai quyền" in o)
+c, o, du, n = lay("kiem", tk="may-agent-doc"); chk("khôi phục: tài khoản thường đọc được ngăn thì kiem báo sai quyền", c == 1 and "sai quyền" in o)
+ngan(); os.rename(NK, NK + ".cu"); os.mkdir(NK); c, o, du, n = lay(); os.rmdir(NK); os.rename(NK + ".cu", NK)
+chk("khôi phục: nhật ký không ghi được thì không gọi kho", c == 1 and n == 0 and not du and "Traceback" not in o)
 sai = [t for t, d in ok if not d]
 print(f"{len(ok) - len(sai)}/{len(ok)} dat"); print("SAI:", sai)
 sys.exit(1 if sai else 0)

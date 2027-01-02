@@ -28,12 +28,12 @@ Bitwarden Secrets Manager (gói Free, máy chủ US) giữ token nền tảng; a
 1. Thanh bên trái: **New organization** → tên `TsuMIND`, gói **Free**. Bật **Secrets Manager** cho tổ chức (Free: 2 người, 3 project,
    3 machine account - xác nhận lại con số trên màn hình; khác ⇒ báo agent cập nhật ADR-0007).
 2. Chuyển sang sản phẩm **Secrets Manager** (biểu tượng ô lưới góc trên phải) → **Projects** → tạo 3 project:
-   `tsumind-doc`, `tsumind-ghi`, `tsumind-dieu-phoi`.
+   `tsumind-doc`, `tsumind-ghi`, `tsumind-khoi-phuc` (chỉ chứa khoá khôi phục, ADR-0073).
 3. **Secrets** → New secret, cho từng biến của mỗi tệp token (tên theo ADR-0007 mục 3.3):
    - Name: `<BO>__<BIEN>`, vd. `CLOUDFLARE_TSUMIND_CHI_DOC__CLOUDFLARE_API_TOKEN`
    - Value: dán token TRỰC TIẾP từ trang nền tảng (không qua chat/terminal)
    - Notes: quyền tóm tắt + `han=YYYY-MM-DD` (không chứa giá trị)
-   - Project: đúng tầng (tầng 3 chỉ đọc ⇒ `tsumind-doc`; tầng 1/2 ⇒ `tsumind-ghi`; DNS/WAF/Access/ruleset ⇒ `tsumind-dieu-phoi`)
+   - Project: đúng tầng (tầng 3 chỉ đọc ⇒ `tsumind-doc`; tầng 1/2 và DNS/WAF/Access/ruleset ⇒ `tsumind-ghi`). Không thêm gì vào `tsumind-khoi-phuc`
 
    **Cách nhanh khi token đã nằm trong tệp `.env` máy** (KV1, đã dùng lần đầu 02/12/2026 cho 6 bí mật): agent tạo tệp nhập, chủ dự án nhập
    bằng giao diện web, agent xoá ngay - giá trị không qua chat/terminal/clipboard:
@@ -55,13 +55,13 @@ Bitwarden Secrets Manager (gói Free, máy chủ US) giữ token nền tảng; a
 4. **Machine accounts** → tạo 3 tài khoản và cấp quyền **Can read** (chỉ `may-agent-ghi` ở `tsumind-ghi` chọn "Can read, write"):
    - `may-agent-doc` → `tsumind-doc`
    - `may-agent-ghi` → `tsumind-doc`, `tsumind-ghi`
-   - `may-dieu-phoi` → cả ba project
+   - `may-khoi-phuc` → **chỉ** `tsumind-khoi-phuc`
 5. Mỗi machine account → tab **Access tokens** → New access token, tên `<tai-khoan>-<máy>-<YYYYMMDD>` (vd. `may-agent-doc-lm-20261226`; mỗi máy một token riêng, ADR-0052), **Expires: 90 ngày**. Token chỉ hiện MỘT lần.
 
 **1.3 Đưa access token vào máy** - mở cửa sổ WSL RIÊNG (không phải phiên agent):
 
 ```bash
-bash scripts/kv/dat-khoa-may.sh vp    # hoặc dell, lm, asus: làm lần lượt ba tài khoản, gồm cả bước 1.2 điểm 5, dọn clipboard và sổ hạn
+bash scripts/kv/dat-khoa-may.sh vp    # hoặc dell, lm, asus: làm lần lượt hai tài khoản, gồm cả bước 1.2 điểm 5, dọn clipboard và sổ hạn
 ```
 
 Làm tay từng tài khoản:
@@ -69,7 +69,7 @@ Làm tay từng tài khoản:
 ```bash
 tsu-kv dat-khoa may-agent-doc     # dán access token khi được hỏi (không hiện trên màn hình), tự kiểm đăng nhập
 tsu-kv dat-khoa may-agent-ghi
-tsu-kv dat-khoa may-dieu-phoi
+tsu-kv dat-khoa may-khoi-phuc     # chỉ ở máy `dell`, hoặc máy thay thế khi khôi phục (ADR-0073)
 ```
 
 Sau đó xoá token khỏi clipboard (Win+V → Clear all) và ghi sổ hạn (agent ghi được: `so-han.py them`, tên token, hạn 90 ngày).
@@ -78,7 +78,7 @@ Khuôn dòng sổ hạn: `tep=bws-<tk>.env`, `bien=BWS_ACCESS_TOKEN`, `nen_tang=
 Máy Linux gốc (laptop LM): dùng cửa sổ terminal thật (tmux hoặc terminal của màn hình nền), không dùng ô nhập của Claude Code hay tiền tố `!`. Xong thì chép đè một chữ bất kỳ
 lên clipboard và đóng cửa sổ trình duyệt riêng tư.
 
-Nối xong: `tsu-kv --tai-khoan <tk> kiem` mã 0 cho cả ba tài khoản, rồi cập nhật dòng nối kho trong `logs/STATE.md`.
+Nối xong: `tsu-kv --tai-khoan <tk> kiem` mã 0 cho từng tài khoản đã đặt, rồi cập nhật dòng nối kho trong `logs/STATE.md`.
 Không có terminal riêng: báo agent chạy `tsu-nhan-bi-mat` (clipboard, tự dọn Win+V) - đường dự phòng.
 
 **1.4 Kho của khách** (ADR-0007 mục 3 điểm 9, phiếu XD-0012) - bí mật khách KHÔNG vào tổ chức TsuMIND. Ví dụ UBND (`xanuicam.vn`):
@@ -97,12 +97,12 @@ Agent repo `xanuicam/ubnd` dùng: `tsu-kv --tai-khoan may-ubnd chay ubnd-cloudfl
 **1.5 Danh sách IP hợp lệ** (ADR-0053) - chủ dự án nhập trên web, không gửi IP qua chat:
 
 1. Lấy IP: đang ở mạng nào thì mở `https://www.cloudflare.com/cdn-cgi/trace` bằng trình duyệt ở mạng đó (tắt VPN/WARP), chép giá trị sau `ip=`.
-2. Secrets Manager › **Secrets** › New secret, project `tsumind-dieu-phoi`, tạo hai mục:
+2. Secrets Manager › **Secrets** › New secret, project `tsumind-ghi`, tạo hai mục:
    - Name `IP_TSUMIND_HOP_LE__IP_NHA`, Value: IP ở nhà
    - Name `IP_TSUMIND_HOP_LE__IP_CO_QUAN`, Value: các IP ở cơ quan, cách nhau bằng dấu phẩy
 3. Không nhập IP mạng di động, IP nội bộ (`192.168.`, `10.`, `172.16.`-`172.31.`), hay dải rộng hơn `/24`.
    IP có dấu `:` là IPv6: giữ bốn nhóm đầu rồi thêm `::/64`, vd. `2606:4700:1:2::/64`.
-4. Agent kiểm, không in IP: `tsu-kv --tai-khoan may-dieu-phoi chay ip-tsumind-hop-le -- python3 -I scripts/theo-doi-ip.py kiem`.
+4. Agent kiểm, không in IP: `tsu-kv --tai-khoan may-agent-ghi chay ip-tsumind-hop-le -- python3 -I scripts/theo-doi-ip.py kiem`.
 
 ## 2. Agent cài và dùng
 
@@ -114,7 +114,7 @@ tsu-kv liet-ke                            # tên bó, biến, project, độ dà
 tsu-kv chay cloudflare-tsumind-pages -- npx wrangler pages deploy dist     # ưu tiên: không ghi đĩa
 tsu-kv chay cloudflare-tsumind-chi-doc -- bash -c 'curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/user/tokens/verify -o /dev/null -w "%{http_code}\n"'
 tsu-kv chay cloudflare-tsumind-chi-doc --tep ENV_FILE -- bash -c 'cong-cu --env-file "$ENV_FILE"'   # công cụ chỉ đọc tệp: tệp trên tmpfs, tự xoá
-tsu-kv --tai-khoan may-dieu-phoi xac-minh # token từng bó còn sống không, hạn có khớp ghi chú và sổ hạn không (mã 3 khi có bó cần sửa, mã 1 khi không kiểm được kho)
+tsu-kv --tai-khoan may-agent-ghi xac-minh # token từng bó còn sống không, hạn có khớp ghi chú và sổ hạn không (mã 3 khi có bó cần sửa, mã 1 khi không kiểm được kho)
 tsu-kv nap cloudflare-tsumind-chi-doc     # chỉ khi chuyển đổi (ADR-0058); trước đây: khi công cụ chỉ đọc được tệp: ghi ~/.config/tsumind/<bo>.env (600), giữ biến khác
 tsu-kv so-sanh cloudflare-tsumind-chi-doc ~/.config/tsumind/cloudflare-tsumind-chi-doc.env
 ```

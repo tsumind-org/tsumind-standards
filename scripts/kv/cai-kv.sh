@@ -39,3 +39,7 @@ if [ ! -f "$CFG/bws/config" ]; then
 fi
 chmod 600 "$CFG/bws/config"
 echo "[cai-kv] đã cài: $("$BIN/bws" --version) (sha256 khớp ghim), tsu-kv, tsu-nhan-bi-mat, tsu-clip.ps1; cấu hình bws: US, không cache phiên"
+# Timer hằng tuần ghi sẵn tên tài khoản: bản cũ gọi tài khoản đã bỏ thì tuần nào cũng trượt.
+if [ -f "$HOME/.config/systemd/user/tsumind-kv-xac-minh.timer" ]; then
+  bash "$HERE/lich-xac-minh.sh" cai || echo "[cai-kv] LƯU Ý: chưa cập nhật được lịch kiểm hằng tuần, chạy: bash scripts/kv/lich-xac-minh.sh cai" >&2
+fi

@@ -26,7 +26,7 @@
 
 1. Tạo token/ứng dụng trên trang nền tảng theo bảng giá trị agent soạn (mục 3-6).
 2. Dán giá trị **TRỰC TIẾP** vào Bitwarden Secrets Manager (không qua chat/terminal): tên `<BO>__<BIEN>`, ghi chú `quyền tóm tắt; han=YYYY-MM-DD`,
-   project theo tầng - `tsumind-doc` (chỉ đọc) · `tsumind-ghi` (tầng 1/2) · `tsumind-dieu-phoi` (DNS, WAF, Access, ruleset, IAM). Chi tiết:
+   project theo tầng - `tsumind-doc` (chỉ đọc) · `tsumind-ghi` (tầng 1/2; cả DNS, WAF, Access, ruleset, IAM - chỉ phiên điều phối dùng) · `tsumind-khoi-phuc` (chỉ khoá khôi phục, ADR-0073). Chi tiết:
    `scripts/kv/README.md` mục 1.2.
 3. Ghi sổ hạn: `python3 ~/.claude/hooks/so-han.py them ...` (mọi agent nhắc từ 3 ngày trước hạn, `AGENT_PROTOCOL.md` mục 7.5). Hạn: ghi production <= 30 ngày, còn lại <= 90 ngày.
    Nền tảng không đặt được hạn (Telegram, khoá JSON Google không có Organization) ⇒ vẫn ghi sổ 90 ngày để xoay.
@@ -90,7 +90,7 @@ ADR-0008: sản phẩm dữ liệu-ở-thiết-bị KHÔNG có tài khoản/đă
 - Tạo **Account API token** (Manage Account › Account API Tokens; My Profile › API Tokens chỉ cho token người dùng - không dùng khi account
   token làm được). Mỗi nhóm quyền một token, lọc IP máy khi được, hạn theo mục 1 điểm 3.
 - Nhóm hiện có trên máy (tầng 1/3): `cloudflare-tsumind-{pages,workers,turnstile,chi-doc}`, `cloudflare-tsumind-dns`.
-- Nhóm điều phối (chỉ phiên điều phối dùng, project kho `tsumind-dieu-phoi`, KHÔNG gộp vào token Pages/Workers): Zone › DNS: Edit,
+- Nhóm điều phối (chỉ phiên điều phối dùng, project kho `tsumind-ghi`, KHÔNG gộp vào token Pages/Workers): Zone › DNS: Edit,
   Zone › Workers Routes: Edit, Account › Workers Scripts: Edit (Custom Domain), Zone › Config Rules/Transform Rules/WAF: Edit cho
   `apply-zone.sh` của tsumind-infra - chỉ đúng zone `tsumind.com`/`tsudev.com`.
 - `MUST NOT` cấp `User › API Tokens: Edit` (token người dùng) cho token nào của agent. Token gốc Cloudflare là **Account** API token chỉ
@@ -111,7 +111,7 @@ ADR-0008: sản phẩm dữ liệu-ở-thiết-bị KHÔNG có tài khoản/đă
 - `render.env`: đã vào kho 26/12/2026 (bó `render-tsumind-tao-token`, mục 8); tệp cũ xoá theo ADR-0058 sau khi script chạy qua kho.
 - Nhiều token còn ở tệp `.env` máy, chưa vào kho ⇒ chuyển theo `scripts/kv/README.md` (`tsu-kv tao-tep-nhap`).
 - Bó `cloudflare-tsumind-dns` đang ở project `tsumind-ghi` với ghi chú `han=2026-02-01` (sai) ⇒ chủ dự án sửa ghi chú + sổ hạn và chuyển sang
-  `tsumind-dieu-phoi` theo mục 5.
+  `tsumind-ghi` theo mục 5.
 
 ## 8. Token gốc theo nền tảng (ADR-0031, 10/12/2026)
 

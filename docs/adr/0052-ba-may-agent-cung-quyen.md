@@ -11,10 +11,11 @@ Phiên điều phối đã đề xuất không cấp quyền ghi cho laptop LM v
 
 ## 2. Quyết định
 
-1. TSUMIND-DEV, laptop DELL và laptop LM được nối kho với cùng ba machine account: `may-agent-doc`, `may-agent-ghi`, `may-dieu-phoi`.
+1. TSUMIND-DEV, laptop DELL và laptop LM được nối kho với cùng hai machine account: `may-agent-doc`, `may-agent-ghi`.
+   Tài khoản `may-dieu-phoi` đã bỏ; `may-khoi-phuc` bình thường chỉ đặt ở `dell` ([ADR-0073](0073-khoa-khoi-phuc-o-ngan-rieng.md), v@BAN_KE@).
    Máy thứ tư `asus` (01/01/2027) chưa nằm trong quyết định này: nối tài khoản nào do chủ dự án chọn khi tự chạy `dat-khoa-may.sh`.
 2. **Mỗi máy một access token riêng** (`MUST`), tên `<machine account>-<tên máy>-<YYYYMMDD>`, hạn 90 ngày. `MUST NOT` chép access token từ máy này sang máy khác.
-   Mất một máy thì thu hồi đúng ba token của máy đó, máy khác không bị ảnh hưởng.
+   Mất một máy thì thu hồi đúng các token của máy đó, máy khác không bị ảnh hưởng.
 3. Quyền như nhau là ở **máy**. Việc theo **phiên** không đổi: chỉ phiên điều phối tạo token và ghi nhóm hạ tầng nhạy (DNS, tên miền, WAF, Access), đang chạy ở máy nào cũng được.
 4. Laptop LM giữ kho sao lưu của máy khác, nên agent ở đó `MUST NOT` xoá, sửa hay hạ chính sách giữ của kho sao lưu; kho vẫn chỉ nhận ghi thêm từ máy khác (ADR-0040).
 5. Không đổi: khoá ký và khoá updater, duyệt Environment ký, việc tốn tiền và xoá dữ liệu đang chạy vẫn do chủ dự án.

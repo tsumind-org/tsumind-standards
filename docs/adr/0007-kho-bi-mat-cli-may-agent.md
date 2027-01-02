@@ -38,7 +38,9 @@ repo, nên 50+ repo vẫn chỉ cần 3 nhóm. Hạn mức kiểm lại lúc t�
    | --- | --- | --- | --- | --- |
    | `tsumind-doc` | tầng 3 chỉ đọc | `may-agent-doc` | `tsumind-doc` | `~/.config/tsumind/bws-may-agent-doc.env` |
    | `tsumind-ghi` | tầng 1 + tầng 2 TsuMIND | `may-agent-ghi` | `tsumind-doc`, `tsumind-ghi` | `~/.config/tsumind/bws-may-agent-ghi.env` |
-   | `tsumind-dieu-phoi` | nhóm hạ tầng nhạy (DNS, WAF, Access, ruleset) | `may-dieu-phoi` | cả ba | `~/.config/tsumind/bws-may-dieu-phoi.env` |
+   | `tsumind-khoi-phuc` | chỉ khoá khôi phục của kho khoá ([ADR-0073](0073-khoa-khoi-phuc-o-ngan-rieng.md)) | `may-khoi-phuc` | chỉ `tsumind-khoi-phuc` | `~/.config/tsumind/bws-may-khoi-phuc.env` |
+
+   Trước `v@BAN_KE@` dòng cuối là `tsumind-dieu-phoi` (nhóm hạ tầng nhạy, tài khoản `may-dieu-phoi`). Nhóm đó nay ở `tsumind-ghi`; vẫn chỉ phiên điều phối dùng.
 
 3. **Bó bí mật = tệp ADR-0003**: tên bí mật trong kho là `<BO>__<BIEN>`, `<BO>` = tên tệp ADR-0003 không đuôi viết hoa, `-` thành `_`.
    Vd. tệp `cloudflare-tsumind-chi-doc.env` (biến `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) ⇒ bí mật
