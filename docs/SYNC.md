@@ -1,4 +1,4 @@
-# ĐỒNG BỘ BỘ QUY ƯỚC - repo con luôn ở trạng thái mới nhất (v3.3.0)
+# ĐỒNG BỘ BỘ QUY ƯỚC - repo con luôn ở trạng thái mới nhất (v3.4.0)
 
 > Quy ước chỉ có giá trị khi mọi repo thực sự đang chạy cùng một bản. Tài liệu
 > này mô tả cơ chế bắt buộc để repo con biết mình đang ở bản nào, và biết ngay
@@ -120,6 +120,14 @@ rebase lên `main` sau khi PR đầu đã gộp. PR thay hàng loạt (gạch d�
 **Vì sao:** `.standards/` đã hơn 200 tệp; gộp chung với hồ sơ repo dễ vượt 300 tệp, ngưỡng API diff GitHub từ chối (HTTP 406) - người rà và
 `duyet-pr.py` không đọc được diff nên không duyệt được. Tách riêng thì PR đầu rà bằng cách đối chiếu `MANIFEST.sha256`
 (`./scripts/sync-standards.sh --check`), PR sau đọc được toàn diff. Nguồn: phiếu KN-0036 (wedding-sumy, 08/12/2026).
+
+**Gói đồng bộ tự nó đã quá 300 tệp (từ `v14.3.0`, khoảng 340 tệp):** tách lần đồng bộ đầu thành hai PR, gộp lần lượt:
+
+1. PR thứ nhất chỉ `.standards/docs/`.
+2. PR thứ hai là phần còn lại của `.standards/`, `.standards-version` và hai script; rebase lên `main` sau khi PR thứ nhất đã gộp.
+   `./scripts/sync-standards.sh --check` `MUST` đạt ở PR này.
+
+Đếm trước khi mở PR: `git diff --name-only origin/main...HEAD | wc -l`. Nguồn: repo `game-rank`, 02/01/2027.
 
 ## 4. Cập nhật định kỳ
 

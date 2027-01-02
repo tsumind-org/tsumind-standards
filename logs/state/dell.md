@@ -2,6 +2,12 @@
 
 Chỉ máy `dell` ghi. Mục mới ở đầu. Hàng đợi chung ở `logs/STATE.md`.
 
+## 02/01/2027 - nối lại kho Bitwarden, website La bàn
+
+- Hai tài khoản máy `may-agent-doc`, `may-agent-ghi` bị xoá nhầm khi gỡ quyền trên web; chủ dự án đã tạo lại. `dell`, `vp`, `asus` kiểm đạt; `lm` chưa báo lại (#106). Cách tránh: `scripts/kv/README.md` mục 1.7 (#721).
+- ADR-0073 mục 3: xong bước 1-4, đang chờ chủ dự án làm bước 5a.
+- `compass.tsumind.com` đã lên bản mới; `app-la-ban` #188 thêm tự triển khai. Khoá CI hết hạn 01/02/2027. Gói cấu hình web ký hết hạn 21:24 02/02/2027, cần chủ dự án ký lại trước ngày đó (`docs/runbook/khien-web.md` của repo đó).
+
 ## 02/01/2027 - phát hành `14.3.0`
 
 - Gom #715. Chủ dự án chốt bỏ nhãn OPEN/PRIVATE; repo còn nhãn thì gỡ ở lần sửa kế, giữ phần ghi công giấy phép.
