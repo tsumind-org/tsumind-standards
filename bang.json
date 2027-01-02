@@ -16,6 +16,16 @@
    ],
    "viec": "TC1: cong kiem ket noi mang cho may chu xep hang",
    "het": 1798929143
+  },
+  {
+   "may": "dell",
+   "nhanh": "dell/docs/dong-bo-lan-dau",
+   "vung": [
+    "docs/SYNC.md",
+    "logs/state/dell.md"
+   ],
+   "viec": "Tach PR dong bo lan dau (phieu 115), nhat ky dell",
+   "het": 1798947133
   }
  ],
  "the": {
@@ -76,6 +86,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798903933,
+   "may": "dell",
+   "nhanh": "dell/docs/dong-bo-lan-dau",
+   "viec": "nhan",
+   "vung": [
+    "docs/SYNC.md",
+    "logs/state/dell.md"
+   ]
+  },
   {
    "luc": 1798903867,
    "may": "asus",
@@ -1029,20 +1049,6 @@
    "viec": "nhan",
    "vung": [
     "docs/adr/0031-token-goc-agent-tu-quan-ly-token-va-tai-nguyen.md"
-   ]
-  },
-  {
-   "luc": 1798831452,
-   "may": "asus",
-   "nhanh": "asus/docs/dang-nhap-tro-choi",
-   "viec": "nhan",
-   "vung": [
-    "docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md",
-    "docs/adr/0070-sao-luu-van-choi-vao-google-drive-cua-nguoi-choi.md",
-    "docs/adr/0008-du-lieu-tuyet-doi-o-thiet-bi.md",
-    "docs/AUTH_AND_ACCOUNT.md",
-    "docs/INSTALL_LOCATIONS.md",
-    "docs/PLAN.md"
    ]
   }
  ]
