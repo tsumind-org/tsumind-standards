@@ -1,3 +1,3 @@
 muc: minor
 
-- Thiết kế máy chủ xếp hạng trò chơi dùng chung (Phase TC1)
+- Bản nháp thiết kế máy chủ xếp hạng trò chơi dùng chung (Phase TC1), chờ chủ dự án duyệt
