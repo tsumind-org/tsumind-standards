@@ -45,6 +45,12 @@ class T(unittest.TestCase):
             self.dat(may, url)
             self.assertEqual(self.chay(*a), (0, mong))
 
+    def test_dang_remote(self):
+        for url in ("git@github.com:/a/b.git", "github-phu:a/b.git", "HTTPS://github.com/a/b", "http://github.com/a/b.git", "git://github.com/a/b.git",
+                    "ssh://git@github.com:22/a/b.git", "https://ten:gia@github.com/a/b.git"):
+            self.dat("dell", url)
+            self.assertEqual(self.chay("thi-cong"), (0, "Thi công b DELL"), url)
+
     def test_loi_mo(self):
         self.dat("asus", "https://github.com/tsumind-org/tsumind.git")
         ma, ra = self.chay("thi-cong", "W1", "--mo", "64")
@@ -78,7 +84,7 @@ class T(unittest.TestCase):
             self.assertEqual(self.chay(*a), (2, ""), a)
         self.git("config", "tsumind.may", "may-la")
         self.assertEqual(self.chay("dieu-phoi"), (2, ""))
-        for url in ("/tmp", "../x/y", "/home/u/a/b", "https://github.com/a/..", "https://github.com/a/-rf",
+        for url in ("/tmp", "../x/y", "/home/u/a/b", "C:/a/b", "file:///a/b", "github.com:x/a/b", "https://github.com/a/..", "https://github.com/a/-rf",
                     "https://github.com/a/.git", "https://github.com/a/$(id)"):
             self.dat("dell", url)
             self.assertEqual(self.chay("dieu-phoi"), (2, ""), url)
