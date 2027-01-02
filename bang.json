@@ -3,32 +3,6 @@
  "vung": [
   {
    "may": "dell",
-   "nhanh": "dell/feat/khoa-khoi-phuc",
-   "vung": [
-    "docs/adr/0073-khoa-khoi-phuc-o-ngan-rieng.md",
-    "docs/adr/0060-kho-khoa-ma-hoa-tren-onedrive.md",
-    "docs/adr/0052-*",
-    "docs/adr/0007-*",
-    "docs/adr/0053-loc-ip-cho-token-dung-tren-may.md",
-    "docs/adr/0058-agent-chi-dung-token-tu-kho.md",
-    "docs/MACHINE_REBUILD.md",
-    "docs/API_ACCESS.md",
-    "scripts/kho/tsu-kho.py",
-    "scripts/kho/test-tsu-kho.py",
-    "scripts/kv/**",
-    "scripts/agent-hooks/phase-context.py",
-    "scripts/theo-doi-ip.py",
-    "scripts/kho/test-khoi-phuc.py",
-    ".github/workflows/standards.yml",
-    "scripts/check-standards.sh",
-    "docs/SECURITY_BASELINE.md",
-    "scripts/kho/README.md"
-   ],
-   "viec": "ADR-0073 khoá khôi phục",
-   "het": 1798886763
-  },
-  {
-   "may": "dell",
    "nhanh": "dell/fix/adr-0072",
    "vung": [
     "docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md",
@@ -94,6 +68,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798850350,
+   "may": "dell",
+   "nhanh": "dell/feat/khoa-khoi-phuc",
+   "viec": "tra",
+   "cua": [
+    "dell",
+    "dell/feat/khoa-khoi-phuc"
+   ]
+  },
   {
    "luc": 1798850344,
    "may": "dell",
@@ -1058,12 +1042,6 @@
     "dell",
     "dell/docs/tro-choi-khoa-het-van"
    ]
-  },
-  {
-   "luc": 1798809571,
-   "may": "dell",
-   "nhanh": "dell/docs/tro-choi-khoa-het-van",
-   "viec": "giu"
   }
  ]
 }
