@@ -1,27 +1,7 @@
 {
  "v": 1,
- "vung": [
-  {
-   "may": "dell",
-   "nhanh": "dell/feat/bo-cai-mau",
-   "vung": [
-    "templates/bo-cai/**",
-    "scripts/check-bo-cai.py",
-    "scripts/test-check-bo-cai.py",
-    "scripts/check-standards.sh",
-    "scripts/sync-scripts.list",
-    ".github/workflows/standards.yml",
-    "docs/PACKAGING.md"
-   ],
-   "viec": "Khuôn bộ cài và cổng 5y",
-   "het": 1798919678
-  }
- ],
- "the": {
-  "may": "dell",
-  "nhanh": "dell/feat/bo-cai-mau",
-  "het": 1798884721
- },
+ "vung": [],
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -70,6 +50,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798879368,
+   "may": "dell",
+   "nhanh": "dell/feat/bo-cai-mau",
+   "viec": "tra",
+   "cua": [
+    "dell",
+    "dell/feat/bo-cai-mau"
+   ]
+  },
   {
    "luc": 1798879321,
    "may": "dell",
@@ -1030,12 +1020,6 @@
    "may": "dell",
    "nhanh": "dell/feat/tro-choi-quoc-te-va-dang-nhap",
    "viec": "nha"
-  },
-  {
-   "luc": 1798821578,
-   "may": "dell",
-   "nhanh": "dell/feat/tro-choi-quoc-te-va-dang-nhap",
-   "viec": "giu"
   }
  ]
 }
