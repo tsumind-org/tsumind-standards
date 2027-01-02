@@ -1,6 +1,22 @@
 {
  "v": 1,
- "vung": [],
+ "vung": [
+  {
+   "may": "dell",
+   "nhanh": "dell/chore/phat-hanh-1400",
+   "vung": [
+    "docs/AUTH_AND_ACCOUNT.md",
+    "docs/PRODUCT_POLICY.md",
+    "docs/SECURITY_BASELINE.md",
+    "docs/adr/0007-kho-bi-mat-cli-may-agent.md",
+    "docs/adr/0052-ba-may-agent-cung-quyen.md",
+    "docs/adr/0060-kho-khoa-ma-hoa-tren-onedrive.md",
+    "docs/adr/0073-khoa-khoi-phuc-o-ngan-rieng.md"
+   ],
+   "viec": "phát hành v14.0.0",
+   "het": 1798862212
+  }
+ ],
  "the": {
   "may": "dell",
   "nhanh": "dell/chore/phat-hanh-1400",
@@ -49,6 +65,21 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798851412,
+   "may": "dell",
+   "nhanh": "dell/chore/phat-hanh-1400",
+   "viec": "nhan",
+   "vung": [
+    "docs/AUTH_AND_ACCOUNT.md",
+    "docs/PRODUCT_POLICY.md",
+    "docs/SECURITY_BASELINE.md",
+    "docs/adr/0007-kho-bi-mat-cli-may-agent.md",
+    "docs/adr/0052-ba-may-agent-cung-quyen.md",
+    "docs/adr/0060-kho-khoa-ma-hoa-tren-onedrive.md",
+    "docs/adr/0073-khoa-khoi-phuc-o-ngan-rieng.md"
+   ]
+  },
   {
    "luc": 1798851365,
    "may": "dell",
@@ -1008,16 +1039,6 @@
     "scripts/thay-doi.py",
     ".github/workflows/standards.yml",
     "docs/adr/0066-nhieu-may-cung-mot-repo.md"
-   ]
-  },
-  {
-   "luc": 1798810263,
-   "may": "dell",
-   "nhanh": "dell/chore/phat-hanh-v13-197-0",
-   "viec": "tra",
-   "cua": [
-    "dell",
-    "dell/chore/phat-hanh-v13-197-0"
    ]
   }
  ]
