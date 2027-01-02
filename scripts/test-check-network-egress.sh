@@ -646,6 +646,15 @@ g72x 1 g72-l4 b.kt 'p.edit().putString("access_token", t)' "putString của Kotl
 g72x 1 g72-l5 b.dart "prefs.setString('e', account.email);" "lưu email người chơi" "email của người chơi"
 g72x 0 g72-l6 b.js "localStorage.removeItem('access_token');" "dọn mã cũ không bị báo" "LƯU Ý: game_cloud_save"
 g72x 0 g72-l7 b.dart "await secure.write(key: 'g', value: a.accessToken);" "lưu bằng kho khoá" "LƯU Ý: game_cloud_save"
+g72x 0 g72-l8 b.dart "FlutterSecureStorage(aOptions: AndroidOptions(encryptedSharedPreferences: true))
+  .write(key: 'access_token', value: t);" "kho khoá dùng encryptedSharedPreferences" "LƯU Ý: game_cloud_save"
+g72x 0 g72-l9 b.kt 'val p = EncryptedSharedPreferences.create(c, "access_token", k, a, b)' "EncryptedSharedPreferences của Kotlin" "LƯU Ý: game_cloud_save"
+g72x 0 g72-l10 b.dart "await prefs.setInt('diem', d); final h = a.accessToken;" "hai câu lệnh không liên quan" "LƯU Ý: game_cloud_save"
+g72x 0 g72-l11 b.dart "void f(SharedPreferences prefs,
+  String accessToken) {}" "tham số không phải lệnh lưu" "LƯU Ý: game_cloud_save"
+g72x 1 g72-l12 b.dart "(await SharedPreferences.getInstance()).setString('g', a.accessToken);" "lưu qua getInstance" "mã truy cập Google"
+g72x 1 g72-x1 b.dart "await dio.delete('https://rank.tsumind.com/diem');" "lệnh delete tới miền chưa khai" "rank.tsumind.com"
+g72x 1 g72-x2 b.dart "api.delete(a.idToken);" "gửi ID token bằng delete" "định danh Google"
 g72x 1 g72-d1 b.kt 'b.requestIdToken(cid)' "requestIdToken" "định danh Google"
 g72x 1 g72-d2 b.kt 'GoogleIdTokenCredential.createFrom(x)' "GoogleIdTokenCredential" "định danh Google"
 g72x 1 g72-d3 b.dart "const s = 'scope=a%20openid';" "openid sau %20" "định danh Google"
@@ -658,7 +667,7 @@ g72x 0 g72-t3 b.dart "const t = 'Trang web:\\ntsumind.com https%3A%2F%2Ftsumind.
 g72x 1 g72-t4 b.dart "const t = 'a\\nrank.tsumind.com';" "ký tự mã hoá trước miền chưa khai" "'rank.tsumind.com'"
 d=$(gd g72-t5); mkdir -p "$d/app/assets"; echo '{"u":"https://rank.tsumind.com/score"}' > "$d/app/assets/c.json"; expect 1 "miền con trong assets" "$d" "rank.tsumind.com"
 # Một dòng .js nén rất dài không được làm cổng treo.
-d=$(gd g72-dai); python3 -c 'print("const a=\"" + "A" * 200000 + "\";" + "localStorage.a=1;acc_tok=2;" * 6000)' > "$d/app/lib/b.js"
+d=$(gd g72-dai); python3 -c 'print("const a=\"" + "A" * 200000 + "\";" + "localStorage.a=1;acc_tok=2;" * 6000 + "\n" + "// " * 60000 + "\"x\"")' > "$d/app/lib/b.js"
 t0=$SECONDS; expect 0 "dòng rất dài vẫn đạt" "$d" "LƯU Ý: game_cloud_save"
 if [ $((SECONDS - t0)) -gt 60 ]; then echo "  HỎNG  dòng rất dài mất $((SECONDS - t0)) giây"; exit 1; fi
 d=$(gd gd-pvt); echo 'final a = DriveApi.driveFileScope;' > "$d/app/lib/b.dart"; expect 1 "hằng DriveApi.driveFileScope" "$d" "ngoài drive.appdata"

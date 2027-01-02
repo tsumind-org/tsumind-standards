@@ -514,16 +514,16 @@ DINH_DANH = re.compile(r"(?<![A-Za-z])(?i:openid)(?![A-Za-z])|(?<![A-Za-z])(?:id
 PHAM_VI_GHEP = re.compile(r"(?i)googleapis\.com/auth/[\w.-]+[ +]+(?:email|profile)\b|\b(?:email|profile)[ +]+https://www\.googleapis\.com/auth/")
 GSI_WEB = re.compile(r"(?i)accounts\.google\.com/gsi|apis\.google\.com/js|\bgoogle\.accounts\.(?:id|oauth2)\b|\bg_id_(?:onload|signin)\b")
 # Khoảng cách có chặn để một dòng .js nén rất dài không làm cổng treo.
-NOI_LUU = (r"(?:\b(?:local|session)Storage\b|\bdocument\.cookie\b|SharedPreferences|prefs\w{0,40}\s{0,80}\.\s{0,80}set[A-Z]\w{0,40}"
+NOI_LUU = (r"(?:\b(?:local|session)Storage\b|\bdocument\.cookie\b|(?<!encrypted)SharedPreferences\b[^;]{0,120}?\.\s{0,80}(?:set|put)[A-Z]|prefs\w{0,40}\s{0,80}\.\s{0,80}set[A-Z]\w{0,40}"
            r"|\bputString\b|\bwriteAs(?:String|Bytes)(?:Sync)?\b)")
 MA_GOOGLE = r"(?:(?:access|refresh)_?token|serverAuthCode|\.\s{0,80}(?:email|photoUrl)\b)"
-LUU_MA = re.compile(f"(?i){NOI_LUU}.{{0,200}}?{MA_GOOGLE}|{MA_GOOGLE}.{{0,200}}?{NOI_LUU}")
+LUU_MA = re.compile(f"(?i){NOI_LUU}[^;]{{0,200}}?{MA_GOOGLE}|{MA_GOOGLE}[^;]{{0,200}}?{NOI_LUU}")
 # Cùng một câu lệnh viết trên nhiều dòng (kiểu dart format).
 LUU_MA_KHOI = re.compile(f"(?i){NOI_LUU}[^;{{}}]{{0,300}}?{MA_GOOGLE}")
 XOA_MA = re.compile(r"\.\s*(?:remove(?:Item)?|delete)\s*\([^()\n]{0,200}\)")
 TEN_HE = re.compile(r"(?i)(?<![\w.${}*-])([\w.${}*-]*)\.tsumind\.com(?![\w-]|\.\w)")
 URI_TEN = re.compile(r"(?i)\bUri\.https?\s*\(\s*[\"']([\w.-]+\.[a-z]{2,})(?::\d+)?[\"']")
-CUOI_DONG = re.compile(r"(?:^|[\s;])//\s[^\"'`]*$")
+CUOI_DONG = re.compile(r"(?:^|[\s;])//\s")
 MA_HOA_CHUOI = re.compile(r"\\[nrt]|%[0-9A-Fa-f]{2}")
 QC_CAM = re.compile(r"\b(\w*(?:BannerAd|InterstitialAd|AppOpenAd|NativeAd|AdWidget|AdView))\b")
 CHU_THICH = re.compile(r"/\*.*?\*/|(?<!:)//[^\n]*", re.S)
@@ -544,8 +544,10 @@ def doi_so(t, i):
 LOI_LUU_MA = "ghi mã truy cập Google hoặc email của người chơi ra nơi lưu thường (ADR-0070 mục 2.2, ADR-0072 mục 2.3)"
 
 def gon_dong(s):
-    """Bỏ chú thích cuối dòng, lệnh xoá mã đã lưu và ký tự mã hoá (\\n, %20) để không báo nhầm, không bị che."""
-    return MA_HOA_CHUOI.sub(" ", XOA_MA.sub(" ", CUOI_DONG.sub("", s)))
+    """Bỏ chú thích cuối dòng và ký tự mã hoá (\\n, %20) để không báo nhầm, không bị che."""
+    # Chỉ tìm sau dấu nháy cuối cùng: '//' nằm trong chuỗi thì không phải chú thích, và dòng dài không bị dò lại nhiều lần.
+    m = CUOI_DONG.search(s, max(s.rfind(q) for q in "\"'`") + 1)
+    return MA_HOA_CHUOI.sub(" ", s[:m.start()] if m else s)
 
 def loi_ten_he(s):
     """Tên miền con của hệ chưa khai đúng tên trong một dòng của trò chơi, hoặc None."""
@@ -581,7 +583,7 @@ def loi_tro_choi(rel, s):
             return "lấy định danh Google (openid, ID token) - trò chơi chỉ được sao lưu, xếp hạng chờ Phase TC1 (ADR-0072 mục 2.4)"
         if GSI_WEB.search(s):
             return "nạp script đăng nhập của Google hoặc One Tap (ADR-0072 mục 2.3)"
-        if LUU_MA.search(s):
+        if LUU_MA.search(XOA_MA.sub(" ", s)):
             return LOI_LUU_MA
         for x in URI_TEN.finditer(s):
             h = x.group(1).lower()
