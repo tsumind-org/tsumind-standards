@@ -48,7 +48,11 @@
    "het": 1798891851
   }
  ],
- "the": null,
+ "the": {
+  "may": "dell",
+  "nhanh": "dell/feat/khoa-khoi-phuc",
+  "het": 1798855052
+ },
  "adr": [
   {
    "so": 66,
@@ -92,6 +96,12 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798849652,
+   "may": "dell",
+   "nhanh": "dell/feat/khoa-khoi-phuc",
+   "viec": "giu"
+  },
   {
    "luc": 1798848651,
    "may": "dell",
@@ -1058,18 +1068,6 @@
    "viec": "nhan",
    "vung": [
     "docs/APP_INTEGRITY.md"
-   ]
-  },
-  {
-   "luc": 1798806910,
-   "may": "dell",
-   "nhanh": "dell/chore/phat-hanh-13-196-0",
-   "viec": "nhan",
-   "vung": [
-    "docs/AGENT_PROTOCOL.md",
-    "docs/SYNC.md",
-    "docs/VERSIONING.md",
-    "docs/adr/0067-mau-thay-doi-va-nhat-ky-tung-may.md"
    ]
   }
  ]
