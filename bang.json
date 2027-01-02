@@ -2,24 +2,6 @@
  "v": 1,
  "vung": [
   {
-   "may": "dell",
-   "nhanh": "dell/docs/bo-nhan-va-dau-nhac",
-   "vung": [
-    "docs/PRODUCT_POLICY.md",
-    "docs/APP_INTEGRITY.md",
-    "docs/LOCAL_SYNC.md",
-    "docs/adr/0030-go-pro-chi-ung-ho-mo-ngoai-app-qua-modal.md",
-    "docs/adr/0036-khong-dan-lien-ket-github-tren-be-mat-nguoi-dung.md",
-    "docs/adr/0068-tmux-bat-buoc.md",
-    "docs/MACHINE_REBUILD.md",
-    "docs/DISK_AND_WSL_SAFETY.md",
-    "scripts/terminal/**",
-    "AGENTS.md"
-   ],
-   "viec": "Bỏ nhãn OPEN/PRIVATE, dấu nhắc hiện ở cửa sổ mới",
-   "het": 1798936806
-  },
-  {
    "may": "asus",
    "nhanh": "asus/docs/nd147-tro-choi",
    "vung": [
@@ -33,11 +15,7 @@
    "het": 1798916480
   }
  ],
- "the": {
-  "may": "dell",
-  "nhanh": "dell/docs/bo-nhan-va-dau-nhac",
-  "het": 1798900130
- },
+ "the": null,
  "adr": [
   {
    "so": 66,
@@ -86,6 +64,16 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798895258,
+   "may": "dell",
+   "nhanh": "dell/docs/bo-nhan-va-dau-nhac",
+   "viec": "tra",
+   "cua": [
+    "dell",
+    "dell/docs/bo-nhan-va-dau-nhac"
+   ]
+  },
   {
    "luc": 1798894880,
    "may": "asus",
@@ -1066,12 +1054,6 @@
    "may": "dell",
    "nhanh": "dell/chore/phat-hanh-13-199",
    "viec": "nha"
-  },
-  {
-   "luc": 1798824051,
-   "may": "dell",
-   "nhanh": "dell/chore/phat-hanh-13-199",
-   "viec": "giu"
   }
  ]
 }
