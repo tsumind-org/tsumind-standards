@@ -102,7 +102,7 @@ Chủ dự án nhận kết luận ngày 02/01/2027 và chốt: việc xây dự
 Không hỏi tuổi chỉ để bật đăng nhập sao lưu (ADR-0070 mục 2.6). Nhóm tuổi khai trên cửa hàng phải đúng với nội dung thật. Trò chơi khai có
 người chơi dưới 13 tuổi thì theo chính sách Gia đình của Google Play: đọc lại chính sách đó và ghi ngày đọc trước khi bật đăng nhập; chưa chắc
 thì bản đó chỉ có chế độ khách. Bản quốc tế có quảng cáo chỉ dành cho người từ 13 tuổi (ADR-0069 mục 2.3). Xếp hạng giữ dữ liệu trên máy chủ nên trẻ em cần người đại diện đồng ý
-(`LEGAL_COMPLIANCE.md`; NĐ 147/2024: dưới 16 tuổi do cha mẹ hoặc người giám hộ đăng ký, dưới 18 tuổi giới hạn giờ chơi). Phase TC1 chốt cách xin đồng ý trước khi mở.
+(`LEGAL_COMPLIANCE.md`; NĐ 147/2024: dưới 16 tuổi do cha mẹ hoặc người giám hộ đăng ký, dưới 18 tuổi giới hạn giờ chơi). Vì vậy xếp hạng chỉ mở theo [ADR-0075](0075-may-chu-xep-hang-tro-choi.md) mục 2: trò chơi khai từ 13 tuổi, người chơi từ đủ 16 tuổi; không có luồng xin đồng ý của cha mẹ.
 
 Đã đọc ngày 02/01/2027 ([chính sách dữ liệu của Google API](https://developers.google.com/terms/api-services-user-data-policy), [chính sách Gia đình của Google Play](https://support.google.com/googleplay/android-developer/answer/9893335)):
 

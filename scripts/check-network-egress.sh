@@ -959,7 +959,7 @@ for rel in files():
         if "/assets/" in "/" + rel and ext in {".json", ".yaml", ".yml", ".toml"} or base.startswith(".env") or ext in CODE_EXT and GENERATED.search(base):
             for n, ln in enumerate(text.splitlines(), 1):
                 loi = None if COMMENT_LINE.match(ln) else loi_ten_he(gon_dong(ln))
-                if loi and not loi_0037(rel, ln):  # vòng dưới báo loi_0037 rồi
+                if loi and (ext == ".md" or not loi_0037(rel, ln)):  # vòng dưới báo loi_0037 rồi, trừ đuôi .md
                     viol.append(f"{rel}:{n}: {loi}")
 
     if ext in CODE_EXT and not la_thu and (

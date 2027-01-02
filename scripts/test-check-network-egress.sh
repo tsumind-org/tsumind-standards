@@ -666,6 +666,7 @@ g72x 1 g72-t2 b.dart "final u = Uri.https('rank.gia-la.workers.dev', '/score');"
 g72x 0 g72-t3 b.dart "const t = 'Trang web:\\ntsumind.com https%3A%2F%2Ftsumind.com';" "ký tự mã hoá trước miền đã khai" "LƯU Ý: game_cloud_save"
 g72x 1 g72-t4 b.dart "const t = 'a\\nrank.tsumind.com';" "ký tự mã hoá trước miền chưa khai" "'rank.tsumind.com'"
 d=$(gd g72-t5); mkdir -p "$d/app/assets"; echo '{"u":"https://rank.tsumind.com/score"}' > "$d/app/assets/c.json"; expect 1 "miền con trong assets" "$d" "rank.tsumind.com"
+d=$(gd g72-t6); echo 'x "https://rank.tsumind.com/v1"' > "$d/app/.env.md"; expect 1 "miền con trong .env.md" "$d" "chưa khai game_leaderboard"
 # Một dòng .js nén rất dài không được làm cổng treo.
 d=$(gd g72-dai); python3 -c 'print("const a=\"" + "A" * 200000 + "\";" + "localStorage.a=1;acc_tok=2;" * 6000 + "\n" + "// " * 60000 + "\"x\"")' > "$d/app/lib/b.js"
 t0=$SECONDS; expect 0 "dòng rất dài vẫn đạt" "$d" "LƯU Ý: game_cloud_save"
@@ -855,6 +856,8 @@ xhm 1 xh-cong2 "HttpClient().post(
 );" "HttpClient.post nhiều dòng" "không mã hoá"
 xhm 1 xh-pv6 "const s = 'email openid';" "email đứng trước openid" "ngoài drive.appdata"
 xhm 1 xh-pv7 "const quyen = ['openid', 'email'];" "email trong biến không tên scope" "openid kèm email"
+xhm 1 xh-pv10 "const quyen = ['email', 'openid'];" "email đứng trước openid trong danh sách" "openid kèm email"
+xhm 1 xh-luu6 "prefs.setString('t', myIDToken);" "lưu myIDToken" "mã truy cập Google"
 xhm 1 xh-pv8 "final q = <String>[
   'openid',
   'email',
