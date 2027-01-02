@@ -10,6 +10,15 @@
    ],
    "viec": "Tach PR dong bo lan dau (phieu 115), nhat ky dell",
    "het": 1798947133
+  },
+  {
+   "may": "dell",
+   "nhanh": "dell/docs/tsuclass-nen-tang-mo",
+   "vung": [
+    "docs/adr/0076-tsuclass-mo-cho-giao-vien-va-phu-huynh.md"
+   ],
+   "viec": "ADR-0076 TsuClass mở (đề xuất)",
+   "het": 1798948306
   }
  ],
  "the": {
@@ -75,6 +84,15 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798905106,
+   "may": "dell",
+   "nhanh": "dell/docs/tsuclass-nen-tang-mo",
+   "viec": "nhan",
+   "vung": [
+    "docs/adr/0076-tsuclass-mo-cho-giao-vien-va-phu-huynh.md"
+   ]
+  },
   {
    "luc": 1798904727,
    "may": "dell",
@@ -1020,15 +1038,6 @@
     "docs/TSUMIND_MIGRATION.md",
     "tokens/products.css",
     "tokens/products/sounddb.json"
-   ]
-  },
-  {
-   "luc": 1798832820,
-   "may": "dell",
-   "nhanh": "dell/docs/bo-ba-cum",
-   "viec": "nhan",
-   "vung": [
-    "docs/MACHINE_REBUILD.md"
    ]
   }
  ]
