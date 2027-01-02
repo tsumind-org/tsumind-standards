@@ -18,6 +18,18 @@
    ],
    "viec": "Bỏ nhãn OPEN/PRIVATE, dấu nhắc hiện ở cửa sổ mới",
    "het": 1798936806
+  },
+  {
+   "may": "asus",
+   "nhanh": "asus/docs/nd147-tro-choi",
+   "vung": [
+    "docs/LEGAL_COMPLIANCE.md",
+    "docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md",
+    "docs/PROJECTS_MIGRATION.md",
+    "docs/PLAN.md"
+   ],
+   "viec": "Kết luận Nghị định 147 và chính sách Google cho trò chơi (Phase TC0)",
+   "het": 1798916055
   }
  ],
  "the": {
@@ -73,6 +85,18 @@
   }
  ],
  "ls": [
+  {
+   "luc": 1798894455,
+   "may": "asus",
+   "nhanh": "asus/docs/nd147-tro-choi",
+   "viec": "nhan",
+   "vung": [
+    "docs/LEGAL_COMPLIANCE.md",
+    "docs/adr/0072-tro-choi-dang-nhap-google-va-che-do-khach.md",
+    "docs/PROJECTS_MIGRATION.md",
+    "docs/PLAN.md"
+   ]
+  },
   {
    "luc": 1798893989,
    "may": "dell",
@@ -1053,12 +1077,6 @@
     "dell",
     "dell/feat/chan-can-thiep"
    ]
-  },
-  {
-   "luc": 1798823962,
-   "may": "dell",
-   "nhanh": "dell/feat/chan-can-thiep",
-   "viec": "giu"
   }
  ]
 }
